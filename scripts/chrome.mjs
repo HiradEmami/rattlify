@@ -26,10 +26,22 @@ export function findChrome() {
   return found;
 }
 
-// profile: a name of your own. Two runs at the same time need two names. Its files are in .work/chrome/
+// Chrome lets go of its last files a moment after it has ended, so this tries for a few seconds.
+// If they still can't go, that is no reason for a test to fail: the next run with this name removes them.
+async function removeFolder(dir) {
+  try {
+    await fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch (error) {
+    console.warn(`The files of a test browser are still there: ${dir} (${error.code})`);
+  }
+}
+
+// profile: a name of your own. Two runs at the same time need two names.
+// Its files are in .work/chrome/ while it is open, and close() removes them.
 export async function openChrome({ profile, width = 1360, height = 850, args = [] }) {
   const dir = path.join(ROOT, '.work', 'chrome', profile);
   const portFile = path.join(dir, 'DevToolsActivePort');
+  await removeFolder(dir); // left behind by a run that broke off
   fs.mkdirSync(dir, { recursive: true });
   fs.rmSync(portFile, { force: true });
   const chrome = spawn(
@@ -50,6 +62,12 @@ export async function openChrome({ profile, width = 1360, height = 850, args = [
     ],
     { stdio: 'ignore' },
   );
+  const ended = new Promise((done) => chrome.once('exit', done));
+  const stop = async () => {
+    chrome.kill(); // does nothing if it has ended already
+    await Promise.race([ended, wait(5000)]);
+    await removeFolder(dir);
+  };
 
   let target;
   for (let i = 0; i < 200 && !target; i++) {
@@ -61,7 +79,7 @@ export async function openChrome({ profile, width = 1360, height = 850, args = [
     } catch {} // it is still starting
   }
   if (!target) {
-    chrome.kill();
+    await stop();
     throw new Error('Chrome did not start');
   }
 
@@ -112,7 +130,8 @@ export async function openChrome({ profile, width = 1360, height = 850, args = [
     Buffer.from((await cdp('Page.captureScreenshot', { format: 'png', ...options })).data, 'base64');
   const close = async () => {
     await Promise.race([cdp('Browser.close').catch(() => {}), wait(1000)]);
-    chrome.kill();
+    await Promise.race([ended, wait(1000)]);
+    await stop();
   };
   return { cdp, run, photo, logs, wait, close, listen: (f) => listeners.push(f) };
 }
