@@ -1,0 +1,55 @@
+<p class="goal">مصرف یک مقدار خطی و شناخت کاری که یک مخرب (destructor) انجام می‌دهد.</p>
+
+<p>چطور به‌درستی از شر یک مقدار خطی خلاص شوی؟ آن را از هم باز کن. الگویی که نام <strong>همهٔ</strong> فیلدهایش را می‌آورد، آن را کاملاً مصرف می‌کند:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>تابع <code>main</code> که یک <code>u8</code> برمی‌گرداند، آن عدد را به‌عنوان وضعیت خروج به سیستم‌عامل می‌دهد. <code>let Ticket(number) = …</code> بلیت را باز می‌کند و عدد داخلش را بیرون می‌کشد. بلیت به‌شیوه‌ای منظم مصرف و تمام شد.</p>
+
+<p>به خط بعدی نگاه کن. <code>ring</code> ظرفی است که می‌تواند عضوهای خطی را نگه دارد. نمی‌توانی همین‌طوری فراموشش کنی، چون ممکن است هنوز بلیت‌هایی داخلش باشد. پس متدی دارد که به عمرش پایان می‌دهد، و آن متد اثباتی می‌خواهد که نشان دهد خالی است:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>مخرب‌ها (Destructors)</h2>
+
+<p>یک نوع می‌تواند کدی داشته باشد که هنگام رها شدن (drop) مقدار اجرا شود. به این کد «مخرب» (destructor) می‌گویند:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>پس از اجرای آن، کامپایلر تک‌تک فیلدها را رها می‌کند. بنابراین نوعی که فیلد خطی دارد نمی‌تواند مخرب داشته باشد.</p>
+
+<aside class="note">
+<p class="lead">خطی بودن تضمینی در برابر نشت (leak) نیست</p>
+<p>کد ایمن همچنان می‌تواند مقداری را جایی پارک کند که کسی نگاهش نکند، مثلاً در یک <code>static</code>، که متغیری است به طول عمر کل برنامه. نوع‌های خطی اشتباه‌ها را می‌گیرند؛ اما اثبات نمی‌کنند که هر بلیتی حتماً تحویل داده می‌شود.</p>
+</aside>
+
+<h2>پنیک‌ها هیچ‌چیز را پاک‌سازی نمی‌کنند</h2>
+
+<p>در Rust، یک پنیک معمولاً هنگام خروج مخرب‌ها را اجرا می‌کند. در Rattle، پنیک همان لحظه پردازه را می‌بندد و هیچ مخربی اجرا نمی‌شود. برای کاری که حتماً باید انجام شود روی مخرب حساب نکن.</p>
+
+<quiz>
+<question>چرا <code>destroy_empty</code> یک <code>requires</code> دارد؟</question>
+<right>عضوهایی که هنوز داخلش مانده‌اند از دست می‌روند و ممکن است خطی باشند.</right>
+<wrong>آزاد کردن یک فهرست خالی سریع‌تر است و این متد باید سریع باشد.</wrong>
+<wrong>هر متدی که <code>self</code> را با مقدار می‌گیرد به <code>requires</code> نیاز دارد.</wrong>
+<why>فراخواننده باید نشان دهد چیزی باقی نمانده تا هیچ عضو خطی‌ای همراه با ظرف ناپدید نشود.</why>
+</quiz>

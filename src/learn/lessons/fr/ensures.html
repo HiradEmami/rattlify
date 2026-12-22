@@ -1,0 +1,36 @@
+<p class="goal">écrire une promesse sur le résultat d’une fonction.</p>
+
+<p>À partir d’ici, nous utilisons le <strong>Rattle ordinaire</strong>, c’est-à-dire un fichier <code>.rt</code> sans <code>#![dialect(Rust)]</code>.</p>
+
+<p><code>ensures</code> se place après l’en-tête de la fonction et avant son corps. Il indique ce qui est vrai lorsque la fonction renvoie son résultat.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Trois règles expliquent l’essentiel de ce que tu vas voir :</p>
+
+<ol>
+<li><strong>Il parle seulement de ce qui se passe si la fonction se termine.</strong> Une fonction qui tourne sans fin tient toutes les promesses <code>ensures</code>, car elle n’atteint jamais le moment où la promesse compte. Pour écarter cela, vois <a href="#marks">Paniques et boucles infinies</a>.</li>
+<li><strong>Il utilise de vraies mathématiques.</strong> Dans le contrat, <code>n + 10</code> est l’addition ordinaire sur les entiers naturels. Elle ne peut pas subir de débordement (overflow). Seul le <code>+</code> dans le corps le peut.</li>
+<li><strong>Il ne peut pas appeler de fonctions Rattle.</strong> Le contrat ne peut utiliser que des définitions AnTT, comme celles de ton dossier <code>specs</code>.</li>
+</ol>
+
+<p>C’est la deuxième règle qui rend les contrats honnêtes. Le contrat dit ce que la réponse <em>devrait</em> être, dans un monde sans limites. Le code doit composer avec les limites et tout de même y arriver.</p>
+
+<aside class="note">
+<p class="lead">Le corps d’une fonction est privé</p>
+<p>Quand une autre fonction appelle <code>add_ten</code>, sa preuve ne voit que le contrat. Elle ne regarde jamais à l’intérieur du corps. Tu peux donc réécrire le corps comme tu veux : tant que le contrat reste respecté, aucune autre preuve ne casse. Cela signifie aussi que tout ce que tu oublies de promettre reste inconnu de ceux qui t’appellent.</p>
+</aside>
+
+<quiz>
+<question>Une fonction n’a aucun contrat. Que prouve Rattle à son sujet ?</question>
+<right>Qu’elle n’a aucun comportement indéfini</right>
+<wrong>Rien, tant que tu n’en écris pas un</wrong>
+<wrong>Qu’elle renvoie la bonne valeur</wrong>
+<why>La sûreté mémoire est toujours prouvée. Sans contrat, la fonction peut toujours paniquer ou ne jamais se terminer, et ceux qui l’appellent ne savent rien de son résultat.</why>
+</quiz>

@@ -1,0 +1,39 @@
+<p class="goal">recognise when you leave the easy part of Rattle.</p>
+
+<p>Sometimes code needs a <strong>raw pointer</strong>, which is a bare memory address. The compiler can't follow those, so in Rust you mark the code <code>unsafe</code> and promise to be careful.</p>
+
+<p>In Rattle, <code>unsafe</code> code has to be <em>proved</em> safe too. This small program writes through one pointer and reads through another:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>The proof is done <strong>by hand</strong>, in a style called <em>separation logic</em>. Its main sign is <code>∗</code>, which says "and these are separate pieces of memory". The proof goes through the code step by step and keeps track of which piece belongs to whom. For the small program above, it already takes 14 steps.</p>
+
+<p>That is much more work than everything in this course so far. For now, some safe code needs a proof by hand too, such as waiting for a thread in a function that has to finish.</p>
+
+<h2>What to do</h2>
+
+<ul>
+<li>Avoid raw pointers if you can. Positions in a list, or splitting a slice in two, are often enough.</li>
+<li>If you need them, put them in one small crate with a clear contract, and use that from everywhere else.</li>
+<li>When you are ready, read <a href="repo:rattle/docs/BY_HAND.md">A proof by hand</a>.</li>
+</ul>
+
+<quiz>
+<question>What does <code>unsafe</code> mean in a verified Rattle program?</question>
+<wrong>The build skips this part, so nobody has checked it. You should test it with care.</wrong>
+<wrong>This part may crash, and the rest of the program is protected from it.</wrong>
+<right>The compiler's usual rules aren't enough here, so it needs its own proof of safety.</right>
+<why>In Rust, the compiler trusts you about the <code>unsafe</code> part. In Rattle, that part needs a proof too. So <code>unsafe</code> only changes how the safety is shown.</why>
+</quiz>

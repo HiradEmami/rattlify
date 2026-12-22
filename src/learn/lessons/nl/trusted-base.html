@@ -1,0 +1,43 @@
+<p class="goal">de onderdelen van Rattle noemen die niet bewezen zijn.</p>
+
+<p>Een bewijs is maar zo sterk als het systeem dat het controleert. Daarom heeft elk systeem als dit een <strong>vertrouwde basis</strong>: de onderdelen waarin een bug een onware bewering zou kunnen laten slagen.</p>
+
+<table>
+<tr><th>Onderdeel</th><th>Wat het doet</th><th>Bewezen?</th></tr>
+<tr><td>Je contracten en specs</td><td>Zeggen wat “goed” betekent</td><td>Nee. <strong>Dat is jouw taak.</strong></td></tr>
+<tr><td>De frontend</td><td>Leest je broncode en zet die om in eenvoudigere code, MIR genoemd</td><td>Nee. Die wordt vertrouwd en bevat bekende bugs.</td></tr>
+<tr><td>De bewijsgenerator en de borrowchecker, die de regels voor <code>&amp;</code> en <code>&amp;mut</code> controleert</td><td>Maken de bewijzen</td><td>Nee, maar dat hoeft ook niet. AnTT controleert wat ze opleveren.</td></tr>
+<tr><td>AnTT</td><td>Controleert alle bewijzen</td><td>Nee. Het wordt vertrouwd.</td></tr>
+<tr><td>De backend</td><td>Zet MIR om in machinecode</td><td>De broncode ervan is bewezen. Maar de compiler die jij draait, het bestand <code>rattle</code>, is gebouwd zonder bewijzen te controleren. Dat bestand wordt dus vertrouwd.</td></tr>
+<tr><td>Bazel en de code die AnTT start</td><td>Voeren elke stap uit en handelen naar het antwoord</td><td>Nee. Ze worden vertrouwd.</td></tr>
+<tr><td>De modellen van de processor en Linux</td><td>Zeggen wat elke instructie en elk verzoek doet</td><td>Nee. Ze worden getest.</td></tr>
+</table>
+
+<h2>De belangrijkste regel in die tabel</h2>
+
+<p>Bewijzen gaan over <strong>MIR</strong>, en niet over de tekst die jij hebt getypt. Als de frontend je broncode verkeerd leest, dan bewijst Rattle dingen over een net iets ander programma. De auteurs zeggen openlijk dat hij “sommige programma’s stilletjes verkeerd compileert”.</p>
+
+<h2>Maakt dat het zinloos?</h2>
+
+<p>Nee. Vergelijk het met de gebruikelijke situatie, waarin je de compiler, de bibliotheken, de processor <em>en al je eigen code</em> vertrouwt. Hier vallen de lichamen van je eigen functies van de lijst af, en blijven alleen je contracten en specs over. De rest wordt gedeeld door iedereen die Rattle gebruikt, dus een bug daarin wordt veel eerder gevonden.</p>
+
+<p>Maar het betekent wel dat “geverifieerd” nooit “zeker” is. Dus:</p>
+
+<ul>
+<li><strong>Voer je programma uit.</strong> Een programma dat meteen door zijn stack heen raakt, voldoet aan elk contract.</li>
+<li><strong>Test het toch.</strong> Tests controleren de dingen die bewijzen aannemen.</li>
+</ul>
+
+<quiz>
+<question>De borrowchecker in Rattle heeft een bug en maakt een fout bewijs. Wat gebeurt er?</question>
+<wrong>Het verkeerde programma wordt geaccepteerd en niemand merkt het.</wrong>
+<wrong>Het programma bouwt, maar crasht zodra het draait.</wrong>
+<right>AnTT weigert het bewijs en de build faalt.</right>
+<why>Onderdelen die alleen bewijzen <em>produceren</em> hoeven niet vertrouwd te worden, omdat iets anders hun werk controleert.</why>
+
+<question>Je wilt weten of je op een geverifieerd programma kunt vertrouwen. Wat moet je lezen?</question>
+<right>De contracten en specs ervan, en wat ze importeren</right>
+<wrong>Al zijn bewijzen, van het eerste tot het laatste</wrong>
+<wrong>Niets, want de build heeft alles al gecontroleerd</wrong>
+<why>De controleur leest de bewijzen. Alleen een mens kan beoordelen of het contract wel om het juiste vraagt.</why>
+</quiz>

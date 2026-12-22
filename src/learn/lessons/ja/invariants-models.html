@@ -1,0 +1,80 @@
+<p class="goal">型にいつも成り立つルールを与え、契約向けのシンプルな値を用意します。</p>
+
+<p>ルールの中には、1つの関数ではなく型そのものに属するものがあります。「範囲の開始は終了より後にならない」「この数はいつも偶数だ」。関数ごとの契約に同じルールを繰り返し書くこともできますが、型に一度だけ書いておくほうがよいです。</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>不変条件</h2>
+
+<p><code>ghost even: { … }</code> はフィールドのように見えますが、<strong>型の不変条件</strong>です。<code>ghost</code> は証明のためだけに存在することを意味するので、メモリは使いません。</p>
+
+<ul>
+<li><strong>作ったり変えたりするときは、</strong><code>Even</code> の <code>n</code> が偶数であることを証明しなければなりません。</li>
+<li><strong>受け取るときは、</strong><code>Even</code> の <code>n</code> が偶数だという事実をそのまま得られます。コードがフィールド <code>n</code> を使うときに Rattle がそれを知るのです。<code>n</code> が見えないコードには、その事実を伝える <code>ensures</code> が必要です。</li>
+</ul>
+
+<h2>モデル</h2>
+
+<p>モデルは値が何を<em>意味する</em>かを表し、どのように保存されているかを隠します。<code>Value = { ℕ }</code> は「契約の中では、<code>Even</code> はただの数だ」という意味です。次の行は、フィールドからその数をどう取り出すかを表しています。</p>
+
+<p>そのため、実際の戻り値は構造体なのに、<code>new</code> の契約では <code>result ≡ 0</code> と書けるのです。</p>
+
+<p><code>Even</code> ならちょっとした便利さ程度ですが、大きな型ではこれが契約を読みやすくしてくれます。探索木に「数の集合」というモデルを持たせれば、その <code>insert</code> の契約は集合についての文になり、外側の誰も木構造の存在を知る必要がなくなります。</p>
+
+<h2>不変条件のありがたみ</h2>
+
+<p>次の例では、enum の1つのバリアントにルールが付いています。<code>width</code> を見てみてください：</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>引き算には0未満にならないことの証明が必要です。それでも <code>requires</code> もテストも要りません。すべての <code>Span</code> がすでに <code>low ≤ high</code> を持っているからです。</p>
+
+<quiz>
+<question>型の不変条件を証明しなければならないのは誰ですか？</question>
+<wrong>その型の値を読むすべてのコード</wrong>
+<wrong>不変条件は仮定なので、誰も証明しない</wrong>
+<right>その型の値を作ったり変えたりするコード</right>
+<why>書き手全員がそれを証明しなければならなかったおかげで、読み手はその事実をそのまま得られます。</why>
+
+<question>上のコードで、<code>Even</code> に触れる契約を読む呼び出し側には、それは何に見えますか？</question>
+<right>自然数</right>
+<wrong>フィールド <code>n</code> を持つ構造体</wrong>
+<wrong>メモリ上のバイト列</wrong>
+<why>モデルが <code>Value = { ℕ }</code> によってそう定めているからです。</why>
+</quiz>

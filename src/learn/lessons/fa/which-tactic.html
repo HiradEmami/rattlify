@@ -1,0 +1,44 @@
+<p class="goal">از میان <code>omega</code>، <code>grind</code>، <code>refl</code> و دوستانشان انتخاب درست را انجام دهی.</p>
+
+<p>تاکتیک ابزاری است که به دنبال اثبات می‌گردد. این‌ها مهم‌ترین تاکتیک‌هایی هستند که باید بشناسی:</p>
+
+<table>
+<tr><th>تاکتیک</th><th>در چه کاری خوب است</th><th>نمونه‌ای از یک هدف</th></tr>
+<tr><td><code>refl</code></td><td>چیزهایی که پس از محاسبه دقیقاً یکسان‌اند</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>جمع، تفریق، مقایسه‌ها، و ضرب در یک عدد ثابت</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>حساب همراه با معادله‌ها، حالت‌ها و لم‌ها</td><td>بیشتر هدف‌های مربوط به کد</td></tr>
+<tr><td><code>grind_qf</code></td><td>کدهای دارای انشعاب. سریع‌تر است و لم‌هایی می‌خواهد که ورودی‌هایشان پر شده باشد.</td><td><code>max</code> در درس پیش</td></tr>
+<tr><td><code>rw lemma</code></td><td>جایگزین کردن یک سمت تساوی با سمت دیگر</td><td>یک گام مشخص</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>تکرار پشت‌سرهم همان جایگزینی‌ها</td><td>مرتب و ساده کردن یک عبارت طولانی</td></tr>
+</table>
+
+<p>به این ترتیب امتحانشان کن: اگر فقط حساب است <code>omega</code>، سپس <code>grind</code>. بعد از آن دیگر خودت دست‌به‌کار شو و فکر کن.</p>
+
+<h2>دادن حقیقت‌ها به تاکتیک‌ها</h2>
+
+<p>یک تاکتیک می‌تواند فهرستی از حقیقت‌های اضافه را درون پرانتز بگیرد:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>این خط از یک اثبات دربارهٔ درخت‌هاست و نشان می‌دهد یک درخت و تصویر آینه‌ای آن اندازهٔ یکسانی دارند. <code>l</code> و <code>r</code> بخش چپ و راست درخت‌اند، و <code>size-mirror l</code> و <code>size-mirror r</code> همین حقیقت برای آن بخش‌های کوچک‌ترند. <code>omega</code> هر دو حقیقت را می‌گیرد و حسابش را با آن‌ها انجام می‌دهد.</p>
+
+<h2>تاکتیک‌ها خودشان عبارت‌اند</h2>
+
+<p>در Lean واژهٔ <code>by</code> یک اسکریپت اثبات را شروع می‌کند. در AnTT هیچ اسکریپتی وجود ندارد. تاکتیک دقیقاً همان‌جایی نوشته می‌شود که انتظار یک اثبات می‌رود، مثل هر مقدار دیگری. این مثال سه چیز را یکجا پر می‌کند؛ یک عدد و دو اثبات:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>این می‌گوید: «اگر <code>b</code> دست‌کم ۲ واحد بیشتر از <code>a</code> باشد، عددی مانند <code>m</code> بین آن‌ها وجود دارد.» اثبات، آن عدد یعنی <code>a + 1</code> را می‌دهد و نشان دادن هر دو طرف را به <code>omega</code> می‌سپارد.</p>
+
+<quiz>
+<question>برای هدف <code>x ≤ 10 → 2 * x ≤ 20</code> اول کدام تاکتیک را امتحان می‌کنی؟</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>فقط یک مقایسه و ضرب یک عدد در یک عدد ثابت است، که دقیقاً کار <code>omega</code> است.</why>
+</quiz>

@@ -1,0 +1,36 @@
+<p class="goal">find out what a verified program assumes.</p>
+
+<h2>Axioms</h2>
+
+<p>An <strong>axiom</strong> is a statement that is taken as true without a proof. By default, Rattle allows none. Some kinds of mathematics need one or two well-known ones, and then you list them in the Bazel file:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>The first says that every statement is either true or false. The second is the axiom of choice. Everyone who uses your crate has to list them too, so they can't sneak in. When a program is verified, all its axioms are printed.</p>
+
+<h2>Code from other languages</h2>
+
+<p>You can call a function that is written in C. Rattle can't look inside it, so it takes that function's contract <strong>as an axiom</strong>. It believes what you wrote.</p>
+
+<aside class="warn">
+<p class="lead">One wrong line is enough</p>
+<p>If the contract of one foreign function is false, then every promise of the whole program is void, including memory safety. Keep those contracts few, short, and modest.</p>
+</aside>
+
+<p>Also, with foreign code the proof only reaches down to MIR. The steps from there to the finished program are trusted too.</p>
+
+<h2>Where to look</h2>
+
+<p>After a build, the file <code>NAME.verdict.axioms</code> lists all axioms of a program. If the program has no foreign code and its Bazel file lists no axioms, there is no such file.</p>
+
+<p>If somebody hands you a "verified" program, don't trust a list that comes with it. Build the program again yourself, and then read the list.</p>
+
+<quiz>
+<question>A verified program calls a C library to unpack images. What do you know about it?</question>
+<right>It has no memory bugs, <em>if</em> the contract that was written for the C library is true.</right>
+<wrong>It has no memory bugs, because the whole program passed the build, and that includes the library.</wrong>
+<wrong>Nothing at all. One call to C code makes every proof in the program worthless.</wrong>
+<why>The C code itself is never checked. Its contract is an assumption that everything else rests on.</why>
+</quiz>

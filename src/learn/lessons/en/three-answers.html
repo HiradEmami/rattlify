@@ -1,0 +1,59 @@
+<p class="goal">choose between asking the caller, testing, and wrapping.</p>
+
+<p>When a goal about an operator stays open, you have three honest options. Take this function:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Ask the caller</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Now every caller has to show that the sum fits. Choose this when callers should know better, as inside your own code.</p>
+
+<h2>Test it</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Now it works for every input, and the caller has to deal with <code>None</code>. Choose this for data from outside, such as files and users.</p>
+
+<h2>Change the meaning</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> starts again at 0 after 255. There is nothing to prove. Choose this only if wrapping is what you <em>want</em>, as in checksums.</p>
+
+<aside class="warn">
+<p class="lead">Don't pick wrapping just to silence a goal</p>
+<p>With <code>wrapping_add</code>, 250 plus 10 is 4. The goal disappears and the bug stays. An open goal is a question about your design, so answer the question.</p>
+</aside>
+
+<h2>Or use a bigger type</h2>
+
+<p>Sometimes the best answer is a type in which the result always fits. <code>score as u16 + bonus as u16</code> can't overflow, since two <code>u8</code> values add up to 510 at most.</p>
+
+<quiz>
+<question>You add up the sizes of files that a user picked. Which answer fits best?</question>
+<right><code>checked_add</code>, and an error when it doesn't fit</right>
+<wrong><code>requires</code> that the sum fits, so the caller has to know</wrong>
+<wrong><code>wrapping_add</code>, because it never panics and never fails</wrong>
+<why>The data comes from outside, so no caller can promise anything about it. Wrapping would give a wrong total.</why>
+</quiz>

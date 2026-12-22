@@ -1,0 +1,49 @@
+<p class="goal">在普通 Rattle 中调用闭包，并理解它的约束含义。</p>
+
+<h2>泛型代码只需证明一次</h2>
+
+<p>泛型函数适用于多种类型。Rattle 只需对所有满足相应 trait 的类型证明<strong>一次</strong>，而且通常也只编译一次。相比之下，Rust 会为每种类型各生成一份副本。</p>
+
+<p>还记得在<a href="#linear-types">线性类型、Drop 与 Copy</a>中讲过吗？泛型参数 <code>T</code> 可能是线性类型。如果你的函数会丢弃它，请加上 <code>T: Drop</code>。</p>
+
+<h2>闭包也有契约</h2>
+
+<p>闭包是你在其他代码中间写下的小函数。它也可以带有子句：</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>因此，如果一个函数接收了一个闭包并调用它，就必须证明该闭包的 <code>requires</code>，但它并不知道具体内容。有两种解决办法：</p>
+
+<ul>
+<li>要求传入一个<strong>随时</strong>都可以调用的闭包，加上约束 <code>Unconditional</code>。</li>
+<li>或者用关于该闭包的 <code>requires</code> 把这个问题继续往外传。</li>
+</ul>
+
+<p>第一种更简单。下面这段来自仓库的测试：</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> 表示调用它不传参数，并返回一个 <code>u8</code>。<code>Unconditional</code> 表示它没有任何前置要求。<code>Drop</code> 表示我们在最后可以丢弃它。</p>
+
+<aside class="note">
+<p class="lead">想写证明时，优先用循环</p>
+<p>像 <code>.iter().map(…).filter(…)</code> 这样的链式调用读起来很优雅，但很难针对它们做证明。它们确实带有契约，但默认策略通常用不上。对于契约很强的代码，优先使用普通的 <code>for</code> 循环。</p>
+</aside>
+
+<quiz>
+<question>约束 <code>Unconditional</code> 说明了关于闭包的什么信息？</question>
+<right>它可以在任何时候用任何类型正确的输入来调用</right>
+<wrong>只要满足它自己的 <code>requires</code>，它就永远不会 panic</wrong>
+<wrong>每次调用它都会返回相同的值</wrong>
+<why>它没有要求调用方去证明的 <code>requires</code>。除非它的契约排除了 panic，否则它依然可能 panic。</why>
+</quiz>

@@ -1,0 +1,52 @@
+<p class="goal"><code>&amp;mut self</code>를 받는 메서드의 계약을 작성하기.</p>
+
+<p>실제 타입의 대부분은 자신을 바꾸는 메서드를 가지고 있어요. 이런 메서드의 계약에는 일정한 패턴이 있는데, 가장 좋은 예를 이미 보셨어요.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>이번에는 반대 방향이에요. 저장소 테스트에 있는 스택 예제예요(여기서 스택은 맨 끝에서만 항목을 넣고 빼는 리스트예요). <code>pop</code>은 마지막 항목을 꺼내요.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>마지막 줄을 두 번 읽어 보세요. 새 리스트를 어떻게 계산하는지 말하지 않아요. 대신 <strong>이전</strong> 리스트가 새 리스트 끝에 결과를 붙인 것과 같다고 말해요. 이 등식 하나로 새 리스트와 결과가 모두 정해져요.</p>
+
+<h2>등식은 뒤집어서 쓸 수 있어요</h2>
+
+<p>계약은 조리법이 아니라 진술이에요. 가장 읽기 쉬운 형태를 고르세요. 결과가 무엇<em>인지</em> 말하기 어렵다면, 결과와 입력이 어떻게 <em>맞물리는지</em> 말하세요.</p>
+
+<p>나눗셈도 마찬가지예요. 나누는 방법을 설명하는 대신 이렇게 말할 수 있어요. 몫에 나누는 수를 곱하고 나머지를 더하면 처음 숫자가 되고, 나머지는 나누는 수보다 작다.</p>
+
+<exercise>
+<h2>연습: 맨 앞에서 꺼내기</h2>
+
+<p>비어 있지 않은 리스트에서 첫 번째 항목을 제거해 돌려주는 <code>take_first</code>의 계약을 작성해 보세요. 호출하는 쪽이 알고 싶어 할 내용을 빠짐없이 담아야 해요.</p>
+
+<hint>
+<p><code>x ∷ rest</code>는 맨 앞에 <code>x</code>가 있는 리스트예요.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“이전 리스트는 결과 뒤에 새 리스트가 이어진 것이다.”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code>은 <code>self.old ≡ self.new ++ [ result ]</code>를 약속해요. 5를 push한 뒤 바로 pop했어요. 꺼낸 값에 대해 무엇을 증명할 수 있나요?</question>
+<wrong>스택에 있던 어떤 항목이라는 것만 알 수 있어요</wrong>
+<right>그 값은 5이고, 스택은 이전과 같아져요.</right>
+<wrong>계약에 5가 언급되지 않아서 아무것도 증명할 수 없어요</wrong>
+<why>처음 스택을 <code>s</code>라고 해 봐요. push한 뒤에는 스택이 <code>s ++ [ 5 ]</code>가 돼요. <code>pop</code>의 약속은 바로 이 리스트가 새 스택 끝에 <code>result</code>를 붙인 것과 같다고 말해요. 두 리스트가 같으면 마지막 항목끼리 같고, 나머지 부분도 같아요. 따라서 <code>result</code>는 5이고 새 스택은 <code>s</code>예요.</why>
+</quiz>

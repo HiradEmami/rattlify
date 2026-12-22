@@ -1,0 +1,61 @@
+<p class="goal">een verandering aan geleende gegevens beschrijven in een contract.</p>
+
+<p>Een referentie wijst naar iets, en dat iets kan veranderen. Daarom moet een contract zeggen <em>wanneer</em> het kijkt.</p>
+
+<table>
+<tr><th>De parameter</th><th>In het contract</th><th>Betekenis</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>De waarde zelf</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Waarnaar ze wijst</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Waarnaar ze wees toen de functie werd aangeroepen</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Wat er staat wanneer de lening eindigt</td></tr>
+</table>
+
+<p>Hier is een functie die één plek in een array verandert:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>“Je moet een index meegeven die binnen het bereik ligt van de lijst zoals ze nu is. Achteraf is de lijst gelijk aan de oude lijst met <code>value</code> op plek <code>index</code>.”</p>
+
+<h2>Zeg wat hetzelfde blijft</h2>
+
+<p>Kijk eens naar wat de <code>ensures</code> <em>niet</em> zegt. Ze zegt niet “het element op <code>index</code> is <code>value</code>”. Dat zou waar zijn, maar zwak. De functie zou dan elk ander element mogen wissen.</p>
+
+<p>Door te zeggen dat de <strong>hele</strong> nieuwe lijst gelijk is aan iets, legt het contract ook alles vast wat niet veranderde. Dat is een goede gewoonte. Wanneer een functie iets verandert, beschrijf dan de hele nieuwe toestand en niet alleen het deel waar je aan dacht.</p>
+
+<exercise>
+<h2>Oefening: vind het gat</h2>
+
+<p>Iemand schrijft een contract voor een functie die een lijst leegmaakt en teruggeeft hoeveel elementen erin stonden.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Wat zijn ze vergeten?</p>
+
+<solution>
+<p>Ze hebben niets gezegd over <code>items.new</code>. Een functie die de lengte teruggeeft en de lijst gewoon vol laat staan zou slagen. Een tweede clausule lost het op:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Welke van deze kun je in <code>requires</code> gebruiken voor een <code>&amp;mut</code>-parameter die <code>list</code> heet?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> gaat over het moment van de aanroep, dus alleen <code>old</code> is zinvol. <code>new</code> is nog niet bekend, en <code>now</code> is voor een gewone <code>&amp;</code>.</why>
+</quiz>

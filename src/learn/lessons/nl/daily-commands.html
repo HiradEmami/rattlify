@@ -1,0 +1,43 @@
+<p class="goal">het juiste commando voor de klus kiezen.</p>
+
+<p>Een volledige build bewijst na elke wijziging de hele crate opnieuw. Dat is te traag terwijl je aan het werk bent, dus er zijn lichtere commando's.</p>
+
+<p>In de tabel is <code>PACKAGE</code> de map van de crate, en <code>NAME</code> de naam in het Bazel-bestand. Voor de crate uit de vorige les is het eerste commando dus <code>bazel run //hello:hello.dev</code>. Voer het uit in de map waarin <code>MODULE.bazel</code> staat.</p>
+
+<table>
+<tr><th>Commando</th><th>Wat het doet</th><th>Wat het belooft</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Controleert alleen opnieuw wat je hebt gewijzigd en toont open doelen</td><td>Niets definitiefs</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>Hetzelfde, maar alleen voor functies waarvan de naam begint met <code>PREFIX</code></td><td>Niets definitiefs</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Bewijst alles</td><td><strong>Het echte antwoord</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Controleert je <code>#[test]</code>-functies</td><td>Niets definitiefs</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Slaat alle bewijzen over en werkt zonder Bazel</td><td>Helemaal niets</td></tr>
+</table>
+
+<p>Een goed ritme ziet er zo uit:</p>
+
+<ol>
+<li>Bewerk je code en draai daarna <code>.dev</code>. Herhaal dit tot er geen open doelen meer worden getoond.</li>
+<li>Draai <code>bazel build</code>. Pas nu is het bewezen.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Onbewezen builds zijn echt onveilig</p>
+<p>In gewoon Rust blijft veilige code veilig in elke build. Rattle is anders. Gewoon Rattle heeft <em>geen</em> controles tijdens de uitvoering voor overflow of ongeldige indices, omdat de bewijzen bedoeld zijn om die uit te sluiten. Als je de bewijzen dus overslaat, kan zelfs code zonder <code>unsafe</code> geheugen beschadigen.</p>
+</aside>
+
+<h2>Instellingen in het Bazel-bestand</h2>
+
+<table>
+<tr><th>Je schrijft</th><th>Je krijgt</th></tr>
+<tr><td><code>o3 = True</code></td><td>Een geoptimaliseerd programma</td></tr>
+<tr><td><code>proved = False</code></td><td>Geen bewijzen voor deze crate en de crates die hij gebruikt. Een geverifieerde crate kan hier niet van afhankelijk zijn.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Toestemming om de axioma's te gebruiken die je opsomt. <a href="#axioms-and-ffi">Later meer daarover</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> toont geen open doelen. Ben je klaar?</question>
+<wrong>Ja, de crate is geverifieerd.</wrong>
+<right>Nee, draai <code>bazel build</code> om het echte antwoord te krijgen.</right>
+<wrong>Nee, je moet het programma eerst met <code>--unproved</code> uitvoeren.</wrong>
+<why><code>.dev</code> is bedoeld voor snelheid. Het geeft zelf al aan dat het geen eindoordeel velt. De normale build controleert alles.</why>
+</quiz>

@@ -1,0 +1,45 @@
+<p class="goal">在动手写代码之前，先规划好一个已验证的 crate。</p>
+
+<p>现在你要把前面学到的内容综合起来，完成一个名为 <code>sift</code> 的小 crate。它包含两个处理数字列表的函数：</p>
+
+<ul>
+<li><code>small(items, limit)</code> 返回一个新列表，里面按原顺序保留所有小于 <code>limit</code> 的数字。</li>
+<li><code>find(items, key)</code> 返回 <code>key</code> 在列表中的位置，找不到就返回 <code>None</code>。</li>
+</ul>
+
+<p>这个例子来自<a href="repo:skills/rattle/SKILL.md">面向 AI 智能体的官方指南</a>，指南把它当作一个完整 crate 的范本，因此你可以逐行对照。</p>
+
+<h2>按这个顺序工作</h2>
+
+<ol>
+<li><strong>承诺。</strong>写下契约，然后像偷懒的程序员一样挑它的刺。</li>
+<li><strong>规约。</strong>定义契约里用到的词。</li>
+<li><strong>代码。</strong>写出最直白、能工作的函数体。</li>
+<li><strong>不变式。</strong>给每个循环各写一个不变式。</li>
+<li><strong>证明。</strong>先让策略去试，再处理剩下的目标。</li>
+<li><strong>故意破坏它。</strong>故意埋一个 bug，看看构建是不是会失败。</li>
+</ol>
+
+<p>初学者往往喜欢从第 3 步开始，尽量别这么做。等证明都写完再回头改契约，是代价最高的修改。</p>
+
+<exercise>
+<h2>练习：自己先做第 1 步和第 2 步</h2>
+
+<p>继续往下看之前，先为这两个函数写下：</p>
+
+<ol>
+<li>它需要调用方满足什么条件？</li>
+<li>对于每一种返回值，它各自承诺了什么？</li>
+<li>你的规约里需要定义哪些词？</li>
+</ol>
+
+<solution>
+<ol>
+<li>两个函数都不需要调用方提供任何前提条件，任何列表都能用。</li>
+<li><code>small</code>：返回值等于原列表中所有小于上限的数字，顺序不变。<code>find</code>：如果返回 <code>Some i</code>，那么 <code>key</code> 就在位置 <code>i</code> 上；如果返回 <code>None</code>，那么 <code>key</code> 不在任何位置上。</li>
+<li>只需要一个：函数 <code>below limit list</code>。至于 <code>find</code>，有“某个位置上的元素”就够了，而标准库里已经有了。</li>
+</ol>
+
+<p>另外，这两个函数都应该加上 <code>#[total]</code>。</p>
+</solution>
+</exercise>

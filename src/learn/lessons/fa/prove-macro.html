@@ -1,0 +1,45 @@
+<p class="goal">یک حقیقت کمکی در میانهٔ یک تابع قرار دهی.</p>
+
+<p>گاهی چند هدف به یک حقیقت کوچکِ یکسان نیاز دارند. آن را با <code>prove!</code> درون بدنهٔ تابع بنویس. این نمونه از آزمون‌های خود کامپایلر است:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>این کار هدفی به نام <code>prove</code> اضافه می‌کند. وقتی آن هدف اثبات شود، همهٔ هدف‌های بعدی می‌توانند با نام <code>known.prove</code> از آن استفاده کنند. اینجا عملگر <code>+</code> باید بداند که حاصل‌جمع در یک <code>u8</code> جا می‌شود، و آن خط دقیقاً همین را می‌گوید:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>هدف <code>prove</code> یک حساب ساده است، پس <code>omega</code> از پسش برمی‌آید. نصف ۲۵۵ می‌شود ۱۲۷، و ۱۲۷ + ۱۲۷ برابر ۲۵۴ است.</li>
+<li>آنگاه هدف <code>overflow_add-result</code>، یعنی «این جمع سرریز (overflow) نمی‌کند»، دقیقاً همان حقیقتی است که در اختیار داریم.</li>
+</ul>
+
+<p><code>prove!</code> هرگز اجرا نمی‌شود و بخشی از قرارداد هم نیست، بنابراین فراخوانندگان تابع آن را نمی‌بینند. این فقط یادداشتی برای اثبات است، شبیه خطی در یک محاسبه که می‌خواهی بعداً به آن ارجاع بدهی.</p>
+
+<exercise>
+<h2>تمرین: آیا این تابع درست است؟</h2>
+
+<p>ایمن بودن <code>average</code> اثبات شده و هرگز سرریز نمی‌کند. حالا <code>average(3, 5)</code> و <code>average(1, 1)</code> را با دست حساب کن. متوجه چه چیزی می‌شوی؟</p>
+
+<solution>
+<p><code>average(3, 5)</code> می‌شود <code>1 + 2 = 3</code>، در حالی که میانگین واقعی ۴ است. <code>average(1, 1)</code> می‌شود <code>0 + 0 = 0</code>، در حالی که میانگین واقعی ۱ است.</p>
+
+<p>تقسیم کردنِ اول کار باعث می‌شود نیمه‌ها از بین بروند. اثبات هیچ مشکلی ندارد چون تابع هیچ قراردادی نداشته است؛ تنها چیزی که نشان داده شد این بود که تابع <em>ایمن</em> است. در <a href="#average-practice">تمرین: میانگین درست</a> آن را درست خواهی کرد.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>چه کسانی می‌توانند از حقیقتِ داخل <code>prove!</code> استفاده کنند؟</question>
+<right>هدف‌های بعدی در همان تابع</right>
+<wrong>هر کسی که تابع را صدا می‌زند</wrong>
+<wrong>هر تابعی در همان بسته</wrong>
+<why>برای این‌که چیزی را به فراخوانندگان تابع بگویی، آن را در یک <code>ensures</code> بگذار.</why>
+</quiz>

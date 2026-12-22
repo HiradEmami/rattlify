@@ -1,0 +1,72 @@
+<p class="goal">encontrar el invariante de ambos bucles.</p>
+
+<p>Mira los dos bucles e inténtalo primero por tu cuenta.</p>
+
+<exercise>
+<h2>Ejercicio: encuéntralos con palabras sencillas</h2>
+
+<ol>
+<li>En <code>small</code>, ¿qué puedes decir de <code>kept</code> mientras el bucle se ejecuta?</li>
+<li>En <code>find</code>, ¿qué sabes de las posiciones anteriores a <code>i</code>?</li>
+<li>¿Qué se reduce en <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Para la primera, piensa en el tarro de monedas: lo que ya tienes junto con lo que aún falta por llegar.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, seguido de los números menores que el límite en lo que queda, es la respuesta completa.</li>
+<li>Ninguna contiene la clave.</li>
+<li>El número de posiciones que quedan: la longitud menos <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Ahora en AnTT. Compara cada línea con tus propias palabras:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> sustituye al bloque largo de importaciones.)</p>
+
+<h2>Comprueba el primero a mano</h2>
+
+<p>Toma la lista 7, 2, 9, 4 con el límite 5. La respuesta completa es <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Momento</th><th><code>kept</code></th><th>Menores que 5 en lo que queda</th><th>Unidos</th></tr>
+<tr><td>Inicio</td><td>vacía</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Tras el 7</td><td>vacía</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Tras el 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Tras el 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Tras el 4</td><td>2, 4</td><td>vacía</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>La última columna no cambia nunca, así que el invariante se cumple en cada vuelta. Y al final, <code>kept</code> es la respuesta.</p>
+
+<quiz>
+<question>¿Por qué <code>small</code> no tiene medida?</question>
+<right>Es un bucle <code>for</code> sobre una lista, y eso termina solo.</right>
+<wrong>No lleva <code>#[total]</code>, así que nadie pregunta si termina.</wrong>
+<wrong>Devuelve un <code>Vec</code>, y una función que devuelve un <code>Vec</code> siempre termina.</wrong>
+<why>Un <code>for</code> normalmente no necesita medida. Un <code>while</code> en una función total siempre la necesita.</why>
+</quiz>

@@ -1,0 +1,84 @@
+<p class="goal">finish the crate and test that its proofs mean something.</p>
+
+<p>Here is the whole proof file:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Why these two lemmas?</h2>
+
+<p>Think about one turn of <code>small</code>. Before it, <code>kept</code> is joined with the answer for <code>x ∷ rest</code>. After it, <code>x</code> has moved from the right part to the end of the left part. To see that nothing changed, the tactic has to know that you can move the brackets: <code>(a ++ b) ++ c</code> is <code>a ++ (b ++ c)</code>. That is <code>append_assoc</code>. At the end, the right part is empty, and <code>append-nil</code> says that joining with an empty list changes nothing.</p>
+
+<h2>The one goal that is left</h2>
+
+<p>The tactic does everything but one goal: the clause <code>miss</code> of <code>find</code>. Its name, <code>find-returns-clause-miss</code>, tells you where it comes from. It is about the function <code>find</code>, at the place where it returns, for the clause named <code>miss</code>. In <a href="#goals-and-answers">section 6</a> you filled in a <code>record</code> with all the goals of a function. You can also answer one goal alone, by its name, as here. The answer is a function, and its inputs follow the clause from left to right:</p>
+
+<ul>
+<li><code>known</code> is what is known at that point.</li>
+<li><code>_</code> is the fact that the result is <code>None</code>. The answer doesn't need it.</li>
+<li><code>i</code> is the position.</li>
+<li><code>found</code> is the claim that the key <em>is</em> at position <code>i</code>. To prove <code>≢</code>, you assume <code>≡</code> and show that this is impossible.</li>
+</ul>
+
+<p>So the answer says: "Suppose that the key is at position <code>i</code>. Take the invariant for <code>i</code>, add the library's facts about items in lists, and you get a contradiction."</p>
+
+<h2>Now break it</h2>
+
+<p>A proof is worth something only if it fails for wrong code. Try these one at a time, and run <code>.dev</code> after each. In the last one, old proof text that you leave in gives errors about names that are gone.</p>
+
+<table>
+<tr><th>Change</th><th>What should happen</th></tr>
+<tr><td><code>x &lt; limit</code> becomes <code>x &lt;= limit</code></td><td><code>small</code> has an open goal. The new code also keeps numbers that are equal to the limit.</td></tr>
+<tr><td><code>i += 1</code> becomes <code>i += 2</code></td><td><code>find</code> has an open goal. Half of the positions were never looked at.</td></tr>
+<tr><td>Delete the <code>miss</code> clause, and return <code>None</code> at once, with no loop. Then also delete what the proofs say about <code>find</code>: its invariant, its answer for <code>miss</code>, and the two names that they import, <code>find-given</code> and <code>find-returns-clause-miss-goal</code>. Keep <code>small-given</code>, because <code>small</code> still needs it.</td><td>It <strong>passes</strong>. Now you see what the clause was for.</td></tr>
+</table>
+
+<exercise>
+<h2>Exercise: Extend the crate</h2>
+
+<p>Add a third function, <code>count_small</code>, that returns <em>how many</em> numbers are below the limit. Write its contract without any new spec. Then think of its invariant.</p>
+
+<hint>
+<p>You already have <code>below</code>. What is the length of its result?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Its invariant has the same two parts as <code>count_above</code> in <a href="#count-loop">section 8</a>: the count so far plus the length of <code>below</code> for what is left is the final answer, and <code>count</code> plus the number of items left is at most the length of the list.</p>
+
+<p>You may not need a new lemma. The default tactic already knows that the length of two joined lists is the sum of their lengths. If a goal stays open anyway, read it, and ask which fact is missing.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>You changed <code>i += 1</code> to <code>i += 2</code>, and the goal about the invariant stays open. Why?</question>
+<wrong>The loop doesn't end any more, so the measure is wrong.</wrong>
+<wrong><code>i</code> gets too large for a <code>usize</code> at the end of a long list.</wrong>
+<right>One position was skipped, so nobody knows that the key isn't there.</right>
+<why>The invariant says "no position before <code>i</code> holds the key". After a jump of 2, that includes a position that was never tested.</why>
+</quiz>

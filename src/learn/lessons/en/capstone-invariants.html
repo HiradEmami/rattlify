@@ -1,0 +1,72 @@
+<p class="goal">find the invariant for both loops.</p>
+
+<p>Look at the two loops and try it yourself first.</p>
+
+<exercise>
+<h2>Exercise: Find them in plain words</h2>
+
+<ol>
+<li>In <code>small</code>, what can you say about <code>kept</code> while the loop runs?</li>
+<li>In <code>find</code>, what do you know about the positions before <code>i</code>?</li>
+<li>What shrinks in <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>For the first, think of the coin jar: what you have so far, together with what is still to come.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, followed by the numbers below the limit in what is left, is the complete answer.</li>
+<li>None of them holds the key.</li>
+<li>The number of positions that are left: the length minus <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Now in AnTT. Compare each line with your own words:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> stands for the long block of imports.)</p>
+
+<h2>Check the first one by hand</h2>
+
+<p>Take the list 7, 2, 9, 4 with the limit 5. The complete answer is <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Moment</th><th><code>kept</code></th><th>Below 5 in what is left</th><th>Joined</th></tr>
+<tr><td>Start</td><td>empty</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>After 7</td><td>empty</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>After 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>After 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>After 4</td><td>2, 4</td><td>empty</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>The last column never changes, so the invariant holds on every turn. And at the end, <code>kept</code> is the answer.</p>
+
+<quiz>
+<question>Why does <code>small</code> have no measure?</question>
+<right>It is a <code>for</code> loop over a list, and that ends by itself.</right>
+<wrong>It isn't <code>#[total]</code>, so nobody asks whether it ends.</wrong>
+<wrong>It returns a <code>Vec</code>, and a function that returns a <code>Vec</code> always ends.</wrong>
+<why>A <code>for</code> usually needs no measure. A <code>while</code> in a total function always does.</why>
+</quiz>

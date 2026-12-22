@@ -1,0 +1,91 @@
+<p class="goal">prouver un fait sur toutes les listes avec une fonction qui s’appelle elle-même.</p>
+
+<p>Parfois, un objectif a besoin d’un fait sur ta propre spec qu’aucune tactique ne connaît. Tu prouves alors ce fait une seule fois, sous forme de <strong>lemme</strong>, et tu le donnes à la tactique.</p>
+
+<p>Prenons <code>below</code>, qui garde les nombres inférieurs à une limite. Ceci devrait être vrai : filtrer deux listes assemblées revient au même que filtrer chacune d’elles puis assembler les résultats.</p>
+
+<p>Pourquoi est-ce vrai pour des listes de <em>n’importe quelle</em> longueur ? Ce raisonnement s’appelle la <strong>récurrence</strong> :</p>
+
+<ol>
+<li>C’est vrai si la première liste est vide.</li>
+<li>Si c’est vrai pour une liste donnée, c’est aussi vrai avec un élément de plus au début.</li>
+</ol>
+
+<p>C’est donc vrai pour une longueur 0, puis 1, puis 2, et ainsi de suite à l’infini. En AnTT, une preuve par récurrence est une fonction qui s’appelle elle-même :</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>La première ligne est l’énoncé : « pour toute limite et toutes listes <code>xs</code> et <code>ys</code>, … ».</li>
+<li>La deuxième ligne est le cas de la liste vide. Les deux côtés se réduisent à la même chose, donc <code>refl</code> suffit.</li>
+<li>La troisième ligne est l’étape de récurrence. <code>below-append limit xs ys</code> est le même lemme appliqué à la liste plus courte <code>xs</code>. <code>grind</code> reçoit ce fait et fait le reste.</li>
+</ul>
+
+<p><strong>Le schéma est presque toujours le même :</strong> une ligne pour chaque cas de ta spec, et dans l’étape, un appel au lemme lui-même sur <code>rest</code>.</p>
+
+<h2>L’utiliser</h2>
+
+<p>Place le lemme dans <code>proofs/Lib.antt</code>, au-dessus de la ligne contenant la tactique par défaut, et ajoute-le à l’ensemble :</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Exercice : Prouver ton propre lemme</h2>
+
+<p>Au chapitre 5, tu as écrit <code>sum</code>. Énonce et prouve ceci : la somme de deux listes assemblées est égale à la somme de la première plus la somme de la seconde.</p>
+
+<hint>
+<p>Copie la forme de <code>below-append</code>. Il n’y a pas de limite, et le <code>++</code> à droite devient <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>Le guide AnTT contient justement ce lemme, pour sa propre version de <code>sum</code> :</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>La ligne <code>unfolding sum</code> déplie la définition. Tu en as besoin ici parce que ce <code>sum</code> n’est pas un <code>abbrev</code>. Cela fonctionne parce que <code>sum</code> se trouve dans le même fichier. Depuis un autre fichier, <code>unfolding</code> ne peut pas ouvrir une simple définition <code>pub</code>, donc écris <code>abbrev pub</code> dans tes specs.</p>
+
+<p>As-tu écrit <code>refl</code> pour le premier cas, comme dans <code>below-append</code> ? Ce n’est pas suffisant ici. Un côté vaut <code>sum ys</code> et l’autre <code>0 + sum ys</code>, et AnTT ne voit pas tout seul qu’ils sont égaux. La preuve utilise donc un petit fait de la bibliothèque, <code>zero-add</code>, qui dit que <code>0 + n</code> vaut <code>n</code>. <code>sym</code> retourne une égalité.</p>
+
+<p>Ta solution peut être différente, par exemple avec <code>grind</code> dans les deux cas. Si AnTT l’accepte, c’est juste.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Essaye sans compilateur Rattle</p>
+<p>Tu n’as besoin que d’AnTT pour cela. Crée un dossier avec un fichier <code>antt-project.json</code> comme celui-ci, où <code>ANTT</code> est le chemin vers le dossier <code>antt</code> :</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Mets ton code dans <code>src/Lib.antt</code>. Commence le fichier par ces lignes, qui importent ce qu’utilisent <code>sum</code> et <code>sum-append</code> :</p>
+
+<pre class="antt" file="src/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Si tu n’as pas encore AnTT seul, exécute <code>cargo build --release -p antt</code> dans le dossier <code>antt</code>. Cela place le programme <code>antt</code> dans le dossier <code>ANTT/target/release</code>. (La grande compilation de Rattle le place ailleurs.) La commande est <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Dans l’étape d’une preuve par récurrence, que t’apporte l’appel au lemme lui-même ?</question>
+<wrong>Le fait pour la même liste, ce qui serait tricher</wrong>
+<right>Le fait pour la liste plus courte</right>
+<wrong>La liste vide</wrong>
+<why>L’appel doit porter sur quelque chose de plus petit, ici <code>xs</code> au lieu de <code>x ∷ xs</code>. AnTT refuse une preuve qui s’appelle elle-même sur quelque chose qui n’est pas plus petit.</why>
+</quiz>

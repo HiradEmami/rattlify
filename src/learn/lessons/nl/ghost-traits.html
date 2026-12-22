@@ -1,0 +1,45 @@
+<p class="goal">een trait lezen die iets belooft over al zijn implementaties.</p>
+
+<p>Een <strong>trait</strong> is een lijst met methodes die een type kan aanbieden, zoals een interface in andere talen. In Rattle kan een trait ook zeggen wat zijn methodes <em>betekenen</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>De trait heeft een <strong>ghost-lid</strong>, <code>value</code>. Dat is een wiskundige functie van het type naar een getal.</li>
+<li>De methode <code>score</code> belooft precies dat getal terug te geven.</li>
+<li>Elk type dat de trait implementeert, geeft aan wat zijn eigen <code>value</code> is. Voor een kaart is dat de rang.</li>
+</ul>
+
+<p>Nu kun je code schrijven die werkt voor <em>alles</em> met een score, en die één keer bewijzen. Je weet niet wat de score is, maar je weet wel dat <code>score()</code> die teruggeeft.</p>
+
+<h2>Waar horen de clausules?</h2>
+
+<p>Op de trait. Een <code>impl</code> van een trait mag geen eigen <code>requires</code> of <code>ensures</code> toevoegen. Hij mag nog wel markeringen toevoegen die zeggen wanneer de methode stopt en wat hij mag doen, zoals <code>#[total]</code> of <code>#[unconfined]</code>. Als twee types verschillende dingen moeten beloven, zet dan een ghost-lid op de trait en laat elk type dat zelf invullen.</p>
+
+<h2>Wetten</h2>
+
+<p>Sommige traits komen met regels. Als je je eigen vergelijking schrijft met <code>Ord</code>, moet je bewijzen dat die logisch in elkaar zit: als <code>a</code> hoogstens <code>b</code> is, en <code>b</code> hoogstens <code>c</code>, dan is <code>a</code> hoogstens <code>c</code>. Sorteren hangt van zulke regels af, en in de meeste talen controleert niemand ze.</p>
+
+<quiz>
+<question>Een nieuw type implementeert <code>Score</code>, maar de methode <code>score</code> geeft het verkeerde getal terug. Wat gebeurt er?</question>
+<wrong>De build slaagt, en de fout valt pas op wanneer iemand hem opmerkt.</wrong>
+<right>De build faalt, omdat de methode niet voldoet aan de <code>ensures</code> van de trait.</right>
+<wrong>De <code>value</code> van de trait verandert, zodat die klopt met wat <code>score</code> teruggeeft.</wrong>
+<why>De impl moet de belofte van de trait bewijzen met zijn eigen <code>value</code>.</why>
+</quiz>

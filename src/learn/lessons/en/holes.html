@@ -1,0 +1,47 @@
+<p class="goal">use <code>?</code> to see what is missing in a half-finished proof.</p>
+
+<p>You don't write proofs in one go. You write a part, ask what is missing, and go on.</p>
+
+<p>Put a <code>?</code> wherever you don't know what to write. It is called a <strong>hole</strong>. The build tells you what it wants there. You can give it a name, such as <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>This says: "Use the fact <code>p</code> to replace <code>a</code> by <code>b</code>. Then I don't know." The check now prints what is left to show at <code>?rest</code>.</p>
+
+<h2>What an open goal looks like</h2>
+
+<p>This is a goal from a real program in the repository, shortened by its authors. The program is a small compiler. The goal belongs to its function <code>interpret</code>, which works out what a formula is worth:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Read it as: "Still to prove: the result equals what <code>twin.interpret</code> gives for <code>expr</code>." The statement stands between <code>⟦</code> and <code>⟧</code>. <code>twin.interpret</code> is the same function, written a second time in AnTT. The authors needed that twin because a contract can't call Rattle functions.</p>
+
+<p>Above that line, the output lists the facts in order, one for each step of the function: the inputs, then what each call returned and promised. A goal may use every fact that is printed above it.</p>
+
+<h2>The loop</h2>
+
+<ol>
+<li>Run <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Find the first open goal. Read what it wants.</li>
+<li>Read the facts above it. Does the goal follow from them, if you argue on paper?</li>
+<li><strong>Yes:</strong> help the tactic with a lemma, or answer that goal yourself.</li>
+<li><strong>No:</strong> something is missing. Add a fact to a contract or a loop invariant, or fix the bug you just found.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Copy names, don't guess them</p>
+<p>Facts have names like <code>known.loop-i.invariant</code>. The compiler makes them from your code. Copy them from its output. If you write a wrong name on purpose, such as <code>known.zzz</code>, the error lists all the right ones.</p>
+</aside>
+
+<quiz>
+<question>You read an open goal, and it doesn't follow from the printed facts, even on paper. What now?</question>
+<wrong>Try one tactic after another until one of them closes the goal.</wrong>
+<right>Find the missing fact, and add it to a contract or an invariant, or fix the code.</right>
+<wrong>Add the goal as an axiom, and write a comment that says why it is true.</wrong>
+<why>No tactic can prove something that doesn't follow. This step on paper saves more time than any other.</why>
+</quiz>

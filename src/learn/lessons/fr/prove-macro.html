@@ -1,0 +1,45 @@
+<p class="goal">placer un fait utile au milieu d’une fonction.</p>
+
+<p>Parfois, plusieurs objectifs ont besoin du même petit fait. Écris-le dans le corps de la fonction avec <code>prove!</code>. Cet exemple vient des tests du compilateur :</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Cela ajoute un objectif nommé <code>prove</code>. Une fois prouvé, tous les objectifs suivants peuvent l’utiliser sous le nom <code>known.prove</code>. Ici, le <code>+</code> a besoin de savoir que la somme tient dans un <code>u8</code>, et c’est exactement ce que dit ce fait :</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>L’objectif <code>prove</code> relève de l’arithmétique simple, donc <code>omega</code> s’en charge. La moitié de 255 vaut 127, et 127 + 127 vaut 254.</li>
+<li>L’objectif <code>overflow_add-result</code>, « ce plus ne provoque pas de débordement (overflow) », est alors exactement le fait dont nous disposons.</li>
+</ul>
+
+<p><code>prove!</code> ne s’exécute jamais. Il ne fait pas non plus partie du contrat, donc les appelants ne le voient pas. C’est une note destinée à la preuve, comme une ligne dans un calcul à laquelle tu veux pouvoir te référer ensuite.</p>
+
+<exercise>
+<h2>Exercice : cette fonction est-elle juste ?</h2>
+
+<p><code>average</code> est prouvée sûre et ne provoque jamais de débordement (overflow). Calcule <code>average(3, 5)</code> et <code>average(1, 1)</code> à la main. Que remarques-tu ?</p>
+
+<solution>
+<p><code>average(3, 5)</code> donne <code>1 + 2 = 3</code>, alors que la moyenne est 4. <code>average(1, 1)</code> donne <code>0 + 0 = 0</code>, alors que la moyenne est 1.</p>
+
+<p>Diviser d’abord fait perdre les moitiés. La preuve passe quand même, parce que la fonction n’a pas de contrat. Tout ce qui a été démontré, c’est qu’elle est <em>sûre</em>. Tu la répareras dans <a href="#average-practice">Pratique : une moyenne juste</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Qui peut utiliser le fait issu d’un <code>prove!</code> ?</question>
+<right>Les objectifs suivants dans la même fonction</right>
+<wrong>Quiconque appelle la fonction</wrong>
+<wrong>Chaque fonction de la même crate</wrong>
+<why>Pour indiquer quelque chose à tes appelants, place-le dans une clause <code>ensures</code>.</why>
+</quiz>

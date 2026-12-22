@@ -1,0 +1,92 @@
+<p class="goal">escrever o invariante de um laço de contagem.</p>
+
+<p>Esta função conta as leituras que estão acima de um limite. Sua especificação, <code>above</code>, é a da <a href="#lists-recursion">seção 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Veja ela rodar</h2>
+
+<p>Pegue as leituras 5, 12, 9 e 20 com o limite 10. <code>count</code> é o que temos até agora. A especificação pode nos dizer quantas ainda faltam.</p>
+
+<table>
+<tr><th>Momento</th><th><code>count</code></th><th>O que falta</th><th><code>above 10</code> do que falta</th><th>Juntos</th></tr>
+<tr><td>Início</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Depois de 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Depois de 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Depois de 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Depois de 20</td><td>2</td><td>nada</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>A última coluna nunca muda. <strong>Esse é o invariante:</strong> a contagem até agora, mais a contagem do que falta, é a contagem da lista inteira.</p>
+
+<h2>Escreva o invariante</h2>
+
+<p>Invariantes ficam em um arquivo próprio:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>O crate se chama <code>spikes</code>, então o nome dele aparece nas importações.</li>
+<li><code>count_above-given</code> é um formulário criado pelo compilador, como <code>max-needs</code> na <a href="#goals-and-answers">seção 6</a>. <code>needs</code> é o que você precisa provar. <code>given</code> é o que você precisa dar — aqui, um invariante para o laço. Copie <code>{𝓁, _}</code> como está.</li>
+<li><code>loop-x</code> é o nome do laço. Um laço <code>for</code> recebe o nome da sua variável, aqui <code>x</code>.</li>
+<li><code>λ now. …</code> entrega as variáveis como estão naquele momento: <code>now.count</code>, <code>now.limit</code> e assim por diante.</li>
+<li><code>now.readings.now</code> tem a palavra <code>now</code> duas vezes, com dois significados. A primeira é o momento no laço. A segunda é o <code>.now</code> da <a href="#old-new-now">seção 4</a>: <code>readings</code> é uma referência, e <code>.now</code> é a lista para a qual ela aponta.</li>
+<li><code>now.x-iterator</code> é a lista do que falta.</li>
+</ul>
+
+<p>Depois do <code>×</code> há uma segunda parte: a contagem, mais o <em>número</em> de itens que faltam, é no máximo o comprimento da lista. Por que isso é necessário? Por causa de <code>count += 1</code>. É uma soma, então o Rattle pergunta se ela cabe. O comprimento de uma lista sempre cabe em um <code>usize</code>, e isso diz que <code>count</code> nunca passa do comprimento.</p>
+
+<p>Com essas duas partes, a tática padrão prova todas as metas.</p>
+
+<exercise>
+<h2>Exercício: e se você deixar uma parte de fora?</h2>
+
+<ol>
+<li>Sem a segunda parte, qual meta fica aberta?</li>
+<li>Sem a primeira parte, qual meta fica aberta?</li>
+</ol>
+
+<solution>
+<ol>
+<li>A meta sobre <code>count += 1</code>. A tática não sabe mais que <code>count</code> é no máximo o comprimento da lista.</li>
+<li>A meta <code>returns</code>, já que depois do laço ninguém sabe o que <code>count</code> tem a ver com a lista.</li>
+</ol>
+
+<p>Então cada parte de um invariante tem uma função. Quando uma meta ficar aberta, pergunte qual parte deveria ter ajudado.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>No final do laço, <code>now.x-iterator</code> é a lista vazia. O que a primeira parte do invariante diz nesse momento?</question>
+<wrong><code>count</code> é 0</wrong>
+<wrong>Nada. O invariante vale apenas para o meio.</wrong>
+<right><code>count + 0</code> é igual à contagem da lista inteira</right>
+<why><code>above limit []</code> vale 0 pela primeira linha da especificação. Então <code>count</code> é exatamente o que o contrato promete.</why>
+</quiz>

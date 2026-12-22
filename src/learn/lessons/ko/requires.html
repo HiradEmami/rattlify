@@ -1,0 +1,43 @@
+<p class="goal">사전 조건을 사용하고, 누가 그것을 증명해야 하는지 알기.</p>
+
+<p>어떤 함수는 특정 입력에서만 동작해요. <code>requires</code>는 어떤 입력이어야 하는지 말해요. 저장소 테스트에 있는 예제예요:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>말로 풀면 이래요. “<code>pick</code>을 호출하려면 리스트 범위 안에 있는 인덱스를 넘겨야 해요.” <code>length all.now</code>는 리스트의 길이예요. <code>.now</code>는 다음 강의에서 만나게 돼요.</p>
+
+<p>이제 할 일이 둘로 나뉘어요:</p>
+
+<ul>
+<li><strong><code>pick</code> 안에서는</strong> <code>index</code>가 범위 안에 있다는 사실을 그대로 믿고 쓸 수 있어요. 그래서 <code>all[index]</code>가 문제없어요.</li>
+<li><strong><code>pick</code>을 호출하는 모든 곳에서는</strong> 자신이 넘기는 인덱스가 범위 안에 있다는 걸 증명해야 해요.</li>
+</ul>
+
+<h2>실행 중에는 검사하지 않아요</h2>
+
+<p>많은 언어에서는 입력이 잘못되면 프로그램을 멈추는 검사를 써요. <code>requires</code>는 달라요. 검증된 호출자는 이미 그것을 증명했기 때문에 실행 중에는 아무것도 검사하지 않아요.</p>
+
+<aside class="warn">
+<p class="lead">검증되지 않은 호출자</p>
+<p>증명 없는 코드가 잘못된 인덱스로 <code>pick</code>을 호출하면 아무것도 그걸 막지 못해, 프로그램이 읽어선 안 될 메모리를 읽을 수 있어요. 그래서 <code>requires</code>는 함수를 호출하는 코드까지 모두 검증되었을 때만 안전을 지켜 줘요. 검증된 크레이트는 증명되지 않은 크레이트에 의존할 수 없지만, 증명되지 않은 크레이트가 여러분의 크레이트를 호출하는 건 여전히 가능해요.</p>
+</aside>
+
+<h2>요구는 적게, 약속은 크게</h2>
+
+<p>약한 <code>requires</code>는 호출하기 쉬워요. 강한 <code>ensures</code>는 호출하는 쪽에 유용해요. <code>requires</code>에 요구 사항을 점점 더 많이 적게 된다면, 함수가 너무 많은 일을 하고 있을지도 몰라요.</p>
+
+<p>함정도 하나 있어요. <em>불가능한</em> 조건, 예를 들어 <code>requires { 2 &lt; 1 }</code> 같은 걸 요구하면 함수 안에서 무엇이든 증명할 수 있게 돼요. 하지만 아무도 그 함수를 호출할 수 없으니 그 증명은 쓸모가 없어요. 어렵던 증명이 갑자기 쉬워졌다면 <code>requires</code>를 확인해 보세요.</p>
+
+<quiz>
+<question>사용자가 입력한 인덱스로 <code>pick</code>을 호출하려고 해요. 검사는 어디에 두어야 할까요?</question>
+<wrong><code>pick</code> 안에서 인덱스가 너무 크면 패닉하도록 둔다</wrong>
+<wrong>어디에도 두지 않는다. Rattle이 실행 중에 인덱스를 매번 검사하기 때문이다</wrong>
+<right>호출하는 쪽에서 호출 전에 <code>if index &lt; items.len()</code>으로 검사한다</right>
+<why>호출하는 쪽이 <code>requires</code>를 증명해야 해요. <code>if</code>가 그 사실을 제공해 줘요. <code>if</code> 안에서는 인덱스가 범위 안에 있다는 걸 Rattle이 알게 돼요.</why>
+</quiz>

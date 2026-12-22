@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattle لجدارك ومكتبك</title>
+<meta name="description" content="ملخص Rattle السريع كملصق، ولوحة مكتب، ولوحة فأرة، وورقة للطباعة. اختر نمطاً، نزّله، واطبعه.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Baloo+Bhaijaan+2:wght@800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Baloo+Bhaijaan+2:wght@800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap"></noscript>
+<style>
+/* Colours and fonts. The sky, the mountains and the ground are the same as on the page of the cheat sheet. */
+:root {
+  color-scheme: light dark;
+  --head: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --bg: #fff;
+  --ink: #2b1038;
+  --wall: #f3e9f7;
+  --frame: #2b103826;
+  --second: #2b1038;
+  --on-second: #fff;
+  --plum: #2b1038;
+  --pink: #c4145f;
+  /* the canyon at the top: the sky from top to bottom, mountains from far to near, words on the sky */
+  --s1: #ffc21f;
+  --s2: #fff0ad;
+  --far: #f7cb69;
+  --mid: #e59c2c;
+  --near: #b1600c;
+  --on: #46230a;
+}
+/* light, dark. Older browsers get their dark colours from olderDark(), see src/shared/site.mjs */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#fff, #1d0b29);
+    --ink: light-dark(#2b1038, #fff3f7);
+    --wall: light-dark(#f3e9f7, #33193f);
+    --frame: light-dark(#2b103826, #ffffff3d);
+    --second: light-dark(#2b1038, #eadcf2);
+    --on-second: light-dark(#fff, #2b1038);
+  }
+}
+/* picked on the page of the course, see theme.js */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--bg:#1d0b29;--ink:#fff3f7;--wall:#33193f;--frame:#ffffff3d;--second:#eadcf2;--on-second:#2b1038}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#1d0b29;--ink:#fff3f7;--wall:#33193f;--frame:#ffffff3d;--second:#eadcf2;--on-second:#2b1038}}}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.45 var(--text);
+  overflow-wrap: break-word; /* for the long words of other languages */
+  --side: max(16px, 5vw);
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+p,
+ul,
+ol,
+li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+img,
+svg {
+  display: block;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* The top: words on the left, the prints on their line beside them, and the canyon behind both.
+   The figure always stands on the right, so there is room for it on the right in every language. */
+.top {
+  background: linear-gradient(var(--s1), var(--s2));
+  color: var(--on);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0 clamp(176px, 16.5vw, 300px) 0 var(--side);
+  display: grid;
+  grid-template-areas:
+    "house prints"
+    "title prints"
+    "intro prints"
+    "link prints"
+    "gap prints";
+  grid-template-rows: minmax(76px, 1fr) auto auto auto minmax(22px, 0.28fr);
+  grid-template-columns: minmax(0, 1fr) clamp(440px, 41vw, 760px);
+  column-gap: 3vw;
+  justify-items: start;
+}
+/* these two are as wide as their words, so a long word has to count as breakable from the start */
+.top :is(h1, p) {
+  overflow-wrap: anywhere;
+}
+h1 {
+  grid-area: title;
+  font-size: clamp(34px, 3.8vw, 72px);
+}
+.top p {
+  grid-area: intro;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+  max-width: 27em;
+  margin-top: 12px;
+}
+.top .help {
+  grid-area: link;
+  margin-top: 2px;
+}
+.help a {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 800;
+  text-decoration-thickness: 2px;
+}
+.home {
+  grid-area: house;
+  margin-top: 14px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--plum);
+  box-shadow: 0 0 0 2.5px var(--plum);
+}
+.home svg {
+  width: 24px;
+  height: 24px;
+}
+.home:focus-visible {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* The canyon, and Ra in it */
+.scene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(212px, 18vw, 330px);
+  z-index: -1;
+  overflow: visible;
+}
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+/* a figure has all eyes and mouths in it. Ra has them open, and smiles */
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w .e-open,
+.w .m1 {
+  display: inline;
+}
+
+/* The four prints hang on a line in the sky. .p1 to .p4 are their places: --lean is -1 in a language that runs from right
+   to left, because the line goes down where it went up. */
+.wash {
+  grid-area: prints;
+  position: relative;
+  align-self: end;
+  width: 100%;
+  aspect-ratio: 600/250;
+  margin-top: 10px;
+  --lean: 1;
+}
+[dir="rtl"] .wash {
+  --lean: -1;
+}
+.wash > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.get {
+  position: absolute;
+  color: #fff;
+  text-decoration: none;
+  transform-origin: 50% 0;
+  transition: rotate 0.5s cubic-bezier(0.3, 1.9, 0.5, 1);
+  border-radius: 4px;
+  padding-bottom: 18px;
+}
+.p1 {
+  inset-inline-start: 6.5%;
+  top: 20%;
+  width: 17.5%;
+  rotate: calc(5deg * var(--lean));
+}
+.p2 {
+  inset-inline-start: 27.5%;
+  top: 26%;
+  width: 27%;
+  rotate: calc(2deg * var(--lean));
+}
+.p3 {
+  inset-inline-start: 58%;
+  top: 25.5%;
+  width: 17%;
+  rotate: calc(-3deg * var(--lean));
+}
+.p4 {
+  inset-inline-start: 78.5%;
+  top: 20%;
+  width: 14.5%;
+  rotate: calc(-5deg * var(--lean));
+}
+.get:hover {
+  rotate: 0deg;
+}
+.paper {
+  display: block;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 5px 0 #46230a38;
+}
+.paper img {
+  width: 100%;
+  height: auto;
+}
+.p2 .paper,
+.p3 .paper {
+  border-radius: 7px;
+}
+/* two clothes pegs */
+.get::before,
+.get::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 14%;
+  width: 8px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(#e0a15a 45%, #a9651f 45% 55%, #e0a15a 55%);
+  box-shadow: 1px 1px 0 #6b3b14;
+}
+.get::after {
+  left: auto;
+  right: 14%;
+}
+.tag {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 18px);
+  translate: -50% -50%;
+  width: min-content;
+  text-align: center;
+  background: var(--plum);
+  border-radius: 12px;
+  padding: 6px 12px 8px;
+  font-weight: 800;
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.2;
+  word-break: keep-all; /* Chinese, Japanese and Korean would break after every sign */
+  box-shadow: 0 4px 0 #0007;
+}
+.p2 .tag {
+  white-space: nowrap;
+}
+@media (min-width: 700px) and (max-width: 1080px), (min-width: 1200px) {
+  .p3 .tag {
+    white-space: nowrap;
+  }
+}
+/* Words are often longer in other languages. There, every label breaks at its spaces. */
+:root:not(:lang(en)) .tag {
+  white-space: normal;
+  font-size: 14px;
+  padding-inline: 8px;
+}
+.get:active .tag {
+  translate: -50% calc(-50% + 3px);
+  box-shadow: 0 1px 0 #0007;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .get {
+    transition: none;
+  }
+}
+
+/* What all parts have: a title, a few words, and a list of prints, each with its picture and its buttons */
+section {
+  padding: clamp(34px, 4.6vw, 72px) var(--side) clamp(40px, 5vw, 80px);
+}
+section,
+#mouse-pad {
+  scroll-margin-top: 10px;
+}
+h2 {
+  font-size: clamp(30px, 3.3vw, 52px);
+}
+.about {
+  max-width: 34em;
+  margin-top: 8px;
+  font-size: 19px;
+  text-wrap: pretty;
+}
+.list {
+  display: grid;
+  gap: clamp(24px, 3.6vw, 60px);
+  margin-top: clamp(26px, 3vw, 46px);
+}
+h3 {
+  font-size: 24px;
+  margin-top: 18px;
+}
+.show {
+  position: relative;
+}
+.show img {
+  width: 100%;
+  height: auto;
+}
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.button {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 11px 18px 13px;
+  border-radius: 16px;
+  background: var(--pink);
+  color: #fff;
+  box-shadow: 0 5px 0 #0007;
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.button b {
+  font-weight: 800;
+  font-size: 18px;
+}
+.button small {
+  font-size: 15px;
+  font-weight: 600;
+}
+/* "0.4 MB" reads from left to right, the same with Arabic letters from right to left: its own letters decide */
+[dir="rtl"] .button small {
+  unicode-bidi: plaintext;
+}
+.button.second {
+  background: var(--second);
+  color: var(--on-second);
+}
+.button:focus-visible {
+  box-shadow: 0 0 0 3px #fff;
+}
+.button:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #0007;
+}
+
+/* Posters hang on the wall, between two wooden bars */
+.wall {
+  background: var(--wall);
+}
+.posters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1500px;
+}
+.posters .show {
+  padding-top: 34px;
+}
+.posters img {
+  border-inline: 1px solid var(--frame);
+}
+.posters .show::before,
+.posters .show::after {
+  content: "";
+  display: block;
+  height: 12px;
+  margin-inline: -7px;
+  border-radius: 6px;
+  background: #9a5c25;
+  position: relative;
+  z-index: 1;
+}
+.cord {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 36px;
+  overflow: visible;
+}
+
+/* Desk mats and mouse pads lie on the desk */
+.desk {
+  background: #98500a;
+  color: #fff6df;
+}
+.desk .two {
+  margin-top: clamp(50px, 6vw, 90px);
+}
+.desk .second {
+  background: var(--plum);
+  color: #fff;
+}
+.desk .button:focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 3px var(--plum);
+}
+.desk .show img {
+  border-radius: clamp(8px, 1vw, 16px);
+  box-shadow: 0 5px 0 #4f2703;
+}
+.mats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pads {
+  grid-template-columns: repeat(2, minmax(0, 460px));
+}
+/* a keyboard and a mouse, on the picture of the mat */
+.things {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sheets of paper: both sides beside each other */
+.sheets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1300px;
+}
+.sheets .show {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sheets img {
+  border: 1px solid var(--frame);
+}
+
+/* How to print it */
+.how {
+  background: var(--wall);
+}
+.how ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 22px clamp(24px, 3.6vw, 60px);
+  margin-top: 20px;
+}
+.how b {
+  display: block;
+  font-weight: 800;
+  font-size: 20px;
+}
+.how .about {
+  margin-top: 24px;
+}
+
+/* The end of the page */
+.end {
+  background: var(--plum);
+  color: #fff;
+  padding: 18px var(--side) 22px;
+  font-size: 17px;
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+}
+.end a {
+  font-weight: 800;
+}
+.end p {
+  max-width: 90ch;
+}
+.end .go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+.end .go a {
+  display: inline-block;
+  padding-block: 10px;
+  font-size: 19px;
+}
+.end .languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.end .languages > * {
+  min-width: 44px;
+  padding-block: 10px;
+}
+.end :focus-visible {
+  outline-color: #fff;
+  box-shadow: none;
+}
+
+/* Other window sizes, from wide to narrow */
+@media (min-width: 1900px) {
+  body {
+    font-size: 20px;
+  }
+}
+/* sun and cloud go where the prints leave room for them */
+@media (min-width: 1081px) {
+  .scene > circle {
+    transform: translate(14px, -52px);
+  }
+  .cloud {
+    transform: translate(24px, -36px);
+  }
+  /* from right to left, the words stand there, and the prints on the other side */
+  [dir="rtl"] .scene > circle {
+    transform: translate(-570px, -52px);
+  }
+  [dir="rtl"] .cloud {
+    transform: translate(-323px, -36px);
+  }
+}
+@media (min-width: 2100px) {
+  .scene > circle {
+    transform: translate(14px, -36px);
+  }
+}
+@media (max-width: 1180px), (min-width: 2100px) {
+  .cloud {
+    display: none;
+  }
+}
+/* No room beside the words, so the line goes below them. The figure stands at its end. */
+@media (max-width: 1080px) {
+  .top {
+    grid-template-areas:
+      "house title"
+      "intro intro"
+      "link link"
+      "prints prints";
+    grid-template-rows: auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 14px var(--side) 0;
+  }
+  .home {
+    margin: 3px 0 0;
+    margin-inline-start: 3px;
+  }
+  h1 {
+    align-self: center;
+    font-size: clamp(23px, 7.5vw, 50px);
+  }
+  .top p {
+    max-width: 38em;
+    margin-top: 8px;
+  }
+  .scene {
+    height: 150px;
+  }
+  /* --room: what the four prints have together. --unit: the width of the poster, and the others are as wide as they are
+     in life, compared with it. --gap: between two prints. --start: where the first one hangs. */
+  .wash {
+    --figure: 150px;
+    --room: calc(100vw - 2 * var(--side) - var(--figure));
+    --unit: min(114px, var(--room) / 4.9);
+    --gap: calc((var(--room) - var(--unit) * 4.37) / 3);
+    --start: var(--side);
+    aspect-ratio: auto;
+    height: calc(var(--unit) * 1.414 + 62px);
+    margin: 24px calc(-1 * var(--side)) 0;
+    width: auto;
+    justify-self: stretch;
+  }
+  /* the figure stays on the right, and there the line begins */
+  [dir="rtl"] .wash {
+    --start: calc(var(--side) + var(--figure));
+  }
+  .wash > svg {
+    height: 120px;
+    top: -19px;
+    left: -4%;
+    width: 108%;
+  }
+  .posts {
+    display: none;
+  }
+  .p1 {
+    inset-inline-start: var(--start);
+    top: 8px;
+    width: var(--unit);
+    rotate: calc(3deg * var(--lean));
+  }
+  .p2 {
+    inset-inline-start: calc(var(--start) + var(--unit) + var(--gap));
+    top: 16px;
+    width: calc(var(--unit) * 1.54);
+    rotate: calc(1deg * var(--lean));
+  }
+  .p3 {
+    inset-inline-start: calc(var(--start) + var(--unit) * 2.54 + var(--gap) * 2);
+    top: 18px;
+    width: var(--unit);
+    rotate: calc(-1deg * var(--lean));
+  }
+  .p4 {
+    inset-inline-start: calc(var(--start) + var(--unit) * 3.54 + var(--gap) * 3);
+    top: 14px;
+    width: calc(var(--unit) * 0.82);
+    rotate: calc(-2deg * var(--lean));
+  }
+}
+@media (max-width: 860px) {
+  .mats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .posters .files {
+    gap: 12px 10px;
+  }
+}
+/* still three sheets in a row, but only the first side of each */
+@media (min-width: 561px) and (max-width: 860px) {
+  .sheets .show {
+    display: block;
+  }
+  .sheets img + img {
+    display: none;
+  }
+}
+/* On a phone: the picture, and the buttons beside it */
+@media (max-width: 560px) {
+  /* the line needs all the room, so the figure stays away */
+  .wash {
+    --side: 14px;
+    --figure: 0px;
+    margin-inline: calc(-1 * max(16px, 5vw));
+  }
+  .scene > circle,
+  .scene > g:last-of-type {
+    display: none;
+  }
+  .tag {
+    font-size: 14px;
+    padding: 5px 8px 7px;
+    border-radius: 10px;
+  }
+  :root:not(:lang(en)) .tag {
+    /* Keep a long word on its own print, even on the narrowest phones. */
+    max-width: var(--unit);
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  #mouse-pad {
+    scroll-margin-top: 34px;
+  }
+  .posters,
+  .pads,
+  .sheets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .posters li,
+  .pads li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(16px, 5vw, 32px);
+  }
+  .posters .show,
+  .pads .show {
+    grid-row: 1/3;
+  }
+  .posters .show {
+    margin-inline: 7px;
+  }
+  .pads li {
+    align-items: center;
+  }
+  :is(.posters, .pads) h3 {
+    align-self: end;
+  }
+  .posters h3 {
+    margin-top: 60px;
+  }
+  .pads h3 {
+    margin-top: 0;
+  }
+  :is(.posters, .pads) .files {
+    flex-direction: column;
+    align-self: start;
+  }
+}
+@media (max-width: 400px) {
+  .button {
+    padding-inline: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 359px) {
+  .tag {
+    padding-inline: 6px;
+  }
+  /* The unbroken “Sheet of” can be wider in the system font while the web font loads. */
+  .p4 .tag:lang(en) {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+}
+/* colours chosen by the reader take away backgrounds and shadows, so there are lines instead */
+@media (forced-colors: active) {
+  .button,
+  .show img,
+  .paper,
+  .tag {
+    border: 1px solid;
+  }
+}
+</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+:root{--head:"Bagel Fat One","Baloo Bhaijaan 2",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Noto Sans Arabic",system-ui,sans-serif}</style>
+<script>
+// Light or dark, as picked on the page of the course. It runs before the page is drawn, so nothing flashes.
+try {
+  const theme = JSON.parse(localStorage.getItem('learn-rattle.theme'));
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+} catch {} // no storage, or something strange in it: then the page does what the system says
+</script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../index.html" aria-label="صفحة البداية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500"/></svg></a>
+<h1>Rattle لجدارك ومكتبك</h1>
+<p>أخرج الملخص من شاشتك. نزّل ملف PDF لطابعتك أو لمطبعة، أو صورة PNG لمتجر طباعة عبر الإنترنت.</p>
+<p class="help"><a href="#how">كيف تطبعه</a></p>
+<nav class="wash" aria-label="المطبوعات"><svg viewBox="0 0 600 250" preserveAspectRatio="none" aria-hidden="true"><g class="posts" stroke-linecap="round"><path d="M12 246V18M588 246V18" stroke="#8a5220" stroke-width="13"/><path d="M15.500 246V22M591.500 246V22" stroke="#6b3b14" stroke-width="4"/></g><path class="rope" d="M12 38Q300 98 588 38" fill="none" stroke="#7a4a1e" stroke-width="3" vector-effect="non-scaling-stroke"/><g class="posts" stroke="#ffe9b0" stroke-width="6" stroke-linecap="round"><path d="M4 38h16M580 38h16"/></g></svg>
+<a class="get p1" href="#poster"><span class="paper"><img src="../../prints/poster-bright.webp" width="760" height="1075" alt=""></span><span class="tag">ملصق</span></a>
+<a class="get p2" href="#desk-mat"><span class="paper"><img src="../../prints/desk-mat-dark.webp" width="1368" height="608" alt=""></span><span class="tag">لوحة مكتب</span></a>
+<a class="get p3" href="#mouse-pad"><span class="paper"><img src="../../prints/mouse-pad-bright.webp" width="760" height="638" alt=""></span><span class="tag">لوحة فأرة</span></a>
+<a class="get p4" href="#sheet"><span class="paper"><img src="../../prints/sheet-bright-1.webp" width="620" height="877" alt=""></span><span class="tag">ورقة A4</span></a></nav>
+<svg class="scene" viewBox="-300 -150 340 160" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="-128" cy="-84" r="24" fill="#fffbe0"/><circle cx="-128" cy="-84" r="34.08" fill="#fffbe0" opacity=".38"/><g class="cloud"><path transform="translate(-262 -112) scale(1)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/></g><path d="M-250 4C-233 -19.4 -216 -28.75 -210.9 -36.56L-205.8 -74Q-165 -78 -124.2 -74L-119.1 -36.56C-114 -28.75 -97 -19.4 -80 4z" fill="var(--far)"/><path d="M-154.8 -76Q-139.5 -75.5 -124.2 -74L-119.1 -36.56C-114 -28.75 -97 -19.4 -80 4H-165C-144.6 -27.20 -161.6 -42.8 -154.8 -76z" fill="var(--mid)" opacity=".45"/><path d="M-60 4C-40 -27.2 -20 -39.68 -14 -50.08L-8 -100Q40 -104 88 -100L94 -50.08C100 -39.68 120 -27.2 140 4z" fill="var(--far)"/><path d="M52.00 -102Q70 -101.5 88 -100L94 -50.08C100 -39.68 120 -27.2 140 4H40C64 -37.6 44 -58.4 52.00 -102z" fill="var(--mid)" opacity=".45"/><path d="M-470 4C-451 -14 -432 -21.2 -426.3 -27.20L-420.6 -56Q-375 -60 -329.4 -56L-323.7 -27.20C-318 -21.2 -299 -14 -280 4z" fill="var(--far)"/><path d="M-363.6 -58Q-346.5 -57.5 -329.4 -56L-323.7 -27.20C-318 -21.2 -299 -14 -280 4H-375C-352.2 -20 -371.2 -32 -363.6 -58z" fill="var(--mid)" opacity=".45"/><path d="M-150 4C-141.6 -5 -133.2 -8.6 -130.68 -11.60L-128.16 -26Q-108 -30 -87.84 -26L-85.32 -11.60C-82.8 -8.6 -74.39 -5 -66 4z" fill="var(--mid)"/><path d="M-102.96 -28Q-95.4 -27.5 -87.84 -26L-85.32 -11.60C-82.8 -8.6 -74.39 -5 -66 4H-108C-97.92 -8 -106.32 -14 -102.96 -28z" fill="var(--near)" opacity=".45"/><path d="M-3000 0H400V40H-3000z" fill="var(--near)"/><g transform="translate(-30 6) scale(1.75)"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.50"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.50" rx="3.70"/><rect x="-32" y="-47" width="8.50" height="7" rx="3.50"/><rect x="-31" y="-52" width="6.50" height="6" rx="3"/></g></g></g><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin1"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin1)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.50h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.50"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></g></svg>
+</header>
+<main>
+<section class="wall" id="poster">
+<h2>ملصق</h2>
+<p class="about">عشرة من الجداول الخمسة عشر، وهي التي تحتاجها كل يوم. علّقه بجانب شاشتك. مقاسه A2 أي 42 × 59.4 سم (16.5 × 23.4 بوصة). يمكنك طباعته أكبر بمقاس A1 ويبقى واضحاً. أما على A3 فتصغر الحروف. والنسخة البسيطة تستهلك حبراً أقل بكثير.</p>
+<ul class="list posters">
+<li class="bright"><div class="show"><svg class="cord" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path d="M20 36 150 4 280 36" fill="none" stroke="#9a5c25" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><img src="../../prints/poster-bright.webp" width="760" height="1075" alt="الملصق بسماء ذهبية، وأسفلها الجداول على طبقات من الصخر البني."></div><h3>فاتح</h3><div class="files"><a class="button" href="../../prints/rattle-poster-bright.pdf" download aria-label="PDF، ملصق فاتح، 0.4 م.ب"><b>PDF</b> <small>0.4 م.ب</small></a><a class="button second" href="../../prints/rattle-poster-bright.png" download aria-label="PNG، ملصق فاتح، 2.5 م.ب"><b>PNG</b> <small>2.5 م.ب</small></a></div></li>
+<li class="dark"><div class="show"><svg class="cord" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path d="M20 36 150 4 280 36" fill="none" stroke="#9a5c25" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><img src="../../prints/poster-dark.webp" width="760" height="1075" alt="الملصق ليلاً، مع قمر ونجوم."></div><h3>داكن</h3><div class="files"><a class="button" href="../../prints/rattle-poster-dark.pdf" download aria-label="PDF، ملصق داكن، 0.4 م.ب"><b>PDF</b> <small>0.4 م.ب</small></a><a class="button second" href="../../prints/rattle-poster-dark.png" download aria-label="PNG، ملصق داكن، 2.6 م.ب"><b>PNG</b> <small>2.6 م.ب</small></a></div></li>
+<li class="plain"><div class="show"><svg class="cord" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true"><path d="M20 36 150 4 280 36" fill="none" stroke="#9a5c25" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><img src="../../prints/poster-plain.webp" width="760" height="1075" alt="الملصق بالأسود على الأبيض. الشخصية والكود فقط بالألوان."></div><h3>بسيط</h3><div class="files"><a class="button" href="../../prints/rattle-poster-plain.pdf" download aria-label="PDF، ملصق بسيط، 0.4 م.ب"><b>PDF</b> <small>0.4 م.ب</small></a><a class="button second" href="../../prints/rattle-poster-plain.png" download aria-label="PNG، ملصق بسيط، 2.3 م.ب"><b>PNG</b> <small>2.3 م.ب</small></a></div></li>
+</ul>
+</section>
+<section class="desk" id="desk-mat">
+<h2>لوحة مكتب</h2>
+<p class="about">الملخص السريع كله تحت لوحة مفاتيحك، بمقاس 90 × 40 سم (35.4 × 15.7 بوصة). النصوص في الأعلى. ضع لوحة مفاتيحك عند الحافة الأمامية لتقرأ معظمها بسهولة.</p>
+<ul class="list mats">
+<li class="bright"><div class="show"><img src="../../prints/desk-mat-bright.webp" width="1368" height="608" alt="لوحة المكتب الفاتحة، وعليها لوحة مفاتيح وفأرة في نصفها السفلي." loading="lazy"><svg class="things" viewBox="0 0 900 400" aria-hidden="true"><rect x="318" y="274" width="372" height="112" rx="10" fill="#2b1038"/><rect x="318" y="270" width="372" height="110" rx="10" fill="#4a2a5c"/><g fill="#f3e9f7"><rect x="326" y="278" width="17" height="15" rx="3"/><rect x="347" y="278" width="17" height="15" rx="3"/><rect x="368" y="278" width="17" height="15" rx="3"/><rect x="389" y="278" width="17" height="15" rx="3"/><rect x="410" y="278" width="17" height="15" rx="3"/><rect x="431" y="278" width="17" height="15" rx="3"/><rect x="452" y="278" width="17" height="15" rx="3"/><rect x="473" y="278" width="17" height="15" rx="3"/><rect x="494" y="278" width="17" height="15" rx="3"/><rect x="515" y="278" width="17" height="15" rx="3"/><rect x="536" y="278" width="17" height="15" rx="3"/><rect x="557" y="278" width="17" height="15" rx="3"/><rect x="578" y="278" width="17" height="15" rx="3"/><rect x="599" y="278" width="17" height="15" rx="3"/><rect x="620" y="278" width="17" height="15" rx="3"/><rect x="641" y="278" width="17" height="15" rx="3"/><rect x="662" y="278" width="17" height="15" rx="3"/><rect x="326" y="298" width="17" height="15" rx="3"/><rect x="347" y="298" width="17" height="15" rx="3"/><rect x="368" y="298" width="17" height="15" rx="3"/><rect x="389" y="298" width="17" height="15" rx="3"/><rect x="410" y="298" width="17" height="15" rx="3"/><rect x="431" y="298" width="17" height="15" rx="3"/><rect x="452" y="298" width="17" height="15" rx="3"/><rect x="473" y="298" width="17" height="15" rx="3"/><rect x="494" y="298" width="17" height="15" rx="3"/><rect x="515" y="298" width="17" height="15" rx="3"/><rect x="536" y="298" width="17" height="15" rx="3"/><rect x="557" y="298" width="17" height="15" rx="3"/><rect x="578" y="298" width="17" height="15" rx="3"/><rect x="599" y="298" width="17" height="15" rx="3"/><rect x="620" y="298" width="17" height="15" rx="3"/><rect x="641" y="298" width="17" height="15" rx="3"/><rect x="662" y="298" width="17" height="15" rx="3"/><rect x="326" y="318" width="17" height="15" rx="3"/><rect x="347" y="318" width="17" height="15" rx="3"/><rect x="368" y="318" width="17" height="15" rx="3"/><rect x="389" y="318" width="17" height="15" rx="3"/><rect x="410" y="318" width="17" height="15" rx="3"/><rect x="431" y="318" width="17" height="15" rx="3"/><rect x="452" y="318" width="17" height="15" rx="3"/><rect x="473" y="318" width="17" height="15" rx="3"/><rect x="494" y="318" width="17" height="15" rx="3"/><rect x="515" y="318" width="17" height="15" rx="3"/><rect x="536" y="318" width="17" height="15" rx="3"/><rect x="557" y="318" width="17" height="15" rx="3"/><rect x="578" y="318" width="17" height="15" rx="3"/><rect x="599" y="318" width="17" height="15" rx="3"/><rect x="620" y="318" width="17" height="15" rx="3"/><rect x="641" y="318" width="17" height="15" rx="3"/><rect x="662" y="318" width="17" height="15" rx="3"/><rect x="326" y="338" width="17" height="15" rx="3"/><rect x="347" y="338" width="17" height="15" rx="3"/><rect x="368" y="338" width="17" height="15" rx="3"/><rect x="389" y="338" width="17" height="15" rx="3"/><rect x="410" y="338" width="17" height="15" rx="3"/><rect x="431" y="338" width="17" height="15" rx="3"/><rect x="452" y="338" width="17" height="15" rx="3"/><rect x="473" y="338" width="17" height="15" rx="3"/><rect x="494" y="338" width="17" height="15" rx="3"/><rect x="515" y="338" width="17" height="15" rx="3"/><rect x="536" y="338" width="17" height="15" rx="3"/><rect x="557" y="338" width="17" height="15" rx="3"/><rect x="578" y="338" width="17" height="15" rx="3"/><rect x="599" y="338" width="17" height="15" rx="3"/><rect x="620" y="338" width="17" height="15" rx="3"/><rect x="641" y="338" width="17" height="15" rx="3"/><rect x="662" y="338" width="17" height="15" rx="3"/><rect x="326" y="358" width="17" height="15" rx="3"/><rect x="347" y="358" width="17" height="15" rx="3"/><rect x="368" y="358" width="17" height="15" rx="3"/><rect x="389" y="358" width="143" height="15" rx="3"/><rect x="536" y="358" width="17" height="15" rx="3"/><rect x="561" y="358" width="17" height="15" rx="3"/><rect x="582" y="358" width="17" height="15" rx="3"/><rect x="603" y="358" width="17" height="15" rx="3"/><rect x="624" y="358" width="17" height="15" rx="3"/><rect x="645" y="358" width="17" height="15" rx="3"/></g><rect x="757" y="276" width="62" height="104" rx="30" fill="#2b1038"/><rect x="757" y="272" width="62" height="104" rx="30" fill="#f3e9f7"/><path d="M788 273v36M757 318q31-12 62 0" stroke="#b9a3c6" stroke-width="3" fill="none"/><rect x="783" y="286" width="10" height="20" rx="5" fill="#c4145f"/></svg></div><h3>فاتح</h3><div class="files"><a class="button" href="../../prints/rattle-desk-mat-bright.pdf" download aria-label="PDF، لوحة مكتب فاتحة، 0.5 م.ب"><b>PDF</b> <small>0.5 م.ب</small></a><a class="button second" href="../../prints/rattle-desk-mat-bright.png" download aria-label="PNG، لوحة مكتب فاتحة، 3.8 م.ب"><b>PNG</b> <small>3.8 م.ب</small></a></div></li>
+<li class="dark"><div class="show"><img src="../../prints/desk-mat-dark.webp" width="1368" height="608" alt="لوحة المكتب الداكنة، وعليها لوحة مفاتيح وفأرة في نصفها السفلي." loading="lazy"><svg class="things" viewBox="0 0 900 400" aria-hidden="true"><rect x="318" y="274" width="372" height="112" rx="10" fill="#2b1038"/><rect x="318" y="270" width="372" height="110" rx="10" fill="#4a2a5c"/><g fill="#f3e9f7"><rect x="326" y="278" width="17" height="15" rx="3"/><rect x="347" y="278" width="17" height="15" rx="3"/><rect x="368" y="278" width="17" height="15" rx="3"/><rect x="389" y="278" width="17" height="15" rx="3"/><rect x="410" y="278" width="17" height="15" rx="3"/><rect x="431" y="278" width="17" height="15" rx="3"/><rect x="452" y="278" width="17" height="15" rx="3"/><rect x="473" y="278" width="17" height="15" rx="3"/><rect x="494" y="278" width="17" height="15" rx="3"/><rect x="515" y="278" width="17" height="15" rx="3"/><rect x="536" y="278" width="17" height="15" rx="3"/><rect x="557" y="278" width="17" height="15" rx="3"/><rect x="578" y="278" width="17" height="15" rx="3"/><rect x="599" y="278" width="17" height="15" rx="3"/><rect x="620" y="278" width="17" height="15" rx="3"/><rect x="641" y="278" width="17" height="15" rx="3"/><rect x="662" y="278" width="17" height="15" rx="3"/><rect x="326" y="298" width="17" height="15" rx="3"/><rect x="347" y="298" width="17" height="15" rx="3"/><rect x="368" y="298" width="17" height="15" rx="3"/><rect x="389" y="298" width="17" height="15" rx="3"/><rect x="410" y="298" width="17" height="15" rx="3"/><rect x="431" y="298" width="17" height="15" rx="3"/><rect x="452" y="298" width="17" height="15" rx="3"/><rect x="473" y="298" width="17" height="15" rx="3"/><rect x="494" y="298" width="17" height="15" rx="3"/><rect x="515" y="298" width="17" height="15" rx="3"/><rect x="536" y="298" width="17" height="15" rx="3"/><rect x="557" y="298" width="17" height="15" rx="3"/><rect x="578" y="298" width="17" height="15" rx="3"/><rect x="599" y="298" width="17" height="15" rx="3"/><rect x="620" y="298" width="17" height="15" rx="3"/><rect x="641" y="298" width="17" height="15" rx="3"/><rect x="662" y="298" width="17" height="15" rx="3"/><rect x="326" y="318" width="17" height="15" rx="3"/><rect x="347" y="318" width="17" height="15" rx="3"/><rect x="368" y="318" width="17" height="15" rx="3"/><rect x="389" y="318" width="17" height="15" rx="3"/><rect x="410" y="318" width="17" height="15" rx="3"/><rect x="431" y="318" width="17" height="15" rx="3"/><rect x="452" y="318" width="17" height="15" rx="3"/><rect x="473" y="318" width="17" height="15" rx="3"/><rect x="494" y="318" width="17" height="15" rx="3"/><rect x="515" y="318" width="17" height="15" rx="3"/><rect x="536" y="318" width="17" height="15" rx="3"/><rect x="557" y="318" width="17" height="15" rx="3"/><rect x="578" y="318" width="17" height="15" rx="3"/><rect x="599" y="318" width="17" height="15" rx="3"/><rect x="620" y="318" width="17" height="15" rx="3"/><rect x="641" y="318" width="17" height="15" rx="3"/><rect x="662" y="318" width="17" height="15" rx="3"/><rect x="326" y="338" width="17" height="15" rx="3"/><rect x="347" y="338" width="17" height="15" rx="3"/><rect x="368" y="338" width="17" height="15" rx="3"/><rect x="389" y="338" width="17" height="15" rx="3"/><rect x="410" y="338" width="17" height="15" rx="3"/><rect x="431" y="338" width="17" height="15" rx="3"/><rect x="452" y="338" width="17" height="15" rx="3"/><rect x="473" y="338" width="17" height="15" rx="3"/><rect x="494" y="338" width="17" height="15" rx="3"/><rect x="515" y="338" width="17" height="15" rx="3"/><rect x="536" y="338" width="17" height="15" rx="3"/><rect x="557" y="338" width="17" height="15" rx="3"/><rect x="578" y="338" width="17" height="15" rx="3"/><rect x="599" y="338" width="17" height="15" rx="3"/><rect x="620" y="338" width="17" height="15" rx="3"/><rect x="641" y="338" width="17" height="15" rx="3"/><rect x="662" y="338" width="17" height="15" rx="3"/><rect x="326" y="358" width="17" height="15" rx="3"/><rect x="347" y="358" width="17" height="15" rx="3"/><rect x="368" y="358" width="17" height="15" rx="3"/><rect x="389" y="358" width="143" height="15" rx="3"/><rect x="536" y="358" width="17" height="15" rx="3"/><rect x="561" y="358" width="17" height="15" rx="3"/><rect x="582" y="358" width="17" height="15" rx="3"/><rect x="603" y="358" width="17" height="15" rx="3"/><rect x="624" y="358" width="17" height="15" rx="3"/><rect x="645" y="358" width="17" height="15" rx="3"/></g><rect x="757" y="276" width="62" height="104" rx="30" fill="#2b1038"/><rect x="757" y="272" width="62" height="104" rx="30" fill="#f3e9f7"/><path d="M788 273v36M757 318q31-12 62 0" stroke="#b9a3c6" stroke-width="3" fill="none"/><rect x="783" y="286" width="10" height="20" rx="5" fill="#c4145f"/></svg></div><h3>داكن</h3><div class="files"><a class="button" href="../../prints/rattle-desk-mat-dark.pdf" download aria-label="PDF، لوحة مكتب داكنة، 0.5 م.ب"><b>PDF</b> <small>0.5 م.ب</small></a><a class="button second" href="../../prints/rattle-desk-mat-dark.png" download aria-label="PNG، لوحة مكتب داكنة، 3.8 م.ب"><b>PNG</b> <small>3.8 م.ب</small></a></div></li>
+</ul>
+<h2 class="two" id="mouse-pad">لوحة فأرة</h2>
+<p class="about">الوعود والعلامات والأسماء والمنطق، على مقاس 23.5 × 19.7 سم (9.25 × 7.75 بوصة).</p>
+<ul class="list pads">
+<li class="bright"><div class="show"><img src="../../prints/mouse-pad-bright.webp" width="760" height="638" alt="لوحة الفأرة الفاتحة: أربعة جداول، وأسفلها الوادي." loading="lazy"></div><h3>فاتح</h3><div class="files"><a class="button" href="../../prints/rattle-mouse-pad-bright.pdf" download aria-label="PDF، لوحة فأرة فاتحة، 0.2 م.ب"><b>PDF</b> <small>0.2 م.ب</small></a><a class="button second" href="../../prints/rattle-mouse-pad-bright.png" download aria-label="PNG، لوحة فأرة فاتحة، 0.7 م.ب"><b>PNG</b> <small>0.7 م.ب</small></a></div></li>
+<li class="dark"><div class="show"><img src="../../prints/mouse-pad-dark.webp" width="760" height="638" alt="لوحة الفأرة الداكنة: أربعة جداول، وأسفلها الوادي." loading="lazy"></div><h3>داكن</h3><div class="files"><a class="button" href="../../prints/rattle-mouse-pad-dark.pdf" download aria-label="PDF، لوحة فأرة داكنة، 0.2 م.ب"><b>PDF</b> <small>0.2 م.ب</small></a><a class="button second" href="../../prints/rattle-mouse-pad-dark.png" download aria-label="PNG، لوحة فأرة داكنة، 0.7 م.ب"><b>PNG</b> <small>0.7 م.ب</small></a></div></li>
+</ul>
+</section>
+<section id="sheet">
+<h2>ورقة للطباعة</h2>
+<p class="about">الملخص السريع كله على وجهي ورقة A4 واحدة. النسخة الداكنة أجمل على الشاشة منها على الورق.</p>
+<ul class="list sheets">
+<li class="bright"><div class="show"><img src="../../prints/sheet-bright-1.webp" width="620" height="877" alt="الورقة الفاتحة، الصفحة الأولى." loading="lazy"><img src="../../prints/sheet-bright-2.webp" width="620" height="877" alt="الصفحة الثانية." loading="lazy"></div><h3>فاتح</h3><div class="files"><a class="button" href="../../cheatsheet/rattle-cheat-sheet.pdf" download aria-label="PDF، ورقة فاتحة، 0.5 م.ب"><b>PDF</b> <small>0.5 م.ب</small></a></div></li>
+<li class="dark"><div class="show"><img src="../../prints/sheet-dark-1.webp" width="620" height="877" alt="الورقة الداكنة، الصفحة الأولى." loading="lazy"><img src="../../prints/sheet-dark-2.webp" width="620" height="877" alt="الصفحة الثانية." loading="lazy"></div><h3>داكن</h3><div class="files"><a class="button" href="../../prints/rattle-cheat-sheet-dark.pdf" download aria-label="PDF، ورقة داكنة، 0.5 م.ب"><b>PDF</b> <small>0.5 م.ب</small></a></div></li>
+<li class="plain"><div class="show"><img src="../../prints/sheet-plain-1.webp" width="620" height="877" alt="الورقة البسيطة، الصفحة الأولى." loading="lazy"><img src="../../prints/sheet-plain-2.webp" width="620" height="877" alt="الصفحة الثانية." loading="lazy"></div><h3>بسيط</h3><div class="files"><a class="button" href="../../prints/rattle-cheat-sheet-plain.pdf" download aria-label="PDF، ورقة بسيطة، 0.4 م.ب"><b>PDF</b> <small>0.4 م.ب</small></a></div></li>
+</ul>
+</section>
+<section class="how" id="how">
+<h2>كيف تطبعه</h2>
+<ol>
+<li><b>في المنزل</b><p>نزّل ملف PDF من <a href="#sheet">ورقة للطباعة</a> واطبعه على الوجهين. إن لم يكن ورقك A4، اختر «ملاءمة للصفحة». الملصق ولوحة المكتب أكبر من ذلك بكثير وستبدو حروفهما دقيقة جداً.</p></li>
+<li><b>في مطبعة</b>أحضر ملف PDF الخاص بالملصق واطلب مقاس A2 أو A1. وفي الولايات المتحدة اطلب 18 × 24 بوصة. إن وُجدت حافة بيضاء يمكن قصّها، ومعها حتى 5&nbsp;مم (0.2&nbsp;بوصة) من الصورة دون فقدان أي كلمة.</li>
+<li><b>عبر الإنترنت</b>المواقع التي تطبع لوحات المكتب والفأرة تطلب عادةً صورة، لذا ارفع ملف PNG. اختر مقاساً قريباً من مقاسنا وافحص المعاينة قبل الدفع للتأكد من ظهور كل الكلمات.</li>
+</ol>
+<p class="about">تبدو الألوان أقل سطوعاً قليلاً على الورق والقماش منها على الشاشة. وإن لم تقبل المطبعة ملف PDF، قدّم لها ملف PNG.</p>
+</section>
+</main>
+<footer class="end">
+<p>هذا الموقع غير رسمي. لم تصنعه Anthropic ولم تراجعه. Rattle جديدة تماماً ولا يزال نحو عقودها يتغير، فانظر إلى التاريخ على مطبوعتك.</p>
+<p>المقاطع البرمجية الأطول مأخوذة من <a href="https://github.com/anthropics/rattle">المستودع الرسمي</a>. Copyright 2026 Anthropic PBC, <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/LICENSE">Apache License 2.0</a>.</p>
+<p class="go"><a href="../cheatsheet/index.html">انتقل إلى الملخص السريع</a><a href="../index.html">العودة إلى صفحة البداية</a></p><nav class="languages" aria-label="اللغة"><a lang="en" hreflang="en" dir="ltr" href="../../prints/index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../../nl/prints/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/prints/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/prints/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/prints/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../../ru/prints/index.html">Русский</a> <span lang="ar" dir="rtl" aria-current="true">العربية</span> <a lang="fa" hreflang="fa" dir="rtl" href="../../fa/prints/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/prints/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/prints/index.html">日本語</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/prints/index.html">简体中文</a></nav>
+</footer>
+<script>
+// Somebody picked another theme in another tab, or came back to this page after that
+{
+  const readTheme = () => {
+    let theme;
+    try {
+      theme = JSON.parse(localStorage.getItem('learn-rattle.theme'));
+    } catch {} // then the page does what the system says
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+  };
+  addEventListener('storage', readTheme);
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) readTheme();
+  });
+}
+</script>
+</body>
+</html>

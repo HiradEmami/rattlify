@@ -1,0 +1,64 @@
+<p class="goal">通过给出一个不断变小的数字，证明循环一定会结束。</p>
+
+<p>遍历列表的 <code>for</code> 循环会在列表遍历完时结束，而 <code>while</code> 循环却可能永远跑下去。如果函数标了 <code>#[total]</code>，你就必须证明它不会死循环。</p>
+
+<p>办法是提供一个<strong>度量</strong>：一个每一轮都会变小的自然数。自然数不可能无限变小，所以循环最终必然停止。</p>
+
+<p>这是<a href="#weak-contracts">过弱的契约</a>里的查找函数，现在补上了函数体：</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>问自己两个问题：</p>
+
+<ol>
+<li><strong>什么在每一轮都成立？</strong>位置 <code>i</code> 之前没有等于 key 的元素，否则函数早就返回了。</li>
+<li><strong>什么在变小？</strong>还没看过的元素个数：列表长度减去 <code>i</code>。</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>循环以条件里的第一个变量命名为 <code>loop-i</code>。它的度量就是同名后面加上 <code>-measure</code>。<code>get_elem?</code> 是标准库里 <code>item_at</code> 的名字：返回某个位置上的元素，或者 <code>None</code>。其中的 <code>?</code> 是名字的一部分，不是空洞。</p>
+
+<aside class="note">
+<p class="lead">一个小陷阱</p>
+<p>在不变式里，列表写作 <code>now.items.now</code>；但在度量里，只要写 <code>now.items</code>。度量直接看到的是引用指向的值。</p>
+</aside>
+
+<h2>给循环起个自己的名字</h2>
+
+<p>如果函数里有好几个循环，标签会很管用。如果你写 <code>'scan: while …</code>，那么对应的字段就会叫 <code>scan</code> 和 <code>scan-measure</code>。</p>
+
+<quiz>
+<question>对于 <code>while low &lt; high</code>（每一轮要么让 <code>low</code> 变大，要么让 <code>high</code> 变小），哪个度量合适？</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>两者之间的距离每一轮都在缩小。<code>low</code> 可能变大也可能不变，而两者之和可能变大也可能变小。</why>
+
+<question>你的函数没有标 <code>#[total]</code>，里面有一个 <code>while</code> 循环。你需要写度量吗？</question>
+<wrong>需要，因为每个 <code>while</code> 循环都必须有度量</wrong>
+<wrong>只有当函数有 <code>ensures</code> 时才需要</wrong>
+<right>不需要，因为没有任何承诺保证它会结束</right>
+<why>没有 <code>#[total]</code> 时，函数可以一直运行下去。但如果你想证明关于返回值的内容，仍然需要写不变式。</why>
+</quiz>

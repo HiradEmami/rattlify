@@ -1,0 +1,64 @@
+<p class="goal">إثبات أن الحلقة تنتهي عبر إعطاء عدد يتناقص.</p>
+
+<p>تنتهي حلقة <code>for</code> على قائمة عندما تنتهي القائمة. أما حلقة <code>while</code> فقد تستمر إلى الأبد. وإذا كانت الدالة موسومة بـ <code>#[total]</code>، فعليك إثبات أنها لا تفعل ذلك.</p>
+
+<p>تفعل ذلك باستخدام <strong>مقياس</strong>: عدد طبيعي يصغر في كل تكرار. ولا يمكن لعدد طبيعي أن يتناقص إلى الأبد، لذا لا بد أن تتوقف الحلقة.</p>
+
+<p>إليك دالة البحث من درس <a href="#weak-contracts">العقود الضعيفة</a>، مع جسمها هذه المرة:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>اسأل سؤالين:</p>
+
+<ol>
+<li><strong>ما الذي يبقى صحيحاً في كل تكرار؟</strong> لا يوجد أي عنصر قبل الموضع <code>i</code> يساوي المفتاح، وإلا لكنا أعدنا النتيجة بالفعل.</li>
+<li><strong>ما الذي يتناقص؟</strong> عدد العناصر التي لم نفحصها بعد: طول القائمة ناقص <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>سُمّيت الحلقة <code>loop-i</code> نسبةً إلى أول متغير في شرطها، ويحمل مقياسها الاسم نفسه مع إضافة <code>-measure</code>. الدالة <code>get_elem?</code> هي الاسم الذي تستخدمه المكتبة لـ <code>item_at</code>: فهي تعيد العنصر في موضع معين، أو <code>None</code>. وعلامة <code>?</code> جزء من الاسم، وليست فجوة.</p>
+
+<aside class="note">
+<p class="lead">فخ صغير</p>
+<p>في الثابت، تُكتب القائمة <code>now.items.now</code>. أما في المقياس، فتُكتب <code>now.items</code> فقط؛ لأن المقياس يرى مباشرةً ما يشير إليه المرجع.</p>
+</aside>
+
+<h2>أعطِ الحلقة اسماً من اختيارك</h2>
+
+<p>في الدوال التي تحتوي على عدة حلقات، تكون التسميات مفيدة. إذا كتبت <code>'scan: while …</code>، فسيكون اسم الحقلين <code>scan</code> و<code>scan-measure</code>.</p>
+
+<quiz>
+<question>أي مقياس ينجح مع الحلقة <code>while low &lt; high</code>، حيث يزيد كل تكرار من <code>low</code> أو ينقص من <code>high</code>؟</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>المسافة بينهما تتناقص في كل تكرار. أما <code>low</code> فقد يكبر أو يبقى كما هو، والمجموع قد يزيد أو ينقص.</why>
+
+<question>دالتك ليست موسومة بـ <code>#[total]</code> وتحتوي على حلقة <code>while</code>. هل تحتاج إلى مقياس؟</question>
+<wrong>نعم، لأن كل حلقة <code>while</code> تحتاج إلى مقياس</wrong>
+<wrong>فقط إذا كانت الدالة تحتوي على بند <code>ensures</code></wrong>
+<right>لا، لأنه لا يوجد وعد بأنها ستنتهي</right>
+<why>من دون <code>#[total]</code>، يُسمح للدالة أن تستمر إلى الأبد. لكنها لا تزال تحتاج إلى ثابت إذا أردت إثبات شيء حول نتيجتها.</why>
+</quiz>

@@ -1,0 +1,55 @@
+<p class="goal">读懂并写出一个简短的 AnTT 函数。</p>
+
+<p>AnTT 是绿色部分使用的语言。你只需掌握其中很小一部分，就能走得很远。</p>
+
+<h2>函数</h2>
+
+<pre class="antt" note="not compiled">
+double : ℕ → ℕ
+double n = n + n
+
+scale : ℕ → ℕ → ℕ
+scale factor n = factor * n
+</pre>
+
+<p>每个函数有两行。第一行是它的<strong>类型</strong>：接收什么、返回什么。<code>ℕ → ℕ</code> 的意思是“接收一个自然数，返回一个自然数”。有两个输入时就写两个箭头，最后一个永远是结果类型。第二行是<strong>定义</strong>。</p>
+
+<p>调用函数时，把输入放在函数名后面，用空格隔开：</p>
+
+<table>
+<tr><th>在大多数语言里</th><th>在 AnTT 里</th></tr>
+<tr><td><code>double(5)</code></td><td><code>double 5</code></td></tr>
+<tr><td><code>scale(3, n)</code></td><td><code>scale 3 n</code></td></tr>
+<tr><td><code>double(scale(3, n))</code></td><td><code>double (scale 3 n)</code></td></tr>
+<tr><td><code>|n| n + 1</code>（没有名字的小函数）</td><td><code>λ n. n + 1</code></td></tr>
+</table>
+
+<h2>空格很重要</h2>
+
+<p><strong><code>a + b</code> 是加法，<code>a+b</code> 是一个名字。</strong>AnTT 允许名字里包含符号，所以没有空格的话，它会去找一个叫 <code>a+b</code> 的东西。<code>[ 1, 2 ]</code> 也一样，方括号里面需要留空格。要是遇到奇怪的报错，先检查一下空格。</p>
+
+<h2>输入这些特殊符号</h2>
+
+<table>
+<tr><th>符号</th><th>读作</th><th>含义</th></tr>
+<tr><td><code>≡</code></td><td>等于</td><td>两边相同</td></tr>
+<tr><td><code>≢</code></td><td>不等于</td><td>两边不同</td></tr>
+<tr><td><code>→</code></td><td>到，或蕴含</td><td>从输入到结果，或“如果……那么……”</td></tr>
+<tr><td><code>×</code></td><td>且</td><td>两边都为真</td></tr>
+<tr><td><code>⊎</code></td><td>或</td><td>至少有一边为真</td></tr>
+<tr><td><code>¬</code></td><td>非</td><td>它为假</td></tr>
+<tr><td><code>ℕ</code>、<code>ℤ</code></td><td>自然数、整数</td><td>自然数，以及全体整数</td></tr>
+<tr><td><code>λ</code></td><td>lambda</td><td>没有名字的函数</td></tr>
+<tr><td><code>∷</code></td><td>cons</td><td>把一个元素加到列表最前面</td></tr>
+<tr><td><code>⊤</code>、<code>⊥</code></td><td>真、假（top、bottom）</td><td>永远为真，永远为假</td></tr>
+</table>
+
+<p>有些键盘打这些符号很方便，很多编辑器也能让你输入一段短代码来插入它们。如果不行，直接从这里或<a href="#cheat-sheet">速查表</a>复制就行。</p>
+
+<quiz>
+<question><code>max(a + 1, b)</code> 在 AnTT 里怎么写？</question>
+<wrong><code>max (a+1) b</code></wrong>
+<wrong><code>max(a + 1, b)</code></wrong>
+<right><code>max (a + 1) b</code></right>
+<why><code>+</code> 两边要有空格，第一个输入要用括号括起来，而且不要逗号。</why>
+</quiz>

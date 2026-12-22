@@ -1,0 +1,37 @@
+<p class="goal">explicar o que é um invariante de laço e por que o Rattle não consegue adivinhá-lo.</p>
+
+<p>Código sem laços é fácil de raciocinar. Você o acompanha de cima para baixo, e cada linha acrescenta um fato.</p>
+
+<p>Um laço é diferente. Ele pode rodar 3 vezes ou 3 bilhões de vezes. Ninguém consegue acompanhar todas as voltas, então precisamos de uma única afirmação que cubra <strong>todas</strong> as voltas de uma vez. Ela se chama <strong>invariante de laço</strong>: algo que é verdadeiro antes de o laço começar e continua verdadeiro depois de cada volta.</p>
+
+<h2>Um exemplo do dia a dia</h2>
+
+<p>Você está contando moedas de um monte para um pote e dizendo o número em voz alta enquanto conta. A todo momento, isto é verdade:</p>
+
+<blockquote><p>moedas no pote + moedas que faltam no monte = todas as moedas</p></blockquote>
+
+<p>Isso vale no início, quando o pote está vazio. Cada volta move uma moeda, então continua verdadeiro. No final o monte está vazio, e assim o pote tem todas as moedas. Você provou que contou certo, sem nunca precisar saber quantas moedas existem.</p>
+
+<h2>As três perguntas</h2>
+
+<p>O Rattle transforma um invariante em metas que seguem essa história:</p>
+
+<table>
+<tr><th>Pergunta</th><th>O nome da meta termina em</th></tr>
+<tr><td>É verdadeiro no início?</td><td><code>-init</code></td></tr>
+<tr><td>Se é verdadeiro antes de uma volta, continua verdadeiro depois dela?</td><td><code>-preserved</code></td></tr>
+<tr><td>Quando o laço acaba, isso entrega o que eu prometi?</td><td>muitas vezes <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">O que o laço muda é esquecido</p>
+<p>Para tudo o que o laço muda, só sobram duas coisas depois: o que o seu invariante diz e o fato de que o laço acabou. Suponha que o laço altere os itens de uma lista, mas não o seu comprimento, e que você precise do comprimento mais tarde. Então o invariante precisa dizer que ele continua igual.</p>
+</aside>
+
+<quiz>
+<question>Um laço soma uma lista com um <code>total</code> acumulado. Qual afirmação é o melhor invariante?</question>
+<right><code>total</code> mais a soma do que falta é a soma da lista inteira.</right>
+<wrong><code>total</code> é a soma da lista inteira, em cada volta do laço.</wrong>
+<wrong><code>total</code> é pelo menos tão grande quanto na volta anterior.</wrong>
+<why>“A soma da lista inteira” é falso até o final. “Pelo menos tão grande quanto antes” pode ser verdadeiro, mas não ajuda. “<code>total</code> mais a soma do que falta” está certo o tempo todo e, quando não falta mais nada, diz exatamente o que você quer.</why>
+</quiz>

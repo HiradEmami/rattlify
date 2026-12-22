@@ -1,0 +1,77 @@
+<p class="goal">de eerste helft van de crate schrijven.</p>
+
+<h2>De beschrijving van de crate</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>Hij heeft de standaardbibliotheek nodig, omdat <code>small</code> een <code>Vec</code> opbouwt.</p>
+
+<h2>De code met de contracten</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Twee regels bovenaan zijn nieuw:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> zegt dat deze crate alleen voor 64-bits Linux is bedoeld. Zonder die regel moet elk bewijs ook werken voor computers waar een <code>usize</code> 32 bits is.</li>
+<li><code>ghost { from … use … };</code> importeert een naam voor de contracten in dit bestand. De bibliotheek noemt hem <code>get_elem?</code>, en hier krijgt hij de vriendelijkere naam <code>item_at</code>.</li>
+</ul>
+
+<h2>De spec</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Boven deze definitie heeft het bestand zijn imports nodig. De gids heeft één lang blok dat voor elk bestand werkt, en je kunt het zo overnemen.</p>
+
+<aside class="note">
+<p class="lead">Vergelijk de twee</p>
+<p>De code maakt een lege <code>Vec</code>, loopt door de lijst en voegt elementen toe. De spec zegt in twee regels wat het resultaat <em>is</em>. Iemand die <code>small</code> wil gebruiken, leest alleen de spec.</p>
+</aside>
+
+<quiz>
+<question>Waarom belooft <code>small</code> <code>result ≡ specs.below …</code>, en niet gewoon “elk element van het resultaat is kleiner dan de limiet”?</question>
+<wrong>De zwakkere belofte kan niet in AnTT worden geschreven.</wrong>
+<wrong>Het is korter.</wrong>
+<right>Een lege lijst zou al aan de zwakkere belofte voldoen.</right>
+<why>Denk altijd aan de luiste code. Met de vergelijking kan er niets ontbreken, niets worden toegevoegd en niets in de verkeerde volgorde staan.</why>
+</quiz>

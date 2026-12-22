@@ -1,0 +1,58 @@
+<p class="goal">함수가 끝나는 방식에 맞는 표시 고르기.</p>
+
+<p><code>ensures</code>는 함수가 반환될 때의 일을 말해요. 그런데 정말 반환될까요? 함수 위에 붙이는 표시가 바로 그걸 알려 줘요.</p>
+
+<table>
+<tr><th>적는 표시</th><th>함수는…</th></tr>
+<tr><td>아무것도 없음</td><td>패닉할 수도 있고, 영원히 실행될 수도 있어요. 그래도 메모리 안전해요.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>패닉하지 않아요. 영원히 실행될 수는 있어요.</td></tr>
+<tr><td><code>#[total]</code></td><td>패닉하지 않고, 반드시 끝나요.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>출력하거나, 파일을 읽거나, 프로그램을 종료할 수 있어요.</td></tr>
+</table>
+
+<p><code>#[total]</code>에 좋은 <code>ensures</code>를 더한 것이 가장 강한 약속이에요: <em>함수가 올바른 답을 가지고 반드시 돌아온다.</em></p>
+
+<h2>크레이트 전체에 설정하기</h2>
+
+<p>크레이트의 메인 코드 파일 맨 위에 <code>#![total]</code>을 적으세요. 프로그램이라면 <code>src/main.rt</code>, 라이브러리라면 <code>src/lib.rt</code>예요. <code>!</code>가 하나 더 붙은 점에 주의하세요. 이제 모든 함수가 종료를 보장해야 해요. 특정 함수 하나만 예외로 두려면 그 위에 <code>#[partial]</code>을 붙이면 돼요.</p>
+
+<h2>종료를 보장하는 함수는 왜 출력할 수 없을까요?</h2>
+
+<p>출력은 운영체제에 무언가를 요청하는 일인데, 운영체제가 프로그램을 기다리게 만들 수 있고 어쩌면 영원히 기다리게 할 수도 있어요. 그래서 Rattle은 끝난다고 약속할 수 없어요. 종료를 보장하는 코드는 입출력을 하지 않아요.</p>
+
+<p>그리고 <code>println!</code>을 쓰려면 <code>#[unconfined]</code>가 필요해요. 그 표시가 붙은 <code>main</code>은 무엇이든 할 수 있기 때문에 반대로 아무것도 약속할 수 없어요. 보통은 프로그램을 둘로 나누어 해결해요:</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>중요한 부분에는 계약을 달아요. 출력을 담당하는 부분은 눈으로 직접 확인해도 될 만큼 얇고 단순하게 유지해요.</p>
+
+<aside class="note">
+<p class="lead">스택이 가득 찰 때</p>
+<p>종료를 보장하는 함수라도 스택이나 메모리가 가득 차면 멈출 수 있어요. (<strong>스택</strong>은 아직 실행 중인 함수 호출을 담아 두는 메모리 공간이에요. 호출 안에서 또 호출하는 일이 너무 많이 겹치면 가득 차요.) 어떤 계약도 스택이 가득 차는 것까지는 막을 수 없어요.</p>
+</aside>
+
+<quiz>
+<question>어떤 함수에 <code>#[never_panics]</code>와 강한 <code>ensures</code>가 있지만, 반복문이 절대 끝나지 않아요. 통과할 수 있을까요?</question>
+<wrong>아니요. <code>ensures</code>는 함수가 반환된다는 뜻이에요.</wrong>
+<wrong>아니요. 무한 반복문은 항상 거부돼요.</wrong>
+<right>네. 끝난다고 약속한 적이 없으니까요.</right>
+<why><code>ensures</code>는 함수가 반환될 때만 적용돼요. 반환된다는 증명까지 원한다면 <code>#[total]</code>을 쓰세요.</why>
+
+<question><code>#[total]</code> 함수는 왜 파일을 읽을 수 없을까요?</question>
+<wrong>파일에 잘못되거나 손상된 데이터가 들어 있을 수 있어서</wrong>
+<right>운영체제가 영원히 응답하지 않을 수 있어서</right>
+<wrong>Rattle에는 파일을 읽는 라이브러리가 없어서</wrong>
+<why>시스템 호출은 영원히 기다릴 수 있으므로, 함수가 끝난다고 아무도 증명할 수 없어요.</why>
+</quiz>

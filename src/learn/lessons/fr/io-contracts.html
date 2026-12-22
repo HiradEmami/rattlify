@@ -1,0 +1,49 @@
+<p class="goal">lire ce qu’un contrat peut dire sur les fichiers et les octets qu’un programme manipule.</p>
+
+<p>Jusqu’ici, les contrats parlaient de valeurs. Mais un contrat peut aussi parler de ce qu’un programme <em>fait</em>. Tu te souviens de <code>cat</code>, qui copie son entrée vers sa sortie ? Voici son <code>main</code> :</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>Dans le <a href="#marks">chapitre 4</a>, une fonction avait besoin de <code>#[unconfined]</code> pour les entrées et sorties. Cette marque autorise tout et ne promet donc rien. Il existe une seconde voie, pour les programmes qui veulent promettre quelque chose. Ils n’utilisent pas <code>println!</code>, et leurs clauses <code>io</code> indiquent exactement quelles requêtes ils peuvent faire.</p>
+
+<p>Rattle tient un <strong>journal</strong> de chaque requête qu’un programme envoie au système d’exploitation. Il n’existe que dans les preuves. Les contrats peuvent décrire ce journal :</p>
+
+<table>
+<tr><th>Clause</th><th>Quand elle tient</th></tr>
+<tr><td><code>requires io</code></td><td>Avant l’appel</td></tr>
+<tr><td><code>always io</code></td><td>Après <strong>chaque</strong> requête, y compris en cours de route</td></tr>
+<tr><td><code>ensures io</code></td><td>Quand la fonction se termine</td></tr>
+</table>
+
+<p><code>always io</code> est la clause particulière ici. L’entrée de <code>cat</code> peut ne jamais se terminer, donc une promesse sur la fin ne servirait à rien. <code>always</code> dit qu’à chaque instant, la sortie produite jusque-là est juste.</p>
+
+<p>Les noms <code>Copying</code> et <code>Exits</code> viennent du dossier <code>specs</code> du programme. En mots simples, le contrat de <code>cat</code> dit :</p>
+
+<ul>
+<li><code>always io</code> : à chaque instant, ce qui a été écrit est le début de ce qui a été lu.</li>
+<li><code>ensures io</code> : si <code>main</code> renvoie 0, toute l’entrée a été copiée. S’il renvoie 1, une requête a échoué.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Ce que cela couvre</p>
+<p>Un tel contrat porte sur les requêtes envoyées par le programme. Il ne prouve pas que les octets atteignent réellement le disque. Cela dépend du système d’exploitation et du matériel.</p>
+</aside>
+
+<quiz>
+<question>Pourquoi <code>always io</code> est-il utile pour un programme qui risque de ne jamais s’arrêter ?</question>
+<wrong>Il garantit que le programme finira par s’arrêter à un moment donné.</wrong>
+<wrong>Il permet au programme d’écrire sa sortie par plus gros blocs.</wrong>
+<right>Sa promesse tient en permanence, et pas seulement à la fin.</right>
+<why><code>ensures</code> ne compte que lorsque la fonction renvoie un résultat. Pour un serveur ou une copie sans fin, tu veux savoir que tout est juste <em>jusqu’ici</em>.</why>
+</quiz>

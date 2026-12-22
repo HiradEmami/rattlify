@@ -1,0 +1,86 @@
+<p class="goal">retrouver n’importe quel élément de syntaxe en quelques secondes.</p>
+
+<p>Ceci est la version courte. Il existe aussi <a href="page:cheatsheet">une antisèche plus complète</a> sur une page dédiée, où tu peux faire des recherches, imprimer et télécharger.</p>
+
+<h2>Clauses et marques</h2>
+
+<table>
+<tr><th>À écrire</th><th>Signification</th></tr>
+<tr><td><code>requires { P }</code></td><td>Les appelants doivent prouver <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> est vrai si la fonction renvoie un résultat</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>La même chose, avec un nom</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Ne panique pas</td></tr>
+<tr><td><code>#[total]</code></td><td>Ne panique pas et se termine</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Peut afficher, faire n’importe quelles entrées et sorties, et quitter</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Ne peut paniquer que si <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Se termine à coup sûr si <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Toutes les fonctions de la crate sont totales</td></tr>
+<tr><td><code>#[partial]</code></td><td>Pas celle-ci</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Prouver <code>P</code> ici et s’en servir plus loin</td></tr>
+<tr><td><code>ghost name: { P }</code> dans une struct</td><td>Un invariant du type</td></tr>
+</table>
+
+<h2>Noms dans un contrat</h2>
+
+<table>
+<tr><th>À écrire</th><th>Signification</th></tr>
+<tr><td><code>result</code></td><td>Ce que renvoie la fonction</td></tr>
+<tr><td><code>x.now</code></td><td>Ce vers quoi pointe un <code>&amp;</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Ce vers quoi pointe un <code>&amp;mut</code>, avant et après</td></tr>
+<tr><td><code>specs.f</code></td><td>Ta définition <code>f</code> tirée de <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Ta constante <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>La longueur d’une liste</td></tr>
+<tr><td><code>pos 5</code></td><td>Le nombre signé 5</td></tr>
+</table>
+
+<h2>Symboles à copier</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Un fichier de spec</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Le fichier de preuves pour démarrer</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Un invariant</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Commandes</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Avant de considérer que c’est terminé</h2>
+
+<ol>
+<li>Chaque type de résultat a une clause.</li>
+<li>Tout ce qui peut changer est décrit.</li>
+<li><code>#[total]</code>, si la fonction doit se terminer.</li>
+<li>Aucun <code>requires</code> n’est impossible.</li>
+<li><code>bazel build</code> se termine avec le code de sortie 0.</li>
+<li>Du code cassé fait échouer la compilation.</li>
+</ol>

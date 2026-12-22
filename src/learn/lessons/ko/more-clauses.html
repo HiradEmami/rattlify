@@ -1,0 +1,63 @@
+<p class="goal">이름 붙은 절, 패닉 조건, 고스트 매개변수 읽기.</p>
+
+<p>이제 주요 절은 다 알게 되었어요. 여기 몇 가지를 더 알면 계약을 읽고 증명하기가 훨씬 편해져요. 모두 <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">하나의 테스트 크레이트</a>에서 가져온 예제예요.</p>
+
+<h2>절에 이름 붙이기</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code>, <code>ordered</code>는 그저 이름이에요. 절은 여러 개 둘 수 있고, 모두 성립해야 해요. 그러면 증명에서 이름으로 그 사실을 불러다 쓸 수 있어요. <code>result.0</code>과 <code>result.1</code>은 쌍의 두 부분이에요.</p>
+
+<h2>언제 패닉할 수 있는지, 언제 끝나는지 말하기</h2>
+
+<p><code>#[total]</code>은 “항상 끝나고 절대 패닉하지 않는다”는 뜻이에요. 때로는 일부 입력에서만 그 말이 참일 수 있어요. <code>total_if</code>는 언제 반드시 끝나는지 말해요. <code>panics_only_if</code>는 언제 패닉할 수 있는지 말해요:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code>는 <code>forever</code>가 거짓이면 반드시 끝나요. <code>⊥</code> 기호는 “절대 참이 아님”이라는 뜻이므로, 절대 패닉하지 않아요. <code>checked</code>는 0일 때만 패닉할 수 있어요.</p>
+
+<h2>고스트 매개변수</h2>
+
+<p><strong>고스트</strong>는 증명 속에만 존재하는 값이에요. 실행 중인 프로그램에는 들어 있지 않아요.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“아무 숫자 <code>limit</code>나 골라 보세요. 넘긴 값이 그보다 작으면 결과도 그보다 작아요.” 호출하는 쪽이 증명에서 <code>limit</code>를 고르며, 실행 프로그램은 여기에 어떤 비용도 쓰지 않아요.</p>
+
+<quiz>
+<question><code>checked(5)</code> 호출에 대해 무엇을 말할 수 있나요?</question>
+<right>패닉하지 않는다.</right>
+<wrong>함수에 <code>assert!</code>가 있으므로 패닉할 수 있다.</wrong>
+<wrong>5를 돌려준다.</wrong>
+<why><code>n</code>이 0일 때만 패닉해요. 하지만 다시 보세요. <code>ensures</code>가 없으므로 본문이 분명히 4를 돌려주는데도 호출하는 쪽은 결과를 알지 못해요.</why>
+</quiz>

@@ -1,0 +1,49 @@
+<p class="goal">lezen wat een contract kan zeggen over de bestanden en bytes die een programma aanraakt.</p>
+
+<p>Tot nu toe gingen contracten over waarden. Maar een contract kan ook gaan over wat een programma <em>doet</em>. Ken je <code>cat</code> nog, dat zijn invoer naar zijn uitvoer kopieert? Dit is de <code>main</code> ervan:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>In <a href="#marks">deel 4</a> had een functie <code>#[unconfined]</code> nodig voor invoer en uitvoer. Die markering staat alles toe, en belooft dus niets. Er is een tweede manier, voor programma’s die wél iets willen beloven. Die gebruiken geen <code>println!</code>, en hun <code>io</code>-clausules zeggen precies welke verzoeken ze mogen doen.</p>
+
+<p>Rattle houdt een <strong>log</strong> bij van elk verzoek dat een programma aan het besturingssysteem doet. Dat bestaat alleen in bewijzen. Contracten kunnen dat log beschrijven:</p>
+
+<table>
+<tr><th>Clausule</th><th>Wanneer die geldt</th></tr>
+<tr><td><code>requires io</code></td><td>Vóór de aanroep</td></tr>
+<tr><td><code>always io</code></td><td>Na <strong>elk</strong> verzoek, ook tussendoor</td></tr>
+<tr><td><code>ensures io</code></td><td>Wanneer de functie terugkeert</td></tr>
+</table>
+
+<p><code>always io</code> is hier de bijzondere. De invoer van <code>cat</code> houdt misschien nooit op, dus een belofte over het einde zou niet helpen. <code>always</code> zegt dat de uitvoer op elk moment tot nu toe klopt.</p>
+
+<p>De namen <code>Copying</code> en <code>Exits</code> komen uit de map <code>specs</code> van het programma. In gewone woorden zegt het contract van <code>cat</code>:</p>
+
+<ul>
+<li><code>always io</code>: op elk moment is wat er is geschreven het begin van wat er is gelezen.</li>
+<li><code>ensures io</code>: als <code>main</code> 0 teruggeeft, is de hele invoer gekopieerd. Als hij 1 teruggeeft, is een verzoek mislukt.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Wat het dekt</p>
+<p>Zo’n contract gaat over de verzoeken die het programma doet. Het bewijst niet dat de bytes ook echt op de schijf terechtkomen. Dat ligt aan het besturingssysteem en de hardware.</p>
+</aside>
+
+<quiz>
+<question>Waarom is <code>always io</code> handig voor een programma dat misschien nooit stopt?</question>
+<wrong>Het zorgt ervoor dat het programma op een gegeven moment wel stopt.</wrong>
+<wrong>Het laat het programma zijn uitvoer in grotere stukken wegschrijven.</wrong>
+<right>De belofte geldt de hele tijd, en niet alleen aan het einde.</right>
+<why><code>ensures</code> telt alleen wanneer de functie terugkeert. Voor een server of een eindeloze kopieeractie wil je weten dat alles <em>tot nu toe</em> klopt.</why>
+</quiz>

@@ -1,0 +1,94 @@
+/*
+  The A4 sheet to download, in all three styles. These rules come after print.css.
+
+  Everything is four times as big here and printed at a quarter of the size, because the browser puts every line of
+  text on a whole pixel, and at the real size that would show. --zoom is less than 4 in a language that needs more room
+  (see ../pdf.mjs). The margins grow with it too: 7 and 8 mm on paper.
+*/
+@page {
+  margin: 1.75mm 2mm;
+}
+@media print {
+  html {
+    zoom: var(--zoom);
+  }
+  /* If a page from right to left is printed at a quarter of its size, Chrome leaves the paper white. It doesn't if only
+     the body runs from right to left. */
+  html[dir="rtl"] {
+    direction: ltr;
+  }
+  html[dir="rtl"] body {
+    direction: rtl;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .top {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: 27mm;
+    margin: 0;
+    margin-block-end: 2.6mm;
+    margin-inline-end: 0.4mm;
+    padding: 0;
+    padding-block-start: 3mm;
+    padding-inline-start: 4mm;
+    border-radius: 2.5mm;
+  }
+  h1 {
+    font-size: 22pt;
+  }
+  .top p {
+    font-size: 9.5pt;
+    font-weight: 600;
+  }
+  .strip {
+    position: absolute;
+    bottom: 3mm;
+    inset-inline-start: 4mm;
+    display: flex;
+    align-items: center;
+    gap: 2.3mm;
+    padding: 1mm 2.5mm;
+    border-radius: 1.5mm;
+    font-size: 8.5pt;
+    line-height: 1.2;
+  }
+  .strip strong {
+    margin-inline-end: 0.6mm;
+    font-size: 7.5pt;
+  }
+  .strip code {
+    white-space: nowrap;
+  }
+
+  #more-files {
+    break-before: column;
+  }
+  #files-of-a-project,
+  #more-files {
+    --dt: 42fr;
+  }
+  .rows > div:first-child > dt,
+  .rows:not(.tall) > div:first-child > dd {
+    padding-top: 0.7mm;
+  }
+  .rows > div:last-child > dd,
+  .rows:not(.tall) > div:last-child > dt {
+    padding-bottom: 0.7mm;
+  }
+  dt {
+    line-height: 9.075pt;
+  }
+  pre,
+  figcaption {
+    line-height: 8.6pt;
+  }
+  .credit a {
+    text-decoration: underline;
+    text-underline-offset: 0.5pt;
+  }
+}

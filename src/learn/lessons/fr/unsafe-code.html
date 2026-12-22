@@ -1,0 +1,39 @@
+<p class="goal">reconnaître le moment où tu quittes la partie facile de Rattle.</p>
+
+<p>Parfois, du code a besoin d’un <strong>pointeur brut</strong>, c’est-à-dire une simple adresse mémoire. Le compilateur ne peut pas les suivre, alors en Rust tu marques le code <code>unsafe</code> et tu promets de faire attention.</p>
+
+<p>En Rattle, le code <code>unsafe</code> doit lui aussi être <em>prouvé</em> sûr. Ce petit programme écrit à travers un pointeur et lit à travers un autre :</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>La preuve se fait <strong>à la main</strong>, dans un style appelé <em>logique de séparation</em>. Son symbole principal est <code>∗</code>, qui signifie « et ce sont des zones mémoire séparées ». La preuve parcourt le code étape par étape et suit quelle zone appartient à qui. Pour le petit programme ci-dessus, cela prend déjà 14 étapes.</p>
+
+<p>C’est beaucoup plus de travail que tout ce que tu as vu jusqu’ici dans ce cours. Pour l’instant, certains codes sûrs nécessitent aussi une preuve à la main, par exemple attendre un thread dans une fonction qui doit se terminer.</p>
+
+<h2>Que faire</h2>
+
+<ul>
+<li>Évite les pointeurs bruts si tu le peux. Des positions dans une liste, ou découper une tranche (slice) en deux, suffisent souvent.</li>
+<li>Si tu en as besoin, isole-les dans une petite crate avec un contrat clair, et utilise-la depuis tout le reste du code.</li>
+<li>Quand tu seras prêt, lis <a href="repo:rattle/docs/BY_HAND.md">Une preuve à la main</a>.</li>
+</ul>
+
+<quiz>
+<question>Que signifie <code>unsafe</code> dans un programme Rattle vérifié ?</question>
+<wrong>La compilation saute cette partie, donc personne ne l’a vérifiée. Tu dois la tester avec soin.</wrong>
+<wrong>Cette partie peut planter, et le reste du programme en est protégé.</wrong>
+<right>Les règles habituelles du compilateur ne suffisent pas ici : cette partie a donc besoin de sa propre preuve de sûreté.</right>
+<why>En Rust, le compilateur te fait confiance pour la partie <code>unsafe</code>. En Rattle, cette partie a aussi besoin d’une preuve. <code>unsafe</code> ne change donc que la façon dont la sûreté est démontrée.</why>
+</quiz>

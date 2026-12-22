@@ -1,0 +1,64 @@
+<p class="goal">見た目より弱いことを言っている契約を見抜けるようになる。</p>
+
+<p>これらはすべて本当に起きる例です。Rattle はどれも<strong>警告なし</strong>で受け入れます。</p>
+
+<h2>1. 何にでもマッチする名前</h2>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>これは「結果が定数 <code>LIMIT</code> の <code>Some</code> である」と書いたつもりでした。しかしパターンの中の <code>LIMIT</code> は新しい変数なので、どんな <code>Some</code> でも通ってしまいます。<code>result ≡ Some types.LIMIT</code> と書きましょう。</p>
+
+<h2>2. ゼロで止まる引き算</h2>
+
+<p><code>result ≡ a - b</code> は、<code>b</code> の方が大きいときに <code>0</code> を約束します。<a href="#values-in-clauses">契約から見た Rattle の値</a>を見てください。</p>
+
+<h2>3. ゼロ割り</h2>
+
+<p>契約の中では、<code>n / 0</code> は <code>0</code> です。そのため、空リストの平均についての文が、意図しない形で「真」になることがあります。</p>
+
+<h2>4. ハイフン2つ</h2>
+
+<p>AnTT では <code>--</code> からコメントが始まります。その行でそれ以降に書いたものはすべて消えます。</p>
+
+<h2>5. 契約から中身が見えない値</h2>
+
+<p>Rust には、ふつうの <code>&amp;</code> しか持っていない間にも中身が変わる型がいくつかあります。<code>Cell</code> や <code>RefCell</code> がその例です。値をロックで包む <code>Mutex</code> もそうです。契約はこれらの中身を見ることができません。中身の値にかかわらず、2つの値は等しく見えてしまいます。そのため <code>result ≡ a</code> は中身について何も証明しません。（<code>Box&lt;T&gt;</code> は大丈夫です。契約は中にある <code>T</code> を見られます。）</p>
+
+<h2>6. 満たせない条件</h2>
+
+<p>誰も満たせない <code>requires</code> を書くと、関数の中では何でも真になってしまいます。</p>
+
+<h2>自分を守る方法</h2>
+
+<ul>
+<li>それぞれの節について、一番手抜きなコードなら何ができるかを声に出して言ってみましょう。（<a href="#weak-contracts">これはもう知っていますね。</a>）</li>
+<li>関数本体をわざと壊して、ビルドが失敗することを確認しましょう。</li>
+<li>別の人に <code>specs</code> フォルダを読んでもらいましょう。短く書けること自体がポイントです。</li>
+</ul>
+
+<exercise>
+<h2>演習：問題を見つけよう</h2>
+
+<p>人々にお金を分け合う関数の契約として、次のものにはどんな問題がありますか？</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p><code>people = 0</code> のとき、AnTT ではゼロ割りが 0 になるため、契約は結果が <code>0</code> だと言います。分ける相手がいない状態で呼び出しても、何もなかったかのように 0 が返り、お金の行方が分からなくなります。</p>
+
+<p>また、余りが黙って失われます。10を3人で分けると1人3で、1が余ります。もっとよい契約では <code>requires { 0 &lt; people }</code> を付け、余りも返します。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>このうち、Rattle が警告を出してくれるのはどれですか？</question>
+<wrong>パターンに書いた定数名</wrong>
+<wrong>弱すぎる契約</wrong>
+<right>どれにも警告を出さない（黙って通す）</right>
+<why>Rattle はパターンに書いた定数名も、弱すぎる契約も、警告なしで受け入れます。だからこそチェックリストが大切です。</why>
+</quiz>

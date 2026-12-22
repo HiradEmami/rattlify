@@ -1,0 +1,77 @@
+<p class="goal">escribir la primera mitad del crate.</p>
+
+<h2>La descripción del crate</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>Necesita la biblioteca estándar, porque <code>small</code> construye un <code>Vec</code>.</p>
+
+<h2>El código con sus contratos</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Hay dos líneas nuevas al principio:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> indica que este crate es solo para Linux de 64 bits. Sin ella, cada demostración también tiene que funcionar en ordenadores donde un <code>usize</code> tiene 32 bits.</li>
+<li><code>ghost { from … use … };</code> importa un nombre para los contratos de este archivo. La biblioteca lo llama <code>get_elem?</code> y aquí recibe el nombre más amigable <code>item_at</code>.</li>
+</ul>
+
+<h2>La especificación</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Encima de esta definición, el archivo necesita sus importaciones. La guía incluye un bloque largo que sirve para todos los archivos y puedes pegarlo tal cual.</p>
+
+<aside class="note">
+<p class="lead">Compara los dos</p>
+<p>El código crea un <code>Vec</code> vacío, recorre la lista y va añadiendo elementos. La especificación dice qué <em>es</em> el resultado, en dos líneas. Quien quiera usar <code>small</code> solo tiene que leer la especificación.</p>
+</aside>
+
+<quiz>
+<question>¿Por qué <code>small</code> promete <code>result ≡ specs.below …</code>, y no simplemente «cada elemento del resultado es menor que el límite»?</question>
+<wrong>La versión más débil no se puede escribir en AnTT.</wrong>
+<wrong>Es más corta.</wrong>
+<right>Una lista vacía cumpliría la promesa más débil.</right>
+<why>Piensa siempre en el código más vago posible. Con la ecuación no puede faltar nada, sobrar nada ni estar desordenado.</why>
+</quiz>

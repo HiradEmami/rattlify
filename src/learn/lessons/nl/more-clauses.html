@@ -1,0 +1,63 @@
+<p class="goal">benoemde clausules, panic-voorwaarden en ghost-parameters lezen.</p>
+
+<p>Je kent nu de belangrijkste clausules. Deze paar maken contracten makkelijker te lezen en te bewijzen. Ze komen allemaal uit <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">één test-crate</a>.</p>
+
+<h2>Geef clausules een naam</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> en <code>ordered</code> zijn gewoon namen. Je kunt meerdere clausules hebben, en ze moeten allemaal gelden. In een bewijs kun je dan een feit bij naam opvragen. <code>result.0</code> en <code>result.1</code> zijn de twee delen van het paar.</p>
+
+<h2>Zeg wanneer ze in panic mag gaan, en wanneer ze eindigt</h2>
+
+<p><code>#[total]</code> betekent “ze eindigt altijd en gaat nooit in panic”. Soms geldt dat alleen voor bepaalde invoer. <code>total_if</code> zegt wanneer ze zeker eindigt. <code>panics_only_if</code> zegt wanneer ze in panic mag gaan:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> eindigt zeker als <code>forever</code> onwaar is. Het teken <code>⊥</code> betekent “nooit waar”, dus ze gaat nooit in panic. <code>checked</code> kan alleen in panic gaan voor 0.</p>
+
+<h2>Ghost-parameters</h2>
+
+<p>Een <strong>ghost</strong> is een waarde die alleen in bewijzen bestaat. Het draaiende programma heeft haar niet.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“Kies een willekeurig getal <code>limit</code>. Als jouw waarde eronder ligt, ligt het resultaat er ook onder.” De aanroeper kiest <code>limit</code> in zijn bewijs, en het programma betaalt er nooit voor.</p>
+
+<quiz>
+<question>Wat kun je zeggen over een aanroep van <code>checked(5)</code>?</question>
+<right>Ze gaat niet in panic.</right>
+<wrong>Ze kan in panic gaan, omdat de functie een <code>assert!</code> bevat.</wrong>
+<wrong>Ze geeft 5 terug.</wrong>
+<why>Ze gaat alleen in panic als <code>n</code> gelijk is aan 0. Maar kijk nog eens: er is geen <code>ensures</code>, dus een aanroeper kent het resultaat ook niet, ook al geeft de body duidelijk 4 terug.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">spot a contract that says less than it seems to.</p>
+
+<p>These are all real. Rattle accepts each one <strong>without a warning</strong>.</p>
+
+<h2>1. The name that matches everything</h2>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>This was meant as "the result is <code>Some</code> of the constant <code>LIMIT</code>". But <code>LIMIT</code> in a pattern is a new variable, so any <code>Some</code> will do. Write <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Subtraction that stops at zero</h2>
+
+<p><code>result ≡ a - b</code> promises <code>0</code> when <code>b</code> is bigger. See <a href="#values-in-clauses">How Rattle values look in a contract</a>.</p>
+
+<h2>3. Division by zero</h2>
+
+<p>In a contract, <code>n / 0</code> is <code>0</code>. So a statement about an average of an empty list may be "true" in a way that you didn't intend.</p>
+
+<h2>4. A dash dash</h2>
+
+<p><code>--</code> starts a comment in AnTT. Everything after it on that line is gone.</p>
+
+<h2>5. Values that a contract can't see into</h2>
+
+<p>Rust has a few types whose content can change even while you hold only a plain <code>&amp;</code>. <code>Cell</code> and <code>RefCell</code> are two of them. A <code>Mutex</code>, which is a lock around a value, is another. A contract can't look inside any of these. Two of them look equal, whatever is inside. So <code>result ≡ a</code> proves nothing about their content. (A <code>Box&lt;T&gt;</code> is fine. A contract sees the <code>T</code> in it.)</p>
+
+<h2>6. An impossible requirement</h2>
+
+<p>If nobody can meet a <code>requires</code>, everything is true inside the function.</p>
+
+<h2>How to protect yourself</h2>
+
+<ul>
+<li>For each clause, say aloud what the laziest code could do. (<a href="#weak-contracts">You know this one.</a>)</li>
+<li>Break the body on purpose, and see the build fail.</li>
+<li>Let another person read your <code>specs</code> folder. It is short, and that is the point.</li>
+</ul>
+
+<exercise>
+<h2>Exercise: Spot the problem</h2>
+
+<p>What is wrong with this contract for a function that shares money between people?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>For <code>people = 0</code>, the contract says that the result is <code>0</code>, since dividing by zero gives 0 in AnTT. Someone who calls it with nobody to share with gets 0, as if all were well, and the money is unaccounted for.</p>
+
+<p>Also, the remainder is lost without a word: 10 shared by 3 gives 3 each, and 1 is left. A better contract has <code>requires { 0 &lt; people }</code> and returns the remainder too.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Which of these does Rattle warn you about?</question>
+<wrong>A constant's name in a pattern</wrong>
+<wrong>A contract that is too weak</wrong>
+<right>None of these, because it stays silent</right>
+<why>Rattle accepts a constant's name in a pattern, and also a contract that is too weak, without a warning. That is why the checklist matters.</why>
+</quiz>

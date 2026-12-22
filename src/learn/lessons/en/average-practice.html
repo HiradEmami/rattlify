@@ -1,0 +1,44 @@
+<p class="goal">repair a function that is safe but wrong.</p>
+
+<p>Remember <code>average</code> from <a href="#prove-macro">the last section</a>? It is safe, but <code>average(1, 1)</code> gives 0.</p>
+
+<exercise>
+<h2>Exercise: Give it a contract, then fix the body</h2>
+
+<ol>
+<li>Write an <code>ensures</code> that says what the average is, rounded down.</li>
+<li>The natural body <code>(a + b) / 2</code> has an open goal in plain Rattle. Which one?</li>
+<li>Write a body that uses only <code>u8</code> and never overflows.</li>
+</ol>
+
+<hint>
+<p>When you halve both numbers first, you lose a half for each odd number. <code>a % 2</code> is 1 if <code>a</code> is odd. When do two lost halves make a whole?</p>
+</hint>
+
+<solution>
+<p>The contract uses maths without limits, so the simple formula is fine there:</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>In a body, <code>(a + b) / 2</code> leaves the goal that <code>a + b</code> doesn't overflow. It isn't true: 200 + 100 doesn't fit in a <code>u8</code>.</p>
+
+<p>The body above halves first and then adds 1 back if both numbers were odd. Its largest value is 127 + 127 + 1 = 255, so it always fits. This formula was checked with all 65,536 pairs while this course was written, but the Rattle proof wasn't.</p>
+</solution>
+</exercise>
+
+<p>Look at how the work is divided now. The contract is a formula that anyone can read. The body is a trick that you have to think about. And the proof ties the two together, so no reader has to trust the trick.</p>
+
+<quiz>
+<question>Why may the contract say <code>(a + b) / 2</code>, when the body may not?</question>
+<wrong>Contracts are run with bigger types.</wrong>
+<right>The contract uses natural numbers, which have no limit.</right>
+<wrong>Contracts ignore overflow, so it may be wrong there.</wrong>
+<why>In the contract, <code>a + b</code> is the real sum. It is never computed by the program.</why>
+</quiz>

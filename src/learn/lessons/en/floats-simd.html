@@ -1,0 +1,26 @@
+<p class="goal">know what to expect when you prove things about <code>f64</code>.</p>
+
+<h2>Floats</h2>
+
+<p>Numbers with decimals, such as <code>f64</code>, are often only close to the real value. For example, 2.0 is stored exactly, but 0.1 isn't. They also have a strange guest called <strong>NaN</strong>, "not a number", which you get from things like zero divided by zero.</p>
+
+<p>In plain Rattle, each <code>+</code>, <code>-</code>, <code>*</code> and <code>/</code> on floats asks you to show that the result isn't NaN. And an input might <em>be</em> NaN, so even <code>a * 2.0</code> is an open goal at first. You have two ways out:</p>
+
+<ul>
+<li>Say in a <code>requires</code> what you know about the inputs.</li>
+<li>Use the type <code>MaybeNan&lt;f64&gt;</code>, which allows NaN and asks nothing.</li>
+</ul>
+
+<p>The default tactic knows nothing about floats, so proofs about them are hard. Where you can, count in whole numbers, like the bank that kept its money in cents.</p>
+
+<h2>Vectors</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> holds <code>N</code> numbers, and you work on all of them with one operation. The processor can often handle many of them in one instruction. That makes code fast. Its operators ask no questions: whole numbers wrap, and floats may become NaN. In a contract, such a vector is the list of its parts.</p>
+
+<quiz>
+<question>Why is <code>a * 2.0</code> an open goal for <code>a: f64</code>?</question>
+<wrong>The result may be too large.</wrong>
+<right><code>a</code> may already be NaN.</right>
+<wrong>2.0 can't be stored exactly.</wrong>
+<why>Nothing says that the input is a proper number. Too large isn't a problem here, because floats become "infinity" and that isn't NaN.</why>
+</quiz>

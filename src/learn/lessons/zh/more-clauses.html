@@ -1,0 +1,63 @@
+<p class="goal">读懂命名子句、panic 条件和幽灵参数。</p>
+
+<p>你已经了解了主要的子句。下面这几种写法能让契约更容易阅读，也更容易证明。所有例子都来自<a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">同一个测试 crate</a>。</p>
+
+<h2>给子句起名字</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>、<code>sum</code> 和 <code>ordered</code> 只是名字。你可以写多条子句，所有子句都必须成立。在证明里，你就可以直接按名字引用某一条事实。<code>result.0</code> 和 <code>result.1</code> 是这个二元组的两个部分。</p>
+
+<h2>说明什么时候可能 panic、什么时候会结束</h2>
+
+<p><code>#[total]</code> 的意思是“总是会结束，而且绝不 panic”。有时这只对部分输入成立。<code>total_if</code> 用来说明什么时候保证结束，<code>panics_only_if</code> 用来说明什么时候可能 panic：</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p>只要 <code>forever</code> 为假，<code>wait</code> 就保证会结束。符号 <code>⊥</code> 的意思是“永不为真”，所以它永远不会 panic。<code>checked</code> 只有在输入为 0 时才可能 panic。</p>
+
+<h2>幽灵参数</h2>
+
+<p><strong>幽灵</strong>（ghost）是只存在于证明里的值，运行中的程序里并没有它。</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“任意挑选一个数 <code>limit</code>。如果你的值比它小，返回的结果也比它小。”调用者在证明里选定 <code>limit</code>，程序运行时完全不需要为它付出任何开销。</p>
+
+<quiz>
+<question>关于调用 <code>checked(5)</code>，你能确定什么？</question>
+<right>它不会 panic。</right>
+<wrong>它可能会 panic，因为函数里有一个 <code>assert!</code>。</wrong>
+<wrong>它会返回 5。</wrong>
+<why>它只有在 <code>n</code> 为 0 时才会 panic。但再仔细看看：这个函数没有写 <code>ensures</code>，所以虽然函数体明摆着会返回 4，调用者却并不知道返回值是多少。</why>
+</quiz>

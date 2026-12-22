@@ -1,0 +1,44 @@
+<p class="goal">een functie herstellen die veilig is, maar verkeerd.</p>
+
+<p>Herinner je je <code>average</code> uit <a href="#prove-macro">het vorige hoofdstuk</a>? Die is veilig, maar <code>average(1, 1)</code> geeft 0.</p>
+
+<exercise>
+<h2>Oefening: Geef haar een contract en repareer de body</h2>
+
+<ol>
+<li>Schrijf een <code>ensures</code> die zegt wat het gemiddelde is, naar beneden afgerond.</li>
+<li>De voor de hand liggende body <code>(a + b) / 2</code> heeft in gewoon Rattle een open doel. Welk doel?</li>
+<li>Schrijf een body die alleen <code>u8</code> gebruikt en nooit een overflow krijgt.</li>
+</ol>
+
+<hint>
+<p>Als je eerst beide getallen halveert, verlies je een halve voor elk oneven getal. <code>a % 2</code> is 1 als <code>a</code> oneven is. Wanneer vormen twee verloren halven samen één geheel?</p>
+</hint>
+
+<solution>
+<p>Het contract gebruikt wiskunde zonder bovengrens, dus daar werkt de eenvoudige formule prima:</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>In een body laat <code>(a + b) / 2</code> het doel open dat <code>a + b</code> geen overflow krijgt. Dat is niet waar: 200 + 100 past niet in een <code>u8</code>.</p>
+
+<p>De body hierboven halveert eerst en telt er daarna 1 bij op als beide getallen oneven waren. De grootste waarde is 127 + 127 + 1 = 255, dus het past altijd. Deze formule is bij het schrijven van deze cursus gecontroleerd voor alle 65.536 paren, maar het Rattle-bewijs niet.</p>
+</solution>
+</exercise>
+
+<p>Kijk eens hoe het werk nu verdeeld is. Het contract is een formule die iedereen kan lezen. De body is een truc waar je over na moet denken. En het bewijs verbindt die twee met elkaar, zodat geen enkele lezer de truc op goed vertrouwen hoeft aan te nemen.</p>
+
+<quiz>
+<question>Waarom mag het contract <code>(a + b) / 2</code> zeggen, maar de body niet?</question>
+<wrong>Contracten worden met grotere types uitgevoerd.</wrong>
+<right>Het contract gebruikt natuurlijke getallen, die geen bovengrens hebben.</right>
+<wrong>Contracten negeren overflow, dus daar mag het fout zijn.</wrong>
+<why>In het contract is <code>a + b</code> de echte som. Het programma rekent haar nooit uit.</why>
+</quiz>

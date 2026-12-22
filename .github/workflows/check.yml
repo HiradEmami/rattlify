@@ -1,0 +1,36 @@
+# Runs on every change: is the code tidy, are the built pages up to date, do the tests pass?
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run check:translations
+      - run: npm run build
+      - name: The built pages in site/ belong to the sources
+        run: git diff --exit-code --stat -- site || (echo "Run npm run build and commit the changes in site/"; exit 1)
+      - name: Ensure the Poppler PDF tools are available
+        run: |
+          if ! (command -v pdfinfo && command -v pdftotext && command -v pdftoppm); then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+      - run: npm test

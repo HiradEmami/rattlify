@@ -1,0 +1,55 @@
+<p class="goal">consume a linear value, and know what a destructor does.</p>
+
+<p>How do you get rid of a linear value the right way? Take it apart. A pattern that names <strong>all</strong> of its fields uses it up:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>A <code>main</code> that returns a <code>u8</code> gives that number to the operating system as its exit status. <code>let Ticket(number) = …</code> opens the ticket and takes out the number. The ticket is gone, in an orderly way.</p>
+
+<p>Look at the line after it. <code>ring</code> is a container that can hold linear items. You can't just forget it, because there might still be tickets inside. So it has a method that ends it, and that method asks for a proof that it is empty:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destructors</h2>
+
+<p>A type can have code that runs when a value is dropped. That is called a destructor:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>After it runs, the compiler drops each field. So a type with a linear field can't have a destructor.</p>
+
+<aside class="note">
+<p class="lead">Linear isn't a guarantee against leaks</p>
+<p>Safe code can still park a value where nobody looks, such as in a <code>static</code>, which is a variable that lives as long as the program. Linear types catch mistakes. They don't prove that every ticket gets handed in.</p>
+</aside>
+
+<h2>Panics clean up nothing</h2>
+
+<p>In Rust, a panic usually runs the destructors on its way out. In Rattle, a panic ends the process on the spot, and no destructor runs. Don't rely on a destructor for something that must happen.</p>
+
+<quiz>
+<question>Why does <code>destroy_empty</code> have a <code>requires</code>?</question>
+<right>Items that are still inside would be lost, and they may be linear.</right>
+<wrong>An empty list is faster to free, and the method has to be fast.</wrong>
+<wrong>Every method that takes <code>self</code> by value needs a <code>requires</code>.</wrong>
+<why>The caller has to show that nothing is left, so no linear item can disappear with the container.</why>
+</quiz>

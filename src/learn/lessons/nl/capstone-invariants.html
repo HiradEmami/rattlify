@@ -1,0 +1,72 @@
+<p class="goal">de invariant voor beide lussen vinden.</p>
+
+<p>Bekijk de twee lussen en probeer het eerst zelf.</p>
+
+<exercise>
+<h2>Oefening: Vind ze in gewone woorden</h2>
+
+<ol>
+<li>Wat kun je in <code>small</code> zeggen over <code>kept</code> terwijl de lus draait?</li>
+<li>Wat weet je in <code>find</code> over de posities vóór <code>i</code>?</li>
+<li>Wat wordt er steeds kleiner in <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Denk bij de eerste aan de muntenpot: wat je tot nu toe hebt, samen met wat er nog komt.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, gevolgd door de getallen onder de limiet in wat er nog over is, vormt het volledige antwoord.</li>
+<li>Geen enkele bevat de sleutel.</li>
+<li>Het aantal posities dat nog over is: de lengte min <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Nu in AnTT. Vergelijk elke regel met je eigen woorden:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> staat voor het lange blok met imports.)</p>
+
+<h2>Controleer de eerste met de hand</h2>
+
+<p>Neem de lijst 7, 2, 9, 4 met limiet 5. Het volledige antwoord is <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Moment</th><th><code>kept</code></th><th>Onder 5 in wat over is</th><th>Samengevoegd</th></tr>
+<tr><td>Start</td><td>leeg</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Na 7</td><td>leeg</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Na 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Na 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Na 4</td><td>2, 4</td><td>leeg</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>De laatste kolom verandert nooit, dus de invariant geldt in elke ronde. En aan het eind is <code>kept</code> het antwoord.</p>
+
+<quiz>
+<question>Waarom heeft <code>small</code> geen maat?</question>
+<right>Het is een <code>for</code>-lus over een lijst, en die stopt vanzelf.</right>
+<wrong>De functie is niet <code>#[total]</code>, dus niemand vraagt of hij eindigt.</wrong>
+<wrong>De functie geeft een <code>Vec</code> terug, en een functie die een <code>Vec</code> teruggeeft eindigt altijd.</wrong>
+<why>Een <code>for</code>-lus heeft meestal geen maat nodig. Een <code>while</code>-lus in een totale functie altijd wel.</why>
+</quiz>

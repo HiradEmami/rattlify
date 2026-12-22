@@ -1,0 +1,67 @@
+<p class="goal">فایل‌های یک پروژهٔ کوچک Rattle را بچینی و آماده کنی.</p>
+
+<p>کدهای Rattle، درست مثل Rust، در قالب <strong>بسته‌ها (crates)</strong> سازمان‌دهی می‌شوند. هر بسته یک پوشه است با کد، مشخصه‌ها و اثبات‌های خودش، و یک پروژه می‌تواند چند بسته داشته باشد. اینجا یک پروژه با یک بسته به نام <code>hello</code> می‌بینی:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p><code>specs</code> و <code>proofs</code> می‌توانند صبر کنند تا وقتی به آن‌ها نیاز پیدا کنی. با سه فایل کوچک شروع کن.</p>
+
+<p><strong><code>MODULE.bazel</code></strong> به Bazel می‌گوید نسخهٔ Rattle تو کجاست. مسیر را طوری تغییر بده که با رایانهٔ خودت هماهنگ باشد.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="not compiled">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> بسته را توصیف می‌کند:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>برای یک برنامه از <code>rattle_binary</code> و برای کدی که بسته‌های دیگر از آن استفاده می‌کنند از <code>rattle_library</code> استفاده کن. نامی که اینجا می‌دهی نام بسته است و در اثبات‌ها هم دوباره آن را خواهی دید.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> خودِ برنامه است. این نمونه از آزمون‌های مخزن آمده است:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>در پایان، فایل <code>.bazelversion</code> را از پوشهٔ <code>rattle</code> در پوشهٔ <code>my-project</code> کپی کن. بعد اجرا کن:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>پوشهٔ <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> در مخزن یک پروژهٔ کوچک دقیقاً از همین نوع است. اگر پروژهٔ تو ساخته نشد، این دو را با هم مقایسه کن.</p>
+
+<quiz>
+<question>یکی از همکارانت می‌خواهد بداند بستهٔ تو چه قولی می‌دهد، بدون اینکه اثبات‌هایت را بخواند. چه چیزهایی را باید بخواند؟</question>
+<right>قراردادهای داخل <code>src/</code>، تعریف‌های داخل <code>specs/</code> و فایل Bazel</right>
+<wrong>همه‌چیز در <code>proofs/</code>، از طولانی‌ترین فایل به بعد، و سپس ناورداها</wrong>
+<wrong>فقط نام تابع‌ها در <code>src/</code>، چون بقیه‌اش در زمان ساخت بررسی می‌شود</wrong>
+<why>خود AnTT اثبات‌ها را بررسی می‌کند، پس لازم نیست آدم‌ها آن‌ها را بخوانند. اما فقط یک انسان می‌تواند قضاوت کند آیا قول داده‌شده همان قولی هست که می‌خواستید یا نه.</why>
+</quiz>

@@ -1,0 +1,44 @@
+<p class="goal">lire la clause <code>canceled</code>.</p>
+
+<p>Une fonction <code>async</code> peut se mettre en pause pendant qu’elle attend et laisser d’autres tâches tourner. Cela soulève une question que beaucoup de langages ignorent : <strong>que se passe-t-il si le programme jette la tâche avant qu’elle ne soit terminée ?</strong> La tâche est alors <em>abandonnée</em>, et on dit qu’elle est <strong>annulée</strong>.</p>
+
+<p>Rattle dispose d’une clause pour cela :</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Si elle se termine, tu obtiens un ticket et le compteur a augmenté de un.</li>
+<li>Si elle est annulée, le compteur reste comme il était.</li>
+</ul>
+
+<p>Il n’y a donc pas de troisième cas où le compteur aurait augmenté sans que personne n’obtienne le ticket. Regarde le corps de la fonction pour comprendre pourquoi : la seule pause, <code>.await</code>, a lieu avant la modification.</p>
+
+<exercise>
+<h2>Exercice : Casse-le</h2>
+
+<p>Suppose que quelqu’un déplace la ligne <code>*next += 1;</code> au-dessus du <code>.await</code>. Quelle clause ne peut plus être prouvée ?</p>
+
+<solution>
+<p><code>canceled</code>. Si la tâche est annulée pendant la pause, le compteur a déjà augmenté et personne n’a reçu le ticket. Dans de vrais systèmes, ce genre de bug fait perdre des places, du stock ou de l’argent, et les tests ne le trouvent presque jamais.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Quand la clause <code>canceled</code> s’applique-t-elle ?</question>
+<wrong>Quand la fonction panique avant de se terminer</wrong>
+<wrong>Quand la fonction renvoie une erreur</wrong>
+<right>Quand la tâche est abandonnée avant de se terminer</right>
+<why>Elle indique ce qui est vrai si la tâche est jetée avant d’être terminée, même si elle n’a jamais commencé.</why>
+</quiz>

@@ -1,0 +1,69 @@
+<p class="goal">把一个小 Rattle 函数和它的契约大声读出来。</p>
+
+<p>下面是一个来自官方仓库的完整 Rattle 函数，它会返回两个数中较大的那个。</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>我们一行一行来看。</p>
+
+<table>
+<tr><th>代码行</th><th>读作</th></tr>
+<tr><td><code>#[total]</code></td><td>这个函数一定会结束，而且永远不会因为 panic 而崩溃。</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>一个名叫 <code>max</code> 的公开函数。它接收两个 0 到 255 之间的整数，返回一个同范围的整数。</td></tr>
+<tr><td><code>ensures { … }</code></td><td>函数返回时，下面的事实一定成立。</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>返回值等于 <code>x</code> 和 <code>y</code> 中较大的那个。</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>真正运行的代码。</td></tr>
+</table>
+
+<p>绿色部分就是契约的文本。<strong>在这整门课程里，绿色的代码都是永远不会运行的数学内容。</strong></p>
+
+<p>这里有三个新符号。<code>≡</code> 表示“等于”。<code>result</code> 是函数的返回值。<code>specs.larger x y</code> 会调用名为 <code>larger</code> 的函数，传入参数 <code>x</code> 和 <code>y</code>：AnTT 写作 <code>f x y</code>，而大多数语言写作 <code>f(x, y)</code>。</p>
+
+<h2>谁来定义“较大”是什么意思？</h2>
+
+<p>由你来定义。<code>larger</code> 放在项目的 <code>specs</code> 文件夹里：</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> 是自然数的集合：0、1、2，一直往后延伸，没有上限。第一行说明 <code>larger</code> 接收两个自然数，返回一个自然数。第二行说明：如果 <code>x</code> 小于 <code>y</code>，答案就是 <code>y</code>，否则是 <code>x</code>。</p>
+
+<p>你可能会觉得代码和规约说得差不多。对这么小的函数来说确实如此。但到了真实程序里，两者就会拉开差距：规约依然只有短短几行，而代码为了追求速度可能会变得又长又巧妙。</p>
+
+<exercise>
+<h2>练习：用自己的话说一遍</h2>
+
+<p>把下面这份契约用一句中文大声读出来。它属于一个往列表里添加元素的方法。</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> 把两个列表拼接在一起，<code>[ value ]</code> 是只包含一个元素的列表。<code>old</code> 表示调用前的状态，<code>new</code> 表示调用后的状态。</p>
+</hint>
+
+<solution>
+<p>“执行 <code>push</code> 之后，列表变成了原来的列表在末尾加上 <code>value</code>。”</p>
+
+<p>注意这一行一下子排除了多少错误：这个方法不能打乱列表顺序、不能丢掉元素，也不能把同一个值加两次。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>程序运行时，<code>ensures { result ≡ specs.larger x y }</code> 会做什么？</question>
+<right>什么都不做。它已经在构建时检查过了。</right>
+<wrong>它会检查返回值，如果不对就停止程序。</wrong>
+<wrong>如果返回值不对，它会打印一条警告。</wrong>
+<why>契约在运行时没有任何开销。它们在构建时就一次性证明完毕了。</why>
+</quiz>

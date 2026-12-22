@@ -1,0 +1,45 @@
+<p class="goal">すべての実装について何かを約束するトレイトを読めるようになる。</p>
+
+<p><strong>トレイト</strong>は、型が提供できるメソッドの一覧です。他の言語のインターフェースに似ています。Rattle では、トレイトにメソッドの<em>意味</em>まで書くことができます。</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>このトレイトには<strong>ゴーストメンバ</strong>の <code>value</code> があります。その型から数への数学的な関数です。</li>
+<li>メソッド <code>score</code> は、まさにその数を返すと約束しています。</li>
+<li>トレイトを実装する型ごとに、自分の <code>value</code> が何かを定義します。カードの場合はランク（数字）です。</li>
+</ul>
+
+<p>これで、スコアを持つ<em>どんな型</em>でも動くコードを書いて、1回だけ証明できます。スコアの中身は分からなくても、<code>score()</code> がそれを返すことは分かっているからです。</p>
+
+<h2>節はどこに書く？</h2>
+
+<p>トレイト側に書きます。トレイトの <code>impl</code> に独自の <code>requires</code> や <code>ensures</code> を追加することはできません。ただし、<code>#[total]</code> や <code>#[unconfined]</code> のように、メソッドがいつ終わるかや何をしてよいかを示す印は付けられます。2つの型で異なることを約束したい場合は、トレイトにゴーストメンバを置いて、型ごとに中身を埋めてください。</p>
+
+<h2>法則</h2>
+
+<p>ルールが付いているトレイトもあります。<code>Ord</code> で独自の比較を書く場合、それが筋の通ったものだと証明しなければなりません。つまり、<code>a</code> が <code>b</code> 以下で、かつ <code>b</code> が <code>c</code> 以下なら、<code>a</code> は <code>c</code> 以下です。並べ替えはこうしたルールに依存していますが、ほとんどの言語では誰もそれを確かめてくれません。</p>
+
+<quiz>
+<question>新しい型が <code>Score</code> を実装したものの、<code>score</code> メソッドが間違った数を返してしまいました。何が起きますか？</question>
+<wrong>ビルドは通り、誰かが気づくまで間違いは表に出ない。</wrong>
+<right>メソッドがトレイトの <code>ensures</code> を満たさないため、ビルドが失敗する。</right>
+<wrong><code>score</code> の戻り値に合うように、トレイトの <code>value</code> が書き換わる。</wrong>
+<why>impl は、自分の <code>value</code> を使ってトレイトの約束を証明しなければなりません。</why>
+</quiz>

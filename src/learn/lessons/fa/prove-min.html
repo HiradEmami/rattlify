@@ -1,0 +1,54 @@
+<p class="goal">کد، مشخصه و اثبات را برای یک بستهٔ کامل کنار هم بگذاری.</p>
+
+<p>حالا همهٔ تکه‌های یک بستهٔ اثبات‌شدهٔ کامل را در دست داری. در <a href="#first-spec">بخش ۵</a> یک مشخصه، یک قرارداد و یک بدنه برای <code>min</code> نوشتی.</p>
+
+<exercise>
+<h2>تمرین: پرونده‌های جاافتاده را بنویس</h2>
+
+<p>نام بسته <code>least</code> است. پروندهٔ Bazel و پروندهٔ اثبات آن را بنویس. اثبات را به دو روش انجام بده: یک بار با تاکتیک پیش‌فرض، و یک بار به صورت دستی مانند اثبات <code>max</code>.</p>
+
+<hint>
+<p>برای اثبات دستی، از اثبات <code>max</code> در <a href="#goals-and-answers">هدف‌ها، حقیقت‌ها و پاسخ‌ها</a> شروع کن. کدام نام‌ها باید تغییر کنند؟</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>با تاکتیک پیش‌فرض، پروندهٔ اثبات فقط یک خط است:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>به صورت دستی، نام بسته و نام تابع را عوض کن. بقیه‌اش دقیقاً همان‌طور می‌ماند که برای <code>max</code> بود:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>حالا عمداً خرابش کن</h2>
+
+<p>اگر Rattle را نصب داری، این کار را هم انجام بده. بدنه را به <code>if x &lt; y { y } else { x }</code> تغییر بده و دوباره <code>.dev</code> را اجرا کن. هدف <code>returns</code> باید باز بماند، چون کد حالا عدد بزرگ‌تر را برمی‌گرداند.</p>
+
+<p><strong>این کار را با هر اثباتی که می‌نویسی انجام بده.</strong> وقتی می‌بینی با اشتباه بودن کد، اثبات شکست می‌خورد، همان‌جاست که مطمئن می‌شوی اثباتت واقعاً معنایی دارد.</p>
+
+<quiz>
+<question>جای دو شاخهٔ <code>min</code> را عوض می‌کنی و بسته هنوز هم ساخته می‌شود. این چه چیزی به تو می‌گوید؟</question>
+<wrong>تاکتیک آن‌قدر باهوش است که هر دو نسخه را اثبات می‌کند.</wrong>
+<right>قرارداد بیش از حد ضعیف است، یا آن چیزی نیست که فکر می‌کنی.</right>
+<wrong>هیچ‌چیز، چون <code>min</code> نسبت به دو ورودی‌اش متقارن است.</wrong>
+<why>قراردادی که هم کد درست و هم کد اشتباه را می‌پذیرد، آن چیزی را که می‌خواستی بیان نمی‌کند.</why>
+</quiz>

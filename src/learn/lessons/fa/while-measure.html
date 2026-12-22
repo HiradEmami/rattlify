@@ -1,0 +1,64 @@
+<p class="goal">با دادن عددی که کوچک می‌شود اثبات کنی یک حلقه پایان می‌یابد.</p>
+
+<p>یک حلقهٔ <code>for</code> روی فهرست، وقتی فهرست تمام شود پایان می‌یابد. اما حلقهٔ <code>while</code> می‌تواند تا ابد ادامه پیدا کند. اگر تابع <code>#[total]</code> باشد، باید نشان دهی که این‌طور نیست.</p>
+
+<p>این کار را با یک <strong>معیار</strong> انجام می‌دهی: یک عدد طبیعی که در هر دور کوچک‌تر می‌شود. یک عدد طبیعی نمی‌تواند تا ابد کوچک شود، پس حلقه ناچار است متوقف شود.</p>
+
+<p>این همان تابع جست‌وجو از <a href="#weak-contracts">قراردادهای ضعیف</a> است، همراه با بدنه‌اش:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>دو پرسش بپرس:</p>
+
+<ol>
+<li><strong>در هر دور چه چیزی درست است؟</strong> هیچ‌چیز پیش از جایگاه <code>i</code> برابر کلید نیست. وگرنه تا حالا برمی‌گشتیم.</li>
+<li><strong>چه چیزی کوچک می‌شود؟</strong> تعداد عضوهایی که هنوز نگاهشان نکرده‌ایم: طول فهرست منهای <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>حلقه به نام اولین متغیر در شرطش، <code>loop-i</code> نام‌گذاری شده است. معیارش هم همان نام را دارد با افزودن <code>-measure</code>. <code>get_elem?</code> نام خود کتابخانه برای <code>item_at</code> است: عضو آن جایگاه را می‌دهد، یا <code>None</code>. علامت <code>?</code> بخشی از نام است و حفره نیست.</p>
+
+<aside class="note">
+<p class="lead">یک دام کوچک</p>
+<p>در ناوردا، فهرست به‌صورت <code>now.items.now</code> است. در معیار، فقط <code>now.items</code> است. معیار مستقیماً چیزی را می‌بیند که یک ارجاع به آن اشاره می‌کند.</p>
+</aside>
+
+<h2>نام خودت را روی حلقه بگذار</h2>
+
+<p>در تابعی با چند حلقه، برچسب‌ها کمک می‌کنند. اگر بنویسی <code>'scan: while …</code>، نام فیلدها می‌شود <code>scan</code> و <code>scan-measure</code>.</p>
+
+<quiz>
+<question>کدام معیار برای <code>while low &lt; high</code> کار می‌کند، وقتی در هر دور <code>low</code> بزرگ‌تر یا <code>high</code> کوچک‌تر می‌شود؟</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>فاصلهٔ بین آن دو در هر دور کوچک‌تر می‌شود. <code>low</code> می‌تواند بزرگ شود یا ثابت بماند، و مجموع هم می‌تواند به هر دو سو برود.</why>
+
+<question>تابعت <code>#[total]</code> نیست و یک حلقهٔ <code>while</code> دارد. آیا به معیار نیاز داری؟</question>
+<wrong>بله، چون هر حلقهٔ <code>while</code> به یکی نیاز دارد</wrong>
+<wrong>فقط اگر تابع یک <code>ensures</code> داشته باشد</wrong>
+<right>نه، چون هیچ‌چیز قول نمی‌دهد که پایان یابد</right>
+<why>بدون <code>#[total]</code>، یک تابع می‌تواند تا ابد اجرا شود. اگر بخواهی چیزی دربارهٔ نتیجه‌اش اثبات کنی، همچنان به ناوردا نیاز دارد.</why>
+</quiz>

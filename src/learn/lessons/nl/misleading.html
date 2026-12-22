@@ -1,0 +1,64 @@
+<p class="goal">een contract herkennen dat minder zegt dan het lijkt.</p>
+
+<p>Dit zijn allemaal echte gevallen. Rattle accepteert elk ervan <strong>zonder waarschuwing</strong>.</p>
+
+<h2>1. De naam die overal op past</h2>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Dit was bedoeld als “het resultaat is <code>Some</code> van de constante <code>LIMIT</code>”. Maar <code>LIMIT</code> in een patroon is een nieuwe variabele, dus elke <code>Some</code> voldoet. Schrijf <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Aftrekken dat bij nul stopt</h2>
+
+<p><code>result ≡ a - b</code> belooft <code>0</code> wanneer <code>b</code> groter is. Zie <a href="#values-in-clauses">Hoe Rattle-waarden eruitzien in een contract</a>.</p>
+
+<h2>3. Delen door nul</h2>
+
+<p>In een contract is <code>n / 0</code> gelijk aan <code>0</code>. Een bewering over het gemiddelde van een lege lijst kan dus “waar” zijn op een manier die je niet bedoelde.</p>
+
+<h2>4. Twee streepjes</h2>
+
+<p><code>--</code> begint een commentaar in AnTT. Alles wat er op die regel na komt, is weg.</p>
+
+<h2>5. Waarden waar een contract niet in kan kijken</h2>
+
+<p>Rust heeft een paar typen waarvan de inhoud kan veranderen zelfs als je alleen een gewone <code>&amp;</code> vasthoudt. <code>Cell</code> en <code>RefCell</code> zijn daar twee van. Een <code>Mutex</code>, een slot rond een waarde, is een andere. Een contract kan in geen van deze typen kijken. Twee exemplaren lijken altijd gelijk, wat er ook in zit. <code>result ≡ a</code> bewijst dus niets over hun inhoud. (Een <code>Box&lt;T&gt;</code> is wel prima. Een contract ziet de <code>T</code> die erin zit.)</p>
+
+<h2>6. Een onmogelijke eis</h2>
+
+<p>Als niemand aan een <code>requires</code> kan voldoen, is binnen de functie alles waar.</p>
+
+<h2>Hoe je jezelf beschermt</h2>
+
+<ul>
+<li>Zeg bij elke clausule hardop wat de luiste code zou kunnen doen. (<a href="#weak-contracts">Die ken je al.</a>)</li>
+<li>Maak het functielichaam opzettelijk stuk en kijk of de build faalt.</li>
+<li>Laat iemand anders je <code>specs</code>-map lezen. Die is kort, en dat is precies de bedoeling.</li>
+</ul>
+
+<exercise>
+<h2>Oefening: Vind het probleem</h2>
+
+<p>Wat is er mis met dit contract voor een functie die geld verdeelt over mensen?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Voor <code>people = 0</code> zegt het contract dat het resultaat <code>0</code> is, omdat delen door nul in AnTT 0 oplevert. Iemand die de functie aanroept zonder mensen om mee te delen krijgt 0 terug, alsof alles in orde is, en het geld is nergens gebleven.</p>
+
+<p>Bovendien verdwijnt de rest zonder een woord: 10 gedeeld door 3 geeft ieder 3, en er blijft 1 over. Een beter contract heeft <code>requires { 0 &lt; people }</code> en geeft ook de rest terug.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Waarvoor waarschuwt Rattle je?</question>
+<wrong>De naam van een constante in een patroon</wrong>
+<wrong>Een contract dat te zwak is</wrong>
+<right>Geen van deze, want het blijft stil</right>
+<why>Rattle accepteert zowel de naam van een constante in een patroon als een te zwak contract zonder waarschuwing. Daarom is de checklist zo belangrijk.</why>
+</quiz>

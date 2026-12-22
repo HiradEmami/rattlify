@@ -1,0 +1,61 @@
+<p class="goal">transformer une fonction qui peut paniquer en une fonction qui renvoie <code>None</code>.</p>
+
+<p>Il est temps d’écrire un peu de code. Tu peux le faire dans le <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Exercice : un total qui ne panique jamais</h2>
+
+<p>Cette fonction additionne des montants en centimes. Avec de gros montants, elle panique dans le dialecte Rust, car la somme ne tient pas dans un <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Modifie-la pour qu’elle renvoie <code>Option&lt;u32&gt;</code> : le total s’il tient, et <code>None</code> sinon.</p>
+
+<hint>
+<p>En Rust, les entiers possèdent une méthode <code>checked_add</code>. <code>a.checked_add(b)</code> donne <code>Some(a + b)</code> si la somme tient, et <code>None</code> sinon. Et <code>?</code> fonctionne aussi sur une <code>Option</code>.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>L’en-tête dit maintenant la vérité : il peut ne pas y avoir de total. Mais il ne dit toujours pas <em>quel</em> est ce nombre. Une version qui renvoie toujours <code>None</code> a le même en-tête. Dire ce que signifie le résultat est le rôle d’un contrat.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Que promet l’en-tête <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> ?</question>
+<wrong>Que le résultat est la somme des montants</wrong>
+<wrong>Qu’elle renvoie <code>None</code> uniquement quand la somme est trop grande</wrong>
+<right>Seulement les types de valeurs qui entrent et qui sortent</right>
+<why>Un type dit quel <em>genre</em> de valeur tu obtiens. Un contrat dit <em>quelle</em> valeur.</why>
+</quiz>

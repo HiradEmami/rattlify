@@ -1,0 +1,95 @@
+<p class="goal">responder pelo menos 12 de 15 perguntas sem olhar para trás.</p>
+
+<p>Vá com calma. Confira cada resposta enquanto avança. A sua pontuação aparece no final.</p>
+
+<quiz final>
+<question>O que uma prova em Rattle diz que um teste não consegue dizer?</question>
+<wrong>Que o programa é rápido</wrong>
+<wrong>Que o contrato é o certo</wrong>
+<right>Que uma promessa vale para toda entrada</right>
+<why>Um teste cobre apenas as entradas que você experimentou. Nem uma prova nem um teste podem dizer se você pediu a coisa certa.</why>
+
+<question>O que acontece com <code>requires { n &lt; 100 }</code> no programa final?</question>
+<wrong>Vira um <code>if</code> que para o programa quando <code>n</code> é grande demais.</wrong>
+<right>Nada. Foi provado em cada chamada durante a compilação.</right>
+<wrong>Vira um aviso em um arquivo de log, e o programa continua.</wrong>
+<why>Contratos não existem em tempo de execução.</why>
+
+<question>Em um contrato, <code>items</code> é um <code>&amp;mut Vec&lt;u32&gt;</code>. Como você escreve o comprimento dele depois da chamada?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> é antes e <code>new</code> é depois, para um <code>&amp;mut</code>. <code>now</code> é para um <code>&amp;</code> simples.</why>
+
+<question>Em um contrato, quanto é <code>4 - 9</code> para números naturais?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>Um erro</wrong>
+<why>A subtração para em 0. É uma armadilha clássica.</why>
+
+<question>Qual marca você precisa para ter certeza de que uma função retorna?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Só <code>#[total]</code> diz que ela termina. <code>#[never_panics]</code> ainda permite um laço infinito.</why>
+
+<question>Como você escreve <code>f(a + 1, b)</code> em AnTT?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>As entradas vêm depois da função separadas por espaços, e operadores precisam de espaços em volta.</why>
+
+<question>Você escreveu <code>pub larger : …</code> nas suas especificações, e as provas não conseguem olhar dentro dela. O que está faltando?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> cria uma definição que as provas podem abrir em qualquer lugar.</why>
+
+<question>O que está em <code>known</code>?</question>
+<right>Os fatos que valem naquele ponto do código</right>
+<wrong>Todos os lemas que a biblioteca provou</wrong>
+<wrong>Seus próprios invariantes, e nada mais</wrong>
+<why>Ele contém os <code>requires</code>, os ramos seguidos e as promessas das funções que foram chamadas.</why>
+
+<question>Um laço multiplica <code>result</code> por <code>base</code> e vai reduzindo <code>n</code> até 0. Qual é um bom invariante, se a meta é <code>base</code> elevado a <code>start</code>?</question>
+<wrong><code>result</code> é igual a <code>base</code> elevado a <code>start</code> em toda volta do laço</wrong>
+<wrong><code>n</code> fica menor em toda volta, e <code>result</code> fica maior ou igual</wrong>
+<right><code>result</code> vezes <code>base</code> elevado a <code>n</code> é igual a <code>base</code> elevado a <code>start</code></right>
+<why>O que já temos, combinado com o que ainda falta fazer, é a resposta final. É o pote de moedas de novo.</why>
+
+<question>O que é uma medida?</question>
+<right>Um número natural que fica menor em toda volta de um laço</right>
+<wrong>O maior tempo que um laço pode levar para terminar</wrong>
+<wrong>O número de metas que um laço adiciona à prova</wrong>
+<why>Ela mostra que o laço tem que terminar.</why>
+
+<question>Uma struct sua sai de escopo em Rattle puro, e a compilação falha. Qual é a correção mais comum?</question>
+<wrong>Adicionar <code>#[total]</code></wrong>
+<wrong>Adicionar <code>unsafe</code></wrong>
+<right>Adicionar <code>#[derive(Drop)]</code></right>
+<why>Os seus próprios tipos são lineares por padrão, então não podem simplesmente ser descartados.</why>
+
+<question>Quem precisa provar o invariante de um tipo?</question>
+<wrong>Código que lê ou imprime um valor</wrong>
+<right>Código que cria ou altera um valor</right>
+<wrong>Código que recebe um valor de quem o chamou</wrong>
+<why>É por isso que quem lê pode confiar nele.</why>
+
+<question>O que o Rattle puro faz com <code>a[i]</code> com um <code>i</code> inválido em tempo de execução?</question>
+<wrong>Entra em pânico e diz a linha onde aconteceu.</wrong>
+<wrong>Retorna 0, ou um valor vazio do tipo certo.</wrong>
+<right>Não faz nenhuma checagem, porque uma prova mostrou que isso não pode acontecer.</right>
+<why>É também por isso que compilações sem prova são perigosas.</why>
+
+<question>Em qual destes componentes precisamos confiar porque sua correção <em>não</em> foi provada?</question>
+<wrong>O corpo de cada função que você escreve</wrong>
+<right>O front end, que lê o seu código-fonte</right>
+<wrong>O que o verificador de empréstimos diz sobre o seu código</wrong>
+<why>Precisamos confiar no front end, que tem bugs conhecidos. Já os resultados do verificador de empréstimos são conferidos pelo AnTT.</why>
+
+<question>A sua crate passou. Qual é o melhor último passo?</question>
+<right>Quebrar o código de propósito e conferir se a compilação falha.</right>
+<wrong>Apagar as provas, porque o programa não precisa mais delas.</wrong>
+<wrong>Adicionar as metas difíceis como axiomas, para que a compilação fique mais rápida.</wrong>
+<why>Se um código quebrado ainda passar, o contrato não está dizendo o bastante.</why>
+</quiz>

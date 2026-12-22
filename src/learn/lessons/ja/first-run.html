@@ -1,0 +1,28 @@
+<p class="goal">プログラムを証明して実行し、証明が通ったことを確認する方法を覚える。</p>
+
+<p>内側の <code>rattle</code> フォルダにいるまま、次のコマンドを実行してください：</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>最初のコマンドは、入力をそのまま出力にコピーするプログラムをビルドして実行するので、<code>hello</code> と表示されるはずです。初回の実行では、Bazel が論理体系と標準ライブラリもチェックするため、12コア環境で約5分かかります。2回目以降はずっと速くなります。</p>
+
+<h2>「証明済み」というメッセージはどこにありますか？</h2>
+
+<p>実はそんなメッセージは出ないので、最初は驚くかもしれません。ビルドが通ったとき、証明については通常なにも表示されません。すべてが証明された目印は、<strong><code>bazel build</code> がエラーなしで終了したこと</strong>です。プログラマーはこれを終了ステータス0と呼びます。</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>実行ファイルがあるかどうかを目印にしないでください。ビルドに失敗したあとでも、前回成功したときのファイルがそのまま残っていることがあります。</p>
+
+<quiz>
+<question>すべての証明が通ったことは、どうやってわかりますか？</question>
+<wrong>ビルドが「verified」という単語を表示する。</wrong>
+<right>ビルドが終了ステータス0で終わる。</right>
+<wrong>実行ファイルが存在する。</wrong>
+<why>前のビルドで作られた古い実行ファイルが残っていることがありますし、成功したビルドは静かです。終了ステータスで判断しましょう。</why>
+</quiz>

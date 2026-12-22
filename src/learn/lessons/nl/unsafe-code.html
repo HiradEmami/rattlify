@@ -1,0 +1,39 @@
+<p class="goal">herkennen wanneer je het makkelijke deel van Rattle verlaat.</p>
+
+<p>Soms heeft code een <strong>ruwe pointer</strong> nodig, een kaal geheugenadres. De compiler kan die niet volgen, dus in Rust markeer je de code met <code>unsafe</code> en beloof je voorzichtig te zijn.</p>
+
+<p>In Rattle moet ook <code>unsafe</code>-code veilig worden <em>bewezen</em>. Dit kleine programma schrijft via de ene pointer en leest via een andere:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Het bewijs gebeurt <strong>met de hand</strong>, in een stijl die <em>separatielogica</em> heet. Het belangrijkste teken is <code>∗</code>, wat betekent “en dit zijn gescheiden stukken geheugen”. Het bewijs loopt stap voor stap door de code en houdt bij welk stuk bij wie hoort. Voor het kleine programma hierboven zijn al 14 stappen nodig.</p>
+
+<p>Dat is veel meer werk dan alles tot nu toe in deze cursus. Voorlopig heeft ook sommige veilige code een bewijs met de hand nodig, zoals wachten op een thread in een functie die moet eindigen.</p>
+
+<h2>Wat je het beste kunt doen</h2>
+
+<ul>
+<li>Vermijd ruwe pointers als het kan. Posities in een lijst, of een slice in tweeën splitsen, zijn vaak genoeg.</li>
+<li>Als je ze toch nodig hebt, stop ze dan in één kleine crate met een duidelijk contract, en gebruik die vanuit de rest van je code.</li>
+<li>Wanneer je er klaar voor bent, lees dan <a href="repo:rattle/docs/BY_HAND.md">Een bewijs met de hand</a>.</li>
+</ul>
+
+<quiz>
+<question>Wat betekent <code>unsafe</code> in een geverifieerd Rattle-programma?</question>
+<wrong>De build slaat dit stuk over, dus niemand heeft het gecontroleerd. Je moet het goed testen.</wrong>
+<wrong>Dit stuk kan crashen, en de rest van het programma is ertegen beschermd.</wrong>
+<right>De gewone regels van de compiler zijn hier niet genoeg, dus het heeft een eigen veiligheidsbewijs nodig.</right>
+<why>In Rust vertrouwt de compiler jou op het <code>unsafe</code>-gedeelte. In Rattle heeft ook dat gedeelte een bewijs nodig. <code>unsafe</code> verandert dus alleen hoe de veiligheid wordt aangetoond.</why>
+</quiz>

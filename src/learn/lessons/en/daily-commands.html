@@ -1,0 +1,43 @@
+<p class="goal">pick the right command for the job.</p>
+
+<p>A full build proves the whole crate again after each edit. That is too slow while you are working, so there are lighter commands.</p>
+
+<p>In the table, <code>PACKAGE</code> is the folder of the crate, and <code>NAME</code> is the name in its Bazel file. So for the crate from the last lesson, the first command is <code>bazel run //hello:hello.dev</code>. Run it in the folder that has <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>Command</th><th>What it does</th><th>What it promises</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Rechecks only what you changed, and shows open goals</td><td>Nothing final</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>The same, but only for functions whose names start with <code>PREFIX</code></td><td>Nothing final</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Proves everything</td><td><strong>The real answer</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Checks your <code>#[test]</code> functions</td><td>Nothing final</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Skips all proofs, and works without Bazel</td><td>Nothing at all</td></tr>
+</table>
+
+<p>A good rhythm looks like this:</p>
+
+<ol>
+<li>Edit, then run <code>.dev</code>. Repeat until it shows no open goals.</li>
+<li>Run <code>bazel build</code>. Only now is it proved.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Unproved builds are really unsafe</p>
+<p>In ordinary Rust, safe code stays safe in every build. Rattle is different. Plain Rattle has <em>no</em> checks for overflow or bad indexes at run time, since the proofs are meant to rule those out. So if you skip the proofs, even code with no <code>unsafe</code> in it can corrupt memory.</p>
+</aside>
+
+<h2>Settings in the Bazel file</h2>
+
+<table>
+<tr><th>You write</th><th>You get</th></tr>
+<tr><td><code>o3 = True</code></td><td>An optimized program</td></tr>
+<tr><td><code>proved = False</code></td><td>No proofs for this crate and the ones it uses. A verified crate can't depend on it.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Permission to use the axioms that you list. <a href="#axioms-and-ffi">More on that later</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> shows no open goals. Are you done?</question>
+<wrong>Yes, the crate is verified.</wrong>
+<right>No, run <code>bazel build</code> to get the real answer.</right>
+<wrong>No, you have to run the program with <code>--unproved</code> first.</wrong>
+<why><code>.dev</code> is for speed. It says itself that it gives no verdict. The normal build checks everything.</why>
+</quiz>

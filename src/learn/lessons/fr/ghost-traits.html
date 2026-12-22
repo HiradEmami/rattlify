@@ -1,0 +1,45 @@
+<p class="goal">lire un trait qui promet quelque chose sur toutes ses implémentations.</p>
+
+<p>Un <strong>trait</strong> est une liste de méthodes qu’un type peut offrir, comme une interface dans d’autres langages. En Rattle, un trait peut aussi dire ce que ses méthodes <em>signifient</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Le trait possède un <strong>membre fantôme</strong>, <code>value</code>. C’est une fonction mathématique qui associe le type à un nombre.</li>
+<li>La méthode <code>score</code> promet de renvoyer exactement ce nombre.</li>
+<li>Chaque type qui implémente le trait précise ce qu’est son propre <code>value</code>. Pour une carte, c’est son rang.</li>
+</ul>
+
+<p>Tu peux maintenant écrire du code qui fonctionne pour <em>n’importe quoi</em> ayant un score, et le prouver une seule fois. Tu ne connais pas ce score, mais tu sais que <code>score()</code> le renvoie.</p>
+
+<h2>Où vont les clauses ?</h2>
+
+<p>Sur le trait. Une <code>impl</code> d’un trait ne peut pas ajouter ses propres <code>requires</code> ou <code>ensures</code>. Elle peut tout de même ajouter des marques qui précisent quand la méthode s’arrête et ce qu’elle a le droit de faire, comme <code>#[total]</code> ou <code>#[unconfined]</code>. Si deux types doivent promettre des choses différentes, ajoute un membre fantôme au trait et laisse chaque type le définir.</p>
+
+<h2>Lois</h2>
+
+<p>Certains traits s’accompagnent de règles. Si tu écris ta propre comparaison avec <code>Ord</code>, tu dois prouver qu’elle a du sens : si <code>a</code> est au plus égal à <code>b</code>, et <code>b</code> au plus égal à <code>c</code>, alors <code>a</code> est au plus égal à <code>c</code>. Le tri repose sur ce genre de règles, et dans la plupart des langages personne ne les vérifie.</p>
+
+<quiz>
+<question>Un nouveau type implémente <code>Score</code>, mais sa méthode <code>score</code> renvoie le mauvais nombre. Que se passe-t-il ?</question>
+<wrong>La compilation réussit, et l’erreur n’apparaît que lorsque quelqu’un la remarque.</wrong>
+<right>La compilation échoue, car la méthode ne respecte pas le <code>ensures</code> du trait.</right>
+<wrong>Le <code>value</code> du trait change pour correspondre à ce que renvoie <code>score</code>.</wrong>
+<why>L’implémentation doit prouver la promesse du trait avec son propre <code>value</code>.</why>
+</quiz>

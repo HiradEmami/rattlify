@@ -1,0 +1,47 @@
+<p class="goal">utiliser <code>?</code> pour voir ce qui manque dans une preuve à moitié terminée.</p>
+
+<p>On n’écrit pas une preuve d’une seule traite. Tu écris une partie, tu demandes ce qui manque, puis tu continues.</p>
+
+<p>Place un <code>?</code> partout où tu ne sais pas quoi écrire. C’est ce qu’on appelle un <strong>trou</strong>. La compilation t’indique ce qu’elle attend à cet endroit. Tu peux lui donner un nom, par exemple <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Cela dit : « Utilise le fait <code>p</code> pour remplacer <code>a</code> par <code>b</code>. Ensuite, je ne sais pas. » La vérification affiche alors ce qu’il reste à montrer à l’endroit de <code>?rest</code>.</p>
+
+<h2>À quoi ressemble un objectif ouvert</h2>
+
+<p>Voici un objectif tiré d’un vrai programme du dépôt, raccourci par ses auteurs. Le programme est un petit compilateur. L’objectif appartient à sa fonction <code>interpret</code>, qui calcule la valeur d’une formule :</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Lis-le ainsi : « Reste à prouver : le résultat est égal à ce que renvoie <code>twin.interpret</code> pour <code>expr</code>. » L’énoncé se trouve entre <code>⟦</code> et <code>⟧</code>. <code>twin.interpret</code> est la même fonction, écrite une seconde fois en AnTT. Les auteurs avaient besoin de ce double parce qu’un contrat ne peut pas appeler de fonctions Rattle.</p>
+
+<p>Au-dessus de cette ligne, la sortie liste les faits dans l’ordre, un par étape de la fonction : les entrées, puis ce que chaque appel a renvoyé et promis. Un objectif peut utiliser tous les faits affichés au-dessus de lui.</p>
+
+<h2>La boucle de travail</h2>
+
+<ol>
+<li>Lance <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Repère le premier objectif ouvert. Lis ce qu’il demande.</li>
+<li>Lis les faits au-dessus de lui. L’objectif en découle-t-il si tu raisonnes sur papier ?</li>
+<li><strong>Oui :</strong> aide la tactique avec un lemme, ou réponds toi-même à cet objectif.</li>
+<li><strong>Non :</strong> il manque quelque chose. Ajoute un fait à un contrat ou à un invariant de boucle, ou corrige le bug que tu viens de trouver.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Copie les noms, ne les devine pas</p>
+<p>Les faits portent des noms comme <code>known.loop-i.invariant</code>. Le compilateur les fabrique à partir de ton code. Copie-les depuis sa sortie. Si tu écris exprès un mauvais nom, comme <code>known.zzz</code>, le message d’erreur liste tous les bons noms.</p>
+</aside>
+
+<quiz>
+<question>Tu lis un objectif ouvert, et il ne découle pas des faits affichés, même sur papier. Que fais-tu maintenant ?</question>
+<wrong>Essayer une tactique après l’autre jusqu’à ce que l’une d’elles ferme l’objectif.</wrong>
+<right>Trouver le fait manquant et l’ajouter à un contrat ou à un invariant, ou corriger le code.</right>
+<wrong>Ajouter l’objectif comme axiome et écrire un commentaire qui explique pourquoi il est vrai.</wrong>
+<why>Aucune tactique ne peut prouver quelque chose qui ne découle pas des faits. Cette étape sur papier fait gagner plus de temps que n’importe quelle autre.</why>
+</quiz>

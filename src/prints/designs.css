@@ -1,0 +1,553 @@
+/* The poster, the mouse pad and the desk mat. Chrome draws them once, on the computer of whoever runs build:prints, so
+   the newest CSS is fine here. The classes inside the tables come from the cheat sheet. */
+:root {
+  --head: "Bagel Fat One", system-ui;
+  --text: "Atkinson Hyperlegible Next", "STIX Two Math", system-ui, sans-serif;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* The three styles */
+[data-style="bright"] {
+  --sky-top: #ffc21f;
+  --sky-bottom: #fff0ad;
+  --far: #f7cb69;
+  --mid: #e59c2c;
+  --near: #b1600c;
+  --layer1: #b1600c;
+  --layer2: #98500a;
+  --layer3: #7f4108;
+  --layer4: #6a3204;
+  --on-sky: #46230a;
+  --on-rock: #fff3d0;
+  --title: #46230a;
+  --heading: #46230a;
+  --note: #46230a;
+  --ink: #2b1038;
+  --card: #fff8ec;
+  --rule: #ecd3a4;
+  --code: #1d0b29;
+  --box: #a06a1c;
+}
+[data-style="dark"] {
+  --sky-top: #14134a;
+  --sky-bottom: #5247ac;
+  --far: #413a9b;
+  --mid: #2f2a7d;
+  --near: #1c195a;
+  --layer1: #1c195a;
+  --layer2: #171449;
+  --layer3: #120f3d;
+  --layer4: #0d0b33;
+  --on-sky: #fff;
+  --on-rock: #fff;
+  --title: #ffc633;
+  --heading: #fff;
+  --note: #fff;
+  --ink: #fff3f7;
+  --card: #33245c;
+  --rule: #51407f;
+  --code: #100518;
+  --box: #a99be0;
+}
+/* For printers: very little ink */
+[data-style="plain"] {
+  --sky-top: #fff;
+  --sky-bottom: #fff;
+  --far: #f4f4f4;
+  --mid: #dedede;
+  --near: #c4c4c4;
+  --layer1: #fff;
+  --layer2: #fff;
+  --layer3: #fff;
+  --layer4: #fff;
+  --on-sky: #000;
+  --on-rock: #000;
+  --title: #000;
+  --heading: #000;
+  --note: #222;
+  --ink: #000;
+  --card: #fff;
+  --rule: #bbb;
+  --code: #fff;
+  --box: #000;
+}
+/* The tables of the poster stand below the ground */
+.poster {
+  --sky-end: 34%;
+  --heading: var(--on-rock);
+  --note: var(--on-rock);
+}
+
+/* The paper, and the drawing that goes one millimetre over its edge */
+@page {
+  margin: 0;
+}
+html {
+  overflow: hidden;
+}
+body {
+  font-family: var(--text), "STIX Two Math"; /* for ℕ and ℤ, also where a language has fonts of its own */
+  line-height: 1.21;
+  overflow-wrap: break-word; /* for the long words of other languages */
+}
+/* Only the words run from right to left. If the whole page did, Chrome would print empty paper. */
+[dir="rtl"],
+[dir="rtl"] body {
+  direction: ltr;
+}
+[dir="rtl"] :is(.promise, .tables, .fine-print) {
+  direction: rtl;
+}
+.paper {
+  position: relative;
+  width: var(--width);
+  height: var(--height);
+}
+/* draw.mjs prints the page at a quarter of its size, so a vh is four times as big as it looks: 25vh is the whole paper */
+@media print {
+  .paper {
+    overflow: clip;
+    width: 100%;
+    height: 25vh;
+  }
+}
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--width) + 1mm);
+  height: calc(var(--height) + 1mm);
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(var(--sky-top), var(--sky-bottom) var(--sky-end, 100%));
+}
+.behind {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[data-style="bright"] .night,
+[data-style="dark"] .day,
+[data-style="plain"] :is(.day, .night) {
+  display: none;
+}
+/* Ra: the colours, open eyes and a smile */
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+.behind :is([class|="e"], .m) {
+  display: none;
+}
+.behind :is(.e-open, .m1) {
+  display: inline;
+}
+
+/* The words around the tables. They keep their places in every language, because the drawing behind them does too. */
+h1,
+h2 {
+  font-family: var(--head);
+  font-weight: 400;
+  line-height: 1;
+}
+h1 {
+  position: absolute;
+  color: var(--title);
+  letter-spacing: -0.005em;
+}
+.promise {
+  position: absolute;
+  color: var(--on-sky);
+  font-weight: 800;
+  line-height: 1.16;
+}
+.fine-print {
+  position: absolute;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.poster {
+  h1 {
+    left: 18mm;
+    top: 27mm;
+    font-size: 87mm;
+  }
+  .promise {
+    left: 21mm;
+    top: 128mm;
+    font-size: 33pt;
+  }
+  .tables {
+    left: 20mm;
+    top: 216mm;
+    width: 380mm;
+    height: 350mm;
+  }
+  .fine-print {
+    left: 20mm;
+    right: 20mm;
+    bottom: 11mm;
+    font-size: 8.5pt;
+  }
+}
+.mouse-pad {
+  h1 {
+    left: 11mm;
+    top: 153mm;
+    font-size: 25mm;
+  }
+  .tables {
+    left: 11mm;
+    top: 11mm;
+    width: 213mm;
+    height: 137mm;
+  }
+  .fine-print {
+    left: 11mm;
+    right: 11mm;
+    bottom: 6.5mm;
+    font-size: 6.5pt;
+  }
+}
+.desk-mat {
+  h1 {
+    left: 16mm;
+    top: 276mm;
+    font-size: 52mm;
+  }
+  .tables {
+    left: 16mm;
+    top: 16mm;
+    width: 868mm;
+    height: 250mm;
+  }
+  .fine-print {
+    left: 16mm;
+    right: 16mm;
+    bottom: 8mm;
+    font-size: 8pt;
+  }
+}
+
+/* The tables. fit.js finds the biggest --letters (in points) with which they fit. All sizes below grow with them. */
+.tables {
+  position: absolute;
+  display: flex;
+  gap: 1.45em;
+  font-size: calc(var(--letters, 8) * 1pt);
+}
+.column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.block {
+  padding-bottom: 1.35em;
+}
+/* two by two: two tables beside each other are as high as the higher one */
+.mouse-pad {
+  .tables {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    gap: 0 1.45em;
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+  }
+  .block:nth-child(2n) {
+    padding-bottom: 0;
+  }
+  .rows {
+    flex: 1;
+  }
+}
+h2 {
+  font-size: 1.75em;
+  color: var(--heading);
+  margin-bottom: 0.34em;
+}
+.rows {
+  display: grid;
+  grid-template-columns: fit-content(47%) minmax(0, 1fr);
+  border-radius: 0.6em;
+  overflow: hidden;
+  background: var(--card);
+}
+.rows > div {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: subgrid;
+}
+.rows > div + div dt {
+  border-top: 0.06em solid #ffffff2b;
+}
+.rows > div + div dd {
+  border-top: 0.06em solid var(--rule);
+}
+dt {
+  direction: ltr; /* it holds only code */
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0 0.8em;
+  padding: 0.21em 0.7em 0.21em 0.8em;
+  color: #fff;
+  background: var(--code);
+  font-size: 0.92em;
+  line-height: 1.31;
+  overflow-wrap: anywhere;
+}
+dt code + code {
+  border-left: 0.1em solid #ffffff55;
+  padding-left: 0.8em;
+}
+.path dt {
+  overflow-wrap: normal;
+}
+dd {
+  padding: 0.2em 0.75em;
+  align-content: center;
+}
+dd,
+.note,
+.check li {
+  text-wrap: pretty;
+}
+.rows > div:first-child > * {
+  padding-top: 0.36em;
+}
+.rows > div:last-child > * {
+  padding-bottom: 0.36em;
+}
+/* here the code stands above its explanation */
+.rows.tall,
+.tall > div {
+  display: block;
+}
+.tall > div + div :is(dt, dd) {
+  border: 0;
+}
+.note {
+  color: var(--note);
+  margin-top: 0.45em;
+  font-weight: 500;
+}
+.check {
+  list-style: none;
+  display: grid;
+  gap: 0.42em;
+  padding: 0.7em 0.8em;
+  border-radius: 0.6em;
+  background: var(--card);
+}
+.check li {
+  position: relative;
+  padding-inline-start: 2.1em;
+  font-weight: 600;
+}
+.check li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: -0.05em;
+  width: 1.08em;
+  height: 1.08em;
+  border: 0.13em solid var(--box);
+  border-radius: 0.28em;
+}
+
+/* Code */
+code,
+pre {
+  font-family: "Fira Code", "STIX Two Math", monospace;
+  font-variant-ligatures: none;
+  font-weight: 500;
+}
+/* only there, because an isolated word changes how the browser breaks the lines around it */
+[dir="rtl"] :is(code, pre) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:is(dd, .note, .check) code {
+  padding: 0.02em 0.28em;
+  border-radius: 0.25em;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  font-size: 0.93em;
+}
+figure {
+  color: #fff;
+  background: var(--code);
+  border-radius: 0.6em;
+  overflow: hidden;
+}
+:is(figure, .rows, .note) + figure {
+  margin-top: 0.55em;
+}
+figcaption {
+  padding: 0.4em 0.8em 0;
+  color: #ffe3ec;
+  font-size: 0.92em;
+  font-weight: 800;
+}
+pre {
+  padding: 0.15em 0.8em 0.5em 0;
+  font-size: 0.92em;
+  line-height: 1.27;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  counter-reset: line;
+}
+/* a line with its number. A line that is too long goes on below, a bit further in than it began: --i letters */
+.l {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr);
+  counter-increment: line;
+}
+.l::before {
+  content: counter(line);
+  padding-right: 0.9em;
+  color: #a893b6;
+  text-align: right;
+}
+.l > span {
+  padding-left: calc(var(--i) * 1ch);
+  text-indent: calc(var(--i) * -1ch);
+}
+.nb,
+.cp,
+.ca,
+.w {
+  white-space: nowrap;
+}
+/* small signs that need to be bigger */
+.el {
+  font-size: 1.25em;
+  line-height: 0;
+}
+.big {
+  font-size: 1.4em;
+  line-height: 0;
+  vertical-align: -0.06em;
+}
+
+/* The colours of code, as in the cheat sheet: keywords, types, marks, signs, comments, and so on */
+.ck {
+  color: #ff8db0;
+  font-weight: 700;
+}
+.ct {
+  color: #7cc8ff;
+}
+.ca,
+.cs {
+  color: #ff9a5c;
+}
+.cp,
+.cm {
+  color: #c9b3d6;
+}
+.cn {
+  color: #c3a9d1;
+}
+.rows.plain code > span {
+  color: inherit;
+  font-weight: 500;
+}
+.paper:not([data-style="plain"]) {
+  .cf {
+    color: #ffc633;
+    font-weight: 500;
+  }
+  .cg {
+    color: #6fe3a8;
+  }
+  :is(.cd, .cd .cp) {
+    color: #ff9a5c;
+  }
+  /* The box behind a promise has one solid colour, because not every printer can mix colours */
+  .cl {
+    padding-block: 0.04em;
+    color: #c6f9dc;
+    background: #184642;
+    border-radius: 0.35em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  :is(.cl, .plain code) span {
+    color: inherit;
+    font-weight: 500;
+  }
+}
+[data-style="dark"].paper .cl {
+  background: #114339;
+}
+
+/* Little ink: lines instead of surfaces */
+[data-style="plain"] {
+  .rows,
+  figure,
+  .check {
+    border: 0.09em solid #777;
+  }
+  dt,
+  figure,
+  pre,
+  figcaption,
+  .fine-print {
+    color: #000;
+  }
+  dt {
+    border-right: 0.06em solid #bbb;
+  }
+  .rows > div + div dt {
+    border-top-color: #bbb;
+  }
+  dt code + code {
+    border-left-color: #999;
+  }
+  .l::before {
+    color: #666;
+  }
+  :is(dd, .note, .check) code {
+    padding: 0;
+    background: none;
+  }
+  .ck {
+    color: #8a0f45;
+  }
+  .ct {
+    color: #0d4f8b;
+  }
+  :is(.ca, .cs) {
+    color: #8a3d00;
+  }
+  :is(.cp, .cn) {
+    color: #444;
+  }
+  .cm {
+    color: #000;
+  }
+  h1 {
+    color: #fff;
+    -webkit-text-stroke: 1.8mm #000;
+    paint-order: stroke;
+  }
+}
+/* from right to left, the explanation stands on the other side of the code */
+:where([dir="rtl"]) [data-style="plain"] dt {
+  border-right: 0;
+  border-left: 0.06em solid #bbb;
+}

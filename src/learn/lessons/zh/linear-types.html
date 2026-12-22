@@ -1,0 +1,51 @@
+<p class="goal">判断一个值是否可以离开作用域。</p>
+
+<p>变量会一直存在，直到创建它的代码块 <code>{ … }</code> 结束。到那时它就会<strong>离开作用域</strong>。在 Rust 里，之后你可以直接忘掉这个值，因为 Rust 会帮你清理它。但在普通的 Rattle 里，<strong>除非它的类型允许，否则你不能这样做</strong>。</p>
+
+<table>
+<tr><th>种类</th><th>如何获得</th><th>可以对值做什么</th></tr>
+<tr><td><strong>线性类型</strong></td><td>你自己定义的类型的默认行为</td><td>必须不多不少恰好用掉一次。弄丢它就是错误。</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>允许它离开作用域。像在 Rust 里一样，它会被自动清理。</td></tr>
+<tr><td><strong>Copy</strong></td><td><code>Copy</code> 类型，比如任何数字</td><td>想复制多少次都可以，也可以直接忘掉。</td></tr>
+</table>
+
+<h2>为什么会有人想要线性类型？</h2>
+
+<p>因为有些东西不能被忘记。想想一张必须交回的票，或者一笔必须完成或取消的付款。有了线性类型，编译器就会提醒你。它就像一本图书馆的书：你可以自己留着、借给别人，或者还回去，但不能假装自己从来没借过。</p>
+
+<h2>你会看到的报错信息</h2>
+
+<p>下面这条是编译器自己的报错信息，来自它的测试：</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>这个函数接收了一个值，然后就直接结束了。所以这个值被弄丢了。报错信息也告诉了你该怎么办：</p>
+
+<ul>
+<li><strong>传递出去。</strong>把它返回，或者交给别处。</li>
+<li><strong>派生 <code>Drop</code>，</strong>如果它是你自己的类型，而且忘掉它也没关系。</li>
+<li><strong>加上约束，</strong>如果类型是代表任意类型的 <code>T</code>：<code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>。<code>T: Drop</code> 这一部分叫做<strong>约束</strong>。它的意思是：任何类型都可以，只要它能被丢弃。</li>
+</ul>
+
+<p>你的大多数结构体用第二种方法就够了：</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>你在普通 Rattle 里写了 <code>struct Point { x: u32, y: u32 }</code>，然后某个函数创建了一个这样的值却把它忽略了。会发生什么？</question>
+<wrong>像在 Rust 里一样，它在函数结束时被清理掉。</wrong>
+<right>构建失败，因为 <code>Point</code> 是线性类型。</right>
+<wrong>程序在函数结束时发生 panic。</wrong>
+<why>除非你另有说明，否则你自己定义的类型默认都是线性类型。加上 <code>#[derive(Drop)]</code>，它的行为就会和 Rust 里一样。在 Rust 方言里，这会自动发生。</why>
+</quiz>

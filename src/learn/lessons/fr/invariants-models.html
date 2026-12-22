@@ -1,0 +1,80 @@
+<p class="goal">donner à un type une règle toujours vraie, et une valeur simple pour les contrats.</p>
+
+<p>Certaines règles appartiennent à un type et non à une seule fonction. « Le début d’un intervalle n’est jamais après sa fin. » « Ce nombre est toujours pair. » Tu pourrais répéter la règle dans chaque contrat. Il vaut mieux la dire une seule fois, sur le type.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>L’invariant</h2>
+
+<p><code>ghost even: { … }</code> ressemble à un champ, mais c’est un <strong>invariant de type</strong>. <code>ghost</code> signifie qu’il n’existe que pour les preuves, il ne prend donc aucune mémoire.</p>
+
+<ul>
+<li><strong>Si tu crées ou modifies</strong> un <code>Even</code>, tu dois prouver que <code>n</code> est pair.</li>
+<li><strong>Si on te donne</strong> un <code>Even</code>, tu reçois gratuitement le fait que <code>n</code> est pair. Rattle l’apprend quand ton code utilise le champ <code>n</code>. Le code qui ne voit pas <code>n</code> a besoin d’un <code>ensures</code> qui l’énonce.</li>
+</ul>
+
+<h2>Le modèle</h2>
+
+<p>Un modèle dit ce que <em>signifie</em> une valeur, et il cache la façon dont elle est stockée. <code>Value = { ℕ }</code> dit : « dans les contrats, un <code>Even</code> est simplement un nombre. » La ligne suivante indique comment obtenir ce nombre à partir des champs.</p>
+
+<p>C’est pourquoi le contrat de <code>new</code> peut dire <code>result ≡ 0</code>, même si le résultat est en réalité une structure.</p>
+
+<p>Pour <code>Even</code>, c’est un petit confort. Pour des types plus gros, c’est ce qui rend les contrats lisibles. Un arbre de recherche peut avoir pour modèle « un ensemble de nombres ». Son <code>insert</code> a alors un contrat sur des ensembles, et personne à l’extérieur n’a besoin de savoir qu’il y a un arbre.</p>
+
+<h2>Les invariants te le rendent bien</h2>
+
+<p>Ici, la règle porte sur un cas d’une énumération. Regarde <code>width</code> :</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>La soustraction a besoin d’une preuve qu’elle ne passe pas sous zéro. Elle n’a besoin ni de <code>requires</code> ni de test, parce que chaque <code>Span</code> vérifie déjà <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Qui doit prouver l’invariant d’un type ?</question>
+<wrong>Tout code qui lit une valeur de ce type</wrong>
+<wrong>Personne, car un invariant est une hypothèse</wrong>
+<right>Le code qui crée ou modifie une valeur de ce type</right>
+<why>Les lecteurs reçoivent le fait gratuitement, parce que chaque auteur a dû le prouver.</why>
+
+<question>Dans le code ci-dessus, que voit un appelant lorsqu’il lit un contrat qui mentionne un <code>Even</code> ?</question>
+<right>Un entier naturel</right>
+<wrong>Une structure avec un champ <code>n</code></wrong>
+<wrong>Les octets en mémoire</wrong>
+<why>C’est ce que dit le modèle avec <code>Value = { ℕ }</code>.</why>
+</quiz>

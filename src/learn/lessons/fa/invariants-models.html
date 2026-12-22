@@ -1,0 +1,80 @@
+<p class="goal">دادن قانونی به یک نوع که همیشه برقرار است، و یک مقدار ساده برای قراردادها.</p>
+
+<p>بعضی قانون‌ها متعلق به یک نوع‌اند، نه به یک تابع. «شروع یک بازه هیچ‌وقت بعد از پایانش نیست.» «این عدد همیشه زوج است.» می‌توانی این قانون را در هر قرارداد تکرار کنی؛ اما بهتر است یک بار، روی خود نوع بگویی.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>ناوردا</h2>
+
+<p><code>ghost even: { … }</code> شبیه یک فیلد به نظر می‌رسد، اما یک <strong>ناوردای نوع</strong> است. <code>ghost</code> یعنی فقط برای اثبات‌ها وجود دارد، پس هیچ حافظه‌ای اشغال نمی‌کند.</p>
+
+<ul>
+<li><strong>هنگام ساختن یا تغییر دادن</strong> یک <code>Even</code>، باید اثبات کنی که <code>n</code> زوج است.</li>
+<li><strong>هنگام دریافت</strong> یک <code>Even</code>، حقیقتِ زوج بودن <code>n</code> را رایگان به دست می‌آوری. Rattle وقتی کدت از فیلد <code>n</code> استفاده می‌کند آن را می‌فهمد. کدی که به <code>n</code> دسترسی ندارد به یک <code>ensures</code> نیاز دارد که آن را بگوید.</li>
+</ul>
+
+<h2>مدل</h2>
+
+<p>یک مدل می‌گوید یک مقدار چه <em>معنایی</em> دارد و نحوهٔ ذخیره‌سازی آن را پنهان می‌کند. <code>Value = { ℕ }</code> می‌گوید: «در قراردادها، یک <code>Even</code> فقط یک عدد است.» خط بعدی می‌گوید چطور آن عدد را از فیلدها به دست بیاوری.</p>
+
+<p>به همین دلیل است که قرارداد <code>new</code> می‌تواند بگوید <code>result ≡ 0</code>، هرچند نتیجه در واقع یک struct است.</p>
+
+<p>برای <code>Even</code>، این فقط یک راحتی کوچک است. برای نوع‌های بزرگ‌تر، همین چیز است که قراردادها را خوانا می‌کند. یک درخت جست‌وجو می‌تواند مدل «مجموعه‌ای از عددها» را داشته باشد. آن وقت <code>insert</code> آن قراردادی دربارهٔ مجموعه‌ها دارد و هیچ‌کس بیرون از آن لازم نیست بداند که پشت صحنه درختی در کار است.</p>
+
+<h2>ناورداها به دادت می‌رسند</h2>
+
+<p>اینجا قانون روی یکی از حالت‌های یک enum قرار دارد. به <code>width</code> نگاه کن:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>عمل تفریق به اثباتی نیاز دارد که نشان دهد زیر صفر نمی‌رود. نه به <code>requires</code> نیاز دارد و نه به بررسی شرطی، چون هر <code>Span</code> از قبل شرط <code>low ≤ high</code> را دارد.</p>
+
+<quiz>
+<question>چه کسی باید ناوردای یک نوع را اثبات کند؟</question>
+<wrong>همهٔ کدهایی که مقداری از آن نوع را می‌خوانند</wrong>
+<wrong>هیچ‌کس، چون ناوردا یک فرض است</wrong>
+<right>کدی که مقداری از آن نوع می‌سازد یا تغییر می‌دهد</right>
+<why>خوانندگان آن حقیقت را رایگان می‌گیرند، چون هر نویسنده‌ای مجبور بوده آن را اثبات کند.</why>
+
+<question>در کد بالا، فراخواننده هنگام خواندن قراردادی که از یک <code>Even</code> یاد می‌کند چه چیزی می‌بیند؟</question>
+<right>یک عدد طبیعی</right>
+<wrong>یک struct با فیلد <code>n</code></wrong>
+<wrong>بایت‌های موجود در حافظه</wrong>
+<why>مدل با <code>Value = { ℕ }</code> دقیقاً همین را می‌گوید.</why>
+</quiz>

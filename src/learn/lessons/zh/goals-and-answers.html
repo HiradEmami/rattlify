@@ -1,0 +1,51 @@
+<p class="goal">读懂一个证明文件，并说出每个部分的作用。</p>
+
+<p>当你构建一个 crate 时，编译器会生成一份它需要的事实清单。每一条都是一个带有名称的<strong>目标</strong>。你为每个目标提供一个<strong>解答</strong>，也就是一份证明。</p>
+
+<p><code>max</code> 有一个目标，名为 <code>returns</code>：返回值必须满足 <code>ensures</code>。下面是官方指南展示的它的证明文件：</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>它看起来有点吓人。不过其中大部分内容在每个文件里都是一样的。</p>
+
+<h2>照抄的部分</h2>
+
+<ul>
+<li>前两行用于开启每一个按名称回答目标的证明文件（就像本文件这样），包含不变式的文件也是如此。照抄即可。<code>mod</code> 后面的词在 <code>proofs/Lib.antt</code> 中是 <code>proofs</code>，在 <code>proofs/Invariants.antt</code> 中是小写 i 开头的 <code>invariants</code>。在其他文件里，它通常是文件本身的名字。</li>
+<li><code>{𝓁}</code> 是记账用的样板语法。在哪里看到就照抄到哪里。</li>
+<li><code>needs.max-needs</code> 是 <code>max</code> 的目标清单，由编译器生成。<code>Rattle.a.crate.needs</code> 中的 <code>a</code> 是 crate 的名称。</li>
+</ul>
+
+<h2>需要思考的部分</h2>
+
+<ul>
+<li><code>record { returns = … }</code> 就像填写表单。每个目标对应一个字段，而 <code>max</code> 只有一个字段。</li>
+<li><code>λ known. …</code> 把代码运行到该位置时<strong>已知的所有事实</strong>交给你。你可以给它取任何名字，不过习惯上叫 <code>known</code>。</li>
+<li><code>known.if-x-y.branch</code> 说明这个 <code>if</code> 走了哪条分支。</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> 会处理两条分支，就像有两个分支的 <code>match</code>。<code>inl</code> 代表第一条分支，<code>inr</code> 代表第二条分支。<code>way</code> 是我们为该分支中的事实起的名字。<code>↦</code> 位于情况和对应的证明之间，类似 <code>match</code> 里的 <code>=&gt;</code>。</li>
+<li><code>grind_qf</code> 是一个<strong>策略</strong>。它会利用等式和算术自己寻找证明。</li>
+</ul>
+
+<p>用大白话说就是：<em>“要证明结果正确，先看 <code>if</code> 走了哪条分支。第一种情况，自己算出来。第二种情况，自己算出来。”</em></p>
+
+<aside class="note">
+<p class="lead">为什么要分情况呢？</p>
+<p>在一条分支里结果是 <code>y</code>，在另一条分支里结果是 <code>x</code>。每种情况都很简单，策略就能直接搞定。把一个问题拆成若干简单情况，是所有证明工作里的一半功夫。</p>
+</aside>
+
+<quiz>
+<question>证明中的 <code>known</code> 是什么？</question>
+<wrong>库里已经证明过的所有定理</wrong>
+<wrong>你正在证明的那个函数的契约</wrong>
+<right>代码运行到该位置时成立的所有事实</right>
+<why>例如，它包含 <code>requires</code> 的内容、<code>if</code> 走了哪条分支，以及你调用的函数所做出的承诺。</why>
+</quiz>

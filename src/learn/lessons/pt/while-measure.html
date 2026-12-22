@@ -1,0 +1,64 @@
+<p class="goal">provar que um laço termina dando um número que diminui.</p>
+
+<p>Um laço <code>for</code> sobre uma lista termina quando a lista acaba. Um laço <code>while</code> poderia continuar para sempre. Se a função for <code>#[total]</code>, você precisa mostrar que ele não continua.</p>
+
+<p>Você faz isso com uma <strong>medida</strong>: um número natural que fica menor a cada volta. Um número natural não pode diminuir para sempre, então o laço precisa parar.</p>
+
+<p>Aqui está a função de busca de <a href="#weak-contracts">Contratos fracos</a>, com o seu corpo:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Faça duas perguntas:</p>
+
+<ol>
+<li><strong>O que é verdadeiro em todas as voltas?</strong> Nada antes da posição <code>i</code> é a chave. Caso contrário, já teríamos retornado.</li>
+<li><strong>O que diminui?</strong> O número de itens que ainda não olhamos: o comprimento menos <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>O laço se chama <code>loop-i</code> por causa da primeira variável na sua condição. Sua medida tem o mesmo nome com <code>-measure</code> acrescentado. <code>get_elem?</code> é o nome da própria biblioteca para <code>item_at</code>: ela devolve o item em uma posição, ou <code>None</code>. O <code>?</code> faz parte do nome, e não é uma lacuna.</p>
+
+<aside class="note">
+<p class="lead">Uma pequena armadilha</p>
+<p>No invariante, a lista é <code>now.items.now</code>. Na medida, é apenas <code>now.items</code>. A medida vê diretamente aquilo para o que uma referência aponta.</p>
+</aside>
+
+<h2>Dê seu próprio nome a um laço</h2>
+
+<p>Em uma função com vários laços, rótulos ajudam. Se você escrever <code>'scan: while …</code>, os campos passam a se chamar <code>scan</code> e <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Qual medida funciona para <code>while low &lt; high</code>, em que cada volta aumenta <code>low</code> ou diminui <code>high</code>?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>A distância entre eles diminui a cada volta. <code>low</code> pode crescer ou ficar igual, e a soma pode ir para qualquer lado.</why>
+
+<question>Sua função não é <code>#[total]</code> e tem um laço <code>while</code>. Você precisa de uma medida?</question>
+<wrong>Sim, porque todo laço <code>while</code> precisa de uma</wrong>
+<wrong>Somente se a função tiver um <code>ensures</code></wrong>
+<right>Não, porque nada promete que ela termina</right>
+<why>Sem <code>#[total]</code>, uma função pode rodar para sempre. Ela ainda precisa de um invariante se você quiser provar algo sobre o seu resultado.</why>
+</quiz>

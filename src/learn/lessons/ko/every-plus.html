@@ -1,0 +1,66 @@
+<p class="goal">산술 연산 한 줄에 대해 Rattle이 묻는 내용 나열하기.</p>
+
+<p>대부분의 언어에서는 <code>a + b</code>가 조용히 잘못될 수 있어요. 결과가 타입에 들어가지 못해 숫자가 한 바퀴 돌아 버리거나 프로그램이 멈춰 버리기도 해요.</p>
+
+<p>일반 Rattle은 다른 길을 택해요. 프로그램이 실행되는 동안에는 아무것도 검사하지 않고, <strong>대신 여러분에게 증명을 요구해요</strong>.</p>
+
+<table>
+<tr><th>작성한 코드</th><th>보여야 하는 사실</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>결과가 타입 안에 들어감</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code>가 0이 아니며, <code>a / b</code>의 결과가 타입 안에 들어감</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code>이 음수가 아니며 비트 수보다 작음</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code>가 리스트 범위 안에 있음</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>범위가 리스트 안에 있고, 텍스트라면 문자 하나를 반으로 자르지 않음</td></tr>
+<tr><td><code>n as u8</code></td><td>숫자가 더 작은 타입 안에 들어감</td></tr>
+<tr><td><code>x + y</code>(<code>f64</code> 타입)</td><td>결과가 NaN이 아님</td></tr>
+</table>
+
+<p>이 각각은 <code>overflow_add-sum</code>이나 <code>in_bounds-items</code> 같은 이름의 목표가 돼요. 산술 연산에서는 마지막 부분이 보통 결과를 받는 변수 이름이에요. 인덱스의 경우에는 들여다보는 리스트의 이름이에요.</p>
+
+<h2>생각보다 일이 적어요</h2>
+
+<p>주변 코드만 봐도 답이 분명한 경우가 많아서, 그럴 때는 컴파일러나 기본 전술이 알아서 답을 찾아요.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>질문이 몇 개인지 세어 보세요. <code>i - 1</code>이 0 아래로 내려가면 안 되고, <code>i - 1</code>과 <code>i</code>가 둘 다 리스트 범위 안에 있어야 해요. 이 세 가지는 모두 반복문에서 자연스럽게 따라 나와요. <code>1..bytes.len()</code>은 Python의 <code>range(1, len(bytes))</code>와 비슷해요. <code>i</code>는 1에서 시작해 길이 바로 앞에서 멈춰요. 범위를 도는 <code>for</code> 반복문은 카운터의 한계를 스스로 알고 있어요.</p>
+
+<exercise>
+<h2>연습: 목표 세어 보기</h2>
+
+<p>이 함수에서 근거가 필요한 연산자는 무엇이고, 각각 어떤 근거가 필요할까요?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>두 가지예요.</p>
+
+<ul>
+<li><code>total / people</code>에는 <code>people</code>이 0이 아니라는 근거가 필요해요.</li>
+<li><code>+</code>에는 합이 <code>u32</code> 안에 들어간다는 근거가 필요해요.</li>
+</ul>
+
+<p>함수 안에 이 둘을 참으로 만드는 내용이 없으므로 두 목표 모두 열린 상태로 남아요. 다음 강의에서 이럴 때 어떻게 해야 하는지 알아봐요.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>일반 Rattle은 왜 프로그램이 실행되는 동안 <code>a[i]</code>를 검사하지 않을까요?</question>
+<wrong>잘못된 인덱스는 0을 돌려주므로 문제가 없기 때문에</wrong>
+<wrong><code>i</code>가 너무 크면 리스트가 알아서 늘어나기 때문에</wrong>
+<right><code>i</code>가 범위 안에 있다는 증명이 있어야만 빌드가 통과하기 때문에</right>
+<why>실행 중에 검사해 봐야 시간 낭비일 뿐이에요. 그 검사가 절대 실패할 수 없다는 것을 이미 증명으로 보였으니까요.</why>
+</quiz>

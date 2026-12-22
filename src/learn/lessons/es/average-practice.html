@@ -1,0 +1,44 @@
+<p class="goal">reparar una función que es segura pero incorrecta.</p>
+
+<p>¿Recuerdas <code>average</code> de <a href="#prove-macro">la última sección</a>? Es segura, pero <code>average(1, 1)</code> da 0.</p>
+
+<exercise>
+<h2>Ejercicio: Dale un contrato y luego arregla el cuerpo</h2>
+
+<ol>
+<li>Escribe un <code>ensures</code> que diga cuál es el promedio, redondeado hacia abajo.</li>
+<li>El cuerpo natural <code>(a + b) / 2</code> deja una meta abierta en Rattle puro. ¿Cuál?</li>
+<li>Escribe un cuerpo que use solo <code>u8</code> y nunca se desborde.</li>
+</ol>
+
+<hint>
+<p>Cuando divides ambos números por dos primero, pierdes medio punto por cada número impar. <code>a % 2</code> es 1 si <code>a</code> es impar. ¿Cuándo hacen un entero dos mitades perdidas?</p>
+</hint>
+
+<solution>
+<p>El contrato usa matemáticas sin límites, así que ahí la fórmula sencilla vale:</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>En un cuerpo, <code>(a + b) / 2</code> deja la meta de que <code>a + b</code> no se desborde. No es cierta: 200 + 100 no cabe en un <code>u8</code>.</p>
+
+<p>El cuerpo de arriba divide por dos primero y luego vuelve a sumar 1 si ambos números eran impares. Su valor más grande es 127 + 127 + 1 = 255, así que siempre cabe. Esta fórmula se comprobó con los 65 536 pares mientras se escribía este curso, pero la demostración en Rattle no.</p>
+</solution>
+</exercise>
+
+<p>Mira cómo se divide el trabajo ahora. El contrato es una fórmula que cualquiera puede leer. El cuerpo es un truco en el que tienes que pensar. Y la demostración une ambos, de modo que ningún lector tenga que fiarse del truco.</p>
+
+<quiz>
+<question>¿Por qué el contrato puede decir <code>(a + b) / 2</code>, mientras que el cuerpo no?</question>
+<wrong>Los contratos se ejecutan con tipos más grandes.</wrong>
+<right>El contrato usa números naturales, que no tienen límite.</right>
+<wrong>Los contratos ignoran el desbordamiento, así que allí puede ser erróneo.</wrong>
+<why>En el contrato, <code>a + b</code> es la suma real. El programa nunca la calcula.</why>
+</quiz>

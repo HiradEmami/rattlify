@@ -1,0 +1,34 @@
+<p class="goal">أن يكون لديك مصرّف يعمل في <code>build/rattle</code>.</p>
+
+<p>احصل على المستودع أولاً:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>نعم، <code>rattle</code> مرتين. يتكوّن المستودع من ثلاثة أجزاء: <code>rattle/</code> للغة، و<code>antt/</code> لمساعد البراهين، و<code>x86-model/</code> لوصف المعالج.</p>
+
+<p>الآن شغّل هذين السطرين من ذلك المجلد الداخلي:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>ثم اتركه وشأنه بضع ساعات. <strong>يمكن أن يبقى صامتاً لمدة ساعة كاملة ويكون كل شيء على ما يرام.</strong> كما أنه يطبع ملاحظة بأن بعض الدوال لم تُصرَّف، وهذا أمر غير ضار.</p>
+
+<p>عندما ينتهي، سيكون المصرّف في <code>build/rattle</code>.</p>
+
+<h2>إذا حدث خطأ ما</h2>
+
+<ul>
+<li><strong>توقّف بخطأ نفاد الذاكرة.</strong> يحتاج البناء إلى 32 غيغابايت. أغلق البرامج الأخرى، أو استخدم جهازاً أكبر.</li>
+<li><strong>لم يعثر على أداة.</strong> تأكد من أن <code>gcc</code> و<code>bazel</code> و<code>rustup</code> تعمل في الطرفية نفسها.</li>
+<li><strong>عدّلت كود المصرّف نفسه.</strong> شغّل <code>./bootstrap.sh build/rattle</code>. سيبدأ من المصرّف الموجود لديك ويستغرق نحو 45 دقيقة.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">تريد تجربة البراهين فقط؟</p>
+<p>يعمل AnTT دون بقية الأجزاء. يُبنى في نحو 15 دقيقة بالأمر <code>cargo build --release -p antt</code> داخل مجلد <code>antt</code>، ويحتاج ذلك إلى نحو 9 غيغابايت من الذاكرة. ويضم القسمان 5 و8 تمارين لا تحتاج إلا إلى AnTT.</p>
+</aside>

@@ -1,0 +1,75 @@
+<p class="goal">إنشاء تعريف داخل <code>specs/</code> واستخدامه في عقد.</p>
+
+<p>لنعد إلى <code>max</code>. إليك مواصفتها من جديد، مع سطور الاستيراد التي تجاوزناها سابقاً:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>الاستيراد</h2>
+
+<p>يبدأ ملف <code>.antt</code> من لا شيء. <strong>حتى <code>ℕ</code> لا بد من استيراده.</strong> السطر <code>from A use b, c</code> يجلب <code>b</code> و<code>c</code> من المكتبة <code>A</code>.</p>
+
+<p>أما العقد داخل ملف <code>.rt</code> فالأمر فيه مختلف؛ إذ يحصل تلقائياً على أكثر الأسماء شيوعاً مثل <code>ℕ</code> و<code>≡</code> و<code>length</code> و<code>ltb</code> و<code>cond</code>. بينما تحتاج الأسماء الأخرى، مثل <code>item_at</code>، إلى سطر <code>ghost { from … use … };</code> في أعلى ملف <code>.rt</code>. وسترى مثالاً على ذلك في <a href="#capstone-code">المشروع النهائي</a>.</p>
+
+<p>نسيان الاستيراد هو أكثر الأخطاء شيوعاً، بينما لا يضر الاستيراد الزائد شيئاً. لذلك يحتفظ كثيرون بكتلة كبيرة من سطور الاستيراد ويلصقونها في كل ملف. ويضم المستودع <a href="repo:skills/rattle/SKILL.md">كتلة كهذه</a>.</p>
+
+<p>تُستورَد العوامل بأسمائها أيضاً. وهناك يحدّد الرمز <code>◌</code> موضع المُدخَلات، فتكون علامة الجمع هي <code>◌+◌</code>.</p>
+
+<h2>الاختيار باستخدام cond</h2>
+
+<p>تعيد <code>cond test a b</code> القيمة <code>a</code> إذا كان الشرط صحيحاً، و<code>b</code> إن لم يكن كذلك. إنها بمثابة «إذا» في AnTT. انتبه للترتيب: <strong>الشرط، ثم عند التحقق، ثم خلاف ذلك</strong>.</p>
+
+<h2>الكلمتان abbrev وpub</h2>
+
+<ul>
+<li>تجعل <code>pub</code> الاسم مرئياً خارج الملف. من دونها لن يتمكن عقدك من استخدامه.</li>
+<li>تتيح <code>abbrev</code> للبراهين النظر داخل التعريف. من دونها تكون <code>larger</code> صندوقاً مغلقاً: تعرف البراهين بوجودها ولا شيء أكثر.</li>
+</ul>
+
+<p>للمواصفات التي تستخدمها العقود، ابدأ بـ <code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>تمرين: اكتب العكس</h2>
+
+<p>اكتب المواصفة <code>smaller</code>، ثم العقد وجسم دالة باسم <code>min</code> تعيد الأصغر بين قيمتين من النوع <code>u8</code>.</p>
+
+<hint>
+<p>انسخ <code>larger</code> وفكّر في أيّ القيمتين تريد عندما يكون <code>x</code> أصغر من <code>y</code>.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>ستبرهن على هذه الدالة في <a href="#prove-min">القسم 6</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>توقف برهان حول دالتك، ولا يزال الهدف المفتوح يعرض <code>specs.larger x y</code>. ويبدأ تعريفك بـ <code>pub larger : …</code>. ما الإصلاح المرجّح؟</question>
+<right>اكتب <code>abbrev pub larger</code>، حتى تتمكن البراهين من النظر داخل التعريف.</right>
+<wrong>استورد <code>larger</code> بالاسم في أعلى ملف البرهان.</wrong>
+<wrong>أزِل <code>pub</code>، حتى لا تستخدمها إلا هذه الحزمة.</wrong>
+<why>التعريف العادي يكون مغلقاً. ومع <code>abbrev</code> تستطيع الأدوات استبدال <code>larger x y</code> بما تعنيه فعلياً.</why>
+</quiz>

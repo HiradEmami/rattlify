@@ -1,0 +1,61 @@
+<p class="goal">use the Rust dialect, and say exactly what it proves.</p>
+
+<p>You don't have to start with proofs. Rattle has a mode called the <strong>Rust dialect</strong>. You get it in one of two ways:</p>
+
+<ul>
+<li>put <code>#![dialect(Rust)]</code> at the top of a <code>.rt</code> file, or</li>
+<li>name the file <code>.rs</code>.</li>
+</ul>
+
+<p>In this mode you write ordinary Rust, and Rattle proves that it is memory safe, usually with no help from you. Here is a function from one of the repository's test programs. It has no contract and no proof:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>It takes a word, keeps the letters, and makes them lower case.</p>
+
+<h2>How can it work without proofs?</h2>
+
+<p>The dialect adds checks that happen while the program runs. Plain Rattle has none.</p>
+
+<table>
+<tr><th>What can go wrong</th><th>In the Rust dialect</th><th>In plain Rattle</th></tr>
+<tr><td>A sum is too big for its type</td><td>The program panics</td><td>You prove that it can't happen</td></tr>
+<tr><td>An index is past the end</td><td>The program panics</td><td>You prove that it can't happen</td></tr>
+<tr><td>A whole number doesn't fit in <code>as u8</code></td><td>The extra bits are cut off</td><td>You prove that it fits</td></tr>
+<tr><td>A decimal calculation gives NaN ("not a number")</td><td>That is allowed</td><td>You prove that it can't happen</td></tr>
+<tr><td>A value goes out of scope</td><td>It is cleaned up</td><td>Only if its type allows that. See <a href="#linear-types">section 9</a>.</td></tr>
+</table>
+
+<p>To <strong>panic</strong> is to stop the whole program at once because something is wrong. That is annoying, but it is <em>safe</em>. The program never reads memory that it shouldn't.</p>
+
+<aside class="warn">
+<p class="lead">Safe is not the same as correct</p>
+<p>The dialect proves only safety. Your program may still panic, run forever, or print the wrong answer.</p>
+</aside>
+
+<h2>Moving on from here</h2>
+
+<p>The two modes can call each other. So you can bring a small Rust program over, often with few changes, and then move one important function at a time into plain Rattle, with a real contract. Not every Rust program will work. Some features are missing, and so are parts of the standard library and all packages from other people.</p>
+
+<p>One rule to remember: a <code>.rs</code> file can't hold contracts. Rename it to <code>.rt</code> and add <code>#![dialect(Rust)]</code> when you want to add one.</p>
+
+<quiz>
+<question>In the Rust dialect, <code>items[10]</code> is used on a list of 3 things. What happens?</question>
+<wrong>The build fails with an open goal.</wrong>
+<right>The program panics when it gets there.</right>
+<wrong>The program reads whatever is in memory.</wrong>
+<why>The dialect checks indexes while the program runs. In plain Rattle the build would fail, because you couldn't prove that 10 is in range.</why>
+
+<question>Rattle accepts your program in the Rust dialect. What has been proved?</question>
+<right>It has no undefined behavior.</right>
+<wrong>It never panics.</wrong>
+<wrong>It prints the right answer.</wrong>
+<why>Only memory safety. For anything more, you need a contract.</why>
+</quiz>

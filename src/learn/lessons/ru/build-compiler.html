@@ -1,0 +1,34 @@
+<p class="goal">получить рабочий компилятор в <code>build/rattle</code>.</p>
+
+<p>Сначала скачай репозиторий:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Да, <code>rattle</code> дважды. В репозитории три части: <code>rattle/</code> — это язык, <code>antt/</code> — ассистент доказательств, а <code>x86-model/</code> описывает процессор.</p>
+
+<p>Теперь выполни эти две строки из этой внутренней папки:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Потом оставь всё в покое на несколько часов. <strong>Сборка может молчать целый час — и это нормально.</strong> Она также выводит заметку о том, что некоторые функции не скомпилированы, и это безвредно.</p>
+
+<p>Когда всё закончится, компилятор окажется в <code>build/rattle</code>.</p>
+
+<h2>Если что-то пошло не так</h2>
+
+<ul>
+<li><strong>Сборка останавливается с ошибкой нехватки памяти.</strong> Ей нужно 32 ГБ. Закрой другие программы или возьми машину помощнее.</li>
+<li><strong>Не удаётся найти инструмент.</strong> Проверь, что <code>gcc</code>, <code>bazel</code> и <code>rustup</code> работают в том же терминале.</li>
+<li><strong>Ты изменил код самого компилятора.</strong> Запусти <code>./bootstrap.sh build/rattle</code>. Сборка стартует с уже имеющегося компилятора и занимает около 45 минут.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Хочешь только попробовать доказательства?</p>
+<p>AnTT работает и без всего остального. Он собирается примерно за 15 минут командой <code>cargo build --release -p antt</code> в папке <code>antt</code>, и для этого нужно около 9 ГБ памяти. В разделах 5 и 8 есть упражнения, для которых нужен только AnTT.</p>
+</aside>

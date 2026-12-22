@@ -1,0 +1,36 @@
+<p class="goal">découvrir ce qu’un programme vérifié suppose vrai.</p>
+
+<h2>Axiomes</h2>
+
+<p>Un <strong>axiome</strong> est un énoncé tenu pour vrai sans preuve. Par défaut, Rattle n’en autorise aucun. Certains domaines des mathématiques ont besoin d’un ou deux axiomes bien connus ; tu les listes alors dans le fichier Bazel :</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>Le premier dit que tout énoncé est soit vrai, soit faux. Le second est l’axiome du choix. Quiconque utilise ta crate doit les lister aussi, afin qu’ils ne puissent pas s’infiltrer en douce. Quand un programme est vérifié, tous ses axiomes sont affichés.</p>
+
+<h2>Code venu d’autres langages</h2>
+
+<p>Tu peux appeler une fonction écrite en C. Rattle ne peut pas regarder à l’intérieur, donc il prend le contrat de cette fonction <strong>comme un axiome</strong>. Il croit ce que tu as écrit.</p>
+
+<aside class="warn">
+<p class="lead">Une seule ligne fausse suffit</p>
+<p>Si le contrat d’une seule fonction étrangère est faux, alors toutes les promesses du programme entier sont caduques, y compris la sûreté mémoire. Garde ces contrats peu nombreux, courts et modestes.</p>
+</aside>
+
+<p>De plus, avec du code étranger, la preuve ne descend que jusqu’au MIR. On fait aussi confiance aux étapes qui mènent de là au programme final.</p>
+
+<h2>Où regarder</h2>
+
+<p>Après une compilation, le fichier <code>NAME.verdict.axioms</code> liste tous les axiomes d’un programme. Si le programme n’a pas de code étranger et que son fichier Bazel ne liste aucun axiome, ce fichier n’existe pas.</p>
+
+<p>Si quelqu’un te remet un programme « vérifié », ne te fie pas à une liste fournie avec. Recompile le programme toi-même, puis lis la liste.</p>
+
+<quiz>
+<question>Un programme vérifié appelle une bibliothèque C pour décompresser des images. Que sais-tu à son sujet ?</question>
+<right>Il n’a aucun bug mémoire, <em>si</em> le contrat écrit pour la bibliothèque C est vrai.</right>
+<wrong>Il n’a aucun bug mémoire, car tout le programme a passé la compilation, bibliothèque comprise.</wrong>
+<wrong>Rien du tout. Un seul appel à du code C rend toutes les preuves du programme sans valeur.</wrong>
+<why>Le code C lui-même n’est jamais vérifié. Son contrat est une hypothèse sur laquelle repose tout le reste.</why>
+</quiz>

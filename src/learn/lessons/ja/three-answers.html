@@ -1,0 +1,59 @@
+<p class="goal">呼び出し元に求める・テストする・折り返すの3つを使い分ける。</p>
+
+<p>演算子についてのゴールが開いたまま残ったとき、誠実な選択肢は3つあります。この関数を見てみましょう：</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>呼び出し元に求める</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>こうすると、すべての呼び出し元が「合計が型に収まること」を示さなければなりません。自分のコードの内部など、呼び出し元が条件を把握しておくべきときに選びましょう。</p>
+
+<h2>テストする</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>こうするとすべての入力で動作しますが、呼び出し元は <code>None</code> を処理しなければなりません。ファイルやユーザーなど、外から来るデータにはこれを選びましょう。</p>
+
+<h2>意味を変える</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> は 255 の次を 0 に戻します。証明することは何もありません。チェックサムのように、折り返す動作が本当に<em>望むこと</em>である場合だけ選びましょう。</p>
+
+<aside class="warn">
+<p class="lead">ゴールを黙らせるためだけに折り返しを選ばない</p>
+<p><code>wrapping_add</code> を使うと、250 足す 10 は 4 になります。ゴールは消えますが、バグは残ったままです。開いているゴールは設計に対する質問なので、その質問に正面から答えましょう。</p>
+</aside>
+
+<h2>もっと大きい型を使う手もある</h2>
+
+<p>結果がいつでも収まる型を選ぶのがいちばん良い答えになることもあります。<code>score as u16 + bonus as u16</code> はオーバーフローしません。<code>u8</code> の値を2つ足しても最大 510 だからです。</p>
+
+<quiz>
+<question>ユーザーが選んだファイルのサイズを合計しています。どの答え方がいちばん合っていますか？</question>
+<right><code>checked_add</code> を使い、収まらないときはエラーにする</right>
+<wrong>合計が収まることを <code>requires</code> で求め、呼び出し元に把握させる</wrong>
+<wrong><code>wrapping_add</code> を使う。パニックも失敗も絶対に起きないから</wrong>
+<why>データは外から来るため、どの呼び出し元もそれについて何も約束できません。折り返すと間違った合計になってしまいます。</why>
+</quiz>

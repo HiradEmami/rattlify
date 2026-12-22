@@ -1,0 +1,92 @@
+<p class="goal">كتابة ثابت لحلقة عدّ.</p>
+
+<p>تعدّ هذه الدالة القراءات التي تتجاوز حدّاً معيناً. ومواصفتها <code>above</code> هي نفسها التي كتبناها في <a href="#lists-recursion">القسم 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>شاهدها وهي تعمل</h2>
+
+<p>خذ القراءات 5 و12 و9 و20 مع الحد 10. يمثل <code>count</code> ما أحصيناه حتى الآن، ويمكن للمواصفة أن تخبرنا كم قراءة لا تزال بانتظارنا.</p>
+
+<table>
+<tr><th>اللحظة</th><th><code>count</code></th><th>ما تبقّى</th><th><code>above 10</code> لما تبقّى</th><th>معاً</th></tr>
+<tr><td>البداية</td><td>0</td><td>5، 12، 9، 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>بعد 5</td><td>0</td><td>12، 9، 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>بعد 12</td><td>1</td><td>9، 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>بعد 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>بعد 20</td><td>2</td><td>لا شيء</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>العمود الأخير لا يتغير أبداً. <strong>هذا هو الثابت:</strong> العدد حتى الآن، مضافاً إليه عدد ما تبقّى، يساوي العدد في القائمة كلها.</p>
+
+<h2>اكتبه</h2>
+
+<p>تُكتب الثوابت في ملف خاص بها:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>اسم الحزمة (crate) هو <code>spikes</code>، لذا يظهر اسمها في جمل الاستيراد.</li>
+<li><code>count_above-given</code> هو نموذج أنشأه المصرّف، مثل <code>max-needs</code> في <a href="#goals-and-answers">القسم 6</a>. يشير <code>needs</code> إلى ما عليك إثباته، بينما يشير <code>given</code> إلى ما عليك تقديمه، وهو هنا ثابت للحلقة. انسخ <code>{𝓁, _}</code> كما هي.</li>
+<li><code>loop-x</code> هو اسم الحلقة. تُسمّى حلقة <code>for</code> باسم متغيرها، وهو هنا <code>x</code>.</li>
+<li>يمنحك <code>λ now. …</code> المتغيرات كما هي في تلك اللحظة: <code>now.count</code> و<code>now.limit</code> وهكذا.</li>
+<li>يحتوي التعبير <code>now.readings.now</code> على كلمة <code>now</code> مرتين، بمعنيين مختلفين. الأولى هي اللحظة الحالية في الحلقة، والثانية هي <code>.now</code> من <a href="#old-new-now">القسم 4</a>: فـ <code>readings</code> مرجع، و<code>.now</code> هي القائمة التي يشير إليها.</li>
+<li>يمثل <code>now.x-iterator</code> قائمة العناصر المتبقية.</li>
+</ul>
+
+<p>بعد الرمز <code>×</code> يوجد جزء ثانٍ: العدد، مضافاً إليه <em>عدد</em> العناصر المتبقية، لا يتجاوز طول القائمة. لماذا نحتاج إلى ذلك؟ بسبب السطر <code>count += 1</code>. إنها عملية جمع، لذا تسأل Rattle هل يتسع الناتج في النوع. طول القائمة يتسع دائماً في <code>usize</code>، وهذا الجزء يضمن أن <code>count</code> لا يتجاوز الطول أبداً.</p>
+
+<p>بهذين الجزأين، يُثبت التكتيك الافتراضي كل هدف تلقائياً.</p>
+
+<exercise>
+<h2>تمرين: ماذا لو حذفت أحد الجزأين؟</h2>
+
+<ol>
+<li>من دون الجزء الثاني، أي هدف سيبقى مفتوحاً؟</li>
+<li>من دون الجزء الأول، أي هدف سيبقى مفتوحاً؟</li>
+</ol>
+
+<solution>
+<ol>
+<li>الهدف المتعلق بالسطر <code>count += 1</code>؛ إذ لم يعد التكتيك يعرف أن <code>count</code> لا يتجاوز طول القائمة.</li>
+<li>الهدف <code>returns</code>؛ لأنه بعد انتهاء الحلقة لا يعود أحد يعرف علاقة <code>count</code> بالقائمة.</li>
+</ol>
+
+<p>إذن لكل جزء من الثابت وظيفة محددة. وعندما يبقى هدف مفتوحاً، اسأل نفسك أي جزء كان يُفترض أن يساعد في إغلاقه.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>في نهاية الحلقة، تصبح <code>now.x-iterator</code> هي القائمة الفارغة. ماذا يقول الجزء الأول من الثابت عندئذٍ؟</question>
+<wrong>إن <code>count</code> يساوي 0</wrong>
+<wrong>لا شيء؛ فالثابت صالح لمنتصف الحلقة فقط.</wrong>
+<right>إن <code>count + 0</code> يساوي العدد في القائمة كلها</right>
+<why>قيمة <code>above limit []</code> هي 0 حسب السطر الأول من المواصفة. وبذلك يكون <code>count</code> هو بالضبط ما يعد به العقد.</why>
+</quiz>

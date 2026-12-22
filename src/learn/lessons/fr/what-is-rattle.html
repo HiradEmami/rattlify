@@ -1,0 +1,46 @@
+<p class="goal">expliquer à un ami en quoi Rattle diffère d’un langage ordinaire.</p>
+
+<p>La plupart des programmes sont vérifiés par des tests. Tu choisis quelques entrées, tu exécutes le code et tu regardes ce qui en sort. Si tous les tests réussissent, tu sais que le code fonctionne <em>pour ces entrées-là</em>.</p>
+
+<p>Rattle ajoute une vérification plus forte. Tu écris ce qu’une fonction promet, et la compilation ne réussit que s’il existe une <strong>preuve</strong> que la promesse tient pour toutes les entrées que la fonction accepte. Si la preuve manque ou est fausse, la compilation échoue.</p>
+
+<p>Rattle est un langage de programmation d’Anthropic. Il a été publié le 17 décembre 2026 comme aperçu de recherche. Il ressemble à Rust et se comporte comme lui : il compile en programmes natifs rapides et n’a pas de ramasse-miettes.</p>
+
+<h2>Deux langages côte à côte</h2>
+
+<p>Un projet Rattle contient deux sortes de texte :</p>
+
+<ul>
+<li><strong>Le code Rattle</strong>, dans des fichiers <code>.rt</code>. C’est ce qui s’exécute. Si tu connais Rust, tu sais déjà en lire la majeure partie.</li>
+<li><strong>Le texte AnTT</strong>, dans des fichiers <code>.antt</code> et entre les accolades d’un contrat. Ce sont les mathématiques : ce que le code doit faire, et pourquoi il le fait. Il est vérifié pendant la compilation et ne s’exécute jamais.</li>
+</ul>
+
+<p>AnTT est un <em>assistant de preuve</em>, c’est-à-dire un programme qui vérifie des preuves étape par étape. Il se prononce comme un mot, et il est fourni dans le même dépôt que Rattle.</p>
+
+<h2>De ton code à un programme</h2>
+
+<ol>
+<li>Tu écris du code avec des contrats.</li>
+<li>Le compilateur dresse la liste des faits qui doivent être vrais. Chacun s’appelle un <strong>objectif</strong>. Il prouve lui-même les plus courants, comme la plupart des faits sur la mémoire.</li>
+<li>Tu prouves le reste. Très souvent, une seule ligne demande à une <strong>tactique</strong> de s’en charger : c’est un outil qui cherche une preuve tout seul.</li>
+<li>AnTT vérifie chaque preuve. Si toutes tiennent, tu obtiens un exécutable pour Linux.</li>
+</ol>
+
+<aside class="note">
+<p class="lead">Pourquoi voudrait-on cela ?</p>
+<p>Anthropic l’a conçu en pensant au code écrit par IA. Si une machine écrit des milliers de lignes, personne n’a envie de toutes les lire. Avec les contrats, tu lis la courte promesse et tu laisses le vérificateur de preuves s’occuper du long code.</p>
+</aside>
+
+<quiz>
+<question>Une fonction réussit 1 000 tests aléatoires. Que sais-tu ?</question>
+<right>Elle a donné la bonne réponse pour ces 1 000 entrées.</right>
+<wrong>Elle sera correcte pour toutes les autres entrées aussi.</wrong>
+<wrong>Elle n’a aucun bug mémoire, parce que 1 000, c’est beaucoup.</wrong>
+<why>Un test ne te renseigne que sur l’entrée qu’il a utilisée. Une preuve est un argument qui couvre toutes les entrées d’un seul coup.</why>
+
+<question>Quelle partie d’un projet Rattle ne s’exécute jamais ?</question>
+<wrong>Le corps d’une fonction dans un fichier <code>.rt</code></wrong>
+<wrong>La fonction <code>main</code></wrong>
+<right>Le texte entre les accolades d’un contrat</right>
+<why>Les contrats sont du texte AnTT. La compilation les vérifie, et il n’en reste rien dans le programme final.</why>
+</quiz>

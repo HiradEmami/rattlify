@@ -1,0 +1,46 @@
+<p class="goal">see how the same ideas scale up to big software.</p>
+
+<p>The repository has several large verified programs. Two of them show how far these ideas go. You know enough now to read their main promises.</p>
+
+<h2>A verified compiler</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> turns small formulas into Linux programs. You give it <code>1 2 add 7 mul neg</code>, and it makes a program that prints <code>-21</code>. Its whole promise is this:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>"The file that comes out, when Linux runs it, prints what the interpreter says the formula is worth." The interpreter is a few obvious lines. It is written twice: once in Rattle, and once in AnTT as its <strong>twin</strong>, because a contract can't call Rattle functions. A proof shows that the two agree. The compiler produces raw machine code, and this contract ties it to the twin.</p>
+
+<h2>A verified zlib</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> compresses and unpacks data, as in <code>.zip</code> and <code>.png</code> files. Look at this contract:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>"Compress something and unpack it, and you get back exactly what you had." For <em>every</em> input.</p>
+
+<p>There are three versions of it: a direct one, a faster one, and one with hand-written machine code. All three meet the same 500-line specification. Their authors measured unpacking at about 1.5 times the speed of libdeflate, a very fast ordinary library, and they call that result preliminary.</p>
+
+<h2>What to learn from them</h2>
+
+<ul>
+<li><strong>Write the slow, obvious version first.</strong> Use it as the spec, or to find the lemmas.</li>
+<li><strong>The contract doesn't change when the code gets faster.</strong> So you can be as clever as you like, and the proof will tell you if you went too far.</li>
+<li><strong>Cut the work into small functions,</strong> each with its own contract. No proof should have to look at everything at once.</li>
+</ul>
+
+<quiz>
+<question>The versions of zlib work in different ways inside. What is the same for all three?</question>
+<wrong>Their proofs</wrong>
+<right>Their contract</right>
+<wrong>Their speed</wrong>
+<why>Someone who uses the library reads one contract. Then they can switch to another version, and the promise stays the same. (The version with machine code also needs a processor with AVX-512.)</why>
+</quiz>

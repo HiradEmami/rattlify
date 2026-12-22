@@ -1,0 +1,79 @@
+<p class="goal">ترکیب گزاره‌ها با «و»، «یا»، «اگر» و «برای هر».</p>
+
+<p>بند یک قرارداد، یک <strong>گزاره</strong> در خود دارد؛ یعنی جمله‌ای که می‌توان اثباتش کرد. گزاره‌های بزرگ را از گزاره‌های کوچک می‌سازی.</p>
+
+<table>
+<tr><th>می‌خواهی بگویی</th><th>می‌نویسی</th></tr>
+<tr><td>A و B</td><td><code>A × B</code></td></tr>
+<tr><td>A یا B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>اگر A، آن‌گاه B</td><td><code>A → B</code></td></tr>
+<tr><td>A نادرست است</td><td><code>¬ A</code></td></tr>
+<tr><td>برای هر عدد <code>i</code>، …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>عددی مثل <code>i</code> وجود دارد که …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>«برای هر» شبیه تابعی است که یک <code>i</code> می‌گیرد. این تصادفی نیست. اثباتِ «برای هر <code>i</code>، این برقرار است» واقعاً یک تابع است: هر <code>i</code> به آن بدهی، اثبات همان <code>i</code> را به تو می‌دهد. به همین ترتیب، اثباتِ «A و B» یک زوج از دو اثبات است.</p>
+
+<h2>این یکی را آرام بخوان</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>بخش</th><th>معنا</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>اگر نتیجه <code>None</code> باشد، آن‌گاه</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>برای هر جایگاه <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>عضو در جایگاه <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>برابر <code>key</code> نیست</td></tr>
+</table>
+
+<p>اگر <code>i</code> از انتهای فهرست گذشته باشد چه؟ <code>item_at</code> آنجا <code>None</code> می‌دهد و <code>None</code> برابر <code>Some key</code> نیست، پس گزاره همچنان برقرار است.</p>
+
+<h2>دامی در الگوها</h2>
+
+<p>گاهی می‌خواهی به شکل یک نتیجه نگاه کنی. <code>elim</code> این کار را انجام می‌دهد، شبیه <code>match</code> در Rattle. اما با نام‌ها احتیاط کن:</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>شبیه این است که «نتیجه برابر <code>Some</code> از ثابتِ <code>LIMIT</code> من است». اما یک نام ساده در الگو یک <strong>متغیر جدید</strong> است، پس این الگو <em>هر</em> مقدار <code>Some</code> را می‌پذیرد و هیچ هشداری هم نمی‌دهد. به‌جایش معادله را بنویس. (<code>types.</code> راهی است که قرارداد با آن نوع‌ها و ثابت‌های کد تو را نام می‌برد، همان‌طور که <code>specs.</code> برای تعریف‌های خودت است.)</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>تمرین: ترجمه به AnTT</h2>
+
+<p>این‌ها را به‌صورت گزاره بنویس. <code>xs</code> فهرستی از عددهاست و <code>item_at xs i</code> یا <code>Some</code> از آن عضو را می‌دهد یا <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> از ۱۰ کوچک‌تر است، یا <code>b</code> برابر ۰ است.</li>
+<li>اگر <code>n</code> از ۵ بیشتر باشد، آن‌گاه <code>m</code> دست‌کم برابر <code>n</code> است.</li>
+<li>هر عضوی در <code>xs</code> از ۱۰۰ کوچک‌تر است.</li>
+</ol>
+
+<hint>
+<p>برای سومی، این‌طور شروع کن: «برای هر جایگاه <code>i</code> و هر مقدار <code>v</code>: اگر عضو در جایگاه <code>i</code> برابر <code>v</code> باشد، آن‌گاه …».</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>برای یک عدد طبیعی <code>n</code>، گزارهٔ <code>n &lt; 0 → result ≡ 5</code> چه زمانی درست است؟</question>
+<right>همیشه، چون <code>n &lt; 0</code> هرگز رخ نمی‌دهد</right>
+<wrong>فقط اگر تابع ۵ برگرداند</wrong>
+<wrong>هرگز، چون <code>n &lt; 0</code> نادرست است</wrong>
+<why>«اگر A آن‌گاه B» وقتی A نادرست است هیچ قولی نمی‌دهد. قراردادی پر از شرط‌هایی که هرگز رخ نمی‌دهند، هیچ قولی نمی‌دهد؛ پس مطمئن شو شرط‌هایت شدنی‌اند.</why>
+</quiz>

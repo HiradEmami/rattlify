@@ -1,0 +1,26 @@
+<p class="goal">savoir à quoi t’attendre quand tu prouves des propriétés sur <code>f64</code>.</p>
+
+<h2>Flottants</h2>
+
+<p>Les nombres à virgule, comme <code>f64</code>, ne sont souvent qu’une approximation de la valeur réelle. Par exemple, 2,0 est stocké exactement, mais pas 0,1. Ils accueillent aussi un drôle d’invité appelé <strong>NaN</strong>, pour « pas un nombre », que l’on obtient par exemple en divisant zéro par zéro.</p>
+
+<p>En Rattle ordinaire, chaque <code>+</code>, <code>-</code>, <code>*</code> et <code>/</code> sur des flottants te demande de montrer que le résultat n’est pas NaN. Et une entrée pourrait <em>être</em> NaN, si bien que même <code>a * 2.0</code> commence par créer un objectif ouvert. Tu as deux solutions :</p>
+
+<ul>
+<li>Indiquer dans un <code>requires</code> ce que tu sais sur les entrées.</li>
+<li>Utiliser le type <code>MaybeNan&lt;f64&gt;</code>, qui autorise NaN et ne demande rien.</li>
+</ul>
+
+<p>La tactique par défaut ne sait rien des flottants, donc les preuves qui les concernent sont difficiles. Quand tu le peux, compte en nombres entiers, comme la banque qui gardait son argent en centimes.</p>
+
+<h2>Vecteurs</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> contient <code>N</code> nombres, et tu travailles sur tous à la fois en une seule opération. Le processeur peut souvent en traiter plusieurs en une seule instruction, ce qui rend le code rapide. Ses opérateurs ne posent aucune question : les entiers bouclent en cas de débordement (overflow), et les flottants peuvent devenir NaN. Dans un contrat, un tel vecteur correspond à la liste de ses éléments.</p>
+
+<quiz>
+<question>Pourquoi <code>a * 2.0</code> crée-t-il un objectif ouvert pour <code>a: f64</code> ?</question>
+<wrong>Le résultat pourrait être trop grand.</wrong>
+<right><code>a</code> est peut-être déjà NaN.</right>
+<wrong>2,0 ne peut pas être stocké exactement.</wrong>
+<why>Rien n’indique que l’entrée est un vrai nombre. Un résultat trop grand ne pose pas problème ici, car les flottants deviennent « l’infini », et ce n’est pas NaN.</why>
+</quiz>

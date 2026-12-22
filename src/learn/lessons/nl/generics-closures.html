@@ -1,0 +1,49 @@
+<p class="goal">een closure aanroepen in gewoon Rattle, en weten wat de bounds betekenen.</p>
+
+<h2>Generic code wordt één keer bewezen</h2>
+
+<p>Een generic functie werkt voor veel types. Rattle bewijst hem <strong>één keer</strong>, voor elk type dat de juiste traits heeft. Meestal wordt hij ook maar één keer gecompileerd. Rust maakt in plaats daarvan voor elk type een nieuwe kopie.</p>
+
+<p>Onthoud uit <a href="#linear-types">Lineair, Drop en Copy</a> dat een generic <code>T</code> lineair kan zijn. Als je functie er een dropt, schrijf dan <code>T: Drop</code>.</p>
+
+<h2>Ook een closure heeft een contract</h2>
+
+<p>Een closure is een kleine functie die je midden in andere code schrijft. Die kan clausules hebben:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Als een functie dus een closure aanneemt en aanroept, moet ze de <code>requires</code> van die closure bewijzen — terwijl ze die niet kent. Er zijn twee uitwegen:</p>
+
+<ul>
+<li>Vraag om een closure die <strong>altijd</strong> aangeroepen mag worden, met de bound <code>Unconditional</code>.</li>
+<li>Of geef de vraag door, met een <code>requires</code> over de closure.</li>
+</ul>
+
+<p>De eerste manier is eenvoudiger. Dit voorbeeld komt uit de tests van de repository:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> zegt dat hij zonder argumenten wordt aangeroepen en een <code>u8</code> teruggeeft. <code>Unconditional</code> betekent dat hij geen eisen stelt. <code>Drop</code> betekent dat we hem aan het einde mogen vergeten.</p>
+
+<aside class="note">
+<p class="lead">Schrijf lussen als je dingen wilt bewijzen</p>
+<p>Ketens zoals <code>.iter().map(…).filter(…)</code> lezen heerlijk weg, maar het is lastig om er dingen over te bewijzen. Ze hebben wel contracten, maar de standaardtactiek kan ze vaak niet gebruiken. Kies voor code met een sterk contract liever een gewone <code>for</code>-lus.</p>
+</aside>
+
+<quiz>
+<question>Wat zegt de bound <code>Unconditional</code> over een closure?</question>
+<right>Dat hij op elk moment kan worden aangeroepen, met elke invoer van het juiste type</right>
+<wrong>Dat hij nooit een panic krijgt, zolang zijn eigen <code>requires</code> geldt</wrong>
+<wrong>Dat hij bij elke aanroep dezelfde waarde teruggeeft</wrong>
+<why>Hij heeft geen <code>requires</code> die de aanroeper zou moeten bewijzen. Hij kan nog steeds een panic krijgen, tenzij zijn contract dat uitsluit.</why>
+</quiz>

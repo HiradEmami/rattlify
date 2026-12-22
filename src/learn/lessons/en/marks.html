@@ -1,0 +1,58 @@
+<p class="goal">choose the right mark for how a function may end.</p>
+
+<p><code>ensures</code> speaks about a function that returns. But will it return? That's what the marks above a function are for.</p>
+
+<table>
+<tr><th>You write</th><th>The function…</th></tr>
+<tr><td>nothing</td><td>may panic, and may run forever. It is still memory safe.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>doesn't panic. It may run forever.</td></tr>
+<tr><td><code>#[total]</code></td><td>doesn't panic, and it finishes.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>may print, read files, or exit the program.</td></tr>
+</table>
+
+<p><code>#[total]</code> with a good <code>ensures</code> is the strongest promise: <em>the function comes back, with the right answer.</em></p>
+
+<h2>Set it for the whole crate</h2>
+
+<p>Put <code>#![total]</code> at the top of the crate's main code file, which is <code>src/main.rt</code> for a program and <code>src/lib.rt</code> for a library. Note the extra <code>!</code>. Now every function has to be total. Then <code>#[partial]</code> above one function lets that one off.</p>
+
+<h2>Why can't a total function print?</h2>
+
+<p>Printing asks the operating system to do something, and the system may make the program wait, maybe forever. So Rattle can't promise that it finishes. Total code does no input or output.</p>
+
+<p>And <code>println!</code> needs <code>#[unconfined]</code>. A <code>main</code> with that mark may do anything, so it can't promise anything either. The usual answer is to split the program in two:</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>The important part has a contract. The part that prints is thin and simple enough to check by eye.</p>
+
+<aside class="note">
+<p class="lead">Running out of stack</p>
+<p>Even a total function can stop because the stack or the memory is full. (<strong>The stack</strong> is the part of memory for the function calls that are still running. Too many calls inside calls fill it.) No contract can rule out a full stack.</p>
+</aside>
+
+<quiz>
+<question>A function has <code>#[never_panics]</code> and a strong <code>ensures</code>, but its loop never ends. Can it pass?</question>
+<wrong>No. <code>ensures</code> means that it returns.</wrong>
+<wrong>No. Endless loops are always refused.</wrong>
+<right>Yes. Nothing promised that it finishes.</right>
+<why><code>ensures</code> counts only if the function returns. Use <code>#[total]</code> if you want the proof that it does.</why>
+
+<question>Why can't a <code>#[total]</code> function read a file?</question>
+<wrong>The file may contain bad or damaged data.</wrong>
+<right>The operating system may never answer.</right>
+<wrong>Rattle has no library for reading files.</wrong>
+<why>A system call can wait forever, so nobody can prove that the function finishes.</why>
+</quiz>

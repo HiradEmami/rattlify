@@ -1,0 +1,45 @@
+<p class="goal">모든 구현에 대한 약속이 담긴 트레이트를 읽을 수 있어요.</p>
+
+<p><strong>트레이트</strong>는 타입이 제공할 수 있는 메서드 목록으로, 다른 언어의 인터페이스와 비슷해요. Rattle에서는 트레이트가 메서드의 <em>의미</em>까지 말할 수 있어요.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>이 트레이트에는 <code>value</code>라는 <strong>고스트 멤버</strong>가 있어요. 타입에서 숫자로 가는 수학 함수예요.</li>
+<li><code>score</code> 메서드는 정확히 그 숫자를 돌려주겠다고 약속해요.</li>
+<li>트레이트를 구현하는 각 타입은 자신의 <code>value</code>가 무엇인지 정해요. 카드라면 계급(rank)이 바로 그 값이에요.</li>
+</ul>
+
+<p>이제 점수가 있는 <em>어떤 타입</em>에 대해서나 동작하는 코드를 쓰고, 한 번만 증명할 수 있어요. 점수가 구체적으로 무엇인지는 몰라도, <code>score()</code>가 그 점수를 돌려준다는 사실은 알 수 있거든요.</p>
+
+<h2>절은 어디에 적나요?</h2>
+
+<p>트레이트에 적어요. 트레이트의 <code>impl</code>에는 독자적인 <code>requires</code>나 <code>ensures</code>를 추가할 수 없어요. 다만 <code>#[total]</code>이나 <code>#[unconfined]</code>처럼 메서드가 언제 끝나고 무엇을 할 수 있는지 말하는 표시는 여전히 붙일 수 있어요. 두 타입이 서로 다른 것을 약속해야 한다면, 트레이트에 고스트 멤버를 두고 각 타입이 이를 채우게 하면 돼요.</p>
+
+<h2>법칙</h2>
+
+<p>어떤 트레이트에는 규칙이 함께 따라와요. <code>Ord</code>로 직접 비교 연산을 작성한다면, 그 비교가 말이 된다는 것을 증명해야 해요. 예를 들어 <code>a</code>가 <code>b</code> 이하이고 <code>b</code>가 <code>c</code> 이하이면, <code>a</code>도 <code>c</code> 이하라는 식이죠. 정렬은 이런 규칙에 기대어 동작하지만, 대부분의 언어에서는 아무도 이를 검사하지 않아요.</p>
+
+<quiz>
+<question>새 타입이 <code>Score</code>를 구현했는데, <code>score</code> 메서드가 잘못된 숫자를 돌려줘요. 어떻게 될까요?</question>
+<wrong>빌드는 통과하고, 누군가 알아챌 때만 실수가 드러나요.</wrong>
+<right>메서드가 트레이트의 <code>ensures</code>를 만족하지 못해서 빌드가 실패해요.</right>
+<wrong>트레이트의 <code>value</code>가 <code>score</code>가 돌려주는 값에 맞게 바뀌어요.</wrong>
+<why>구현(impl)은 자신의 <code>value</code>를 사용해 트레이트의 약속을 증명해야 해요.</why>
+</quiz>

@@ -1,0 +1,36 @@
+<p class="goal">写下一条关于函数返回结果的承诺。</p>
+
+<p>从现在开始，我们使用<strong>普通 Rattle</strong>，也就是没有写 <code>#![dialect(Rust)]</code> 的 <code>.rt</code> 文件。</p>
+
+<p><code>ensures</code> 写在函数签名之后、函数体之前。它说明函数返回时必须成立的条件。</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>记住下面三条规则，就能看懂你接下来遇到的大多数情况：</p>
+
+<ol>
+<li><strong>它只讨论函数返回时会发生什么。</strong>一个永远运行下去的函数，满足所有 <code>ensures</code> 承诺，因为它根本不会走到兑现承诺的那一步。要排除死循环，请参阅<a href="#marks">panic 与死循环</a>。</li>
+<li><strong>它用的是真正的数学。</strong>在契约里，<code>n + 10</code> 是自然数上的普通加法，不会溢出。只有函数体里的 <code>+</code> 才会溢出。</li>
+<li><strong>它不能调用 Rattle 函数。</strong>契约里只能使用 AnTT 定义，比如你 <code>specs</code> 文件夹里的那些。</li>
+</ol>
+
+<p>第二条规则让契约变得诚实。契约描述的是在没有限制的世界里答案<em>应该</em>是什么；代码则必须在各种限制下依然算出这个结果。</p>
+
+<aside class="note">
+<p class="lead">函数体是私有的</p>
+<p>当另一个函数调用 <code>add_ten</code> 时，它的证明只能看到契约，永远不会查看函数体内部。所以只要契约依然成立，你可以随意重写函数体，其他地方的证明都不会被破坏。反过来说，任何你忘记承诺的事情，调用者都不会知道。</p>
+</aside>
+
+<quiz>
+<question>如果一个函数没有任何契约，Rattle 会证明它的什么性质？</question>
+<right>证明它没有未定义行为</right>
+<wrong>什么都不证明，直到你写下契约</wrong>
+<wrong>证明它会返回正确的值</wrong>
+<why>内存安全总是会得到证明。但没有契约时，函数依然可能 panic 或者永不返回，调用者也对它的返回结果一无所知。</why>
+</quiz>

@@ -1,0 +1,65 @@
+<p class="goal">معرفة سبب الخطأ من أسطره الأولى.</p>
+
+<p>ستصادف الكثير من الأخطاء، وهذا أمر يحدث للجميع. الخبر السار هو أن أخطاء Rattle ودودة وسهلة القراءة بمجرد أن تعتاد على شكلها.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>اقرأها بهذا الترتيب:</p>
+
+<ol>
+<li><strong>السطر الأول</strong> يخبرك ما الخطأ.</li>
+<li><strong>السهم</strong> يخبرك أين وقع: الملف والسطر والعمود.</li>
+<li><strong>الملاحظة (note)</strong> تعرض الموضع الآخر المهم. هذه الدالة تعير متغيراً محلياً خاصاً بها، وهو يزول عند انتهاء الدالة.</li>
+</ol>
+
+<h2>خطآن يصادفهما المبتدئون كثيراً</h2>
+
+<p>يظهر هذا الخطأ عند كتابة عقد داخل ملف <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>ويظهر هذا الخطأ عند تسلسل المقارنات كما في الرياضيات:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>كلاهما يخبرك بما يجب فعله، أو يكاد. <strong>اقرأ دائماً الجملة الأولى حتى نهايتها</strong> قبل أن تغيّر أي شيء.</p>
+
+<h2>أخطاء من جانب البرهان</h2>
+
+<p>تأتي الأخطاء في العقود والبراهين من AnTT، وتبدو مختلفة قليلاً. إليك بعض الإرشادات:</p>
+
+<ul>
+<li>أصلح خطأ <strong><code>Parse</code></strong> أولاً؛ فهو يخفي كل الأخطاء الأخرى في ذلك الملف.</li>
+<li><strong><code>Scope</code></strong> يعني أن اسماً ما غير معروف. في معظم الحالات يكون هناك استيراد ناقص.</li>
+<li><strong><code>unsolved ?k</code></strong> يعني أن AnTT لم يستطع تخمين شيء ما؛ اكتبه صراحةً.</li>
+</ul>
+
+<quiz>
+<question>يحتوي ملفك على خطأ <code>Parse</code> واحد وكنت تتوقع وجود أخطاء أخرى أيضاً. ماذا تفعل؟</question>
+<wrong>أصلح الأخطاء الأخرى أولاً لأنها أكثر أهمية.</wrong>
+<right>أصلح خطأ <code>Parse</code> ثم أعد البناء.</right>
+<wrong>احذف الملف.</wrong>
+<why>لا يستطيع AnTT القراءة بعده، لذا لن تظهر الأخطاء الأخرى إلا بعد إصلاحه.</why>
+</quiz>

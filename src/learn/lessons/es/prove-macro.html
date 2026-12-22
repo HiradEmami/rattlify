@@ -1,0 +1,45 @@
+<p class="goal">poner un hecho útil en mitad de una función.</p>
+
+<p>A veces varias metas necesitan el mismo pequeño hecho. Escríbelo en el cuerpo con <code>prove!</code>. Esto sale de las pruebas del compilador:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Esto añade una meta llamada <code>prove</code>. Una vez demostrada, todas las metas posteriores pueden usarla como <code>known.prove</code>. Aquí el <code>+</code> necesita saber que la suma cabe en un <code>u8</code>, y eso es justo lo que dice:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>La meta <code>prove</code> es aritmética sencilla, así que <code>omega</code> la resuelve. La mitad de 255 es 127, y 127 + 127 es 254.</li>
+<li>La meta <code>overflow_add-result</code>, «esta suma no se desborda», es entonces exactamente el hecho que ya tenemos.</li>
+</ul>
+
+<p><code>prove!</code> nunca se ejecuta. Tampoco forma parte del contrato, así que quien llama a la función no lo ve. Es una nota para la demostración, como una línea de un cálculo a la que quieres volver a hacer referencia.</p>
+
+<exercise>
+<h2>Ejercicio: ¿Es correcta esta función?</h2>
+
+<p>Está demostrado que <code>average</code> es segura y que nunca se desborda. Calcula <code>average(3, 5)</code> y <code>average(1, 1)</code> a mano. ¿Qué notas?</p>
+
+<solution>
+<p><code>average(3, 5)</code> da <code>1 + 2 = 3</code>, pero el promedio es 4. <code>average(1, 1)</code> da <code>0 + 0 = 0</code>, pero el promedio es 1.</p>
+
+<p>Dividir primero pierde las mitades. La demostración está bien porque la función no tiene contrato. Todo lo que se demostró es que es <em>segura</em>. La arreglarás en <a href="#average-practice">Práctica: un promedio correcto</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>¿Quién puede usar el hecho de un <code>prove!</code>?</question>
+<right>Las metas posteriores de la misma función</right>
+<wrong>Todo aquel que llame a la función</wrong>
+<wrong>Todas las funciones del mismo crate</wrong>
+<why>Para contarles algo a quienes llaman a la función, ponlo en un <code>ensures</code>.</why>
+</quiz>

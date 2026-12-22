@@ -1,0 +1,61 @@
+<p class="goal">transformar uma função que pode entrar em pânico em uma que retorna <code>None</code>.</p>
+
+<p>Hora de escrever alguma coisa. Você pode fazer isso no <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Exercício: Um total que nunca entra em pânico</h2>
+
+<p>Esta função soma valores em centavos. Com valores grandes, ela entra em pânico no dialeto Rust, porque a soma não cabe em um <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Mude a função para que ela retorne <code>Option&lt;u32&gt;</code>: o total se couber, e <code>None</code> se não couber.</p>
+
+<hint>
+<p>Números inteiros em Rust têm um método <code>checked_add</code>. <code>a.checked_add(b)</code> dá <code>Some(a + b)</code> se a soma couber, e <code>None</code> se não couber. E <code>?</code> também funciona em um <code>Option</code>.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>O cabeçalho agora diz a verdade: pode não haver um total. Mas ele ainda não diz <em>qual</em> é o número. Uma versão que sempre retorna <code>None</code> tem o mesmo cabeçalho. Dizer o que o resultado significa é o papel de um contrato.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>O que o cabeçalho <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> promete?</question>
+<wrong>Que o resultado é a soma dos valores</wrong>
+<wrong>Que ela retorna <code>None</code> apenas quando a soma é grande demais</wrong>
+<right>Apenas os tipos de valores que entram e saem</right>
+<why>Um tipo diz que <em>espécie</em> de valor você recebe. Um contrato diz <em>qual</em> valor.</why>
+</quiz>

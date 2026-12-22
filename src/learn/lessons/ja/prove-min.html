@@ -1,0 +1,54 @@
+<p class="goal">クレート全体でコード・仕様・証明をひとつにまとめる。</p>
+
+<p>検証済みクレートを完成させるための部品はすべてそろいました。<a href="#first-spec">第5章</a>で <code>min</code> の仕様、契約、関数本体を書きましたね。</p>
+
+<exercise>
+<h2>演習：足りないファイルを書く</h2>
+
+<p>クレートの名前は <code>least</code> です。Bazel ファイルと証明ファイルを書いてください。証明は2通りの方法で書いてみましょう。1つはデフォルトのタクティクを使う方法、もう1つは <code>max</code> の証明のように手で書く方法です。</p>
+
+<hint>
+<p>手で書く証明は、<code>max</code> の証明（<a href="#goals-and-answers">ゴール、事実、答え</a>）をもとに始めてみてください。どの名前を変える必要があるでしょうか？</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>デフォルトのタクティクを使う場合、証明ファイルは1行だけです：</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>手で書く場合は、クレート名と関数名を変更します。残りは <code>max</code> のときと同じです：</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>わざと壊してみよう</h2>
+
+<p>Rattle をインストールしているなら、これも試してみてください。本体を <code>if x &lt; y { y } else { x }</code> に書き換えて、もう一度 <code>.dev</code> を実行します。今度は大きいほうの数を返すコードになったので、ゴール <code>returns</code> は開いたままになるはずです。</p>
+
+<p><strong>書くすべての証明でこれを試してください。</strong>コードが間違っているときに証明が失敗するのを確認してこそ、その証明に意味があるとわかります。</p>
+
+<quiz>
+<question><code>min</code> の2つの分岐を入れ替えたのに、クレートがまだビルドできました。これは何を意味しますか？</question>
+<wrong>タクティクが賢く、どちらのバージョンも証明できた。</wrong>
+<right>契約が弱すぎるか、自分の思っている内容とは違う契約になっている。</right>
+<wrong>何の問題もない。<code>min</code> は2つの入力に対して対称だから。</wrong>
+<why>正しいコードと間違ったコードの両方を受け入れてしまう契約は、本当に望んでいた仕様を表せていません。</why>
+</quiz>

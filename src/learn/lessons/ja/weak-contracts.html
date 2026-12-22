@@ -1,0 +1,92 @@
+<p class="goal">契約を満たす一番怠け者な関数を想像して、契約をテストできるようになる。</p>
+
+<p>これは Rattle の外でも役立つ、このコースで最も有益なレッスンかもしれません。</p>
+
+<p>証明は、契約が弱すぎることを教えてはくれません。ただ通ってしまうだけです。だから何かを証明する前に、こう問いかけてみましょう。<strong>「この契約をまだ満たせる、一番怠け者で意地悪なコードは何だろう？」</strong></p>
+
+<h2>例を見てみよう</h2>
+
+<p><code>find</code> はリストから数を探し、その位置を返します。まずは最初の契約案です。</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>言葉にすると、「すべての <code>i</code> について：もし結果が <code>Some i</code> なら、<code>i</code> 番目の要素は <code>key</code> である」となります。（<code>item_at</code> はリストのある位置を調べる関数です。要素があれば <code>Some</code> の要素を、範囲外なら <code>None</code> を返します。だから <code>≡ Some key</code> は「要素が存在し、それが <code>key</code> である」という意味です。）正しそうに聞こえますよね。では、怠けてみましょう。</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>これで通ってしまいます。決して <code>Some</code> を返さないので、<code>Some</code> についての約束が試されることがないのです。もう一方のケースのために、2つ目の節が必要です。こちらがリポジトリにある実際の契約です。</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>「そして、もし結果が <code>None</code> なら、どの位置にも <code>key</code> はない。」これで怠け者バージョンは通らなくなりました。</p>
+
+<h2>チェックリスト</h2>
+
+<ol>
+<li>結果の<strong>すべてのケース</strong>を覆っていますか？<code>Some</code> と <code>None</code>、<code>Ok</code> と <code>Err</code>、<code>true</code> と <code>false</code>。</li>
+<li><strong>変化しうるものすべて</strong>に何が起きるかを書きましたか？</li>
+<li>終了する必要がありますか？それなら <code>#[total]</code> を書きましょう。</li>
+<li>その <code>requires</code> は満たせますか？実際に条件を満たす入力を1つ思い浮かべてみましょう。</li>
+<li>すべてが通ったら、<strong>本体をわざと壊して</strong>間違った答えが出るようにし、もう一度ビルドしてみましょう。それでも通るなら、契約が弱すぎます。</li>
+</ol>
+
+<p>大事なのは、答えが本当に間違っていることです。<code>if x &lt; y { y } else { x }</code> では、<code>&lt;</code> の代わりに <code>&lt;=</code> と書いても、毎回ちゃんと大きいほうの数が返ります。良い契約なら、この変更は通ります。</p>
+
+<exercise>
+<h2>演習：怠け者なプログラマになろう</h2>
+
+<p>空でないリストの中で一番大きい数を返す関数を考えます。契約には「リストのどの要素も <code>result</code> 以下である」と書かれています。これを満たす怠け者な本体を書いてみてください。そのうえで、何が抜けているかも答えてみましょう。</p>
+
+<solution>
+<p>怠け者な本体は、存在する中で一番大きい <code>u32</code>、つまり <code>u32::MAX</code> を返します。どの要素もそれ以下になります。</p>
+
+<p>抜けているのは、「<code>result</code> はリストの中にある要素の1つである」という約束です。両方の半分が必要です。一方は答えが小さすぎるのを防ぎ、もう一方はでっち上げの答えを防ぎます。</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>演習：ちょうど上限</h2>
+
+<p>あるお店は、注文の合計が上限を超えないときだけ注文を受け付けます。</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>だれかが <code>&lt;=</code> を <code>&lt;</code> に変えました。それでも通るでしょうか？間違いがわかるのはどんな注文でしょう？そして、契約には何が抜けているでしょうか？</p>
+
+<solution>
+<p>それでも通ります。上限より小さい合計は上限を超えていないので、約束は守られています。</p>
+
+<p>間違いがわかるのは、合計がちょうど上限になる注文です。たとえば、上限が100で合計も100のときです。お店は受け付けるべきなのに、断るようになってしまいました。</p>
+
+<p>抜けているのは逆向きの約束 <code>(total ≤ limit) → (result ≡ true)</code> です。言葉にすると「上限内に収まるなら受け付ける」です。これがないと、すべての注文を断るお店でも約束を守ったことになります。</p>
+
+<p><a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">Rattle を使った実際の実験</a>でも、同じ変更が試されました。テストでは間違いが見つかりましたが、証明は通りました。どんなときに注文を必ず受け付けるのかが、契約に書かれていなかったからです。</p>
+</solution>
+
+<p>もっと練習してみませんか？8つの短いパズル「<a href="page:puzzles">怠け者のアシスタントを出し抜け</a>」では、あなたが約束を選び、とても怠け者なアシスタントがその約束を守ります。</p>
+</exercise>
+
+<quiz>
+<question>ソート関数が「結果はソートされている」と「結果は入力と同じ長さである」と約束しています。これを通ってしまう一番怠け者な本体はどれでしょう？</question>
+<wrong>入力が何であっても空のリストを返す</wrong>
+<right>入力と同じ長さの、すべてゼロのリストを返す</right>
+<wrong>契約は完璧なので、そんな本体はない</wrong>
+<why>すべてゼロのリストはソートされていて、長さも合っています。契約にはさらに、結果が入力と同じ要素を並べ替えたものであることも書く必要があります。</why>
+</quiz>

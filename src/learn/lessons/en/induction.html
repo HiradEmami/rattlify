@@ -1,0 +1,91 @@
+<p class="goal">prove a fact about all lists with a function that calls itself.</p>
+
+<p>Sometimes a goal needs a fact about your own spec that no tactic knows. Then you prove that fact once, as a <strong>lemma</strong>, and give it to the tactic.</p>
+
+<p>Take <code>below</code>, which keeps the numbers below a limit. This should be true: filtering two joined lists is the same as filtering each one and joining the results.</p>
+
+<p>Why is it true for lists of <em>any</em> length? The argument is called <strong>induction</strong>:</p>
+
+<ol>
+<li>It is true if the first list is empty.</li>
+<li>If it is true for some list, it is also true with one more item in front.</li>
+</ol>
+
+<p>So it is true for length 0, then 1, then 2, and so on for ever. In AnTT, a proof by induction is a function that calls itself:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>The first line is the statement, "for every limit and all lists <code>xs</code> and <code>ys</code>, …".</li>
+<li>The second line is the case of the empty list. Both sides compute to the same thing, so <code>refl</code> is enough.</li>
+<li>The third line is the step. <code>below-append limit xs ys</code> is the same lemma for the shorter list <code>xs</code>. <code>grind</code> gets that fact, and does the rest.</li>
+</ul>
+
+<p><strong>The pattern is nearly always the same:</strong> one line for each case of your spec, and in the step, a call of the lemma itself on <code>rest</code>.</p>
+
+<h2>Use it</h2>
+
+<p>Put the lemma in <code>proofs/Lib.antt</code>, above the line with the default tactic, and add it to the set:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Exercise: Prove your own lemma</h2>
+
+<p>In section 5 you wrote <code>sum</code>. State and prove this: the sum of two joined lists is the sum of the first plus the sum of the second.</p>
+
+<hint>
+<p>Copy the shape of <code>below-append</code>. There is no limit, and <code>++</code> on the right becomes <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>The AnTT guide has this very lemma, for its own version of <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>The line <code>unfolding sum</code> opens the definition. You need it there because that <code>sum</code> isn't an <code>abbrev</code>. It works because <code>sum</code> is in the same file. From another file, <code>unfolding</code> can't open a plain <code>pub</code> definition, so write <code>abbrev pub</code> in your specs. </p>
+
+<p>Did you write <code>refl</code> for the first case, as in <code>below-append</code>? That isn't enough here. One side is <code>sum ys</code> and the other is <code>0 + sum ys</code>, and AnTT doesn't see by itself that these are the same. So the proof uses a small library fact, <code>zero-add</code>, which says that <code>0 + n</code> is <code>n</code>. <code>sym</code> turns an equation around.</p>
+
+<p>Yours may look different, for example with <code>grind</code> in both cases. If AnTT accepts it, it's right.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Try it without a Rattle compiler</p>
+<p>You only need AnTT for this. Make a folder with a file <code>antt-project.json</code> like this, where <code>ANTT</code> is the path to the <code>antt</code> folder:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Put your code in <code>src/Lib.antt</code>. Start the file with these lines, which import what <code>sum</code> and <code>sum-append</code> use:</p>
+
+<pre class="antt" file="src/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>If you don't have AnTT by itself yet, run <code>cargo build --release -p antt</code> in the <code>antt</code> folder. That puts the program <code>antt</code> in the folder <code>ANTT/target/release</code>. (The big build of Rattle puts it somewhere else.) The command is <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>In the step of an induction proof, what does the call of the lemma itself give you?</question>
+<wrong>The fact for the same list, which would be cheating</wrong>
+<right>The fact for the shorter list</right>
+<wrong>The empty list</wrong>
+<why>The call has to be on something smaller, here <code>xs</code> instead of <code>x ∷ xs</code>. AnTT refuses a proof that calls itself on something that isn't smaller.</why>
+</quiz>

@@ -1,0 +1,66 @@
+<p class="goal">opsommen wat Rattle vraagt over een regel rekenwerk.</p>
+
+<p>In de meeste talen kan <code>a + b</code> stilletjes misgaan. Het resultaat past misschien niet, en dan loopt het getal om of stopt het programma.</p>
+
+<p>Gewoon Rattle pakt het anders aan. Het controleert niets terwijl het programma draait, en <strong>vraagt jou in plaats daarvan om een bewijs</strong>.</p>
+
+<table>
+<tr><th>Jij schrijft</th><th>Jij moet laten zien</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>Het resultaat past in het type</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> is niet nul, en het resultaat van <code>a / b</code> past</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> is niet negatief en is kleiner dan het aantal bits</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> ligt binnen de lijst</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>Het bereik ligt binnen de lijst, en bij tekst snijdt het geen teken doormidden</td></tr>
+<tr><td><code>n as u8</code></td><td>Het getal past in het kleinere type</td></tr>
+<tr><td><code>x + y</code> met <code>f64</code></td><td>Het resultaat is geen NaN</td></tr>
+</table>
+
+<p>Elk van deze gevallen wordt een doel met een naam zoals <code>overflow_add-sum</code> of <code>in_bounds-items</code>. Bij rekenwerk is het laatste deel meestal de variabele die het resultaat krijgt. Bij een index is het de lijst waarin je kijkt.</p>
+
+<h2>Minder werk dan het lijkt</h2>
+
+<p>Vaak blijkt het antwoord vanzelf uit de code eromheen, en dan vindt de compiler of de standaardtactiek het zelf.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Tel de vragen maar eens: <code>i - 1</code> mag niet onder nul komen, en zowel <code>i - 1</code> als <code>i</code> moeten binnen de lijst liggen. Alle drie volgen uit de lus. <code>1..bytes.len()</code> werkt net als <code>range(1, len(bytes))</code> in Python: <code>i</code> begint bij 1 en stopt vlak voor de lengte. Een <code>for</code> over een bereik kent zelf de grenzen van zijn teller.</p>
+
+<exercise>
+<h2>Oefening: Tel de doelen</h2>
+
+<p>Welke operatoren in deze functie hebben een reden nodig, en wat is die reden voor elk?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Twee stuks:</p>
+
+<ul>
+<li><code>total / people</code> vereist dat <code>people</code> iets anders is dan 0.</li>
+<li>De <code>+</code> vereist dat de som in een <code>u32</code> past.</li>
+</ul>
+
+<p>Niets in de functie maakt een van beide waar, dus beide doelen blijven open. In de volgende les zie je wat je dan doet.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Waarom controleert gewoon Rattle <code>a[i]</code> niet terwijl het programma draait?</question>
+<wrong>Omdat een ongeldige index 0 oplevert, en dat kan geen kwaad</wrong>
+<wrong>Omdat de lijst vanzelf groeit als <code>i</code> te groot is</wrong>
+<right>Omdat het programma pas bouwt met een bewijs dat <code>i</code> binnen het bereik ligt</right>
+<why>De controle zou zonde van de tijd zijn. Het bewijs laat zien dat het nooit kan misgaan.</why>
+</quiz>

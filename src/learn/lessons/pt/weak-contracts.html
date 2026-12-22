@@ -1,0 +1,92 @@
+<p class="goal">testar um contrato imaginando a função mais preguiçosa que ainda o cumpre.</p>
+
+<p>Esta talvez seja a lição mais útil do curso, inclusive fora de Rattle.</p>
+
+<p>Uma prova não consegue dizer se o seu contrato é fraco demais. Ela simplesmente passa. Então, antes de provar qualquer coisa, pergunte: <strong>qual é o código mais preguiçoso ou malicioso que ainda cumpre este contrato?</strong></p>
+
+<h2>Um exemplo</h2>
+
+<p><code>find</code> procura um número em uma lista e devolve sua posição. Aqui está uma primeira tentativa de contrato:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>Em palavras: “Para todo <code>i</code>: se o resultado for <code>Some i</code>, então o item em <code>i</code> é <code>key</code>.” (<code>item_at</code> consulta uma posição em uma lista. Ele devolve <code>Some</code> item, ou <code>None</code> se a posição passar do final. Então <code>≡ Some key</code> significa “existe um item, e ele é <code>key</code>”.) Isso parece certo. Agora seja preguiçoso:</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>Isso passa. A função nunca devolve <code>Some</code>, então a promessa sobre <code>Some</code> nunca é testada. Precisamos de uma segunda cláusula para o outro caso. Este é o contrato real do repositório:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>“E se o resultado for <code>None</code>, então nenhuma posição contém <code>key</code>.” Agora a versão preguiçosa falha.</p>
+
+<h2>Uma lista de verificação</h2>
+
+<ol>
+<li>Você cobriu <strong>todos os casos</strong> do resultado? <code>Some</code> e <code>None</code>, <code>Ok</code> e <code>Err</code>, <code>true</code> e <code>false</code>.</li>
+<li>Você disse o que acontece com <strong>tudo o que pode mudar</strong>?</li>
+<li>Ela precisa terminar? Então escreva <code>#[total]</code>.</li>
+<li>O <code>requires</code> é possível? Pense em uma entrada real que o cumpra.</li>
+<li>Quando tudo passar, <strong>quebre o corpo de propósito</strong>, para que ele dê uma resposta errada, e compile novamente. Se ainda passar, o contrato está fraco demais.</li>
+</ol>
+
+<p>A resposta errada é importante. Em <code>if x &lt; y { y } else { x }</code>, você pode escrever <code>&lt;=</code> no lugar de <code>&lt;</code> e ainda assim receber sempre o maior número. Um bom contrato deixa essa mudança passar.</p>
+
+<exercise>
+<h2>Exercício: Seja o programador preguiçoso</h2>
+
+<p>Uma função deve devolver o maior número de uma lista que não está vazia. Seu contrato diz: “todo item da lista é no máximo <code>result</code>.” Escreva um corpo preguiçoso que o cumpra. Depois diga o que está faltando.</p>
+
+<solution>
+<p>O corpo preguiçoso devolve o maior <code>u32</code> que existe, <code>u32::MAX</code>. Todo item é no máximo isso.</p>
+
+<p>O que está faltando é: “<code>result</code> é um dos itens da lista.” Você precisa das duas metades. Uma impede que a resposta seja pequena demais, e a outra impede que ela seja inventada.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Exercício: Bem no limite</h2>
+
+<p>Uma loja só aceita um pedido se o total não ultrapassar um limite:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Alguém troca <code>&lt;=</code> por <code>&lt;</code>. Ainda passa? Qual pedido mostra o erro? E o que está faltando no contrato?</p>
+
+<solution>
+<p>Ainda passa. Um total abaixo do limite também não ultrapassa o limite, então a promessa é cumprida.</p>
+
+<p>O erro aparece quando um pedido cai exatamente no limite, como um total de 100 com um limite de 100. A loja deveria aceitar, e agora recusa.</p>
+
+<p>O que está faltando é a outra direção: <code>(total ≤ limit) → (result ≡ true)</code>. Em palavras: “Se couber, aceite.” Sem isso, até uma loja que recusa todos os pedidos cumpre a promessa.</p>
+
+<p>A mesma mudança foi testada em <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">um experimento real com Rattle</a>. Os testes detectaram a mudança. A prova passou, porque o contrato não dizia quando um pedido precisa ser aceito.</p>
+</solution>
+
+<p>Quer mais prática? Em <a href="page:puzzles">Engane o ajudante preguiçoso</a>, oito quebra-cabeças curtos, você escolhe as promessas e alguém muito preguiçoso as cumpre.</p>
+</exercise>
+
+<quiz>
+<question>Uma função de ordenação promete “o resultado está ordenado” e “o resultado tem o mesmo tamanho que a entrada”. Qual é o corpo mais preguiçoso que ainda passa?</question>
+<wrong>Devolver uma lista vazia, qualquer que seja a entrada</wrong>
+<right>Devolver uma lista de zeros com o mesmo tamanho da entrada</right>
+<wrong>Não existe nenhum, porque o contrato está completo</wrong>
+<why>Uma lista de zeros está ordenada e tem o tamanho certo. O contrato também precisa dizer que o resultado contém os mesmos itens em outra ordem.</why>
+</quiz>

@@ -1,0 +1,53 @@
+<p class="goal">close a stubborn goal one calm step at a time.</p>
+
+<p>An open goal isn't a failure. It is the normal state of things while you work. Here is a routine for it.</p>
+
+<h2>1. Read the goal, and say it in plain words</h2>
+
+<p>"The result has to equal the count." "This sum has to fit in a <code>u32</code>."</p>
+
+<h2>2. Ask whether it's true</h2>
+
+<p>Read the facts that are printed with it. Would you believe the goal, on paper, from these facts alone?</p>
+
+<h2>3a. If not, find what's missing</h2>
+
+<table>
+<tr><th>The missing fact is about…</th><th>Put it in…</th></tr>
+<tr><td>something before a loop or from an earlier turn</td><td>the loop's invariant</td></tr>
+<tr><td>the result of a function that you call</td><td>that function's <code>ensures</code></td></tr>
+<tr><td>an input</td><td>your own <code>requires</code></td></tr>
+<tr><td>a value of your own type</td><td>the type's invariant</td></tr>
+</table>
+
+<p>And sometimes there is no missing fact. The code is wrong, and you have just found a bug without running anything.</p>
+
+<h2>3b. If it is true, help the tactic</h2>
+
+<ul>
+<li>Add a lemma to the default tactic's set.</li>
+<li>Split into cases, if the code has branches.</li>
+<li>State the fact in between with <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Read the numbers</h2>
+
+<p>When <code>omega</code> or <code>grind_qf</code> fails, it often prints values for which the goal is false. Put them into your function in your head.</p>
+
+<ul>
+<li><strong>Could these values really happen?</strong> Then you have a bug, or your contract asks for too little.</li>
+<li><strong>Are they impossible?</strong> Then a fact is missing that would rule them out.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Don't cheat yourself</p>
+<p>There are ways to make a goal disappear: a weaker promise, a stronger <code>requires</code>, or <code>proved = False</code>. Each of them changes <em>what is proved about your program</em>. With <code>proved = False</code>, nothing is proved any more. Do it only if that is really what you want.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> prints <code>count = 900, length = 3</code> for an open goal. A count of 900 for 3 items is impossible in your loop. What does that mean?</question>
+<right>The proof doesn't know that <code>count</code> is at most the length. Add that to the invariant.</right>
+<wrong>The code has a bug. Somewhere, <code>count</code> really gets as high as 900 for a list of 3.</wrong>
+<wrong><code>omega</code> made a mistake. Use <code>grind</code> for this goal, because it knows more about lists.</wrong>
+<why>You know that it's impossible, but nobody told the proof.</why>
+</quiz>

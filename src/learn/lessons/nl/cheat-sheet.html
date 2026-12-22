@@ -1,0 +1,86 @@
+<p class="goal">elk stukje syntaxis binnen enkele seconden vinden.</p>
+
+<p>Dit is de korte versie. Er is ook <a href="page:cheatsheet">een uitgebreider spiekbriefje</a> op een eigen pagina, dat je kunt doorzoeken, afdrukken en downloaden.</p>
+
+<h2>Clausules en markeringen</h2>
+
+<table>
+<tr><th>Schrijf</th><th>Betekenis</th></tr>
+<tr><td><code>requires { P }</code></td><td>Aanroepers moeten <code>P</code> bewijzen</td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> geldt als de functie terugkeert</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>Hetzelfde, met een naam</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Panickt niet</td></tr>
+<tr><td><code>#[total]</code></td><td>Panickt niet, en eindigt</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Mag afdrukken, alle invoer en uitvoer doen en stoppen</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Kan alleen panicken als <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Eindigt zeker als <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Elke functie in de crate is totaal</td></tr>
+<tr><td><code>#[partial]</code></td><td>Deze niet</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Bewijs <code>P</code> hier, en gebruik het later</td></tr>
+<tr><td><code>ghost name: { P }</code> in een struct</td><td>Een invariant van het type</td></tr>
+</table>
+
+<h2>Namen in een contract</h2>
+
+<table>
+<tr><th>Schrijf</th><th>Betekenis</th></tr>
+<tr><td><code>result</code></td><td>Wat de functie teruggeeft</td></tr>
+<tr><td><code>x.now</code></td><td>Waar een <code>&amp;</code> naar wijst</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Waar een <code>&amp;mut</code> naar wijst, ervoor en erna</td></tr>
+<tr><td><code>specs.f</code></td><td>Je definitie <code>f</code> uit <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Je constante <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>De lengte van een lijst</td></tr>
+<tr><td><code>pos 5</code></td><td>Het getal 5 met teken</td></tr>
+</table>
+
+<h2>Tekens om te kopiëren</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Een spec-bestand</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Het bewijsbestand om mee te beginnen</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Een invariant</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Commando’s</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Voordat je het af noemt</h2>
+
+<ol>
+<li>Elk soort resultaat heeft een clausule.</li>
+<li>Alles wat kan veranderen is beschreven.</li>
+<li><code>#[total]</code>, als de functie moet eindigen.</li>
+<li>Geen enkele <code>requires</code> is onmogelijk.</li>
+<li><code>bazel build</code> eindigt met exitstatus 0.</li>
+<li>Kapotte code laat de build falen.</li>
+</ol>

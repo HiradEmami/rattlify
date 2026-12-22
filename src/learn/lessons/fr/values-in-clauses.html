@@ -1,0 +1,54 @@
+<p class="goal">traduire les types Rattle vers leurs équivalents en AnTT.</p>
+
+<p>Un contrat ne voit ni les octets ni les pointeurs. Il voit la valeur mathématique qui se cache derrière.</p>
+
+<table>
+<tr><th>Dans le code</th><th>Dans un contrat</th><th>Attention</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Un entier naturel, <code>ℕ</code></td><td><code>-</code> s’arrête à 0, donc <code>3 - 5</code> vaut <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Un entier relatif, <code>ℤ</code></td><td>Il a ses propres symboles : <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Ce n’est pas un énoncé à lui seul. Écris <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Une liste</td><td><code>xs.len()</code> s’écrit <code>length xs</code>. Si <code>xs</code> est un <code>&amp;</code>, écris <code>length xs.now</code>. Si c’est un <code>&amp;mut</code>, écris <code>length xs.old</code> ou <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Simplement <code>T</code></td><td>La boîte est invisible</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Une liste de ses octets</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Une paire, avec <code>.0</code> et <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Peu d’outils aident ici. Voir <a href="#floats-simd">Décimaux et vecteurs rapides</a>.</td></tr>
+</table>
+
+<h2>La soustraction s’arrête à zéro</h2>
+
+<p>Ce piège surprend tout le monde. Les entiers naturels ne peuvent pas être négatifs, donc AnTT définit <code>3 - 5</code> comme valant <code>0</code>. Diviser par zéro donne aussi <code>0</code>. Regarde ce contrat :</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Il a l’air correct. Mais si <code>amount</code> dépasse <code>balance</code>, il promet <code>0</code>, et le client reçoit de l’argent gratuit. Si ce n’est pas ce que tu veux, dis-le, avec <code>requires { amount ≤ balance }</code> ou avec un résultat pouvant être une erreur.</p>
+
+<h2>Un <code>bool</code> n’est pas un énoncé</h2>
+
+<p><code>a &lt; 3</code> dans un contrat est un <strong>énoncé</strong>, quelque chose qui peut être prouvé. <code>true</code> dans le code est une <strong>valeur</strong>. Pour les relier, utilise une comparaison qui renvoie un <code>Bool</code> :</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> est « strictement inférieur à » sous forme de fonction qui renvoie un <code>Bool</code>. Ses cousins sont <code>leb</code> pour « inférieur ou égal à » et <code>eqb</code> pour « égal à ».</p>
+
+<quiz>
+<question>Un contrat dit <code>result ≡ a - b</code>, et la fonction est appelée avec <code>a = 2</code> et <code>b = 7</code>. Quel résultat promet-il ?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Rien. La soustraction est une erreur.</wrong>
+<why>Pour les nombres non signés, le contrat utilise des entiers naturels, où la soustraction s’arrête à 0.</why>
+
+<question>Comment écrit-on « la liste vers laquelle pointe <code>items: &amp;[u32]</code> contient 4 éléments » ?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> est une référence, donc tu as besoin de <code>.now</code> pour accéder à la liste. Les méthodes comme <code>.len()</code> n’existent pas dans un contrat.</why>
+</quiz>

@@ -1,0 +1,37 @@
+<p class="goal">explain what a loop invariant is and why Rattle can't guess it.</p>
+
+<p>Code without loops is easy to reason about. You follow it from top to bottom, and each line adds a fact.</p>
+
+<p>A loop is different. It may run 3 times or 3 billion times. Nobody can follow every turn, so we need one statement that covers <strong>all</strong> turns at once. It is called a <strong>loop invariant</strong>: something that is true before the loop starts, and still true after each turn.</p>
+
+<h2>An everyday example</h2>
+
+<p>You are counting coins from a pile into a jar, and you say the number out loud as you go. At every moment, this is true:</p>
+
+<blockquote><p>coins in the jar + coins left in the pile = all the coins</p></blockquote>
+
+<p>It holds at the start, when the jar is empty. Each turn moves one coin, so it stays true. At the end the pile is empty, and so the jar has all the coins. You have proved that you counted right, and you never had to know how many coins there are.</p>
+
+<h2>The three questions</h2>
+
+<p>Rattle turns an invariant into goals that match this story:</p>
+
+<table>
+<tr><th>Question</th><th>The goal's name ends in</th></tr>
+<tr><td>Is it true at the start?</td><td><code>-init</code></td></tr>
+<tr><td>If it's true before a turn, is it true after it?</td><td><code>-preserved</code></td></tr>
+<tr><td>When the loop is over, does it give what I promised?</td><td>often <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">What the loop changes is forgotten</p>
+<p>For everything that the loop changes, only two things are left afterwards: what your invariant says, and that the loop is over. Suppose the loop changes the items of a list but not its length, and you need the length later. Then the invariant has to say that it stays the same.</p>
+</aside>
+
+<quiz>
+<question>A loop adds up a list, with a running <code>total</code>. Which statement is the best invariant?</question>
+<right><code>total</code> plus the sum of what is left is the sum of the whole list.</right>
+<wrong><code>total</code> is the sum of the whole list, on every turn of the loop.</wrong>
+<wrong><code>total</code> is at least as big as it was on the turn before.</wrong>
+<why>"The sum of the whole list" is false until the end. "At least as big as before" may be true, but it doesn't help. "<code>total</code> plus the sum of what is left" is right all the time, and when nothing is left it says exactly what you want.</why>
+</quiz>

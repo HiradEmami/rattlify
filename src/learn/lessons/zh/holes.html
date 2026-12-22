@@ -1,0 +1,47 @@
+<p class="goal">使用 <code>?</code> 查看未完成的证明中还缺什么。</p>
+
+<p>证明不是一口气写完的。你先写出一部分，问问编译器还缺什么，再接着往下写。</p>
+
+<p>在任何你还不知道该写什么的地方放一个 <code>?</code>。它叫做<strong>空洞</strong>。构建时会告诉你那里需要什么。你也可以给它起个名字，比如 <code>?rest</code>。</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>它的意思是：“用事实 <code>p</code> 把 <code>a</code> 替换成 <code>b</code>。后面的我不知道。”此时检查工具会打印出 <code>?rest</code> 处还剩下什么需要证明。</p>
+
+<h2>未关闭的目标长什么样</h2>
+
+<p>下面这个目标来自仓库里的一个真实程序，作者将它精简过。这个程序是一个小型编译器，目标属于其中的 <code>interpret</code> 函数，它负责算出一个公式的值：</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>读作：“还需证明：返回值等于 <code>twin.interpret</code> 在 <code>expr</code> 上的结果。”待证陈述写在 <code>⟦</code> 和 <code>⟧</code> 之间。<code>twin.interpret</code> 是同一个函数用 AnTT 再写了一遍的版本。作者需要这个“孪生函数”，是因为契约里不能直接调用 Rattle 函数。</p>
+
+<p>在这一行上方，输出会按顺序把事实一一列出来，函数的每一步都有对应的一条：先是输入，然后是每次函数调用返回的值和做出的承诺。一个目标可以使用它上方打印出的每一条事实。</p>
+
+<h2>排查循环</h2>
+
+<ol>
+<li>运行 <code>bazel run //PACKAGE:NAME.dev</code>。</li>
+<li>找到第一个未关闭的目标，读懂它想要什么。</li>
+<li>读一读它上方的事实。如果用纸笔推理，这个目标能从这些事实里推出来吗？</li>
+<li><strong>能：</strong>用一条引理帮策略一把，或者自己回答这个目标。</li>
+<li><strong>不能：</strong>那说明漏掉了什么。往契约或循环不变式里补一条事实，或者修掉你刚刚发现的 bug。</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">复制名字，别靠猜</p>
+<p>事实的名字长得像 <code>known.loop-i.invariant</code>。编译器会根据你的代码自动生成这些名字。直接从输出里复制它们。如果你故意写错一个名字，比如 <code>known.zzz</code>，报错信息会把所有正确的名字都列出来。</p>
+</aside>
+
+<quiz>
+<question>你读了一个未关闭的目标，发现就算用纸笔推理，它也无法从打印的事实中推出来。接下来怎么办？</question>
+<wrong>一个接一个地换策略试，直到有一个能关闭这个目标。</wrong>
+<right>找出缺少的事实，把它补进契约或不变式里，或者修复代码。</right>
+<wrong>把这个目标当成公理加进去，再写条注释说明它为什么是对的。</wrong>
+<why>没有任何策略能证明根本推不出来的东西。先在纸上检查这一步，比其他任何方法都省时间。</why>
+</quiz>

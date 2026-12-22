@@ -1,0 +1,36 @@
+<p class="goal">een standaardtactiek instellen, zodat makkelijke doelen geen bewijstekst nodig hebben.</p>
+
+<p>Je wilt niet voor elke functie een bewijs zoals het vorige schrijven. Deze ene regel in <code>proofs/Lib.antt</code> vraagt een tactiek om elk doel te proberen dat je niet hebt beantwoord:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Voor veel crates is <strong>dat het hele bewijsbestand.</strong> Zet deze regel in elke nieuwe crate.</p>
+
+<h2>Leer hem meer</h2>
+
+<p><code>auto</code> weet van gehele getallen, lengtes van lijsten en bits. Maar hij kent niet elk feit. Wanneer hij er nog een nodig heeft, haal je de regel hierboven weg en schrijf je een eigen verzameling op die plek:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Deze verzameling bevat ook <code>append-nil</code>, “een lijst samengevoegd met de lege lijst is dezelfde lijst”, en <code>append_assoc</code>, “als je drie lijsten samenvoegt, maakt het niet uit welke twee je eerst samenvoegt”. Elke naam in de verzameling moet eerst worden geïmporteerd, ook <code>auto</code>. Je kunt een volledig bestand zien in het <a href="#capstone-proof">eindproject</a>, waar je precies deze twee nodig hebt.</p>
+
+<p>Er zijn ook kant-en-klare grotere verzamelingen. Zo helpt <code>with_elements</code> bij posities in lijsten, en <code>with_powers</code> bij shifts zoals <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Wat hij niet kan</h2>
+
+<ul>
+<li>Hij <strong>verzint</strong> niets zelf. Lussen hebben een feit van jou nodig; daar gaat <a href="#why-invariants">hoofdstuk 8</a> over.</li>
+<li>Hij doet geen <strong>inductie</strong>, de redenering voor lijsten van willekeurige lengte. Die kleine bewijzen schrijf je zelf, zoals je zult zien in <a href="#induction">hoofdstuk 8</a>. Een klein bewezen feit dat helpt om andere feiten te bewijzen heet een <strong>lemma</strong>.</li>
+</ul>
+
+<quiz>
+<question>Je crate heeft de standaardtactiek, en één doel staat nog open. Wat is de beste eerste stap?</question>
+<wrong>Verwijder de standaardtactiek en schrijf alle bewijzen met de hand om te zien welke lastig is.</wrong>
+<right>Lees dat doel en vraag je af of het volgt uit de feiten die erbij worden afgedrukt.</right>
+<wrong>Geef de tactiek meer tijd, want uiteindelijk komt hij er wel.</wrong>
+<why>De doelen die al gesloten zijn blijven gesloten. Werk aan het doel dat overblijft. Vaak ontbreekt er een feit, of zit er echt een bug in de code.</why>
+</quiz>

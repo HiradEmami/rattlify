@@ -1,0 +1,44 @@
+<p class="goal">ler a cláusula <code>canceled</code>.</p>
+
+<p>Uma função <code>async</code> pode pausar enquanto espera e deixar outro trabalho executar. Isso traz uma pergunta que muitas linguagens ignoram: <strong>e se o programa descartar o trabalho antes de ele terminar?</strong> Nesse caso, o trabalho é <em>descartado</em>, e dizemos que ele foi <strong>cancelado</strong>.</p>
+
+<p>O Rattle tem uma cláusula para isso:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Se terminar, você tem um ticket e o contador aumenta em um.</li>
+<li>Se for cancelado, o contador continua como estava.</li>
+</ul>
+
+<p>Portanto, não existe um terceiro caso em que o contador subiu e ninguém ficou com o ticket. Olhe para o corpo para ver o porquê. A única pausa, <code>.await</code>, vem antes da mudança.</p>
+
+<exercise>
+<h2>Exercício: Quebre o código</h2>
+
+<p>Suponha que alguém mova a linha <code>*next += 1;</code> para cima do <code>.await</code>. Qual cláusula não pode mais ser provada?</p>
+
+<solution>
+<p><code>canceled</code>. Se o trabalho for cancelado durante a pausa, o contador já terá subido e ninguém ficou com o ticket. Em sistemas reais, esse tipo de bug perde assentos, estoque ou dinheiro, e os testes quase nunca o encontram.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Quando a cláusula <code>canceled</code> vale?</question>
+<wrong>Quando a função entra em pânico antes de terminar</wrong>
+<wrong>Quando a função retorna um erro</wrong>
+<right>Quando o trabalho é descartado antes de terminar</right>
+<why>Ela diz o que é verdade se o trabalho for jogado fora antes de terminar, mesmo que nunca tenha começado.</why>
+</quiz>

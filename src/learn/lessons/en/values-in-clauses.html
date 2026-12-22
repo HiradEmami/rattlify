@@ -1,0 +1,54 @@
+<p class="goal">translate Rattle types to their AnTT counterparts.</p>
+
+<p>A contract doesn't see bytes and pointers. It sees the mathematical value behind them.</p>
+
+<table>
+<tr><th>In the code</th><th>In a contract</th><th>Watch out</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>A natural number, <code>ℕ</code></td><td><code>-</code> stops at 0, so <code>3 - 5</code> is <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>A whole number, <code>ℤ</code></td><td>It has its own signs: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Not a statement by itself. Write <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>A list</td><td><code>xs.len()</code> is written <code>length xs</code>. If <code>xs</code> is a <code>&amp;</code>, write <code>length xs.now</code>. If it is a <code>&amp;mut</code>, write <code>length xs.old</code> or <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Just <code>T</code></td><td>The box is invisible</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>A list of its bytes</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>A pair, with <code>.0</code> and <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Few tools help here. See <a href="#floats-simd">Floats</a>.</td></tr>
+</table>
+
+<h2>Subtraction stops at zero</h2>
+
+<p>This one catches everybody. Natural numbers can't be negative, so AnTT defines <code>3 - 5</code> as <code>0</code>. Dividing by zero also gives <code>0</code>. Look at this contract:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>It seems fine. But if <code>amount</code> is larger than <code>balance</code>, it promises <code>0</code>, and the customer gets free money. If that's not what you want, say so, with <code>requires { amount ≤ balance }</code> or with a result that can be an error.</p>
+
+<h2>A <code>bool</code> isn't a statement</h2>
+
+<p><code>a &lt; 3</code> in a contract is a <strong>statement</strong>, something that can be proved. <code>true</code> in code is a <strong>value</strong>. To connect them, use a comparison that gives a <code>Bool</code>:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> is "less than" as a function that gives a <code>Bool</code>. Its relatives are <code>leb</code> for "at most" and <code>eqb</code> for "equal".</p>
+
+<quiz>
+<question>A contract says <code>result ≡ a - b</code>, and the function is called with <code>a = 2</code> and <code>b = 7</code>. Which result does it promise?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Nothing. The subtraction is an error.</wrong>
+<why>For unsigned numbers, the contract uses natural numbers, where subtraction stops at 0.</why>
+
+<question>How do you write "the list that <code>items: &amp;[u32]</code> points to has 4 items"?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> is a reference, so you need <code>.now</code> to get to the list. Methods like <code>.len()</code> don't exist in a contract.</why>
+</quiz>

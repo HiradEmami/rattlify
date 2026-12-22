@@ -1,0 +1,84 @@
+<p class="goal">terminer la crate et vérifier que ses preuves veulent vraiment dire quelque chose.</p>
+
+<p>Voici le fichier de preuves complet :</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Pourquoi ces deux lemmes ?</h2>
+
+<p>Pense à un tour de boucle de <code>small</code>. Avant ce tour, <code>kept</code> est réuni avec la réponse pour <code>x ∷ rest</code>. Après le tour, <code>x</code> est passé de la partie droite à la fin de la partie gauche. Pour voir que rien n’a changé, la tactique doit savoir qu’on peut déplacer les parenthèses : <code>(a ++ b) ++ c</code> vaut <code>a ++ (b ++ c)</code>. C’est <code>append_assoc</code>. À la fin, la partie droite est vide, et <code>append-nil</code> dit que réunir une liste avec une liste vide ne change rien.</p>
+
+<h2>Le seul objectif qui reste</h2>
+
+<p>La tactique fait tout sauf un objectif : la clause <code>miss</code> de <code>find</code>. Son nom, <code>find-returns-clause-miss</code>, indique d’où il vient. Il concerne la fonction <code>find</code>, à l’endroit où elle renvoie son résultat, pour la clause nommée <code>miss</code>. Au <a href="#goals-and-answers">chapitre 6</a>, tu as rempli un <code>record</code> contenant tous les objectifs d’une fonction. Tu peux aussi répondre à un objectif tout seul, par son nom, comme ici. La réponse est une fonction, et ses entrées suivent la clause de gauche à droite :</p>
+
+<ul>
+<li><code>known</code> représente ce qui est connu à cet endroit.</li>
+<li><code>_</code> est le fait que le résultat vaut <code>None</code>. La réponse n’en a pas besoin.</li>
+<li><code>i</code> est la position.</li>
+<li><code>found</code> est l’affirmation que la clé <em>se trouve</em> à la position <code>i</code>. Pour prouver <code>≢</code>, on suppose <code>≡</code> et on montre que c’est impossible.</li>
+</ul>
+
+<p>La réponse dit donc : « Supposons que la clé soit à la position <code>i</code>. Prends l’invariant pour <code>i</code>, ajoute les faits de la bibliothèque sur les éléments des listes, et tu obtiens une contradiction. »</p>
+
+<h2>Maintenant, casse tout</h2>
+
+<p>Une preuve ne vaut quelque chose que si elle échoue sur du code faux. Essaie ces modifications une par une, et lance <code>.dev</code> après chacune. Dans la dernière, les anciens morceaux de preuve que tu laisserais produiraient des erreurs sur des noms qui n’existent plus.</p>
+
+<table>
+<tr><th>Modification</th><th>Ce qui doit se passer</th></tr>
+<tr><td><code>x &lt; limit</code> devient <code>x &lt;= limit</code></td><td><code>small</code> a un objectif ouvert. Le nouveau code garde aussi les nombres égaux à la limite.</td></tr>
+<tr><td><code>i += 1</code> devient <code>i += 2</code></td><td><code>find</code> a un objectif ouvert. La moitié des positions n’ont jamais été examinées.</td></tr>
+<tr><td>Supprime la clause <code>miss</code> et renvoie tout de suite <code>None</code>, sans boucle. Supprime aussi tout ce que les preuves disent sur <code>find</code> : son invariant, sa réponse pour <code>miss</code> et les deux noms qu’elles importent, <code>find-given</code> et <code>find-returns-clause-miss-goal</code>. Garde <code>small-given</code>, car <code>small</code> en a toujours besoin.</td><td>Cela <strong>passe</strong>. Tu vois maintenant à quoi servait la clause.</td></tr>
+</table>
+
+<exercise>
+<h2>Exercice : étendre la crate</h2>
+
+<p>Ajoute une troisième fonction, <code>count_small</code>, qui renvoie <em>combien</em> de nombres sont inférieurs à la limite. Écris son contrat sans aucune nouvelle spec. Puis réfléchis à son invariant.</p>
+
+<hint>
+<p>Tu as déjà <code>below</code>. Quelle est la longueur de son résultat ?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Son invariant comporte les mêmes deux parties que <code>count_above</code> au <a href="#count-loop">chapitre 8</a> : le compteur jusqu’ici plus la longueur de <code>below</code> pour ce qu’il reste donne la réponse finale, et <code>count</code> plus le nombre d’éléments restants est au plus égal à la longueur de la liste.</p>
+
+<p>Tu n’auras peut-être pas besoin d’un nouveau lemme. La tactique par défaut sait déjà que la longueur de deux listes réunies est la somme de leurs longueurs. Si un objectif reste malgré tout ouvert, lis-le et demande-toi quel fait manque.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Tu as changé <code>i += 1</code> en <code>i += 2</code>, et l’objectif portant sur l’invariant reste ouvert. Pourquoi ?</question>
+<wrong>La boucle ne se termine plus, donc la mesure est fausse.</wrong>
+<wrong><code>i</code> devient trop grand pour un <code>usize</code> à la fin d’une longue liste.</wrong>
+<right>Une position a été sautée, donc personne ne sait si la clé s’y trouve ou non.</right>
+<why>L’invariant dit « aucune position avant <code>i</code> ne contient la clé ». Après un saut de 2, cela inclut une position qui n’a jamais été testée.</why>
+</quiz>

@@ -1,0 +1,51 @@
+<p class="goal">값이 범위를 벗어나도 되는지 예측하기.</p>
+
+<p>변수는 자신이 만들어진 블록 <code>{ … }</code>이 끝날 때까지 존재해요. 그 시점에 변수는 <strong>범위를 벗어나요</strong>. Rust에서는 Rust가 알아서 정리해 주기 때문에 그 값을 그냥 잊어도 돼요. 일반 Rattle에서는 <strong>타입이 허용하지 않는 한 그럴 수 없어요</strong>.</p>
+
+<table>
+<tr><th>종류</th><th>만드는 법</th><th>값으로 할 수 있는 일</th></tr>
+<tr><td><strong>선형</strong></td><td>직접 만든 타입의 기본값</td><td>정확히 한 번 다 써야 해요. 잃어버리면 오류예요.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>범위를 벗어나게 둘 수 있어요. Rust처럼 자동으로 정리돼요.</td></tr>
+<tr><td><strong>Copy</strong></td><td>숫자 같은 <code>Copy</code> 타입</td><td>원하는 만큼 복사하고 잊어도 돼요.</td></tr>
+</table>
+
+<h2>왜 선형 타입이 필요할까요?</h2>
+
+<p>잊어버리면 안 되는 것들이 있기 때문이에요. 반드시 제출해야 하는 티켓이나, 완료하거나 취소해야 하는 결제를 떠올려 보세요. 선형 타입을 쓰면 컴파일러가 잊지 않게 알려 줘요. 도서관 책과 비슷해요. 계속 가지고 있거나, 빌려주거나, 반납할 수는 있지만, 애초에 빌린 적이 없는 척할 수는 없어요.</p>
+
+<h2>보게 될 오류 메시지</h2>
+
+<p>컴파일러 테스트에서 가져온 실제 오류 메시지예요.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>이 함수는 값을 받은 뒤 그대로 끝나 버려요. 그래서 값이 사라져요. 메시지는 어떻게 해야 하는지도 알려 줘요.</p>
+
+<ul>
+<li><strong>넘겨주세요.</strong> 값을 반환하거나 다른 곳에 전달하세요.</li>
+<li><strong><code>Drop</code>을 파생하세요.</strong> 직접 만든 타입이고 잊어도 괜찮다면요.</li>
+<li><strong>바운드를 추가하세요.</strong> 어떤 타입이든 될 수 있는 <code>T</code>라면 <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>처럼 적으세요. <code>T: Drop</code> 부분을 <strong>바운드</strong>라고 해요. 버릴 수 있는 타입이기만 하면 어떤 타입이든 괜찮다는 뜻이에요.</li>
+</ul>
+
+<p>대부분의 구조체는 두 번째 방법이면 충분해요.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>일반 Rattle에서 <code>struct Point { x: u32, y: u32 }</code>라고 작성하고, 어떤 함수가 이 값을 만든 뒤 무시했어요. 무슨 일이 벌어질까요?</question>
+<wrong>Rust처럼 끝날 때 정리돼요.</wrong>
+<right><code>Point</code>가 선형이라서 빌드가 실패해요.</right>
+<wrong>함수가 끝날 때 프로그램이 패닉해요.</wrong>
+<why>직접 만든 타입은 따로 지정하지 않으면 선형이에요. <code>#[derive(Drop)]</code>을 붙이면 Rust처럼 동작해요. Rust 방언에서는 이 부분이 자동으로 처리돼요.</why>
+</quiz>

@@ -1,0 +1,37 @@
+<p class="goal">decidir se você vai instalar o Rattle ou acompanhar apenas lendo.</p>
+
+<p>Ainda não existe um botão de download. Você compila o Rattle a partir do código-fonte, e isso é demorado. Confira esta tabela antes de começar.</p>
+
+<table>
+<tr><th></th><th>Para usar o Rattle</th><th>Para compilá-lo primeiro</th></tr>
+<tr><td>Sistema</td><td>Linux x86-64, com um processador que tenha AVX2</td><td>O mesmo</td></tr>
+<tr><td>Memória</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Disco</td><td>Cerca de 10 GB</td><td>O README não dá um número separado, então deixe algum espaço extra</td></tr>
+<tr><td>Programas</td><td>gcc e <a href="https://bazel.build/install/bazelisk">Bazelisk</a> instalado como <code>bazel</code></td><td>Também <a href="https://rustup.rs">rustup</a>, Bash 4.4 ou mais novo e as ferramentas de linha de comando GNU</td></tr>
+<tr><td>Tempo</td><td>Cerca de 5 minutos para a primeira conferência, em 12 núcleos</td><td>De quatro a seis horas, em 12 núcleos</td></tr>
+</table>
+
+<p><strong>Bazel</strong> é uma ferramenta de compilação. Você diz a ela do que o seu projeto é feito, em pequenos arquivos chamados <code>BUILD.bazel</code>, e ela roda o compilador e o verificador de provas para você. Bazelisk é um pequeno programa que baixa a versão certa do Bazel.</p>
+
+<p>Não tem certeza sobre AVX2? No Linux, isto imprime <code>avx2</code> se você tiver:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows e Mac</p>
+<p>Os documentos falam apenas de Linux x86-64. Uma máquina na nuvem ou um computador com Linux é a escolha segura. O Windows tem o WSL, que roda programas Linux, mas os documentos não o mencionam, então conte-o como não testado. Macs com chips Apple têm outro tipo de processador, então estão fora.</p>
+</aside>
+
+<h2>Por que demora tanto?</h2>
+
+<p>O compilador do Rattle é escrito em Rattle. Então outra coisa precisa compilá-lo na primeira vez. O AnTT faz esse trabalho <em>executando</em> um pequeno compilador de Rattle que é escrito em AnTT. Esse primeiro passo é muito lento. Depois dele, o novo compilador compila a si mesmo várias vezes, e os dois últimos resultados precisam bater byte a byte.</p>
+
+<quiz>
+<question>Você tem um notebook com Linux, AVX2 e 16 GB de memória. O que você pode fazer?</question>
+<wrong>Nada. O Rattle se recusa a iniciar com menos de 64 GB de memória.</wrong>
+<wrong>Compilar o compilador a partir do código-fonte durante a noite e depois usá-lo.</wrong>
+<right>Usar o Rattle, se você conseguir um compilador que foi compilado em uma máquina maior.</right>
+<why>Usar o Rattle exige 16 GB. Compilar o compilador exige 32 GB. Uma máquina alugada na nuvem pode fazer a compilação grande.</why>
+</quiz>

@@ -1,0 +1,44 @@
+<p class="goal">修复一个不会出错但结果不对的函数。</p>
+
+<p>还记得<a href="#prove-macro">上一章</a>里的 <code>average</code> 吗？它是安全的，但 <code>average(1, 1)</code> 返回的却是 0。</p>
+
+<exercise>
+<h2>练习：先写契约，再修函数体</h2>
+
+<ol>
+<li>写一条 <code>ensures</code>，说明结果是向下取整的平均值。</li>
+<li>最直观的函数体 <code>(a + b) / 2</code> 在普通 Rattle 里会留下一个未关闭的目标，是哪一个？</li>
+<li>写一个只使用 <code>u8</code> 且绝不溢出的函数体。</li>
+</ol>
+
+<hint>
+<p>先把两个数各自除以 2 时，每个奇数都会丢掉半个。如果 <code>a</code> 是奇数，<code>a % 2</code> 就是 1。什么时候丢掉的两个半个能凑成一个整的 1 呢？</p>
+</hint>
+
+<solution>
+<p>契约里的数学没有大小限制，所以可以直接写简单的公式：</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>在函数体里，<code>(a + b) / 2</code> 会留下“<code>a + b</code> 不溢出”的目标。这并不成立：200 + 100 放不进 <code>u8</code>。</p>
+
+<p>上面的函数体先各自除以 2，如果两个数都是奇数就再加回 1。它的最大值是 127 + 127 + 1 = 255，所以永远放得下。编写本课程时，这个公式已经检查了全部 65,536 对输入，但还没有经过 Rattle 证明。</p>
+</solution>
+</exercise>
+
+<p>看看现在的分工：契约是一个人人都能看懂的公式；函数体是一个需要动点脑筋的小技巧；而证明把两者紧紧绑在一起，让读者不必盲目相信这个技巧。</p>
+
+<quiz>
+<question>为什么契约里可以写 <code>(a + b) / 2</code>，函数体里却不行？</question>
+<wrong>因为契约会用更大的类型来运行。</wrong>
+<right>因为契约使用的是自然数，没有大小上限。</right>
+<wrong>因为契约忽略溢出，所以在那里算错了也没关系。</wrong>
+<why>在契约里，<code>a + b</code> 指的是真正的数学之和，程序永远不会去实际计算它。</why>
+</quiz>

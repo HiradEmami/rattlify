@@ -1,0 +1,36 @@
+<p class="goal">definir uma tática padrão, para que metas fáceis não precisem de texto de prova.</p>
+
+<p>Você não quer escrever uma prova como a anterior para toda função. Esta única linha em <code>proofs/Lib.antt</code> pede que uma tática tente resolver toda meta que você não respondeu:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Para muitas crates, <strong>esse é o arquivo de prova inteiro.</strong> Coloque essa linha em toda crate nova.</p>
+
+<h2>Ensine mais a ela</h2>
+
+<p><code>auto</code> conhece números inteiros, comprimentos de listas e bits. Ela não conhece todos os fatos. Quando ela precisar de outro, tire a linha acima e escreva um conjunto próprio no lugar:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Esse conjunto também tem <code>append-nil</code>, “uma lista unida à lista vazia é a mesma lista”, e <code>append_assoc</code>, “quando você une três listas, não importa quais duas você une primeiro”. Todo nome no conjunto precisa ser importado antes, incluindo <code>auto</code>. Você pode ver um arquivo inteiro no <a href="#capstone-proof">projeto final</a>, onde você vai precisar exatamente desses dois.</p>
+
+<p>Existem conjuntos maiores prontos. Por exemplo, <code>with_elements</code> ajuda com posições em listas, e <code>with_powers</code> com deslocamentos de bits como <code>1 &lt;&lt; k</code>.</p>
+
+<h2>O que ela não consegue fazer</h2>
+
+<ul>
+<li>Ela não <strong>inventa</strong> nada. Laços precisam de um fato dado por você, que é o assunto da <a href="#why-invariants">seção 8</a>.</li>
+<li>Ela não faz <strong>indução</strong>, que é o argumento para listas de qualquer comprimento. Você escreve essas pequenas provas por conta própria, como vai ver na <a href="#induction">seção 8</a>. Um pequeno fato provado que ajuda a provar outros é chamado de <strong>lema</strong>.</li>
+</ul>
+
+<quiz>
+<question>Sua crate tem a tática padrão, e uma meta ainda está aberta. Qual é o melhor primeiro passo?</question>
+<wrong>Remover a tática padrão e escrever todas as provas à mão para ver qual é difícil.</wrong>
+<right>Ler essa meta e se perguntar se ela decorre dos fatos impressos junto com ela.</right>
+<wrong>Dar mais tempo para a tática, porque ela vai chegar lá no final.</wrong>
+<why>As metas já fechadas continuam fechadas. Trabalhe na que sobrou. Muitas vezes falta um fato, ou o código tem mesmo um bug.</why>
+</quiz>

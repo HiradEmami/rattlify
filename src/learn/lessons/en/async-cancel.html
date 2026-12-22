@@ -1,0 +1,44 @@
+<p class="goal">read the <code>canceled</code> clause.</p>
+
+<p>An <code>async</code> function can pause while it waits and let other work run. That brings a question which many languages ignore: <strong>what if the program throws the work away before it is finished?</strong> The work is then <em>dropped</em>, and we say that it is <strong>cancelled</strong>.</p>
+
+<p>Rattle has a clause for that:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>If it finishes, you have a ticket, and the counter is one higher.</li>
+<li>If it is cancelled, the counter is as it was.</li>
+</ul>
+
+<p>So there is no third case in which the counter went up and nobody got the ticket. Look at the body to see why. The only pause, <code>.await</code>, comes before the change.</p>
+
+<exercise>
+<h2>Exercise: Break it</h2>
+
+<p>Suppose that someone moves the line <code>*next += 1;</code> above the <code>.await</code>. Which clause can't be proved any more?</p>
+
+<solution>
+<p><code>canceled</code>. If the work is cancelled during the pause, the counter has already gone up, and nobody has the ticket. In real systems, this kind of bug loses seats, stock or money, and tests hardly ever find it.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>When does the <code>canceled</code> clause count?</question>
+<wrong>When the function panics before it finishes</wrong>
+<wrong>When the function returns an error</wrong>
+<right>When the work is dropped before it finishes</right>
+<why>It says what is true if the work is thrown away before it is finished, even if it never started.</why>
+</quiz>

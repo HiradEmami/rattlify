@@ -1,0 +1,92 @@
+<p class="goal">개수를 세는 반복문의 불변식 작성하기.</p>
+
+<p>이 함수는 기준치를 넘는 측정값의 개수를 세어요. 명세인 <code>above</code>는 <a href="#lists-recursion">5장</a>에서 만든 바로 그 명세예요.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>실행 과정을 따라가 보기</h2>
+
+<p>측정값이 5, 12, 9, 20이고 기준치가 10이라고 해 볼게요. <code>count</code>는 지금까지 센 개수예요. 앞으로 몇 개가 더 나올지는 명세가 알려 줄 수 있어요.</p>
+
+<table>
+<tr><th>시점</th><th><code>count</code></th><th>남은 값</th><th>남은 값의 <code>above 10</code></th><th>합계</th></tr>
+<tr><td>시작</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>5 다음</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>12 다음</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>9 다음</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>20 다음</td><td>2</td><td>없음</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>마지막 열은 절대 변하지 않아요. <strong>바로 이것이 불변식이에요.</strong> 지금까지 센 개수에 남은 부분에서 셀 개수를 더하면 전체 리스트의 개수와 같아요.</p>
+
+<h2>코드로 적어 보기</h2>
+
+<p>불변식은 별도의 파일에 적어요.</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>크레이트 이름이 <code>spikes</code>라서 가져오기 구문에 그 이름이 들어가요.</li>
+<li><code>count_above-given</code>은 컴파일러가 만든 양식으로, <code>max-needs</code>처럼(<a href="#goals-and-answers">6장</a> 참고) 동작해요. <code>needs</code>는 증명해야 할 내용이고, <code>given</code>은 제공해야 할 내용이에요. 여기서는 반복문의 불변식이죠. <code>{𝓁, _}</code>는 그대로 복사해 두세요.</li>
+<li><code>loop-x</code>는 반복문의 이름이에요. <code>for</code> 반복문은 사용하는 변수 이름(여기서는 <code>x</code>)을 따서 이름을 지어요.</li>
+<li><code>λ now. …</code>는 그 시점의 변수 값들을 넘겨줘요. <code>now.count</code>, <code>now.limit</code> 같은 식이에요.</li>
+<li><code>now.readings.now</code>에는 <code>now</code>가 두 번 나오고 뜻도 서로 달라요. 첫 번째는 반복문의 현재 시점을 뜻해요. 두 번째는 <code>.now</code>(<a href="#old-new-now">4장</a>에서 배운 것)예요. <code>readings</code>는 참조이고, <code>.now</code>는 그 참조가 가리키는 리스트예요.</li>
+<li><code>now.x-iterator</code>는 아직 남은 원소들의 리스트예요.</li>
+</ul>
+
+<p><code>×</code> 뒤에는 두 번째 부분이 있어요. 지금까지 센 개수에 남은 원소의 <em>개수</em>를 더해도 리스트 전체 길이를 넘지 않는다는 뜻이에요. 왜 필요할까요? <code>count += 1</code> 때문이에요. 덧셈이 있으니 Rattle은 결과가 타입 안에 들어가는지 물어요. 리스트의 길이는 언제나 <code>usize</code> 안에 들어가므로, 이 조건이 <code>count</code>가 길이를 넘지 않음을 보장해 줘요.</p>
+
+<p>이 두 부분만 있으면 기본 전술이 모든 목표를 증명해요.</p>
+
+<exercise>
+<h2>연습: 하나를 빼면 어떻게 될까요?</h2>
+
+<ol>
+<li>두 번째 부분을 빼면 어떤 목표가 열린 채로 남을까요?</li>
+<li>첫 번째 부분을 빼면 어떤 목표가 열린 채로 남을까요?</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code>에 관한 목표예요. 전술이 더 이상 <code>count</code>가 리스트 길이 이하라는 사실을 알지 못하기 때문이에요.</li>
+<li><code>returns</code> 목표예요. 반복문이 끝난 뒤 <code>count</code>가 리스트와 어떤 관계인지 아무도 모르기 때문이에요.</li>
+</ol>
+
+<p>이처럼 불변식의 각 부분에는 저마다의 역할이 있어요. 목표가 열려 있다면 어떤 부분이 그 목표를 도와줘야 했는지 생각해 보세요.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>반복문이 끝날 때 <code>now.x-iterator</code>는 빈 리스트가 돼요. 그때 불변식의 첫 번째 부분은 무엇을 말할까요?</question>
+<wrong><code>count</code>는 0이다</wrong>
+<wrong>아무것도 말하지 않는다. 불변식은 반복 중간에만 쓰인다.</wrong>
+<right><code>count + 0</code>이 전체 리스트의 개수와 같다</right>
+<why>명세의 첫 번째 줄에 따라 <code>above limit []</code>은 0이에요. 따라서 <code>count</code>는 계약이 약속한 값과 정확히 같아져요.</why>
+</quiz>

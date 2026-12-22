@@ -1,0 +1,74 @@
+<p class="goal">تتبّع برنامج من 90 سطراً وتحديد ما جرى إثباته حوله.</p>
+
+<p>هذا هو برنامج البنك من اختبارات المستودع، وهو مكتوب بلهجة Rust. سنلقي نظرة على جوهره، ويمكنك <a href="repo:rattle/tests/first_programs/bank/src/main.rt">قراءته كاملاً هنا</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>تُحفظ الأموال بالسنتات كعدد صحيح، مما يجنّبنا مشكلات التقريب في الأعداد العشرية.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li>يعني <code>&amp;mut self</code> أن هذه الدالة قد تعدّل على البنك.</li>
+<li><code>self.account_mut(id)</code> دالة أخرى تابعة للبنك. تبحث عن الحساب الذي يحمل هذا الرقم وتعيره لإجراء التعديلات عليه. وإذا لم يكن هناك حساب بهذا الرقم، فإنها تعيد خطأً.</li>
+<li>تعني <code>?</code>: «إذا فشل هذا الأمر، فتوقف هنا وأعد الخطأ».</li>
+<li>تتأكد جملة <code>if</code> من وجود مال كافٍ قبل سحب أي مبلغ.</li>
+</ul>
+
+<p>تشغّله مجموعة الاختبارات وتتوقع هذه المخرجات:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>إذاً، ما الذي جرى إثباته؟</h2>
+
+<p>أمان الذاكرة فقط. لا يوجد ما يمنع ظهور المال من العدم أو اختفاءه. فلو حذف أحدهم السطر الذي يحتوي على <code>+= cents</code>، لخسر البرنامج المال، ومع ذلك ستظل Rattle تقبله.</p>
+
+<p>ولاستبعاد ذلك، عليك كتابة عقد مثل «مجموع أرصدة جميع الحسابات متساوٍ قبل التحويل وبعده». ويبدأ القسم التالي بشرح ذلك.</p>
+
+<exercise>
+<h2>تمرين: اكتشف ما لا يزال ممكناً أن يخطئ</h2>
+
+<p>ألقِ نظرة على <code>transfer</code> مجدداً. هناك سطر واحد لا يزال يمكنه أن يتوقف بذعر بعد خروج المال من الحساب المُرسِل. ما هو، ومتى يحدث ذلك؟</p>
+
+<hint>
+<p>أي عملية يمكن أن تنتج عدداً لا يتسع له النوع <code>u64</code>؟</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>إذا كان الحساب المستقبِل يحتوي على قيمة قريبة من أكبر عدد في <code>u64</code>، فلن يتسع النوع للمجموع. عندها تتوقف اللهجة بذعر (panic)، ويتوقف البرنامج في منتصف الطريق بين سحب المال وإضافته. مع المبالغ الحقيقية لن يحدث هذا أبداً، لكن لا شيء في الكود ينص على ذلك. في Rattle العادية، ستكون علامة <code>+</code> هذه هدفاً مفتوحاً، وسيتعين عليك التعامل معه.</p>
+
+<p>أما عملية الطرح التي فوقها فلا يمكن أن تخطئ، بفضل جملة <code>if</code>.</p>
+</solution>
+</exercise>

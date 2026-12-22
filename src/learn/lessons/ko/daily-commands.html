@@ -1,0 +1,43 @@
+<p class="goal">작업에 알맞은 명령어를 고를 수 있어요.</p>
+
+<p>전체 빌드는 코드를 고칠 때마다 크레이트 전체를 다시 증명해요. 작업하는 동안에는 너무 느리므로 더 가벼운 명령어들이 준비되어 있어요.</p>
+
+<p>아래 표에서 <code>PACKAGE</code>는 크레이트 폴더이고, <code>NAME</code>은 Bazel 파일에 적은 이름이에요. 그래서 이전 강의에서 만든 크레이트라면 첫 번째 명령어는 <code>bazel run //hello:hello.dev</code>가 돼요. <code>MODULE.bazel</code>이 있는 폴더에서 실행하세요.</p>
+
+<table>
+<tr><th>명령어</th><th>하는 일</th><th>약속하는 범위</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>바뀐 부분만 다시 검사하고 열린 목표를 보여 줘요</td><td>최종 보장은 없음</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>위와 같지만, 이름이 <code>PREFIX</code>로 시작하는 함수만 검사해요</td><td>최종 보장은 없음</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>모든 것을 증명해요</td><td><strong>진짜 결과</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td><code>#[test]</code> 함수들을 검사해요</td><td>최종 보장은 없음</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>모든 증명을 건너뛰며 Bazel 없이도 동작해요</td><td>아무것도 보장하지 않음</td></tr>
+</table>
+
+<p>좋은 작업 리듬은 이래요.</p>
+
+<ol>
+<li>코드를 수정하고 <code>.dev</code>를 실행하세요. 열린 목표가 하나도 나오지 않을 때까지 반복해요.</li>
+<li><code>bazel build</code>를 실행하세요. 이제야 비로소 증명이 완료된 거예요.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">증명 없는 빌드는 정말 위험해요</p>
+<p>보통 Rust에서는 안전한 코드가 어떤 빌드에서든 안전하게 유지돼요. 하지만 Rattle은 달라요. 일반 Rattle에는 실행 시점의 오버플로 검사나 잘못된 인덱스 검사가 <em>전혀</em> 없어요. 그런 문제는 증명으로 미리 막는다는 전제이기 때문이에요. 따라서 증명을 건너뛰면 <code>unsafe</code>가 전혀 없는 코드라도 메모리를 망가뜨릴 수 있어요.</p>
+</aside>
+
+<h2>Bazel 파일의 설정</h2>
+
+<table>
+<tr><th>적는 내용</th><th>얻는 효과</th></tr>
+<tr><td><code>o3 = True</code></td><td>최적화된 프로그램을 만들어요</td></tr>
+<tr><td><code>proved = False</code></td><td>이 크레이트와 이 크레이트가 사용하는 크레이트의 증명을 생략해요. 검증된 크레이트는 여기에 의존할 수 없어요.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>목록에 적은 공리를 사용할 수 있게 허용해요. <a href="#axioms-and-ffi">자세한 내용은 나중에 배워요</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> 실행 결과 열린 목표가 하나도 없어요. 이제 끝난 걸까요?</question>
+<wrong>네, 크레이트가 검증되었어요.</wrong>
+<right>아니요, 진짜 결과를 얻으려면 <code>bazel build</code>를 실행해야 해요.</right>
+<wrong>아니요, 먼저 <code>--unproved</code>로 프로그램을 실행해 봐야 해요.</wrong>
+<why><code>.dev</code>는 속도를 위한 도구예요. 스스로도 최종 판정을 내리지 않는다고 밝혀요. 일반 빌드가 모든 것을 검사해요.</why>
+</quiz>

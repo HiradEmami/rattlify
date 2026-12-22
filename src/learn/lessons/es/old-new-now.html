@@ -1,0 +1,61 @@
+<p class="goal">describir un cambio en datos prestados dentro de un contrato.</p>
+
+<p>Una referencia apunta a algo, y ese algo puede cambiar. Por eso un contrato necesita decir <em>cuándo</em> está mirando.</p>
+
+<table>
+<tr><th>El parámetro</th><th>En el contrato</th><th>Significado</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>El propio valor</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>A lo que apunta</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>A lo que apuntaba cuando se llamó a la función</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Lo que hay allí cuando termina el préstamo</td></tr>
+</table>
+
+<p>Aquí tienes una función que cambia una posición en un array:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>«Debes dar un índice que esté dentro del rango de la lista tal como es ahora. Después, la lista es la lista antigua con <code>value</code> puesto en <code>index</code>.»</p>
+
+<h2>Di qué se mantiene igual</h2>
+
+<p>Fíjate en lo que el <code>ensures</code> <em>no</em> dice. No dice «el elemento en <code>index</code> es <code>value</code>». Eso sería cierto, pero débil. Permitiría que la función borrara todos los demás elementos.</p>
+
+<p>Al decir que <strong>toda</strong> la lista nueva es igual a algo, el contrato también fija todo lo que no cambió. Es un buen hábito. Cuando una función modifica algo, describe todo el estado nuevo y no solo la parte en la que estabas pensando.</p>
+
+<exercise>
+<h2>Ejercicio: Encuentra el hueco</h2>
+
+<p>Alguien escribe un contrato para una función que vacía una lista y devuelve cuántos elementos tenía.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>¿Qué se le olvidó?</p>
+
+<solution>
+<p>No dijo nada sobre <code>items.new</code>. Una función que devuelva la longitud y deje la lista llena pasaría. Una segunda cláusula lo arregla:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>En <code>requires</code>, ¿cuál puedes usar para un parámetro <code>&amp;mut</code> llamado <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> trata sobre el momento de la llamada, así que solo <code>old</code> tiene sentido. <code>new</code> aún no se conoce y <code>now</code> es para un <code>&amp;</code> normal.</why>
+</quiz>

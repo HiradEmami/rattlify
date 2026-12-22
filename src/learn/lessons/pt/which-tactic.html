@@ -1,0 +1,44 @@
+<p class="goal">escolher entre <code>omega</code>, <code>grind</code>, <code>refl</code> e seus amigos.</p>
+
+<p>Uma tática é uma ferramenta que procura uma prova. Estas são as que vale conhecer:</p>
+
+<table>
+<tr><th>Tática</th><th>Boa para</th><th>Exemplo de meta</th></tr>
+<tr><td><code>refl</code></td><td>Coisas que ficam iguais depois de calculadas</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Soma, subtração, comparações, multiplicação por um número fixo</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Aritmética misturada com equações, casos e lemas</td><td>A maioria das metas sobre código</td></tr>
+<tr><td><code>grind_qf</code></td><td>Código com desvios. É mais rápida e precisa de lemas com suas entradas preenchidas.</td><td><code>max</code>, acima</td></tr>
+<tr><td><code>rw lemma</code></td><td>Substituir um lado de uma equação pelo outro</td><td>Um passo conhecido</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Fazer isso repetidamente</td><td>Organizar uma expressão longa</td></tr>
+</table>
+
+<p>Tente nesta ordem: <code>omega</code> se for só aritmética, depois <code>grind</code>. Depois disso, pense por conta própria.</p>
+
+<h2>Entregando fatos a elas</h2>
+
+<p>Uma tática pode receber uma lista de fatos extras entre parênteses:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Esta linha vem de uma prova sobre árvores. Ela mostra que uma árvore e sua imagem espelhada têm o mesmo tamanho. <code>l</code> e <code>r</code> são a parte esquerda e a parte direita da árvore, e <code>size-mirror l</code> e <code>size-mirror r</code> são o mesmo fato para essas partes menores. <code>omega</code> recebe os dois fatos e faz a aritmética com eles.</p>
+
+<h2>Táticas são termos</h2>
+
+<p>Em Lean, a palavra <code>by</code> inicia um roteiro de prova. Em AnTT não existem roteiros. Uma tática é escrita exatamente onde se espera uma prova, como qualquer valor. Este exemplo preenche três coisas de uma vez, um número e duas provas:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Ele diz: “Se <code>b</code> é pelo menos 2 maior que <code>a</code>, então existe um número <code>m</code> entre eles.” A prova fornece esse número, <code>a + 1</code>, e deixa <code>omega</code> mostrar os dois lados.</p>
+
+<quiz>
+<question>Qual tática você tentaria primeiro para <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>É só uma comparação e um número multiplicado por um número fixo, exatamente para o que serve <code>omega</code>.</why>
+</quiz>

@@ -1,0 +1,61 @@
+<p class="goal">describe a change to borrowed data in a contract.</p>
+
+<p>A reference points to something, and that something can change. So a contract needs to say <em>when</em> it is looking.</p>
+
+<table>
+<tr><th>The parameter</th><th>In the contract</th><th>Meaning</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>The value itself</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>What it points to</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>What it pointed to when the function was called</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>What is there when the borrow ends</td></tr>
+</table>
+
+<p>Here is a function that changes one place in an array:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>"You must give an index that is in range of the list as it is now. Afterwards, the list is the old list with <code>value</code> put at <code>index</code>."</p>
+
+<h2>Say what stays the same</h2>
+
+<p>Look at what the <code>ensures</code> does <em>not</em> say. It doesn't say "the item at <code>index</code> is <code>value</code>". That would be true, but weak. It would let the function wipe every other item.</p>
+
+<p>By saying that the <strong>whole</strong> new list equals something, the contract also pins down everything that didn't change. This is a good habit. When a function changes something, describe all of the new state and not only the part that you were thinking of.</p>
+
+<exercise>
+<h2>Exercise: Find the gap</h2>
+
+<p>Someone writes a contract for a function that empties a list and returns how many items it had.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>What did they forget?</p>
+
+<solution>
+<p>They said nothing about <code>items.new</code>. A function that returns the length and leaves the list full would pass. A second clause fixes it:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>In <code>requires</code>, which one can you use for a <code>&amp;mut</code> parameter called <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> is about the moment of the call, so only <code>old</code> makes sense. <code>new</code> isn't known yet, and <code>now</code> is for a plain <code>&amp;</code>.</why>
+</quiz>

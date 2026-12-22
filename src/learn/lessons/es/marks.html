@@ -1,0 +1,58 @@
+<p class="goal">elegir la marca adecuada según cómo puede terminar una función.</p>
+
+<p><code>ensures</code> habla sobre una función que regresa. Pero ¿regresará? Para eso sirven las marcas que van encima de una función.</p>
+
+<table>
+<tr><th>Escribes</th><th>La función…</th></tr>
+<tr><td>nada</td><td>puede entrar en pánico y puede ejecutarse para siempre. Sigue siendo segura en cuanto a memoria.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>no entra en pánico. Puede ejecutarse para siempre.</td></tr>
+<tr><td><code>#[total]</code></td><td>no entra en pánico y termina.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>puede imprimir, leer archivos o salir del programa.</td></tr>
+</table>
+
+<p><code>#[total]</code> junto con un buen <code>ensures</code> es la promesa más fuerte: <em>la función regresa, con la respuesta correcta.</em></p>
+
+<h2>Fíjala para todo el crate</h2>
+
+<p>Pon <code>#![total]</code> al principio del archivo de código principal del crate, que es <code>src/main.rt</code> para un programa y <code>src/lib.rt</code> para una biblioteca. Fíjate en la <code>!</code> extra. Ahora todas las funciones tienen que ser totales. Luego <code>#[partial]</code> encima de una función exime a esa en concreto.</p>
+
+<h2>¿Por qué una función total no puede imprimir?</h2>
+
+<p>Imprimir pide al sistema operativo que haga algo, y el sistema puede hacer esperar al programa, quizá para siempre. Así que Rattle no puede prometer que termine. El código total no realiza entrada ni salida.</p>
+
+<p>Y <code>println!</code> necesita <code>#[unconfined]</code>. Un <code>main</code> con esa marca puede hacer cualquier cosa, así que tampoco puede prometer nada. La solución habitual es dividir el programa en dos:</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>La parte importante tiene un contrato. La parte que imprime es delgada y lo bastante sencilla como para revisarla a ojo.</p>
+
+<aside class="note">
+<p class="lead">Quedarse sin pila</p>
+<p>Incluso una función total puede detenerse porque la pila o la memoria estén llenas. (<strong>La pila</strong> es la parte de la memoria para las llamadas a funciones que siguen ejecutándose. Demasiadas llamadas unas dentro de otras la llenan.) Ningún contrato puede descartar una pila llena.</p>
+</aside>
+
+<quiz>
+<question>Una función tiene <code>#[never_panics]</code> y un <code>ensures</code> fuerte, pero su bucle nunca termina. ¿Puede pasar?</question>
+<wrong>No. <code>ensures</code> significa que regresa.</wrong>
+<wrong>No. Los bucles infinitos siempre se rechazan.</wrong>
+<right>Sí. Nada prometió que termine.</right>
+<why><code>ensures</code> solo cuenta si la función regresa. Usa <code>#[total]</code> si quieres la demostración de que lo hace.</why>
+
+<question>¿Por qué una función <code>#[total]</code> no puede leer un archivo?</question>
+<wrong>El archivo puede contener datos erróneos o dañados.</wrong>
+<right>Puede que el sistema operativo nunca responda.</right>
+<wrong>Rattle no tiene una biblioteca para leer archivos.</wrong>
+<why>Una llamada al sistema puede esperar para siempre, así que nadie puede demostrar que la función termina.</why>
+</quiz>

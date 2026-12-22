@@ -1,0 +1,49 @@
+<p class="goal">说出 Rattle 对线程免费证明了什么，以及哪些部分需要更多工作。</p>
+
+<p>线程让程序可以同时做几件事，也带来了两种经典的 bug：</p>
+
+<ul>
+<li><strong>数据竞争</strong>：两个线程同时访问同一块内存，且至少有一个在写入。在 Rattle 中，已验证的程序不可能出现数据竞争，这一点是免费得到的。</li>
+<li><strong>死锁</strong>：两个线程互相等待对方，永远卡住。要避免它需要做更多工作。</li>
+</ul>
+
+<h2>排除死锁</h2>
+
+<p>普通的 <code>Mutex</code>（包裹在值外面的锁）不需要写证明，但可能会发生死锁。<code>Mutex&lt;T, Leveled&gt;</code> 可以带一个称为<strong>层级</strong>的数字。然后你只需证明代码总是从高到低依次获取锁。如果大家都往下走，就不会有人围成一圈互相等待。</p>
+
+<p>下面是一个测试程序的片段，其中两个线程一起计数：</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>它的 <code>main</code> 承诺了最终结果：</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>想想这句话的含义：无论两个线程如何交替执行，都不会漏掉任何一次计数，不会有人永远等待，程序最终一定会以 200 结束。再多的测试也证明不了这一点，因为你不可能测遍线程可能运行的每一种顺序。</p>
+
+<p>代价是，它的证明需要比本课程涵盖范围更进阶的工具。</p>
+
+<h2>与 Rust 的不同之处</h2>
+
+<p><code>lock()</code> 和 <code>join()</code> 不需要 <code>unwrap()</code>。在 Rust 中，它们可能因为另一个线程发生了 panic 而失败。而在 Rattle 中，一次 panic 会停止整个程序，根本不会剩下谁来接收这个消息。</p>
+
+<quiz>
+<question>两个线程各自都需要锁 A 和锁 B。一个先拿 A 再拿 B，另一个先拿 B 再拿 A。可能会发生什么？</question>
+<right>死锁。每个线程都拿着一把锁，同时在等另一把。</right>
+<wrong>数据竞争。两个线程同时写入同一个位置。</wrong>
+<wrong>不会有事。锁总是会按正确的顺序交接。</wrong>
+<why>有了层级之后，这两种顺序里只有一种是从高到低。另一种无法被证明，因此构建会拒绝它。</why>
+</quiz>

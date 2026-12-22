@@ -1,0 +1,49 @@
+<p class="goal">decir qué demuestra Rattle gratis sobre los hilos y qué necesita más trabajo.</p>
+
+<p>Los hilos permiten que un programa haga varias cosas a la vez. Con ellos llegan dos errores clásicos:</p>
+
+<ul>
+<li>Una <strong>carrera de datos</strong>: dos hilos tocan la misma memoria al mismo tiempo y al menos uno escribe. En Rattle, un programa verificado no puede tener ninguna. Eso lo consigues gratis.</li>
+<li>Un <strong>interbloqueo</strong>: dos hilos se esperan mutuamente para siempre. Eso requiere más trabajo.</li>
+</ul>
+
+<h2>Descartar interbloqueos</h2>
+
+<p>Un <code>Mutex</code> normal, que es un candado alrededor de un valor, no necesita demostración pero puede interbloquearse. Un <code>Mutex&lt;T, Leveled&gt;</code> puede tener un número, llamado su <strong>nivel</strong>. Entonces demuestras que tu código siempre toma los candados de un nivel más alto a uno más bajo. Si todo el mundo va cuesta abajo, nadie puede quedar esperando en círculo.</p>
+
+<p>Aquí tienes un trozo de un programa de prueba en el que dos hilos cuentan juntos:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>Y su <code>main</code> promete el resultado:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Piensa en lo que dice eso. Se mezclen como se mezclen los dos hilos, no se pierde ninguna cuenta, nadie espera para siempre y el programa termina con 200. Ninguna cantidad de pruebas podría demostrar eso, porque no puedes probar todos los órdenes en los que podrían ejecutarse los hilos.</p>
+
+<p>El precio es que sus demostraciones necesitan herramientas más avanzadas de las que cubre este curso.</p>
+
+<h2>Diferencias respecto a Rust</h2>
+
+<p><code>lock()</code> y <code>join()</code> no necesitan un <code>unwrap()</code>. En Rust pueden fallar porque otro hilo entró en pánico. En Rattle, un pánico detiene todo el programa, así que no queda nadie a quien avisar.</p>
+
+<quiz>
+<question>Dos hilos necesitan cada uno los candados A y B. Uno toma A y luego B, y el otro toma B y luego A. ¿Qué puede ocurrir?</question>
+<right>Un interbloqueo. Cada uno tiene un candado y espera al otro.</right>
+<wrong>Una carrera de datos. Ambos hilos escriben en el mismo sitio a la vez.</wrong>
+<wrong>Nada malo. Los candados siempre se ceden en el orden correcto.</wrong>
+<why>Con niveles, solo uno de los dos órdenes va de alto a bajo. El otro no se puede demostrar, así que la compilación lo rechaza.</why>
+</quiz>

@@ -1,0 +1,43 @@
+<p class="goal">elegir el comando adecuado para cada tarea.</p>
+
+<p>Una compilación completa demuestra todo el crate de nuevo tras cada edición. Eso es demasiado lento mientras estás trabajando, así que existen comandos más ligeros.</p>
+
+<p>En la tabla, <code>PACKAGE</code> es la carpeta del crate y <code>NAME</code> es el nombre en su archivo de Bazel. Así que, para el crate de la lección anterior, el primer comando es <code>bazel run //hello:hello.dev</code>. Ejecútalo en la carpeta que contiene <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>Comando</th><th>Qué hace</th><th>Qué promete</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Vuelve a comprobar solo lo que has cambiado y muestra las metas abiertas</td><td>Nada definitivo</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>Lo mismo, pero solo para las funciones cuyos nombres empiezan por <code>PREFIX</code></td><td>Nada definitivo</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Lo demuestra todo</td><td><strong>La respuesta real</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Comprueba tus funciones <code>#[test]</code></td><td>Nada definitivo</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Se salta todas las demostraciones y funciona sin Bazel</td><td>Nada de nada</td></tr>
+</table>
+
+<p>Un buen ritmo es algo así:</p>
+
+<ol>
+<li>Edita y luego ejecuta <code>.dev</code>. Repite hasta que no muestre ninguna meta abierta.</li>
+<li>Ejecuta <code>bazel build</code>. Solo entonces estará demostrado.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Las compilaciones sin demostrar son realmente inseguras</p>
+<p>En Rust normal, el código seguro sigue siendo seguro en cada compilación. Rattle es diferente. Rattle puro <em>no</em> tiene comprobaciones de desbordamiento ni de índices inválidos en tiempo de ejecución, ya que las demostraciones están pensadas para descartar esos errores. Así que, si te saltas las demostraciones, incluso el código sin <code>unsafe</code> puede corromper la memoria.</p>
+</aside>
+
+<h2>Ajustes en el archivo de Bazel</h2>
+
+<table>
+<tr><th>Escribes</th><th>Obtienes</th></tr>
+<tr><td><code>o3 = True</code></td><td>Un programa optimizado</td></tr>
+<tr><td><code>proved = False</code></td><td>Sin demostraciones para este crate ni para los que utiliza. Un crate verificado no puede depender de él.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Permiso para usar los axiomas que indiques. <a href="#axioms-and-ffi">Más sobre esto más adelante</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> no muestra ninguna meta abierta. ¿Has terminado?</question>
+<wrong>Sí, el crate está verificado.</wrong>
+<right>No, ejecuta <code>bazel build</code> para obtener la respuesta real.</right>
+<wrong>No, primero tienes que ejecutar el programa con <code>--unproved</code>.</wrong>
+<why><code>.dev</code> está pensado para ir rápido. Él mismo dice que no da ningún veredicto. La compilación normal lo comprueba todo.</why>
+</quiz>

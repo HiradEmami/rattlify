@@ -1,0 +1,37 @@
+<p class="goal">uitleggen wat een lusinvariant is en waarom Rattle die niet kan raden.</p>
+
+<p>Over code zonder lussen is makkelijk na te denken. Je volgt haar van boven naar beneden, en elke regel voegt een feit toe.</p>
+
+<p>Een lus is anders. Die kan 3 keer of 3 miljard keer draaien. Niemand kan elke ronde volgen, dus we hebben één uitspraak nodig die <strong>alle</strong> rondes tegelijk dekt. Dat heet een <strong>lusinvariant</strong>: iets wat waar is voordat de lus begint, en na elke ronde nog steeds waar is.</p>
+
+<h2>Een alledaags voorbeeld</h2>
+
+<p>Je telt munten van een stapel in een pot en noemt ondertussen hardop het aantal. Op elk moment geldt:</p>
+
+<blockquote><p>munten in de pot + munten nog op de stapel = alle munten</p></blockquote>
+
+<p>Dit klopt aan het begin, wanneer de pot leeg is. Elke ronde verplaatst één munt, dus het blijft waar. Aan het einde is de stapel leeg, en dus zitten alle munten in de pot. Je hebt bewezen dat je goed hebt geteld, en je hoefde nooit te weten hoeveel munten er zijn.</p>
+
+<h2>De drie vragen</h2>
+
+<p>Rattle zet een invariant om in doelen die bij dit verhaal passen:</p>
+
+<table>
+<tr><th>Vraag</th><th>De naam van het doel eindigt op</th></tr>
+<tr><td>Is het waar aan het begin?</td><td><code>-init</code></td></tr>
+<tr><td>Als het vóór een ronde waar is, is het daarna nog waar?</td><td><code>-preserved</code></td></tr>
+<tr><td>Levert het na afloop van de lus op wat ik heb beloofd?</td><td>vaak <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">Wat de lus verandert, wordt vergeten</p>
+<p>Voor alles wat de lus verandert, blijven er na afloop maar twee dingen over: wat jouw invariant zegt, en dat de lus voorbij is. Stel dat de lus de elementen van een lijst verandert maar niet de lengte, en je hebt die lengte later nodig. Dan moet de invariant zeggen dat de lengte gelijk blijft.</p>
+</aside>
+
+<quiz>
+<question>Een lus telt een lijst op, met een lopend totaal <code>total</code>. Welke uitspraak is de beste invariant?</question>
+<right><code>total</code> plus de som van wat overblijft is de som van de hele lijst.</right>
+<wrong><code>total</code> is de som van de hele lijst, in elke ronde van de lus.</wrong>
+<wrong><code>total</code> is minstens zo groot als in de ronde ervoor.</wrong>
+<why>“De som van de hele lijst” is pas aan het einde waar. “Minstens zo groot als ervoor” is misschien waar, maar helpt niet. “<code>total</code> plus de som van wat overblijft” klopt de hele tijd, en zodra er niets meer over is zegt het precies wat je wilt.</why>
+</quiz>

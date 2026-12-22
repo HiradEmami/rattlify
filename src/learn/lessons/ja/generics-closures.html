@@ -1,0 +1,49 @@
+<p class="goal">ふつうの Rattle でクロージャを呼び出し、境界の意味が分かるようになる。</p>
+
+<h2>ジェネリックなコードは1回だけ証明される</h2>
+
+<p>ジェネリックな関数は、いろいろな型で使えます。Rattle はそれを、必要なトレイトを持つすべての型に対して<strong>1回だけ</strong>証明します。コンパイルもふつうは1回だけです。一方、Rust は型ごとに新しいコピーを作ります。</p>
+
+<p>「<a href="#linear-types">線形型・Drop・Copy</a>」で学んだように、ジェネリックな <code>T</code> は線形型かもしれません。関数の中でその値を破棄するなら、<code>T: Drop</code> と書いてください。</p>
+
+<h2>クロージャにも契約がある</h2>
+
+<p>クロージャは、ほかのコードの途中に書く小さな関数です。クロージャにも節を書くことができます：</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>そのため、クロージャを受け取って呼び出す関数は、中身の分からないクロージャの <code>requires</code> を証明しなければなりません。対処法は2つあります：</p>
+
+<ul>
+<li><code>Unconditional</code> という境界を付けて、<strong>いつでも</strong>呼び出せるクロージャを要求する。</li>
+<li>あるいは、クロージャについての <code>requires</code> を書いて、その質問を呼び出し元へ引き継ぐ。</li>
+</ul>
+
+<p>最初の方法のほうがシンプルです。リポジトリのテストにある例を見てみましょう：</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> は、引数なしで呼び出されて <code>u8</code> を返すことを表します。<code>Unconditional</code> は、前提条件がないという意味です。<code>Drop</code> は、最後にその値を破棄してよいという意味です。</p>
+
+<aside class="note">
+<p class="lead">証明したいときはループを書こう</p>
+<p><code>.iter().map(…).filter(…)</code> のようなチェーンは読みやすくて素敵ですが、証明するのは難しくなります。これらにも契約はありますが、デフォルトのタクティクがうまく使えないことがよくあります。強い契約を持つコードでは、素直な <code>for</code> ループを選びましょう。</p>
+</aside>
+
+<quiz>
+<question>境界 <code>Unconditional</code> は、クロージャについて何を表していますか？</question>
+<right>正しい型の入力なら、いつでも呼び出せること</right>
+<wrong>自身の <code>requires</code> が成り立つ限り、絶対にパニックしないこと</wrong>
+<wrong>呼び出すたびに同じ値を返すこと</wrong>
+<why>呼び出し元が証明すべき <code>requires</code> がない、という意味です。契約で禁止しない限り、パニックする可能性はあります。</why>
+</quiz>

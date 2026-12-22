@@ -1,0 +1,69 @@
+<p class="goal">read a small Rattle function and its contract out loud.</p>
+
+<p>Here is a complete Rattle function from the official repository. It returns the larger of two numbers.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Take it one line at a time.</p>
+
+<table>
+<tr><th>Line</th><th>Read it as</th></tr>
+<tr><td><code>#[total]</code></td><td>This function always finishes and never crashes with a panic.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>A public function named <code>max</code>. It takes two whole numbers from 0 to 255 and returns one.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>When it returns, the following is true.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>The result equals the larger of <code>x</code> and <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>The code that runs.</td></tr>
+</table>
+
+<p>The green part is the contract's text. <strong>All through this course, green code is maths that never runs.</strong></p>
+
+<p>Three signs are new here. <code>≡</code> means "equals". <code>result</code> is the value that the function returns. And <code>specs.larger x y</code> calls a function named <code>larger</code> with <code>x</code> and <code>y</code>: AnTT writes <code>f x y</code> where most languages write <code>f(x, y)</code>.</p>
+
+<h2>Who says what "larger" means?</h2>
+
+<p>You do. <code>larger</code> lives in the project's <code>specs</code> folder:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> is the set of natural numbers: 0, 1, 2 and so on, without an upper limit. The first line says that <code>larger</code> takes two of them and gives one back. The second says: if <code>x</code> is less than <code>y</code>, the answer is <code>y</code>, otherwise <code>x</code>.</p>
+
+<p>You may think that the code and the spec say nearly the same thing. For a function this small, they do. The gap opens up with real programs, where the spec stays a few lines and the code becomes long and clever to be fast.</p>
+
+<exercise>
+<h2>Exercise: Say it in your own words</h2>
+
+<p>Read this contract aloud as one English sentence. It is for a method that adds a value to a list.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> joins two lists, and <code>[ value ]</code> is a list with one thing in it. <code>old</code> is before the call and <code>new</code> is after it.</p>
+</hint>
+
+<solution>
+<p>"After <code>push</code>, the list is the old list with <code>value</code> added at the end."</p>
+
+<p>Notice how much that one line rules out. The method can't reorder the list, lose an item, or add the value twice.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>What does <code>ensures { result ≡ specs.larger x y }</code> do while the program runs?</question>
+<right>Nothing. It was checked during the build.</right>
+<wrong>It checks the result and stops the program if it is wrong.</wrong>
+<wrong>It prints a warning if the result is wrong.</wrong>
+<why>Contracts cost nothing at run time. They are proved once, when you build.</why>
+</quiz>

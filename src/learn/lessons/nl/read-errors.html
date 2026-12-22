@@ -1,0 +1,65 @@
+<p class="goal">de oorzaak van een fout vinden aan de hand van de eerste regels.</p>
+
+<p>Je zult veel foutmeldingen zien. Dat overkomt iedereen. Het goede nieuws is dat die van Rattle vriendelijk zijn zodra je weet hoe ze in elkaar zitten.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Lees de melding in deze volgorde:</p>
+
+<ol>
+<li><strong>De eerste regel</strong> zegt wat er mis is.</li>
+<li><strong>De pijl</strong> zegt waar: bestand, regel, kolom.</li>
+<li><strong>De opmerking</strong> toont de andere plek die ertoe doet. Deze functie leent een eigen variabele uit, die weg is zodra de functie eindigt.</li>
+</ol>
+
+<h2>Twee fouten die nieuwe gebruikers tegenkomen</h2>
+
+<p>Deze krijg je als je een contract in een <code>.rs</code>-bestand schrijft:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>En deze als je vergelijkingen aan elkaar rijgt, zoals in de wiskunde:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Beide vertellen je wat je moet doen, of bijna. <strong>Lees de eerste zin altijd tot het einde</strong> voordat je iets verandert.</p>
+
+<h2>Fouten aan de bewijskant</h2>
+
+<p>Fouten in contracten en bewijzen komen van AnTT, en ze zien er anders uit. Een paar tips:</p>
+
+<ul>
+<li>Los een <strong><code>Parse</code></strong>-fout als eerste op. Die verbergt alle andere fouten in dat bestand.</li>
+<li><strong><code>Scope</code></strong> betekent dat een naam niet bekend is. In bijna alle gevallen ontbreekt er een import.</li>
+<li><strong><code>unsolved ?k</code></strong> betekent dat AnTT iets niet kon raden. Schrijf het uit.</li>
+</ul>
+
+<quiz>
+<question>Je bestand heeft één <code>Parse</code>-fout en je had er ook nog andere verwacht. Wat doe je?</question>
+<wrong>Eerst de andere fouten oplossen, omdat die belangrijker zijn.</wrong>
+<right>De <code>Parse</code>-fout oplossen en opnieuw bouwen.</right>
+<wrong>Het bestand verwijderen.</wrong>
+<why>AnTT kan er niet voorbij lezen, dus de andere fouten verschijnen pas daarna.</why>
+</quiz>

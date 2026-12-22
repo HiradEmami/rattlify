@@ -1,0 +1,64 @@
+<p class="goal">herkennen wie de eigenaar van een waarde is, en wanneer <code>&amp;</code> of <code>&amp;mut</code> nodig is.</p>
+
+<p>Dit is het ene idee in Rust dat de meeste andere talen niet hebben. Rattle gebruikt het ook.</p>
+
+<p><strong>Elke waarde heeft één eigenaar.</strong> Wanneer je een waarde zoals een <code>String</code> of een lijst aan een functie meegeeft, geef je haar uit handen en kun je haar daarna niet meer gebruiken. Kleine waarden zoals getallen zijn de uitzondering. Die worden gekopieerd, zodat je jouw exemplaar gewoon kunt blijven gebruiken.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust weigert dit programma. <code>shout(name)</code> heeft de string weggegeven, dus op de laatste regel is er niets meer om af te drukken.</p>
+
+<h2>Leen haar liever uit</h2>
+
+<p>Meestal wil je een waarde alleen maar uitlenen. Dat heet <strong>lenen</strong>, en er zijn twee soorten:</p>
+
+<ul>
+<li><code>&amp;</code> laat iemand <strong>kijken</strong>. Je kunt tegelijk aan veel kijkers uitlenen.</li>
+<li><code>&amp;mut</code> laat iemand de waarde <strong>veranderen</strong>. Maar één tegelijk, en niemand anders mag ondertussen kijken.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>Denk aan een papieren document. Veel mensen kunnen het tegelijk lezen. Maar als iemand erin schrijft, wil je dat die persoon het alleen heeft.</p>
+
+<h2>Waarom dit bij bewijzen helpt</h2>
+
+<p>Zolang je een <code>&amp;mut</code> vasthoudt, kan niemand anders de waarde veranderen. Dus wanneer Rattle iets over jouw functie bewijst, hoeft het zich geen zorgen te maken over de rest van het programma. Daarom kunnen de meeste feiten over geheugen zonder jouw hulp worden bewezen.</p>
+
+<quiz>
+<question>Een functie moet een lijst ter plekke sorteren. Hoe moet ze de lijst aannemen?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>, en niets teruggeven</wrong>
+<why>Sorteren verandert de lijst, dus de functie heeft een <code>&amp;mut</code> nodig. Met <code>&amp;</code> kan ze alleen kijken. Als ze de lijst overneemt en niets teruggeeft, is de aanroeper haar kwijt.</why>
+</quiz>

@@ -1,0 +1,47 @@
+<p class="goal"><code>?</code>를 써서 반쯤 작성한 증명에 무엇이 빠졌는지 확인할 수 있어요.</p>
+
+<p>증명은 한 번에 끝까지 써 내려가는 게 아니에요. 일부만 적고, 뭐가 빠졌는지 물어본 뒤, 이어서 써 나가요.</p>
+
+<p>무엇을 써야 할지 모르겠는 자리에 <code>?</code>를 넣으세요. 이걸 <strong>빈칸</strong>이라고 불러요. 빌드를 돌리면 그 자리에 무엇이 필요한지 알려 줘요. <code>?rest</code>처럼 이름을 붙일 수도 있어요.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>이 코드는 “사실 <code>p</code>를 써서 <code>a</code>를 <code>b</code>로 바꿔 줘. 그다음은 모르겠어.”라는 뜻이에요. 그러면 검사가 <code>?rest</code> 자리에서 아직 보여야 할 내용을 출력해 줘요.</p>
+
+<h2>열린 목표는 이렇게 생겼어요</h2>
+
+<p>아래는 저장소에 들어 있는 실제 프로그램의 목표로, 제작진이 짧게 줄여 둔 거예요. 이 프로그램은 작은 컴파일러이고, 목표는 수식의 값을 계산하는 <code>interpret</code> 함수에 속해 있어요:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>이건 “아직 증명해야 할 것: 결과가 <code>twin.interpret</code>에 <code>expr</code>을 넣었을 때 나오는 값과 같다”라고 읽으면 돼요. 명제는 <code>⟦</code>와 <code>⟧</code> 사이에 적혀 있어요. <code>twin.interpret</code>은 같은 함수를 AnTT로 한 번 더 써 둔 거예요. 계약에서는 Rattle 함수를 직접 호출할 수 없어서 제작진이 이런 쌍둥이 함수를 만든 거예요.</p>
+
+<p>그 줄 위쪽에는 함수의 각 단계마다 하나씩, 입력값부터 각 호출이 돌려준 값과 약속한 내용까지 사실들이 순서대로 나열돼요. 목표는 그 위에 출력된 모든 사실을 쓸 수 있어요.</p>
+
+<h2>반복하는 흐름</h2>
+
+<ol>
+<li><code>bazel run //PACKAGE:NAME.dev</code>를 실행해요.</li>
+<li>첫 번째 열린 목표를 찾고, 무엇을 요구하는지 읽어요.</li>
+<li>그 위에 나온 사실들을 읽어요. 종이에 적고 따져 봤을 때 그 사실들로부터 목표가 따라 나오나요?</li>
+<li><strong>예:</strong> 보조정리로 전술을 돕거나, 그 목표에 직접 답하세요.</li>
+<li><strong>아니요:</strong> 무언가 빠져 있어요. 계약이나 반복문 불변식에 사실을 추가하거나, 방금 찾은 버그를 고치세요.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">이름은 추측하지 말고 복사하세요</p>
+<p>사실에는 <code>known.loop-i.invariant</code> 같은 이름이 붙어요. 컴파일러가 여러분의 코드를 보고 만들어 줘요. 출력에서 그대로 복사해서 쓰세요. <code>known.zzz</code>처럼 일부러 틀린 이름을 적으면 오류 메시지가 올바른 이름 목록을 전부 보여 줘요.</p>
+</aside>
+
+<quiz>
+<question>열린 목표를 읽어 봤는데, 종이에 적고 따져 봐도 출력된 사실들로부터 따라 나오지 않아요. 이제 어떻게 해야 할까요?</question>
+<wrong>목표가 닫힐 때까지 전술을 이것저것 바꿔 가며 시도한다.</wrong>
+<right>빠진 사실을 찾아 계약이나 불변식에 추가하거나, 코드를 고친다.</right>
+<wrong>그 목표를 공리로 추가하고, 왜 참인지 주석으로 적어 둔다.</wrong>
+<why>논리적으로 따라 나오지 않는 사실은 어떤 전술도 증명할 수 없어요. 종이 위에서 따져 보는 이 한 단계가 무엇보다 많은 시간을 아껴 줘요.</why>
+</quiz>

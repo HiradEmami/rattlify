@@ -1,0 +1,37 @@
+<p class="goal">Rattle をインストールするか、読むだけで進めるかを決められるようになる。</p>
+
+<p>まだダウンロードボタンはありません。ソースから自分でビルドする必要があり、それにはかなり時間がかかります。始める前に、この表を確認してください。</p>
+
+<table>
+<tr><th></th><th>Rattle を使うだけ</th><th>先にビルドもする</th></tr>
+<tr><td>環境</td><td>x86-64 Linux（AVX2 対応の CPU）</td><td>同じ</td></tr>
+<tr><td>メモリ</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>ディスク</td><td>約 10 GB</td><td>README には別の数字が書かれていないので、少し余裕を見ておいてください</td></tr>
+<tr><td>必要なツール</td><td>gcc、そして <a href="https://bazel.build/install/bazelisk">Bazelisk</a>（<code>bazel</code> としてインストール）</td><td>さらに <a href="https://rustup.rs">rustup</a>、Bash 4.4 以降、GNU コマンドラインツール群</td></tr>
+<tr><td>所要時間</td><td>12コアで初回のチェックに約5分</td><td>12コアで4〜6時間</td></tr>
+</table>
+
+<p><strong>Bazel</strong> はビルドツールです。<code>BUILD.bazel</code> という小さなファイルにプロジェクトの構成を書くと、コンパイラと証明チェッカーを実行してくれます。Bazelisk は、適切なバージョンの Bazel を自動でダウンロードしてくれる小さなプログラムです。</p>
+
+<p>AVX2 に対応しているかわからないときは、Linux で次を実行してみてください。対応していれば <code>avx2</code> と表示されます。</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows と Mac</p>
+<p>公式ドキュメントで触れられているのは x86-64 Linux だけです。クラウド上のマシンか Linux のパソコンが確実です。Windows には Linux のプログラムを動かせる WSL がありますが、ドキュメントには書かれていないので「未検証」と考えてください。Apple チップ搭載の Mac は CPU の種類が違うため対象外です。</p>
+</aside>
+
+<h2>なぜこんなに時間がかかるの？</h2>
+
+<p>Rattle のコンパイラは Rattle 自身で書かれています。そのため最初は、別の何かがそれをコンパイルしないといけません。AnTT の中に書かれた小さな Rattle コンパイラを<em>実行する</em>ことで、AnTT がその役割を果たします。この最初の段階がとても遅いのです。そのあとは、新しくできたコンパイラが自分自身を何度かコンパイルし、最後の2つの結果が1バイト単位で一致することを確かめます。</p>
+
+<quiz>
+<question>Linux、AVX2、メモリ 16 GB のノートパソコンを持っています。何ができますか？</question>
+<wrong>何もできない。メモリが 64 GB 未満だと Rattle は起動を拒否する。</wrong>
+<wrong>一晩かけてソースからコンパイラをビルドし、そのあと使う。</wrong>
+<right>もっと大きなマシンでビルドされたコンパイラが手に入れば、Rattle を使える。</right>
+<why>Rattle を使うには 16 GB 必要です。コンパイラをビルドするには 32 GB 必要です。大きなビルドはレンタルしたクラウドマシンで行えます。</why>
+</quiz>

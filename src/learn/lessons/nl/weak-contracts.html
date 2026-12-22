@@ -1,0 +1,92 @@
+<p class="goal">een contract testen door de luiste functie te bedenken die er nog aan voldoet.</p>
+
+<p>Dit is misschien wel de nuttigste les van de hele cursus, ook buiten Rattle.</p>
+
+<p>Een bewijs kan je niet vertellen dat je contract te zwak is. Het slaagt gewoon. Dus voordat je iets bewijst, vraag jezelf af: <strong>wat is de luiste of vervelendste code die nog steeds aan dit contract voldoet?</strong></p>
+
+<h2>Een voorbeeld</h2>
+
+<p><code>find</code> zoekt een getal in een lijst en geeft de positie ervan terug. Hier is een eerste poging voor een contract:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>In woorden: “Voor elke <code>i</code>: als het resultaat <code>Some i</code> is, dan is het element op <code>i</code> gelijk aan <code>key</code>.” (<code>item_at</code> zoekt een positie op in een lijst. Het geeft <code>Some</code> element, of <code>None</code> als de positie voorbij het einde ligt. Dus <code>≡ Some key</code> betekent “er is een element, en dat is <code>key</code>”.) Dat klinkt goed. Wees nu eens lui:</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>Dit slaagt. De functie zegt nooit <code>Some</code>, dus de belofte over <code>Some</code> wordt nooit getest. We hebben een tweede clausule nodig voor het andere geval. Dit is het echte contract uit de repository:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>“En als het resultaat <code>None</code> is, dan bevat geen enkele positie <code>key</code>.” Nu faalt de luie versie.</p>
+
+<h2>Een checklist</h2>
+
+<ol>
+<li>Heb je <strong>elk geval</strong> van het resultaat gedekt? <code>Some</code> en <code>None</code>, <code>Ok</code> en <code>Err</code>, <code>true</code> en <code>false</code>.</li>
+<li>Heb je gezegd wat er gebeurt met <strong>alles wat kan veranderen</strong>?</li>
+<li>Moet de functie eindigen? Schrijf dan <code>#[total]</code>.</li>
+<li>Is de <code>requires</code> wel mogelijk? Bedenk één echte invoer die eraan voldoet.</li>
+<li>Als alles slaagt, <strong>maak de body opzettelijk kapot</strong>, zodat er een fout antwoord uitkomt, en bouw opnieuw. Als het nog steeds slaagt, is het contract te zwak.</li>
+</ol>
+
+<p>Dat foute antwoord is belangrijk. In <code>if x &lt; y { y } else { x }</code> kun je <code>&lt;=</code> schrijven in plaats van <code>&lt;</code>, en dan krijg je nog steeds elke keer het grootste getal. Een goed contract laat zo’n wijziging gewoon slagen.</p>
+
+<exercise>
+<h2>Oefening: wees de luie programmeur</h2>
+
+<p>Een functie moet het grootste getal uit een niet-lege lijst teruggeven. Haar contract zegt: “elk element in de lijst is hoogstens <code>result</code>.” Schrijf een luie body die eraan voldoet. Zeg daarna wat er ontbreekt.</p>
+
+<solution>
+<p>De luie body geeft de grootste <code>u32</code> terug die er bestaat, <code>u32::MAX</code>. Elk element is hoogstens zo groot.</p>
+
+<p>Wat ontbreekt is: “<code>result</code> is één van de elementen in de lijst.” Je hebt beide helften nodig. De ene voorkomt dat het antwoord te klein is, en de andere voorkomt dat het verzonnen is.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Oefening: precies op de limiet</h2>
+
+<p>Een winkel accepteert een bestelling alleen als het totaal niet boven een limiet uitkomt:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Iemand verandert <code>&lt;=</code> in <code>&lt;</code>. Slaagt het dan nog steeds? Bij welke bestelling zie je de fout? En wat ontbreekt er in het contract?</p>
+
+<solution>
+<p>Het slaagt nog steeds. Een totaal onder de limiet komt ook niet boven de limiet uit, dus de belofte is gehouden.</p>
+
+<p>Je ziet de fout bij een bestelling die precies op de limiet uitkomt, zoals een totaal van 100 bij een limiet van 100. De winkel moet die accepteren, maar weigert hem nu.</p>
+
+<p>Wat ontbreekt is de andere richting: <code>(total ≤ limit) → (result ≡ true)</code>. In woorden: “Als het past, accepteer de bestelling dan.” Zonder die belofte houdt zelfs een winkel die elke bestelling weigert zich aan het contract.</p>
+
+<p>Dezelfde wijziging is uitgeprobeerd in <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">een echt experiment met Rattle</a>. De tests merkten het op. Het bewijs slaagde, omdat het contract niet zei wanneer een bestelling geaccepteerd moet worden.</p>
+</solution>
+
+<p>Wil je meer oefenen? In <a href="page:puzzles">Wees de luie helper te slim af</a>, acht korte puzzels, kies jij de beloften en houdt iemand die heel lui is zich eraan.</p>
+</exercise>
+
+<quiz>
+<question>Een sorteerfunctie belooft “het resultaat is gesorteerd” en “het resultaat is even lang als de invoer”. Wat is de luiste body die nog steeds slaagt?</question>
+<wrong>Een lege lijst teruggeven, wat de invoer ook is</wrong>
+<right>Een lijst met nullen teruggeven die even lang is als de invoer</right>
+<wrong>Die bestaat niet, want het contract is volledig</wrong>
+<why>Een lijst met nullen is gesorteerd en heeft de juiste lengte. Het contract moet ook zeggen dat het resultaat dezelfde elementen in een andere volgorde bevat.</why>
+</quiz>

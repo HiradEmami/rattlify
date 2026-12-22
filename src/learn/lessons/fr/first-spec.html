@@ -1,0 +1,75 @@
+<p class="goal">créer une définition dans <code>specs/</code> et l’utiliser dans un contrat.</p>
+
+<p>Revenons à <code>max</code>. Voici à nouveau sa spec, avec les lignes d’import que nous avions passées plus tôt :</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Les imports</h2>
+
+<p>Un fichier <code>.antt</code> part de rien. <strong>Même <code>ℕ</code> doit être importé.</strong> Une ligne <code>from A use b, c</code> importe <code>b</code> et <code>c</code> depuis la bibliothèque <code>A</code>.</p>
+
+<p>Un contrat dans un fichier <code>.rt</code> fonctionne différemment. Il dispose tout seul des noms les plus courants, comme <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> et <code>cond</code>. D’autres noms, comme <code>item_at</code>, demandent une ligne <code>ghost { from … use … };</code> en haut du fichier <code>.rt</code>. Tu en verras une dans le <a href="#capstone-code">projet final</a>.</p>
+
+<p>Un import oublié est l’erreur la plus courante, et un import en trop ne fait aucun mal. Beaucoup de gens gardent donc un grand bloc d’imports qu’ils collent dans chaque fichier. Le dépôt propose <a href="repo:skills/rattle/SKILL.md">un tel bloc</a>.</p>
+
+<p>Les opérateurs s’importent aussi par leur nom. Dans ce cas, <code>◌</code> indique où vont les entrées : l’addition s’écrit donc <code>◌+◌</code>.</p>
+
+<h2>Choisir avec cond</h2>
+
+<p><code>cond test a b</code> renvoie <code>a</code> si le test est vrai, et <code>b</code> sinon. C’est le « if » d’AnTT. Attention à l’ordre : <strong>test, alors, sinon</strong>.</p>
+
+<h2>Les mots abbrev et pub</h2>
+
+<ul>
+<li><code>pub</code> rend le nom visible en dehors du fichier. Sans lui, ton contrat ne peut pas l’utiliser.</li>
+<li><code>abbrev</code> permet aux preuves de regarder à l’intérieur de la définition. Sans lui, <code>larger</code> serait une boîte fermée : les preuves sauraient qu’elle existe, rien de plus.</li>
+</ul>
+
+<p>Pour les specs utilisées par les contrats, commence par <code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>Exercice : écris l’opposé</h2>
+
+<p>Écris la spec <code>smaller</code>, ainsi que le contrat et le corps d’une fonction <code>min</code> qui renvoie le plus petit de deux <code>u8</code>.</p>
+
+<hint>
+<p>Copie <code>larger</code> et réfléchis à lequel des deux tu veux quand <code>x</code> est inférieur à <code>y</code>.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>Tu prouveras celle-ci au <a href="#prove-min">chapitre 6</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Une preuve sur ta fonction est bloquée, et l’objectif ouvert affiche encore <code>specs.larger x y</code>. Ta définition commence par <code>pub larger : …</code>. Quelle est la correction probable ?</question>
+<right>Écrire <code>abbrev pub larger</code>, pour que les preuves puissent voir à l’intérieur.</right>
+<wrong>Importer <code>larger</code> par son nom en haut du fichier de preuve.</wrong>
+<wrong>Retirer <code>pub</code>, pour que seule cette crate puisse l’utiliser.</wrong>
+<why>Une définition simple est fermée. Avec <code>abbrev</code>, les outils peuvent remplacer <code>larger x y</code> par sa définition.</why>
+</quiz>

@@ -1,0 +1,49 @@
+<p class="goal">llamar a una clausura en Rattle sencillo y entender qué significan sus restricciones.</p>
+
+<h2>El código genérico se demuestra una vez</h2>
+
+<p>Una función genérica sirve para muchos tipos. Rattle la demuestra <strong>una sola vez</strong>, para cada tipo que tenga los traits adecuados. También suele compilarse una sola vez. Rust, en cambio, crea una copia nueva para cada tipo.</p>
+
+<p>Recuerda de <a href="#linear-types">Lineales, Drop y Copy</a> que un <code>T</code> genérico puede ser lineal. Si tu función descarta uno, escribe <code>T: Drop</code>.</p>
+
+<h2>Una clausura también tiene un contrato</h2>
+
+<p>Una clausura es una función pequeña que escribes en medio de otro código. Puede tener cláusulas:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Así que si una función recibe una clausura y la llama, tiene que demostrar el <code>requires</code> de esa clausura, que desconoce. Hay dos salidas:</p>
+
+<ul>
+<li>Pedir una clausura que se pueda llamar <strong>siempre</strong>, con la restricción <code>Unconditional</code>.</li>
+<li>O pasar la pregunta hacia arriba, con un <code>requires</code> sobre la clausura.</li>
+</ul>
+
+<p>La primera es más simple. Este ejemplo sale de las pruebas del repositorio:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> dice que se llama sin argumentos y devuelve un <code>u8</code>. <code>Unconditional</code> significa que no tiene exigencias. <code>Drop</code> significa que podemos olvidarla al final.</p>
+
+<aside class="note">
+<p class="lead">Escribe bucles cuando quieras demostrar cosas</p>
+<p>Las cadenas como <code>.iter().map(…).filter(…)</code> son muy agradables de leer, pero difíciles de demostrar. Tienen contratos, pero la táctica por defecto suele no poder usarlos. Para código con un contrato fuerte, prefiere un bucle <code>for</code> sencillo.</p>
+</aside>
+
+<quiz>
+<question>¿Qué dice la restricción <code>Unconditional</code> sobre una clausura?</question>
+<right>Que se puede llamar en cualquier momento, con cualquier entrada del tipo adecuado</right>
+<wrong>Que nunca entra en pánico, siempre que se cumpla su propio <code>requires</code></wrong>
+<wrong>Que devuelve el mismo valor cada vez que se la llama</wrong>
+<why>No tiene ningún <code>requires</code> que quien llama deba demostrar. Aun así puede entrar en pánico, salvo que su contrato lo descarte.</why>
+</quiz>

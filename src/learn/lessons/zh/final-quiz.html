@@ -1,0 +1,95 @@
+<p class="goal">不翻看前面的内容，至少答对 15 题中的 12 题。</p>
+
+<p>慢慢来，每做一题就可以检查答案。你的得分会在最后显示。</p>
+
+<quiz final>
+<question>Rattle 的证明能告诉你什么，而测试不能？</question>
+<wrong>程序运行得很快</wrong>
+<wrong>契约写得对</wrong>
+<right>某条承诺对每一个输入都成立</right>
+<why>测试只覆盖你试过的输入。但无论是证明还是测试，都没法判断你要求的是不是正确的事情。</why>
+
+<question><code>requires { n &lt; 100 }</code> 在最终生成的程序里会变成什么？</question>
+<wrong>变成一个 <code>if</code>，当 <code>n</code> 太大时停下程序。</wrong>
+<right>什么都不会变成。它在构建期间已经在每个调用点被证明过了。</right>
+<wrong>变成日志里的一条警告，然后程序继续运行。</wrong>
+<why>契约在运行时根本不存在。</why>
+
+<question>在契约里，<code>items</code> 的类型是 <code>&amp;mut Vec&lt;u32&gt;</code>。怎么写它调用后的长度？</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> 是调用前，<code>new</code> 是调用后（用于 <code>&amp;mut</code>）。<code>now</code> 用于普通的 <code>&amp;</code>。</why>
+
+<question>在契约里，自然数上的 <code>4 - 9</code> 等于多少？</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>报错</wrong>
+<why>自然数减法会在 0 处停下，这是个经典陷阱。</why>
+
+<question>要确保一个函数一定会返回，需要加哪个标记？</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>只有 <code>#[total]</code> 表示函数一定会结束。<code>#[never_panics]</code> 仍然允许死循环。</why>
+
+<question>在 AnTT 里，怎么写 <code>f(a + 1, b)</code>？</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>参数紧跟在函数名后面，用空格隔开，而且运算符两侧也要留空格。</why>
+
+<question>你在规约里写了 <code>pub larger : …</code>，但证明看不到它的内部定义。少了什么？</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> 定义的内容，证明在任何地方都可以展开查看。</why>
+
+<question><code>known</code> 里装的是什么？</question>
+<right>代码执行到该位置时成立的事实</right>
+<wrong>标准库里证明过的全部引理</wrong>
+<wrong>只有你自己写的不变式</wrong>
+<why>里面有 <code>requires</code>、走过的分支条件，以及所调用函数的承诺。</why>
+
+<question>一个循环每次把 <code>result</code> 乘以 <code>base</code>，并把 <code>n</code> 减到 0。如果目标是算出 <code>base</code> 的 <code>start</code> 次方，哪个不变式合适？</question>
+<wrong>每一轮循环中，<code>result</code> 都等于 <code>base</code> 的 <code>start</code> 次方</wrong>
+<wrong>每一轮 <code>n</code> 都会变小，<code>result</code> 会变大或保持不变</wrong>
+<right><code>result</code> 乘以 <code>base</code> 的 <code>n</code> 次方等于 <code>base</code> 的 <code>start</code> 次方</right>
+<why>已经做完的部分，加上还没做的部分，合起来就是最终答案——又是硬币罐的思想。</why>
+
+<question>什么是度量？</question>
+<right>一个每一轮循环都会变小的自然数</right>
+<wrong>一个循环允许运行的最长时间</wrong>
+<wrong>一个循环给证明增加的目标数量</wrong>
+<why>它用来证明循环一定会结束。</why>
+
+<question>在普通 Rattle 里，你自己的结构体离开了作用域，构建失败了。通常怎么解决？</question>
+<wrong>加上 <code>#[total]</code></wrong>
+<wrong>加上 <code>unsafe</code></wrong>
+<right>加上 <code>#[derive(Drop)]</code></right>
+<why>你自己定义的类型默认是线性类型，不能就这么随手丢掉。</why>
+
+<question>谁必须证明一个类型的不变式？</question>
+<wrong>读取或打印该值的代码</wrong>
+<right>创建或修改该值的代码</right>
+<wrong>从调用方接收该值的代码</wrong>
+<why>正因为这样，读取方才能放心依赖它。</why>
+
+<question>在普通 Rattle 里，运行时执行 <code>a[i]</code> 而 <code>i</code> 越界了，会发生什么？</question>
+<wrong>程序会 panic，并告诉你是哪一行。</wrong>
+<wrong>返回 0，或该类型的空值。</wrong>
+<right>根本没有检查，因为证明已经保证这种情况不会发生。</right>
+<why>这也是为什么未经证明的构建非常危险。</why>
+
+<question>下面哪一项<em>不是</em>被证明的，而是被信任的？</question>
+<wrong>你写的每个函数的函数体</wrong>
+<right>读取你源代码的前端</right>
+<wrong>借用检查器对你代码给出的判断</wrong>
+<why>前端是被信任的，而且它有已知的 bug。借用检查器的结果则会再由 AnTT 检查。</why>
+
+<question>你的 crate 构建通过了。最好的最后一步是什么？</question>
+<right>故意把代码改坏，确认构建会失败。</right>
+<wrong>把证明删掉，因为程序已经不需要它们了。</wrong>
+<wrong>把难证的目标加成公理，好让构建变快。</wrong>
+<why>如果坏代码依然能通过，说明契约说得还不够。</why>
+</quiz>

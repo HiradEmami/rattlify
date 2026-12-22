@@ -1,0 +1,79 @@
+<p class="goal">用“且”“或”“如果”和“对所有”来组合陈述。</p>
+
+<p>契约的每个子句里放的是一条<strong>命题</strong>，也就是可以被证明的陈述。你可以用小命题搭出大命题。</p>
+
+<table>
+<tr><th>你想说的是</th><th>你要写的是</th></tr>
+<tr><td>A 且 B</td><td><code>A × B</code></td></tr>
+<tr><td>A 或 B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>如果 A，那么 B</td><td><code>A → B</code></td></tr>
+<tr><td>A 为假</td><td><code>¬ A</code></td></tr>
+<tr><td>对每个数字 <code>i</code>，……</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>存在一个数字 <code>i</code> 满足……</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“对每个”看起来很像一个接收 <code>i</code> 的函数，这并不是巧合。“对每个 <code>i</code>，这件事都成立”的证明真的就是一个函数：你给它任意一个 <code>i</code>，它就给你那个 <code>i</code> 对应的证明。同样，“A 且 B”的证明就是一对证明。</p>
+
+<h2>慢慢读这一条</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>如果结果是 <code>None</code>，那么</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>对每个位置 <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>位置 <code>i</code> 上的元素</td></tr>
+<tr><td><code>≢ Some key</code></td><td>都不是 <code>key</code></td></tr>
+</table>
+
+<p>那如果 <code>i</code> 超出了列表末尾怎么办？在那里 <code>item_at</code> 返回 <code>None</code>，而 <code>None</code> 确实不是 <code>Some key</code>，所以这条陈述依然成立。</p>
+
+<h2>模式匹配里的一个陷阱</h2>
+
+<p>有时你想看看结果的形状。<code>elim</code> 就能干这个，就像 Rattle 里的 <code>match</code>。不过要注意名字：</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>这看起来像是“结果是我的常量 <code>LIMIT</code> 包在 <code>Some</code> 里”。但模式里的普通名字其实是一个<strong>新变量</strong>，所以这句会接受<em>任何</em> <code>Some</code>，而且没有任何警告！改成直接写等式吧。（<code>types.</code> 是契约引用代码里类型和常量的方式，就像 <code>specs.</code> 用来引用你自己的定义一样。）</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>练习：翻译成 AnTT</h2>
+
+<p>请把下面的话写成命题。<code>xs</code> 是一个数字列表，<code>item_at xs i</code> 返回 <code>Some</code> 加上那个元素，或者返回 <code>None</code>。</p>
+
+<ol>
+<li><code>a</code> 小于 10，或者 <code>b</code> 等于 0。</li>
+<li>如果 <code>n</code> 大于 5，那么 <code>m</code> 至少不小于 <code>n</code>。</li>
+<li><code>xs</code> 里的每个元素都小于 100。</li>
+</ol>
+
+<hint>
+<p>第三题可以从这样开头：“对每个位置 <code>i</code> 和每个值 <code>v</code>：如果位置 <code>i</code> 上的元素是 <code>v</code>，那么……”</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>对于自然数 <code>n</code>，陈述 <code>n &lt; 0 → result ≡ 5</code> 什么时候为真？</question>
+<right>永远为真，因为 <code>n &lt; 0</code> 永远不会发生</right>
+<wrong>只有当函数返回 5 时才为真</wrong>
+<wrong>永远为假，因为 <code>n &lt; 0</code> 是假的</wrong>
+<why>当 A 为假时，“如果 A，那么 B”其实什么也没承诺。如果契约里塞满了不可能发生的前提条件，它就等于没承诺，所以记得检查一下你的前提是不是真的能满足。</why>
+</quiz>

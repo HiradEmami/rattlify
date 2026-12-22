@@ -1,0 +1,34 @@
+<p class="goal">находить по симптому его обычную причину.</p>
+
+<p>Сохрани эту страницу на будущее. В репозитории есть <a href="repo:skills/rattle/references/errors.md">более длинный список</a>.</p>
+
+<table>
+<tr><th>Что ты видишь</th><th>Обычная причина</th><th>Что делать</th></tr>
+<tr><td>Открытая цель <code>result ≡ specs.f a</code>, которая кажется очевидной</td><td><code>f</code> закрыта для доказательств</td><td>Напиши <code>abbrev pub f</code> в <code>specs/Lib.antt</code></td></tr>
+<tr><td>Имя не найдено, даже <code>ℕ</code> или <code>≡</code></td><td>Оно не импортировано</td><td>Добавь строку <code>from … use …</code></td></tr>
+<tr><td><code>a+b</code> не найдено</td><td>Не хватает пробелов</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> не является полем</td><td>У цикла другое имя</td><td>Посмотри на выведенные цели или дай циклу метку</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Смешаны знаковые и беззнаковые числа</td><td>Используй <code>&lt;ℤ</code>, <code>+ℤ</code> и <code>pos 5</code> для знаковых</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td><code>Bool</code> используется как утверждение</td><td>Напиши <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>Значение линейное</td><td><code>#[derive(Drop)]</code> или <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Ты использовал <code>println!</code></td><td>Добавь метку и перенеси контракт в другую функцию</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>Не хватает факта или это не простая арифметика</td><td>Посмотри на выведенные значения или попробуй <code>grind</code></td></tr>
+<tr><td>Цели про списки остаются открытыми после добавления элемента</td><td><code>auto</code> знает только о длинах</td><td>Добавь <code>append-nil</code> и <code>append_assoc</code></td></tr>
+<tr><td>Сборка проходит с неверным кодом</td><td>Контракт слишком слабый</td><td>См. <a href="#misleading">Контракты, которые вводят в заблуждение</a></td></tr>
+</table>
+
+<h2>Несколько привычек из Rust, от которых стоит отказаться</h2>
+
+<ul>
+<li>В контракте пиши <code>max a b</code>, а не <code>max(a, b)</code>, и <code>length xs.now</code>, а не <code>xs.len()</code>.</li>
+<li>Указывай типы чисел в циклах: <code>let mut i = 0</code> может стать <code>i32</code>, если ничто не указывает на иное.</li>
+<li>В <code>impl</code> трейта нельзя добавлять <code>requires</code> или <code>ensures</code>. Пиши их на самом трейте. В собственном <code>impl</code> типа — можно.</li>
+</ul>
+
+<quiz>
+<question>Доказательство о функции спецификации застряло. <code>f</code> объявлена как <code>pub f : ℕ → ℕ</code>. Что попробуешь сначала?</question>
+<wrong>Убрать <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Написать <code>f</code> заново в файле доказательства</wrong>
+<why>Без <code>abbrev</code> доказательства вне этого файла не могут заглянуть внутрь <code>f</code>.</why>
+</quiz>

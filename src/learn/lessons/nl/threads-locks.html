@@ -1,0 +1,49 @@
+<p class="goal">zeggen wat Rattle gratis bewijst over threads, en wat meer werk kost.</p>
+
+<p>Met threads kan een programma meerdere dingen tegelijk doen. Daar horen twee klassieke bugs bij:</p>
+
+<ul>
+<li>Een <strong>datarace</strong>: twee threads raken tegelijk hetzelfde geheugen aan, en minstens één ervan schrijft. In Rattle kan een geverifieerd programma dat niet hebben. Dat krijg je gratis.</li>
+<li>Een <strong>deadlock</strong>: twee threads wachten voor altijd op elkaar. Dat kost meer werk.</li>
+</ul>
+
+<h2>Deadlocks uitsluiten</h2>
+
+<p>Een gewone <code>Mutex</code>, een lock rond een waarde, heeft geen bewijs nodig maar kan in een deadlock raken. Een <code>Mutex&lt;T, Leveled&gt;</code> kan een nummer krijgen, het <strong>niveau</strong>. Je bewijst dan dat je code locks altijd van een hoger naar een lager niveau neemt. Als iedereen bergafwaarts gaat, kan niemand in een cirkel op elkaar wachten.</p>
+
+<p>Hier is een stukje van een testprogramma waarin twee threads samen tellen:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>En de <code>main</code> ervan belooft het resultaat:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Sta even stil bij wat dat betekent. Hoe de twee threads ook door elkaar lopen, er raakt geen enkele telling kwijt, niemand wacht voor altijd, en het programma eindigt op 200. Geen enkele hoeveelheid tests zou dat kunnen aantonen, omdat je niet elke mogelijke volgorde kunt testen waarin threads kunnen draaien.</p>
+
+<p>De prijs daarvoor is dat de bewijzen meer geavanceerde hulpmiddelen nodig hebben dan deze cursus behandelt.</p>
+
+<h2>Verschillen met Rust</h2>
+
+<p><code>lock()</code> en <code>join()</code> hebben geen <code>unwrap()</code> nodig. In Rust kunnen ze mislukken doordat een andere thread een panic kreeg. In Rattle stopt een panic het hele programma, dus er is niemand meer over om het aan te vertellen.</p>
+
+<quiz>
+<question>Twee threads hebben allebei lock A en lock B nodig. De ene neemt eerst A en dan B, en de andere neemt eerst B en dan A. Wat kan er gebeuren?</question>
+<right>Een deadlock. Elk houdt één lock vast en wacht op de andere.</right>
+<wrong>Een datarace. Beide threads schrijven tegelijk naar dezelfde plek.</wrong>
+<wrong>Niets ergs. Locks worden altijd in de juiste volgorde doorgegeven.</wrong>
+<why>Met niveaus loopt maar één van de twee volgordes van hoog naar laag. De andere is niet te bewijzen, dus de build weigert hem.</why>
+</quiz>

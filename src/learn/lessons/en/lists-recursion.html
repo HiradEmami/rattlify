@@ -1,0 +1,82 @@
+<p class="goal">write a spec that walks through a list.</p>
+
+<p>Most interesting specs are about lists. In AnTT, a list is one of two things:</p>
+
+<ul>
+<li><code>[]</code>, the empty list, or</li>
+<li><code>x ∷ rest</code>, a first item <code>x</code> followed by the rest of the list.</li>
+</ul>
+
+<p>So below its first line, a function on lists has two more lines, one for each case. This spec counts how many numbers are above a limit:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>An empty list has 0 such numbers. <code>_</code> means "I don't care about this input".</li>
+<li>Otherwise, count 1 if the first item is above the limit and 0 if not, and add the count for the rest.</li>
+<li>AnTT first gives a function its inputs, and only then does the <code>+</code>. So the last line means <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. It is the same with <code>++</code>.</li>
+</ul>
+
+<p>The function calls itself on a shorter list. This is called <strong>recursion</strong>. It stops, because each call has one item fewer.</p>
+
+<h2>Follow it by hand</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> unfolds like this:</p>
+
+<table>
+<tr><th>Step</th><th>Value</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>All together</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>One that builds a list</h2>
+
+<p>This one keeps the numbers that are below a limit. <code>++</code> joins two lists.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Keep this one in mind. It returns in the <a href="#capstone-brief">final project</a>.</p>
+
+<exercise>
+<h2>Exercise: Write a spec: the sum of a list</h2>
+
+<p>Write <code>sum</code>, which adds up all the numbers of a list.</p>
+
+<hint>
+<p>What is the sum of an empty list? And if you know the sum of <code>rest</code>, how do you get the sum of <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>You can check this on a computer that has only AnTT. The note at the end of <a href="#induction">Lemmas by induction</a> shows how.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Simple beats fast</p>
+<p>A spec never runs, so it doesn't need to be fast. Write it in the most obvious way you can. If the spec is as clever as the code, a reader can't check it, and then what was the point?</p>
+</aside>
+
+<quiz>
+<question>What is <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 isn't below 5, so it adds nothing. 2 and 4 are kept in their order.</why>
+</quiz>

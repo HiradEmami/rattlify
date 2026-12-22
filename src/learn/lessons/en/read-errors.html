@@ -1,0 +1,65 @@
+<p class="goal">find the cause of an error from its first lines.</p>
+
+<p>You will see many errors. Everyone does. The good news is that Rattle's are friendly once you know their shape.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Read it in this order:</p>
+
+<ol>
+<li><strong>The first line</strong> says what is wrong.</li>
+<li><strong>The arrow</strong> says where: file, line, column.</li>
+<li><strong>The note</strong> shows the other place that matters. This function lends out a variable of its own, which is gone when the function ends.</li>
+</ol>
+
+<h2>Two errors that new users meet</h2>
+
+<p>This one comes from writing a contract in a <code>.rs</code> file:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>And this one from chaining comparisons, as in maths:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Both say what to do, or nearly so. <strong>Always read the first sentence to the end</strong> before you change anything.</p>
+
+<h2>Errors from the proof side</h2>
+
+<p>Errors in contracts and proofs come from AnTT, and they look different. A few hints:</p>
+
+<ul>
+<li>Fix a <strong><code>Parse</code></strong> error first. It hides all other errors in that file.</li>
+<li><strong><code>Scope</code></strong> means that a name isn't known. In nearly all cases an import is missing.</li>
+<li><strong><code>unsolved ?k</code></strong> means that AnTT couldn't guess something. Write it out.</li>
+</ul>
+
+<quiz>
+<question>Your file has one <code>Parse</code> error and you expected others as well. What do you do?</question>
+<wrong>Fix the others first, since they matter more.</wrong>
+<right>Fix the <code>Parse</code> error and build again.</right>
+<wrong>Delete the file.</wrong>
+<why>AnTT can't read past it, so the other errors only show up afterwards.</why>
+</quiz>

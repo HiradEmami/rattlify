@@ -1,0 +1,82 @@
+<p class="goal">写出一个会遍历列表的规约。</p>
+
+<p>大多数有意思的规约都和列表有关。在 AnTT 里，一个列表只有两种形态：</p>
+
+<ul>
+<li><code>[]</code>，空列表；或者</li>
+<li><code>x ∷ rest</code>，第一个元素 <code>x</code> 后面跟着列表其余部分。</li>
+</ul>
+
+<p>所以，处理列表的函数在类型下面有两行定义，每种形态一行。下面这个规约用来数有多少个数字大于某个阈值：</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>空列表里有 0 个这样的数字。<code>_</code> 的意思是“我不在乎这个输入”。</li>
+<li>否则，如果第一个元素大于阈值就记 1，否则记 0，再加上其余部分的计数。</li>
+<li>AnTT 会先把参数喂给函数，然后才做 <code>+</code>。所以最后一行意思是 <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>。<code>++</code> 也是如此。</li>
+</ul>
+
+<p>函数在更短的列表上调用自己，这叫作<strong>递归</strong>。它一定会停下来，因为每次调用的元素个数都少了一个。</p>
+
+<h2>手动跟着走一遍</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> 是这样展开的：</p>
+
+<table>
+<tr><th>步骤</th><th>值</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>合起来</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>再看一个构造列表的</h2>
+
+<p>下面这个保留所有小于阈值的数字。<code>++</code> 用来把两个列表接起来。</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>记住这个规约，它在<a href="#capstone-brief">最终项目</a>里还会出场。</p>
+
+<exercise>
+<h2>练习：写一个规约：列表之和</h2>
+
+<p>请写出 <code>sum</code>，把列表里的所有数字加起来。</p>
+
+<hint>
+<p>空列表的和是多少？如果你已经知道了 <code>rest</code> 的和，怎么得到 <code>x ∷ rest</code> 的和？</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>只要电脑上装了 AnTT，就能检查它。<a href="#induction">用归纳法写引理</a>末尾的说明展示了怎么操作。</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">简单胜过快速</p>
+<p>规约永远不会被真正运行，所以它不需要跑得快。用你能想到的最直白的方式去写就行。如果规约写得和代码一样巧妙，读者就没法检查它了，那写规约还有什么意义呢？</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> 的结果是什么？</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 不小于 5，所以不加进去；2 和 4 按原来的顺序保留下来。</why>
+</quiz>

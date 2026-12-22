@@ -1,0 +1,64 @@
+<p class="goal">prove that a loop ends by giving a number that shrinks.</p>
+
+<p>A <code>for</code> loop over a list ends when the list does. A <code>while</code> loop could go on forever. If the function is <code>#[total]</code>, you have to show that it doesn't.</p>
+
+<p>You do that with a <strong>measure</strong>: a natural number that gets smaller on every turn. A natural number can't shrink forever, so the loop has to stop.</p>
+
+<p>Here is the search function from <a href="#weak-contracts">Weak contracts</a>, with its body:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Ask two questions:</p>
+
+<ol>
+<li><strong>What is true on every turn?</strong> Nothing before position <code>i</code> is the key. Otherwise we would have returned already.</li>
+<li><strong>What shrinks?</strong> The number of items that we haven't looked at: the length minus <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>The loop is named <code>loop-i</code> after the first variable in its condition. Its measure has the same name with <code>-measure</code> added. <code>get_elem?</code> is the library's own name for <code>item_at</code>: it gives the item at a position, or <code>None</code>. The <code>?</code> is part of the name, and not a hole.</p>
+
+<aside class="note">
+<p class="lead">A small trap</p>
+<p>In the invariant, the list is <code>now.items.now</code>. In the measure, it's just <code>now.items</code>. The measure sees what a reference points to directly.</p>
+</aside>
+
+<h2>Give a loop your own name</h2>
+
+<p>In a function with several loops, labels help. If you write <code>'scan: while …</code>, then the fields are called <code>scan</code> and <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Which measure works for <code>while low &lt; high</code>, where each turn makes <code>low</code> bigger or <code>high</code> smaller?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>The distance between them shrinks every turn. <code>low</code> can grow or stay the same, and the sum can go either way.</why>
+
+<question>Your function isn't <code>#[total]</code> and has a <code>while</code> loop. Do you need a measure?</question>
+<wrong>Yes, because every <code>while</code> loop needs one</wrong>
+<wrong>Only if the function has an <code>ensures</code></wrong>
+<right>No, because nothing promises that it ends</right>
+<why>Without <code>#[total]</code>, a function may run forever. It still needs an invariant if you want to prove something about its result.</why>
+</quiz>

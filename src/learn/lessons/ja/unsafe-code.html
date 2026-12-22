@@ -1,0 +1,39 @@
+<p class="goal">Rattle のやさしい範囲から出るタイミングに気づけるようになる。</p>
+
+<p>ときには、むき出しのメモリアドレスである<strong>生ポインタ</strong>が必要になります。コンパイラはそれを追跡できないので、Rust ではそのコードに <code>unsafe</code> と印を付けて「気をつけて書きます」と約束します。</p>
+
+<p>Rattle では、<code>unsafe</code> なコードも安全であると<em>証明</em>しなければなりません。次の小さなプログラムは、あるポインタを通して書き込み、別のポインタを通して読み取ります：</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>この証明は、<em>分離論理</em>と呼ばれるスタイルで<strong>手書き</strong>します。その代表的な記号が <code>∗</code> で、「そしてこれらは別々のメモリ領域である」という意味です。証明ではコードを1行ずつたどり、どの領域が誰のものかを管理します。上の小さなプログラムでさえ、すでに14ステップかかります。</p>
+
+<p>これは、このコースでこれまで学んできた内容よりずっと大変な作業です。現時点では、必ず終了しなければならない関数の中でスレッドの完了を待つ場合など、一部の安全なコードにも手書きの証明が必要です。</p>
+
+<h2>どうすればよいか</h2>
+
+<ul>
+<li>できれば生ポインタは避けましょう。リスト内の位置（インデックス）や、スライスを2つに分ける方法で足りることがよくあります。</li>
+<li>どうしても必要な場合は、明確な契約を付けた1つの小さなクレートにまとめ、ほかの場所からはそれを使いましょう。</li>
+<li>準備ができたら、<a href="repo:rattle/docs/BY_HAND.md">手書きの証明</a>を読んでみてください。</li>
+</ul>
+
+<quiz>
+<question>検証済み Rattle プログラムにおいて、<code>unsafe</code> はどういう意味ですか？</question>
+<wrong>ビルドがこの部分をスキップするため、誰も確認していない。念入りにテストすべきである。</wrong>
+<wrong>この部分はクラッシュするかもしれないが、残りのプログラムはそこから守られている。</wrong>
+<right>ここではコンパイラのふつうのルールだけでは足りないため、独自に安全性の証明が必要になる。</right>
+<why>Rust では、コンパイラは <code>unsafe</code> な部分を開発者の責任で信頼します。Rattle では、その部分にも証明が必要です。つまり <code>unsafe</code> は、安全性の示し方を変えるだけです。</why>
+</quiz>

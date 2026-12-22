@@ -1,0 +1,86 @@
+<p class="goal">どんな書き方でも数秒で見つける。</p>
+
+<p>これは短い早見表です。検索・印刷・ダウンロードもできる<a href="page:cheatsheet">より詳しい早見表</a>も別ページにあります。</p>
+
+<h2>節と印</h2>
+
+<table>
+<tr><th>書き方</th><th>意味</th></tr>
+<tr><td><code>requires { P }</code></td><td>呼び出し元が <code>P</code> を証明する</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>関数が返るなら <code>Q</code> が成り立つ</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>上と同じで、名前を付けたもの</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>パニックしない</td></tr>
+<tr><td><code>#[total]</code></td><td>パニックせず、必ず終わる</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>表示やあらゆる入出力、終了をしてよい</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td><code>P</code> のときだけパニックしてよい</td></tr>
+<tr><td><code>total_if { P }</code></td><td><code>P</code> のときは必ず終わる</td></tr>
+<tr><td><code>#![total]</code></td><td>クレート内の全関数を全域（終わってパニックしない）にする</td></tr>
+<tr><td><code>#[partial]</code></td><td>この関数だけ例外にする</td></tr>
+<tr><td><code>prove! { P };</code></td><td>ここで <code>P</code> を証明し、あとで使う</td></tr>
+<tr><td>構造体の中の <code>ghost name: { P }</code></td><td>その型の不変条件</td></tr>
+</table>
+
+<h2>契約の中で使う名前</h2>
+
+<table>
+<tr><th>書き方</th><th>意味</th></tr>
+<tr><td><code>result</code></td><td>関数の戻り値</td></tr>
+<tr><td><code>x.now</code></td><td><code>&amp;</code> が指している値</td></tr>
+<tr><td><code>x.old</code>、<code>x.new</code></td><td><code>&amp;mut</code> が指す値の、呼び出し前と呼び出し後</td></tr>
+<tr><td><code>specs.f</code></td><td><code>specs/</code> で定義した <code>f</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>定数 <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>リストの長さ</td></tr>
+<tr><td><code>pos 5</code></td><td>符号付き整数の 5</td></tr>
+</table>
+
+<h2>コピーして使える記号</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>仕様ファイル</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>最初に書く証明ファイル</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>不変条件</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>コマンド</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>完成と呼ぶ前に確認すること</h2>
+
+<ol>
+<li>戻り値の種類ごとに節があるか。</li>
+<li>変わりうるものがすべて書かれているか。</li>
+<li>終わる必要がある関数に <code>#[total]</code> が付いているか。</li>
+<li>不可能な <code>requires</code> がないか。</li>
+<li><code>bazel build</code> が終了ステータス 0 で終わったか。</li>
+<li>コードを壊すとビルドが失敗するか。</li>
+</ol>

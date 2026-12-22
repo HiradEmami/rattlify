@@ -1,0 +1,67 @@
+<p class="goal">подготовить файлы небольшого проекта на Rattle.</p>
+
+<p>Код на Rattle организуется в <strong>крейты</strong>, как в Rust. Крейт — это папка со своим кодом, спецификациями и доказательствами, и в проекте их может быть несколько. Вот проект с одним крейтом под названием <code>hello</code>:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p>Папки <code>specs</code> и <code>proofs</code> могут подождать, пока не понадобятся. Начни с трёх небольших файлов.</p>
+
+<p><strong><code>MODULE.bazel</code></strong> сообщает Bazel, где лежит твоя копия Rattle. Поменяй путь так, чтобы он подходил для твоей машины.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="not compiled">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> описывает крейт:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>Используй <code>rattle_binary</code> для программы и <code>rattle_library</code> для кода, который используют другие крейты. Имя, указанное здесь, — это имя крейта; оно ещё не раз встретится в доказательствах.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> — это сама программа. Этот пример взят из тестов репозитория:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>Наконец, скопируй файл <code>.bazelversion</code> из папки <code>rattle</code> в <code>my-project</code>. Затем запусти программу:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>Папка <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> в репозитории — это крошечный проект именно такого вида. Если твой не собирается, сравни их.</p>
+
+<quiz>
+<question>Коллега хочет понять, что обещает твой крейт, не читая доказательств. Что ему стоит прочитать?</question>
+<right>Контракты в <code>src/</code>, определения в <code>specs/</code> и файл Bazel</right>
+<wrong>Всё в <code>proofs/</code>, начиная с самого длинного файла, а затем инварианты</wrong>
+<wrong>Только имена функций в <code>src/</code>, потому что остальное проверяет сборка</wrong>
+<why>AnTT проверяет доказательства, так что людям этим заниматься не нужно. Но только человек может решить, правильное ли это обещание.</why>
+</quiz>

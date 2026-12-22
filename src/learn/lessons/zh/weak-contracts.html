@@ -1,0 +1,92 @@
+<p class="goal">想象一个最偷懒、但依然满足契约的函数，以此来检验契约够不够严密。</p>
+
+<p>这可能是整门课程里最实用的一课，哪怕出了 Rattle 也一样受用。</p>
+
+<p>证明不会告诉你契约写得太弱了，它只会直接通过。所以，在开始证明任何东西之前，先问自己一句：<strong>什么样的代码最偷懒、甚至最讨厌，却依然能满足这份契约？</strong></p>
+
+<h2>一个例子</h2>
+
+<p><code>find</code> 在列表里查找一个数字，并返回它的位置。下面是第一版契约：</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>用大白话说就是：“对每个 <code>i</code>：如果结果是 <code>Some i</code>，那么位置 <code>i</code> 上的元素就是 <code>key</code>。”（<code>item_at</code> 用来查找列表里某个位置的元素。它要么返回 <code>Some</code> 加上那个元素，要么在位置越界时返回 <code>None</code>。所以 <code>≡ Some key</code> 的意思是“那里确实有元素，而且就是 <code>key</code>”。）听起来挺对的吧？现在来偷个懒：</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>这段代码竟然通过了！它永远不会返回 <code>Some</code>，所以关于 <code>Some</code> 的那条承诺从来没被检验过。我们还需要第二条子句来约束另一种情况。下面才是仓库里的真实契约：</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>“而且如果结果是 <code>None</code>，那么没有任何位置放着 <code>key</code>。”现在那个偷懒版本就过不了了。</p>
+
+<h2>检查清单</h2>
+
+<ol>
+<li>结果的<strong>每一种情况</strong>都覆盖到了吗？<code>Some</code> 和 <code>None</code>、<code>Ok</code> 和 <code>Err</code>、<code>true</code> 和 <code>false</code>。</li>
+<li><strong>每一个可能变化的东西</strong>会发生什么，都说清楚了吗？</li>
+<li>它必须停下来吗？那就写上 <code>#[total]</code>。</li>
+<li><code>requires</code> 是可能满足的吗？想一个真实存在的输入，确认它能满足要求。</li>
+<li>全部通过之后，<strong>故意把函数体改坏</strong>，让它给出错误的答案，再重新构建。如果还是通过了，说明契约太弱了。</li>
+</ol>
+
+<p>关键是，答案必须真的是错的。在 <code>if x &lt; y { y } else { x }</code> 里，把 <code>&lt;</code> 写成 <code>&lt;=</code>，每次得到的仍然是较大的那个数。好的契约会让这种改动通过。</p>
+
+<exercise>
+<h2>练习：当一回偷懒程序员</h2>
+
+<p>有个函数应该返回非空列表里最大的那个数。它的契约写着：“列表里的每个元素都不大于 <code>result</code>。”请写一个满足它的偷懒函数体，再说说漏写了什么。</p>
+
+<solution>
+<p>偷懒函数体直接返回最大的 <code>u32</code> 值：<code>u32::MAX</code>。列表里的每个元素肯定都不大于它。</p>
+
+<p>漏写的是：“<code>result</code> 本身就是列表里的某个元素。”这两半缺一不可：一半防止答案太小，另一半防止答案瞎编。</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>练习：正好等于上限</h2>
+
+<p>一家商店只接受总额不超过上限的订单：</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>有人把 <code>&lt;=</code> 改成了 <code>&lt;</code>。它还能通过吗？哪种订单会暴露这个错误？契约里又漏写了什么？</p>
+
+<solution>
+<p>还是能通过。总额小于上限，当然也没有超过上限，所以承诺依然兑现了。</p>
+
+<p>总额正好等于上限的订单会暴露错误，比如上限是 100，总额也是 100。商店本来应该接受它，现在却拒绝了。</p>
+
+<p>漏写的是反过来的那一条：<code>(total ≤ limit) → (result ≡ true)</code>。用大白话说：“只要没超过上限，就要接受。”没有这一条，就算商店拒绝所有订单，也算兑现了承诺。</p>
+
+<p><a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">一个真实的 Rattle 实验</a>里试过同样的改动。测试发现了它，证明却通过了，因为契约没有写明什么时候必须接受订单。</p>
+</solution>
+
+<p>想多练练吗？在<a href="page:puzzles">智取偷懒小帮手</a>这八道小谜题里，你来提出承诺，而一个非常偷懒的小帮手会照着兑现。</p>
+</exercise>
+
+<quiz>
+<question>一个排序函数承诺“结果是有序的”和“结果和输入一样长”。依然能通过的最偷懒函数体是什么？</question>
+<wrong>不管输入是什么，都返回一个空列表</wrong>
+<right>返回一个和输入一样长、但全是零的列表</right>
+<wrong>没有这样的函数体，因为这份契约已经很完整了</wrong>
+<why>全是零的列表既有序，长度也对。契约还必须说明：结果里装的是相同的元素，只是换了顺序。</why>
+</quiz>

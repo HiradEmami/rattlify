@@ -1,0 +1,118 @@
+<p class="goal">leer funciones, structs, enums y bucles sencillos de Rust.</p>
+
+<p>El código de Rattle se parece al de Rust. Esta lección es un recorrido rápido para quienes vienen de otro lenguaje. Si ya conoces Rust, ve a la lección sobre <a href="#rust-dialect">el dialecto de Rust</a>.</p>
+
+<h2>Funciones, condiciones y bucles</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li><code>fn grade(score: u32) -&gt; char</code> toma un número y devuelve un carácter. Los tipos forman parte de la cabecera.</li>
+<li>La última línea de una función, sin punto y coma, es lo que devuelve. Así que <code>'A'</code> aquí significa «devuelve A».</li>
+<li><code>let</code> crea una variable. No puede cambiar a menos que escribas <code>let mut</code>.</li>
+<li><code>println!</code> imprime en pantalla. Los <code>{}</code> se rellenan con los valores.</li>
+</ul>
+
+<h2>Tipos numéricos</h2>
+
+<p>El nombre de un tipo numérico dice lo grande que es. <code>u8</code> es un número entero de 8 bits, de 0 a 255. <code>u32</code> y <code>u64</code> son más grandes. <code>i32</code> también puede ser negativo. <code>usize</code> se usa para longitudes y posiciones. <code>f64</code> tiene decimales.</p>
+
+<p><strong>Esto importa mucho en Rattle.</strong> Si sumas 1 a un <code>u8</code> que vale 255, el resultado no cabe; eso se llama <strong>desbordamiento</strong>. Rattle quiere saber por qué eso no puede pasar.</p>
+
+<h2>Structs y enums</h2>
+
+<p>Un <strong>struct</strong> agrupa valores. Un <strong>enum</strong> tiene una de varias formas posibles, y <code>match</code> mira cuál de ellas es.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p><code>Option</code> es un enum que viene incluido en el lenguaje. Es <code>Some(value)</code> o <code>None</code>, y lo verás todo el tiempo. Su hermano <code>Result</code> es <code>Ok(value)</code> o <code>Err(problem)</code>.</p>
+
+<h2>Unas cuantas piezas más</h2>
+
+<p>No hace falta que te aprendas esta tabla. Vuelve a ella cuando aparezca alguna de estas cosas.</p>
+
+<table>
+<tr><th>Verás</th><th>Léelo como</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>Una lista de <code>u32</code> que puede crecer</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>Una lista, o una parte de ella, que solo puedes mirar</td></tr>
+<tr><td><code>T</code>, como en <code>Vec&lt;T&gt;</code></td><td>Cualquier tipo. El código con un <code>T</code> así se llama <strong>genérico</strong>.</td></tr>
+<tr><td><code>impl Bank { … }</code></td><td>Las funciones que pertenecen al tipo <code>Bank</code>. La mayoría se llaman <strong>métodos</strong>.</td></tr>
+<tr><td><code>self</code></td><td>El valor sobre el que se llamó al método, como en Python</td></tr>
+<tr><td><code>*x</code></td><td>El valor al que apunta <code>x</code>. Un <code>x</code> así, creado con <code>&amp;</code> o <code>&amp;mut</code>, se llama <strong>referencia</strong>. La próxima lección lo explica.</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>Recorre una lista que solo miras. <code>n</code> es cada elemento en sí, no una referencia a él.</td></tr>
+<tr><td><code>1..5</code></td><td>Los números 1, 2, 3 y 4, como <code>range(1, 5)</code> en Python</td></tr>
+<tr><td><code>n as u64</code></td><td>El número <code>n</code>, convertido al tipo <code>u64</code></td></tr>
+<tr><td><code>()</code></td><td>«Aquí no hay nada», como <code>None</code> en Python</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>Le pide al compilador que escriba cierto código estándar para un tipo</td></tr>
+<tr><td><code>{:?}</code> en <code>println!</code></td><td>Imprime un valor tal como se escribe en el código, por ejemplo <code>Some(4)</code></td></tr>
+</table>
+
+<quiz>
+<question>¿Qué devuelve <code>first_even(&amp;[3, 8, 4])</code>?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>El bucle termina en el primer número par, que es 8, y la función lo envuelve en <code>Some</code>.</why>
+</quiz>

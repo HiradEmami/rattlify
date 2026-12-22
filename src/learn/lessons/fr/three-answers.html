@@ -1,0 +1,59 @@
+<p class="goal">choisir entre demander à l’appelant, tester et reboucler.</p>
+
+<p>Quand un objectif sur un opérateur reste ouvert, tu as trois options honnêtes. Prends cette fonction :</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Demander à l’appelant</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Désormais, chaque appelant doit montrer que la somme tient dans le type. Choisis cette option quand les appelants devraient le savoir, par exemple au sein de ton propre code.</p>
+
+<h2>Tester</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Maintenant, la fonction marche pour toutes les entrées, et l’appelant doit gérer le cas <code>None</code>. Choisis cette option pour les données venant de l’extérieur, comme les fichiers et les utilisateurs.</p>
+
+<h2>Changer le sens</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> repart à 0 après 255. Il n’y a rien à prouver. Ne choisis cela que si le rebouclage est ce que tu <em>veux</em>, comme dans les sommes de contrôle.</p>
+
+<aside class="warn">
+<p class="lead">Ne choisis pas le rebouclage juste pour faire taire un objectif</p>
+<p>Avec <code>wrapping_add</code>, 250 plus 10 donne 4. L’objectif disparaît, mais le bug reste. Un objectif ouvert est une question sur ta conception : réponds à la question.</p>
+</aside>
+
+<h2>Ou utiliser un type plus grand</h2>
+
+<p>Parfois, la meilleure réponse est un type dans lequel le résultat tient toujours. <code>score as u16 + bonus as u16</code> ne peut pas provoquer de débordement (overflow), car la somme de deux valeurs <code>u8</code> vaut au plus 510.</p>
+
+<quiz>
+<question>Tu additionnes la taille des fichiers qu’un utilisateur a choisis. Quelle réponse convient le mieux ?</question>
+<right><code>checked_add</code>, avec une erreur si le total ne tient pas</right>
+<wrong><code>requires</code> pour exiger que la somme tienne, afin que l’appelant le sache</wrong>
+<wrong><code>wrapping_add</code>, parce qu’il ne provoque jamais de panique et n’échoue jamais</wrong>
+<why>Les données viennent de l’extérieur : aucun appelant ne peut rien promettre à leur sujet. Reboucler donnerait un total faux.</why>
+</quiz>

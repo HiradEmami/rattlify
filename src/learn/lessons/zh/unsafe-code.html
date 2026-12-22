@@ -1,0 +1,39 @@
+<p class="goal">认出什么时候自己离开了 Rattle 的简单部分。</p>
+
+<p>有时代码需要<strong>裸指针</strong>，也就是赤裸裸的内存地址。编译器没法追踪它们，所以在 Rust 中你需要把代码标为 <code>unsafe</code> 并承诺自己会小心。</p>
+
+<p>在 Rattle 中，<code>unsafe</code> 代码也必须被<em>证明</em>是安全的。下面这个小程序通过一个指针写入，再通过另一个指针读取：</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>这份证明是<strong>手工</strong>完成的，使用的风格叫做<em>分离逻辑（separation logic）</em>。它的核心符号是 <code>∗</code>，意思是“而且它们是彼此独立的内存块”。证明会一步步走过代码，追踪哪一块内存归谁所有。就连上面这个小程序，也需要足足 14 步。</p>
+
+<p>这比本课程到目前为止学过的所有内容都要费力得多。目前，一些安全代码同样需要手工证明，例如在必须结束的函数里等待一个线程。</p>
+
+<h2>该怎么做</h2>
+
+<ul>
+<li>尽量避免使用裸指针。使用列表中的位置索引，或者把切片一分为二，通常就够用了。</li>
+<li>如果确实需要它们，就把它们放进一个契约清晰的小 crate 里，其他地方都通过这个 crate 来使用。</li>
+<li>当你准备好了，可以阅读<a href="repo:rattle/docs/BY_HAND.md">手工证明</a>。</li>
+</ul>
+
+<quiz>
+<question>在已验证的 Rattle 程序中，<code>unsafe</code> 是什么意思？</question>
+<wrong>构建会跳过这一部分，所以没有人检查过它。你应该仔细测试它。</wrong>
+<wrong>这一部分可能会崩溃，而程序的其余部分会受到保护。</wrong>
+<right>编译器平时的规则在这里不够用，所以它需要单独的安全证明。</right>
+<why>在 Rust 中，编译器在 <code>unsafe</code> 部分选择信任你。在 Rattle 中，这一部分同样需要证明。所以 <code>unsafe</code> 改变的只是证明安全性的方式。</why>
+</quiz>

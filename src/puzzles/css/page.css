@@ -1,0 +1,402 @@
+/* The words, the promises and the buttons */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+html:not(:lang(en)) {
+  overflow-wrap: anywhere;
+}
+body {
+  --side: max(20px, 4vw);
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.45 var(--text);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+}
+p {
+  text-wrap: pretty;
+}
+code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font:
+    500 0.92em "Fira Code",
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  font-variant-ligatures: none;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+/* only for screen readers */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: "top stage" "wish stage" "form stage" "foot stage";
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.top {
+  grid-area: top;
+  padding: clamp(20px, 3vw, 40px) var(--side) 0;
+}
+h1 {
+  font-size: clamp(32px, 3.5vw, 60px);
+}
+.how {
+  color: var(--soft);
+  margin-top: 10px;
+  max-width: 58ch;
+}
+.way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 18px;
+}
+/* Eight planks, one for each puzzle. A solved one is laid, as on the bridge. */
+.planks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 50px));
+  gap: 5px;
+  flex: 0 1 440px;
+}
+.planks a {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 19px;
+  text-decoration: none;
+  outline: 3px dashed var(--line);
+  outline-offset: -3px;
+  color: var(--soft);
+}
+.planks a.laid {
+  background: #e0a15a;
+  color: #3b1c06;
+  box-shadow: 0 5px 0 #8a5220;
+  outline: none;
+}
+.planks a[aria-current] {
+  background: var(--here);
+  color: var(--hereon);
+  outline: none;
+}
+.planks a.laid[aria-current] {
+  background: #3b1c06;
+  color: #ffd9a8;
+}
+.planks a:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.count {
+  color: var(--soft);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.wish {
+  grid-area: wish;
+  padding: 26px var(--side) 0;
+}
+h2 {
+  font-size: clamp(25px, 2.2vw, 36px);
+}
+#wish {
+  font-size: clamp(20px, 1.65vw, 26px);
+  line-height: 1.35;
+  font-weight: 600;
+  margin-top: 8px;
+  max-width: 34em;
+}
+/* “You ask:” */
+.who {
+  color: var(--soft);
+  font-weight: 400;
+}
+form,
+.over {
+  grid-area: form;
+  padding: 18px var(--side) 24px;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 800;
+  font-size: 19px;
+}
+.about {
+  color: var(--soft);
+  margin-top: 2px;
+  max-width: 36em;
+}
+.deal > .about:last-child {
+  margin-bottom: 14px;
+}
+.about:empty,
+.deal:empty {
+  display: none;
+}
+/* The rules of the website in the puzzle about passwords */
+.given {
+  list-style: none;
+  margin: 4px 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.given li {
+  padding-inline-start: 20px;
+  position: relative;
+  font-weight: 600;
+}
+.given li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 0.52em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+/* The promises to choose from. The real checkbox lies over the whole card and can’t be seen, .box shows its state. */
+.cards {
+  display: grid;
+  gap: 9px;
+  margin: 10px 0 20px;
+  max-width: 640px;
+}
+.card {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 14px;
+  align-items: center;
+  min-height: 54px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: var(--card);
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  position: relative;
+}
+.card input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.box {
+  width: 28px;
+  height: 28px;
+  border: 3px dashed var(--line);
+  border-radius: 7px;
+}
+.card input:checked + .box {
+  border: 0;
+  background: var(--tick) center/100%;
+}
+/* passwords: only one can be chosen */
+.typed .box.box {
+  border-radius: 50%;
+  background-clip: border-box;
+}
+.card:has(:checked) {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.card input:focus-visible + .box {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+}
+@supports selector(:has(a)) {
+  .card input:focus-visible + .box {
+    outline: none;
+  }
+  .card:has(:focus-visible) {
+    outline: 4px solid var(--pink);
+    outline-offset: 3px;
+  }
+}
+.typed span:last-child {
+  font-family: "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 500;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext; /* a password keeps its own direction */
+}
+[dir="rtl"] .typed span:last-child {
+  text-align: right;
+}
+.go,
+.button {
+  display: inline-block;
+  font: 800 20px/1.3 var(--text);
+  padding: 13px 26px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--pink);
+  color: #fff;
+  box-shadow: 0 5px 0 #0007;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.button.first {
+  background: var(--gold);
+  color: var(--plum);
+}
+.go:active,
+.button:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #0007;
+}
+.again {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 12px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* After the last puzzle */
+.over {
+  display: none;
+  padding-top: 30px;
+}
+.over p {
+  font-size: 20px;
+  max-width: 36em;
+  margin: 12px 0 22px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 18px;
+  align-items: center;
+}
+:root[data-view="end"] :is(form, .wish) {
+  display: none;
+}
+:root[data-view="end"] .over {
+  display: block;
+}
+footer {
+  grid-area: foot;
+  padding: 0 var(--side) 22px;
+  font-size: 16px;
+  color: var(--soft);
+  display: grid;
+  gap: 2px;
+  max-width: calc(62ch + 2 * var(--side));
+}
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+footer a {
+  display: inline-block;
+  padding-block: 9px;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 18px;
+}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.languages span {
+  padding-block: 9px;
+  color: var(--ink);
+  font-size: 18px;
+}
+.recap {
+  margin: 34px 0 0;
+  padding: 0;
+  padding-inline-start: 1.5em;
+  max-width: 36em;
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+}
+/* Persian has its own digits, also in front of a list */
+:lang(fa) .recap {
+  list-style-type: persian;
+}
+.recap ::marker {
+  font-family: var(--head);
+  color: var(--pink);
+}
+:root[data-view="end"] .fair {
+  display: none;
+}
+/* Without JavaScript there are no puzzles, only a sentence that says so */
+noscript p {
+  padding-block: 20px;
+  font-weight: 800;
+}
+:root:not(.js) :is(form, .wish, .way, .stage) {
+  display: none;
+}

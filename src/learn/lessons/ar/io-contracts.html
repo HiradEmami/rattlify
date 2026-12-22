@@ -1,0 +1,49 @@
+<p class="goal">قراءة ما يمكن أن يقوله عقد عن الملفات والبايتات التي يلمسها برنامج.</p>
+
+<p>حتى الآن، تحدّثت العقود عن القيم. لكن العقد يمكنه أيضاً أن يتحدث عمّا <em>يفعله</em> البرنامج. هل تتذكر <code>cat</code>، الذي ينسخ مُدخَله إلى مُخرَجه؟ هذه دالته <code>main</code>:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>في <a href="#marks">القسم 4</a>، احتاجت الدالة إلى <code>#[unconfined]</code> من أجل الإدخال والإخراج. تلك العلامة تسمح بكل شيء، ولذلك لا تعد بشيء. هناك طريقة ثانية، للبرامج التي تريد أن تعد بشيء محدد. هي لا تستخدم <code>println!</code>، وتحدد بنود <code>io</code> الخاصة بها بالضبط ما الطلبات التي يُسمح لها بإرسالها.</p>
+
+<p>تحتفظ Rattle بـ<strong>سجلّ</strong> لكل طلب يرسله البرنامج إلى نظام التشغيل. هذا السجلّ موجود في البراهين فقط. ويمكن للعقود أن تصف ذلك السجلّ:</p>
+
+<table>
+<tr><th>البند</th><th>متى يتحقق</th></tr>
+<tr><td><code>requires io</code></td><td>قبل الاستدعاء</td></tr>
+<tr><td><code>always io</code></td><td>بعد <strong>كل</strong> طلب، حتى في المنتصف</td></tr>
+<tr><td><code>ensures io</code></td><td>عندما تعود الدالة</td></tr>
+</table>
+
+<p>بند <code>always io</code> هو البند المميز هنا. قد لا ينتهي مُدخَل <code>cat</code> أبداً، لذا لن يفيد وعد يخص النهاية فقط. يقول <code>always</code> إنه في كل لحظة، يكون المُخرَج حتى الآن صحيحاً.</p>
+
+<p>الاسمان <code>Copying</code> و<code>Exits</code> يأتيان من مجلد <code>specs</code> في البرنامج. بالكلمات، يقول عقد <code>cat</code>:</p>
+
+<ul>
+<li><code>always io</code>: في كل لحظة، ما كُتب يمثّل بداية ما قُرئ.</li>
+<li><code>ensures io</code>: إذا أرجعت <code>main</code> القيمة 0، فقد نُسخ المُدخَل بأكمله. وإذا أرجعت 1، فقد فشل أحد الطلبات.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">ما الذي يغطيه هذا</p>
+<p>مثل هذا العقد يخص الطلبات التي يرسلها البرنامج. إنه لا يثبت أن البايتات تصل فعلاً إلى القرص. فذلك يعود إلى نظام التشغيل والعتاد.</p>
+</aside>
+
+<quiz>
+<question>لماذا يفيد بند <code>always io</code> في برنامج قد لا ينتهي أبداً؟</question>
+<wrong>لأنه يضمن أن ينتهي البرنامج في وقت ما.</wrong>
+<wrong>لأنه يسمح للبرنامج بكتابة مُخرَجاته في أجزاء أكبر.</wrong>
+<right>لأن وعده يتحقق طوال الوقت، وليس عند النهاية فقط.</right>
+<why>لا يُحتسب <code>ensures</code> إلا عندما تعود الدالة. أما في خادم أو عملية نسخ لا تنتهي، فتريد أن تعرف أن كل شيء صحيح <em>حتى الآن</em>.</why>
+</quiz>

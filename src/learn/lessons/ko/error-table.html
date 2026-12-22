@@ -1,0 +1,34 @@
+<p class="goal">증상을 찾아보고 흔한 원인과 해결책 확인하기.</p>
+
+<p>이 페이지는 나중에 참고할 수 있게 기억해 두세요. 저장소에는 <a href="repo:skills/rattle/references/errors.md">더 긴 목록</a>도 있어요.</p>
+
+<table>
+<tr><th>눈에 보이는 증상</th><th>흔한 원인</th><th>해결 방법</th></tr>
+<tr><td>당연해 보이는 <code>result ≡ specs.f a</code> 열린 목표</td><td><code>f</code>가 증명에 닫혀 있음</td><td><code>abbrev pub f</code>를 <code>specs/Lib.antt</code>에 적기</td></tr>
+<tr><td><code>ℕ</code>이나 <code>≡</code>조차 찾을 수 없는 이름이라고 나옴</td><td>가져오지 않았음</td><td><code>from … use …</code> 줄 추가하기</td></tr>
+<tr><td><code>a+b</code>를 찾을 수 없다고 나옴</td><td>띄어쓰기가 빠짐</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code>가 필드가 아니라고 나옴</td><td>반복문의 이름이 다름</td><td>출력된 목표를 확인하거나 반복문에 라벨 붙이기</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>부호 있는 수와 부호 없는 수가 섞임</td><td>부호 있는 수에는 <code>&lt;ℤ</code>, <code>+ℤ</code>, <code>pos 5</code> 사용하기</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td><code>Bool</code>을 명제로 사용함</td><td><code>b ≡ true</code>라고 쓰기</td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>값이 선형 타입임</td><td><code>#[derive(Drop)]</code> 또는 <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td><code>println!</code>을 사용함</td><td>그 표시를 붙이고 계약은 다른 함수로 옮기기</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>사실이 빠졌거나 단순 산술이 아님</td><td>출력된 값들을 읽어 보거나 <code>grind</code> 시도하기</td></tr>
+<tr><td>값을 추가한 뒤 리스트 관련 목표가 계속 열려 있음</td><td><code>auto</code>는 길이만 알고 있음</td><td><code>append-nil</code>과 <code>append_assoc</code> 추가하기</td></tr>
+<tr><td>틀린 코드인데도 빌드가 통과함</td><td>계약이 너무 약함</td><td><a href="#misleading">오해를 부르는 계약</a> 참고하기</td></tr>
+</table>
+
+<h2>내려놓아야 할 몇 가지 Rust 습관</h2>
+
+<ul>
+<li>계약 안에서는 <code>max a b</code>처럼 쓰고 <code>max(a, b)</code>처럼 쓰지 마세요. <code>length xs.now</code>도 마찬가지로 <code>xs.len()</code>이 아니에요.</li>
+<li>반복문에서는 숫자 타입을 적어 주세요. 따로 적지 않으면 <code>let mut i = 0</code>은 <code>i32</code>가 될 수 있어요.</li>
+<li>트레이트의 <code>impl</code>에는 <code>requires</code>나 <code>ensures</code>를 붙일 수 없어요. 트레이트 쪽에 적으세요. 타입 자체의 <code>impl</code>에는 붙일 수 있어요.</li>
+</ul>
+
+<quiz>
+<question>명세 함수에 대한 증명이 막혔어요. <code>f</code>는 <code>pub f : ℕ → ℕ</code>으로 선언되어 있어요. 가장 먼저 무엇을 해 볼까요?</question>
+<wrong><code>pub</code> 지우기</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>증명 파일에 <code>f</code>를 다시 쓰기</wrong>
+<why><code>abbrev</code>가 없으면 파일 밖의 증명에서는 <code>f</code>의 안쪽을 들여다볼 수 없어요.</why>
+</quiz>

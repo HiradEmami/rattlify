@@ -1,0 +1,40 @@
+<p class="goal">say what a verified program still can't promise you.</p>
+
+<p>Proofs are strong, and it is easy to expect too much from them. Set your expectations now, and the rest of the course will make more sense. <a href="#trusted-base">Section 13</a> goes deeper.</p>
+
+<h2>What you get</h2>
+
+<p>If the tools themselves are right, then every run of a verified program:</p>
+
+<ul>
+<li>has no undefined behavior, which means that it never reads or writes memory that it shouldn't, as buggy C programs do (but it may still forget to free some memory);</li>
+<li>does what the contract of <code>main</code> says;</li>
+<li>never panics, if the contract says so;</li>
+<li>finishes, if the contract says so.</li>
+</ul>
+
+<h2>What you don't get</h2>
+
+<ul>
+<li><strong>Protection from a wrong contract.</strong> If you promise the wrong thing, Rattle will happily prove the wrong thing.</li>
+<li><strong>Protection from running out of memory or stack.</strong> A verified program can still stop early because of that.</li>
+<li><strong>Any promise about speed or memory use,</strong> or about secrets leaking through timing.</li>
+<li><strong>Trust in nothing.</strong> Some of the tools are trusted and not proved. The part that reads your source code is one of them, and its authors say that it silently miscompiles some programs.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">This is a research preview</p>
+<p>The repository says that it is not maintained and takes no contributions. Nobody has done a security audit of it. Learn from it and enjoy it, but don't put it in production.</p>
+</aside>
+
+<h2>Is it worth learning, then?</h2>
+
+<p>Yes, if you are curious about where programming may go. The ideas here are older and bigger than Rattle: contracts, invariants, measures, and proof by induction. You will meet them again in tools like Lean, Dafny and Verus. And writing a precise promise makes you better at ordinary programming too.</p>
+
+<quiz>
+<question>Your verified sorting function has the contract "the result is sorted". A colleague makes it return an empty list every time. Will it still verify?</question>
+<wrong>No. Rattle notices that the items are missing.</wrong>
+<wrong>No. Returning an empty list is undefined behavior.</wrong>
+<right>Yes. An empty list is sorted.</right>
+<why>The proof shows that the code meets the contract, and an empty list does meet this one. The contract forgot to say that the items have to be the same. Choosing good contracts is your job, and you will practise it in <a href="#weak-contracts">Weak contracts</a>.</why>
+</quiz>

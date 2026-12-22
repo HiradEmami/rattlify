@@ -1,0 +1,61 @@
+<p class="goal">وصف تغيير يطرأ على بيانات مُستعارة داخل العقد.</p>
+
+<p>المرجع يشير إلى شيء ما، وذلك الشيء قد يتغير. لذلك يحتاج العقد إلى تحديد <em>متى</em> ينظر إليه.</p>
+
+<table>
+<tr><th>المُعامِل</th><th>في العقد</th><th>المعنى</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>القيمة نفسها</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>ما يشير إليه</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>ما كان يشير إليه لحظة استدعاء الدالة</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>ما يوجد هناك عند انتهاء الاستعارة</td></tr>
+</table>
+
+<p>إليك دالة تغيّر موضعاً واحداً في مصفوفة:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>«يجب أن تعطي فهرساً ضمن نطاق القائمة كما هي الآن. وبعد ذلك، تصبح القائمة هي القائمة القديمة مع وضع <code>value</code> في الموضع <code>index</code>».</p>
+
+<h2>اذكر ما يبقى على حاله</h2>
+
+<p>انظر إلى ما <em>لا</em> يقوله بند <code>ensures</code>. فهو لا يقول «العنصر عند <code>index</code> هو <code>value</code>». فهذا صحيح، لكنه ضعيف، لأنه سيسمح للدالة بمسح كل العناصر الأخرى.</p>
+
+<p>عندما ينص العقد على أن القائمة الجديدة <strong>بأكملها</strong> تساوي شيئاً محدداً، فإنه يثبّت أيضاً كل ما لم يتغير. وهذه عادة جيدة: عندما تعدّل دالة شيئاً ما، صِف الحالة الجديدة كلها لا الجزء الذي كنت تفكر فيه فحسب.</p>
+
+<exercise>
+<h2>تمرين: اكتشف الثغرة</h2>
+
+<p>كتب أحدهم عقداً لدالة تُفرغ قائمةً وتعيد عدد العناصر التي كانت فيها.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>ما الذي نسيه؟</p>
+
+<solution>
+<p>لم يذكر شيئاً عن <code>items.new</code>. فدالة تعيد الطول وتترك القائمة ممتلئة ستنجح في هذا العقد. ويصلح ذلك إضافة بند ثانٍ:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>في بند <code>requires</code>، أي تعبير يمكنك استخدامه مع مُعامِل من نوع <code>&amp;mut</code> اسمه <code>list</code>؟</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why>يتعلق بند <code>requires</code> بلحظة الاستدعاء، لذا لا معنى إلا لـ <code>old</code>. أما <code>new</code> فليست معروفة بعد، و<code>now</code> مخصصة للمرجع العادي <code>&amp;</code>.</why>
+</quiz>

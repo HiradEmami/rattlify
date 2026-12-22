@@ -1,0 +1,66 @@
+<p class="goal">listar o que o Rattle vai perguntar sobre uma linha de aritmética.</p>
+
+<p>Na maioria das linguagens, <code>a + b</code> pode dar errado em silêncio. O resultado pode não caber e, aí, o número dá a volta ou o programa para.</p>
+
+<p>O Rattle puro segue outro caminho. Ele não confere nada enquanto o programa roda e, <strong>em vez disso, pede uma prova a você</strong>.</p>
+
+<table>
+<tr><th>Você escreve</th><th>Você precisa mostrar</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>O resultado cabe no tipo</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> não é zero, e o resultado de <code>a / b</code> cabe</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> não é negativo e é menor que o número de bits</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> está dentro da lista</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>O intervalo está dentro da lista e, para texto, não corta um caractere ao meio</td></tr>
+<tr><td><code>n as u8</code></td><td>O número cabe no tipo menor</td></tr>
+<tr><td><code>x + y</code> com <code>f64</code></td><td>O resultado não é NaN</td></tr>
+</table>
+
+<p>Cada um desses casos vira uma meta com um nome como <code>overflow_add-sum</code> ou <code>in_bounds-items</code>. Na aritmética, a última parte costuma ser a variável que recebe o resultado. Em um índice, é a lista que você está acessando.</p>
+
+<h2>Menos trabalho do que parece</h2>
+
+<p>Muitas vezes, a resposta é óbvia pelo código ao redor e, então, o compilador ou a tática padrão a encontra.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Conte as perguntas: <code>i - 1</code> não pode ficar abaixo de zero, e tanto <code>i - 1</code> quanto <code>i</code> precisam estar dentro da lista. Todas as três decorrem do laço. <code>1..bytes.len()</code> é como <code>range(1, len(bytes))</code> em Python: <code>i</code> começa em 1 e para logo antes do comprimento. Um <code>for</code> sobre um intervalo já conhece sozinho os limites do seu contador.</p>
+
+<exercise>
+<h2>Exercício: conte as metas</h2>
+
+<p>Quais operadores nesta função precisam de uma justificativa e qual é a justificativa de cada um?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Dois deles:</p>
+
+<ul>
+<li><code>total / people</code> precisa que <code>people</code> seja diferente de 0.</li>
+<li>O <code>+</code> precisa que a soma caiba em um <code>u32</code>.</li>
+</ul>
+
+<p>Nada na função torna nenhum dos dois verdadeiro, então ambas as metas ficam abertas. A próxima lição mostra o que fazer.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Por que o Rattle puro não confere <code>a[i]</code> enquanto o programa roda?</question>
+<wrong>Porque um índice ruim devolve 0, e isso não faz mal</wrong>
+<wrong>Porque a lista cresce sozinha quando <code>i</code> é grande demais</wrong>
+<right>Porque a compilação só passa com uma prova de que <code>i</code> está dentro do intervalo</right>
+<why>A verificação seria tempo desperdiçado. A prova mostra que isso nunca poderia falhar.</why>
+</quiz>

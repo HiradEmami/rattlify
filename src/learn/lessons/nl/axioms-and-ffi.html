@@ -1,0 +1,36 @@
+<p class="goal">achterhalen wat een geverifieerd programma aanneemt.</p>
+
+<h2>Axioma’s</h2>
+
+<p>Een <strong>axioma</strong> is een bewering die zonder bewijs als waar wordt aangenomen. Standaard staat Rattle er geen enkele toe. Voor sommige soorten wiskunde heb je een of twee bekende axioma’s nodig, en dan vermeld je die in het Bazel-bestand:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>Het eerste zegt dat elke bewering waar of onwaar is. Het tweede is het keuzeaxioma. Iedereen die jouw crate gebruikt moet ze ook vermelden, zodat ze niet ongemerkt kunnen binnensluipen. Wanneer een programma wordt geverifieerd, worden al zijn axioma’s afgedrukt.</p>
+
+<h2>Code uit andere talen</h2>
+
+<p>Je kunt een functie aanroepen die in C is geschreven. Rattle kan er niet in kijken, dus neemt het het contract van die functie <strong>als axioma</strong> aan. Het gelooft wat jij hebt geschreven.</p>
+
+<aside class="warn">
+<p class="lead">Eén verkeerde regel is genoeg</p>
+<p>Als het contract van één externe functie niet klopt, vervalt elke belofte van het hele programma, inclusief geheugenveiligheid. Houd zulke contracten schaars, kort en bescheiden.</p>
+</aside>
+
+<p>Bovendien reikt het bewijs bij externe code maar tot MIR. De stappen van daar naar het uiteindelijke programma worden dan ook vertrouwd.</p>
+
+<h2>Waar je moet kijken</h2>
+
+<p>Na een build vermeldt het bestand <code>NAME.verdict.axioms</code> alle axioma’s van een programma. Als het programma geen externe code heeft en het Bazel-bestand geen axioma’s noemt, bestaat zo’n bestand niet.</p>
+
+<p>Als iemand je een “geverifieerd” programma geeft, vertrouw dan niet op een meegestuurde lijst. Bouw het programma zelf opnieuw en lees daarna de lijst.</p>
+
+<quiz>
+<question>Een geverifieerd programma roept een C-bibliotheek aan om afbeeldingen uit te pakken. Wat weet je erover?</question>
+<right>Het heeft geen geheugenbugs, <em>als</em> het contract dat voor de C-bibliotheek is geschreven waar is.</right>
+<wrong>Het heeft geen geheugenbugs, want het hele programma is door de build gekomen, inclusief de bibliotheek.</wrong>
+<wrong>Helemaal niets. Eén aanroep naar C-code maakt elk bewijs in het programma waardeloos.</wrong>
+<why>De C-code zelf wordt nooit gecontroleerd. Het contract ervan is een aanname waarop al het andere rust.</why>
+</quiz>

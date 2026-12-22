@@ -1,0 +1,66 @@
+<p class="goal">list what Rattle will ask about a line of arithmetic.</p>
+
+<p>In most languages, <code>a + b</code> can silently go wrong. The result may not fit, and then the number wraps around or the program stops.</p>
+
+<p>Plain Rattle takes another way. It checks nothing while the program runs, and <strong>asks you for a proof instead</strong>.</p>
+
+<table>
+<tr><th>You write</th><th>You have to show</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>The result fits in the type</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> isn't zero, and the result of <code>a / b</code> fits</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> isn't negative, and is less than the number of bits</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> is inside the list</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>The range is inside the list, and for text it doesn't cut a character in two</td></tr>
+<tr><td><code>n as u8</code></td><td>The number fits in the smaller type</td></tr>
+<tr><td><code>x + y</code> with <code>f64</code></td><td>The result isn't NaN</td></tr>
+</table>
+
+<p>Each of these becomes a goal with a name like <code>overflow_add-sum</code> or <code>in_bounds-items</code>. For arithmetic, the last part is usually the variable that gets the result. For an index, it is the list that you look into.</p>
+
+<h2>Less work than it seems</h2>
+
+<p>Often the answer is obvious from the code around it, and then the compiler or the default tactic finds it.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Count the questions: <code>i - 1</code> must not go below zero, and <code>i - 1</code> and <code>i</code> must both be inside the list. All three follow from the loop. <code>1..bytes.len()</code> is like <code>range(1, len(bytes))</code> in Python: <code>i</code> starts at 1 and stops just before the length. A <code>for</code> over a range knows the limits of its counter by itself.</p>
+
+<exercise>
+<h2>Exercise: Count the goals</h2>
+
+<p>Which operators in this function need a reason, and what is the reason for each?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Two of them:</p>
+
+<ul>
+<li><code>total / people</code> needs <code>people</code> to be something other than 0.</li>
+<li>The <code>+</code> needs the sum to fit in a <code>u32</code>.</li>
+</ul>
+
+<p>Nothing in the function makes either of them true, so both goals stay open. The next lesson shows what to do.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Why does plain Rattle not check <code>a[i]</code> while the program runs?</question>
+<wrong>Because a bad index gives 0, and that does no harm</wrong>
+<wrong>Because the list grows by itself when <code>i</code> is too large</wrong>
+<right>Because the build only passes with a proof that <code>i</code> is in range</right>
+<why>The check would be wasted time. The proof shows that it could never fail.</why>
+</quiz>

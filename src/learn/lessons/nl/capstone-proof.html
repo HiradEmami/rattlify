@@ -1,0 +1,84 @@
+<p class="goal">de crate afmaken en testen of de bewijzen echt iets betekenen.</p>
+
+<p>Hier is het volledige bewijsbestand:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Waarom deze twee lemma’s?</h2>
+
+<p>Denk aan één ronde van <code>small</code>. Ervoor wordt <code>kept</code> samengevoegd met het antwoord voor <code>x ∷ rest</code>. Erna is <code>x</code> verplaatst van het rechterdeel naar het einde van het linkerdeel. Om te zien dat er niets is veranderd, moet de tactiek weten dat je de haakjes mag verplaatsen: <code>(a ++ b) ++ c</code> is gelijk aan <code>a ++ (b ++ c)</code>. Dat is <code>append_assoc</code>. Aan het einde is het rechterdeel leeg, en <code>append-nil</code> zegt dat samenvoegen met een lege lijst niets verandert.</p>
+
+<h2>Het ene doel dat overblijft</h2>
+
+<p>De tactiek lost alles op behalve één doel: de clausule <code>miss</code> van <code>find</code>. De naam, <code>find-returns-clause-miss</code>, vertelt je waar het vandaan komt. Het gaat over de functie <code>find</code>, op het punt waar die terugkeert, voor de clausule met de naam <code>miss</code>. In <a href="#goals-and-answers">hoofdstuk 6</a> vulde je een <code>record</code> in met alle doelen van een functie. Je kunt ook één doel apart beantwoorden, op naam, zoals hier. Het antwoord is een functie, en de invoer volgt de clausule van links naar rechts:</p>
+
+<ul>
+<li><code>known</code> is wat er op dat punt bekend is.</li>
+<li><code>_</code> is het feit dat het resultaat <code>None</code> is. Het antwoord heeft dat niet nodig.</li>
+<li><code>i</code> is de positie.</li>
+<li><code>found</code> is de bewering dat de sleutel <em>wel</em> op positie <code>i</code> staat. Om <code>≢</code> te bewijzen, neem je <code>≡</code> aan en laat je zien dat dit onmogelijk is.</li>
+</ul>
+
+<p>Het antwoord zegt dus: “Stel dat de sleutel op positie <code>i</code> staat. Neem de invariant voor <code>i</code>, voeg de feiten uit de bibliotheek over elementen in lijsten toe, en je krijgt een tegenspraak.”</p>
+
+<h2>Maak het nu stuk</h2>
+
+<p>Een bewijs is alleen iets waard als het faalt bij verkeerde code. Probeer deze wijzigingen één voor één uit en voer na elke wijziging <code>.dev</code> uit. Bij de laatste levert oude bewijstekst die je laat staan foutmeldingen op over namen die niet meer bestaan.</p>
+
+<table>
+<tr><th>Wijziging</th><th>Wat er moet gebeuren</th></tr>
+<tr><td><code>x &lt; limit</code> wordt <code>x &lt;= limit</code></td><td><code>small</code> heeft een open doel. De nieuwe code bewaart ook getallen die gelijk zijn aan de limiet.</td></tr>
+<tr><td><code>i += 1</code> wordt <code>i += 2</code></td><td><code>find</code> heeft een open doel. De helft van de posities is nooit bekeken.</td></tr>
+<tr><td>Verwijder de clausule <code>miss</code> en geef direct <code>None</code> terug, zonder lus. Verwijder daarna ook wat de bewijzen zeggen over <code>find</code>: de invariant, het antwoord voor <code>miss</code> en de twee namen die ze importeren, <code>find-given</code> en <code>find-returns-clause-miss-goal</code>. Behoud <code>small-given</code>, want <code>small</code> heeft die nog nodig.</td><td>De build <strong>slaagt</strong>. Nu zie je waar de clausule voor was.</td></tr>
+</table>
+
+<exercise>
+<h2>Oefening: Breid de crate uit</h2>
+
+<p>Voeg een derde functie toe, <code>count_small</code>, die teruggeeft <em>hoeveel</em> getallen kleiner zijn dan de limiet. Schrijf het contract zonder nieuwe spec. Bedenk daarna de invariant.</p>
+
+<hint>
+<p>Je hebt <code>below</code> al. Wat is de lengte van het resultaat daarvan?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>De invariant heeft dezelfde twee delen als <code>count_above</code> in <a href="#count-loop">hoofdstuk 8</a>: het aantal tot nu toe plus de lengte van <code>below</code> voor wat er over is, is het eindantwoord, en <code>count</code> plus het aantal resterende elementen is hoogstens de lengte van de lijst.</p>
+
+<p>Misschien heb je geen nieuw lemma nodig. De standaardtactiek weet al dat de lengte van twee samengevoegde lijsten de som van hun lengtes is. Als er toch een doel open blijft, lees het dan en vraag je af welk feit er ontbreekt.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Je hebt <code>i += 1</code> veranderd in <code>i += 2</code>, en het doel over de invariant blijft open. Waarom?</question>
+<wrong>De lus eindigt niet meer, dus de maat klopt niet.</wrong>
+<wrong><code>i</code> wordt te groot voor een <code>usize</code> aan het einde van een lange lijst.</wrong>
+<right>Er is een positie overgeslagen, dus niemand weet of de sleutel daar niet staat.</right>
+<why>De invariant zegt “geen enkele positie vóór <code>i</code> bevat de sleutel”. Na een sprong van 2 valt daar ook een positie onder die nooit is getest.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">repérer un contrat qui dit moins qu’il n’en a l’air.</p>
+
+<p>Tous ces pièges sont réels. Rattle accepte chacun d’eux <strong>sans avertissement</strong>.</p>
+
+<h2>1. Le nom qui correspond à tout</h2>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>L’intention était de dire « le résultat est <code>Some</code> de la constante <code>LIMIT</code> ». Mais dans un motif, <code>LIMIT</code> est une nouvelle variable, donc n’importe quel <code>Some</code> convient. Écris <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. La soustraction qui s’arrête à zéro</h2>
+
+<p><code>result ≡ a - b</code> promet <code>0</code> quand <code>b</code> est plus grand. Voir <a href="#values-in-clauses">Les valeurs Rattle dans un contrat</a>.</p>
+
+<h2>3. La division par zéro</h2>
+
+<p>Dans un contrat, <code>n / 0</code> vaut <code>0</code>. Un énoncé sur la moyenne d’une liste vide peut donc être « vrai » d’une manière que tu ne voulais pas.</p>
+
+<h2>4. Un double tiret</h2>
+
+<p><code>--</code> commence un commentaire en AnTT. Tout ce qui suit sur cette ligne disparaît.</p>
+
+<h2>5. Des valeurs dans lesquelles un contrat ne peut pas voir</h2>
+
+<p>Rust possède quelques types dont le contenu peut changer même quand tu ne détiens qu’un simple <code>&amp;</code>. <code>Cell</code> et <code>RefCell</code> en font partie. Un <code>Mutex</code>, qui est un verrou autour d’une valeur, en est un autre. Un contrat ne peut regarder à l’intérieur d’aucun de ces types. Deux valeurs de ce type paraissent égales, quel que soit leur contenu. Ainsi, <code>result ≡ a</code> ne prouve rien sur leur contenu. (Un <code>Box&lt;T&gt;</code> ne pose pas problème : un contrat voit le <code>T</code> qu’il contient.)</p>
+
+<h2>6. Une condition impossible</h2>
+
+<p>Si personne ne peut satisfaire un <code>requires</code>, tout est vrai à l’intérieur de la fonction.</p>
+
+<h2>Comment te protéger</h2>
+
+<ul>
+<li>Pour chaque clause, dis à voix haute ce que le code le plus paresseux pourrait faire. (<a href="#weak-contracts">Tu connais déjà cette règle.</a>)</li>
+<li>Casse volontairement le corps de la fonction, et vérifie que la compilation échoue.</li>
+<li>Fais relire ton dossier <code>specs</code> par quelqu’un d’autre. Il est court, et c’est justement le but.</li>
+</ul>
+
+<exercise>
+<h2>Exercice : repère le problème</h2>
+
+<p>Qu’est-ce qui ne va pas dans ce contrat pour une fonction qui partage de l’argent entre plusieurs personnes ?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Pour <code>people = 0</code>, le contrat dit que le résultat vaut <code>0</code>, puisque la division par zéro donne 0 en AnTT. Quelqu’un qui l’appelle sans personne avec qui partager obtient 0, comme si tout allait bien, et l’argent n’est pris en compte nulle part.</p>
+
+<p>De plus, le reste disparaît sans rien dire : 10 partagé entre 3 donne 3 chacun, et il reste 1. Un meilleur contrat a <code>requires { 0 &lt; people }</code> et renvoie aussi le reste.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Lequel de ces cas déclenche un avertissement de Rattle ?</question>
+<wrong>Le nom d’une constante dans un motif</wrong>
+<wrong>Un contrat trop faible</wrong>
+<right>Aucun de ces cas, car Rattle reste silencieux</right>
+<why>Rattle accepte sans avertissement le nom d’une constante dans un motif, tout comme un contrat trop faible. C’est pour cela que la liste de vérification compte autant.</why>
+</quiz>

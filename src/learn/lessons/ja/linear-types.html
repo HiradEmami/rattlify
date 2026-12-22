@@ -1,0 +1,51 @@
+<p class="goal">ある値がスコープを抜けてよいかどうかを予測します。</p>
+
+<p>変数は、自分が作られたブロック <code>{ … }</code> の終わりまで存在します。そこで変数は<strong>スコープを抜けます</strong>。Rust ではそのあと値のことを忘れてかまいません。Rust が後片づけしてくれるからです。ふつうの Rattle では、<strong>型がそう許していない限り、忘れることはできません</strong>。</p>
+
+<table>
+<tr><th>種類</th><th>指定のしかた</th><th>値にできること</th></tr>
+<tr><td><strong>線形型（Linear）</strong></td><td>自分で作った型のデフォルト</td><td>ちょうど1回使い切る。失うとエラーになる。</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>スコープを抜けさせてよい。Rust と同じく後片づけされる。</td></tr>
+<tr><td><strong>Copy</strong></td><td>数値などの <code>Copy</code> 型</td><td>好きなだけコピーでき、忘れてもよい。</td></tr>
+</table>
+
+<h2>どうして線形型が欲しいのか？</h2>
+
+<p>忘れてはいけないものがあるからです。提出しなければならないチケットや、完了させるか取り消さなければならない支払いを思い浮かべてみてください。線形型を使うと、コンパイラが忘れ物がないか教えてくれます。図書館の本のようなものです。手元に置く、貸す、返すことはできますが、最初から借りていなかったことにはできません。</p>
+
+<h2>見かけることになるエラー</h2>
+
+<p>これはコンパイラのテストに載っている、実際のエラーメッセージです：</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>この関数は値を受け取って、そのまま終わります。そのため値が失われてしまいます。エラーメッセージは対処法も教えてくれます：</p>
+
+<ul>
+<li><strong>次に渡す。</strong>返すか、別の相手に渡します。</li>
+<li><strong><code>Drop</code> を導出する。</strong>自分で作った型で、忘れても問題ない場合です。</li>
+<li><strong>境界を付ける。</strong>型が任意の型を表す <code>T</code> の場合です：<code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>。この <code>T: Drop</code> の部分を<strong>境界</strong>と呼びます。破棄できる型なら何でも受け付ける、という意味です。</li>
+</ul>
+
+<p>自分で作る構造体のほとんどは、2番目の方法で問題ありません：</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>ふつうの Rattle で <code>struct Point { x: u32, y: u32 }</code> と書き、ある関数がそれを作って無視したとします。何が起きますか？</question>
+<wrong>Rust と同じく、関数の終わりで後片づけされる。</wrong>
+<right><code>Point</code> は線形型なので、ビルドが失敗する。</right>
+<wrong>関数の終わりでプログラムがパニックする。</wrong>
+<why>自分で作った型は、別に指定しない限り線形型になります。<code>#[derive(Drop)]</code> を付ければ Rust と同じように動きます。Rust 方言では、それが自動で行われます。</why>
+</quiz>

@@ -1,0 +1,75 @@
+<p class="goal">sacar invariantes en papel antes de escribir nada de AnTT.</p>
+
+<p>La parte difícil es la idea y no la sintaxis. Así que esta práctica va en palabras normales.</p>
+
+<h2>Un método que funciona</h2>
+
+<ol>
+<li>Recorre el bucle en papel con 3 o 4 elementos y apunta las variables tras cada vuelta.</li>
+<li>Di con palabras qué significan: «<code>best</code> es el elemento más grande <em>hasta ahora</em>».</li>
+<li>Comprueba: ¿se cumple antes de la primera vuelta? ¿Sigue cumpliéndose después de una? ¿Da el resultado al final?</li>
+</ol>
+
+<exercise>
+<h2>Ejercicio: el elemento más grande</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Encuentra un invariante lo bastante fuerte para demostrar que cada elemento es como máximo el resultado. ¿De qué elementos debería hablar?</p>
+
+<solution>
+<p>«Cada elemento que <strong>ya hemos visto</strong> es como máximo <code>best</code>.»</p>
+
+<ul>
+<li>Antes de la primera vuelta no hemos visto ninguno, así que se cumple.</li>
+<li>Una vuelta mira <code>x</code>. Después <code>best</code> es al menos <code>x</code>, y nunca disminuye, así que todos los elementos anteriores también siguen cumpliendo.</li>
+<li>Al final hemos visto todos los elementos.</li>
+</ul>
+
+<p>Un error común es decir «cada elemento es como máximo <code>best</code>». Eso es lo que queremos al final, pero es falso a mitad del bucle.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Ejercicio: partir por la mitad</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Cuenta cuántos dígitos binarios tiene un número (y devuelve 0 para 0). ¿Cuál es una medida para este bucle?</p>
+
+<hint>
+<p>¿Qué variable se hace más pequeña en cada vuelta mientras se cumple la condición del bucle?</p>
+</hint>
+
+<solution>
+<p>La propia <code>n</code>. Mientras <code>n</code> sea mayor que 0, su mitad (redondeada hacia abajo) es menor que <code>n</code>. Aquí la condición importa: para 0, la mitad es 0, y eso no es menor. Pero entonces el bucle ya ha terminado.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>La meta <code>loop-i-preserved</code> sigue abierta, y tienes la seguridad de que el código está bien. ¿Cuál de estas puede ser la causa?</question>
+<wrong>La medida está mal, así que el bucle podría seguir para siempre.</wrong>
+<wrong>La táctica se quedó sin tiempo, y un ordenador más rápido lo resolvería.</wrong>
+<right>El invariante es cierto, pero demasiado débil para demostrarse a sí mismo en la siguiente vuelta.</right>
+<why>«Preserved» significa que el invariante <em>antes</em> de una vuelta tiene que bastar para demostrarlo <em>después</em> de la vuelta. Si no basta, añade el hecho que falta. Si en papel sí basta, puede que la táctica necesite un lema tuyo.</why>
+</quiz>

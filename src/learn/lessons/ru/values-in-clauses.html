@@ -1,0 +1,54 @@
+<p class="goal">переводить типы Rattle в их аналоги в AnTT.</p>
+
+<p>Контракт не видит байты и указатели. Он видит математическое значение за ними.</p>
+
+<table>
+<tr><th>В коде</th><th>В контракте</th><th>На что обратить внимание</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Натуральное число, <code>ℕ</code></td><td><code>-</code> останавливается на 0, поэтому <code>3 - 5</code> равно <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Целое число, <code>ℤ</code></td><td>У него свои знаки: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Само по себе это не утверждение. Пиши <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Список</td><td><code>xs.len()</code> записывается как <code>length xs</code>. Если <code>xs</code> имеет тип <code>&amp;</code>, пиши <code>length xs.now</code>. Если это <code>&amp;mut</code>, пиши <code>length xs.old</code> или <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Просто <code>T</code></td><td>Обёртка невидима</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Список его байтов</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Пара, с <code>.0</code> и <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Здесь помогает мало инструментов. См. <a href="#floats-simd">Числа с плавающей точкой</a>.</td></tr>
+</table>
+
+<h2>Вычитание останавливается на нуле</h2>
+
+<p>На этом спотыкаются все. Натуральные числа не бывают отрицательными, поэтому в AnTT <code>3 - 5</code> равно <code>0</code>. Деление на ноль тоже даёт <code>0</code>. Посмотри на этот контракт:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Выглядит нормально. Но если <code>amount</code> больше, чем <code>balance</code>, контракт обещает <code>0</code>, и клиент получает бесплатные деньги. Если это не то, чего ты хочешь, так и скажи: через <code>requires { amount ≤ balance }</code> или через результат, который может быть ошибкой.</p>
+
+<h2><code>bool</code> — не утверждение</h2>
+
+<p><code>a &lt; 3</code> в контракте — это <strong>утверждение</strong>, то, что можно доказать. <code>true</code> в коде — это <strong>значение</strong>. Чтобы их связать, используй сравнение, которое возвращает <code>Bool</code>:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> — это «меньше» в виде функции, возвращающей <code>Bool</code>. Его родственники — <code>leb</code> («не больше») и <code>eqb</code> («равно»).</p>
+
+<quiz>
+<question>Контракт гласит <code>result ≡ a - b</code>, и функцию вызывают с <code>a = 2</code> и <code>b = 7</code>. Какой результат она обещает?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Никакого. Вычитание — это ошибка.</wrong>
+<why>Для беззнаковых чисел в контракте используются натуральные числа, где вычитание останавливается на 0.</why>
+
+<question>Как записать «в списке, на который указывает <code>items: &amp;[u32]</code>, 4 элемента»?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> — это ссылка, поэтому чтобы добраться до списка, нужен <code>.now</code>. Методы вроде <code>.len()</code> в контракте не существуют.</why>
+</quiz>

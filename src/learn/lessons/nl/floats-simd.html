@@ -1,0 +1,26 @@
+<p class="goal">weten wat je kunt verwachten als je dingen bewijst over <code>f64</code>.</p>
+
+<h2>Kommagetallen</h2>
+
+<p>Kommagetallen, zoals <code>f64</code>, zitten vaak alleen in de buurt van de echte waarde. Bijvoorbeeld: 2,0 wordt precies opgeslagen, maar 0,1 niet. Ze hebben ook een vreemde gast die <strong>NaN</strong> heet, “geen getal”, die je krijgt bij dingen zoals nul gedeeld door nul.</p>
+
+<p>In gewoon Rattle vraagt elke <code>+</code>, <code>-</code>, <code>*</code> en <code>/</code> op kommagetallen je om aan te tonen dat het resultaat geen NaN is. En een invoer kan zelf al NaN <em>zijn</em>, dus zelfs <code>a * 2.0</code> is eerst een open doel. Je hebt twee uitwegen:</p>
+
+<ul>
+<li>Zeg in een <code>requires</code> wat je over de invoer weet.</li>
+<li>Gebruik het type <code>MaybeNan&lt;f64&gt;</code>, dat NaN toestaat en niets vraagt.</li>
+</ul>
+
+<p>De standaardtactiek weet niets over kommagetallen, dus bewijzen daarover zijn lastig. Tel waar het kan met gehele getallen, net als de bank die zijn geld in centen bijhield.</p>
+
+<h2>Vectoren</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> bevat <code>N</code> getallen, en je bewerkt ze allemaal met één bewerking. De processor kan er vaak veel tegelijk verwerken in één instructie. Dat maakt code snel. De operatoren stellen geen vragen: gehele getallen slaan om, en kommagetallen kunnen NaN worden. In een contract is zo’n vector de lijst van zijn onderdelen.</p>
+
+<quiz>
+<question>Waarom is <code>a * 2.0</code> een open doel voor <code>a: f64</code>?</question>
+<wrong>Het resultaat kan te groot worden.</wrong>
+<right><code>a</code> kan al NaN zijn.</right>
+<wrong>2,0 kan niet precies worden opgeslagen.</wrong>
+<why>Niets zegt dat de invoer een echt getal is. Te groot is hier geen probleem, want kommagetallen worden dan “oneindig”, en dat is geen NaN.</why>
+</quiz>

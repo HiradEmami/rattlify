@@ -1,0 +1,44 @@
+<p class="goal">de clausule <code>canceled</code> lezen.</p>
+
+<p>Een <code>async</code>-functie kan pauzeren terwijl ze wacht en ander werk laten draaien. Dat roept een vraag op die veel talen negeren: <strong>wat als het programma het werk weggooit voordat het klaar is?</strong> Het werk wordt dan <em>gedropt</em>, en we zeggen dat het is <strong>geannuleerd</strong>.</p>
+
+<p>Rattle heeft daar een clausule voor:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Als het werk klaar is, heb je een kaartje, en staat de teller één hoger.</li>
+<li>Als het wordt geannuleerd, blijft de teller zoals hij was.</li>
+</ul>
+
+<p>Er is dus geen derde geval waarin de teller wel omhoogging, maar niemand het kaartje kreeg. Kijk naar de code om te zien waarom. De enige pauze, <code>.await</code>, staat vóór de verandering.</p>
+
+<exercise>
+<h2>Oefening: Maak het stuk</h2>
+
+<p>Stel dat iemand de regel <code>*next += 1;</code> boven de <code>.await</code> zet. Welke clausule is dan niet meer te bewijzen?</p>
+
+<solution>
+<p><code>canceled</code>. Als het werk tijdens de pauze wordt geannuleerd, is de teller al omhooggegaan, en heeft niemand het kaartje. In echte systemen zorgt dit soort bugs voor verloren stoelen, voorraad of geld, en tests vinden ze bijna nooit.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Wanneer geldt de clausule <code>canceled</code>?</question>
+<wrong>Wanneer de functie een panic krijgt voordat ze klaar is</wrong>
+<wrong>Wanneer de functie een fout teruggeeft</wrong>
+<right>Wanneer het werk wordt gedropt voordat het klaar is</right>
+<why>Die zegt wat er waar is als het werk wordt weggegooid voordat het af is, zelfs als het nooit is begonnen.</why>
+</quiz>

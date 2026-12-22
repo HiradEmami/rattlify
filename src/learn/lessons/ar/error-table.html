@@ -1,0 +1,34 @@
+<p class="goal">البحث عن عَرَض خطأ ومعرفة سببه المعتاد.</p>
+
+<p>احتفظ بهذه الصفحة للرجوع إليها لاحقاً. ويضم المستودع <a href="repo:skills/rattle/references/errors.md">قائمة أطول</a>.</p>
+
+<table>
+<tr><th>ما تراه</th><th>السبب المعتاد</th><th>ما عليك فعله</th></tr>
+<tr><td>هدف مفتوح <code>result ≡ specs.f a</code> يبدو بديهياً</td><td>الدالة <code>f</code> مغلقة أمام البراهين</td><td>اكتب <code>abbrev pub f</code> في <code>specs/Lib.antt</code></td></tr>
+<tr><td>اسم غير موجود، حتى <code>ℕ</code> أو <code>≡</code></td><td>لم يُستورَد بعد</td><td>أضف سطر <code>from … use …</code></td></tr>
+<tr><td><code>a+b</code> غير موجود</td><td>مسافات ناقصة</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> ليس حقلاً</td><td>للحلقة اسم آخر</td><td>انظر إلى الأهداف المطبوعة، أو أعطِ الحلقة تسمية</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>خلط بين أعداد بإشارة وأخرى بلا إشارة</td><td>استخدم <code>&lt;ℤ</code> و<code>+ℤ</code> و<code>pos 5</code> للأعداد ذات الإشارة</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>استُخدمت قيمة <code>Bool</code> كعبارة منطقية</td><td>اكتب <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>القيمة خطية</td><td><code>#[derive(Drop)]</code>، أو <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>استخدمتَ <code>println!</code></td><td>أضف العلامة، وانقل العقد إلى دالة أخرى</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>هناك حقيقة ناقصة، أو أن المسألة ليست حساباً بسيطاً</td><td>اقرأ القيم التي يطبعها، أو جرّب <code>grind</code></td></tr>
+<tr><td>تبقى أهداف القوائم مفتوحة بعد إضافة عنصر</td><td>يعرف <code>auto</code> الأطوال فقط</td><td>أضف <code>append-nil</code> و<code>append_assoc</code></td></tr>
+<tr><td>ينجح البناء رغم أن الكود خاطئ</td><td>العقد ضعيف جداً</td><td>راجع <a href="#misleading">عقود مضلّلة</a></td></tr>
+</table>
+
+<h2>بعض عادات Rust التي ينبغي التخلّي عنها</h2>
+
+<ul>
+<li>في العقد، اكتب <code>max a b</code> لا <code>max(a, b)</code>، و<code>length xs.now</code> لا <code>xs.len()</code>.</li>
+<li>حدّد أنواع الأعداد في الحلقات: قد تصبح <code>let mut i = 0</code> من النوع <code>i32</code> إذا لم تحدّد خلاف ذلك.</li>
+<li>في كتلة <code>impl</code> لسمة، لا يمكنك إضافة <code>requires</code> أو <code>ensures</code>؛ ضعهما على السمة نفسها. أما في كتلة <code>impl</code> الخاصة بنوع معيّن فيمكنك ذلك.</li>
+</ul>
+
+<quiz>
+<question>تعثر برهان حول دالة مواصفات. الدالة <code>f</code> مُعرَّفة هكذا: <code>pub f : ℕ → ℕ</code>. ما أول ما تجرّبه؟</question>
+<wrong>إزالة <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>إعادة كتابة <code>f</code> في ملف البرهان</wrong>
+<why>دون <code>abbrev</code>، لا تستطيع البراهين خارج الملف النظر داخل تعريف <code>f</code>.</why>
+</quiz>

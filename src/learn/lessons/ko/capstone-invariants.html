@@ -1,0 +1,72 @@
+<p class="goal">두 반복문의 불변식을 찾기.</p>
+
+<p>두 반복문을 살펴보고 먼저 직접 생각해 보세요.</p>
+
+<exercise>
+<h2>연습: 쉬운 말로 찾아보기</h2>
+
+<ol>
+<li><code>small</code>에서 반복문이 도는 동안 <code>kept</code>에 대해 무엇을 말할 수 있나요?</li>
+<li><code>find</code>에서 <code>i</code> 앞의 위치들에 대해 무엇을 알고 있나요?</li>
+<li><code>find</code>에서 무엇이 점점 줄어드나요?</li>
+</ol>
+
+<hint>
+<p>첫 번째는 동전 저금통을 떠올려 보세요. 지금까지 모은 것과 앞으로 남은 것을 합친 모습이에요.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code> 뒤에 남은 부분에서 기준치보다 작은 숫자들을 이어 붙이면 전체 정답이 돼요.</li>
+<li>그중 어느 곳에도 찾는 키가 들어 있지 않아요.</li>
+<li>남은 위치의 개수, 즉 전체 길이에서 <code>i</code>를 뺀 값이에요.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>이제 AnTT로 적어 볼게요. 각 줄을 여러분이 생각한 말과 비교해 보세요.</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code>는 긴 가져오기 구문 블록을 대신 적은 거예요.)</p>
+
+<h2>첫 번째 불변식을 손으로 확인해 보기</h2>
+
+<p>리스트가 7, 2, 9, 4이고 기준치가 5라고 해 볼게요. 전체 정답은 <code>[ 2, 4 ]</code>예요.</p>
+
+<table>
+<tr><th>시점</th><th><code>kept</code></th><th>남은 부분에서 5 미만</th><th>합친 결과</th></tr>
+<tr><td>시작</td><td>비어 있음</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>7 다음</td><td>비어 있음</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>2 다음</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>9 다음</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>4 다음</td><td>2, 4</td><td>비어 있음</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>마지막 열은 절대 변하지 않으므로, 불변식은 매 차례마다 성립해요. 그리고 반복이 끝나면 <code>kept</code>가 곧 정답이 돼요.</p>
+
+<quiz>
+<question><code>small</code>에는 왜 측도가 없나요?</question>
+<right>리스트를 순회하는 <code>for</code> 반복문이라 저절로 끝나기 때문이에요.</right>
+<wrong><code>#[total]</code>이 아니라서 끝나는지 묻는 사람이 없기 때문이에요.</wrong>
+<wrong><code>Vec</code>을 반환하고, <code>Vec</code>을 반환하는 함수는 항상 끝나기 때문이에요.</wrong>
+<why><code>for</code> 반복문은 보통 측도가 필요 없어요. 하지만 전체 함수 안의 <code>while</code> 반복문에는 항상 측도가 필요해요.</why>
+</quiz>

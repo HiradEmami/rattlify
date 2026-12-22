@@ -1,0 +1,28 @@
+<p class="goal">een programma bewijzen, uitvoeren en weten hoe je ziet dat het bewijs is geslaagd.</p>
+
+<p>Blijf in de binnenste map <code>rattle</code> en voer uit:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>Het eerste commando bouwt een programma dat zijn invoer naar zijn uitvoer kopieert, dus je zou <code>hello</code> moeten zien. De eerste keer controleert Bazel ook de logica en de standaardbibliotheek, wat ongeveer 5 minuten duurt op 12 cores. Latere runs gaan veel sneller.</p>
+
+<h2>Waar is het bericht “bewezen”?</h2>
+
+<p>Dat is er niet, en dat verrast veel mensen. Een geslaagde build print meestal niets over de bewijzen. Het teken dat alles is bewezen, is dat <strong><code>bazel build</code> zonder fout is geëindigd</strong>, wat programmeurs exitstatus 0 noemen.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Kijk niet naar het uitvoerbare bestand als teken van succes. Na een mislukte build kan het bestand van je laatste geslaagde build er nog steeds staan.</p>
+
+<quiz>
+<question>Hoe weet je dat alle bewijzen zijn geslaagd?</question>
+<wrong>De build print het woord “verified”.</wrong>
+<right>De build eindigt met exitstatus 0.</right>
+<wrong>Er is een uitvoerbaar bestand aanwezig.</wrong>
+<why>Een oud uitvoerbaar programma kan zijn achtergebleven van een eerdere build, en een geslaagde build blijft stil. Ga uit van de exitstatus.</why>
+</quiz>

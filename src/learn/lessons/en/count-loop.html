@@ -1,0 +1,92 @@
+<p class="goal">write the invariant of a counting loop.</p>
+
+<p>This function counts the readings that are above a limit. Its spec, <code>above</code>, is the one from <a href="#lists-recursion">section 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Watch it run</h2>
+
+<p>Take the readings 5, 12, 9 and 20 with the limit 10. <code>count</code> is what we have so far. The spec can tell us how many are still to come.</p>
+
+<table>
+<tr><th>Moment</th><th><code>count</code></th><th>What is left</th><th><code>above 10</code> of what is left</th><th>Together</th></tr>
+<tr><td>Start</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>After 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>After 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>After 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>After 20</td><td>2</td><td>nothing</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>The last column never changes. <strong>That is the invariant:</strong> the count so far, plus the count of what is left, is the count of the whole list.</p>
+
+<h2>Write it down</h2>
+
+<p>Invariants go in their own file:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>The crate is called <code>spikes</code>, so its name is in the imports.</li>
+<li><code>count_above-given</code> is a form that the compiler made, like <code>max-needs</code> in <a href="#goals-and-answers">section 6</a>. <code>needs</code> is what you have to prove. <code>given</code> is what you have to give, here an invariant for the loop. Copy the <code>{𝓁, _}</code> as it is.</li>
+<li><code>loop-x</code> is the loop's name. A <code>for</code> loop is named after its variable, here <code>x</code>.</li>
+<li><code>λ now. …</code> gives you the variables as they are at that moment: <code>now.count</code>, <code>now.limit</code> and so on.</li>
+<li><code>now.readings.now</code> has the word <code>now</code> twice, with two meanings. The first one is the moment in the loop. The second one is the <code>.now</code> from <a href="#old-new-now">section 4</a>: <code>readings</code> is a reference, and <code>.now</code> is the list that it points to.</li>
+<li><code>now.x-iterator</code> is the list of what is left.</li>
+</ul>
+
+<p>After the <code>×</code> there is a second part: the count, plus the <em>number</em> of items left, is at most the length of the list. Why is that needed? Because of <code>count += 1</code>. It is a plus, so Rattle asks whether it fits. The length of a list always fits in a <code>usize</code>, and this says that <code>count</code> never gets past the length.</p>
+
+<p>With these two parts, the default tactic proves every goal.</p>
+
+<exercise>
+<h2>Exercise: What if you leave one out?</h2>
+
+<ol>
+<li>Without the second part, which goal stays open?</li>
+<li>Without the first part, which goal stays open?</li>
+</ol>
+
+<solution>
+<ol>
+<li>The goal about <code>count += 1</code>. The tactic no longer knows that <code>count</code> is at most the length of the list.</li>
+<li>The goal <code>returns</code>, since after the loop nobody knows what <code>count</code> has to do with the list.</li>
+</ol>
+
+<p>So each part of an invariant has a job. When a goal is open, ask which part should have helped it.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>At the end of the loop, <code>now.x-iterator</code> is the empty list. What does the first part of the invariant say then?</question>
+<wrong><code>count</code> is 0</wrong>
+<wrong>Nothing. The invariant is only for the middle.</wrong>
+<right><code>count + 0</code> equals the count of the whole list</right>
+<why><code>above limit []</code> is 0 by the first line of the spec. So <code>count</code> is exactly what the contract promises.</why>
+</quiz>

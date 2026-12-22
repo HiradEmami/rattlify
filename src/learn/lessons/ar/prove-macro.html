@@ -1,0 +1,45 @@
+<p class="goal">إدراج حقيقة مفيدة في منتصف دالة.</p>
+
+<p>أحياناً تحتاج عدة أهداف إلى الحقيقة الصغيرة نفسها. اكتبها داخل جسم الدالة باستخدام <code>prove!</code>. هذا المثال من اختبارات المصرّف:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>يضيف هذا السطر هدفاً اسمه <code>prove</code>. وبمجرد إثباته، يمكن لجميع الأهداف اللاحقة استخدامه باسم <code>known.prove</code>. هنا تحتاج علامة <code>+</code> إلى معرفة أن المجموع يتّسع داخل النوع <code>u8</code>، وهذا تماماً ما تقوله الحقيقة:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>الهدف <code>prove</code> حساب بسيط، لذلك ينجزه <code>omega</code>؛ فنصف 255 هو 127، ومجموع 127 + 127 هو 254.</li>
+<li>الهدف <code>overflow_add-result</code>، ومعناه «عملية الجمع هذه لا تسبب فيضاناً (overflow)»، يصبح حينها هو الحقيقة التي لدينا بالضبط.</li>
+</ul>
+
+<p>لا يُنفَّذ <code>prove!</code> أثناء التشغيل أبداً، كما أنه ليس جزءاً من العقد فلا يراه مستدعو الدالة. إنه مجرد ملاحظة للبرهان، مثل سطر وسط عملية حسابية تريد الإشارة إليه لاحقاً.</p>
+
+<exercise>
+<h2>تمرين: هل هذه الدالة صحيحة؟</h2>
+
+<p>لقد أُثبت أن <code>average</code> آمنة، وأنها لا تسبب فيضاناً أبداً. احسب <code>average(3, 5)</code> و<code>average(1, 1)</code> يدوياً. ماذا تلاحظ؟</p>
+
+<solution>
+<p>ناتج <code>average(3, 5)</code> هو <code>1 + 2 = 3</code>، لكن المتوسط الحقيقي هو 4. وناتج <code>average(1, 1)</code> هو <code>0 + 0 = 0</code>، لكن المتوسط الحقيقي هو 1.</p>
+
+<p>القسمة أولاً تُضيّع الأنصاف. البرهان سليم، لأن الدالة بلا عقد؛ وكل ما أُثبت هو أنها <em>آمنة</em>. ستصلحها في <a href="#average-practice">تمرين: متوسط صحيح</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>من يستطيع استخدام الحقيقة القادمة من <code>prove!</code>؟</question>
+<right>الأهداف اللاحقة في الدالة نفسها</right>
+<wrong>كل من يستدعي الدالة</wrong>
+<wrong>كل دالة في الحزمة نفسها</wrong>
+<why>إذا أردت إخبار مستدعي الدالة بشيء، فضعه في بند <code>ensures</code>.</why>
+</quiz>

@@ -1,0 +1,5003 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>خمس لغات، جسر واحد</title>
+<meta name="description" content="أرسل خمس لغات برمجة عبر جسر ينقصه لوح وشاهد ماذا تفعل كل واحدة منها.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&text=%E2%84%95%E2%89%A1%CE%BB%E2%86%92&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&text=%E2%86%A6%E2%A6%83%E2%A6%84%F0%9D%93%81&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap">
+<style>
+/* The looks of the bridge page. What is different on small, large and low screens stands in screens.css. */
+
+/* ---------- colours and letters ---------- */
+
+:root {
+  color-scheme: light dark;
+  --head: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --bg: #fff;
+  --ink: #2b1038;
+  --soft: #5c4568;
+  --first: #f3e9f7;
+  --plum: #2b1038;
+  --noon: #7cc8ff;
+  --gold: #ffc633;
+  --sunset: #ff9a5c;
+  --night: #14134a;
+  --dawn: #ffb3c6;
+  --pink: #c4145f;
+  --code: #1d0b29;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#ffffff, #1d0b29);
+    --ink: light-dark(#2b1038, #fff3f7);
+    --soft: light-dark(#5c4568, #d5bfe0);
+    --first: light-dark(#f3e9f7, #e6d5ee);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 var(--text);
+  overflow-x: clip;
+}
+/* some languages have very long words */
+:root:not(:lang(en)) body {
+  overflow-wrap: break-word;
+}
+/* but the name of a programming language stays in one piece */
+.cast button,
+.card h3 {
+  overflow-wrap: normal;
+}
+h1,
+h2,
+h3,
+.name,
+.res,
+.big {
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(36px, 5.4vw, 72px);
+}
+h2 {
+  font-size: clamp(30px, 4vw, 52px);
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+code,
+pre,
+.rv.out {
+  font-family:
+    "Fira Code", "STIX Two Math", ui-monospace, Menlo, Consolas, "Cambria Math", "Segoe UI Symbol", monospace;
+  font-variant-ligatures: none;
+}
+code,
+pre {
+  font-weight: 500;
+}
+.rv.out {
+  font-weight: 700;
+  font-size: 0.9em;
+  line-height: 0;
+  letter-spacing: -0.03em;
+}
+/* the colours of code: a word of the language, a type, a name, a mark, brackets and other signs */
+.ck {
+  color: #ff8db0;
+  font-weight: 700;
+}
+.ct {
+  color: #7cc8ff;
+}
+.cf {
+  color: #ffc633;
+}
+.ca {
+  color: #ff9a5c;
+}
+.cp {
+  color: #c9b3d6;
+}
+/* a name with a hyphen stays in one piece, and one very small letter becomes larger */
+.nb {
+  white-space: nowrap;
+}
+.el {
+  font-size: 1.25em;
+  line-height: 0;
+}
+
+/* ---------- used everywhere ---------- */
+
+/* the free space left and right of the content, also next to the camera of a phone */
+.pad {
+  padding-inline: max(16px, calc((100% - 1240px) / 2), 4vw);
+  padding-left: max(16px, calc((100% - 1240px) / 2), 4vw, env(safe-area-inset-left));
+  padding-right: max(16px, calc((100% - 1240px) / 2), 4vw, env(safe-area-inset-right));
+}
+/* two texts in the same place, and one of them is visible. So nothing jumps when they change */
+.swap {
+  display: grid;
+}
+.swap > * {
+  grid-area: 1/1;
+}
+.swap .good,
+.fixed .swap .bad {
+  visibility: hidden;
+}
+.fixed .swap .good {
+  visibility: visible;
+}
+.ghost {
+  visibility: hidden;
+}
+button {
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  min-height: 46px;
+  padding: 8px 20px;
+  border-radius: 14px;
+}
+button:focus-visible,
+a:focus-visible,
+canvas:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.btn {
+  background: var(--plum);
+  color: #fff;
+  box-shadow: 0 5px 0 #0007;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #0007;
+}
+.btn[aria-pressed="false"],
+.btn.alt {
+  background: #fff;
+  color: var(--plum);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+/* only for screen readers */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- the bridge ---------- */
+
+/* Wide screens: title, planks and five scenes next to each other, together as high as the window */
+.hero {
+  position: relative;
+}
+@media (min-width: 1100px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    height: clamp(660px, 100vh, 1200px);
+    height: clamp(660px, 100svh, 1200px);
+  }
+  .posters {
+    flex: 1;
+    min-height: 0;
+  }
+  .hero h1 {
+    font-size: min(4.1vw, 57px);
+  }
+}
+@media (min-width: 1700px) {
+  .hero h1 {
+    font-size: 72px;
+  }
+}
+@media (min-width: 1100px) and (max-height: 700px) {
+  .hero .cloud,
+  .hero .py .hi {
+    display: none;
+  }
+  .hero .top {
+    row-gap: 8px !important;
+  }
+  .hero {
+    height: max(580px, 100vh);
+    height: max(580px, 100svh);
+  }
+  .hero .top {
+    padding-block: 14px 0;
+    gap: 4px;
+  }
+  .hero .top p {
+    font-size: 16px;
+  }
+  .hero .ctl {
+    padding-block: 6px 14px;
+  }
+}
+
+/* title and planks */
+.top {
+  padding-block: clamp(20px, 3vw, 40px) 6px;
+  display: grid;
+  gap: 10px;
+}
+.top p {
+  font-size: clamp(17px, 1.4vw, 20px);
+  max-width: 64ch;
+  color: var(--soft);
+}
+.lead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px clamp(20px, 4vw, 60px);
+}
+.ctl {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  padding-block: 10px 18px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* only for small screens */
+.cast,
+.hint,
+.tt,
+.nm,
+.snd.ic,
+.edge,
+.narrow {
+  display: none;
+}
+/* The planks lie as in the drawing, and so do the faces: in all languages from left to right */
+.planks,
+.cast {
+  direction: ltr;
+}
+.planks {
+  position: relative;
+  display: flex;
+  gap: 5px;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.planks:active {
+  cursor: grabbing;
+}
+/* --d: how deep it gives way under a finger, --h: under the mouse. The last plank is missing */
+.plank {
+  --d: 0;
+  flex: none;
+  width: clamp(44px, 5vw, 60px);
+  min-height: 48px;
+  padding: 0;
+  border-radius: 6px;
+  background: #e0a15a;
+  color: #3b1c06;
+  font-size: 20px;
+  box-shadow: 0 5px 0 #8a5220;
+  transform: translateY(calc((var(--h, 0) + var(--d)) * 1px));
+  transition:
+    transform 0.16s cubic-bezier(0.3, 1.5, 0.6, 1),
+    background 0.15s;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+}
+.planks:active .plank {
+  cursor: grabbing;
+}
+.plank[aria-pressed="true"] {
+  background: #3b1c06;
+  color: #ffd9a8;
+  box-shadow: 0 5px 0 #000;
+}
+.plank:last-child {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+.plank:last-child[aria-pressed="true"],
+.plank.over:last-child {
+  background: var(--pink);
+  color: #fff;
+  outline-color: #fff8;
+}
+.plank.over:not(:last-child) {
+  background: #ffc987;
+}
+.plank.over[aria-pressed="true"]:not(:last-child) {
+  color: #3b1c06;
+}
+.plank.plank:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+}
+.snd {
+  margin-inline-start: auto;
+  background: none;
+  padding-inline: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* the scenes */
+.posters:focus {
+  outline: none;
+}
+.posters {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.poster {
+  position: relative;
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--s1);
+  color: var(--on);
+}
+.poster svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 210px;
+  background: linear-gradient(transparent, var(--deep) 62%);
+  opacity: 0.8;
+  pointer-events: none;
+}
+.poster .name,
+.poster figcaption,
+.poster .tt {
+  z-index: 1;
+  pointer-events: none;
+}
+/* always on the left, because the sun and the moon are on the right */
+.poster .name {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  font-size: clamp(25px, 2.3vw, 44px);
+}
+.poster figcaption {
+  position: absolute;
+  inset-inline: 18px 14px;
+  bottom: 16px;
+  color: #fff;
+  min-height: 7.6em;
+  font-size: clamp(16px, 1.15vw, 20px);
+  line-height: 1.35;
+}
+/* the result in large letters, and the sentence under it. They fall into place when the walker is there */
+.poster .res {
+  display: block;
+  font-size: clamp(25px, 2.1vw, 40px);
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.poster .why {
+  display: block;
+}
+.poster figcaption,
+.why {
+  text-wrap: pretty;
+}
+.rv,
+.why {
+  transition: opacity 0.25s;
+}
+.rv {
+  display: inline-block;
+  animation: land 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.wait .rv,
+.wait .why {
+  opacity: 0;
+  transition: none;
+  animation: none;
+}
+@keyframes land {
+  0% {
+    transform: translateY(-0.5em) scale(0.8);
+  }
+}
+/* the places on the bridge where you can click */
+.hit {
+  fill: #fff;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+/* The five languages and their hours of the day. Sky from --s1 to --s2, mountains --far, --mid and --near,
+   the depth of the canyon --deep, letters on the sky --on, and the walker: --c, darker --cd, lighter --cl */
+.ts {
+  --s1: #4fb3ff;
+  --s2: #d9f2ff;
+  --far: #93bdf0;
+  --mid: #5a90df;
+  --near: #1f55b8;
+  --deep: #0e2f78;
+  --on: #14264f;
+  --c: #2160e8;
+  --cd: #1443ae;
+  --cl: #86aeff;
+}
+.py {
+  --s1: #ffc21f;
+  --s2: #fff0ad;
+  --far: #f7cb69;
+  --mid: #e59c2c;
+  --near: #b1600c;
+  --deep: #6a3204;
+  --on: #46230a;
+  --c: #ef8a00;
+  --cd: #bb6400;
+  --cl: #ffc46b;
+}
+.rs {
+  --s1: #f4502a;
+  --s2: #ffcb85;
+  --far: #f0935f;
+  --mid: #cf4a24;
+  --near: #8d2113;
+  --deep: #4f0d0b;
+  --on: #3d0a08;
+  --c: #b3200f;
+  --cd: #7e1208;
+  --cl: #f0705c;
+}
+.c {
+  --s1: #14134a;
+  --s2: #5247ac;
+  --far: #413a9b;
+  --mid: #2f2a7d;
+  --near: #1c195a;
+  --deep: #0d0b33;
+  --on: #ffffff;
+  --c: #aaa6ff;
+  --cd: #7b76dd;
+  --cl: #e0deff;
+}
+.ra {
+  --s1: #ff86b0;
+  --s2: #ffe7d6;
+  --far: #f5adbd;
+  --mid: #dc6b95;
+  --near: #9c2b68;
+  --deep: #551040;
+  --on: #4a0f36;
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+
+.fact {
+  background: var(--plum);
+  color: #fff;
+  padding-block: 22px;
+  font-size: clamp(18px, 1.7vw, 22px);
+  line-height: 1.4;
+}
+.fact p {
+  max-width: 76ch;
+}
+
+/* ---------- the walkers ---------- */
+
+/* data-eye and data-m say which eyes and which mouth they have */
+.w [class|="e"] {
+  display: none;
+}
+.w[data-eye="open"] .e-open,
+.w[data-eye="wide"] .e-wide,
+.w[data-eye="shut"] .e-shut,
+.w[data-eye="x"] .e-x {
+  display: inline;
+}
+.w .m {
+  display: none;
+}
+.w[data-m="smile"] .m1,
+.w[data-m="o"] .m2,
+.w[data-m="flat"] .m3 {
+  display: inline;
+}
+/* the pupils follow your finger, see eyes.js */
+.pup {
+  transform: translate(var(--ex, 0), var(--ey, 0));
+  transition: transform 0.18s ease-out;
+}
+
+/* ---------- the coloured bands below the bridge ---------- */
+
+.band {
+  padding-block: clamp(40px, 6vw, 88px);
+  display: grid;
+  gap: clamp(20px, 2.6vw, 36px);
+}
+.say {
+  display: grid;
+  gap: 12px;
+  font-size: clamp(17px, 1.4vw, 19px);
+}
+.say p {
+  max-width: 62ch;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px clamp(20px, 4vw, 60px);
+  align-items: end;
+}
+.split .row {
+  margin-top: 8px;
+}
+
+/* ---------- the toll counters ---------- */
+
+#count {
+  background: var(--gold);
+  color: var(--plum);
+}
+.booths {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+.booth {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: stretch;
+  gap: 10px;
+  align-content: start;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.booth > svg {
+  width: min(100%, 130px);
+  height: 104px;
+  margin: 0 auto -14px;
+  display: block;
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  transform-origin: 50% 100%;
+}
+.booth:active > svg {
+  transform: scale(1.06, 0.88);
+}
+.box {
+  container-type: inline-size;
+  background: linear-gradient(#5a2a72, #2b1038);
+  border-radius: 16px;
+  padding: 12px 10px 14px;
+  box-shadow: 0 8px 0 #7a4b00;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  align-content: center;
+  min-height: 118px;
+  color: #fff;
+  position: relative;
+  font-size: 14px;
+  font-weight: 600;
+}
+/* A row of wheels with the digits 0 to 9, and each wheel shows one of them. --h is the height of a digit */
+.odo {
+  direction: ltr;
+  display: flex;
+  gap: 3px;
+  font:
+    700 34px/1 "Fira Code",
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  --h: 46px;
+}
+.odo.small {
+  font-size: 24px;
+  --h: 34px;
+}
+.odo.long {
+  font-size: 12px;
+  font-size: min(19px, calc((100cqi - 16px) / 13));
+  --h: 30px;
+  gap: 1px;
+}
+.dg {
+  height: var(--h);
+  width: 1.16em;
+  overflow: hidden;
+  background: linear-gradient(#cfc6d6, #fff 30%, #fff 70%, #cfc6d6);
+  color: #1b0a24;
+  border-radius: 5px;
+}
+.long .dg {
+  width: 0.8em;
+  border-radius: 3px;
+}
+.dg i {
+  display: block;
+  font-style: normal;
+  transition: transform 0.9s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.dg b {
+  display: grid;
+  place-items: center;
+  height: var(--h);
+  font-weight: 700;
+}
+.two {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.two > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.two > div > span {
+  width: 4.3em;
+  text-align: end;
+}
+html:not(:lang(en)) .two > div > span {
+  line-height: 1.1;
+  hyphens: auto;
+}
+/* the sticker that says: prove it */
+.lock {
+  position: absolute;
+  inset-inline-end: -6px;
+  bottom: -12px;
+  background: var(--pink);
+  color: #fff;
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-weight: 800;
+  transform: rotate(-6deg);
+  transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+  scale: 0;
+}
+.lock.on {
+  scale: 1;
+}
+/* what it says before and after */
+.booth p {
+  display: grid;
+  align-content: start;
+  line-height: 1.35;
+}
+.booth p > span {
+  grid-area: 1/1;
+}
+.then,
+.went .now {
+  visibility: hidden;
+}
+.went .then {
+  visibility: visible;
+}
+.booth p b {
+  display: block;
+  font-size: 19px;
+}
+
+/* ---------- the cactus contest ---------- */
+
+#judge {
+  background: var(--noon);
+  color: var(--plum);
+  padding-bottom: 0;
+}
+.show {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 24px clamp(20px, 4vw, 60px);
+  align-items: end;
+}
+.line {
+  direction: ltr;
+  background: var(--code);
+  color: #fff;
+  border-radius: 14px;
+  padding: 16px 18px;
+  font-size: clamp(14px, 2.2vw, 21px);
+  line-height: 1.6;
+}
+.line mark {
+  background: var(--gold);
+  color: var(--plum);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-weight: 700;
+}
+#cacti {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: 380px;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: visible;
+}
+#crown {
+  transition: transform 0.8s cubic-bezier(0.4, 1.5, 0.5, 1);
+  cursor: grab;
+  touch-action: none;
+}
+#crown.held {
+  transition: none;
+  cursor: grabbing;
+}
+.cac {
+  cursor: pointer;
+  transition: transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.cac.near {
+  transform: scale(1.05, 0.95);
+}
+.slab {
+  display: none;
+}
+/* the five judges with their signs, and the verdict below them */
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px clamp(4px, 2vw, 30px);
+  margin-top: 6px;
+  padding-bottom: 14px;
+}
+.jd {
+  width: clamp(98px, 17%, 200px);
+  text-align: center;
+  font-weight: 800;
+}
+.jd svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.desk {
+  background: var(--plum);
+  color: #fff;
+  padding-block: 18px 26px;
+  font-size: clamp(17px, 1.5vw, 20px);
+  min-height: 104px;
+}
+.jd .sign {
+  animation: up 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@keyframes up {
+  0% {
+    transform: translateY(34px);
+  }
+}
+
+/* ---------- the sky with 65,536 stars, and .day for the morning of the proof ---------- */
+
+#stars {
+  background: var(--night);
+  color: #fff;
+  transition:
+    background 1.6s,
+    color 0.8s;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+#stars.day {
+  background: #ff9fbd;
+  color: #3a0b2c;
+}
+#stars .btn {
+  background: var(--gold);
+  color: var(--plum);
+}
+#stars .btn.hot {
+  background: var(--pink);
+  color: #fff;
+}
+.sky {
+  position: relative;
+}
+.sky > canvas {
+  display: block;
+  width: 100%;
+  cursor: none;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.done .sky > canvas {
+  cursor: default;
+}
+/* the magnifying glass */
+.lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 116px;
+  height: 116px;
+  margin: -58px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  overflow: hidden;
+  background: #14134a;
+  box-shadow: 0 6px 22px #0008;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 0.15s,
+    scale 0.25s cubic-bezier(0.3, 1.7, 0.5, 1);
+  z-index: 2;
+}
+.lens.on {
+  opacity: 1;
+  scale: 1;
+}
+.lens canvas {
+  display: block;
+  width: 108px;
+  height: 108px;
+  image-rendering: pixelated;
+}
+.lens::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 27px;
+  height: 27px;
+  margin: -13.5px;
+  border: 2.5px solid var(--gold);
+  border-radius: 6px;
+}
+.day .lens {
+  opacity: 0;
+}
+/* around the bug once it is found */
+.ring {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #e1123f55;
+  box-shadow: 0 0 0 4px #e1123f;
+  pointer-events: none;
+}
+.ring b {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  background: #e1123f;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-size: 16px;
+}
+.stat {
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.4;
+  font-weight: 600;
+  min-height: 8.6em;
+  padding-block: 14px 12px;
+}
+.gauge {
+  margin-top: 18px;
+  height: 14px;
+  border-radius: 9px;
+  background: #fff3;
+  overflow: hidden;
+}
+.day .gauge {
+  background: #0002;
+}
+.gauge i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--gold);
+  min-width: 3px;
+  transition: width 0.5s;
+}
+.day .gauge i {
+  background: var(--pink);
+}
+/* the hills, .r1 behind .r2 */
+.ridge {
+  display: block;
+  width: 100%;
+  height: max(clamp(120px, 15vw, 210px), 13vw);
+  margin-top: -1px;
+  background: #4a3ea0;
+  transition: background 1.6s;
+}
+.ridge .r1 {
+  fill: #2f2a7d;
+  transition: fill 1.6s;
+}
+.ridge .r2 {
+  fill: #0d0b33;
+  transition: fill 1.6s;
+}
+.day .ridge {
+  background: #ffe2be;
+}
+.day .ridge .r1 {
+  fill: #dc6b95;
+}
+.day .ridge .r2 {
+  fill: #7c1c50;
+}
+
+/* ---------- the table: when do you find out? ---------- */
+
+/* .w0 is the column with the mistakes, .w1 to .w3 the three moments. .hd is a heading, .ln a row */
+.when {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.75fr);
+  border-radius: 26px;
+  overflow: hidden;
+  color: var(--plum);
+}
+.when > div {
+  position: relative;
+  padding: 14px clamp(8px, 1.4vw, 20px);
+}
+.hd {
+  font-synthesis: none;
+  font: 900 clamp(17px, 2vw, 27px)/1.1 var(--head);
+  padding-top: 20px !important;
+  text-wrap: balance;
+}
+.w0 {
+  background: var(--first);
+}
+.w1 {
+  background: var(--dawn);
+}
+.w2 {
+  background: var(--gold);
+}
+.w3 {
+  background: var(--night);
+  color: #fff;
+}
+.w0 b {
+  display: block;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.w0:not(.hd) {
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+/* a walker's head with its name */
+.heads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-content: center;
+  align-items: end;
+}
+.hdh {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.hdh svg {
+  display: block;
+  width: clamp(54px, 6vw, 84px);
+  height: auto;
+  margin: 0 auto 2px;
+}
+.hdh small {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+}
+.ln {
+  border-top: 3px solid #0001;
+}
+.w3.ln {
+  border-color: #fff2;
+}
+
+.note {
+  align-items: start;
+  font-size: 16.5px;
+  color: var(--soft);
+}
+
+/* ---------- what Rattle costs, and the sheets of code ---------- */
+
+#price {
+  background: var(--sunset);
+  color: var(--plum);
+}
+.sheets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: clamp(16px, 3vw, 44px);
+  align-items: start;
+}
+.sheet {
+  counter-reset: l;
+  background: #fff;
+  border-radius: 6px;
+  border-end-end-radius: 22px;
+  box-shadow: 0 12px 0 #b8501f;
+  overflow: hidden;
+}
+.sheet h3 {
+  font-size: clamp(22px, 2.2vw, 30px);
+  padding: 16px 20px 14px;
+}
+.sheet pre {
+  direction: ltr;
+  text-align: left;
+  margin: 0;
+  padding: 14px 12px 16px 0;
+  background: var(--code);
+  color: #fff;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* One row for each line of code: its number, then the code. A long line continues a little further in */
+.l {
+  display: grid;
+  grid-template-columns: 2.7em minmax(0, 1fr);
+  counter-increment: l;
+}
+.l::before {
+  content: counter(l);
+  content: counter(l) / "";
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 1em;
+  color: #a893b6;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.l > span {
+  padding-left: calc(var(--i) * 1ch);
+  text-indent: calc(var(--i) * -1ch);
+  text-wrap: pretty;
+}
+/* Rattle's code in its four parts, each with a label */
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+}
+.part + .part pre {
+  border-top: 2px solid #ffffff24;
+}
+.part > span {
+  padding: 14px 14px;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  align-self: stretch;
+  text-wrap: balance;
+}
+.g1 {
+  background: #fff;
+}
+.g2 {
+  background: #ffd9e5;
+}
+.g3 {
+  background: #ffe9b0;
+}
+.g4 {
+  background: #d8ecff;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 16px 4px;
+}
+.tabs button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 14px;
+  background: #f1e3f6;
+  font-size: 15px;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--plum);
+  color: #fff;
+}
+.left {
+  display: grid;
+  gap: 34px;
+}
+.left pre {
+  min-height: calc(6.4em + 30px);
+}
+/* three large numbers */
+.figs {
+  display: grid;
+  gap: 16px;
+}
+.figs div {
+  display: grid;
+  grid-template-columns: clamp(124px, 12vw, 160px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.big {
+  font-size: clamp(42px, 4vw, 56px);
+  white-space: nowrap;
+}
+.figs p {
+  font-size: 16.5px;
+  line-height: 1.4;
+}
+
+/* ---------- the five cards, and the foot of the page ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.card {
+  background: linear-gradient(var(--s1), var(--s2) 62%);
+  color: var(--on);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 470px;
+  overflow: hidden;
+}
+.card div {
+  padding: 22px 18px 0;
+}
+.card h3 {
+  font-size: clamp(25px, 2.3vw, 36px);
+  margin-bottom: 8px;
+}
+.card p {
+  font-weight: 600;
+  line-height: 1.35;
+  max-width: 46ch;
+}
+.card svg {
+  width: 100%;
+  height: 250px;
+  display: block;
+  align-self: end;
+  grid-row: 3;
+}
+footer {
+  padding-block: 36px 60px;
+  display: grid;
+  gap: 12px;
+  font-size: 16px;
+  color: var(--soft);
+}
+footer p,
+footer li {
+  max-width: 90ch;
+}
+footer ul {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+footer h3 {
+  color: var(--ink);
+  font-size: 24px;
+}
+.start a {
+  display: inline-block;
+  padding-block: 10px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+}
+/* the other languages of this page */
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.languages > * {
+  padding-block: 10px;
+}
+.languages [aria-current] {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* What is different on some screens: with a mouse, very large, very low, small, on phones. The order matters. */
+
+/* ---------- with a mouse ---------- */
+
+@media (hover: hover) {
+  .hit:hover {
+    opacity: 0.16;
+  }
+  .btn:not(:disabled):hover {
+    filter: brightness(1.12);
+  }
+  .plank:hover {
+    --h: 3;
+    filter: brightness(1.07);
+  }
+  .tabs button:hover,
+  .snd:hover {
+    filter: brightness(0.93);
+  }
+  .cast button:hover {
+    opacity: 1;
+  }
+  .booth:hover > svg {
+    transform: translateY(-5px);
+  }
+  .cac:hover {
+    transform: scale(1.03, 0.98);
+  }
+}
+@media (min-width: 1100px) and (hover: hover) {
+  .skyg,
+  .farg {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+}
+
+/* ---------- large screens ---------- */
+
+@media (min-width: 1700px) {
+  body {
+    font-size: 19px;
+  }
+  .pad {
+    padding-inline: max(16px, calc((100% - 1560px) / 2));
+  }
+  .when > div {
+    padding-block: 18px;
+  }
+  .hdh svg {
+    width: 104px;
+  }
+  .card {
+    min-height: 560px;
+  }
+  .w0:not(.hd) {
+    font-size: 18px;
+  }
+  .hdh {
+    font-size: 17px;
+  }
+  .hdh small {
+    font-size: 15px;
+  }
+  .box {
+    font-size: 17px;
+  }
+  .part > span {
+    font-size: 17px;
+  }
+}
+@media (min-width: 1100px) {
+  .card svg {
+    height: max(250px, 18vw);
+  }
+}
+@media (min-width: 1100px) and (max-height: 800px) {
+  #cacti {
+    max-height: 280px;
+  }
+  .jd {
+    width: 132px;
+  }
+  #judge {
+    padding-top: 40px;
+  }
+}
+
+/* ---------- small screens: one scene that fills the screen, and you swipe to the next ---------- */
+
+@media (max-width: 1099px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 460px;
+    height: min(100vh, 940px);
+    height: min(100svh, 940px);
+    background: var(--plum);
+  }
+  .top {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+  }
+  /* The caption lies in a corner of the picture, on a dark spot */
+  .posters {
+    --corner: 0;
+    order: 1;
+    flex: 1;
+    display: block;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
+  }
+  .poster {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+  .poster .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* the title on the picture */
+  .tt {
+    display: block;
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    inset-inline: max(16px, 4vw, env(safe-area-inset-left)) 68px;
+  }
+  .tt b {
+    display: block;
+    font: 400 clamp(30px, 5.6vw, 54px)/1.04 var(--head);
+    max-width: 17em;
+    text-wrap: balance;
+  }
+  .tt span {
+    display: block;
+    margin-top: 8px;
+    font-size: clamp(16px, 2.2vw, 20px);
+    line-height: 1.35;
+    font-weight: 600;
+    max-width: 30ch;
+    text-wrap: balance;
+  }
+  .tt:lang(ko) {
+    word-break: keep-all;
+  }
+  .poster::after {
+    height: 190px;
+    background: radial-gradient(105% 100% at var(--corner) 100%, var(--deep) 45%, transparent 88%);
+  }
+  .poster figcaption {
+    inset-inline: max(16px, 4vw, env(safe-area-inset-left)) 16px;
+    bottom: 14px;
+    min-height: 0;
+    font-size: clamp(16px, 2vw, 19px);
+  }
+  .poster .res {
+    font-size: clamp(25px, 4vw, 38px);
+    margin-bottom: 4px;
+  }
+  .why {
+    display: block;
+    max-width: 44ch;
+    min-height: 2.7em;
+  }
+  .nm {
+    display: inline;
+    margin-inline-end: 0.3em;
+  }
+  .rv {
+    color: var(--s2);
+  }
+  .c .rv {
+    color: #ffe9a0;
+  }
+  /* sun, moon and birds make room for the title */
+  .hi {
+    transform: translate(var(--dx), 64px);
+  }
+  .c .hi {
+    transform: translate(var(--dx), 80px);
+  }
+  /* the bright line between two scenes, see swipe.js */
+  .edge {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    inset: -2px auto -2px 0;
+    width: 5px;
+    margin-left: -2.5px;
+    background: linear-gradient(#fff0, #fff 18%, #fff 82%, #fff0);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .snd {
+    display: none;
+  }
+  .snd.ic {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    z-index: 4;
+    top: max(12px, env(safe-area-inset-top));
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    width: 48px;
+    height: 48px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: #2b1038;
+    color: #fff;
+  }
+  .snd.ic svg {
+    width: 26px;
+    height: 26px;
+  }
+  .ctl {
+    order: 2;
+    top: auto;
+    bottom: 0;
+    background: var(--plum);
+    color: #fff;
+    padding-block: 8px max(10px, env(safe-area-inset-bottom));
+  }
+  .bar {
+    display: block;
+  }
+  .lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cast {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-width: 620px;
+    margin: 0 auto 6px;
+  }
+  .cast button {
+    min-height: 64px;
+    padding: 4px 0 6px;
+    border-radius: 14px;
+    background: none;
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    opacity: 0.62;
+    transition:
+      opacity 0.2s,
+      background 0.2s;
+  }
+  .cast svg {
+    display: block;
+    width: 44px;
+    height: 43px;
+    margin: 0 auto 3px;
+    transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1);
+    transform-origin: 50% 100%;
+  }
+  .cast [aria-pressed="true"] {
+    opacity: 1;
+    background: #ffffff1f;
+  }
+  .cast [aria-pressed="true"] svg {
+    transform: scale(1.14);
+  }
+  .planks {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 10px 0 12px;
+  }
+  .rope {
+    position: absolute;
+    inset: 0 -2px auto;
+    width: calc(100% + 4px);
+    height: 34px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .plank {
+    flex: 1;
+    width: auto;
+    min-height: 54px;
+    font-size: 22px;
+    border-radius: 7px;
+  }
+  .plank[aria-pressed="true"] {
+    background: #fff3df;
+    color: #3b1c06;
+    box-shadow: 0 5px 0 #b98a55;
+  }
+  .plank:last-child {
+    color: #fff;
+    outline-color: #fff;
+  }
+  .plank.plank:focus-visible {
+    outline-color: #fff;
+  }
+  .hint {
+    display: block;
+    margin: 2px auto 0;
+    max-width: 620px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #dcc8e6;
+    padding-inline-end: 44px;
+  }
+  .narrow {
+    display: block;
+  }
+  .booths {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .booth {
+    grid-template-columns: 110px minmax(0, 270px) minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 16px;
+  }
+  .booth > svg {
+    margin: 0;
+    width: 110px;
+  }
+  .booth p {
+    min-height: 0;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    min-height: 0;
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    align-items: end;
+  }
+  .card div {
+    padding-block: 18px 40px;
+    padding-inline: max(16px, 4vw) 4px;
+    align-self: center;
+    grid-area: 1/1;
+    position: relative;
+    z-index: 1;
+  }
+  .card svg {
+    grid-area: 1/2;
+    height: 150px;
+    overflow: visible;
+  }
+  .split {
+    align-items: start;
+  }
+}
+[dir="rtl"] .posters {
+  --corner: 100%;
+}
+/* most languages need more lines than English, so the dark spot behind them is higher */
+@media (max-width: 1099px) {
+  :root:not(:lang(en)) .poster::after {
+    height: 260px;
+  }
+}
+
+/* small phones held upright */
+@media (max-width: 1099px) and (max-height: 620px) and (orientation: portrait) {
+  .tt b {
+    font-size: 26px;
+  }
+  .tt span {
+    display: none;
+  }
+  .cast button {
+    min-height: 56px;
+  }
+  .planks {
+    padding-bottom: 10px;
+  }
+  .hint {
+    margin-top: 0;
+  }
+}
+@media (min-width: 350px) and (max-width: 640px) and (max-height: 650px) and (orientation: portrait) {
+  .tt b {
+    font-size: 5.7vw;
+  }
+}
+
+/* a phone lying on its side */
+@media (max-width: 1099px) and (max-height: 520px) {
+  .hero {
+    min-height: 340px;
+  }
+  .hero .cloud {
+    display: none;
+  }
+  .tt b {
+    font-size: 24px;
+    max-width: none;
+  }
+  .tt span {
+    display: none;
+  }
+  .why {
+    max-width: 34ch;
+  }
+  .poster figcaption {
+    inset-inline-end: auto;
+    max-width: 40%;
+  }
+  .poster .res {
+    white-space: nowrap;
+  }
+  .ctl {
+    padding-block: 4px;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .hint {
+    display: none;
+  }
+  .cast,
+  .planks {
+    margin: 0;
+    max-width: none;
+  }
+  .cast {
+    grid-template-columns: 1.45fr repeat(4, minmax(0, 1fr));
+  }
+  .cast button {
+    min-height: 52px;
+    padding: 2px 0 4px;
+  }
+  .cast svg {
+    width: 34px;
+    height: 33px;
+  }
+  .plank {
+    min-height: 44px;
+  }
+  .planks {
+    padding: 6px 0 8px;
+  }
+}
+
+/* In a short landscape window, leave space between TypeScript and Python. */
+@media (max-width: 620px) and (max-height: 520px) {
+  .cast button {
+    font-size: 12px;
+  }
+}
+
+/* ---------- small screens: the rest of the page ---------- */
+
+@media (min-width: 641px) and (max-width: 1099px) {
+  .figs div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  #count .split,
+  #stars .split {
+    grid-template-columns: 1fr;
+  }
+  .stat {
+    min-height: 5.8em;
+  }
+}
+@media (max-width: 900px) {
+  .when {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 20px;
+  }
+  .w0 {
+    grid-column: 1/-1;
+  }
+  .w0.hd {
+    display: none;
+  }
+  .heads {
+    justify-content: center;
+    gap: 8px 14px;
+  }
+}
+@media (max-width: 1099px) {
+  .sheets {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .sheet pre {
+    font-size: 16px;
+  }
+  .part {
+    grid-template-columns: 1fr;
+  }
+  .part > span {
+    padding: 8px 20px;
+    order: -1;
+  }
+  .part + .part pre {
+    border: 0;
+  }
+  .left {
+    display: contents;
+  }
+  .figs {
+    order: 1;
+  }
+}
+@media (min-width: 641px) and (max-width: 760px) {
+  .line {
+    padding-inline: 12px;
+  }
+}
+@media (min-width: 641px) and (max-width: 1099px) {
+  .figs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 640px) {
+  body {
+    font-size: 16px;
+  }
+  .band {
+    padding-block: 30px 36px;
+  }
+  #judge,
+  #stars {
+    padding-bottom: 0;
+  }
+  .hm {
+    display: none;
+  }
+  .poster.py::after {
+    background: radial-gradient(112% 112% at var(--corner) 100%, var(--deep) 60%, transparent 92%);
+  }
+  .fact {
+    padding-block: 26px;
+  }
+  .show,
+  .split {
+    grid-template-columns: 1fr;
+  }
+  /* stars: the sky comes first, its buttons sit under it where the thumb is */
+  #stars {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  #stars .split {
+    display: contents;
+  }
+  #stars .say {
+    padding: 0 16px 20px;
+  }
+  .sky {
+    order: 1;
+  }
+  #stars .split > div:last-child {
+    order: 2;
+    position: relative;
+    margin-top: -1px;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 14px;
+    background: #0d0b33;
+    transition: background 1.6s;
+  }
+  #stars.day .split > div:last-child {
+    background: #7c1c50;
+    color: #fff;
+  }
+  .day .gauge {
+    background: #fff3;
+  }
+  .day .gauge i {
+    background: #ff9fbd;
+  }
+  .gauge {
+    order: -1;
+    margin: 0 0 16px;
+  }
+  #stars .row {
+    gap: 8px;
+  }
+  #stars .btn {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+  }
+  .stat {
+    min-height: 9.5em;
+    padding-block: 16px 0;
+  }
+  #stars .row:has(#again:not([hidden])) .btn:disabled {
+    display: none;
+  }
+  /* counter: five results on one screen, buttons under the thumb */
+  #count .split,
+  #count .split > div {
+    display: contents;
+  }
+  #count h2 {
+    margin-bottom: -6px;
+  }
+  .booths {
+    order: 1;
+    gap: 12px;
+  }
+  #count .row {
+    order: 2;
+    margin: 0 calc(-1 * max(16px, 4vw)) !important;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 14px max(16px, 4vw) max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(#ffc63300, var(--gold) 26%);
+  }
+  #count .btn {
+    flex: 1 1 0;
+    padding-inline: 4px;
+    font-size: clamp(14px, 4.2vw, 17px);
+  }
+  #count #huge {
+    flex-grow: 1.18;
+  }
+  .booth {
+    grid-template-columns: 54px 138px minmax(0, 1fr);
+    gap: 10px;
+    min-height: 86px;
+  }
+  .now {
+    align-self: center;
+  }
+  .lock {
+    inset-inline-end: 4px;
+  }
+  .booth > svg {
+    width: 58px;
+    height: 58px;
+    margin-inline-start: -4px;
+  }
+  .box {
+    min-height: 78px;
+    padding: 8px 6px;
+    border-radius: 13px;
+    box-shadow: 0 6px 0 #7a4b00;
+  }
+  .odo {
+    font-size: 28px;
+    --h: 40px;
+  }
+  .odo.small {
+    font-size: 17px;
+    --h: 26px;
+  }
+  .two {
+    gap: 4px;
+  }
+  .two > div {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .two > div > span {
+    width: auto;
+    min-width: 53px;
+  }
+  html:not(:lang(en)) .two > div > span {
+    max-width: 58px; /* longer words get a second line */
+  }
+  .odo.long {
+    font-size: 17px;
+    --h: 27px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 1px;
+  }
+  .booth p {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .booth p b {
+    font-size: 17px;
+    line-height: 1.15;
+    margin-bottom: 2px;
+  }
+  /* judges: all five in one row */
+  #judge .row {
+    gap: 8px;
+  }
+  #judge .btn {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+  }
+  #judge .show {
+    gap: 8px;
+  }
+  #cacti {
+    height: 165px;
+    height: clamp(165px, 26vh, 235px);
+    max-height: none;
+  }
+  .slab {
+    display: inline;
+  }
+  .dune {
+    display: none;
+  }
+  .panel {
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-inline: 10px;
+  }
+  .jd {
+    flex: 1;
+    width: auto;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+  .when > div {
+    padding: 12px 8px;
+  }
+  .heads {
+    gap: 8px;
+  }
+  .line {
+    font-size: clamp(14px, 4.4vw, 21px);
+  }
+  .sheet {
+    margin-inline: calc(-1 * max(16px, 4vw));
+    border-radius: 0;
+    box-shadow: 0 8px 0 #b8501f;
+  }
+  .sheet h3,
+  .part > span {
+    padding-inline: max(16px, 4vw);
+  }
+  .tabs {
+    padding-inline: max(16px, 4vw);
+  }
+  .sheet pre {
+    font-size: clamp(14px, 4vw, 16px);
+    padding-right: 8px;
+  }
+  .l {
+    grid-template-columns: 2.1em minmax(0, 1fr);
+  }
+  .l::before {
+    padding-right: 0.5em;
+  }
+}
+
+/* the narrowest phones */
+@media (max-width: 380px) {
+  .booth {
+    grid-template-columns: 48px 126px minmax(0, 1fr);
+  }
+  .booth > svg {
+    width: 52px;
+  }
+  .box {
+    padding-inline: 3px;
+  }
+  .booth p b {
+    font-size: 16px;
+  }
+  .odo.small {
+    font-size: 15px;
+    --h: 25px;
+  }
+  .two > div {
+    gap: 3px;
+  }
+}
+@media (max-width: 350px) {
+  .stat {
+    min-height: 10.9em;
+  }
+  #stars .btn {
+    font-size: 14px;
+    padding-inline: 4px;
+  }
+  .odo.small {
+    font-size: 15px;
+    --h: 25px;
+  }
+  .two > div {
+    gap: 3px;
+  }
+  .hint {
+    padding: 0;
+  }
+  .planks {
+    gap: 4px;
+  }
+  .cast button {
+    font-size: 0;
+    min-height: 54px;
+  }
+  .tt b {
+    font-size: 27px;
+  }
+  .panel {
+    flex-wrap: wrap;
+    gap: 8px 0;
+  }
+  .jd {
+    flex: 0 0 31%;
+  }
+  .booth {
+    grid-template-columns: 44px 126px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .box {
+    padding-inline: 3px;
+  }
+  .line.line {
+    padding: 14px 12px;
+    font-size: 14px;
+  }
+  .tabs button {
+    padding-inline: 8px;
+  }
+  .left pre {
+    min-height: calc(8em + 30px);
+  }
+}
+
+/* ---------- for people who asked their computer for less motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+:root{--head:"Bagel Fat One","Baloo Bhaijaan 2",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Noto Sans Arabic",system-ui,sans-serif}</style>
+</head>
+<body>
+<main>
+
+<section id="bridge">
+<div class="hero">
+ <header class="top pad">
+  <h1>خمس لغات برمجة تمشي على جسر</h1>
+  <div class="lead"><p>الجسر قائمة من خمسة أشياء، واحد على كل لوح. اختر لوحاً أو اسحب فوقها وشاهد. لا يوجد لوح 6.</p><p>الجديدة بينها هي Rattle. هناك يجب أن تبرهن أن الكود يفي بوعده، وإلا فلن يصبح برنامجاً أبداً.</p></div>
+ </header>
+ <div class="ctl pad">
+  <div class="bar">
+   <div class="cast" id="cast" role="group" aria-label="اختر لغة"></div>
+   <span class="lbl" id="lbl"><b>أرسل الجميع إلى اللوح</b></span>
+   <div class="planks" role="group" aria-labelledby="lbl" id="planks"></div>
+   <button class="snd" id="snd">تشغيل الصوت</button>
+  </div>
+  <p class="hint">اسحب على الألواح، أو مرّر فوق الصورة.</p>
+ </div>
+ <div class="posters" id="posters"></div>
+ <button class="snd ic" id="snd2" aria-label="تشغيل الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/><path class="yes" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" style="display:none"/></svg></button>
+</div>
+ <p class="sr" role="status" id="say"></p>
+ <div class="fact pad"><p class="narrow" style="margin-bottom:16px">الجديدة بينها هي Rattle. هناك يجب أن تبرهن أن الكود يفي بوعده، وإلا فلن يصبح برنامجاً أبداً.</p><p>يحدث هذا في الواقع. في عام 2014، فعل خلل يُسمّى <a href="https://heartbleed.com/" target="_blank" rel="noopener">Heartbleed</a> ما تفعله C هنا: قرأ بعد نهاية بياناته. فأمكن للمهاجمين استخراج كلمات المرور والمفاتيح السرية من خوادم الويب دون أثر.</p></div>
+</section>
+
+<section id="count" class="band pad">
+ <div class="say split">
+  <h2>نفدت أرقام عدّاد الرسوم</h2>
+  <div><div class="swap"><p class="bad">يتوقف العدّاد الصغير عند 255. تستخدم C وRust وRattle واحداً هنا، وقد امتلأ. أما Python وTypeScript فتعدّان أبعد بكثير افتراضياً. الآن يصل عابر إضافي.</p><p class="good">الآن يحصل الجميع على عدّاد كبير مضبوط على 9,007,199,254,740,992. ابتداءً من هذا العدد، تعجز أرقام TypeScript العادية عن الزيادة بواحد.</p></div>
+  <div class="row" style="margin-top:18px">
+   <button class="btn" id="add">أدخِل واحداً آخر</button>
+   <button class="btn alt" id="huge">جرّب عدداً ضخماً</button>
+  </div></div>
+ </div>
+ <div class="booths" id="booths"></div><p class="sr" role="status" id="countsay"></p>
+</section>
+
+<section id="judge" class="band">
+ <div class="show pad">
+  <div class="say">
+   <h2>لا شيء ينهار، لكن الإجابة خاطئة</h2>
+   <div class="swap"><p class="bad">المهمة تتويج العدد الأكبر. هنا x يساوي 3 وy يساوي 7، لكن الكود يقول: إذا كان x أصغر من y فأجب بـ x. عفواً! بدّل أحدهم الإجابتين. اسحب التاج إلى الصبّار الآخر لإصلاحه.</p><p class="good">المهمة تتويج العدد الأكبر. هنا x يساوي 3 وy يساوي 7، والآن يقول الكود: إذا كان x أصغر من y فأجب بـ y. يجلس التاج على 7. اسحبه للخلف لترى الخطأ مجدداً.</p></div>
+   <div class="line"><code id="line"></code></div>
+   <div class="row"><button class="btn" id="bug" aria-pressed="true">مع الخطأ</button><button class="btn" id="fix" aria-pressed="false">مُصحَّح</button></div>
+  </div>
+  <svg id="cacti" viewBox="0 0 520 330" role="img" aria-label="صبّاران، صغير عليه الرقم 3 وطويل عليه الرقم 7، وتاج ذهبي."></svg>
+ </div>
+ <div><div class="panel pad" id="panel"></div><div class="desk pad"><div class="swap"><p id="verdict" role="status"></p><p class="ghost" aria-hidden="true"></p></div></div></div>
+</section>
+
+<section id="stars" class="band">
+ <div class="pad split">
+  <div class="say">
+   <h2>إحدى هذه الـ 65,536 نجمة هي خطأ برمجي</h2>
+   <p>كل نجمة هي زوج أعداد يمكنك إعطاؤه لذلك الكود الصغير، من 0 و0 حتى 255 و255. هذه المرة يعمل صحيحاً لكل زوج ما عدا واحداً. يفحص الاختبار نجمة واحدة. امسح السماء لتختبر النجوم التي تلمسها وحاول إيجاده.</p>
+  </div>
+  <div><div class="row">
+   <button class="btn" id="t1">اختبار واحد</button>
+   <button class="btn" id="t100">100 اختبار</button>
+   <button class="btn hot" id="prove">برهنه</button>
+   <button class="btn" id="again" hidden>أخفِ خطأً جديداً</button>
+  </div>
+  <div class="gauge"><i id="gauge"></i></div><p class="stat" id="stat" role="status">لم يُشغَّل أي اختبار بعد.</p></div>
+ </div>
+ <div class="sky" id="sky"><canvas id="cv" role="img" aria-label="سماء ليلية فيها 65,536 نجمة. تمثل كل نجمة زوجاً محتملاً من المُدخَلات."></canvas><svg class="ridge" id="ridge" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></div>
+</section>
+
+<section id="when" class="band pad">
+ <div class="say split"><h2>متى تكتشف الخطأ؟</h2>
+ <p>الأخطاء الثلاثة نفسها، مرتّبة حسب لحظة إخبارك بها. لا يظهر الرقم السيئ إلا أثناء تشغيل البرنامج، تماماً كاختيارك للوح.</p></div>
+ <div class="when" id="table"></div>
+ <div class="split note"><p>اخترنا ثلاثة أخطاء تفلت عادةً. غير أن TypeScript وRust تلتقطان أخطاء كثيرة قبل التشغيل، مثل الخلط بين النص والأرقام. ولو كتبت الرقم السيئ مباشرة في الكود، لرفضت Rust بناءه أيضاً.</p>
+ <p>شغّلنا اللغات الأربع الأخرى بأنفسنا. لم نشغّل Rattle، فجاء جزؤها من دليلها الخاص. طوّرت Anthropic لغة Rattle.</p></div>
+</section>
+
+<section id="price" class="band pad">
+ <div class="say split"><h2>لماذا لا يستخدم الجميع Rattle إذن؟</h2>
+ <p>لأن البرهان يتطلب جهداً، ولأن Rattle لا تزال تجربة. يقول صانعوها إن فيها ثغرات معروفة، ولا تخضع للصيانة، ولا ينبغي استخدامها لمنتجات حقيقية. أدناه الكود الذي يختار العدد الأكبر. ونسخة Rattle هي مثال دليلها مقسّماً هنا إلى أربعة أجزاء.</p></div>
+ <div class="sheets">
+  <div class="left"><div class="sheet"><div class="tabs" id="tabs" role="group" aria-label="اختر لغة"></div><h3 id="lines"></h3><pre id="src"></pre></div>
+ <div class="figs">
+  <div><span class="big">4–6 س</span><p>لتجهيز Rattle للعمل، حتى على حاسوب قوي. أما الأربع الأخرى فتُثبَّت في دقائق.</p></div>
+  <div><span class="big">1</span><p>نوع واحد فقط من الحواسيب تعمل عليه برامجها: حاسوب 64 بت بنظام Linux. لا Windows ولا Mac ولا هواتف. أما غيرها فتعمل في كل مكان تقريباً.</p></div>
+  <div><span class="big">0</span><p>مجموعات عامة من القطع الجاهزة التي يسميها المبرمجون حزماً. لدى الأربع الأخرى مجموعات هائلة.</p></div>
+ </div>
+  </div>
+  <div class="sheet"><h3>Rattle، 17 سطراً</h3>
+<div class="part g1"><pre>pub fn max(x: u8, y: u8) -> u8
+{
+    if x &lt; y { y } else { x }
+}</pre><span>الكود</span></div>
+<div class="part g2"><pre>#[total]
+ensures { result ≡ specs.larger x y }</pre><span>الوعد الذي يقطعه</span></div>
+<div class="part g3"><pre>from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x</pre><span>معنى «larger»</span></div>
+<div class="part g4"><pre>from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattle.a.crate.needs as needs
+from std.Logic use inl, inr
+pub max {𝓁} : needs.max-needs {𝓁}
+max = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }</pre><span>البرهان على وفائه به</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="pick">
+ <div class="band pad" style="padding-bottom:28px"><div class="say split"><h2>من الذي ينبغي أن ترسله للعبور؟</h2><p>Rattle هي الوحيدة هنا التي توقف الأخطاء الثلاثة قبل وجود البرنامج. والثمن: يجب على شخص ما كتابة الوعد والبرهان، وRattle لا تزال مجرد تجربة.</p></div></div>
+ <div class="cards" id="cards"></div>
+</section>
+
+<footer class="pad">
+ <p class="start"><a href="../index.html">العودة إلى صفحة البداية</a></p>
+ <h3>كيف تم التحقق من ذلك</h3>
+ <ul>
+  <li>شغّلنا الأخطاء فعلياً في 18 ديسمبر 2026 باستخدام Python 3.12 وNode 24 (لـ TypeScript) وRust 1.100 وclang 19 (لـ C). جاء الرقم السيئ من الخارج أثناء التشغيل، والنتائج المعروضة هنا هي ما ظهر فعلاً. في C يمكن للقراءة بعد النهاية أن تفعل أي شيء: هنا أعادت الرقم المجاور، وفي يوم آخر قد ينهار البرنامج.</li>
+  <li>لم نشغّل Rattle. فهي تحتاج إلى Linux وساعات من البناء، لذا استُمدّ جزؤها من <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md" target="_blank" rel="noopener">دليلها</a> و<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md" target="_blank" rel="noopener">مرجعها</a> و<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md" target="_blank" rel="noopener">قائمتها لما يجب الوثوق به</a>.</li>
+  <li>كل ما هنا يستخدم الإعدادات الافتراضية لكل لغة. وتوجد خيارات أشد صرامة: يمكن لـ TypeScript تنبيهك للعناصر المفقودة قبل التشغيل، والملف الذي تنشئه للمشاريع الجديدة يفعّل ذلك الآن. ولأدوات بناء C أوضاع فحص. ونسخة Rust التجريبية (debug) تتوقف عند امتلاء العدّاد، ويمكن ضبط نسختها النهائية (release) على ذلك أيضاً.</li>
+  <li>لـ Rattle أيضاً وضع أكثر مرونة يشبه Rust؛ هناك لا يوقف العنصر المفقود أو العدّاد الممتلئ البرنامج إلا أثناء التشغيل.</li>
+  <li>توجد أدوات برهان منفصلة لـ Rust (Verus وKani) ولـ C (Frama-C).</li>
+  <li>لا يغطي البرهان إلا ما كُتب في الوعد. فإذا كان الوعد خطأ، فالبرنامج المُبرهَن خطأ أيضاً.</li>
+  <li>هذه الصفحة غير رسمية. لم تصنعها Anthropic، الشركة التي تطوّر Rattle، ولم تراجعها.</li>
+ </ul><nav class="languages" aria-label="اللغة"><a lang="en" hreflang="en" dir="ltr" href="../../bridge/index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../../nl/bridge/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/bridge/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/bridge/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/bridge/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../../ru/bridge/index.html">Русский</a> <span lang="ar" dir="rtl" aria-current="true">العربية</span> <a lang="fa" hreflang="fa" dir="rtl" href="../../fa/bridge/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/bridge/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/bridge/index.html">日本語</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/bridge/index.html">简体中文</a></nav>
+</footer>
+</main>
+
+<script>
+{
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+bridge: {
+soundOff: "كتم الصوت",
+soundOn: "تشغيل الصوت",
+prove: "برهن",
+wontBuild: "لن يُبنى",
+title: "خمس لغات برمجة تمشي على جسر",
+shortIntro: "الجسر قائمة من خمسة أشياء. لا يوجد لوح 6.",
+proved: "مُبرهَن",
+missing: {
+ts: "يمشي في الهواء بلا خطأ. يقول فقط «لا شيء هنا»، وما يستخدم النتيجة بعده ينحرف بصمت.",
+py: "يسقط وتلتقطه شبكة. تكتشف الأمر أثناء تشغيل البرنامج.",
+rs: "يكبح فجأة ويتوقف. تكتشف الأمر أثناء تشغيل البرنامج.",
+c: "يدخل وهو نائم بيت الجيران ويأخذ ما يجد. بلا خطأ.",
+ra: "تقول البوابة: «هل يوجد لوح 6؟ برهن ذلك.» لا أحد يستطيع، فلا يُبنى البرنامج أبداً."
+},
+foundWithProof: ((n) => `أُثبت وجود اللوح ${n} ثم تم العبور. النتيجة نفسها، وبداية متأخرة.`),
+found: ((n) => `اللوح ${n} موجود. بلا أي مشكلة.`),
+spoken: ((name, result, sentence) => `${name}: ${result}. ${sentence}`),
+missingPlank: "اللوح 6، مفقود",
+plank: ((n) => `اللوح ${n}`),
+allMissing: "اللوح 6: TypeScript، undefined؛ Python، IndexError؛ Rust، panicked؛ C، 1234؛ Rattle، لن يُبنى.",
+allFound: ((n, value) => `اللوح ${n}: تعود اللغات الخمس كلها بالقيمة ${value}.`)
+},
+counter: {
+withBig: {
+ts: {
+result: "لم يتحرك",
+why: "يبدو هذا العدد والعدد التالي متطابقين له. بلا خطأ."
+},
+py: {
+result: "صحيح",
+why: "تنمو أعداده بقدر الحاجة."
+},
+rs: {
+result: "صحيح",
+why: "بعدّاد أكبر."
+},
+c: {
+result: "صحيح",
+why: "بعدّاد أكبر."
+},
+ra: {
+result: "صحيح",
+why: "بعدّاد أكبر، وبعد إثبات أن المجموع يتسع."
+}
+},
+withSmall: {
+ts: {
+result: "يواصل العدّ",
+why: "تتجاوز أرقامه العادية 255 بكثير."
+},
+py: {
+result: "يواصل العدّ",
+why: "أعداده الصحيحة لا تنفد مساحتها أبداً."
+},
+rs: {
+result: "بحسب النسخة",
+why: "نسختها التجريبية تتوقف بخطأ، أما نسختها النهائية فتعود إلى الصفر."
+},
+c: {
+result: "يعود للصفر",
+why: "يلتفّ العدّاد ولا يُخبر أحد."
+},
+ra: {
+result: "لن يُبنى",
+why: "لا مجال لواحد إضافي، فلا يُبنى البرنامج أبداً."
+}
+},
+testVersion: "تجريبية",
+finishedVersion: "نهائية",
+prove: "برهنه",
+waiting: "ينتظر عند البوابة.",
+named: ((name, result) => `${name}: ${result}`),
+add: "أدخِل واحداً آخر",
+again: "أعِد العرض",
+spoken: ((name, result) => `${name}: ${result}.`),
+trySmall: "العودة إلى 255",
+tryBig: "جرّب عدداً ضخماً"
+},
+judge: {
+wrongVerdict: "أربعة حكّام يتوّجون الصغير. اشتغل البرنامج ولم ينهر شيء ولم ينبّه أحد. وحدها Rattle ترفض، لأن شخصاً ما كتب وعداً: «الإجابة هي العدد الأكبر»، والكود ينقضه.",
+no: "لا",
+sign: ((name, answer) => `${name} يرفع: ${answer}`),
+rightVerdict: "أعد تبديل الإجابتين ويتفق الخمسة على 7. تفحص Rattle الكود أمام الوعد مجدداً، وهذه المرة يُبنى البرنامج."
+},
+stars: {
+bug: ((x, y, wrong) => `الأكبر بين ${x} و${y}؟<br>قال ${wrong}. خطأ!`),
+share: ((part, digits) =>
+      part.toLocaleString('ar', { style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits })),
+found: ((tests) =>
+      plural('ar', tests, {
+        zero: `وجدته بالحظ بعد ${tests.toLocaleString('ar')} اختبارات!`,
+        one: 'وجدته بالحظ بعد اختبار واحد!',
+        two: 'وجدته بالحظ بعد اختبارين!',
+        few: `وجدته بالحظ بعد ${tests.toLocaleString('ar')} اختبارات!`,
+        many: `وجدته بالحظ بعد ${tests.toLocaleString('ar')} اختباراً!`,
+        other: `وجدته بالحظ بعد ${tests.toLocaleString('ar')} اختبار!`,
+      })),
+unlikely: "كانت الاحتمالات ضدك بقوة.",
+oneTested: ((x, y, answer, tests, share) =>
+      `الأكبر بين ${x} و${y}؟ قال ${answer}. صحيح. فحصت ${tests.toLocaleString('ar')} من 65,536، أي ${share}.`),
+hundredTested: ((tests, share) =>
+      `100 اختبار عشوائي، كلها صحيحة. فحصت ${tests.toLocaleString('ar')} من 65,536، أي ${share}. الخطأ لا يزال مختبئاً.`),
+rubbed: ((tests, share) =>
+      plural('ar', tests, {
+        zero: `${tests.toLocaleString('ar')} اختبارات صحيحة. هذا ${share} من السماء. الخطأ لا يزال مختبئاً.`,
+        one: `اختبار واحد صحيح. هذا ${share} من السماء. الخطأ لا يزال مختبئاً.`,
+        two: `اختباران صحيحان. هذا ${share} من السماء. الخطأ لا يزال مختبئاً.`,
+        few: `${tests.toLocaleString('ar')} اختبارات، كلها صحيحة. هذا ${share} من السماء. الخطأ لا يزال مختبئاً.`,
+        many: `${tests.toLocaleString('ar')} اختباراً، كلها صحيحة. هذا ${share} من السماء. الخطأ لا يزال مختبئاً.`,
+        other: `${tests.toLocaleString('ar')} اختبار، كلها صحيحة. هذا ${share} من السماء. الخطأ لا يزال مختبئاً.`,
+      })),
+proving: "جارٍ البرهنة: كل النجوم دفعة واحدة.",
+proofFails: "يفشل البرهان، فلا يُبنى البرنامج أبداً. قد يجرّب الحاسوب جميع الـ 65,536 نجمة في لمحة، لكن الأعداد الأكبر تصنع عدداً هائلاً يستحيل تجربته. البرهان يغطيها كلها. والجزء الصعب: وجوب كتابة الوعد والبرهان.",
+newBug: "يختبئ خطأ جديد. لم يُشغَّل أي اختبار بعد."
+},
+when: {
+plank: {
+title: "اللوح المفقود",
+text: "طلب العنصر 6 في قائمة من خمسة عناصر."
+},
+counter: {
+title: "العدّاد الممتلئ",
+text: "جمع 1 إلى 255. تواصل Python وTypeScript العدّ إلى 256، لذا ليس خطأً فيهما."
+},
+testVersion: "نسخة تجريبية",
+finishedVersion: "نسخة نهائية",
+crown: {
+title: "التاج الخاطئ",
+text: "كود يعمل بلا خلل ويختار العدد الأصغر. تلتقطه Rattle فقط لأن شخصاً ما كتب الوعد. كان يمكن لاختبار أن يلتقطه في غيرها، لكن لم يكتب أحد اختباراً هنا."
+},
+noOne: "لا أحد",
+spokenBefore: "قبل التشغيل:",
+spokenDuring: "أثناء التشغيل:",
+spokenNever: "لا أحد يخبرك:",
+mistake: "الخطأ",
+before: "قبل التشغيل",
+during: "أثناء التشغيل",
+never: "لا أحد يخبرك"
+},
+price: {
+lines: ((name, n) =>
+      plural('ar', n, {
+        zero: `${name}، ${n} أسطر`,
+        one: `${name}، سطر واحد`,
+        two: `${name}، سطران`,
+        few: `${name}، ${n} أسطر`,
+        many: `${name}، ${n} سطراً`,
+        other: `${name}، ${n} سطر`,
+      }))
+},
+pick: {
+cards: {
+ts: "المواقع وتطبيقات الويب. تتحول إلى JavaScript التي يشغّلها كل متصفح، وتلتقط الالتباسات أثناء الكتابة.",
+py: "السكربتات والبيانات والذكاء الاصطناعي. أسرع طريق من فكرة إلى برنامج يعمل.",
+rs: "برامج سريعة يجب أن تبقى آمنة ويستخدمها أناس حقيقيون اليوم.",
+c: "الأجهزة الصغيرة وأنظمة التشغيل والكم الهائل من الكود المكتوب بها بالفعل.",
+ra: "التعلّم والتجربة. إذا كتب الذكاء الاصطناعي الكود، يستطيع البرهان التحقق منه. لا تستخدمها لمنتجات حقيقية."
+}
+}
+};
+const SAMPLES = {
+py: "def max(x, y):\n    return y if x < y else x",
+ts: "function max(x: number, y: number) {\n  return x < y ? y : x;\n}",
+rs: "pub fn max(x: u8, y: u8) -> u8 {\n    if x < y { y } else { x }\n}",
+c: "#include <stdint.h>\nuint8_t max(uint8_t x, uint8_t y) {\n    return x < y ? y : x;\n}"
+};
+
+// Small helpers for all the other scripts.
+const $ = (selector, inside = document) => inside.querySelector(selector);
+const $$ = (selector, inside = document) => [...inside.querySelectorAll(selector)];
+
+const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+// From 0 to 1, fast at first and slower towards the end
+const ease = (part) => 1 - (1 - clamp(part)) ** 3;
+
+// The keys are also the names of the CSS classes with the colours of each language
+const LANGUAGES = [
+  { key: 'ts', name: 'TypeScript' },
+  { key: 'py', name: 'Python' },
+  { key: 'rs', name: 'Rust' },
+  { key: 'c', name: 'C' },
+  { key: 'ra', name: 'Rattle' },
+];
+const nameOf = (language) => LANGUAGES.find(({ key }) => key === language).name;
+
+// For people who asked their computer for less motion, every scene jumps to its end
+const lessMotion = matchMedia('(prefers-reduced-motion:reduce)');
+let still = lessMotion.matches;
+lessMotion.addEventListener?.('change', (event) => {
+  still = event.matches;
+});
+
+// On small screens the five scenes lie on top of each other, see swipe.js
+const small = matchMedia('(max-width:1099px)');
+
+// Did a finger or a pen touch the page last, and not a mouse? Only then the phone vibrates.
+let touch = false;
+const noteTouch = (event) => {
+  touch = event.pointerType !== 'mouse';
+};
+function vibrate(pattern) {
+  if (!touch) return;
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {} // some browsers forbid it
+}
+
+// The first finger, or the left button of the mouse
+const isMainPointer = (event) => event.isPrimary && !event.button;
+const hasModifier = (event) => event.altKey || event.ctrlKey || event.metaKey;
+// After setPointerCapture an element gets all moves, also those outside of it. It fails if the finger is gone already.
+function capture(element, pointerId) {
+  try {
+    element.setPointerCapture(pointerId);
+  } catch {}
+}
+
+const pressed = (button, yes) => button.setAttribute('aria-pressed', yes);
+
+// Makes a text in a drawing smaller if it is wider than its place, as some translations are
+function fitText(text, room) {
+  const shrink = () => {
+    const width = text.getComputedTextLength();
+    if (width > room) text.setAttribute('font-size', (text.getAttribute('font-size') * room) / width);
+  };
+  shrink();
+  document.fonts?.ready.then(shrink); // and again with the right letters
+}
+
+// This page can also stand alone, somewhere else. Then there is no start page and no other language to go to.
+if (!/\/bridge\//.test(location.pathname)) $$('.start, .languages').forEach((element) => element.remove());
+
+// The sounds, off until somebody turns them on. All of them are made here, so the page loads no sound files.
+let audio = null;
+let soundOn = false;
+
+// A tone that glides from one pitch to another (in hertz) and fades away
+function tone(from, to, seconds, shape = 'sine', loudness = 0.12, delay = 0) {
+  const oscillator = audio.createOscillator();
+  const volume = audio.createGain();
+  const start = audio.currentTime + delay;
+  const end = start + seconds;
+  oscillator.type = shape;
+  oscillator.frequency.setValueAtTime(from, start);
+  oscillator.frequency.exponentialRampToValueAtTime(to, end);
+  volume.gain.setValueAtTime(loudness, start);
+  volume.gain.exponentialRampToValueAtTime(0.001, end);
+  oscillator.connect(volume).connect(audio.destination);
+  oscillator.start(start);
+  oscillator.stop(end);
+}
+
+// Rattle's tail: the same short hiss many times, loudest in the middle
+function rattle(times) {
+  const length = Math.floor(audio.sampleRate * 0.03);
+  const hiss = audio.createBuffer(1, length, audio.sampleRate);
+  const samples = hiss.getChannelData(0);
+  for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 2;
+
+  for (let i = 0; i < times; i++) {
+    const source = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const volume = audio.createGain();
+    filter.type = 'highpass';
+    filter.frequency.value = 4500;
+    volume.gain.value = 0.35 * Math.sin((Math.PI * (i + 1)) / (times + 1));
+    source.buffer = hiss;
+    source.connect(filter).connect(volume).connect(audio.destination);
+    source.start(audio.currentTime + i * 0.038);
+  }
+}
+
+// What you hear when a walker reaches the missing plank
+const SOUNDS = {
+  ts() {
+    tone(520, 900, 0.5);
+    tone(780, 1300, 0.6, 'sine', 0.06, 0.1);
+  },
+  py() {
+    tone(120, 320, 0.18, 'triangle', 0.3);
+    tone(300, 140, 0.3, 'triangle', 0.2, 0.18);
+  },
+  rs() {
+    [880, 620, 880, 620].forEach((pitch, i) => tone(pitch, pitch, 0.16, 'square', 0.06, i * 0.18));
+  },
+  c() {
+    tone(90, 60, 0.7, 'sawtooth', 0.06);
+    tone(70, 110, 0.5, 'sawtooth', 0.04, 0.8);
+  },
+  ra() {
+    rattle(30);
+  },
+};
+function playSound(language) {
+  if (soundOn && audio) SOUNDS[language]();
+}
+
+// Wide screens have a button with words, small ones a button with a loudspeaker
+const soundButton = $('#snd');
+const soundIcon = $('#snd2');
+
+function toggleSound() {
+  soundOn = !soundOn;
+  if (soundOn) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      audio.resume();
+      rattle(22);
+    } catch {
+      soundOn = false;
+    }
+  } else audio?.suspend();
+
+  const label = soundOn ? T.bridge.soundOff : T.bridge.soundOn;
+  soundButton.textContent = label;
+  soundIcon.setAttribute('aria-label', label);
+  $('.yes', soundIcon).style.display = soundOn ? '' : 'none';
+  $('.off', soundIcon).style.display = soundOn ? 'none' : '';
+}
+soundButton.onclick = toggleSound;
+soundIcon.onclick = toggleSound;
+
+// The walker: one body with five hats. Its feet stand at y = 0, and it looks to the right.
+// Its colours come from the CSS class of its language: --c (skin), --cd (darker) and --cl (lighter).
+const BODY = 'M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z';
+
+const HATS = {
+  // sunglasses
+  ts: `<g class="hat">
+    <path d="M-16-36 21-34" stroke="#101d3d" stroke-width="3"/>
+    <path d="M-4-38h13v7a6 6 0 0 1-13 0zM11-38h11v7a5.5 5.5 0 0 1-11 0z" fill="#101d3d"/>
+    <path d="m-1-36 5 0-4 6zM14-36l4 0-3 6z" fill="#9fd4ff"/>
+  </g>`,
+  // a straw hat
+  py: `<g class="hat">
+    <path d="M-12-45v-9q0-5 5-5h15q5 0 5 5v9z" fill="#ffe08a"/>
+    <path d="M7-59h1q5 0 5 5v9h-7z" fill="#e5b84e"/>
+    <path d="M-12-50h25v5h-25z" fill="#2c5fa8"/>
+    <rect x="-23" y="-47" width="47" height="5" rx="2.5" fill="#f4cb62"/>
+  </g>`,
+  // a hard hat
+  rs: `<g class="hat">
+    <path d="M-17-41a17.5 17 0 0 1 35 0z" fill="#ffd21f"/>
+    <path d="M6-57a17.5 17 0 0 1 12 16h-9z" fill="#e0a800"/>
+    <path d="M-3-58h7v17h-7z" fill="#fff0a3"/>
+    <rect x="-19" y="-43" width="44" height="5" rx="2.5" fill="#ffdf57"/>
+  </g>`,
+  // a nightcap
+  c: `<g class="hat">
+    <path d="M-17-38C-15-58 4-64 12-52c4 6 5 10 5 14z" fill="#f4f3ff"/>
+    <path d="M4-57C-12-68-30-58-33-38c6-8 12-10 20-9z" fill="#f4f3ff"/>
+    <path d="M-8-60-13-47M-20-57l0 11M2-58 0-42M11-53 10-42" stroke="#ff7fa5" stroke-width="3.5"/>
+    <rect x="-19" y="-42" width="38" height="7" rx="3.5" fill="#ff7fa5"/>
+    <circle cx="-33" cy="-36" r="5" fill="#ff7fa5"/>
+  </g>`,
+  // an explorer's hat
+  ra: `<g class="hat">
+    <path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/>
+    <path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/>
+    <path d="M-12-49h25v4.5h-25z" fill="#551040"/>
+    <path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/>
+  </g>`,
+};
+
+const ARM = '<path d="M-3-21q-4 6-1 10" stroke="var(--cl)" stroke-width="6"/>';
+const ARMS = {
+  ts: ARM,
+  py: ARM,
+  rs: ARM,
+  // both arms stretched out, as sleepwalkers do
+  c: `<path d="M17-16 29-19" stroke="var(--cd)" stroke-width="6"/>
+    <path d="M0-11 22-15" stroke="var(--cl)" stroke-width="6.5"/>`,
+  // holds a clipboard
+  ra: `<g class="clip">
+    <rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/>
+    <path d="m13-29 13 2-2 14-13-2z" fill="#fff"/>
+    <path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.5"/>
+    <path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/>
+  </g>`,
+};
+
+// Only Rattle has one, with a rattle at its end
+const TAIL = `<g class="tail"><g transform="translate(5 0)">
+  <path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/>
+  <g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.5">
+    <rect x="-33" y="-35" width="11" height="8" rx="4"/>
+    <rect x="-33" y="-41" width="10" height="7.5" rx="3.7"/>
+    <rect x="-32" y="-47" width="8.5" height="7" rx="3.5"/>
+    <rect x="-31" y="-52" width="6.5" height="6" rx="3"/>
+  </g>
+</g></g>`;
+
+// All eyes and mouths are there at the same time, and the CSS shows the pair from data-eye and data-m
+const FACE = `<g class="e-open">
+    <circle cx="3" cy="-31" r="5.5" fill="#fff"/>
+    <circle cx="14" cy="-31" r="4.8" fill="#fff"/>
+    <g class="pup">
+      <circle cx="4.6" cy="-30.5" r="2.5" fill="#1b0a24"/>
+      <circle cx="15" cy="-30.5" r="2.4" fill="#1b0a24"/>
+    </g>
+  </g>
+  <g class="e-wide">
+    <circle cx="3" cy="-32" r="7.5" fill="#fff"/>
+    <circle cx="15" cy="-32" r="6.5" fill="#fff"/>
+    <g class="pup">
+      <circle cx="4" cy="-30" r="2.2" fill="#1b0a24"/>
+      <circle cx="15.5" cy="-30" r="2.2" fill="#1b0a24"/>
+    </g>
+  </g>
+  <path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.5"/>
+  <path class="e-x" d="m-1-35 8 8m0-8-8 8m12-8 7 7m0-7-7 7" stroke="#1b0a24" stroke-width="2.8"/>
+  <path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.5"/>
+  <ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/>
+  <path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.5"/>`;
+
+// Every clipPath and every gradient on the page needs an id of its own
+let ids = 0;
+const newId = (letter) => letter + ++ids;
+
+// C walks in its sleep
+const usualEye = (language) => (language === 'c' ? 'shut' : 'open');
+
+// eye: open, wide, shut or x. mouth: smile, o or flat
+function walker(language, eye = usualEye(language), mouth = 'smile') {
+  const id = newId('b');
+  return `<g class="w" data-eye="${eye}" data-m="${mouth}" stroke-linecap="round" fill="none"><g class="lean">
+  ${language === 'ra' ? TAIL : ''}
+  <path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/>
+  <ellipse class="ft" cx="-3" cy="-2" rx="6.5" ry="3.5" fill="var(--cd)"/>
+  <path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/>
+  <ellipse class="ft" cx="8" cy="-2" rx="6.5" ry="3.5" fill="var(--c)"/>
+  <g class="bod">
+    <clipPath id="${id}"><path d="${BODY}"/></clipPath>
+    <path class="skin" d="${BODY}" fill="var(--c)"/>
+    <g clip-path="url(#${id})"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g>
+    <path d="M-12.5-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.5"/>
+    ${FACE}
+    ${HATS[language]}
+    ${ARMS[language]}
+  </g>
+</g></g>`;
+}
+
+// A walker as a small picture of its own
+const portrait = (language, eye, mouth) =>
+  `<svg class="${language}" viewBox="-37 -70 74 72" aria-hidden="true">${walker(language, eye, mouth)}</svg>`;
+
+// The canyon with its bridge: the same shapes five times, at five hours of the day. The colours come from the CSS.
+// The bridge lies at y = 0 from x = 62 to x = 242. Down is positive, as always in SVG.
+
+// A table mountain, standing on the line bottom. shade is the colour of its dark side.
+function butte(x, width, height, bottom, colour, shade) {
+  const across = (part) => x + width * part;
+  const up = (part) => bottom - height * part;
+  const rightSide = `L${across(0.77)} ${up(0.52)}C${across(0.8)} ${up(0.42)} ${across(0.9)} ${up(0.3)} ${across(1)} ${bottom}`;
+  const whole =
+    `M${x} ${bottom}C${across(0.1)} ${up(0.3)} ${across(0.2)} ${up(0.42)} ${across(0.23)} ${up(0.52)}` +
+    `L${across(0.26)} ${up(1)}Q${across(0.5)} ${up(1) - 4} ${across(0.74)} ${up(1)}${rightSide}z`;
+  const darkSide =
+    `M${across(0.56)} ${up(1) - 2}Q${across(0.65)} ${up(1) - 1.5} ${across(0.74)} ${up(1)}${rightSide}` +
+    `H${across(0.5)}C${across(0.62)} ${up(0.4)} ${across(0.52)} ${up(0.6)} ${across(0.56)} ${up(1) - 2}z`;
+  return `<path d="${whole}" fill="${colour}"/><path d="${darkSide}" fill="${shade}" opacity=".45"/>`;
+}
+
+const cloud = (x, y, scale) =>
+  `<path class="cloud" transform="translate(${x} ${y}) scale(${scale})" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/>`;
+
+// Stars for C's night, as [x, y]. Phones hide those that would shine through the title.
+const NIGHT_STARS = [
+  [30, -150],
+  [70, -190],
+  [112, -130],
+  [150, -204],
+  [176, -150],
+  [296, -226],
+  [22, -222],
+  [96, -236],
+  [204, -236],
+  [290, -120],
+  [140, -96],
+  [60, -104],
+  [-40, -80],
+  [-110, -50],
+  [-180, -78],
+  [-240, -40],
+  [-300, -84],
+  [226, -100],
+];
+const nightStar = ([x, y], i) => {
+  const behindTitle = y < -118 && x > -60 && x < 212;
+  return `<circle${behindTitle ? ' class="hm"' : ''} cx="${x}" cy="${y}" r="${1.4 + (i % 3) * 0.9}" fill="#fff"/>`;
+};
+
+// One of nine beams of the rising sun over Rattle's bridge
+const sunbeam = (i) => {
+  const end = (degrees) => {
+    const angle = (degrees * Math.PI) / 180;
+    return `${175 + 700 * Math.cos(angle)} ${700 * Math.sin(angle)}`;
+  };
+  return `<path d="M175 0 ${end(-174 + i * 21)} ${end(-165 + i * 21)}z" fill="#fff4df" opacity=".38"/>`;
+};
+
+// What hangs high in the sky has the class hi. Small screens move it by --dx, out of the way of the title.
+const SKIES = {
+  // noon
+  ts: `<g class="hi" style="--dx:-150px">
+      <circle cx="262" cy="-168" r="30" fill="#fffbe0"/>
+      <circle cx="262" cy="-168" r="43" fill="#fffbe0" opacity=".35"/>
+      ${cloud(20, -176, 1.5)}
+    </g>
+    ${cloud(-170, -60, 1.2)}`,
+  // the golden afternoon, with birds
+  py: `<circle cx="212" cy="-128" r="46" fill="#fffbe6"/>
+    <circle cx="212" cy="-128" r="64" fill="#fffbe6" opacity=".4"/>
+    <path class="hi" style="--dx:36px" d="M60-168q8-9 14 0 6-9 14 0M92-150q6-7 11 0 5-7 11 0M36-142q5-6 9 0 4-6 9 0" stroke="#8a4a08" stroke-width="3" fill="none"/>`,
+  // sunset
+  rs: `<circle cx="150" cy="-46" r="78" fill="#ffe27a"/>
+    <circle cx="150" cy="-46" r="104" fill="#ffb84d" opacity=".4"/>
+    <path d="M-40-150h120M120-176h170M170-128h120M-200-70h150" stroke="#ffb36b" stroke-width="7" stroke-linecap="round" opacity=".75"/>`,
+  // night
+  c: `<path class="hi" style="--dx:-130px" d="M250-196a34 34 0 1 0 22 58 29 29 0 1 1-22-58z" fill="#fff6cf"/>
+    ${NIGHT_STARS.map(nightStar).join('')}`,
+  // dawn
+  ra: `${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(sunbeam).join('')}
+    <circle cx="175" cy="-8" r="58" fill="#fff8d9"/>`,
+};
+
+// ---------- what is different on each bridge ----------
+
+// The lines in the rock
+const strata = (path) =>
+  `<path d="${path}" stroke="var(--mid)" stroke-width="5" fill="none" opacity="0.6" stroke-linecap="round"/>`;
+
+// The cliff on the right. C has a house there, on a rock of its own, and the sleepwalker ends up in it.
+const CLIFF = `<path d="M289-2H900V800H300l-9-600 7-70-12-60z" fill="var(--near)"/>
+  <path d="M289-2H900v7H287z" fill="var(--far)"/>
+  ${strata('M306 36H900M312 76H900M306 128H900')}`;
+const HOUSE = `<path d="M216 0h84l4 40-6 60 8 600h-92l6-600-6-50z" fill="var(--near)"/>
+  ${strata('M234 40h40M236 84h44')}
+  <path d="M214 0h88v6h-88z" fill="var(--far)"/>
+  <g transform="translate(258 0) scale(1.2) translate(-258 0)">
+    <rect x="228" y="-60" width="60" height="60" fill="#6a5fd0"/>
+    <path d="M268-60h20V0h-20z" fill="#4a41a6"/>
+    <path d="m220-58 38-30 38 30z" fill="#ff7fa5"/>
+    <path d="m258-88 38 30h-22z" fill="#c9527a"/>
+    <path d="M234 0v-46a13 13 0 0 1 26 0V0z" fill="#120f3a"/>
+    <rect class="win" x="267" y="-57" width="14" height="16" rx="2" fill="#241f63"/>
+    <path d="M274-57v16m-7-8h14" stroke="#120f3a" stroke-width="2"/>
+  </g>`;
+
+// Python's net. Its threads are drawn in scenes.js, because they give way when somebody falls in.
+const NET = `<path class="net n1" stroke="#fff" stroke-width="4" fill="none"/>
+  <path class="net n2" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
+  <path d="M60 62v-12M290 62v-12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+
+// Rust's barrier, which drops in front of the missing plank, with a warning light on top
+const BARRIER = `<path d="M207 0v-126M231 0v-126" stroke="#33100c" stroke-width="5"/>
+  <path d="M200-126h38v-7h-38z" fill="#33100c"/>
+  <g class="beam" opacity="0"><path d="m219-140-80-24v48zM219-140l80-24v48z" fill="#fff2b0" opacity=".75"/></g>
+  <path d="M209-133a10 11 0 0 1 20 0z" fill="#fff"/>
+  <g class="shut">
+    <rect x="206" y="-78" width="26" height="78" rx="3" fill="#fff"/>
+    <path d="M206-60 232-76v15L206-45zM206-30l26-16v15L206-15z" fill="#e0231c"/>
+  </g>`;
+
+// Rattle's gate at the beginning of the bridge, with its board, and the lines of the rattling tail
+const GATE = `<path d="M60 0v-106M86 0v-106" stroke="#551040" stroke-width="6" stroke-linecap="round"/>
+  <g class="gate">
+    <rect x="62" y="-76" width="22" height="76" rx="2" fill="#f3d2a0"/>
+    <path d="M62-60h22M62-42h22M62-22h22M64-2l18-72" stroke="#9b5b12" stroke-width="3"/>
+  </g>
+  <g class="board">
+    <rect x="25" y="-126" width="96" height="29" rx="5" fill="#fff"/>
+    <text class="bt" x="73" y="-105" text-anchor="middle" font-family="var(--head)" font-size="19" fill="#551040">${T.bridge.prove}</text>
+  </g>
+  <path class="buzz" d="M-3-86l-4-9M8-92v-10M-12-76l-8-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>`;
+
+// What C brings back from the house, and the letters of its sleep
+const SACK = `<g class="sack" opacity="0">
+    <path d="M0-34q-8-4-4-10h16q4 6-4 10c16 4 20 34 8 34h-24c-12 0-8-30 8-34z" fill="#fff6cf"/>
+    <path d="M-5-35h18" stroke="#ff7fa5" stroke-width="4" stroke-linecap="round"/>
+    <text x="4" y="-9" text-anchor="middle" font-family="var(--head)" font-size="15" fill="#14134a">1234</text>
+  </g>
+  <g class="zz" fill="#fff" font-family="var(--head)">
+    <text font-size="15">z</text>
+    <text font-size="20" x="11" y="-13">z</text>
+  </g>`;
+
+// ---------- one whole scene ----------
+
+const FIRST_PLANK = 64;
+const PLANK_STEP = 30; // from one plank to the next
+
+const plank = (n) => {
+  const x = FIRST_PLANK + (n - 1) * PLANK_STEP;
+  return `<rect x="${x}" width="27" height="8" rx="2.5" fill="#e8ac66"/>
+    <rect x="${x}" y="5" width="27" height="4" rx="2" fill="#9a5c25"/>
+    <text x="${x + 13.5}" y="29">${n}</text>`;
+};
+// You can click on a place on the bridge
+const clickArea = (n) =>
+  `<rect class="hit" data-n="${n}" x="${FIRST_PLANK - 1.5 + (n - 1) * PLANK_STEP}" y="-52" width="30" height="90" rx="5"/>`;
+
+const FAR_MOUNTAINS = [
+  [138, 176, 150],
+  [-70, 170, 104],
+  [-330, 210, 88],
+  [-620, 240, 110],
+];
+const NEAR_MOUNTAINS = [
+  [52, 96, 44],
+  [232, 130, 64],
+  [-230, 150, 50],
+];
+
+// From back to front. The scene is much wider and higher than the bridge, so it fills windows of every shape.
+function canyon(language) {
+  const id = newId('g');
+  // A gradient keeps the edge under the planks antialiased at fractional zoom.
+  return `<defs>
+    <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s1)"/><stop offset="1" stop-color="var(--s2)"/></linearGradient>
+    <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="var(--deep)"/>
+      <stop offset="1" stop-color="var(--deep)"/>
+    </linearGradient>
+  </defs>
+  <rect x="-1200" y="-460" width="2000" height="500" fill="url(#${id})"/>
+  <g class="skyg">${SKIES[language]}</g>
+  <g class="farg">
+    ${FAR_MOUNTAINS.map(([x, width, height]) => butte(x, width, height, 14, 'var(--far)', 'var(--mid)')).join('')}
+    ${NEAR_MOUNTAINS.map(([x, width, height]) => butte(x, width, height, 14, 'var(--mid)', 'var(--near)')).join('')}
+  </g>
+
+  <rect x="-1200" y="9" width="2000" height="800" fill="url(#${id}d)"/>
+  <path d="M40 44q60 12 120 2t150 4v26q-70-10-130 0t-140-4z" fill="var(--far)" opacity=".22"/>
+  <path d="M40 96q70 14 130 2t140 6v40q-70-12-134 0t-136-6z" fill="var(--near)" opacity=".4"/>
+  <path d="M40 176q60 16 130 4t140 4v700H40z" fill="var(--deep)" opacity=".45"/>
+
+  <path d="M-1200 0H57q8 1 5 12l-6 26q-7 20 0 44l-9 60q-5 40 4 80l-8 600H-1200z" fill="var(--near)"/>
+  <path d="M-1200 0H57q8 1 5 7H-1200z" fill="var(--far)"/>
+  ${strata('M-1200 34H40M-1200 62H22M-1200 104H44M-1200 150H18')}
+  ${language === 'c' ? HOUSE : CLIFF}
+  ${language === 'py' ? NET : ''}
+
+  <path d="M60-2v-26M214-2v-26" stroke="#6b3b14" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60-25Q137-2 214-25" stroke="#6b3b14" stroke-width="3" fill="none"/>
+  <g font-family="var(--head)" font-size="19" text-anchor="middle" fill="#fff">
+    ${[1, 2, 3, 4, 5].map(plank).join('')}
+    <rect x="215" y="1" width="25" height="7" rx="2.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="227.5" y="29" ${language === 'c' ? '' : 'opacity=".8"'}>6</text>
+  </g>
+  ${language === 'rs' ? BARRIER : ''}
+
+  <g class="actor" pointer-events="none">${walker(language)}</g>
+  <g>${[1, 2, 3, 4, 5, 6].map(clickArea).join('')}</g>
+  <g class="front" pointer-events="none">
+    ${language === 'ra' ? GATE : ''}
+    ${language === 'c' ? SACK : ''}
+    <g class="coin" opacity="0">
+      <circle r="17" fill="#fff"/>
+      <circle r="13.5" fill="none" stroke="var(--c)" stroke-width="2"/>
+      <text y="6.5" text-anchor="middle" font-family="var(--head)" font-size="18" fill="#2b1038"></text>
+    </g>
+  </g>`;
+}
+
+// Where a walker is and what it looks like at a certain second of its way over the bridge.
+const START = 22; // here everybody stands in the beginning
+const SPEED = 62; // how far somebody walks in a second
+const MISSING = 6; // the plank that isn't there
+const THE_END = 11; // after so many seconds everything stands still
+const PROOF_TIME = 1.3; // Rattle proves that the plank is there before it sets off
+
+const middleOfPlank = (n) => 77.5 + (n - 1) * 30;
+const secondsTo = (x) => (x - START) / SPEED;
+
+// Side by side on a wide screen they set off one after the other, after so many seconds
+const DELAY = { ts: 0, py: 0.35, rs: 0.7, c: 1.05, ra: 0 };
+
+// What plank 6 brings, and after how many seconds you know it. The delay is already in there.
+const ENDINGS = {
+  ts: { result: 'undefined', knownAfter: 3.6 },
+  py: { result: 'IndexError', knownAfter: 4.3 },
+  rs: { result: 'panicked', knownAfter: 3.5 },
+  c: { result: '1234', knownAfter: 5.2 },
+  ra: { result: T.bridge.wontBuild, knownAfter: 0.5 },
+};
+
+// A pose has also parts that only some have: coin, net, barrier, alarm, light, sack, gate, refuses, rattles
+const standing = () => ({
+  x: 0,
+  y: 0,
+  step: 0, // how far the legs are in their round, as an angle
+  stride: 0, // how far the feet go
+  lean: 0, // in degrees
+  eye: 'open',
+  mouth: 'smile',
+  opacity: 1,
+  ghost: 0, // 1: you can look through it
+});
+
+function walk(pose, seconds, stride = 9, pace = 11) {
+  pose.x = START + SPEED * seconds;
+  pose.stride = stride;
+  pose.step = seconds * pace;
+}
+
+// To one of the planks 1 to 5. At the end a little jump, and a coin with the number from the plank
+function crossing(language, n, seconds) {
+  const pose = standing();
+  const wayTime = secondsTo(middleOfPlank(n));
+  const after = seconds - wayTime;
+  pose.x = START + SPEED * clamp(seconds, 0, wayTime);
+  pose.stride = seconds > 0 && seconds < wayTime ? 9 : 0;
+  pose.step = seconds * 11;
+  if (after > 0 && after < 1.05) pose.y = -Math.abs(Math.sin(after * 6)) * 9;
+  pose.coin = clamp(after * 4);
+  if (language === 'c') pose.eye = 'shut';
+  return pose;
+}
+
+// To plank 6, where everybody has a way of their own. after: the seconds since they came to the gap
+const FATES = {
+  // walks on through the air and turns into a ghost
+  ts(seconds) {
+    const pose = standing();
+    const wayTime = secondsTo(212);
+    const after = seconds - wayTime;
+    if (seconds < wayTime) {
+      walk(pose, seconds);
+      return pose;
+    }
+    pose.x = 212 + Math.min(after * 34, 44);
+    pose.step = wayTime * 11 + after * 8;
+    pose.stride = seconds < THE_END ? 8 : 5;
+    pose.ghost = clamp(after * 1.6);
+    pose.y = -4 * pose.ghost * (1 + Math.sin(after * 2.5)) * 0.5 - 2 * pose.ghost;
+    return pose;
+  },
+
+  // runs on the spot for a moment, falls, and swings in the net
+  py(seconds) {
+    const runs = 0.55;
+    const falls = 0.6;
+    const deep = 76;
+    const pose = standing();
+    const after = seconds - secondsTo(228);
+    if (seconds < secondsTo(228)) {
+      walk(pose, seconds);
+      return pose;
+    }
+    pose.x = 228;
+    const falling = after - runs;
+    if (falling < falls) {
+      pose.eye = 'wide';
+      pose.mouth = 'o';
+    }
+    if (after < runs) {
+      pose.stride = 10;
+      pose.step = after * 32;
+    } else if (falling < falls) {
+      pose.y = deep * (falling / falls) ** 2;
+      pose.stride = 8;
+      pose.step = after * 20;
+      pose.lean = falling * 30;
+    } else {
+      const swinging = falling - falls;
+      pose.y = deep + 20 * Math.exp(-2.1 * swinging) * Math.cos(8 * swinging) * (swinging > 0 ? 1 : 0);
+      pose.lean = 18 * Math.exp(-1.2 * swinging);
+      pose.eye = 'x';
+      pose.mouth = 'flat';
+      pose.net = pose.y + 4;
+    }
+    return pose;
+  },
+
+  // brakes in front of the barrier, which drops and bounces a little
+  rs(seconds) {
+    const pose = standing();
+    const after = seconds - secondsTo(172);
+    if (after < 0) walk(pose, seconds);
+    else {
+      pose.x = 172 + 8 * ease(after * 3);
+      pose.lean = -16 * Math.exp(-2 * after) * Math.cos(9 * after) - 3;
+      pose.eye = 'wide';
+      pose.mouth = 'o';
+    }
+    const dropped = clamp((after + 0.12) / 0.16);
+    const sinceDown = after - 0.04;
+    const bounce = dropped === 1 ? -5 * Math.abs(Math.sin(sinceDown * 14)) * Math.exp(-6 * sinceDown) : 0;
+    pose.barrier = -112 * (1 - dropped * dropped) + bounce;
+    pose.alarm = after > 0.1 ? after : 0;
+    return pose;
+  },
+
+  // walks into the house, the light goes on, and it comes out with a sack
+  c(seconds) {
+    const pose = standing();
+    const after = seconds - secondsTo(240);
+    const backOutside = clamp((after - 1.3) * 4);
+    pose.eye = 'shut';
+    if (after < 0) {
+      walk(pose, seconds, 8, 10);
+      pose.opacity = clamp(-after * 4);
+    } else {
+      pose.x = 240;
+      pose.opacity = backOutside;
+    }
+    pose.light = after > 0.3;
+    pose.sack = backOutside;
+    return pose;
+  },
+
+  // doesn't get past its own gate
+  ra(seconds) {
+    const pose = standing();
+    pose.x = 21;
+    pose.refuses = seconds > 0.4;
+    pose.mouth = pose.refuses ? 'flat' : 'smile';
+    pose.rattles = pose.refuses && seconds < 6 ? seconds : 0;
+    return pose;
+  },
+};
+
+function poseAt(language, n, seconds) {
+  if (n === MISSING) return FATES[language](seconds);
+  if (language !== 'ra') return crossing(language, n, seconds);
+  const pose = crossing(language, n, seconds - PROOF_TIME);
+  pose.gate = ease((seconds - 0.8) * 3);
+  return pose;
+}
+
+// After how many seconds a walker's result is known
+function knownAfter(language, n) {
+  if (n === MISSING) return ENDINGS[language].knownAfter - DELAY[language];
+  return secondsTo(middleOfPlank(n)) + (language === 'ra' ? PROOF_TIME : 0);
+}
+
+// The five scenes at the top of the page, and how a pose gets into them.
+const stage = $('#posters');
+stage.tabIndex = -1; // so that a click on the bridge can put the focus here, and the number keys work
+
+// The title that lies over the picture on small screens. Screen readers get the real one above.
+const TITLE = `<div class="tt" aria-hidden="true"><b>${T.bridge.title}</b><span>${T.bridge.shortIntro}</span></div>`;
+
+function makeScene({ key, name }) {
+  const figure = document.createElement('figure');
+  figure.className = `poster ${key}${still ? '' : ' wait'}`;
+  figure.innerHTML = `<svg class="${key}" preserveAspectRatio="none" aria-hidden="true">${canyon(key)}</svg>
+    ${TITLE}
+    <h2 class="name">${name}</h2>
+    <figcaption><b class="res"><span class="nm" aria-hidden="true">${name}</span><span class="rv"></span></b><span class="why"></span></figcaption>`;
+  stage.append(figure);
+
+  const part = (selector) => $(selector, figure);
+  return {
+    key,
+    name,
+    figure,
+    svg: part('svg'),
+    title: part('.tt'),
+    result: part('.rv'),
+    why: part('.why'),
+    sky: part('.skyg'),
+    mountains: part('.farg'),
+    face: null, // the same walker on its button under the scene, see swipe.js
+
+    walker: part('.w'),
+    actor: part('.actor'),
+    leaning: part('.lean'),
+    body: part('.bod'),
+    skin: part('.skin'),
+    legs: $$('.leg', figure),
+    feet: $$('.ft', figure),
+    tail: part('.tail'),
+    coin: part('.coin'),
+    coinText: part('.coin text'),
+
+    // things that stand in one of the scenes only
+    netEdge: part('.n1'),
+    netThreads: part('.n2'),
+    barrier: part('.shut'),
+    warningLight: part('.beam'),
+    houseWindow: part('.win'),
+    sack: part('.sack'),
+    snoring: part('.zz'),
+    gate: part('.gate'),
+    board: part('.bt'),
+    rattling: part('.buzz'),
+
+    // what is going on, see crossing.js
+    mode: 'off', // off, act (a way over the bridge) or seek (walks to the place goal)
+    x: START,
+    step: 0,
+    startedAt: 0,
+    goal: START,
+    then: null, // what comes when the goal is reached,
+    notBefore: 0, // but not before this moment
+    held: false, // follows a finger on the planks
+    lastPlank: 0, // where the last way went, 0 for nowhere
+    appearedAt: 0, // when it jumped back to the beginning
+    seen: false, // somebody has seen the way to the plank that is chosen now
+    told: still, // the result is on the screen
+    boardWords: '', // what stands on the board over the gate
+  };
+}
+const scenes = LANGUAGES.map(makeScene);
+
+// The bright line between two scenes while you swipe
+const edge = document.createElement('div');
+edge.className = 'edge';
+stage.append(edge);
+
+// ---------- a pose ----------
+
+function showWalker(scene, pose) {
+  // after a jump back to the beginning the walker grows to its full size
+  const grown = scene.appearedAt ? ease((performance.now() - scene.appearedAt) / 260) : 1;
+  const size = 1.32 * (0.6 + 0.4 * grown);
+  scene.actor.setAttribute('transform', `translate(${pose.x} ${pose.y}) scale(${size})`);
+  scene.actor.setAttribute('opacity', pose.opacity);
+  scene.leaning.setAttribute('transform', `rotate(${pose.lean} 0 -18)`);
+  if (scene.walker.dataset.eye !== pose.eye) scene.walker.dataset.eye = pose.eye;
+  if (scene.walker.dataset.m !== pose.mouth) scene.walker.dataset.m = pose.mouth;
+
+  const bob = -Math.abs(Math.sin(pose.step)) * pose.stride * 0.18;
+  scene.body.setAttribute('transform', `translate(0 ${bob})`);
+  scene.legs.forEach((leg, i) => {
+    const hip = i ? 6 : -5;
+    const angle = pose.step + i * Math.PI;
+    const x = hip + pose.stride * Math.sin(angle);
+    const y = -Math.max(0, Math.cos(angle)) * pose.stride * 0.55;
+    leg.setAttribute('d', `M${hip}-13Q${hip + 3} ${-8 + y * 0.6} ${x} ${y - 3}`);
+    scene.feet[i].setAttribute('cx', x + 2);
+    scene.feet[i].setAttribute('cy', y - 2);
+  });
+
+  scene.skin.setAttribute('fill-opacity', 1 - pose.ghost * 0.8);
+  scene.leaning.setAttribute('opacity', 1 - pose.ghost * 0.22);
+  outline(scene.skin, pose.ghost ? 'var(--on)' : 'none');
+}
+// The broken line around a ghost
+function outline(skin, colour) {
+  skin.setAttribute('stroke', colour);
+  skin.setAttribute('stroke-width', 2);
+  skin.setAttribute('stroke-dasharray', '4 4');
+}
+
+function showCoin(scene, pose) {
+  const shown = pose.coin || 0;
+  scene.coin.setAttribute('opacity', shown);
+  scene.coin.setAttribute('transform', `translate(${pose.x} ${-86 - 24 * ease(shown)})`);
+}
+
+// The net hangs between (60, 54) and (290, 54). pose.net is how deep somebody pulls it down.
+function showNet(scene, pose) {
+  const left = 60;
+  const right = 290;
+  const deep = pose.net || 62;
+  const x = pose.net ? 228 : 175; // the deepest place
+  const thread = (i) => {
+    const at = left + i * 25.5;
+    const part = Math.abs(at - x) / (at < x ? x - left : right - x);
+    const y = deep - part * (deep - 54);
+    return `M${at} ${y - 1}l-9 15M${at} ${y - 1}l9 15`;
+  };
+  scene.netEdge.setAttribute(
+    'd',
+    `M60 54C${x - 60} ${deep + 2} ${x - 30} ${deep} ${x} ${deep}S${x + 30} ${deep} 290 54`,
+  );
+  const lowerEdge = `M66 68C${x - 60} ${deep + 16} ${x - 30} ${deep + 15} ${x} ${deep + 15}S${x + 30} ${deep + 15} 284 68`;
+  scene.netThreads.setAttribute('d', [1, 2, 3, 4, 5, 6, 7, 8].map(thread).join('') + lowerEdge);
+}
+
+function showBarrier(scene, pose, seconds) {
+  const turn = Math.cos((pose.alarm || 0) * 5);
+  const width = seconds >= THE_END ? 1.5 : (turn < 0 ? -1 : 1) * (0.9 + 0.6 * Math.abs(turn));
+  scene.barrier.setAttribute('transform', `translate(0 ${pose.barrier ?? -112})`);
+  scene.warningLight.setAttribute('opacity', pose.alarm ? 1 : 0);
+  scene.warningLight.setAttribute('transform', `translate(219 0) scale(${width} 1) translate(-219 0)`);
+}
+
+function showHouse(scene, pose, seconds) {
+  const breath = (seconds % 2) / 2;
+  scene.houseWindow.setAttribute('fill', pose.light ? '#ffd84d' : '#241f63');
+  scene.sack.setAttribute('opacity', pose.sack || 0);
+  scene.sack.setAttribute('transform', `translate(${pose.x + 33} -1)`);
+  scene.snoring.setAttribute('transform', `translate(${pose.x + 16} ${-88 - breath * 12})`);
+  scene.snoring.setAttribute('opacity', seconds >= THE_END ? 1 : pose.opacity * (1 - breath));
+}
+
+function showGate(scene, pose) {
+  scene.gate.setAttribute('transform', `translate(0 ${-84 * (pose.gate || 0)})`);
+  writeOnBoard(scene, pose.gate ? T.bridge.proved : T.bridge.prove);
+  const flicker = Math.sin(pose.rattles * 30) > -0.3 ? 1 : 0.3;
+  scene.rattling.setAttribute('opacity', pose.rattles ? flicker : pose.refuses ? 1 : 0);
+  const wag = pose.rattles ? Math.sin(pose.rattles * 70) * 9 : 0;
+  scene.tail.setAttribute('transform', `rotate(${wag} -14 -15)`);
+}
+function writeOnBoard(scene, words) {
+  if (scene.boardWords === words) return;
+  scene.boardWords = words;
+  scene.board.textContent = words;
+  scene.board.setAttribute('font-size', 19);
+  fitText(scene.board, 86);
+}
+
+// Puts a walker, and the things around it, into a pose
+function show(scene, pose, seconds) {
+  scene.x = pose.x;
+  showWalker(scene, pose);
+  showCoin(scene, pose);
+  if (scene.key === 'py') showNet(scene, pose);
+  if (scene.key === 'rs') showBarrier(scene, pose, seconds);
+  if (scene.key === 'c') showHouse(scene, pose, seconds);
+  if (scene.key === 'ra') showGate(scene, pose);
+}
+
+// Sends the walkers over the bridge and keeps them moving.
+let chosenPlank = MISSING;
+let current = scenes[0]; // the one that small screens show
+let drag = null; // { x, plank }: where a finger slides along the planks right now, see planks.js
+const onScreen = (scene) => !small.matches || scene === current;
+
+// ---------- results ----------
+
+const resultOf = (scene) => (chosenPlank === MISSING ? ENDINGS[scene.key].result : chosenPlank * 10);
+
+function writeCaption(scene) {
+  const found = chosenPlank !== MISSING;
+  scene.coinText.textContent = chosenPlank * 10;
+
+  // a new element, so that it falls into its place again. The class out is for what a program prints
+  const result = document.createElement('span');
+  result.className = found || scene.key === 'ra' ? 'rv' : 'rv out';
+  result.textContent = resultOf(scene);
+  scene.result.replaceWith(result);
+  scene.result = result;
+
+  if (!found) scene.why.textContent = T.bridge.missing[scene.key];
+  else if (scene.key === 'ra') scene.why.textContent = T.bridge.foundWithProof(chosenPlank);
+  else scene.why.textContent = T.bridge.found(chosenPlank);
+}
+
+function speak(scene) {
+  $('#say').textContent = T.bridge.spoken(scene.name, resultOf(scene), scene.why.textContent);
+}
+
+// The small faces under the scene remember how each way ended. Without a pose they look as usual.
+function showMood(scene, pose) {
+  const face = $('.w', scene.face);
+  const skin = $('.skin', scene.face);
+  const ghost = pose && scene.key === 'ts' && chosenPlank === MISSING;
+  face.dataset.eye = pose ? pose.eye : usualEye(scene.key);
+  face.dataset.m = pose ? pose.mouth : 'smile';
+  skin.setAttribute('fill-opacity', ghost ? 0.25 : 1);
+  outline(skin, ghost ? '#fff' : 'none');
+}
+
+const VIBRATIONS = { py: [40, 50, 18], rs: 70, ra: [14, 24, 14, 24, 14, 24, 14] };
+
+function tellResult(scene, pose) {
+  scene.told = true;
+  scene.figure.classList.remove('wait');
+  showMood(scene, pose);
+  if (!onScreen(scene)) return;
+  if (chosenPlank === MISSING) {
+    playSound(scene.key);
+    vibrate(VIBRATIONS[scene.key] || 0);
+  }
+  if (small.matches) speak(scene);
+}
+
+// ---------- one way over the bridge ----------
+
+// The scene so many seconds after its walker set off
+function drawMoment(scene, seconds) {
+  const pose = poseAt(scene.key, chosenPlank, seconds);
+  scene.step = pose.step;
+  show(scene, pose, seconds);
+  if (seconds >= knownAfter(scene.key, chosenPlank) && !scene.told) tellResult(scene, pose);
+}
+
+// The picture at the very end, for people who want no motion
+function drawEnd(scene) {
+  scene.mode = 'off';
+  drawMoment(scene, 99);
+  showMood(scene, chosenPlank === MISSING ? FATES[scene.key](99) : null);
+}
+
+function hideResult(scene) {
+  scene.told = still;
+  scene.figure.classList.toggle('wait', !still);
+}
+
+// How far each walker may follow your finger, and from where it goes on to the missing plank
+const EDGE = { ts: 204, py: 204, rs: 172, c: 204, ra: 21 };
+
+// Starts the way to a plank as if the walker had come to its place from the beginning
+function setOff(scene) {
+  const from = scene.key === 'ra' ? START : Math.max(START, scene.x);
+  scene.mode = 'act';
+  scene.startedAt = performance.now() - secondsTo(from) * 1000;
+}
+
+// Who fell, left or was stopped at plank 6 begins again on the left
+function comeBack(scene) {
+  if (scene.lastPlank === MISSING && scene.key !== 'ra') {
+    scene.x = START;
+    scene.appearedAt = performance.now();
+  }
+  scene.lastPlank = 0;
+}
+
+// Sends a walker to the chosen plank, from where it stands. delay in seconds
+function send(scene, delay = 0) {
+  scene.seen = true;
+  writeCaption(scene);
+  hideResult(scene);
+  showMood(scene);
+  if (still) {
+    scene.lastPlank = chosenPlank;
+    drawEnd(scene);
+    if (small.matches) speak(scene);
+    return;
+  }
+
+  comeBack(scene);
+  scene.lastPlank = chosenPlank;
+  scene.then = null;
+  scene.notBefore = performance.now() + delay * 1000;
+
+  // who stands too far to the right walks back first. Rattle always begins at its gate
+  const isRattle = scene.key === 'ra';
+  const furthest = isRattle || chosenPlank === MISSING ? EDGE[scene.key] : middleOfPlank(chosenPlank);
+  const tooFar = scene.x > furthest + (isRattle ? 3 : 0.5);
+  if (tooFar || delay) {
+    scene.mode = 'seek';
+    scene.goal = tooFar ? furthest : scene.x;
+    scene.then = () => setOff(scene);
+  } else setOff(scene);
+  wakeUp();
+}
+
+// Puts a walker back to the beginning, without showing it to anybody
+function park(scene) {
+  writeCaption(scene);
+  showMood(scene);
+  hideResult(scene);
+  scene.seen = false;
+  scene.mode = 'off';
+  scene.x = START;
+  scene.lastPlank = 0;
+  if (still) drawEnd(scene);
+  else drawMoment(scene, 0);
+}
+
+// ---------- the clock ----------
+
+let nextFrame = 0;
+let lastFrameAt = 0;
+function wakeUp() {
+  if (nextFrame) return;
+  lastFrameAt = performance.now();
+  nextFrame = requestAnimationFrame(tick);
+}
+
+// Only while somebody is moving
+function tick(now) {
+  const passed = Math.min(0.05, Math.max(0, (now - lastFrameAt) / 1000));
+  lastFrameAt = now;
+  let busy = !!drag;
+  for (const scene of scenes) {
+    if (scene.mode === 'seek') {
+      busy = true;
+      seek(scene, now, passed);
+    } else if (scene.mode === 'act') {
+      const seconds = (now - scene.startedAt) / 1000;
+      drawMoment(scene, Math.max(0, seconds));
+      if (seconds < THE_END + 0.2) busy = true;
+      else {
+        scene.mode = 'off';
+        drawMoment(scene, 99);
+      }
+    }
+  }
+  nextFrame = busy ? requestAnimationFrame(tick) : 0;
+}
+
+// One step towards the goal, or towards the finger that slides along the planks
+const SEEK_SPEED = 170;
+function seek(scene, now, passed) {
+  const { key } = scene;
+  const follows = drag && scene.held;
+  let goal = scene.goal;
+  if (follows) goal = key === 'ra' ? EDGE.ra : clamp(drag.x, START, EDGE[key]);
+
+  const left = goal - scene.x;
+  const way = SEEK_SPEED * passed;
+  const moving = Math.abs(left) > way;
+  const pose = standing();
+  pose.x = moving ? scene.x + Math.sign(left) * way : goal;
+  if (moving) scene.step += way * 0.17;
+  pose.step = scene.step;
+  pose.stride = moving ? 9 : 0;
+  if (key === 'c') pose.eye = 'shut';
+  if (follows && drag.plank === MISSING && !moving) hesitate(pose, key, now);
+  if (key === 'ra' && pose.x > 30) pose.gate = 1;
+  show(scene, pose, 0);
+
+  if (!follows && !moving && now >= scene.notBefore && scene.then) {
+    const { then } = scene;
+    scene.then = null;
+    then();
+  }
+}
+
+// The finger is on the missing plank, but hasn't let go yet
+function hesitate(pose, language, now) {
+  if (language === 'py' || language === 'rs') {
+    pose.lean = Math.sin(now / 90) * 6;
+    pose.eye = 'wide';
+    pose.mouth = 'o';
+  }
+  if (language === 'ra') {
+    pose.mouth = 'flat';
+    pose.refuses = true;
+  }
+}
+
+// The six planks under the title. You can press one, slide along them with a finger or the mouse, or use the keys.
+const planks = $('#planks');
+const ROPE = `<svg class="rope narrow" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 2Q50 22 100 2" stroke="#8a5220" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>
+</svg>`;
+const plankButton = (n) => {
+  const label = n === MISSING ? T.bridge.missingPlank : T.bridge.plank(n);
+  return `<button class="plank" id="plank-${n}" style="--i:${n}" aria-pressed="${n === MISSING}" aria-label="${label}">${n}</button>`;
+};
+planks.innerHTML = ROPE + [1, 2, 3, 4, 5, 6].map(plankButton).join('');
+const plankButtons = $$('.plank', planks);
+
+function choosePlank(n) {
+  chosenPlank = n;
+  plankButtons.forEach((button, i) => pressed(button, i + 1 === n));
+  if (plankButtons.includes(document.activeElement)) plankButtons[n - 1].focus({ preventScroll: true });
+
+  if (small.matches) {
+    scenes.forEach((scene) => (scene === current ? send(scene) : park(scene)));
+    return;
+  }
+  scenes.forEach((scene) => send(scene, DELAY[scene.key]));
+  $('#say').textContent = n === MISSING ? T.bridge.allMissing : T.bridge.allFound(n, n * 10);
+}
+
+// ---------- sliding along the planks: the walkers follow ----------
+
+// The planks give way under the finger. x is its place in the drawing, or null for no finger
+function bendPlanks(x) {
+  plankButtons.forEach((button, i) => {
+    const away = (x - middleOfPlank(1)) / 30 - i; // in planks
+    const deep = x === null || i === 5 ? 0 : 9 * Math.exp(-(away ** 2) / 0.8);
+    button.style.setProperty('--d', deep.toFixed(2));
+  });
+}
+const markPlank = (n) => plankButtons.forEach((button, i) => button.classList.toggle('over', i + 1 === n));
+
+// What is under the finger: the place in the drawing, and the plank next to it
+function aim(clientX) {
+  const first = plankButtons[0].getBoundingClientRect();
+  const last = plankButtons[5].getBoundingClientRect();
+  const x = middleOfPlank(1) + ((clientX - first.left - first.width / 2) / (last.left - first.left)) * 150;
+  return { x: clamp(x, 62, 236), plank: clamp(Math.round((x - middleOfPlank(1)) / 30) + 1, 1, 6) };
+}
+
+let press = null; // the finger on the planks: { pointer, startX, sliding, timer } and what aim() says
+let letGoAt = 0;
+
+function startSliding() {
+  if (!press || press.sliding) return;
+  press.sliding = true;
+  drag = press;
+  if (still) return;
+  (small.matches ? [current] : scenes).forEach(followFinger);
+  wakeUp();
+}
+function followFinger(scene) {
+  comeBack(scene);
+  scene.held = true;
+  scene.then = null;
+  scene.notBefore = 0;
+  scene.mode = 'seek';
+  scene.told = true;
+  scene.figure.classList.add('wait');
+}
+
+planks.addEventListener('pointerdown', (event) => {
+  if (!isMainPointer(event)) return;
+  noteTouch(event);
+  press = { pointer: event.pointerId, startX: event.clientX, sliding: false, ...aim(event.clientX) };
+  bendPlanks(press.x);
+  markPlank(press.plank);
+  vibrate(8);
+  // who rests on a plank for a moment is sliding too
+  press.timer = setTimeout(startSliding, touch ? 320 : 150);
+});
+
+addEventListener('pointermove', (event) => {
+  if (!press || event.pointerId !== press.pointer) return;
+  if (!press.sliding) {
+    if (Math.abs(event.clientX - press.startX) < 6) return;
+    capture(planks, press.pointer);
+    startSliding();
+  }
+  const before = press.plank;
+  Object.assign(press, aim(event.clientX));
+  bendPlanks(press.x);
+  if (press.plank === before) return;
+  markPlank(press.plank);
+  vibrate(press.plank === MISSING ? [10, 30, 10] : 8);
+});
+
+function letGo(event, onPurpose) {
+  if (!press || event.pointerId !== press.pointer) return;
+  const { plank: n, sliding, timer } = press;
+  clearTimeout(timer);
+  press = null;
+  drag = null;
+  bendPlanks(null);
+  markPlank(0);
+  scenes.forEach((scene) => {
+    scene.held = false;
+  });
+  if (onPurpose) {
+    letGoAt = performance.now();
+    choosePlank(n);
+  } else if (sliding) choosePlank(chosenPlank);
+}
+addEventListener('pointerup', (event) => letGo(event, true));
+addEventListener('pointercancel', (event) => letGo(event, false));
+
+// A click that doesn't come from a finger or a mouse, but from Enter, the space bar or a screen reader
+planks.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (button && performance.now() - letGoAt > 600) choosePlank(plankButtons.indexOf(button) + 1);
+});
+
+// ---------- keys ----------
+
+planks.addEventListener('keydown', (event) => {
+  if (event.repeat && event.key === 'Enter') event.preventDefault();
+  const way = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!way || hasModifier(event)) return;
+  event.preventDefault();
+  const n = clamp(chosenPlank + way, 1, 6);
+  if (n === chosenPlank && event.repeat) return;
+  plankButtons[n - 1].focus({ preventScroll: true });
+  choosePlank(n);
+});
+$('#bridge').addEventListener('keydown', (event) => {
+  if (/^[1-6]$/.test(event.key) && !event.repeat && !hasModifier(event)) choosePlank(+event.key);
+});
+
+// On small screens the five scenes lie on top of each other, in a ring. A swipe wipes one over the next,
+// and under the picture stand five buttons with the faces of the walkers.
+const cast = $('#cast');
+cast.innerHTML = scenes
+  .map(({ key, name }) => `<button aria-pressed="false" aria-label="${name}">${portrait(key)}${name}</button>`)
+  .join('');
+const castButtons = $$('button', cast);
+scenes.forEach((scene, i) => {
+  scene.face = castButtons[i];
+});
+
+// Which scene you see: 0 is the first one, 0.5 half of it and half of the second, 5 the first one again
+let position = 0;
+let speed = 0; // in scenes per second
+let glideFrame = 0; // not 0 while the scenes glide by themselves
+let glideGoal = 0;
+let swipe = null; // the finger on the picture
+let swipedAt = 0;
+
+const inRing = (n) => ((n % 5) + 5) % 5;
+const markFace = (i) => castButtons.forEach((button, j) => pressed(button, i === j));
+
+// Puts all scenes where they belong
+function placeScenes() {
+  if (!small.matches) return;
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  const first = Math.floor(position + 1e-4);
+  const part = Math.max(0, position - first); // how much of the next scene you see
+  const between = part > 0.002;
+  const lower = inRing(first);
+  const upper = inRing(first + 1);
+  // The edge between them leans over on its way
+  const bow = Math.sin(Math.PI * part);
+  const slant = width * 0.1 * bow;
+  const x = (1 - part) * width;
+
+  scenes.forEach((scene, i) => {
+    const isLower = i === lower;
+    const isUpper = between && i === upper;
+    const { style } = scene.figure;
+    style.visibility = isLower || isUpper ? 'visible' : 'hidden';
+    style.zIndex = isUpper ? 2 : 1;
+    style.clipPath = isUpper ? `polygon(${x + slant}px 0,100% 0,100% 100%,${x - slant}px 100%)` : 'none';
+    if (!isLower && !isUpper) return;
+    // sky and mountains move less than the bridge
+    const away = isUpper ? 1 - part : -part;
+    scene.sky.style.transform = `translate(${away * 80}px,${Math.abs(away) * 50}px)`;
+    scene.mountains.style.transform = `translateX(${away * 26}px)`;
+  });
+  edge.style.opacity = between ? Math.min(1, bow * 3) : 0;
+  edge.style.transform = `translateX(${x}px) skewX(${-Math.atan((2 * slant) / height)}rad)`;
+}
+
+// The scene is the one you see now
+function arrive(i) {
+  const before = current;
+  current = scenes[i];
+  markFace(i);
+  if (drag && !still) {
+    if (before !== current) {
+      before.held = false;
+      park(before);
+    }
+    followFinger(current);
+    wakeUp();
+  } else if (!current.seen) send(current);
+  else if (current.told) speak(current);
+}
+
+// Like on a spring to the scene goal, which may be below 0 or above 4
+function glide(goal) {
+  glideGoal = goal;
+  markFace(inRing(goal));
+  cancelAnimationFrame(glideFrame);
+  if (still) {
+    position = goal;
+    speed = 0;
+    placeScenes();
+    arrive(inRing(goal));
+    return;
+  }
+
+  let before = performance.now();
+  let there = false;
+  const move = (now) => {
+    const passed = Math.min(0.04, Math.max(0.001, (now - before) / 1000));
+    before = now;
+    for (let i = 0; i < 4; i++) {
+      speed += ((-190 * (position - goal) - 27.5 * speed) * passed) / 4;
+      position += (speed * passed) / 4;
+    }
+    if (!there && Math.abs(position - goal) < 0.1) {
+      there = true;
+      arrive(inRing(goal));
+    }
+    if (Math.abs(position - goal) < 0.002 && Math.abs(speed) < 0.03) {
+      position = goal;
+      speed = 0;
+      glideFrame = 0;
+      placeScenes();
+      return;
+    }
+    placeScenes();
+    glideFrame = requestAnimationFrame(move);
+  };
+  glideFrame = requestAnimationFrame(move);
+}
+
+// The shorter way round to one of the five
+function glideToScene(i) {
+  const here = Math.round(position);
+  let way = inRing(i - inRing(here));
+  if (way > 2) way -= 5;
+  glide(here + way);
+}
+
+// ---------- the five faces ----------
+
+cast.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const i = castButtons.indexOf(button);
+  if (scenes[i] === current && !glideFrame) send(current);
+  else glideToScene(i);
+});
+cast.addEventListener('keydown', (event) => {
+  const way = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!way || hasModifier(event)) return;
+  event.preventDefault();
+  const i = inRing(castButtons.indexOf(document.activeElement) + way);
+  castButtons[i].focus();
+  glideToScene(i);
+});
+
+// ---------- swiping the picture ----------
+
+stage.addEventListener('pointerdown', (event) => {
+  if (!small.matches || !isMainPointer(event)) return;
+  noteTouch(event);
+  swipe = { pointer: event.pointerId, startX: event.clientX, startY: event.clientY, moving: false, speed: 0 };
+});
+
+addEventListener('pointermove', (event) => {
+  if (!swipe || event.pointerId !== swipe.pointer) return;
+  if (!swipe.moving) {
+    const x = Math.abs(event.clientX - swipe.startX);
+    const y = Math.abs(event.clientY - swipe.startY);
+    if (x < 8 || x < y) return; // so far it is a tap, or somebody scrolls the page
+    Object.assign(swipe, {
+      moving: true,
+      startX: event.clientX,
+      startPosition: position,
+      home: glideFrame ? glideGoal : Math.round(position),
+      lastX: event.clientX,
+      lastTime: event.timeStamp,
+    });
+    cancelAnimationFrame(glideFrame);
+    glideFrame = 0;
+    capture(stage, swipe.pointer);
+    return;
+  }
+  const passed = Math.max(1, event.timeStamp - swipe.lastTime);
+  swipe.speed = 0.6 * swipe.speed + (0.4 * (event.clientX - swipe.lastX)) / passed; // pixels per millisecond
+  swipe.lastX = event.clientX;
+  swipe.lastTime = event.timeStamp;
+  const moved = swipe.startPosition - (event.clientX - swipe.startX) / stage.clientWidth;
+  position = clamp(moved, swipe.home - 1, swipe.home + 1);
+  placeScenes();
+});
+
+function endSwipe(event, onPurpose) {
+  if (!swipe || event.pointerId !== swipe.pointer) return;
+  const { moving, startPosition, home, lastTime, speed: lastSpeed } = swipe;
+  swipe = null;
+  if (!moving) return;
+  swipedAt = performance.now();
+  const flick = event.timeStamp - lastTime > 90 ? 0 : lastSpeed; // the finger may have rested before it left
+  speed = clamp((-flick / stage.clientWidth) * 1000, -6, 6);
+  glide(onPurpose ? whereTo(startPosition, home, flick) : home);
+  vibrate(6);
+}
+// A quick flick goes one further, a slow swipe goes on when it was longer than a third of the picture
+function whereTo(startPosition, home, flick) {
+  const moved = Math.sign(position - startPosition);
+  const flicked = -Math.sign(flick);
+  if (Math.abs(flick) > 0.3) {
+    if (flicked === moved) return home + flicked;
+    return flicked > 0 ? Math.ceil(position) : Math.floor(position);
+  }
+  return moved > 0 ? Math.floor(position + 0.7) : Math.ceil(position - 0.7);
+}
+addEventListener('pointerup', (event) => endSwipe(event, true));
+addEventListener('pointercancel', (event) => endSwipe(event, false));
+
+// A click on the bridge chooses that plank. Anywhere else a small screen shows the scene again.
+stage.addEventListener('click', (event) => {
+  if (performance.now() - swipedAt < 350) return;
+  const place = event.target.closest('.hit');
+  if (place) {
+    if (!small.matches) stage.focus({ preventScroll: true });
+    choosePlank(+place.dataset.n);
+  } else if (small.matches) send(current);
+});
+
+// Fits the scenes into the window: side by side on wide screens, one that fills the screen on small ones.
+const fromTheRight = document.documentElement.dir === 'rtl';
+
+function frame(scene) {
+  const width = scene.figure.clientWidth;
+  const height = scene.figure.clientHeight;
+  if (!width || !height) return;
+
+  let scale; // pixels for one unit of the drawing
+  let left; // the place in the drawing at the left edge
+  let bridgeY; // how far down the bridge is, in pixels
+  if (!small.matches) {
+    scale = width / 322;
+    left = -22;
+    bridgeY = Math.min(height * 0.54, Math.max(150 * scale + 8, height - 150 - 84 * scale));
+  } else {
+    const titleEnd = scene.title.offsetTop + scene.title.offsetHeight;
+    const upright = width <= 640 && height > 320;
+    if (upright) {
+      scale = Math.min(width / 322, (height - titleEnd - 64) / 232);
+      left = 139 - width / scale / 2;
+      bridgeY = Math.min(titleEnd + 10 + 146 * scale, height - 172);
+    } else {
+      scale = Math.min(width / 400, (height - titleEnd * 0.5 - 24) / 262, 2.6);
+      // the bridge on one side, the words on the other, where a reader begins
+      left = fromTheRight ? -22 : 304 - width / scale;
+      bridgeY = Math.min(titleEnd * 0.5 + 10 + 152 * scale, height - 100 * scale - 14);
+    }
+  }
+  scene.svg.setAttribute('viewBox', `${left} ${-bridgeY / scale} ${width / scale} ${height / scale}`);
+}
+
+function layout() {
+  scenes.forEach(frame);
+  if (small.matches) {
+    placeScenes();
+    markFace(scenes.indexOf(current));
+    return;
+  }
+  scenes.forEach((scene) => {
+    scene.figure.style.cssText = '';
+    scene.sky.style.transform = '';
+    scene.mountains.style.transform = '';
+  });
+}
+const sendUnseen = () => scenes.filter((scene) => !scene.seen).forEach((scene) => send(scene, DELAY[scene.key]));
+
+scenes.forEach(park);
+layout();
+new ResizeObserver(layout).observe(stage);
+document.fonts?.ready.then(layout);
+small.addEventListener('change', () => {
+  layout();
+  if (!small.matches) sendUnseen();
+});
+
+// The walkers set off when you can see them
+const firstLook = new IntersectionObserver(
+  ([entry]) => {
+    if (!entry.isIntersecting) return;
+    firstLook.disconnect();
+    if (small.matches) arrive(scenes.indexOf(current));
+    else scenes.forEach((scene) => send(scene, DELAY[scene.key]));
+  },
+  { threshold: 0.4 },
+);
+firstLook.observe(stage);
+
+// Everybody on the page watches your finger or your mouse.
+const visible = new Set(); // the drawings on the screen. Nobody else has to look
+const visibility = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (isIntersecting) visible.add(target);
+    else visible.delete(target);
+  }
+});
+// Every script calls this for its own new walkers
+function watchWalkers(box) {
+  const drawings = $$('svg', box).filter((svg) => $('.w', svg) && !svg.parentElement.closest('svg'));
+  drawings.forEach((svg) => visibility.observe(svg));
+}
+
+let lookingAt = null; // [x, y] on the screen, or null for straight ahead
+let nextLook = 0;
+let restTimer = 0;
+
+function moveEyes() {
+  nextLook = 0;
+  // first measure all, then move all. The other way round the browser has to calculate the page again for each of them
+  const looking = [];
+  for (const drawing of visible) {
+    if (!drawing.isConnected) visible.delete(drawing);
+    else for (const one of $$('.w', drawing)) looking.push({ one, box: lookingAt && one.getBoundingClientRect() });
+  }
+  for (const { one, box } of looking) {
+    let x = 0;
+    let y = 0;
+    if (lookingAt) {
+      const dx = lookingAt[0] - box.left - box.width / 2;
+      const dy = lookingAt[1] - box.top - box.height * 0.45;
+      const distance = Math.hypot(dx, dy) || 1;
+      const reach = Math.min(1, distance / 70) * 1.9;
+      x = (dx / distance) * reach;
+      y = (dy / distance) * reach;
+    }
+    one.style.setProperty('--ex', `${x.toFixed(2)}px`);
+    one.style.setProperty('--ey', `${y.toFixed(2)}px`);
+  }
+}
+
+function lookAt(event) {
+  if (still) return;
+  lookingAt = event ? [event.clientX, event.clientY] : null;
+  if (!nextLook) nextLook = touch ? setTimeout(moveEyes, 50) : requestAnimationFrame(moveEyes);
+  clearTimeout(restTimer);
+  if (!event) return;
+  if (event.pointerType === 'mouse') moveSky(event);
+  else restTimer = setTimeout(lookAt, 1100); // a finger goes away without a word
+}
+
+// On wide screens sky and mountains move a little against the mouse
+function moveSky(event) {
+  if (small.matches || !stage.contains(event.target)) return;
+  const box = stage.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width - 0.5;
+  const y = (event.clientY - box.top) / box.height - 0.5;
+  scenes.forEach((scene) => {
+    scene.sky.style.transform = `translate(${-x * 26}px,${-y * 14}px)`;
+    scene.mountains.style.transform = `translateX(${-x * 9}px)`;
+  });
+}
+
+addEventListener('pointermove', lookAt, { passive: true });
+addEventListener('pointerdown', lookAt, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => lookAt());
+watchWalkers(stage);
+watchWalkers(cast);
+
+// The toll counters: five booths with little wheels of numbers, and one more walker wants to come in.
+const SMALL = { before: '255', after: { ts: ['256'], py: ['256'], rs: ['255', '000'], c: ['000'], ra: ['255'] } };
+// 2 to the power of 53: from here on TypeScript's numbers can't count in steps of one
+const SAME = '9007199254740992';
+const NEXT = '9007199254740993';
+const BIG = { before: SAME, after: { ts: [SAME], py: [NEXT], rs: [NEXT], c: [NEXT], ra: [NEXT] } };
+
+const booths = $('#booths');
+const addButton = $('#add');
+const sizeButton = $('#huge');
+let withBig = false;
+let everyoneIn = false;
+let nextTry = 0;
+
+const counts = () => (withBig ? BIG : SMALL);
+const outcomes = (big) => (big ? T.counter.withBig : T.counter.withSmall);
+
+// ---------- the wheels ----------
+
+const rollTo = (digit) => `translateY(calc(var(--h)*-${digit}))`;
+const WHEEL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => `<b>${digit}</b>`).join('');
+const wheel = (digit) =>
+  `<span class="dg" aria-hidden="true"><i style="transform:${rollTo(digit)}">${WHEEL}</i></span>`;
+const wheels = (number, size = '') =>
+  `<div class="odo ${size}" role="img" aria-label="${number}">${[...number].map(wheel).join('')}</div>`;
+
+function roll(box, number) {
+  box.setAttribute('aria-label', number);
+  $$('i', box).forEach((strip, i) => {
+    strip.style.transform = rollTo(number[i]);
+  });
+}
+
+// ---------- the booths ----------
+
+// Rust's small counter does one thing in its test version and another in its finished version, so it has two
+const twoCounters = (number) => {
+  const line = (label) => `<div><span>${label}</span>${wheels(number, 'small')}</div>`;
+  return `<div class="two">${line(T.counter.testVersion)}${line(T.counter.finishedVersion)}</div>`;
+};
+
+// Three texts lie on top of each other: before, after, and an invisible one from the other size of counter.
+// So the page keeps its height when you change the size. The invisible one begins with a capital letter: that is
+// a little wider, so there is always room enough.
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+function booth({ key, name }) {
+  const { before, after } = counts();
+  const { result, why } = outcomes(withBig)[key];
+  const other = outcomes(!withBig)[key];
+  const refuses = key === 'ra' && !withBig;
+  return `<div class="booth ${key}" data-k="${key}">
+    ${portrait(key)}
+    <div class="box">
+      ${after[key].length > 1 ? twoCounters(before) : wheels(before, withBig ? 'long' : '')}
+      ${refuses ? `<span class="lock">${T.counter.prove}</span>` : ''}
+    </div>
+    <p>
+      <span class="now"><b>${name}</b>${T.counter.waiting}</span>
+      <span class="then"><b>${T.counter.named(name, result)}</b>${why}</span>
+      <span class="ghost" aria-hidden="true"><b>${T.counter.named(name, capital(other.result))}</b>${other.why}</span>
+    </p>
+  </div>`;
+}
+
+function showBooths() {
+  everyoneIn = false;
+  $('#countsay').textContent = '';
+  addButton.textContent = T.counter.add;
+  booths.innerHTML = LANGUAGES.map(booth).join('');
+  watchWalkers(booths);
+}
+
+// One more walker at one booth
+function letOneIn(element) {
+  if (element.classList.contains('went')) return;
+  element.classList.add('went');
+  const language = element.dataset.k;
+  $$('.odo', element).forEach((box, i) => roll(box, counts().after[language][i]));
+  $('.lock', element)?.classList.add('on');
+
+  const face = $('.w', element);
+  face.dataset.eye = usualEye(language);
+  face.dataset.m = 'smile';
+  if (!withBig && language === 'rs') {
+    face.dataset.eye = 'wide';
+    face.dataset.m = 'o';
+  }
+  if (!withBig && language === 'ra') face.dataset.m = 'flat';
+
+  if ($$('.booth', booths).every((one) => one.classList.contains('went'))) {
+    everyoneIn = true;
+    addButton.textContent = T.counter.again;
+  }
+}
+
+// One more walker at every booth, or everything from the beginning
+function addOne() {
+  clearTimeout(nextTry);
+  if (everyoneIn) {
+    showBooths();
+    addSoon(500);
+    return;
+  }
+  $$('.booth', booths).forEach(letOneIn);
+  const results = outcomes(withBig);
+  $('#countsay').textContent = LANGUAGES.map(({ key, name }) => T.counter.spoken(name, results[key].result)).join(' ');
+}
+function addSoon(ms) {
+  clearTimeout(nextTry);
+  nextTry = setTimeout(addOne, still ? 0 : ms);
+}
+
+addButton.onclick = addOne;
+booths.addEventListener('click', addOne);
+sizeButton.onclick = () => {
+  withBig = !withBig;
+  $('#count').classList.toggle('fixed', withBig);
+  sizeButton.textContent = withBig ? T.counter.trySmall : T.counter.tryBig;
+  showBooths();
+  addSoon(600);
+};
+
+showBooths();
+
+// The first time, each booth lets its walker in when you can see it. On phones the buttons cover the lowest 84 pixels.
+const boothInView = new IntersectionObserver(
+  (entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      boothInView.unobserve(target);
+      setTimeout(() => target.isConnected && letOneIn(target), still ? 0 : 650);
+    }
+  },
+  { threshold: 0.9, rootMargin: small.matches ? '0px 0px -84px' : '0px' },
+);
+$$('.booth', booths).forEach((element) => boothInView.observe(element));
+
+// The cactus contest: which one is bigger, 3 or 7? Two answers in the code were swapped, and five judges look at it.
+const cacti = $('#cacti');
+
+const LEFT_ARM = '<path d="M-4-96h-44q-22 0-22-24v-34" stroke="#12805a" stroke-width="30"/>';
+const RIGHT_ARM = '<path d="M4-120h42q22 0 22-24v-22" stroke="#0c6244" stroke-width="30"/>';
+const cactus = (x, height, number, arms) => `<g transform="translate(${x} 300)"><g class="cac">
+  <ellipse cy="4" rx="74" ry="9" fill="#b0600f" opacity=".5"/>
+  <g stroke-linecap="round" fill="none">
+    ${arms}
+    <path d="M0 0V${-height}" stroke="#12805a" stroke-width="54"/>
+    <path d="M14 0V${-height}" stroke="#0c6244" stroke-width="26"/>
+    <path d="M-12-6V${-height}M4-6V${-height}M19-6V${-height}" stroke="#5fc493" stroke-width="3" stroke-dasharray="1 13"/>
+  </g>
+  <rect x="-29" y="-62" width="58" height="46" rx="9" fill="#fff"/>
+  <text y="-26" text-anchor="middle" font-family="var(--head)" font-size="40" fill="#2b1038">${number}</text>
+</g></g>`;
+
+// The sand is a dune on wide screens, and a flat strip from edge to edge on phones
+const SAND = `<g class="dune">
+    <path d="M-40 330C20 306 70 294 150 295S330 284 430 292 520 316 566 330z" fill="#ffc633"/>
+    <path d="M-40 330C70 312 170 310 270 315S450 306 566 330z" fill="#e79a2b"/>
+  </g>
+  <g class="slab">
+    <path d="M-700 330v-30q360 8 680-4 130-18 270-6t290-8 660 10v38z" fill="#ffc633"/>
+    <path d="M-700 330v-14q360 4 680-6 150-12 290 0t270-6 660 8v18z" fill="#e79a2b"/>
+  </g>`;
+// The invisible circle makes it easier to hit
+const CROWN = `<g id="crown">
+    <circle cy="-24" r="66" fill="#fff" opacity="0"/>
+    <path d="M-38 0-46-42l24 18L0-54l22 30 24-18L38 0z" fill="#ffe14d" stroke="#2b1038" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M6-46 22-24l24-18L38 0H12z" fill="#f0a800"/>
+    <circle cy="-13" r="6" fill="#c4145f"/>
+    <circle cx="-21" cy="-11" r="4.5" fill="#2160e8"/>
+    <circle cx="21" cy="-11" r="4.5" fill="#2160e8"/>
+  </g>`;
+cacti.innerHTML = `<circle cx="262" cy="120" r="96" fill="#fff" opacity=".45"/>
+  ${SAND}
+  ${cactus(130, 78, 3, '')}
+  ${cactus(372, 196, 7, LEFT_ARM + RIGHT_ARM)}
+  ${CROWN}`;
+const crown = $('#crown');
+
+// The longer of the two verdicts also lies there invisibly, so that the page keeps its height
+$('#judge .ghost').textContent = T.judge.wrongVerdict;
+
+const keyword = (word) => `<span class="ck">${word}</span>`;
+const inBraces = (answer) => `<span class="cp">{</span> <mark>${answer}</mark> <span class="cp">}</span>`;
+
+function judgeCard({ key, name }, i, wrong) {
+  const refuses = wrong && key === 'ra';
+  const answer = refuses ? T.judge.no : wrong ? 3 : 7;
+  const [corner, colour, ink] = refuses ? [9, '#c4145f', '#fff'] : [24, '#fff', '#2b1038'];
+  return `<div class="jd" style="--i:${i}"><svg class="${key}" viewBox="-44 -122 88 126" role="img" aria-label="${T.judge.sign(name, answer)}">
+    <g class="sign">
+      <path d="M0-40v-32" stroke="#6b3b14" stroke-width="6"/>
+      <rect x="-29" y="-120" width="58" height="48" rx="${corner}" fill="${colour}" stroke="#2b1038" stroke-width="4"/>
+      <text y="-84" text-anchor="middle" font-family="var(--head)" font-size="32" fill="${ink}">${answer}</text>
+    </g>
+    ${walker(key, usualEye(key), refuses ? 'flat' : 'smile')}
+  </svg>${name}</div>`;
+}
+
+// wrong: the code with the mistake, or the corrected one
+function holdContest(wrong) {
+  $('#judge').classList.toggle('fixed', !wrong);
+  pressed($('#bug'), wrong);
+  pressed($('#fix'), !wrong);
+  const [first, second] = wrong ? ['x', 'y'] : ['y', 'x'];
+  $('#line').innerHTML = `${keyword('if')} x &lt; y ${inBraces(first)} ${keyword('else')} ${inBraces(second)}`;
+  crown.style.transform = wrong ? 'translate(130px,188px) rotate(-6deg)' : 'translate(372px,72px) rotate(5deg)';
+
+  const panel = $('#panel');
+  panel.innerHTML = LANGUAGES.map((language, i) => judgeCard(language, i, wrong)).join('');
+  $$('.sign text', panel).forEach((text) => fitText(text, 50));
+  watchWalkers(panel);
+  $('#verdict').textContent = wrong ? T.judge.wrongVerdict : T.judge.rightVerdict;
+}
+$('#bug').onclick = () => holdContest(true);
+$('#fix').onclick = () => holdContest(false);
+holdContest(true);
+
+// ---------- the crown can be dragged to the other cactus, and the code changes with it ----------
+
+const bothCacti = $$('.cac', cacti);
+const overSmall = (x) => x < 251;
+// The cactus under the crown ducks a little
+const bendCactus = (x) =>
+  bothCacti.forEach((one, i) => one.classList.toggle('near', x !== null && (i === 0) === overSmall(x)));
+const inDrawing = (event) => new DOMPoint(event.clientX, event.clientY).matrixTransform(cacti.getScreenCTM().inverse());
+
+let carried = null; // the crown in somebody's hand: where it is, where it was taken, how far it swings
+
+// Otherwise the page would scroll along
+crown.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
+crown.addEventListener('pointerdown', (event) => {
+  if (!isMainPointer(event)) return;
+  noteTouch(event);
+  const hand = inDrawing(event);
+  const { e: x, f: y } = new DOMMatrix(getComputedStyle(crown).transform);
+  carried = { pointer: event.pointerId, handX: x - hand.x, handY: y - hand.y, x, lean: 0 };
+  crown.classList.add('held');
+  crown.setPointerCapture(event.pointerId);
+  vibrate(8);
+  bendCactus(x);
+});
+crown.addEventListener('pointermove', (event) => {
+  if (!carried || event.pointerId !== carried.pointer) return;
+  const hand = inDrawing(event);
+  const x = clamp(hand.x + carried.handX, 40, 480);
+  const y = clamp(hand.y + carried.handY, 30, 290);
+  carried.lean = clamp(carried.lean * 0.8 + (x - carried.x) * 1.6, -26, 26);
+  if (overSmall(x) !== overSmall(carried.x)) vibrate(8);
+  carried.x = x;
+  crown.style.transform = `translate(${x}px,${y}px) rotate(${carried.lean}deg) scale(1.08)`;
+  bendCactus(x);
+});
+function dropCrown(event) {
+  if (!carried || event.pointerId !== carried.pointer) return;
+  const { x } = carried;
+  carried = null;
+  crown.classList.remove('held');
+  bendCactus(null);
+  vibrate(18);
+  crown.getBoundingClientRect(); // the browser has to see it where it is now, then it glides from there
+  holdContest(overSmall(x));
+}
+crown.addEventListener('pointerup', dropCrown);
+crown.addEventListener('pointercancel', dropCrown);
+bothCacti.forEach((one, i) => one.addEventListener('click', () => holdContest(i === 0)));
+
+// The sky with 65,536 stars, one for each pair of numbers from 0 and 0 to 255 and 255. One of them is the bug.
+// Star number i stands for the pair x = i / 256 (whole part) and y = i % 256.
+const STARS = 65536;
+const sky = $('#sky');
+const canvas = $('#cv');
+const pen = canvas.getContext('2d');
+const testOne = $('#t1');
+const testHundred = $('#t100');
+const proveButton = $('#prove');
+const againButton = $('#again');
+
+const pairOf = (star) => [star >> 8, star & 255];
+
+// Numbers that look random, but are the same on every visit
+const brightness = new Float32Array(STARS); // up to 1. One star in 77 is a bright one
+const spots = new Uint8Array(STARS); // each star has a field of 3 by 3 pixels and lights up one of them
+for (let i = 0; i < STARS; i++) {
+  let hash = Math.imul(i ^ (i >>> 7), 2654435761) >>> 0;
+  hash = Math.imul(hash ^ (hash >>> 15), 2246822519) >>> 0;
+  hash = (hash ^ (hash >>> 13)) >>> 0;
+  const random = hash / 4294967296;
+  if (random > 0.987) brightness[i] = 1;
+  else if (random > 0.86) brightness[i] = 0.5 + random * 0.2;
+  else brightness[i] = 0.1 + random * random * 0.45;
+  spots[i] = (Math.imul(i + 77, 2246822519) >>> 13) % 9;
+}
+
+const tested = new Uint8Array(STARS);
+let tests = 0;
+let bug = 0; // the number of the wrong star
+let found = false;
+let morning = -1; // how far the proof has come: below 0 not begun, 1 the whole sky
+const isOver = () => found || morning >= 0;
+
+function hideBug() {
+  let x;
+  let y;
+  do {
+    x = Math.floor(20 + Math.random() * 215);
+    y = Math.floor(20 + Math.random() * 215);
+  } while (x === y);
+  bug = x * 256 + y;
+}
+
+// ---------- painting ----------
+
+// A colour as one number, the way the pixels of a canvas lie in memory
+const pack = (red, green, blue) => (255 << 24) | (blue << 16) | (green << 8) | red;
+const packed = (colour) => pack(...colour.map(Math.round));
+const mix = (from, to, part) => from.map((value, i) => value + (to[i] - value) * part);
+const GOLD = pack(255, 214, 64); // a star that was tested
+const GLOW = pack(255, 250, 225); // the edge of the morning
+
+let columns = 512;
+let rows = 128;
+let picture;
+let pixels;
+// The colours of the sky for each row, and of each star, by night and by day
+let nightSky = [];
+let daySky = [];
+const nightStars = new Uint32Array(STARS);
+const dayStars = new Uint32Array(STARS);
+
+// Wide screens get a wide sky, phones a square one
+function fitSky() {
+  const wanted = canvas.clientWidth >= 700 ? 512 : 256;
+  if (picture && wanted === columns) return;
+  columns = wanted;
+  rows = STARS / columns;
+  canvas.width = columns * 3;
+  canvas.height = rows * 3;
+  picture = pen.createImageData(canvas.width, canvas.height);
+  pixels = new Uint32Array(picture.data.buffer);
+
+  const night = [];
+  const day = [];
+  for (let row = 0; row < rows; row++) {
+    const down = row / rows;
+    night.push(mix([20, 19, 74], [74, 62, 160], down * down));
+    day.push(mix([255, 159, 189], [255, 226, 190], down));
+  }
+  nightSky = night.map(packed);
+  daySky = day.map(packed);
+  for (let i = 0; i < STARS; i++) {
+    const row = Math.floor(i / columns);
+    nightStars[i] = packed(mix(night[row], [255, 255, 255], brightness[i]));
+    dayStars[i] = packed(mix(day[row], [196, 20, 95], 0.35 + brightness[i] * 0.5));
+  }
+  paintSky();
+  placeRing();
+}
+
+// All stars at once. It runs for every frame of the proof, so it has to be quick
+function paintSky() {
+  const { width } = canvas;
+  for (let row = 0; row < rows; row++) {
+    const wave = 0.02 * Math.sin((row * 9) / rows);
+    for (let column = 0; column < columns; column++) {
+      const star = row * columns + column;
+      const sinceMorning = morning - (column / columns + wave);
+      const day = sinceMorning > 0;
+      const glows = day && sinceMorning < 0.03;
+      const gold = tested[star] && !day;
+      const bright = !day && (gold || brightness[star] === 1);
+
+      let background = nightSky[row];
+      let colour = gold ? GOLD : nightStars[star];
+      if (day) {
+        background = daySky[row];
+        colour = dayStars[star];
+      }
+      if (glows) background = colour = GLOW;
+
+      let line = (row * width + column) * 3;
+      for (let y = 0; y < 3; y++, line += width) {
+        for (let x = 0; x < 3; x++) {
+          // a gold star fills its field, a bright one is a cross, the others are one pixel
+          const lit = gold || (bright ? x === 1 || y === 1 : y * 3 + x === spots[star]);
+          pixels[line + x] = lit ? colour : background;
+        }
+      }
+    }
+  }
+  pen.putImageData(picture, 0, 0);
+}
+
+// Only one star that was just tested
+function paintGold(star) {
+  const column = star % columns;
+  const row = Math.floor(star / columns);
+  const corner = (row * canvas.width + column) * 3;
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) pixels[corner + y * canvas.width + x] = GOLD;
+  }
+  pen.putImageData(picture, 0, 0, column * 3, row * 3, 3, 3);
+}
+
+// The red ring around the bug once it is found, with a sign that stays inside the picture
+function placeRing() {
+  $('.ring')?.remove();
+  if (!found) return;
+  const across = ((bug % columns) + 0.5) / columns;
+  const down = (Math.floor(bug / columns) + 0.5) / rows;
+  const [x, y] = pairOf(bug);
+  const ring = document.createElement('div');
+  ring.className = 'ring';
+  ring.style.left = `${across * 100}%`;
+  ring.style.top = `${down * canvas.clientHeight}px`;
+  ring.innerHTML = `<b>${T.stars.bug(x, y, Math.min(x, y))}</b>`;
+  sky.append(ring);
+
+  const sign = $('b', ring);
+  const width = sign.offsetWidth;
+  const middle = across * canvas.clientWidth;
+  const shift = clamp(-width / 2, 12 - middle, canvas.clientWidth - 12 - width - middle);
+  sign.style.translate = `${shift}px 0`;
+}
+
+// ---------- testing ----------
+
+function report(message) {
+  $('#stat').textContent = message;
+  $('#gauge').style.width = morning >= 1 ? '100%' : `${(tests / STARS) * 100}%`;
+}
+// How much of the sky is tested, with more digits while it is very little
+function share() {
+  const digits = tests < 7 ? 4 : tests < 655 ? 2 : 1;
+  return T.stars.share(tests / STARS, digits);
+}
+
+let offeredAt = 0;
+function offerNewBug() {
+  offeredAt = performance.now();
+  againButton.hidden = false;
+}
+
+// Says whether this star is the bug
+function test(star) {
+  if (isOver()) return true;
+  if (!tested[star]) {
+    tested[star] = 1;
+    tests++;
+  }
+  return star === bug;
+}
+
+function foundByLuck() {
+  found = true;
+  $('#stars').classList.add('done');
+  placeRing();
+  offerNewBug();
+  if ([testOne, testHundred].includes(document.activeElement)) againButton.focus({ preventScroll: true });
+  testOne.disabled = true;
+  testHundred.disabled = true;
+  const quick = tests < STARS / 10;
+  report(T.stars.found(tests) + (quick ? ` ${T.stars.unlikely}` : ''));
+}
+
+function testStar(star) {
+  if (isOver()) return;
+  const isBug = test(star);
+  paintSky();
+  if (isBug) {
+    foundByLuck();
+    return;
+  }
+  const [x, y] = pairOf(star);
+  report(T.stars.oneTested(x, y, Math.max(x, y), tests, share()));
+}
+
+function untestedStar() {
+  let star;
+  do star = Math.floor(Math.random() * STARS);
+  while (tested[star]);
+  return star;
+}
+testOne.onclick = () => testStar(untestedStar());
+testHundred.onclick = () => {
+  if (isOver()) return;
+  for (let n = 0; n < 100; n++) {
+    if (!test(untestedStar())) continue;
+    paintSky();
+    foundByLuck();
+    return;
+  }
+  paintSky();
+  report(T.stars.hundredTested(tests, share()));
+};
+
+// ---------- rubbing the sky, with a magnifying glass ----------
+
+const lens = document.createElement('div');
+lens.className = 'lens';
+lens.innerHTML = '<canvas width="108" height="108"></canvas>';
+sky.append(lens);
+const lensPen = $('canvas', lens).getContext('2d');
+const hideLens = () => lens.classList.remove('on');
+
+let rub = null; // the finger on the sky: { pointer, last, x, y, moving, box }
+
+// Where an event is: the star as column and row, the place in pixels, and whether it is outside of the sky
+function placeInSky(event) {
+  // while somebody rubs, the box is measured only once
+  const box = rub?.box || canvas.getBoundingClientRect();
+  if (rub) rub.box = box;
+  const x = event.clientX - box.left;
+  const y = event.clientY - box.top;
+  return {
+    column: Math.floor(clamp((x / box.width) * columns, 0, columns - 1)),
+    row: Math.floor(clamp((y / box.height) * rows, 0, rows - 1)),
+    x,
+    y,
+    width: box.width,
+    outside: x < 0 || y < 0 || x > box.width || y > box.height,
+  };
+}
+
+// The stars around a place, three times as large. Over a finger, or around the mouse
+function showLens({ column, row, x, y, width }, finger) {
+  lensPen.imageSmoothingEnabled = false;
+  lensPen.fillStyle = '#14134a';
+  lensPen.fillRect(0, 0, 108, 108);
+  lensPen.drawImage(canvas, column * 3 - 16.5, row * 3 - 16.5, 36, 36, 0, 0, 108, 108);
+  lens.style.translate = finger ? `${clamp(x, 64, width - 64)}px ${y - 96}px` : `${x}px ${y}px`;
+  lens.classList.add('on');
+}
+
+// Tests all stars in a thick line between two places. Says whether the bug was among them
+function testLine(from, to) {
+  const steps = Math.max(Math.abs(to.row - from.row), Math.abs(to.column - from.column), 1);
+  for (let i = 0; i <= steps; i++) {
+    const column = Math.round(from.column + ((to.column - from.column) * i) / steps);
+    const row = Math.round(from.row + ((to.row - from.row) * i) / steps);
+    if (testAround(column, row)) return true;
+  }
+  reportSoon ||= setTimeout(reportRubbing, 90);
+  return false;
+}
+function testAround(middleColumn, middleRow) {
+  for (let row = middleRow - 1; row <= middleRow + 1; row++) {
+    for (let column = middleColumn - 1; column <= middleColumn + 1; column++) {
+      if (column < 0 || row < 0 || column >= columns || row >= rows) continue;
+      const star = row * columns + column;
+      if (tested[star]) continue;
+      const isBug = test(star);
+      paintGold(star);
+      if (!isBug) continue;
+      paintSky();
+      vibrate([30, 40, 90]);
+      foundByLuck();
+      return true;
+    }
+  }
+  return false;
+}
+let reportSoon = 0;
+function reportRubbing() {
+  reportSoon = 0;
+  if (!isOver()) report(T.stars.rubbed(tests, share()));
+}
+
+canvas.addEventListener('pointerdown', (event) => {
+  if (!isMainPointer(event) || isOver()) return;
+  noteTouch(event);
+  rub = { pointer: event.pointerId, last: placeInSky(event), x: event.clientX, y: event.clientY, moving: false };
+  // a finger may still want to scroll the page
+  if (!touch) canvas.setPointerCapture(event.pointerId);
+});
+
+canvas.addEventListener('pointermove', (event) => {
+  const place = placeInSky(event);
+  const finger = event.pointerType !== 'mouse';
+  const rubbing = rub && event.pointerId === rub.pointer;
+  if (isOver()) {
+    hideLens();
+    return;
+  }
+  if (place.outside) {
+    hideLens();
+    if (rubbing) rub.last = place;
+    return;
+  }
+  if (!finger || rub?.moving) showLens(place, finger);
+  if (!rubbing) return;
+
+  if (!rub.moving) {
+    const x = Math.abs(event.clientX - rub.x);
+    const y = Math.abs(event.clientY - rub.y);
+    const tooLittle = finger ? x < 8 || x < y : Math.hypot(x, y) < 5;
+    if (tooLittle) return;
+    rub.moving = true;
+    capture(canvas, rub.pointer);
+  }
+  // the browser may have saved up several moves
+  const moves = event.getCoalescedEvents?.() || [];
+  for (const move of moves.length ? moves : [event]) {
+    const next = placeInSky(move);
+    if (testLine(rub.last, next)) {
+      rub = null;
+      hideLens();
+      return;
+    }
+    rub.last = next;
+  }
+  showLens(place, finger);
+});
+
+function endRub(event, onPurpose) {
+  if (event.pointerType !== 'mouse') hideLens();
+  if (!rub || event.pointerId !== rub.pointer) return;
+  const { last, moving } = rub;
+  rub = null;
+  if (onPurpose && !moving) testStar(last.row * columns + last.column); // it was a click
+}
+canvas.addEventListener('pointerup', (event) => endRub(event, true));
+canvas.addEventListener('pointercancel', (event) => endRub(event, false));
+canvas.addEventListener('pointerleave', hideLens);
+addEventListener(
+  'scroll',
+  () => {
+    if (rub) rub.box = null;
+    else hideLens();
+  },
+  { passive: true },
+);
+
+// ---------- the proof: the morning comes from the left and lights up every star ----------
+
+let proofFrame = 0;
+function setDone(done) {
+  $('#stars').classList.toggle('done', done);
+  for (const button of [testOne, testHundred, proveButton]) button.disabled = done;
+}
+
+proveButton.onclick = () => {
+  if (morning >= 0) return;
+  const byKey = document.activeElement === proveButton;
+  setDone(true);
+  report(T.stars.proving);
+  // the button is gone now, so the focus goes to the next one when that is there
+  if (byKey) {
+    setTimeout(
+      () => {
+        if (document.activeElement === document.body) againButton.focus({ preventScroll: true });
+      },
+      still ? 60 : 2100,
+    );
+  }
+  found = false;
+  placeRing();
+  $('#stars').classList.add('day');
+  playSound('ra');
+
+  const begin = performance.now();
+  const duration = still ? 1 : 1900;
+  const whole = 1.08; // a little more than 1, because the edge of the morning is a wave
+  const brighten = (now) => {
+    morning = Math.min(whole, ((now - begin) / duration) * whole);
+    paintSky();
+    if (morning < whole) {
+      proofFrame = requestAnimationFrame(brighten);
+      return;
+    }
+    found = true;
+    placeRing();
+    offerNewBug();
+    report(T.stars.proofFails);
+  };
+  proofFrame = requestAnimationFrame(brighten);
+};
+
+againButton.onclick = (event) => {
+  // the button appears where somebody may be clicking already. event.detail is 0 for a key
+  if (event.detail && performance.now() - offeredAt < 700) return;
+  cancelAnimationFrame(proofFrame);
+  tested.fill(0);
+  tests = 0;
+  found = false;
+  morning = -1;
+  hideBug();
+  setDone(false);
+  testOne.focus({ preventScroll: true });
+  againButton.hidden = true;
+  $('#stars').classList.remove('day');
+  placeRing();
+  paintSky();
+  report(T.stars.newBug);
+};
+
+hideBug();
+fitSky();
+new ResizeObserver(() => {
+  fitSky();
+  placeRing();
+}).observe(canvas);
+
+// ---------- the five on the hills under the sky ----------
+
+const HILL_HEIGHTS = { ts: 140, py: 137, rs: 133, c: 134, ra: 139 };
+const onHill = ({ key }, i) =>
+  `<g class="${key}" transform="translate(${380 + i * 110} ${HILL_HEIGHTS[key]}) scale(1.15)">${walker(key)}</g>`;
+$('#ridge').innerHTML = `<path d="M-400 200V120q160-60 330-34t300 4 260-10 300 14 330-26 480 30v102z" class="r1"/>
+  <path d="M-400 200v-40q220-40 430-22t420-8 420 10 730-14v74z" class="r2"/>
+  ${LANGUAGES.map(onHill).join('')}`;
+watchWalkers($('#stars'));
+
+// The table: three mistakes, and when each language tells you about them.
+
+// The head of a walker with its name, and sometimes a note in small letters under it
+const headWithName = (language, note = '') =>
+  `<div class="hdh">${portrait(language)}${nameOf(language)}${note && `<small>${note}</small>`}</div>`;
+const heads = (...languages) => languages.map((language) => headWithName(language)).join('');
+
+// For each mistake: who tells you before the program runs, who while it runs, and who never
+const MISTAKES = [
+  { ...T.when.plank, before: heads('ra'), during: heads('py', 'rs'), never: heads('ts', 'c') },
+  {
+    ...T.when.counter,
+    before: heads('ra'),
+    during: headWithName('rs', T.when.testVersion),
+    never: heads('c') + headWithName('rs', T.when.finishedVersion),
+  },
+  { ...T.when.crown, before: heads('ra'), during: `<b>${T.when.noOne}</b>`, never: heads('ts', 'py', 'rs', 'c') },
+];
+
+const mistakeRow = ({ title, text, before, during, never }) =>
+  `<div class="w0 ln"><b>${title}</b>${text}</div>
+  <div class="w1 ln heads"><span class="sr">${T.when.spokenBefore} </span>${before}</div>
+  <div class="w2 ln heads"><span class="sr">${T.when.spokenDuring} </span>${during}</div>
+  <div class="w3 ln heads"><span class="sr">${T.when.spokenNever} </span>${never}</div>`;
+
+$('#table').innerHTML = `<div class="w0 hd">${T.when.mistake}</div>
+  <div class="w1 hd">${T.when.before}</div>
+  <div class="w2 hd">${T.when.during}</div>
+  <div class="w3 hd">${T.when.never}</div>
+  ${MISTAKES.map(mistakeRow).join('')}`;
+watchWalkers($('#table'));
+
+// The sheets of code: colours and line numbers, and buttons to choose a language. SAMPLES comes from samples.mjs.
+const KEYWORD = /^(pub|fn|if|else|def|return|function|use|from|abbrev|mod|where|as|ensures|record|elim|λ)$/;
+const TYPE = /^(u8|uint8_t|number|\p{Lu}.*)$/u;
+const FUNCTION_NAME = /^(max|larger)$/;
+// A mark such as #[total] or #include, or a word, which may have hyphens inside, or other signs
+const TOKEN = /(#\[\w+\]|#include|<\w+\.h>)|([\p{L}_][\p{L}\p{N}_]*(?:-[\p{L}\p{N}_]+)*)|([^\s\p{L}]+)/gu;
+
+const escaped = (code) => code.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+// The CSS class for the colour of a piece of code
+function inkFor(piece, mark, word) {
+  if (piece === '𝓁') return 'el';
+  if (mark) return 'ca';
+  if (!word) return 'cp';
+  if (KEYWORD.test(piece)) return 'ck';
+  if (TYPE.test(piece)) return 'ct';
+  if (FUNCTION_NAME.test(piece)) return 'cf';
+  return piece.includes('-') ? 'nb' : '';
+}
+const colourCode = (line) =>
+  line.replace(TOKEN, (piece, mark, word) => {
+    const ink = inkFor(piece, mark, word);
+    return ink ? `<span class="${ink}">${escaped(piece)}</span>` : piece;
+  });
+
+// One row for each line. --i is how far its continuation goes in if the line is too long for the screen
+const codeRow = (line) => {
+  const indent = line.search(/\S|$/) + 2;
+  return `<span class="l"><span style="--i:${indent}">${colourCode(line)}\n</span></span>`;
+};
+const codeRows = (code) => code.split('\n').map(codeRow).join('');
+
+$$('.part pre').forEach((sample) => {
+  sample.innerHTML = codeRows(sample.textContent);
+});
+
+const tabs = $('#tabs');
+tabs.innerHTML = Object.keys(SAMPLES)
+  .map((language) => `<button id="tab-${language}" data-k="${language}">${nameOf(language)}</button>`)
+  .join('');
+
+function showSample(language) {
+  const code = SAMPLES[language];
+  $$('button', tabs).forEach((button) => pressed(button, button.dataset.k === language));
+  $('#src').innerHTML = codeRows(code);
+  $('#lines').textContent = T.price.lines(nameOf(language), code.split('\n').length);
+}
+tabs.onclick = (event) => {
+  const button = event.target.closest('button');
+  if (button) showSample(button.dataset.k);
+};
+showSample('rs');
+
+// The five cards at the end: each walker on a hill, and what its language is good for.
+const card = ({ key, name }) => `<article class="card ${key}">
+  <div><h3>${name}</h3><p>${T.pick.cards[key]}</p></div>
+  <svg viewBox="-52 -76 104 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    ${butte(-120, 120, 62, 8, 'var(--far)', 'var(--mid)')}
+    ${butte(20, 130, 44, 8, 'var(--mid)', 'var(--near)')}
+    <path d="M-1400 0H-400Q-40-8 0-2t400-2v60h-1800z" fill="var(--near)"/>
+    <path d="M-1400 0H-400Q-40-8 0-2t400-2v5q-360-4-400 3t-400 2h-1000z" fill="var(--far)"/>
+    ${walker(key)}
+  </svg>
+</article>`;
+$('#cards').innerHTML = LANGUAGES.map(card).join('');
+watchWalkers($('#cards'));
+
+// Phones: a flick that runs out close to the beginning of a part of the page glides the last bit, so that the part
+// fills the screen. Who drags the page slowly, to read, is left alone.
+const isPhone = matchMedia('(max-width:640px),(max-width:1099px) and (max-height:520px)');
+const root = document.documentElement;
+
+// reach: the furthest it may carry you, in screens
+const parts = [
+  { element: $('.hero'), reach: 0.3 },
+  ...$$('main>section:not(#bridge)').map((element) => ({ element, reach: 0.36 })),
+  { element: $('#sky'), reach: 0.16, onlyDown: true },
+  { element: $('footer'), reach: 0.2 },
+];
+
+let fingerDown = false;
+let byFinger = false; // the page moves because of a finger, and not because of a wheel or a key
+let startY = 0; // where the page was when the finger came
+let releaseY = 0; // and when it left
+let lastY = 0;
+let lastTime = 0;
+let landTimer = 0;
+let landingFrame = 0; // not 0 while the page glides by itself
+let caughtAt = -1e9; // when a finger stopped the gliding
+
+const lowestY = () => root.scrollHeight - innerHeight;
+const topOf = (element) => Math.min(element.getBoundingClientRect().top + scrollY, lowestY());
+
+function stopLanding() {
+  cancelAnimationFrame(landingFrame);
+  landingFrame = 0;
+  clearTimeout(landTimer);
+}
+function landSoon() {
+  clearTimeout(landTimer);
+  landTimer = setTimeout(land, 110);
+}
+
+// Looks for a part close by, the way the finger went, and glides there. pace: how fast the page still moves, in pixels
+// per second, or 0 if it has come to rest
+function land(pace = 0) {
+  const zoomed = (window.visualViewport?.scale || 1) > 1.02;
+  if (!byFinger || fingerDown || landingFrame || still || !isPhone.matches || zoomed) return;
+  if (!pace) {
+    clearTimeout(landTimer);
+    byFinger = false;
+  }
+
+  const y = scrollY;
+  const moved = y - startY;
+  const way = Math.sign(moved);
+  const rolled = Math.abs(y - releaseY); // how far the page went on without the finger
+  const flicked = rolled > 12;
+  if (Math.abs(moved) < 24 || y <= 0 || y >= lowestY() - 2) return;
+
+  let nearest = null;
+  let shortest = 1e9;
+  for (const { element, reach, onlyDown } of parts) {
+    if (onlyDown && !(flicked && way > 0)) continue;
+    const left = (topOf(element) - y) * way;
+    // never much further than the flick itself rolled
+    const ahead = left > 1 && left < Math.max(48, Math.min(innerHeight * reach, rolled * 1.2));
+    const justPassed = flicked && way > 0 && left < -1 && left > -14;
+    if ((ahead || justPassed) && Math.abs(left) < shortest) {
+      shortest = Math.abs(left);
+      nearest = element;
+    }
+  }
+  if (!nearest) return;
+  clearTimeout(landTimer);
+  byFinger = false;
+  landOn(nearest, pace);
+}
+
+function landOn(element, pace) {
+  let y = scrollY;
+  const width = innerWidth;
+  const begin = performance.now();
+  let before = begin;
+  const arriveThere = () => {
+    scrollTo(0, topOf(element));
+    landingFrame = 0;
+  };
+  const move = (now) => {
+    const passed = Math.min(0.034, Math.max(0.001, (now - before) / 1000));
+    before = now;
+    if (innerWidth !== width) {
+      arriveThere(); // the phone was turned
+      return;
+    }
+    const goal = topOf(element);
+    const pull = 90 * Math.min(1, (now - begin) / 240);
+    for (let i = 0; i < 4; i++) {
+      pace += ((pull * (goal - y) - 19 * pace) * passed) / 4;
+      y += (pace * passed) / 4;
+    }
+    if (Math.abs(goal - y) < 0.6 && Math.abs(pace) < 12) {
+      arriveThere();
+      return;
+    }
+    scrollTo(0, y);
+    landingFrame = requestAnimationFrame(move);
+  };
+  landingFrame = requestAnimationFrame(move);
+}
+
+// A touch that stops the gliding only stops it. It doesn't press what is under the finger.
+addEventListener(
+  'pointerdown',
+  (event) => {
+    if (!landingFrame) return;
+    caughtAt = performance.now();
+    event.stopPropagation();
+  },
+  true,
+);
+addEventListener(
+  'click',
+  (event) => {
+    if (!event.detail || performance.now() - caughtAt >= 700) return;
+    event.stopPropagation();
+    event.preventDefault();
+  },
+  true,
+);
+
+const early = { passive: true, capture: true };
+addEventListener(
+  'touchstart',
+  () => {
+    stopLanding();
+    if (!fingerDown) startY = scrollY;
+    fingerDown = true;
+    byFinger = true;
+  },
+  early,
+);
+function fingerUp(event) {
+  fingerDown = event.touches.length > 0;
+  if (fingerDown) return;
+  releaseY = scrollY;
+  lastY = scrollY;
+  lastTime = performance.now();
+  landSoon();
+}
+addEventListener('touchend', fingerUp, early);
+addEventListener('touchcancel', fingerUp, early);
+
+// When a flick is running out, take over while the page still moves
+addEventListener(
+  'scroll',
+  () => {
+    if (landingFrame || fingerDown || !byFinger) return;
+    landSoon();
+    const now = performance.now();
+    if (now - lastTime < 40) return;
+    const pace = ((scrollY - lastY) / (now - lastTime)) * 1000;
+    lastY = scrollY;
+    lastTime = now;
+    if (Math.abs(pace) < 170 && Math.abs(scrollY - releaseY) > 40) land(pace);
+  },
+  { passive: true },
+);
+document.addEventListener('scrollend', () => {
+  if (!landingFrame && !fingerDown) land();
+});
+for (const type of ['wheel', 'keydown', 'mousedown']) {
+  addEventListener(
+    type,
+    () => {
+      stopLanding();
+      byFinger = false;
+    },
+    early,
+  );
+}
+}
+</script>
+</body>
+</html>

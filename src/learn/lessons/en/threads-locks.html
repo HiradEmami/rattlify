@@ -1,0 +1,49 @@
+<p class="goal">say what Rattle proves about threads for free, and what needs more work.</p>
+
+<p>Threads let a program do several things at once. Two classic bugs come with them:</p>
+
+<ul>
+<li>A <strong>data race</strong>: two threads touch the same memory at the same time, and at least one writes. In Rattle a verified program can't have one. You get that for free.</li>
+<li>A <strong>deadlock</strong>: two threads wait for each other forever. That takes more work.</li>
+</ul>
+
+<h2>Ruling out deadlocks</h2>
+
+<p>A plain <code>Mutex</code>, which is a lock around a value, needs no proof but may deadlock. A <code>Mutex&lt;T, Leveled&gt;</code> can have a number, called its <strong>level</strong>. You then prove that your code always takes locks from a higher level to a lower one. If everybody goes downhill, nobody can wait in a circle.</p>
+
+<p>Here is a piece of a test program in which two threads count together:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>And its <code>main</code> promises the result:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Think about what that says. However the two threads are mixed, no count is lost, nobody waits forever, and the program ends with 200. No amount of testing could show that, because you can't test every order in which threads may run.</p>
+
+<p>The price is that its proofs need more advanced tools than this course covers.</p>
+
+<h2>Differences from Rust</h2>
+
+<p><code>lock()</code> and <code>join()</code> don't need an <code>unwrap()</code>. In Rust, they can fail because another thread panicked. In Rattle a panic stops the whole program, so there is nobody left to tell.</p>
+
+<quiz>
+<question>Two threads each need locks A and B. One takes A and then B, and the other takes B and then A. What can happen?</question>
+<right>A deadlock. Each holds one lock and waits for the other.</right>
+<wrong>A data race. Both threads write to the same place at once.</wrong>
+<wrong>Nothing bad. Locks always hand over in the right order.</wrong>
+<why>With levels, only one of the two orders goes from high to low. The other one can't be proved, so the build refuses it.</why>
+</quiz>

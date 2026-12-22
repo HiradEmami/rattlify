@@ -1,0 +1,77 @@
+<p class="goal">クレートの前半部分を書き上げる。</p>
+
+<h2>クレートの定義</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p><code>small</code> が <code>Vec</code> を作るので、標準ライブラリが必要です。</p>
+
+<h2>契約付きのコード</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>先頭の2行が新しい書き方です：</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> は、このクレートが 64 ビット Linux 専用であることを示します。これがないと、<code>usize</code> が 32 ビットの環境でもすべての証明が成り立つ必要があります。</li>
+<li><code>ghost { from … use … };</code> は、このファイルの契約で使う名前を読み込みます。ライブラリ側の名前は <code>get_elem?</code> ですが、ここでは分かりやすい <code>item_at</code> という別名を付けています。</li>
+</ul>
+
+<h2>仕様</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>この定義より上に、ファイルのインポートが必要です。ガイドにはどのファイルでもそのまま使える長いインポートブロックが載っているので、それを貼り付ければ大丈夫です。</p>
+
+<aside class="note">
+<p class="lead">2つを比べてみましょう</p>
+<p>コードは空の <code>Vec</code> を作り、リストをたどりながら要素を追加していきます。一方、仕様は結果が何で<em>あるか</em>を2行で表しています。<code>small</code> を使いたい人は、仕様だけを読めば済みます。</p>
+</aside>
+
+<quiz>
+<question>なぜ <code>small</code> は「結果のすべての要素が上限未満」ではなく、<code>result ≡ specs.below …</code> と約束するのでしょうか？</question>
+<wrong>弱い約束は AnTT では書けないから。</wrong>
+<wrong>そのほうが短いから。</wrong>
+<right>空のリストでも弱い約束を満たしてしまうから。</right>
+<why>いつも一番怠け者のコードを思い浮かべましょう。等式で書いておけば、抜け・余計な要素・順番違いのどれも許されません。</why>
+</quiz>

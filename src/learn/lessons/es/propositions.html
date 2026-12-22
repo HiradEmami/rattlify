@@ -1,0 +1,79 @@
+<p class="goal">combina afirmaciones con «y», «o», «si» y «para todo».</p>
+
+<p>La cláusula de un contrato contiene una <strong>proposición</strong>, que es una afirmación que se puede demostrar. Las grandes se construyen a partir de las pequeñas.</p>
+
+<table>
+<tr><th>Quieres decir</th><th>Escribes</th></tr>
+<tr><td>A y B</td><td><code>A × B</code></td></tr>
+<tr><td>A o B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Si A, entonces B</td><td><code>A → B</code></td></tr>
+<tr><td>A es falso</td><td><code>¬ A</code></td></tr>
+<tr><td>Para todo número <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Existe un número <code>i</code> con …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>«Para todo» parece una función que toma una <code>i</code>. No es casualidad. Una demostración de «para todo <code>i</code>, esto se cumple» es realmente una función: dale cualquier <code>i</code> y te devuelve la demostración para esa <code>i</code>. Del mismo modo, una demostración de «A y B» es un par de demostraciones.</p>
+
+<h2>Lee esta despacio</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Parte</th><th>Significado</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Si el resultado es <code>None</code>, entonces</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>para toda posición <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>el elemento en la posición <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>no es <code>key</code></td></tr>
+</table>
+
+<p>¿Y si <code>i</code> está más allá del final de la lista? <code>item_at</code> devuelve <code>None</code> allí, y <code>None</code> no es <code>Some key</code>, así que la afirmación sigue cumpliéndose.</p>
+
+<h2>Una trampa en los patrones</h2>
+
+<p>A veces quieres mirar la forma de un resultado. <code>elim</code> hace eso, como <code>match</code> en Rattle. Ten cuidado con los nombres:</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Parece «el resultado es <code>Some</code> de mi constante <code>LIMIT</code>». Pero un nombre normal en un patrón es una <strong>variable nueva</strong>, así que esto acepta <em>cualquier</em> <code>Some</code>. No hay ningún aviso. Escribe la ecuación en su lugar. (<code>types.</code> es cómo un contrato nombra los tipos y constantes de tu código, igual que <code>specs.</code> es para tus propias definiciones.)</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Ejercicio: Traduce a AnTT</h2>
+
+<p>Escribe estas como proposiciones. <code>xs</code> es una lista de números, y <code>item_at xs i</code> devuelve <code>Some</code> elemento o <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> es menor que 10, o <code>b</code> es 0.</li>
+<li>Si <code>n</code> es mayor que 5, entonces <code>m</code> es al menos <code>n</code>.</li>
+<li>Todo elemento de <code>xs</code> es menor que 100.</li>
+</ol>
+
+<hint>
+<p>Para la tercera, empieza con «para toda posición <code>i</code> y todo valor <code>v</code>: si el elemento en <code>i</code> es <code>v</code>, entonces …».</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>¿Cuándo es verdadera la afirmación <code>n &lt; 0 → result ≡ 5</code> para un número natural <code>n</code>?</question>
+<right>Siempre, porque <code>n &lt; 0</code> nunca ocurre</right>
+<wrong>Solo si la función devuelve 5</wrong>
+<wrong>Nunca, porque <code>n &lt; 0</code> es falso</wrong>
+<why>«Si A entonces B» no dice nada cuando A es falso. Un contrato lleno de condiciones que no pueden ocurrir no promete nada, así que comprueba que las tuyas puedan darse.</why>
+</quiz>

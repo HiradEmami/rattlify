@@ -1,0 +1,59 @@
+<p class="goal">الاختيار بين سؤال المُستدعي، والفحص، والالتفاف.</p>
+
+<p>عندما يبقى هدف يتعلق بأحد العوامل مفتوحاً، يكون أمامك ثلاثة خيارات صريحة. خذ هذه الدالة مثالاً:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>اسأل المُستدعي</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>الآن يتعيّن على كل مُستدعٍ إثبات أن المجموع يتسع في النوع. اختر هذا الحل عندما يُفترض بالمُستدعين أن يعرفوا ذلك مسبقاً، كما هو الحال داخل كودك الخاص.</p>
+
+<h2>افحصه</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>الآن تعمل الدالة مع كل مُدخَل، وعلى المُستدعي التعامل مع القيمة <code>None</code>. اختر هذا الحل للبيانات القادمة من الخارج، مثل الملفات والمستخدمين.</p>
+
+<h2>غيّر المعنى</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p>تبدأ <code>wrapping_add</code> من 0 مجدداً بعد 255. لا يوجد هنا ما تحتاج إلى إثباته. اختر هذا فقط إذا كان الالتفاف هو ما <em>تريده</em> فعلاً، كما في مجاميع التحقق (checksums).</p>
+
+<aside class="warn">
+<p class="lead">لا تختر الالتفاف لمجرد إسكات هدف مفتوح</p>
+<p>مع <code>wrapping_add</code>، فإن 250 زائد 10 يساوي 4. يختفي الهدف ويبقى الخطأ. الهدف المفتوح هو سؤال حول تصميمك، فأجِب عن السؤال.</p>
+</aside>
+
+<h2>أو استخدم نوعاً أكبر</h2>
+
+<p>أحياناً تكون أفضل إجابة هي اختيار نوع تتسع فيه النتيجة دائماً. لا يمكن للتعبير <code>score as u16 + bonus as u16</code> أن يتعرض لفيضان (overflow)، لأن مجموع أي قيمتين من النوع <code>u8</code> لا يتجاوز 510.</p>
+
+<quiz>
+<question>تجمع أحجام ملفات اختارها المستخدم. أي إجابة هي الأنسب؟</question>
+<right><code>checked_add</code>، مع إرجاع خطأ عندما لا يتسع المجموع</right>
+<wrong>بند <code>requires</code> يشترط أن يتسع المجموع، بحيث يتعيّن على المُستدعي أن يعرف ذلك</wrong>
+<wrong><code>wrapping_add</code>، لأنها لا تسبب ذعراً (panic) أبداً ولا تفشل</wrong>
+<why>البيانات قادمة من الخارج، لذا لا يستطيع أي مُستدعٍ أن يعد بشيء عنها. أما الالتفاف فسيعطي مجموعاً خاطئاً.</why>
+</quiz>

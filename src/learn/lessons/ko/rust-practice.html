@@ -1,0 +1,61 @@
+<p class="goal">패닉할 수 있는 함수를 <code>None</code>을 돌려주는 함수로 바꾸기.</p>
+
+<p>이제 직접 코드를 써 볼 시간이에요. <a href="https://play.rust-lang.org">Rust Playground</a>에서 해 볼 수 있어요.</p>
+
+<exercise>
+<h2>연습: 절대 패닉하지 않는 합계</h2>
+
+<p>이 함수는 센트 단위 금액을 모두 더해요. 큰 금액이 들어오면 합계가 <code>u32</code> 안에 들어가지 못해 Rust 방언에서 패닉해요.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p><code>Option&lt;u32&gt;</code>을 돌려주도록 바꿔 보세요. 합계가 들어가면 그 값을, 들어가지 못하면 <code>None</code>을 돌려주면 돼요.</p>
+
+<hint>
+<p>Rust의 정수에는 <code>checked_add</code>라는 메서드가 있어요. <code>a.checked_add(b)</code>는 합계가 들어가면 <code>Some(a + b)</code>를, 들어가지 못하면 <code>None</code>을 돌려줘요. 그리고 <code>?</code>는 <code>Option</code>에도 쓸 수 있어요.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>이제 함수 헤더가 진실을 말해요. 합계가 없을 수도 있다는 뜻이죠. 하지만 그 숫자가 <em>무엇인지</em>는 여전히 말하지 않아요. 언제나 <code>None</code>만 돌려주는 버전도 헤더는 똑같아요. 결과가 무슨 뜻인지 말하는 것은 계약의 일이에요.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> 헤더는 무엇을 약속하나요?</question>
+<wrong>결과가 금액들의 합계라는 것</wrong>
+<wrong>합계가 너무 클 때만 <code>None</code>을 돌려준다는 것</wrong>
+<right>들어가고 나오는 값의 종류만 약속한다</right>
+<why>타입은 어떤 <em>종류</em>의 값을 얻는지 말해요. 계약은 <em>어떤</em> 값인지 말해요.</why>
+</quiz>

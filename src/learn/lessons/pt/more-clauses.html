@@ -1,0 +1,63 @@
+<p class="goal">ler cláusulas nomeadas, condições de pânico e parâmetros fantasma.</p>
+
+<p>Agora você conhece as cláusulas principais. Estas poucas tornam os contratos mais fáceis de ler e de provar. Todas elas vêm de <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">um único crate de teste</a>.</p>
+
+<h2>Dê um nome às cláusulas</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> e <code>ordered</code> são apenas nomes. Você pode ter várias cláusulas, e todas precisam valer. Em uma prova, você pode então pedir um fato pelo nome dele. <code>result.0</code> e <code>result.1</code> são as duas partes do par.</p>
+
+<h2>Diga quando pode entrar em pânico e quando termina</h2>
+
+<p><code>#[total]</code> significa “sempre termina e nunca entra em pânico”. Às vezes isso só é verdade para algumas entradas. <code>total_if</code> diz quando ela certamente termina. <code>panics_only_if</code> diz quando ela pode entrar em pânico:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> certamente termina se <code>forever</code> for falso. O sinal <code>⊥</code> significa “nunca verdadeiro”, então ela nunca entra em pânico. <code>checked</code> só pode entrar em pânico para 0.</p>
+
+<h2>Parâmetros fantasma</h2>
+
+<p>Um <strong>fantasma</strong> é um valor que existe apenas nas provas. O programa em execução não o tem.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“Escolha qualquer número <code>limit</code>. Se o seu valor for menor que ele, o resultado também será.” Quem chama escolhe <code>limit</code> na própria prova, e o programa nunca paga por isso.</p>
+
+<quiz>
+<question>O que você pode dizer sobre uma chamada de <code>checked(5)</code>?</question>
+<right>Ela não entra em pânico.</right>
+<wrong>Ela pode entrar em pânico, porque a função tem um <code>assert!</code>.</wrong>
+<wrong>Ela retorna 5.</wrong>
+<why>Ela só entra em pânico se <code>n</code> for 0. Mas olhe de novo: não há nenhum <code>ensures</code>, então quem chama também não sabe o resultado, mesmo que o corpo claramente dê 4.</why>
+</quiz>

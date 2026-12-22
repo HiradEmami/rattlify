@@ -1,0 +1,45 @@
+<p class="goal">colocar um fato útil no meio de uma função.</p>
+
+<p>Às vezes várias metas precisam do mesmo pequeno fato. Escreva-o no corpo da função com <code>prove!</code>. Este exemplo vem dos testes do compilador:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Isso adiciona uma meta chamada <code>prove</code>. Depois que ela for provada, todas as metas seguintes podem usá-la como <code>known.prove</code>. Aqui o <code>+</code> precisa saber que a soma cabe em um <code>u8</code>, e é exatamente isso que ela diz:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>A meta <code>prove</code> é aritmética simples, então <code>omega</code> resolve. Metade de 255 é 127, e 127 + 127 é 254.</li>
+<li>A meta <code>overflow_add-result</code>, “esta soma não sofre estouro”, é então exatamente o fato que já temos.</li>
+</ul>
+
+<p><code>prove!</code> nunca é executado. Ele também não faz parte do contrato, então quem chama a função não o vê. É uma anotação para a prova, como uma linha em uma conta à qual você quer voltar depois.</p>
+
+<exercise>
+<h2>Exercício: Esta função está certa?</h2>
+
+<p><code>average</code> está provada como segura e nunca sofre estouro. Calcule <code>average(3, 5)</code> e <code>average(1, 1)</code> à mão. O que você nota?</p>
+
+<solution>
+<p><code>average(3, 5)</code> dá <code>1 + 2 = 3</code>, mas a média é 4. <code>average(1, 1)</code> dá <code>0 + 0 = 0</code>, mas a média é 1.</p>
+
+<p>Dividir primeiro perde as metades. A prova está bem, porque a função não tem contrato. Tudo o que foi mostrado é que ela é <em>segura</em>. Você vai consertá-la em <a href="#average-practice">Prática: uma média correta</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Quem pode usar o fato de um <code>prove!</code>?</question>
+<right>Metas posteriores na mesma função</right>
+<wrong>Todo mundo que chamar a função</wrong>
+<wrong>Toda função na mesma crate</wrong>
+<why>Para dizer algo a quem chama a função, coloque isso em um <code>ensures</code>.</why>
+</quiz>

@@ -1,0 +1,59 @@
+<p class="goal">escolher entre pedir a quem chama, testar e dar a volta.</p>
+
+<p>Quando uma meta sobre um operador fica aberta, você tem três opções honestas. Considere esta função:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Pedir a quem chama</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Agora, todo mundo que chama a função precisa mostrar que a soma cabe. Escolha isso quando quem chama deve saber melhor do que a função, como dentro do seu próprio código.</p>
+
+<h2>Testar</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Agora ela funciona para qualquer entrada, e quem chama precisa lidar com <code>None</code>. Escolha isso para dados de fora, como arquivos e usuários.</p>
+
+<h2>Mudar o significado</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> começa de novo no 0 depois de 255. Não há nada para provar. Escolha isso apenas se dar a volta for o que você <em>quer</em>, como em somas de verificação.</p>
+
+<aside class="warn">
+<p class="lead">Não escolha dar a volta só para calar uma meta</p>
+<p>Com <code>wrapping_add</code>, 250 mais 10 dá 4. A meta desaparece e o bug continua. Uma meta aberta é uma pergunta sobre o seu projeto, então responda à pergunta.</p>
+</aside>
+
+<h2>Ou usar um tipo maior</h2>
+
+<p>Às vezes, a melhor resposta é um tipo em que o resultado sempre cabe. <code>score as u16 + bonus as u16</code> não pode estourar, pois dois valores <code>u8</code> somam no máximo 510.</p>
+
+<quiz>
+<question>Você soma os tamanhos de arquivos que um usuário escolheu. Qual resposta combina melhor?</question>
+<right><code>checked_add</code>, e um erro quando não couber</right>
+<wrong><code>requires</code> dizendo que a soma cabe, para que quem chama tenha que saber</wrong>
+<wrong><code>wrapping_add</code>, porque nunca entra em pânico e nunca falha</wrong>
+<why>Os dados vêm de fora, então ninguém que chama pode prometer nada sobre eles. Dar a volta produziria um total errado.</why>
+</quiz>

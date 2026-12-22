@@ -1,0 +1,51 @@
+<p class="goal">証明ファイルを読み、各部分が何をしているのか説明できるようになる。</p>
+
+<p>クレートをビルドすると、コンパイラは必要な事実の一覧を作ります。ひとつひとつが名前付きの<strong>ゴール</strong>です。各ゴールに対して、証明という形の<strong>答え</strong>を与えます。</p>
+
+<p><code>max</code> には <code>returns</code> という名前のゴールが1つあります。結果が <code>ensures</code> を満たす必要がある、というゴールです。公式ガイドに載っている証明ファイルは次のとおりです：</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>難しそうに見えますが、ほとんどの部分はどのファイルでも同じです。</p>
+
+<h2>そのままコピーする部分</h2>
+
+<ul>
+<li>最初の2行は、このファイルのようにゴールに名前で答える各証明ファイルと、不変条件を書くファイルの先頭に置きます。そのままコピーしてください。<code>mod</code> の後ろの単語は、<code>proofs</code>（<code>proofs/Lib.antt</code> の場合）、<code>invariants</code>（小文字の i で、<code>proofs/Invariants.antt</code> の場合）です。ほかのファイルではたいてい、そのファイル自身の名前になります。</li>
+<li><code>{𝓁}</code> は管理用の記法です。見かけたところにそのままコピーしてください。</li>
+<li><code>needs.max-needs</code> はコンパイラが作った <code>max</code> のゴール一覧です。<code>a</code>（<code>Rattle.a.crate.needs</code> の中）はクレートの名前です。</li>
+</ul>
+
+<h2>自分で考える部分</h2>
+
+<ul>
+<li><code>record { returns = … }</code> は申込用紙に記入するようなものです。ゴールごとに1つのフィールドがあり、<code>max</code> にはフィールドが1つあります。</li>
+<li><code>λ known. …</code> を使うと、コードのその時点で<strong>わかっていることすべて</strong>を受け取れます。名前は何でもかまいませんが、<code>known</code> と書くのが慣例です。</li>
+<li><code>known.if-x-y.branch</code> は、<code>if</code> がどちらの分岐に進んだかを表します。</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> は、2つの枝を持つ <code>match</code> のように両方の分岐を扱います。<code>inl</code> が最初の分岐、<code>inr</code> が2つ目の分岐を表します。<code>way</code> はその分岐で得られる事実に付ける名前で、自分で決めます。<code>↦</code> は、<code>=&gt;</code>（<code>match</code> の中）のように各ケースとその証明の間に置きます。</li>
+<li><code>grind_qf</code> は<strong>タクティク</strong>です。等式や算術を使って、自分で証明を探してくれます。</li>
+</ul>
+
+<p>ふつうの言葉に直すとこうなります：<em>「結果が正しいことを示すには、<code>if</code> がどちらの分岐に進んだかを見る。1つ目のケースなら計算して確かめる。2つ目のケースなら計算して確かめる。」</em></p>
+
+<aside class="note">
+<p class="lead">なぜわざわざ分けるの？</p>
+<p>片方の分岐では結果が <code>y</code> で、もう片方では <code>x</code> です。それぞれのケースは簡単なので、タクティクが解けます。問題を簡単なケースに分けることは、証明の半分を占めます。</p>
+</aside>
+
+<quiz>
+<question>証明の中の <code>known</code> とは何ですか？</question>
+<wrong>ライブラリが証明済みのすべての定理</wrong>
+<wrong>証明しようとしている関数の契約</wrong>
+<right>コードのその時点で成り立っている事実</right>
+<why>たとえば <code>requires</code> に書かれた条件、<code>if</code> がどちらの分岐に進んだか、呼び出した関数が約束したことなどが含まれます。</why>
+</quiz>

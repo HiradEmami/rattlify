@@ -1,0 +1,92 @@
+<p class="goal">pon a prueba un contrato imaginando la función más vaga que aún lo cumpla.</p>
+
+<p>Esta puede ser la lección más útil del curso, incluso fuera de Rattle.</p>
+
+<p>Una demostración no puede decirte que tu contrato es demasiado débil. Simplemente pasa. Así que, antes de demostrar nada, pregúntate: <strong>¿cuál es el código más vago o rebuscado que aún cumple este contrato?</strong></p>
+
+<h2>Un ejemplo</h2>
+
+<p><code>find</code> busca un número en una lista y devuelve su posición. Aquí tienes un primer intento de contrato:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>En palabras: «Para todo <code>i</code>: si el resultado es <code>Some i</code>, entonces el elemento en <code>i</code> es <code>key</code>.» (<code>item_at</code> busca una posición en una lista. Devuelve <code>Some</code> elemento, o <code>None</code> si la posición está más allá del final. Así que <code>≡ Some key</code> significa «hay un elemento y es <code>key</code>».) Suena bien. Ahora ponte vago:</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>Esto pasa. Nunca devuelve <code>Some</code>, así que la promesa sobre <code>Some</code> nunca se pone a prueba. Necesitamos una segunda cláusula para el otro caso. Este es el contrato real del repositorio:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>«Y si el resultado es <code>None</code>, entonces ninguna posición contiene <code>key</code>.» Ahora la versión vaga falla.</p>
+
+<h2>Una lista de comprobación</h2>
+
+<ol>
+<li>¿Cubriste <strong>todos los casos</strong> del resultado? <code>Some</code> y <code>None</code>, <code>Ok</code> y <code>Err</code>, <code>true</code> y <code>false</code>.</li>
+<li>¿Dijiste qué ocurre con <strong>todo lo que puede cambiar</strong>?</li>
+<li>¿Necesita terminar? Entonces escribe <code>#[total]</code>.</li>
+<li>¿Es posible el <code>requires</code>? Piensa en una entrada real que lo cumpla.</li>
+<li>Cuando todo pase, <strong>rompe el cuerpo a propósito</strong>, de modo que dé una respuesta incorrecta, y vuelve a compilar. Si sigue pasando, el contrato es demasiado débil.</li>
+</ol>
+
+<p>Que la respuesta sea incorrecta es importante. En <code>if x &lt; y { y } else { x }</code> puedes escribir <code>&lt;=</code> en lugar de <code>&lt;</code> y seguir obteniendo siempre el número mayor. Un buen contrato deja pasar ese cambio.</p>
+
+<exercise>
+<h2>Ejercicio: Sé el programador vago</h2>
+
+<p>Una función debe devolver el número más grande de una lista que no está vacía. Su contrato dice: «todo elemento de la lista es como máximo <code>result</code>.» Escribe un cuerpo vago que lo cumpla. Luego di qué falta.</p>
+
+<solution>
+<p>El cuerpo vago devuelve el mayor <code>u32</code> que existe, <code>u32::MAX</code>. Todo elemento es como máximo ese.</p>
+
+<p>Lo que falta es: «<code>result</code> es uno de los elementos de la lista.» Necesitas las dos mitades. Una impide que la respuesta sea demasiado pequeña y la otra impide que sea inventada.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Ejercicio: Justo en el límite</h2>
+
+<p>Una tienda acepta un pedido solo si su total no supera un límite:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Alguien cambia <code>&lt;=</code> por <code>&lt;</code>. ¿Sigue pasando? ¿Qué pedido revela el error? ¿Y qué le falta al contrato?</p>
+
+<solution>
+<p>Sigue pasando. Un total por debajo del límite tampoco lo supera, así que la promesa se cumple.</p>
+
+<p>El error se ve cuando un pedido cae justo en el límite, por ejemplo un total de 100 con un límite de 100. La tienda debería aceptarlo y ahora lo rechaza.</p>
+
+<p>Lo que falta es la otra dirección: <code>(total ≤ limit) → (result ≡ true)</code>. En palabras: «Si cabe, acéptalo.» Sin eso, hasta una tienda que rechaza todos los pedidos cumple su promesa.</p>
+
+<p>El mismo cambio se probó en <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">un experimento real con Rattle</a>. Las pruebas lo detectaron. La demostración pasó, porque el contrato no decía cuándo hay que aceptar un pedido.</p>
+</solution>
+
+<p>¿Quieres más práctica? En <a href="page:puzzles">Sé más listo que el ayudante vago</a>, ocho rompecabezas cortos, tú eliges las promesas y alguien muy vago las cumple.</p>
+</exercise>
+
+<quiz>
+<question>Una función de ordenación promete «el resultado está ordenado» y «el resultado tiene la misma longitud que la entrada». ¿Cuál es el cuerpo más vago que aún pasa?</question>
+<wrong>Devolver una lista vacía, sea cual sea la entrada</wrong>
+<right>Devolver una lista de ceros con la misma longitud que la entrada</right>
+<wrong>No existe ninguno, porque el contrato está completo</wrong>
+<why>Una lista de ceros está ordenada y tiene la longitud correcta. El contrato también tiene que decir que el resultado contiene los mismos elementos en otro orden.</why>
+</quiz>

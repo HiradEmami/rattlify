@@ -1,0 +1,46 @@
+<p class="goal">看看同样的思想如何扩展到大型软件。</p>
+
+<p>仓库里有几个大型的已验证程序，其中两个特别能说明这些思想能走多远。你现在掌握的知识，已经足够读懂它们的核心承诺了。</p>
+
+<h2>一个已验证的编译器</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> 把小公式编译成 Linux 可执行文件。你给它 <code>1 2 add 7 mul neg</code>，它就会生成一个打印 <code>-21</code> 的程序。它的全部承诺就是这一条：</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>“输出的文件在 Linux 上运行后，打印出来的数字正好等于解释器算出的公式结果。”这个解释器只有几行很直白的代码。它被写了两遍：一遍用 Rattle，一遍用 AnTT 作为它的<strong>孪生定义</strong>，因为契约不能直接调用 Rattle 函数。再由一份证明说明两遍写法结果一致。编译器生成的是原始机器码，而这份契约把它和孪生定义牢牢绑定在了一起。</p>
+
+<h2>一个已验证的 zlib</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> 负责压缩和解压数据，就像 <code>.zip</code> 和 <code>.png</code> 文件里那样。看看这份契约：</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>“把东西压进去再解出来，得到的和原来一模一样。”而且对<em>每一个</em>输入都成立。</p>
+
+<p>它一共有三个版本：直白版、加速版，以及带手写机器码的版本。三个版本都满足同一份 500 行的规约。作者实测解压速度大约是 libdeflate（一个非常快的普通库）的 1.5 倍，他们把这称作初步结果。</p>
+
+<h2>可以从中学到什么</h2>
+
+<ul>
+<li><strong>先写慢但直白的版本。</strong>把它当成规约，或者用它来找引理。</li>
+<li><strong>代码变快时，契约不用变。</strong>这样你可以放心玩出各种优化技巧，要是改过头了，证明会第一时间告诉你。</li>
+<li><strong>把工作拆成小函数，</strong>每个函数有自己的契约。没有哪个证明应该一口气盯着所有代码。</li>
+</ul>
+
+<quiz>
+<question>zlib 的三个版本内部做法各不相同。它们之间哪一样是相同的？</question>
+<wrong>它们的证明</wrong>
+<right>它们的契约</right>
+<wrong>它们的速度</wrong>
+<why>使用这个库的人只需要读一份契约。之后哪怕换成另一个版本，承诺依然不变。（手写机器码的版本还需要处理器支持 AVX-512。）</why>
+</quiz>

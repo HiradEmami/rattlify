@@ -1,0 +1,44 @@
+<p class="goal">kiezen tussen <code>omega</code>, <code>grind</code>, <code>refl</code> en hun vrienden.</p>
+
+<p>Een tactiek is een hulpmiddel dat naar een bewijs zoekt. Dit zijn de belangrijkste om te kennen:</p>
+
+<table>
+<tr><th>Tactiek</th><th>Goed in</th><th>Voorbeeld van een doel</th></tr>
+<tr><td><code>refl</code></td><td>Dingen die hetzelfde zijn zodra je ze uitrekent</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Plus, min, vergelijkingen, vermenigvuldigen met een vast getal</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Rekenen gecombineerd met vergelijkingen, gevalsonderscheidingen en lemma’s</td><td>De meeste doelen over code</td></tr>
+<tr><td><code>grind_qf</code></td><td>Code met vertakkingen. Hij is sneller, en heeft lemma’s nodig waarvan de invoer al is ingevuld.</td><td><code>max</code>, hierboven</td></tr>
+<tr><td><code>rw lemma</code></td><td>De ene kant van een gelijkheid vervangen door de andere</td><td>Eén bekende stap</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Dat steeds opnieuw doen</td><td>Een lange uitdrukking opschonen</td></tr>
+</table>
+
+<p>Probeer ze in deze volgorde: <code>omega</code> als het alleen rekenen is, daarna <code>grind</code>. Denk daarna zelf na.</p>
+
+<h2>Ze feiten meegeven</h2>
+
+<p>Een tactiek kan een lijst met extra feiten tussen haakjes meekrijgen:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Deze regel komt uit een bewijs over bomen. Hij laat zien dat een boom en zijn spiegelbeeld dezelfde grootte hebben. <code>l</code> en <code>r</code> zijn het linker- en rechterdeel van de boom, en <code>size-mirror l</code> en <code>size-mirror r</code> zijn hetzelfde feit voor deze kleinere delen. <code>omega</code> krijgt beide feiten en doet het rekenwerk ermee.</p>
+
+<h2>Tactieken zijn termen</h2>
+
+<p>In Lean begint het woord <code>by</code> een bewijsscript. In AnTT bestaan geen scripts. Een tactiek schrijf je direct op de plek waar een bewijs wordt verwacht, net als elke andere waarde. Dit voorbeeld vult drie dingen tegelijk in, een getal en twee bewijzen:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Er staat: “Als <code>b</code> minstens 2 meer is dan <code>a</code>, dan is er een getal <code>m</code> tussen hen in.” Het bewijs geeft dat getal, <code>a + 1</code>, en laat <code>omega</code> beide kanten aantonen.</p>
+
+<quiz>
+<question>Welke tactiek zou je als eerste proberen voor <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>Het is alleen een vergelijking en een getal keer een vast getal, en precies daarvoor is <code>omega</code> bedoeld.</why>
+</quiz>

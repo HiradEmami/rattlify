@@ -1,0 +1,95 @@
+<p class="goal">répondre à au moins 12 questions sur 15 sans revenir en arrière.</p>
+
+<p>Prends ton temps. Vérifie chaque réponse au fur et à mesure. Ton score s’affiche à la fin.</p>
+
+<quiz final>
+<question>Qu’est-ce qu’une preuve en Rattle t’apprend qu’un test ne peut pas t’apprendre ?</question>
+<wrong>Que le programme est rapide</wrong>
+<wrong>Que le contrat est le bon</wrong>
+<right>Qu’une promesse tient pour toutes les entrées</right>
+<why>Un test couvre les entrées que tu as essayées. Ni une preuve ni un test ne peuvent dire si tu as demandé la bonne chose.</why>
+
+<question>Que devient <code>requires { n &lt; 100 }</code> dans le programme final ?</question>
+<wrong>Il devient un <code>if</code> qui arrête le programme quand <code>n</code> est trop grand.</wrong>
+<right>Rien. Il a été prouvé à chaque appel pendant la compilation.</right>
+<wrong>Il devient un avertissement dans un fichier journal, et le programme continue.</wrong>
+<why>Les contrats n’existent plus à l’exécution.</why>
+
+<question>Dans un contrat, <code>items</code> est un <code>&amp;mut Vec&lt;u32&gt;</code>. Comment écris-tu sa longueur après l’appel ?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> désigne l’avant et <code>new</code> l’après, pour un <code>&amp;mut</code>. <code>now</code> sert pour un simple <code>&amp;</code>.</why>
+
+<question>Dans un contrat, combien vaut <code>4 - 9</code> pour des entiers naturels ?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>Une erreur</wrong>
+<why>La soustraction s’arrête à 0. C’est un piège classique.</why>
+
+<question>Quelle marque faut-il pour être sûr qu’une fonction se termine ?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Seul <code>#[total]</code> garantit qu’elle se termine. <code>#[never_panics]</code> autorise encore une boucle infinie.</why>
+
+<question>Comment écris-tu <code>f(a + 1, b)</code> en AnTT ?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>Les entrées suivent la fonction séparées par des espaces, et les opérateurs doivent être entourés d’espaces.</why>
+
+<question>Tu as écrit <code>pub larger : …</code> dans tes specs, et les preuves ne voient pas à l’intérieur. Que manque-t-il ?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> crée une définition que les preuves peuvent ouvrir partout.</why>
+
+<question>Que contient <code>known</code> ?</question>
+<right>Les faits qui sont vrais à cet endroit du code</right>
+<wrong>Tous les lemmes que la bibliothèque a prouvés</wrong>
+<wrong>Tes propres invariants, et rien d’autre</wrong>
+<why>Il contient les <code>requires</code>, les branches empruntées et les promesses des fonctions appelées.</why>
+
+<question>Une boucle multiplie <code>result</code> par <code>base</code> et décrémente <code>n</code> jusqu’à 0. Quel est un bon invariant, si l’objectif est <code>base</code> puissance <code>start</code> ?</question>
+<wrong><code>result</code> est égal à <code>base</code> puissance <code>start</code> à chaque tour de boucle</wrong>
+<wrong><code>n</code> diminue à chaque tour, et <code>result</code> augmente ou reste pareil</wrong>
+<right><code>result</code> multiplié par <code>base</code> puissance <code>n</code> est égal à <code>base</code> puissance <code>start</code></right>
+<why>Ce que nous avons, combiné à ce qu’il reste à faire, donne la réponse finale. C’est encore le bocal à pièces.</why>
+
+<question>Qu’est-ce qu’une mesure ?</question>
+<right>Un entier naturel qui diminue à chaque tour d’une boucle</right>
+<wrong>La durée maximale qu’une boucle peut mettre pour se terminer</wrong>
+<wrong>Le nombre d’objectifs qu’une boucle ajoute à la preuve</wrong>
+<why>Elle montre que la boucle doit finir par s’arrêter.</why>
+
+<question>Une de tes structs sort de portée en Rattle ordinaire, et la compilation échoue. Quelle est la solution habituelle ?</question>
+<wrong>Ajouter <code>#[total]</code></wrong>
+<wrong>Ajouter <code>unsafe</code></wrong>
+<right>Ajouter <code>#[derive(Drop)]</code></right>
+<why>Tes propres types sont linéaires par défaut : ils ne peuvent donc pas simplement disparaître.</why>
+
+<question>Qui doit prouver l’invariant d’un type ?</question>
+<wrong>Le code qui lit ou affiche une valeur</wrong>
+<right>Le code qui crée ou modifie une valeur</right>
+<wrong>Le code qui reçoit une valeur d’un appelant</wrong>
+<why>C’est pour cela que les lecteurs peuvent s’y fier.</why>
+
+<question>Que fait Rattle ordinaire pour <code>a[i]</code> avec un mauvais <code>i</code> à l’exécution ?</question>
+<wrong>Il panique et t’indique la ligne où cela s’est produit.</wrong>
+<wrong>Il renvoie 0, ou une valeur vide du bon type.</wrong>
+<right>Il ne fait aucune vérification, car une preuve a montré que cela ne peut pas arriver.</right>
+<why>C’est aussi pour cela que les compilations sans preuves sont dangereuses.</why>
+
+<question>Lequel de ces éléments n’est <em>pas</em> prouvé, mais supposé fiable ?</question>
+<wrong>Le corps de chaque fonction que tu écris</wrong>
+<right>Le front end, qui lit ton code source</right>
+<wrong>Ce que le vérificateur d’emprunts dit sur ton code</wrong>
+<why>On fait confiance au front end, et il a des bugs connus. Les résultats du vérificateur d’emprunts sont vérifiés par AnTT.</why>
+
+<question>Ta crate passe la vérification. Quelle est la meilleure dernière étape ?</question>
+<right>Casser le code volontairement et vérifier que la compilation échoue.</right>
+<wrong>Supprimer les preuves, car le programme n’en a plus besoin.</wrong>
+<wrong>Ajouter comme axiomes les objectifs difficiles pour accélérer la compilation.</wrong>
+<why>Si du code cassé passe quand même, le contrat n’en dit pas assez.</why>
+</quiz>

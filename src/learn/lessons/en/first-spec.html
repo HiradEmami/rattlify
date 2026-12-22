@@ -1,0 +1,75 @@
+<p class="goal">create a definition in <code>specs/</code> and use it in a contract.</p>
+
+<p>Back to <code>max</code>. Here is its spec again, with the import lines that we skipped before:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Imports</h2>
+
+<p>An <code>.antt</code> file starts with nothing. <strong>Even <code>ℕ</code> has to be imported.</strong> A line <code>from A use b, c</code> takes <code>b</code> and <code>c</code> from the library <code>A</code>.</p>
+
+<p>A contract in a <code>.rt</code> file is different. It gets the most common names by itself, such as <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> and <code>cond</code>. Other names, such as <code>item_at</code>, need a line <code>ghost { from … use … };</code> at the top of the <code>.rt</code> file. You will see one in the <a href="#capstone-code">final project</a>.</p>
+
+<p>A forgotten import is the most common error, and an extra import does no harm. So many people keep one big block of imports and paste it into every file. The repository has <a href="repo:skills/rattle/SKILL.md">such a block</a>.</p>
+
+<p>Operators are imported by their names too. There, <code>◌</code> marks where the inputs go, so plus is <code>◌+◌</code>.</p>
+
+<h2>Choosing with cond</h2>
+
+<p><code>cond test a b</code> gives <code>a</code> if the test is true, and <code>b</code> if not. It is AnTT's "if". Mind the order: <strong>test, then, else</strong>.</p>
+
+<h2>The words abbrev and pub</h2>
+
+<ul>
+<li><code>pub</code> makes the name visible outside the file. Without it, your contract can't use it.</li>
+<li><code>abbrev</code> lets proofs look inside the definition. Without it, <code>larger</code> would be a closed box: proofs would know that it exists and nothing more.</li>
+</ul>
+
+<p>For specs that contracts use, start with <code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>Exercise: Write the opposite</h2>
+
+<p>Write the spec <code>smaller</code>, and the contract and body of a function <code>min</code> that returns the smaller of two <code>u8</code>.</p>
+
+<hint>
+<p>Copy <code>larger</code> and think about which of the two you want when <code>x</code> is less than <code>y</code>.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>You will prove this one in <a href="#prove-min">section 6</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>A proof about your function is stuck, and the open goal still says <code>specs.larger x y</code>. Your definition starts with <code>pub larger : …</code>. What is the likely fix?</question>
+<right>Write <code>abbrev pub larger</code>, so that proofs can see inside it.</right>
+<wrong>Import <code>larger</code> by name at the top of the proof file.</wrong>
+<wrong>Remove <code>pub</code>, so that only this crate can use it.</wrong>
+<why>A plain definition is closed. With <code>abbrev</code>, the tools can replace <code>larger x y</code> with what it means.</why>
+</quiz>

@@ -1,0 +1,45 @@
+<p class="goal">関数の途中に役立つ事実を書き入れる。</p>
+
+<p>複数のゴールが同じ小さな事実を必要とすることがあります。そんなときは <code>prove!</code> で関数本体に書いておきます。次はコンパイラのテストからの例です：</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>これにより <code>prove</code> という名前のゴールが追加されます。これが証明されると、それより後ろのゴールはすべて <code>known.prove</code> として使えます。ここでは <code>+</code> が「合計が <code>u8</code> に収まる」ことを知る必要があり、まさにその内容が書かれています：</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>ゴール <code>prove</code> は単純な算術なので <code>omega</code> が解きます。255 の半分は 127 で、127 + 127 は 254 です。</li>
+<li>「この足し算はオーバーフローしない」というゴール <code>overflow_add-result</code> は、まさにその事実そのものです。</li>
+</ul>
+
+<p><code>prove!</code> は実行されません。契約の一部でもないので、呼び出し側からは見えません。あとで参照したい途中式のような、証明のためのメモです。</p>
+
+<exercise>
+<h2>演習：この関数は正しいですか？</h2>
+
+<p><code>average</code> は安全であることが証明されており、オーバーフローすることもありません。<code>average(3, 5)</code> と <code>average(1, 1)</code> を手で計算してみてください。何に気づきますか？</p>
+
+<solution>
+<p><code>average(3, 5)</code> は <code>1 + 2 = 3</code> になりますが、本当の平均は 4 です。<code>average(1, 1)</code> は <code>0 + 0 = 0</code> になりますが、本当の平均は 1 です。</p>
+
+<p>先に割ってしまうと小数点以下の 0.5 が消えてしまいます。関数に契約が付いていないので、証明自体は問題ありません。示されたのは「<em>安全</em>であること」だけです。この関数は<a href="#average-practice">練習：正しい平均</a>で直します。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>prove!</code> で示した事実は誰が使えますか？</question>
+<right>同じ関数内の、それより後ろにあるゴール</right>
+<wrong>その関数を呼び出す側すべて</wrong>
+<wrong>同じクレート内のすべての関数</wrong>
+<why>呼び出し側に何かを伝えるには、<code>ensures</code> に書きます。</why>
+</quiz>

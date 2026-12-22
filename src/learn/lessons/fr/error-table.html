@@ -1,0 +1,34 @@
+<p class="goal">chercher un symptôme et trouver sa cause habituelle.</p>
+
+<p>Garde cette page pour plus tard. Le dépôt contient <a href="repo:skills/rattle/references/errors.md">une liste plus longue</a>.</p>
+
+<table>
+<tr><th>Ce que tu vois</th><th>La cause habituelle</th><th>Quoi faire</th></tr>
+<tr><td>Un objectif ouvert <code>result ≡ specs.f a</code> qui paraît évident</td><td><code>f</code> est fermé aux preuves</td><td>Écris <code>abbrev pub f</code> dans <code>specs/Lib.antt</code></td></tr>
+<tr><td>Un nom introuvable, même <code>ℕ</code> ou <code>≡</code></td><td>Il n’est pas importé</td><td>Ajoute une ligne <code>from … use …</code></td></tr>
+<tr><td><code>a+b</code> est introuvable</td><td>Espaces manquants</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> n’est pas un champ</td><td>La boucle porte un autre nom</td><td>Regarde les objectifs affichés, ou donne une étiquette à la boucle</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Des nombres signés et non signés sont mélangés</td><td>Utilise <code>&lt;ℤ</code>, <code>+ℤ</code> et <code>pos 5</code> pour les nombres signés</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>Un <code>Bool</code> est utilisé comme énoncé</td><td>Écris <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>La valeur est linéaire</td><td><code>#[derive(Drop)]</code>, ou <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Tu as utilisé <code>println!</code></td><td>Ajoute la marque et déplace le contrat dans une autre fonction</td></tr>
+<tr><td><code>omega</code> : <code>the goal does not follow from what it read</code></td><td>Il manque un fait, ou ce n’est pas de l’arithmétique simple</td><td>Lis les valeurs qu’il affiche, ou essaie <code>grind</code></td></tr>
+<tr><td>Des objectifs sur les listes restent ouverts après un ajout (push)</td><td><code>auto</code> ne connaît que les longueurs</td><td>Ajoute <code>append-nil</code> et <code>append_assoc</code></td></tr>
+<tr><td>Une compilation qui réussit avec du code faux</td><td>Le contrat est trop faible</td><td>Voir <a href="#misleading">Contrats trompeurs</a></td></tr>
+</table>
+
+<h2>Quelques habitudes Rust à perdre</h2>
+
+<ul>
+<li>Dans un contrat, écris <code>max a b</code> et non <code>max(a, b)</code>, et <code>length xs.now</code> plutôt que <code>xs.len()</code>.</li>
+<li>Indique les types numériques dans les boucles : <code>let mut i = 0</code> peut devenir un <code>i32</code> si rien n’indique le contraire.</li>
+<li>Dans un <code>impl</code> de trait, tu ne peux pas ajouter de <code>requires</code> ni de <code>ensures</code>. Mets-les sur le trait. Dans l’<code>impl</code> propre d’un type, tu peux.</li>
+</ul>
+
+<quiz>
+<question>Une preuve sur une fonction de spec est bloquée. <code>f</code> est déclarée comme <code>pub f : ℕ → ℕ</code>. Qu’essaies-tu en premier ?</question>
+<wrong>Retirer <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Réécrire <code>f</code> dans le fichier de preuve</wrong>
+<why>Sans <code>abbrev</code>, les preuves extérieures au fichier ne peuvent pas regarder à l’intérieur de <code>f</code>.</why>
+</quiz>

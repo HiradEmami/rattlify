@@ -1,0 +1,92 @@
+<p class="goal">de invariant van een tellende lus schrijven.</p>
+
+<p>Deze functie telt de metingen die boven een grens liggen. Haar spec, <code>above</code>, is die uit <a href="#lists-recursion">hoofdstuk 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Kijk hoe hij draait</h2>
+
+<p>Neem de metingen 5, 12, 9 en 20 met de grens 10. <code>count</code> is wat we tot nu toe hebben. De spec kan ons vertellen hoeveel er nog komen.</p>
+
+<table>
+<tr><th>Moment</th><th><code>count</code></th><th>Wat overblijft</th><th><code>above 10</code> van wat overblijft</th><th>Samen</th></tr>
+<tr><td>Start</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Na 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Na 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Na 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Na 20</td><td>2</td><td>niets</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>De laatste kolom verandert nooit. <strong>Dat is de invariant:</strong> de telling tot nu toe, plus de telling van wat overblijft, is de telling van de hele lijst.</p>
+
+<h2>Schrijf haar op</h2>
+
+<p>Invarianten gaan in hun eigen bestand:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>De crate heet <code>spikes</code>, dus die naam staat in de imports.</li>
+<li><code>count_above-given</code> is een formulier dat de compiler heeft gemaakt, net als <code>max-needs</code> in <a href="#goals-and-answers">hoofdstuk 6</a>. <code>needs</code> is wat je moet bewijzen. <code>given</code> is wat je moet geven, hier een invariant voor de lus. Neem de <code>{𝓁, _}</code> gewoon zo over.</li>
+<li><code>loop-x</code> is de naam van de lus. Een <code>for</code>-lus wordt vernoemd naar haar variabele, hier <code>x</code>.</li>
+<li><code>λ now. …</code> geeft je de variabelen zoals ze op dat moment zijn: <code>now.count</code>, <code>now.limit</code> enzovoort.</li>
+<li><code>now.readings.now</code> bevat het woord <code>now</code> twee keer, met twee betekenissen. De eerste is het moment in de lus. De tweede is de <code>.now</code> uit <a href="#old-new-now">hoofdstuk 4</a>: <code>readings</code> is een verwijzing, en <code>.now</code> is de lijst waarnaar die wijst.</li>
+<li><code>now.x-iterator</code> is de lijst van wat er nog over is.</li>
+</ul>
+
+<p>Na de <code>×</code> staat een tweede deel: de telling, plus het <em>aantal</em> overgebleven elementen, is hooguit de lengte van de lijst. Waarom is dat nodig? Vanwege <code>count += 1</code>. Dat is een plus, dus Rattle vraagt of het past. De lengte van een lijst past altijd in een <code>usize</code>, en dit zegt dat <code>count</code> nooit voorbij de lengte komt.</p>
+
+<p>Met deze twee delen bewijst de standaardtactiek elk doel.</p>
+
+<exercise>
+<h2>Oefening: Wat als je er één weglaat?</h2>
+
+<ol>
+<li>Welk doel blijft open zonder het tweede deel?</li>
+<li>Welk doel blijft open zonder het eerste deel?</li>
+</ol>
+
+<solution>
+<ol>
+<li>Het doel over <code>count += 1</code>. De tactiek weet dan niet meer dat <code>count</code> hooguit de lengte van de lijst is.</li>
+<li>Het doel <code>returns</code>, want na de lus weet niemand meer wat <code>count</code> met de lijst te maken heeft.</li>
+</ol>
+
+<p>Elk deel van een invariant heeft dus een taak. Wanneer een doel open blijft, vraag je je af welk deel het had moeten helpen.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Aan het einde van de lus is <code>now.x-iterator</code> de lege lijst. Wat zegt het eerste deel van de invariant dan?</question>
+<wrong><code>count</code> is 0</wrong>
+<wrong>Niets. De invariant geldt alleen tussendoor.</wrong>
+<right><code>count + 0</code> is gelijk aan de telling van de hele lijst</right>
+<why><code>above limit []</code> is 0 volgens de eerste regel van de spec. Dus <code>count</code> is precies wat het contract belooft.</why>
+</quiz>

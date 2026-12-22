@@ -1,0 +1,52 @@
+<p class="goal">为带有 <code>&amp;mut self</code> 的方法编写契约。</p>
+
+<p>大多数实际类型都有会修改自身状态的方法。它们的契约遵循一个固定模式，你已经见过其中最经典的例子：</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>下面是反过来的操作，来自仓库测试里的一个栈（这种栈是一个只能在末尾添加和取出元素的列表）。<code>pop</code> 会取走最后一个元素：</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>把最后一行再读一遍。它并没有说怎么计算新列表，而是说<strong>旧</strong>列表等于新列表末尾加上返回值。就这一个等式，同时告诉了你新列表和返回值分别是什么。</p>
+
+<h2>你可以把等式调过来写</h2>
+
+<p>契约是一种陈述，而不是操作步骤。挑最好读的那种写法就行。如果很难说清楚结果<em>是什么</em>，就说说结果和输入<em>是怎么拼在一起的</em>。</p>
+
+<p>除法就是这样。与其解释怎么去做除法，你可以说：商乘以除数，再加上余数，等于一开始的那个数，而且余数小于除数。</p>
+
+<exercise>
+<h2>练习：从开头取出元素</h2>
+
+<p>为 <code>take_first</code> 写一份契约，它会从一个非空列表中移除并返回第一个元素。这份契约应该说出调用方可能想知道的一切。</p>
+
+<hint>
+<p><code>x ∷ rest</code> 表示一个以 <code>x</code> 开头的列表。</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“旧列表等于返回值，后面跟着新列表。”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> 承诺 <code>self.old ≡ self.new ++ [ result ]</code>。你先压入 5，再弹出。关于弹出的值，你能证明什么？</question>
+<wrong>只能证明它是栈里的某一个元素</wrong>
+<right>它是 5，而且栈恢复成了原来的样子。</right>
+<wrong>什么也证明不了，因为契约里没有提到 5</wrong>
+<why>把一开始的栈叫做 <code>s</code>。压入之后，栈变成了 <code>s ++ [ 5 ]</code>。<code>pop</code> 的承诺说，这同一个列表等于新栈末尾加上 <code>result</code>。如果两个列表相等，它们的最后一个元素必然相等，前面的其余部分也相等。所以 <code>result</code> 是 5，新栈就是 <code>s</code>。</why>
+</quiz>

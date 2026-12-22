@@ -1,0 +1,72 @@
+<p class="goal">ناوردا را برای هر دو حلقه پیدا کنی.</p>
+
+<p>به دو حلقه نگاه کن و اول خودت امتحان کن.</p>
+
+<exercise>
+<h2>تمرین: آن‌ها را به زبان ساده پیدا کن</h2>
+
+<ol>
+<li>در <code>small</code>، تا وقتی حلقه در حال اجراست دربارهٔ <code>kept</code> چه می‌توانی بگویی؟</li>
+<li>در <code>find</code>، دربارهٔ جایگاه‌های پیش از <code>i</code> چه می‌دانی؟</li>
+<li>در <code>find</code> چه چیزی کوچک‌تر می‌شود؟</li>
+</ol>
+
+<hint>
+<p>برای اولی، به شیشهٔ سکه‌ها فکر کن: آنچه تا الان جمع کرده‌ای، همراه با آنچه هنوز مانده است.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>، به دنبالش عددهای کمتر از حد در بخش باقی‌مانده، همان پاسخ کامل است.</li>
+<li>هیچ‌کدامشان کلید را در خود ندارند.</li>
+<li>تعداد جایگاه‌های باقی‌مانده: طول فهرست منهای <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>حالا در AnTT. هر خط را با جمله‌های خودت مقایسه کن:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> به‌جای آن بلوک بلندِ importها آمده است.)</p>
+
+<h2>اولی را با دست بررسی کن</h2>
+
+<p>فهرست ۷، ۲، ۹، ۴ را با حد ۵ در نظر بگیر. پاسخ کامل <code>[ 2, 4 ]</code> است.</p>
+
+<table>
+<tr><th>لحظه</th><th><code>kept</code></th><th>کمتر از ۵ در باقی‌مانده</th><th>به‌هم‌چسبیده</th></tr>
+<tr><td>شروع</td><td>خالی</td><td>۲، ۴</td><td><strong>۲، ۴</strong></td></tr>
+<tr><td>پس از ۷</td><td>خالی</td><td>۲، ۴</td><td><strong>۲، ۴</strong></td></tr>
+<tr><td>پس از ۲</td><td>۲</td><td>۴</td><td><strong>۲، ۴</strong></td></tr>
+<tr><td>پس از ۹</td><td>۲</td><td>۴</td><td><strong>۲، ۴</strong></td></tr>
+<tr><td>پس از ۴</td><td>۲، ۴</td><td>خالی</td><td><strong>۲، ۴</strong></td></tr>
+</table>
+
+<p>ستون آخر هرگز عوض نمی‌شود، پس ناوردا در هر دور حلقه برقرار است. و در پایان، <code>kept</code> همان پاسخ است.</p>
+
+<quiz>
+<question>چرا <code>small</code> معیار ندارد؟</question>
+<right>یک حلقهٔ <code>for</code> روی فهرست است و خودش تمام می‌شود.</right>
+<wrong><code>#[total]</code> نیست، پس کسی نمی‌پرسد آیا تمام می‌شود یا نه.</wrong>
+<wrong>یک <code>Vec</code> برمی‌گرداند و تابعی که <code>Vec</code> برمی‌گرداند همیشه تمام می‌شود.</wrong>
+<why>حلقهٔ <code>for</code> معمولاً نیازی به معیار ندارد. حلقهٔ <code>while</code> در یک تابع تمام (total) همیشه معیار می‌خواهد.</why>
+</quiz>

@@ -1,0 +1,34 @@
+<p class="goal">根据现象查找常见原因。</p>
+
+<p>把这一页留着以后查。仓库里还有一份<a href="repo:skills/rattle/references/errors.md">更长的列表</a>。</p>
+
+<table>
+<tr><th>你看到的现象</th><th>常见原因</th><th>解决办法</th></tr>
+<tr><td>一个看起来显而易见的未关闭目标 <code>result ≡ specs.f a</code></td><td><code>f</code> 的内部定义对证明不可见</td><td>把 <code>abbrev pub f</code> 写进 <code>specs/Lib.antt</code></td></tr>
+<tr><td>找不到某个名字，连 <code>ℕ</code> 或 <code>≡</code> 都找不到</td><td>没有导入</td><td>加上一行 <code>from … use …</code></td></tr>
+<tr><td>找不到 <code>a+b</code></td><td>漏了空格</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> 不是一个字段</td><td>循环用了别的名字</td><td>看看打印出来的目标，或者给循环加个标签</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>混用了有符号数和无符号数</td><td>有符号数请用 <code>&lt;ℤ</code>、<code>+ℤ</code> 和 <code>pos 5</code></td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>把 <code>Bool</code> 当成命题来用了</td><td>改写成 <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>这个值是线性类型</td><td>加上 <code>#[derive(Drop)]</code> 或 <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>你用了 <code>println!</code></td><td>加上这个标记，并把契约移到另一个函数里</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>缺少某个事实，或者这不是简单算术</td><td>看看它打印出的值，或者试试 <code>grind</code></td></tr>
+<tr><td>在 push 之后，和列表相关的目标依然未关闭</td><td><code>auto</code> 只了解长度</td><td>加上 <code>append-nil</code> 和 <code>append_assoc</code></td></tr>
+<tr><td>代码写错了但构建却通过了</td><td>契约太弱</td><td>见<a href="#misleading">容易误导的契约</a></td></tr>
+</table>
+
+<h2>需要改掉的几个 Rust 习惯</h2>
+
+<ul>
+<li>在契约里要写 <code>max a b</code> 而不是 <code>max(a, b)</code>，要写 <code>length xs.now</code> 而不是 <code>xs.len()</code>。</li>
+<li>在循环里明确写出数字类型：如果不加说明，<code>let mut i = 0</code> 可能会被当成 <code>i32</code>。</li>
+<li>在为 trait 写的 <code>impl</code> 里不能加 <code>requires</code> 或 <code>ensures</code>，要把它们写在 trait 上；但在类型自己的 <code>impl</code> 里可以写。</li>
+</ul>
+
+<quiz>
+<question>一个关于规约函数的证明卡住了。<code>f</code> 声明为 <code>pub f : ℕ → ℕ</code>。你应该先试什么？</question>
+<wrong>去掉 <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>在证明文件里把 <code>f</code> 重写一遍</wrong>
+<why>没有 <code>abbrev</code> 的话，文件外面的证明看不见 <code>f</code> 的内部定义。</why>
+</quiz>

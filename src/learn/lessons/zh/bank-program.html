@@ -1,0 +1,74 @@
+<p class="goal">读懂一个 90 行的程序，并说出它证明了什么。</p>
+
+<p>这是仓库测试里的银行程序，它用的是 Rust 方言。我们来看看它的核心部分，你也可以<a href="repo:rattle/tests/first_programs/bank/src/main.rt">在这里阅读完整代码</a>。</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>金额以“分”为单位保存，用的是整数。这样可以避免小数带来的舍入问题。</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> 表示这个方法可以修改银行本身的数据。</li>
+<li><code>self.account_mut(id)</code> 是银行的另一个方法。它会找到对应编号的账户，并借出以便修改。如果找不到这个账户，就会返回一个错误。</li>
+<li><code>?</code> 的意思是“如果这一步失败了，就停在这里并把错误返回”。</li>
+<li>这个 <code>if</code> 确保在扣款之前账户里有足够的钱。</li>
+</ul>
+
+<p>测试套件运行这个程序后，期望看到如下输出：</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>那么，究竟证明了什么？</h2>
+
+<p>只证明了这个程序是内存安全的。没有任何地方规定钱不能凭空多出来或消失。如果有人删掉了带有 <code>+= cents</code> 的那一行，程序就会把钱弄丢，而 Rattle 依然会接受它。</p>
+
+<p>要排除这种情况，你需要写一份契约，比如“所有账户的总额在操作前后保持不变”。下一章就会开始讲这个。</p>
+
+<exercise>
+<h2>练习：找出依然可能出错的地方</h2>
+
+<p>再看一遍 <code>transfer</code>。在钱已经离开源账户之后，还有一行代码依然可能发生 panic。是哪一行？什么时候会发生？</p>
+
+<hint>
+<p>哪一个运算的结果可能会超出 <code>u64</code> 能装下的范围？</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>如果目标账户里的余额已经接近 <code>u64</code> 的最大值，相加的结果就会装不下。这时 Rust 方言会 panic，程序就会在扣完款、还没加到目标账户时停下来。真实的金额不可能大到那种程度，但代码里并没有写明这一点。在普通 Rattle 中，这个 <code>+</code> 会是一个未关闭的目标，你必须亲自处理它。</p>
+
+<p>上面那行的减法不会出错，因为有 <code>if</code> 做检查。</p>
+</solution>
+</exercise>

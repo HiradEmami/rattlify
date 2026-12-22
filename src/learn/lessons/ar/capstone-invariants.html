@@ -1,0 +1,72 @@
+<p class="goal">إيجاد الثابت لكلتا الحلقتين.</p>
+
+<p>تأمّل الحلقتين وحاول إيجاد الثابتين بنفسك أولاً.</p>
+
+<exercise>
+<h2>تمرين: أوجدهما بكلمات بسيطة</h2>
+
+<ol>
+<li>في <code>small</code>، ماذا يمكنك أن تقول عن <code>kept</code> أثناء دوران الحلقة؟</li>
+<li>في <code>find</code>، ماذا تعرف عن المواضع التي تسبق <code>i</code>؟</li>
+<li>ما الذي يتناقص في <code>find</code>؟</li>
+</ol>
+
+<hint>
+<p>للأول، فكّر في حصّالة النقود: ما جمعته حتى الآن، مع ما لا يزال قادماً.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>، متبوعاً بالأعداد الأصغر من الحد فيما تبقى من القائمة، يساوي الإجابة الكاملة.</li>
+<li>لا يحتوي أي منها على المفتاح.</li>
+<li>عدد المواضع المتبقية: طول القائمة مطروحاً منه <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>والآن بلغة AnTT. قارن كل سطر بكلماتك أنت:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(يرمز <code>-- the imports above</code> إلى كتلة الاستيراد الطويلة.)</p>
+
+<h2>تحقّق من الأول يدوياً</h2>
+
+<p>خذ القائمة 7، 2، 9، 4 مع الحد 5. الإجابة الكاملة هي <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>اللحظة</th><th><code>kept</code></th><th>الأصغر من 5 فيما تبقى</th><th>بعد الدمج</th></tr>
+<tr><td>البداية</td><td>فارغة</td><td>2، 4</td><td><strong>2، 4</strong></td></tr>
+<tr><td>بعد 7</td><td>فارغة</td><td>2، 4</td><td><strong>2، 4</strong></td></tr>
+<tr><td>بعد 2</td><td>2</td><td>4</td><td><strong>2، 4</strong></td></tr>
+<tr><td>بعد 9</td><td>2</td><td>4</td><td><strong>2، 4</strong></td></tr>
+<tr><td>بعد 4</td><td>2، 4</td><td>فارغة</td><td><strong>2، 4</strong></td></tr>
+</table>
+
+<p>العمود الأخير لا يتغيّر أبداً، لذا يظل الثابت صحيحاً في كل دورة. وفي النهاية، تكون <code>kept</code> هي الإجابة.</p>
+
+<quiz>
+<question>لماذا لا تحتاج <code>small</code> إلى مقياس؟</question>
+<right>لأنها حلقة <code>for</code> على قائمة، وهذه تنتهي من تلقاء نفسها.</right>
+<wrong>لأنها لا تحمل <code>#[total]</code>، فلا أحد يسأل إن كانت تنتهي.</wrong>
+<wrong>لأنها تُعيد <code>Vec</code>، والدالة التي تُعيد <code>Vec</code> تنتهي دائماً.</wrong>
+<why>لا تحتاج حلقة <code>for</code> إلى مقياس عادةً. أما حلقة <code>while</code> داخل دالة كلية فتحتاجه دائماً.</why>
+</quiz>

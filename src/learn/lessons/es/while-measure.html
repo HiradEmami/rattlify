@@ -1,0 +1,64 @@
+<p class="goal">demostrar que un bucle termina dando un número que encoge.</p>
+
+<p>Un bucle <code>for</code> sobre una lista termina cuando se acaba la lista. Un bucle <code>while</code> podría seguir para siempre. Si la función es <code>#[total]</code>, tienes que demostrar que no lo hace.</p>
+
+<p>Lo haces con una <strong>medida</strong>: un número natural que se hace más pequeño en cada vuelta. Un número natural no puede encoger para siempre, así que el bucle tiene que detenerse.</p>
+
+<p>Aquí tienes la función de búsqueda de <a href="#weak-contracts">Contratos débiles</a>, con su cuerpo:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Hazte dos preguntas:</p>
+
+<ol>
+<li><strong>¿Qué es cierto en cada vuelta?</strong> Nada antes de la posición <code>i</code> es la clave. Si no, ya habríamos devuelto antes.</li>
+<li><strong>¿Qué encoge?</strong> El número de elementos que aún no hemos mirado: la longitud menos <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>El bucle se llama <code>loop-i</code> por la primera variable de su condición. Su medida tiene el mismo nombre con <code>-measure</code> añadido. <code>get_elem?</code> es el nombre propio de la biblioteca para <code>item_at</code>: devuelve el elemento en una posición, o <code>None</code>. El signo <code>?</code> forma parte del nombre, no es un hueco.</p>
+
+<aside class="note">
+<p class="lead">Una pequeña trampa</p>
+<p>En el invariante, la lista es <code>now.items.now</code>. En la medida, es solo <code>now.items</code>. La medida ve directamente aquello a lo que apunta una referencia.</p>
+</aside>
+
+<h2>Ponle tu propio nombre a un bucle</h2>
+
+<p>En una función con varios bucles, las etiquetas ayudan. Si escribes <code>'scan: while …</code>, entonces los campos se llaman <code>scan</code> y <code>scan-measure</code>.</p>
+
+<quiz>
+<question>¿Qué medida sirve para <code>while low &lt; high</code>, donde cada vuelta hace <code>low</code> más grande o <code>high</code> más pequeño?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>La distancia entre ambos encoge en cada vuelta. <code>low</code> puede crecer o quedarse igual, y la suma puede ir en cualquier dirección.</why>
+
+<question>Tu función no es <code>#[total]</code> y tiene un bucle <code>while</code>. ¿Necesitas una medida?</question>
+<wrong>Sí, porque todo bucle <code>while</code> necesita una</wrong>
+<wrong>Solo si la función tiene un <code>ensures</code></wrong>
+<right>No, porque nada promete que termine</right>
+<why>Sin <code>#[total]</code>, una función puede ejecutarse para siempre. Aun así necesita un invariante si quieres demostrar algo sobre su resultado.</why>
+</quiz>

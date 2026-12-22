@@ -1,0 +1,46 @@
+<p class="goal">ver como as mesmas ideias crescem até virar software grande.</p>
+
+<p>O repositório tem vários programas grandes verificados. Dois deles mostram até onde essas ideias vão. Agora você já sabe o bastante para ler as promessas principais deles.</p>
+
+<h2>Um compilador verificado</h2>
+
+<p>O <a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> transforma pequenas fórmulas em programas Linux. Você dá a ele <code>1 2 add 7 mul neg</code>, e ele gera um programa que imprime <code>-21</code>. A promessa inteira dele é esta:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>“O arquivo que sai, quando o Linux o executa, imprime o valor que o interpretador diz que a fórmula tem.” O interpretador tem poucas linhas óbvias. Ele é escrito duas vezes: uma em Rattle e outra em AnTT como seu <strong>gêmeo</strong>, porque um contrato não pode chamar funções Rattle. Uma prova mostra que os dois concordam. O compilador produz código de máquina puro, e esse contrato o liga ao gêmeo.</p>
+
+<h2>Uma zlib verificada</h2>
+
+<p>A <a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> comprime e descompacta dados, como em arquivos <code>.zip</code> e <code>.png</code>. Olhe este contrato:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>“Comprima algo e descompacte, e você recebe de volta exatamente o que tinha.” Para <em>toda</em> entrada.</p>
+
+<p>Existem três versões dela: uma direta, uma mais rápida e uma com código de máquina escrito à mão. Todas as três cumprem a mesma especificação de 500 linhas. Os autores mediram a descompactação em cerca de 1,5 vez a velocidade da libdeflate, uma biblioteca comum muito rápida, e chamam esse resultado de preliminar.</p>
+
+<h2>O que aprender com eles</h2>
+
+<ul>
+<li><strong>Escreva primeiro a versão lenta e óbvia.</strong> Use-a como especificação, ou para encontrar os lemas.</li>
+<li><strong>O contrato não muda quando o código fica mais rápido.</strong> Assim você pode ser tão esperto quanto quiser, e a prova vai avisar se você passou do ponto.</li>
+<li><strong>Divida o trabalho em funções pequenas,</strong> cada uma com seu próprio contrato. Nenhuma prova deveria precisar olhar para tudo de uma vez.</li>
+</ul>
+
+<quiz>
+<question>As versões da zlib funcionam de jeitos diferentes por dentro. O que é igual nas três?</question>
+<wrong>As provas delas</wrong>
+<right>O contrato delas</right>
+<wrong>A velocidade delas</wrong>
+<why>Quem usa a biblioteca lê um só contrato. Depois pode trocar para outra versão, e a promessa continua a mesma. (A versão com código de máquina também precisa de um processador com AVX-512.)</why>
+</quiz>

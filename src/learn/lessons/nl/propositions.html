@@ -1,0 +1,79 @@
+<p class="goal">uitspraken combineren met en, of, als en voor alle.</p>
+
+<p>Een clausule in een contract bevat een <strong>propositie</strong>: een uitspraak die bewezen kan worden. Grote proposities bouw je op uit kleine.</p>
+
+<table>
+<tr><th>Je wilt zeggen</th><th>Je schrijft</th></tr>
+<tr><td>A en B</td><td><code>A × B</code></td></tr>
+<tr><td>A of B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Als A, dan B</td><td><code>A → B</code></td></tr>
+<tr><td>A is onwaar</td><td><code>¬ A</code></td></tr>
+<tr><td>Voor elk getal <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Er is een getal <code>i</code> met …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“Voor elk” lijkt op een functie die een <code>i</code> neemt. Dat is geen toeval. Een bewijs van “voor elke <code>i</code> geldt dit” is ook echt een functie: geef het een willekeurige <code>i</code>, en het geeft je het bewijs voor die <code>i</code>. Op dezelfde manier is een bewijs van “A en B” een paar bewijzen.</p>
+
+<h2>Lees deze rustig</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Onderdeel</th><th>Betekenis</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Als het resultaat <code>None</code> is, dan</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>geldt voor elke positie <code>i</code> dat</td></tr>
+<tr><td><code>item_at items.now i</code></td><td>het element op positie <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>niet <code>key</code> is</td></tr>
+</table>
+
+<p>Wat als <code>i</code> voorbij het einde van de lijst ligt? Daar geeft <code>item_at</code> <code>None</code>, en <code>None</code> is niet <code>Some key</code>, dus de uitspraak geldt nog steeds.</p>
+
+<h2>Een valkuil bij patronen</h2>
+
+<p>Soms wil je kijken naar de vorm van een resultaat. Daarvoor dient <code>elim</code>, net als <code>match</code> in Rattle. Pas op met namen:</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Het lijkt op “het resultaat is <code>Some</code> van mijn constante <code>LIMIT</code>”. Maar een gewone naam in een patroon is een <strong>nieuwe variabele</strong>, dus dit accepteert <em>elke</em> <code>Some</code>. Er komt geen waarschuwing. Schrijf in plaats daarvan de vergelijking. (Met <code>types.</code> noemt een contract de typen en constanten uit je code, net zoals <code>specs.</code> voor je eigen definities is.)</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Oefening: Vertaal naar AnTT</h2>
+
+<p>Schrijf deze als proposities. <code>xs</code> is een lijst getallen, en <code>item_at xs i</code> geeft <code>Some</code> element of <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> is kleiner dan 10, of <code>b</code> is 0.</li>
+<li>Als <code>n</code> boven 5 ligt, dan is <code>m</code> minstens <code>n</code>.</li>
+<li>Elk element in <code>xs</code> is kleiner dan 100.</li>
+</ol>
+
+<hint>
+<p>Begin voor de derde met “voor elke positie <code>i</code> en elke waarde <code>v</code>: als het element op <code>i</code> gelijk is aan <code>v</code>, dan …”.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Wanneer is de uitspraak <code>n &lt; 0 → result ≡ 5</code> waar voor een natuurlijk getal <code>n</code>?</question>
+<right>Altijd, omdat <code>n &lt; 0</code> nooit voorkomt</right>
+<wrong>Alleen als de functie 5 teruggeeft</wrong>
+<wrong>Nooit, omdat <code>n &lt; 0</code> onwaar is</wrong>
+<why>“Als A dan B” zegt niets wanneer A onwaar is. Een contract vol voorwaarden die niet kunnen voorkomen belooft niets, dus controleer of die van jou wel kunnen voorkomen.</why>
+</quiz>

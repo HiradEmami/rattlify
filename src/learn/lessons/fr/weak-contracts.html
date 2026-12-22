@@ -1,0 +1,92 @@
+<p class="goal">tester un contrat en imaginant la fonction la plus paresseuse qui le respecte encore.</p>
+
+<p>C’est peut-être la leçon la plus utile du cours, même en dehors de Rattle.</p>
+
+<p>Une preuve ne peut pas te dire que ton contrat est trop faible. Elle passe, tout simplement. Alors avant de prouver quoi que ce soit, demande-toi : <strong>quel est le code le plus paresseux ou le plus malicieux qui respecte encore ce contrat ?</strong></p>
+
+<h2>Un exemple</h2>
+
+<p><code>find</code> cherche un nombre dans une liste et renvoie sa position. Voici un premier essai de contrat :</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>En mots : « Pour tout <code>i</code> : si le résultat est <code>Some i</code>, alors l’élément à la position <code>i</code> vaut <code>key</code>. » (<code>item_at</code> lit une position dans une liste. Il renvoie <code>Some</code> élément, ou <code>None</code> si la position dépasse la fin. Donc <code>≡ Some key</code> veut dire « il y a un élément, et c’est <code>key</code> ».) Ça a l’air correct. Maintenant, sois paresseux :</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>Ça passe. Elle ne renvoie jamais <code>Some</code>, donc la promesse sur <code>Some</code> n’est jamais mise à l’épreuve. Il faut une deuxième clause pour l’autre cas. Voici le vrai contrat tiré du dépôt :</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>« Et si le résultat est <code>None</code>, alors aucune position ne contient <code>key</code>. » Maintenant, la version paresseuse échoue.</p>
+
+<h2>Une liste de contrôle</h2>
+
+<ol>
+<li>As-tu couvert <strong>chaque cas</strong> du résultat ? <code>Some</code> et <code>None</code>, <code>Ok</code> et <code>Err</code>, <code>true</code> et <code>false</code>.</li>
+<li>As-tu précisé ce qui arrive à <strong>tout ce qui peut changer</strong> ?</li>
+<li>La fonction doit-elle se terminer ? Alors écris <code>#[total]</code>.</li>
+<li>Le <code>requires</code> est-il possible ? Pense à une vraie entrée qui le satisfait.</li>
+<li>Quand tout passe, <strong>casse le corps exprès</strong>, pour qu’il donne une mauvaise réponse, et recompile. Si ça passe encore, le contrat est trop faible.</li>
+</ol>
+
+<p>La mauvaise réponse est importante. Dans <code>if x &lt; y { y } else { x }</code>, tu peux écrire <code>&lt;=</code> au lieu de <code>&lt;</code> et obtenir quand même le plus grand nombre à chaque fois. Un bon contrat laisse passer ce changement.</p>
+
+<exercise>
+<h2>Exercice : joue au programmeur paresseux</h2>
+
+<p>Une fonction doit renvoyer le plus grand nombre d’une liste non vide. Son contrat dit : « chaque élément de la liste est au plus égal à <code>result</code>. » Écris un corps paresseux qui le respecte. Puis dis ce qui manque.</p>
+
+<solution>
+<p>Le corps paresseux renvoie le plus grand <code>u32</code> qui existe, <code>u32::MAX</code>. Chaque élément est au plus égal à cette valeur.</p>
+
+<p>Ce qui manque, c’est : « <code>result</code> est l’un des éléments de la liste. » Il faut les deux moitiés. L’une empêche la réponse d’être trop petite, et l’autre l’empêche d’être inventée.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Exercice : pile à la limite</h2>
+
+<p>Une boutique n’accepte une commande que si son total ne dépasse pas une limite :</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Quelqu’un remplace <code>&lt;=</code> par <code>&lt;</code>. Est-ce que ça passe encore ? Quelle commande révèle l’erreur ? Et que manque-t-il au contrat ?</p>
+
+<solution>
+<p>Ça passe encore. Un total inférieur à la limite ne la dépasse pas non plus, donc la promesse est tenue.</p>
+
+<p>L’erreur se voit quand une commande tombe pile sur la limite, par exemple un total de 100 avec une limite de 100. La boutique devrait l’accepter, et maintenant elle la refuse.</p>
+
+<p>Ce qui manque, c’est l’autre sens : <code>(total ≤ limit) → (result ≡ true)</code>. Autrement dit : « Si ça rentre, accepte. » Sans cela, même une boutique qui refuse toutes les commandes tient sa promesse.</p>
+
+<p>Le même changement a été essayé dans <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">une vraie expérience avec Rattle</a>. Les tests l’ont repéré. La preuve est passée, parce que le contrat ne disait pas quand une commande doit être acceptée.</p>
+</solution>
+
+<p>Tu veux t’entraîner davantage ? Dans <a href="page:puzzles">Déjoue l’assistant paresseux</a>, huit courtes énigmes, tu choisis les promesses et quelqu’un de très paresseux les tient.</p>
+</exercise>
+
+<quiz>
+<question>Une fonction de tri promet « le résultat est trié » et « le résultat a la même longueur que l’entrée ». Quel est le corps le plus paresseux qui passe encore ?</question>
+<wrong>Renvoyer une liste vide, quelle que soit l’entrée</wrong>
+<right>Renvoyer une liste de zéros de la même longueur que l’entrée</right>
+<wrong>Il n’y en a aucun, car le contrat est complet</wrong>
+<why>Une liste de zéros est triée et a la bonne longueur. Le contrat doit aussi dire que le résultat contient les mêmes éléments dans un autre ordre.</why>
+</quiz>

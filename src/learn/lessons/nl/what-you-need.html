@@ -1,0 +1,37 @@
+<p class="goal">beslissen of je Rattle wilt installeren of liever meeleest.</p>
+
+<p>Er is nog geen downloadknop. Je bouwt Rattle zelf uit de broncode, en dat gaat traag. Bekijk deze tabel voordat je begint.</p>
+
+<table>
+<tr><th></th><th>Om Rattle te gebruiken</th><th>Om het eerst te bouwen</th></tr>
+<tr><td>Systeem</td><td>x86-64 Linux, met een processor die AVX2 heeft</td><td>Hetzelfde</td></tr>
+<tr><td>Geheugen</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Schijfruimte</td><td>Ongeveer 10 GB</td><td>De README geeft geen apart getal, dus houd wat extra ruimte vrij</td></tr>
+<tr><td>Programma's</td><td>gcc, en <a href="https://bazel.build/install/bazelisk">Bazelisk</a> geïnstalleerd als <code>bazel</code></td><td>Ook <a href="https://rustup.rs">rustup</a>, Bash 4.4 of nieuwer, en de GNU-commandoregeltools</td></tr>
+<tr><td>Tijd</td><td>Ongeveer 5 minuten voor de eerste controle, op 12 cores</td><td>Vier tot zes uur, op 12 cores</td></tr>
+</table>
+
+<p><strong>Bazel</strong> is een buildtool. Je vertelt het waaruit je project bestaat, in kleine bestanden met de naam <code>BUILD.bazel</code>, en Bazel draait de compiler en de bewijscontroleur voor je. Bazelisk is een klein programma dat de juiste versie van Bazel downloadt.</p>
+
+<p>Niet zeker of je AVX2 hebt? Op Linux print dit <code>avx2</code> als je het hebt:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows en Mac</p>
+<p>De documentatie spreekt alleen over x86-64 Linux. Een cloudmachine of een Linux-computer is de veilige keuze. Windows heeft WSL, waarmee je Linux-programma's kunt draaien, maar de documentatie noemt het niet, dus beschouw het als ongetest. Macs met Apple-chips hebben een ander soort processor en vallen daarom af.</p>
+</aside>
+
+<h2>Waarom duurt het zo lang?</h2>
+
+<p>De Rattle-compiler is geschreven in Rattle. Iets anders moet hem dus de eerste keer compileren. AnTT doet dat werk door een kleine Rattle-compiler die in AnTT is geschreven <em>uit te voeren</em>. Die eerste stap is heel traag. Daarna compileert de nieuwe compiler zichzelf een paar keer, en de laatste twee resultaten moeten byte voor byte overeenkomen.</p>
+
+<quiz>
+<question>Je hebt een laptop met Linux, AVX2 en 16 GB geheugen. Wat kun je doen?</question>
+<wrong>Niets. Rattle weigert op te starten met minder dan 64 GB geheugen.</wrong>
+<wrong>De compiler 's nachts vanuit de broncode bouwen en daarna gebruiken.</wrong>
+<right>Rattle gebruiken, als je een compiler krijgt die op een grotere machine is gebouwd.</right>
+<why>Rattle gebruiken kost 16 GB. De compiler bouwen kost 32 GB. Een gehuurde cloudmachine kan de grote build doen.</why>
+</quiz>

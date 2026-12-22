@@ -1,0 +1,54 @@
+<p class="goal">تبدیل نوع‌های Rattle به همتای آن‌ها در AnTT.</p>
+
+<p>یک قرارداد، بایت‌ها و اشاره‌گرها را نمی‌بیند؛ بلکه مقدار ریاضیِ پشت آن‌ها را می‌بیند.</p>
+
+<table>
+<tr><th>در کد</th><th>در قرارداد</th><th>مراقب باش</th></tr>
+<tr><td><code>u8</code>، <code>u32</code>، <code>u64</code>، <code>usize</code></td><td>یک عدد طبیعی، <code>ℕ</code></td><td><code>-</code> در ۰ متوقف می‌شود، پس <code>3 - 5</code> برابر <code>0</code> است</td></tr>
+<tr><td><code>i32</code>، <code>i64</code></td><td>یک عدد صحیح، <code>ℤ</code></td><td>نشانه‌های خودش را دارد: <code>x &lt;ℤ pos 100</code>، <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>به‌تنهایی یک گزاره نیست. بنویس <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>، <code>[T; 4]</code>، <code>&amp;[T]</code></td><td>یک فهرست</td><td><code>xs.len()</code> به‌صورت <code>length xs</code> نوشته می‌شود. اگر <code>xs</code> از نوع <code>&amp;</code> باشد، بنویس <code>length xs.now</code>. اگر <code>&amp;mut</code> باشد، بنویس <code>length xs.old</code> یا <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>فقط <code>T</code></td><td>جعبه (box) نامرئی است</td></tr>
+<tr><td><code>String</code>، <code>&amp;str</code></td><td>فهرستی از بایت‌های آن</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>یک زوج، با <code>.0</code> و <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>ابزارهای کمی اینجا کمک می‌کنند. ببین: <a href="#floats-simd">اعشاری‌ها</a>.</td></tr>
+</table>
+
+<h2>تفریق در صفر متوقف می‌شود</h2>
+
+<p>این یکی سرِ همه کلاه می‌گذارد. اعداد طبیعی نمی‌توانند منفی باشند، پس AnTT حاصل <code>3 - 5</code> را <code>0</code> تعریف می‌کند. تقسیم بر صفر هم <code>0</code> می‌دهد. به این قرارداد نگاه کن:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>خوب به نظر می‌رسد. اما اگر <code>amount</code> از <code>balance</code> بزرگ‌تر باشد، قولِ <code>0</code> می‌دهد و مشتری پول مجانی می‌گیرد. اگر این چیزی نیست که می‌خواهی، صریح بگو: با <code>requires { amount ≤ balance }</code> یا با نتیجه‌ای که بتواند خطا برگرداند.</p>
+
+<h2>یک <code>bool</code> گزاره نیست</h2>
+
+<p>عبارت <code>a &lt; 3</code> در یک قرارداد یک <strong>گزاره</strong> است، چیزی که می‌توان اثباتش کرد. اما <code>true</code> در کد یک <strong>مقدار</strong> است. برای پیوند دادن آن‌ها، از مقایسه‌ای استفاده کن که <code>Bool</code> برمی‌گرداند:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p>تابع <code>ltb</code> همان «کوچک‌تر از» به‌صورت تابعی است که <code>Bool</code> می‌دهد. خویشاوندانش <code>leb</code> برای «حداکثر برابر» و <code>eqb</code> برای «برابر» هستند.</p>
+
+<quiz>
+<question>یک قرارداد می‌گوید <code>result ≡ a - b</code> و تابع با <code>a = 2</code> و <code>b = 7</code> صدا زده می‌شود. چه نتیجه‌ای را قول می‌دهد؟</question>
+<right>۰</right>
+<wrong>منفی ۵</wrong>
+<wrong>هیچ‌چیز. تفریق خطا می‌دهد.</wrong>
+<why>برای عددهای بدون علامت، قرارداد از اعداد طبیعی استفاده می‌کند که در آن تفریق در ۰ متوقف می‌شود.</why>
+
+<question>عبارت «فهرستی که <code>items: &amp;[u32]</code> به آن اشاره می‌کند ۴ عضو دارد» را چطور می‌نویسی؟</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why>متغیر <code>items</code> یک ارجاع است، پس برای رسیدن به فهرست به <code>.now</code> نیاز داری. متدهایی مثل <code>.len()</code> در قرارداد وجود ندارند.</why>
+</quiz>

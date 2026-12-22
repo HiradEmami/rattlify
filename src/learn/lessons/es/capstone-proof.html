@@ -1,0 +1,84 @@
+<p class="goal">terminar el crate y comprobar que sus demostraciones significan algo.</p>
+
+<p>Aquí está todo el archivo de demostraciones:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>¿Por qué estos dos lemas?</h2>
+
+<p>Piensa en una vuelta de <code>small</code>. Antes de ella, <code>kept</code> está unido con la respuesta de <code>x ∷ rest</code>. Después, <code>x</code> ha pasado de la parte derecha al final de la parte izquierda. Para ver que nada ha cambiado, la táctica tiene que saber que puedes mover los paréntesis: <code>(a ++ b) ++ c</code> es <code>a ++ (b ++ c)</code>. Eso es <code>append_assoc</code>. Al final, la parte derecha está vacía, y <code>append-nil</code> dice que unir con una lista vacía no cambia nada.</p>
+
+<h2>La única meta que queda</h2>
+
+<p>La táctica resuelve todo excepto una meta: la cláusula <code>miss</code> de <code>find</code>. Su nombre, <code>find-returns-clause-miss</code>, te dice de dónde viene. Trata sobre la función <code>find</code>, en el punto donde devuelve, para la cláusula llamada <code>miss</code>. En la <a href="#goals-and-answers">sección 6</a> rellenaste un <code>record</code> con todas las metas de una función. También puedes responder a una sola meta por su nombre, como aquí. La respuesta es una función y sus entradas siguen la cláusula de izquierda a derecha:</p>
+
+<ul>
+<li><code>known</code> es lo que se sabe en ese punto.</li>
+<li><code>_</code> es el hecho de que el resultado es <code>None</code>. La respuesta no lo necesita.</li>
+<li><code>i</code> es la posición.</li>
+<li><code>found</code> es la afirmación de que la clave <em>está</em> en la posición <code>i</code>. Para demostrar <code>≢</code>, supones <code>≡</code> y muestras que eso es imposible.</li>
+</ul>
+
+<p>Así que la respuesta dice: «Supón que la clave está en la posición <code>i</code>. Toma el invariante para <code>i</code>, añade los hechos de la biblioteca sobre elementos en listas y obtienes una contradicción.»</p>
+
+<h2>Ahora rómpelo</h2>
+
+<p>Una demostración solo vale si falla cuando el código está mal. Prueba estos cambios de uno en uno y ejecuta <code>.dev</code> después de cada uno. En el último, el texto de demostración antiguo que dejes provoca errores sobre nombres que ya no existen.</p>
+
+<table>
+<tr><th>Cambio</th><th>Qué debería pasar</th></tr>
+<tr><td><code>x &lt; limit</code> pasa a ser <code>x &lt;= limit</code></td><td><code>small</code> tiene una meta abierta. El código nuevo también guarda los números iguales al límite.</td></tr>
+<tr><td><code>i += 1</code> pasa a ser <code>i += 2</code></td><td><code>find</code> tiene una meta abierta. La mitad de las posiciones nunca se miraron.</td></tr>
+<tr><td>Borra la cláusula <code>miss</code> y devuelve <code>None</code> enseguida, sin bucle. Luego borra también lo que las demostraciones dicen de <code>find</code>: su invariante, su respuesta para <code>miss</code> y los dos nombres que importan, <code>find-given</code> y <code>find-returns-clause-miss-goal</code>. Conserva <code>small-given</code>, porque <code>small</code> todavía lo necesita.</td><td><strong>Pasa</strong>. Ahora ves para qué servía la cláusula.</td></tr>
+</table>
+
+<exercise>
+<h2>Ejercicio: amplía el crate</h2>
+
+<p>Añade una tercera función, <code>count_small</code>, que devuelva <em>cuántos</em> números son menores que el límite. Escribe su contrato sin ninguna especificación nueva. Luego piensa en su invariante.</p>
+
+<hint>
+<p>Ya tienes <code>below</code>. ¿Cuál es la longitud de su resultado?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Su invariante tiene las mismas dos partes que <code>count_above</code> en la <a href="#count-loop">sección 8</a>: la cuenta hasta ahora más la longitud de <code>below</code> para lo que queda es la respuesta final, y <code>count</code> más el número de elementos que quedan es como mucho la longitud de la lista.</p>
+
+<p>Puede que no necesites un lema nuevo. La táctica por defecto ya sabe que la longitud de dos listas unidas es la suma de sus longitudes. Si aun así queda una meta abierta, léela y pregúntate qué hecho falta.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Cambiaste <code>i += 1</code> por <code>i += 2</code> y la meta sobre el invariante se queda abierta. ¿Por qué?</question>
+<wrong>El bucle ya no termina, así que la medida está mal.</wrong>
+<wrong><code>i</code> se vuelve demasiado grande para un <code>usize</code> al final de una lista larga.</wrong>
+<right>Se saltó una posición, así que nadie sabe que la clave no esté allí.</right>
+<why>El invariante dice «ninguna posición anterior a <code>i</code> contiene la clave». Tras un salto de 2, eso incluye una posición que nunca se comprobó.</why>
+</quiz>

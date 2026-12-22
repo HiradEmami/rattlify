@@ -1,0 +1,67 @@
+<p class="goal">搭建一个小型 Rattle 项目所需的文件。</p>
+
+<p>和 Rust 一样，Rattle 代码以 <strong>crate</strong> 为单位组织。一个 crate 是一个包含自己的代码、规约和证明的文件夹，一个项目里可以有多个 crate。下面是一个只包含一个 crate（名为 <code>hello</code>）的项目：</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p><code>specs</code> 和 <code>proofs</code> 可以等用到时再加。先从三个小文件开始。</p>
+
+<p><strong><code>MODULE.bazel</code></strong> 告诉 Bazel 你的 Rattle 副本在哪里。请把路径改成你机器上的实际路径。</p>
+
+<pre class="bazel" file="MODULE.bazel" note="not compiled">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> 描述这个 crate：</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>编写程序时使用 <code>rattle_binary</code>，编写供其他 crate 使用的代码时使用 <code>rattle_library</code>。你在这里填写的名字就是 crate 的名字，之后在证明里还会看到它。</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> 就是程序本身。下面这个例子来自仓库的测试：</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>最后，把 <code>rattle</code> 文件夹中的 <code>.bazelversion</code> 文件复制到 <code>my-project</code> 里。然后运行它：</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>仓库里的 <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> 文件夹就是一个完全相同的微型项目。如果你的项目构建不起来，可以对照这两个看看。</p>
+
+<quiz>
+<question>一位同事想在不阅读证明的情况下了解你的 crate 承诺了什么，应该看哪些内容？</question>
+<right><code>src/</code> 中的契约、<code>specs/</code> 中的定义，以及 Bazel 文件</right>
+<wrong><code>proofs/</code> 里的所有文件，从最长的那个开始，然后再看不变式</wrong>
+<wrong>只看 <code>src/</code> 中的函数名，因为其余部分都由构建来检查</wrong>
+<why>AnTT 会替人类检查证明，所以人不需要亲自核对证明。但只有人能判断承诺写得对不对。</why>
+</quiz>

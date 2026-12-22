@@ -1,0 +1,61 @@
+<p class="goal">使用 Rust 方言，并准确说出它证明了什么。</p>
+
+<p>你不必一开始就写证明。Rattle 有一种叫做 <strong>Rust 方言</strong>的模式，可以通过以下两种方式之一启用：</p>
+
+<ul>
+<li>在 <code>.rt</code> 文件顶部加上 <code>#![dialect(Rust)]</code>，或者</li>
+<li>把文件命名为 <code>.rs</code>。</li>
+</ul>
+
+<p>在这种模式下，你写的就是普通 Rust，Rattle 会证明它是内存安全的，通常完全不需要你帮忙。下面是仓库测试程序里的一个函数，它既没有契约，也没有证明：</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>它接收一个单词，只保留字母，并把它们转成小写。</p>
+
+<h2>不用证明怎么也能行得通？</h2>
+
+<p>这种方言会加上程序运行时的检查，而纯 Rattle 没有任何运行时检查。</p>
+
+<table>
+<tr><th>可能出错的情况</th><th>在 Rust 方言中</th><th>在纯 Rattle 中</th></tr>
+<tr><td>加法结果太大，超出类型范围</td><td>程序会 panic</td><td>你证明它不会发生</td></tr>
+<tr><td>下标索引越界</td><td>程序会 panic</td><td>你证明它不会发生</td></tr>
+<tr><td>整数在 <code>as u8</code> 中装不下</td><td>多余的位会被截断</td><td>你证明它装得下</td></tr>
+<tr><td>小数计算得出 NaN（“非数字”）</td><td>允许这种情况</td><td>你证明它不会发生</td></tr>
+<tr><td>值离开作用域</td><td>它会被自动清理</td><td>仅当它的类型允许时才会清理。见<a href="#linear-types">第 9 章</a>。</td></tr>
+</table>
+
+<p>所谓 <strong>panic</strong>，就是因为出了错而立刻停掉整个程序。这虽然烦人，但它是<em>安全</em>的——程序绝不会去读取它不该读的内存。</p>
+
+<aside class="warn">
+<p class="lead">安全不等于正确</p>
+<p>Rust 方言只证明安全性。你的程序仍然可能 panic、死循环，或者打印出错误答案。</p>
+</aside>
+
+<h2>从这里继续往前走</h2>
+
+<p>这两种模式可以互相调用。所以你可以先把一个小型 Rust 程序搬过来（通常改动很少），再一次把一个重要函数迁到纯 Rattle 中，并为它写上真正的契约。并非所有 Rust 程序都能直接运行：部分语言特性、部分标准库，以及所有第三方包目前都还缺失。</p>
+
+<p>记住一条规则：<code>.rs</code> 文件里不能写契约。想加契约时，先把它改名为 <code>.rt</code>，并在顶部加上 <code>#![dialect(Rust)]</code>。</p>
+
+<quiz>
+<question>在 Rust 方言中，对一个只有 3 个元素的列表使用 <code>items[10]</code>，会发生什么？</question>
+<wrong>构建失败，并出现一个未关闭的目标。</wrong>
+<right>程序运行到这里时会 panic。</right>
+<wrong>程序会读取内存里碰巧存在的数据。</wrong>
+<why>Rust 方言会在程序运行时检查下标。在纯 Rattle 中，构建会直接失败，因为你无法证明 10 在有效范围内。</why>
+
+<question>Rattle 接受了你用 Rust 方言写的程序。它已经证明了什么？</question>
+<right>程序没有未定义行为。</right>
+<wrong>程序永远不会 panic。</wrong>
+<wrong>程序会打印正确答案。</wrong>
+<why>只证明了内存安全。想要更多保证，就需要编写契约。</why>
+</quiz>

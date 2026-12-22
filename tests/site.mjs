@@ -1,0 +1,261 @@
+// The whole site, every page in every language. node tests/site.mjs checks everything, node tests/site.mjs disk one part:
+//   files   the files themselves: names, sizes, and nothing in them that leads to somebody's computer
+//   server  every page from a server, where the site stands in a subfolder as on GitHub Pages
+//   disk    every page opened straight from the disk, with the internet cut off
+// parts: files server disk
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import zlib from 'node:zlib';
+import { ROUNDS } from '../src/puzzles/rounds.js';
+import { PAGES, SITE, languages } from '../src/shared/site.mjs';
+import { test } from './lib/browser.mjs';
+
+const MEGABYTE = 1024 * 1024;
+const isFontServer = (url) => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
+
+// All files of the site, such as 'fr/game/index.html'
+const FILES = fs
+  .readdirSync(SITE, { recursive: true })
+  .map((file) => file.replaceAll('\\', '/'))
+  .filter((file) => fs.statSync(path.join(SITE, file)).isFile())
+  .sort();
+const HTML_FILES = FILES.filter((file) => file.endsWith('.html'));
+
+// 'fr/game/index.html' is the page game in fr, and 'game/index.html' the same page in English
+function whatIs(file) {
+  const [first] = file.split('/');
+  const language = first in languages() ? first : 'en';
+  const folder = file.slice(language === first ? first.length + 1 : 0, -'index.html'.length);
+  const page = Object.keys(PAGES).find((name) => PAGES[name] === folder);
+  return { language, page };
+}
+
+// Places that only the scripts of a page know: puzzles/index.html#order opens that puzzle, but no element has this id
+const KNOWN_BY_SCRIPTS = { puzzles: ROUNDS.map(({ id }) => id) };
+
+// ---------- the files ----------
+
+// Addresses that work only on the computer where the site was built. The course has an example with /home/you.
+const SOMEBODYS_COMPUTER = /localhost|127\.0\.0\.1|file:\/\/|[A-Z]:[\\/]+Users[\\/]|\/Users\/\w+|\/home\/(?!you\b)\w+/i;
+
+// The text of a PDF is packed in many small parts
+function unpackPdf(file) {
+  const bytes = fs.readFileSync(file);
+  const raw = bytes.toString('latin1');
+  const parts = [raw];
+  for (const { 0: word, index } of raw.matchAll(/(?<!end)stream\r?\n/g)) {
+    const start = index + word.length;
+    try {
+      parts.push(zlib.inflateSync(bytes.subarray(start, raw.indexOf('endstream', start))).toString('latin1'));
+    } catch {} // not packed, or a picture
+  }
+  return parts.join('\n');
+}
+
+function files({ is }) {
+  for (const file of FILES) {
+    const full = path.join(SITE, file);
+    const size = fs.statSync(full).size;
+    // .nojekyll tells GitHub Pages something just by being there
+    is(`${file} is not empty`, size > 0 || file === '.nojekyll');
+    is(`${file} is smaller than 50 MB`, size < 50 * MEGABYTE, `${Math.round(size / MEGABYTE)} MB`);
+    // GitHub Pages leaves out such files
+    is(`no name in ${file} starts with _`, !file.split('/').some((name) => name.startsWith('_')));
+
+    if (!/\.(html|pdf)$/.test(file)) continue;
+    const content = file.endsWith('.pdf') ? unpackPdf(full) : fs.readFileSync(full, 'utf8');
+    const found = content.match(SOMEBODYS_COMPUTER);
+    is(`${file} has no address of somebody's computer`, !found, found?.[0]);
+  }
+  for (const [page, folder] of Object.entries(PAGES)) {
+    is(`the page ${page} is there in English`, HTML_FILES.includes(`${folder}index.html`));
+  }
+}
+
+// ---------- what a page must have ----------
+
+// These functions run in the page
+function describePage() {
+  const shown = (element) => element.checkVisibility();
+  const content = (name) => document.querySelector(`meta[name=${name}]`)?.content ?? '';
+  const start = (element) => element.outerHTML.slice(0, 100);
+  return {
+    language: document.documentElement.lang,
+    direction: document.documentElement.dir || 'ltr',
+    title: document.title,
+    description: content('description'),
+    viewport: content('viewport'),
+    // the course has a heading for every lesson, and shows one lesson
+    headings: [...document.querySelectorAll('h1')].filter(shown).length,
+    smallLanguageLinks: [...document.querySelectorAll('.languages a')]
+      .filter(shown)
+      .filter((link) => {
+        const { width, height } = link.getBoundingClientRect();
+        return width < 44 || height < 44;
+      })
+      .map(start),
+    // a picture needs no text of its own inside a link that has one
+    withoutAlt: [...document.images]
+      .filter((image) => !image.alt.trim() && !image.closest('a')?.textContent.trim())
+      .filter((image) => !image.closest('[aria-hidden=true]'))
+      .map(start),
+    places: [...document.querySelectorAll('[id]')].map(({ id }) => id),
+    links: [...document.querySelectorAll('[href], [src]')]
+      .filter((element) => !element.closest('svg') && element.tagName !== 'BASE')
+      .map((element) => ({
+        to: element.getAttribute('href') ?? element.getAttribute('src'),
+        // the menu of languages says in which language a page is
+        language: element.closest('.languages') ? element.hreflang : '',
+      })),
+    // links that a script shows later, such as the one to a lesson when a puzzle is solved
+    laterLinks: [...document.scripts].flatMap((script) => script.text.match(/[\w./-]*index\.html(#[\w-]+)?/g) ?? []),
+  };
+}
+// Pictures further down are loaded when somebody comes there. Here all of them are, and those that can't be are listed.
+async function brokenPictures() {
+  const pictures = [...document.images];
+  for (const picture of pictures) picture.loading = 'eager';
+  const loaded = (picture) =>
+    picture.decode().then(
+      () => '',
+      () => picture.src,
+    );
+  return (await Promise.all(pictures.map(loaded))).filter(Boolean);
+}
+
+function checkHead(is, file, about) {
+  const { language } = whatIs(file);
+  const tag = languages()[language].tag ?? language;
+  is(`${file}: the language is ${tag}`, about.language === tag, about.language);
+  is(`${file}: the direction of the language`, about.direction === languages()[language].dir, about.direction);
+  is(`${file}: a title`, about.title.trim().length > 3, about.title);
+  is(`${file}: a description`, about.description.trim().length > 20, about.description);
+  is(`${file}: fits to the width of a phone`, about.viewport.includes('width=device-width'), about.viewport);
+  is(`${file}: one main heading`, about.headings === 1, about.headings);
+  is(`${file}: language links are at least 44 by 44`, !about.smallLanguageLinks.length, about.smallLanguageLinks);
+  is(`${file}: all pictures have a text`, !about.withoutAlt.length, about.withoutAlt);
+}
+
+// Every link inside the site leads to a file, and to a place that is there. That also works without a server.
+function checkLinks(is, file, pages) {
+  const { links, laterLinks } = pages[file];
+  for (const { to, language } of [...links, ...laterLinks.map((to) => ({ to }))]) {
+    if (/^(https:|data:|mailto:)/.test(to)) continue;
+    const link = `${file}: the link ${to}`;
+    const relative = !/^([a-z]+:|\/)/i.test(to);
+    is(`${link} is relative`, relative);
+    if (!relative) continue;
+
+    const [address, place] = to.split('#').map(decodeURIComponent);
+    const target = address ? path.posix.join(path.posix.dirname(file), address) : file;
+    is(`${link} leads to a file`, FILES.includes(target), target);
+    if (place && pages[target]) {
+      const places = [...pages[target].places, ...(KNOWN_BY_SCRIPTS[whatIs(target).page] ?? [])];
+      is(`${link} leads to a place that is there`, places.includes(place));
+    }
+    if (language) is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
+  }
+}
+
+// ---------- every page in a browser ----------
+
+// Opens all pages, one after the other. use(file) does something with the page that is open
+async function openAll({ is, go, run, size, listen, logs }, root, use) {
+  const asked = new Map(); // everything that the page loads, by the number of the request
+  const failed = new Set();
+  listen(({ method, params }) => {
+    if (method === 'Network.requestWillBeSent') asked.set(params.requestId, params.request.url);
+    const wrong = method === 'Network.responseReceived' && params.response.status >= 400;
+    const lost = method === 'Network.loadingFailed' && !params.canceled;
+    if (wrong || lost) failed.add(asked.get(params.requestId) ?? '');
+  });
+  await size(1360, 850);
+  for (const file of HTML_FILES) {
+    asked.clear();
+    failed.clear();
+    logs.length = 0;
+    await go(root + file, 200);
+    await run(`new Promise((done) => document.readyState === 'complete' ? done() : addEventListener('load', done))`);
+    const broken = await run(`(${brokenPictures})()`);
+    await use(file);
+
+    const mistakes = logs.filter((line) => /^(EXCEPTION|error|assert)/.test(line));
+    is(`${file}: no mistakes in the console`, !mistakes.length, mistakes);
+    is(`${file}: all pictures are there`, !broken.length, broken);
+    // not the fonts, because a computer may be offline
+    const lost = [...failed].filter((url) => url.startsWith(root));
+    is(`${file}: everything it asks for is there`, !lost.length, lost);
+    const others = [...asked.values()].filter((url) => {
+      // a browser asks for the icon by itself if a page has none
+      return /^http/.test(url) && !url.startsWith(root) && !isFontServer(url) && !url.endsWith('/favicon.ico');
+    });
+    is(`${file}: asks no other servers, only for fonts`, !others.length, [...new Set(others)]);
+  }
+}
+
+async function server(browser) {
+  const { is, run, site } = browser;
+  const pages = {};
+  await openAll(browser, site, async (file) => {
+    pages[file] = await run(`(${describePage})()`);
+    checkHead(is, file, pages[file]);
+  });
+  for (const file of HTML_FILES) checkLinks(is, file, pages);
+}
+
+// One small thing on each page, to see that its scripts work without a server and without the internet
+const TRY = {
+  learn: () => document.querySelectorAll('article.lesson').length === 65,
+  cheatsheet: () => {
+    const search = document.querySelector('.tools input');
+    search.value = 'zzzz';
+    search.dispatchEvent(new Event('input'));
+    const nothing = document.querySelector('.found').textContent;
+    search.value = 'loop';
+    search.dispatchEvent(new Event('input'));
+    const loops = document.querySelector('.found').textContent;
+    search.value = 'u8';
+    search.dispatchEvent(new Event('input'));
+    return loops !== nothing && document.querySelector('.found').textContent !== nothing;
+  },
+  start: () => {
+    const answer = document.querySelector('.build p');
+    const before = answer.textContent;
+    document.querySelector('.try button').click();
+    return answer.textContent !== before;
+  },
+  game: () => {
+    document.querySelector('[data-act=play]').click();
+    return document.querySelector('#card h2').textContent.length > 3;
+  },
+  puzzles: () => {
+    document.querySelectorAll('.card')[0].click();
+    document.querySelectorAll('.card')[1].click();
+    document.querySelector('.go').click();
+    return document.querySelector('.board h3').textContent.length > 3;
+  },
+  prints: () => document.images.length === 17,
+  bridge: () => !!document.title && document.querySelectorAll('#cards .card').length === 5,
+};
+
+async function disk(browser) {
+  const { is, run, cdp } = browser;
+  await cdp('Network.setBlockedURLs', { urls: ['http://*', 'https://*'] });
+  await openAll(browser, pathToFileURL(SITE).href + '/', async (file) => {
+    const { page } = whatIs(file);
+    is(`${file} belongs to a page`, page);
+    if (!page) return;
+    const works = await run(`(${TRY[page]})()`).catch((mistake) => mistake.message);
+    is(`${file} works without the internet`, works === true, works);
+  });
+}
+
+const PARTS = { files, server, disk };
+const asked = process.argv[2];
+if (asked && !(asked in PARTS)) {
+  throw new Error(`There is no part ${asked}. The parts are ${Object.keys(PARTS).join(', ')}.`);
+}
+await test(asked ? `site ${asked}` : 'site', async (browser) => {
+  for (const name of asked ? [asked] : Object.keys(PARTS)) await PARTS[name](browser);
+});

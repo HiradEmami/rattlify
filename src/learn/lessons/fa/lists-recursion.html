@@ -1,0 +1,82 @@
+<p class="goal">نوشتن مشخصه‌ای که در طول یک فهرست قدم می‌زند.</p>
+
+<p>بیشتر مشخصه‌های جالب دربارهٔ فهرست‌ها هستند. در AnTT، یک فهرست یکی از این دو حالت را دارد:</p>
+
+<ul>
+<li><code>[]</code>، فهرست خالی، یا</li>
+<li><code>x ∷ rest</code>، یک عضو اول <code>x</code> و به دنبالش بقیهٔ فهرست.</li>
+</ul>
+
+<p>بنابراین زیر خط اول، یک تابع روی فهرست‌ها دو خط دیگر دارد، یکی برای هر حالت. این مشخصه می‌شمارد چند عدد از یک حد بالاترند:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>فهرست خالی ۰ عدد از این دست دارد. <code>_</code> یعنی «این ورودی برایم مهم نیست».</li>
+<li>در غیر این صورت، اگر عضو اول از حد بالاتر بود ۱ بشمار و اگر نبود ۰، و بعد شمارش بقیهٔ فهرست را به آن اضافه کن.</li>
+<li>زبان AnTT اول ورودی‌های یک تابع را به آن می‌دهد و تازه بعد <code>+</code> را انجام می‌دهد. پس خط آخر یعنی <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. دربارهٔ <code>++</code> هم همین‌طور است.</li>
+</ul>
+
+<p>تابع روی فهرست کوتاه‌تری دوباره خودش را صدا می‌زند. به این کار <strong>بازگشت</strong> می‌گویند. این روند متوقف می‌شود، چون هر فراخوانی یک عضو کمتر دارد.</p>
+
+<h2>با دست دنبالش کن</h2>
+
+<p>عبارت <code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> این‌طور باز می‌شود:</p>
+
+<table>
+<tr><th>گام</th><th>مقدار</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>روی هم رفته</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>یکی که فهرست می‌سازد</h2>
+
+<p>این یکی عددهایی را نگه می‌دارد که پایین‌تر از یک حد هستند. عملگر <code>++</code> دو فهرست را به هم می‌چسباند.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>این یکی را در ذهن نگه دار. در <a href="#capstone-brief">پروژهٔ پایانی</a> دوباره برمی‌گردد.</p>
+
+<exercise>
+<h2>تمرین: نوشتن یک مشخصه: جمع یک فهرست</h2>
+
+<p>تابع <code>sum</code> را بنویس که همهٔ عددهای یک فهرست را با هم جمع می‌کند.</p>
+
+<hint>
+<p>جمع یک فهرست خالی چند است؟ و اگر جمع <code>rest</code> را بدانی، چطور جمع <code>x ∷ rest</code> را به دست می‌آوری؟</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>می‌توانی این را روی رایانه‌ای که فقط AnTT دارد بررسی کنی. یادداشتِ پایان درس <a href="#induction">لم‌ها با استقرا</a> روشش را نشان می‌دهد.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">ساده بهتر از سریع است</p>
+<p>مشخصه هیچ‌وقت اجرا نمی‌شود، پس لازم نیست سریع باشد. آن را به سرراست‌ترین شکلی که می‌توانی بنویس. اگر مشخصه به‌اندازهٔ خود کد زیرکانه باشد، خواننده نمی‌تواند درستی‌اش را بسنجد و آن‌وقت اصلاً چه فایده‌ای داشت؟</p>
+</aside>
+
+<quiz>
+<question>حاصل <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> چیست؟</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>عدد ۷ کمتر از ۵ نیست، پس چیزی اضافه نمی‌کند. عددهای ۲ و ۴ به همان ترتیب نگه داشته می‌شوند.</why>
+</quiz>

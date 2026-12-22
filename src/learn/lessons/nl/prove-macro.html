@@ -1,0 +1,45 @@
+<p class="goal">een handig feit midden in een functie zetten.</p>
+
+<p>Soms hebben meerdere doelen hetzelfde kleine feit nodig. Schrijf het in de body met <code>prove!</code>. Dit voorbeeld komt uit de tests van de compiler:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Dit voegt een doel met de naam <code>prove</code> toe. Zodra dat bewezen is, kunnen alle latere doelen het gebruiken als <code>known.prove</code>. Hier moet de <code>+</code> weten dat de som in een <code>u8</code> past, en precies dat staat er:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Het doel <code>prove</code> is eenvoudig rekenwerk, dus <code>omega</code> doet het. De helft van 255 is 127, en 127 + 127 is 254.</li>
+<li>Het doel <code>overflow_add-result</code>, “deze plus krijgt geen overflow”, is daarna precies het feit dat we hebben.</li>
+</ul>
+
+<p><code>prove!</code> wordt nooit uitgevoerd. Het is ook geen onderdeel van het contract, dus aanroepers zien het niet. Het is een aantekening voor het bewijs, zoals een tussenregel in een berekening waar je naar wilt kunnen terugverwijzen.</p>
+
+<exercise>
+<h2>Oefening: Klopt deze functie wel?</h2>
+
+<p><code>average</code> is bewezen veilig en krijgt nooit een overflow. Reken <code>average(3, 5)</code> en <code>average(1, 1)</code> met de hand uit. Wat valt je op?</p>
+
+<solution>
+<p><code>average(3, 5)</code> is <code>1 + 2 = 3</code>, maar het gemiddelde is 4. <code>average(1, 1)</code> is <code>0 + 0 = 0</code>, maar het gemiddelde is 1.</p>
+
+<p>Door eerst te delen raak je de halve getallen kwijt. Het bewijs is prima, omdat de functie geen contract heeft. Het enige wat is aangetoond is dat hij <em>veilig</em> is. Je herstelt dit in <a href="#average-practice">Oefenen: een juist gemiddelde</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Wie kan het feit uit een <code>prove!</code> gebruiken?</question>
+<right>Latere doelen in dezelfde functie</right>
+<wrong>Iedereen die de functie aanroept</wrong>
+<wrong>Elke functie in dezelfde crate</wrong>
+<why>Om je aanroepers iets te vertellen, zet je het in een <code>ensures</code>.</why>
+</quiz>

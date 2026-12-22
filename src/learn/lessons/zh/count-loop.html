@@ -1,0 +1,92 @@
+<p class="goal">为一个计数循环编写不变式。</p>
+
+<p>这个函数用来统计高于某个上限的读数个数。它的规约 <code>above</code> 来自<a href="#lists-recursion">第 5 章</a>。</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>看着它运行</h2>
+
+<p>假设读数是 5、12、9、20，上限是 10。<code>count</code> 是目前已经数到的个数，而规约能告诉我们后面还有多少个满足条件。</p>
+
+<table>
+<tr><th>时刻</th><th><code>count</code></th><th>剩余部分</th><th>剩余部分的 <code>above 10</code></th><th>相加</th></tr>
+<tr><td>开始</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>处理 5 后</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>处理 12 后</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>处理 9 后</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>处理 20 后</td><td>2</td><td>无</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>最后一列从来没有变过。<strong>这就是不变式：</strong>目前已数到的个数，加上剩余部分里满足条件的个数，等于整个列表的个数。</p>
+
+<h2>把它写下来</h2>
+
+<p>不变式放在专门的文件里：</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>这个 crate 叫 <code>spikes</code>，所以导入语句里会出现它的名字。</li>
+<li><code>count_above-given</code> 是编译器生成的表单，就像<a href="#goals-and-answers">第 6 章</a>里的 <code>max-needs</code>。<code>needs</code> 是你必须证明的东西，<code>given</code> 是你必须提供的东西，在这里就是循环的不变式。把 <code>{𝓁, _}</code> 原样抄下来就行。</li>
+<li><code>loop-x</code> 是这个循环的名字。<code>for</code> 循环会以它的循环变量命名，这里是 <code>x</code>。</li>
+<li><code>λ now. …</code> 会把那一刻的变量状态交给你：<code>now.count</code>、<code>now.limit</code> 等等。</li>
+<li><code>now.readings.now</code> 里出现了两次 <code>now</code>，含义各不相同。第一个表示循环进行到的当前时刻；第二个是<a href="#old-new-now">第 4 章</a>里的 <code>.now</code>：<code>readings</code> 是一个引用，<code>.now</code> 则是它指向的列表。</li>
+<li><code>now.x-iterator</code> 是剩余元素组成的列表。</li>
+</ul>
+
+<p><code>×</code> 后面还有第二部分：当前计数加上剩余元素的<em>数量</em>，不超过整个列表的长度。为什么要加上这一条？因为循环里有 <code>count += 1</code>。这是一个加法，所以 Rattle 会问结果是否放得下。列表长度永远能放进 <code>usize</code>，这一条就保证了 <code>count</code> 永远不会超过列表长度。</p>
+
+<p>有了这两部分，默认策略就能证明所有目标。</p>
+
+<exercise>
+<h2>练习：如果漏掉其中一部分会怎样？</h2>
+
+<ol>
+<li>如果没有第二部分，哪个目标会保持未关闭？</li>
+<li>如果没有第一部分，哪个目标会保持未关闭？</li>
+</ol>
+
+<solution>
+<ol>
+<li>关于 <code>count += 1</code> 的目标。策略不再知道 <code>count</code> 不会超过列表长度。</li>
+<li><code>returns</code> 目标，因为循环结束后谁也不知道 <code>count</code> 和列表有什么关系。</li>
+</ol>
+
+<p>所以不变式的每一部分都有自己的职责。当某个目标关不上时，问问自己本该由哪一部分来帮它。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>循环结束时，<code>now.x-iterator</code> 是空列表。这时不变式的第一部分说明了什么？</question>
+<wrong><code>count</code> 等于 0</wrong>
+<wrong>什么也不说明，不变式只在循环中途有用。</wrong>
+<right><code>count + 0</code> 等于整个列表的统计结果</right>
+<why>根据规约的第一行，<code>above limit []</code> 等于 0。所以 <code>count</code> 正好就是契约承诺的值。</why>
+</quiz>

@@ -1,0 +1,51 @@
+<p class="goal">prédire si une valeur a le droit de sortir de portée.</p>
+
+<p>Une variable existe jusqu’à la fin du bloc <code>{ … }</code> dans lequel elle a été créée. À ce moment-là, elle <strong>sort de portée</strong>. En Rust, tu peux alors oublier sa valeur, car Rust la nettoie. En Rattle ordinaire, <strong>tu ne peux pas, sauf si son type l’autorise</strong>.</p>
+
+<table>
+<tr><th>Catégorie</th><th>Comment l’obtenir</th><th>Ce que tu peux faire d’une valeur</th></tr>
+<tr><td><strong>Linéaire</strong></td><td>Par défaut pour tes propres types</td><td>L’utiliser exactement une fois. La perdre est une erreur.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>La laisser sortir de portée. Elle est nettoyée, comme en Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Un type <code>Copy</code>, comme tout nombre</td><td>La copier autant de fois que tu veux, et l’oublier.</td></tr>
+</table>
+
+<h2>Pourquoi vouloir des types linéaires ?</h2>
+
+<p>Parce que certaines choses ne doivent pas être oubliées. Pense à un billet qu’il faut remettre, ou à un paiement qui doit être finalisé ou annulé. Avec un type linéaire, le compilateur te le rappelle. C’est comme un livre de bibliothèque : tu peux le garder, le prêter ou le rendre, mais tu ne peux pas faire comme si tu ne l’avais jamais eu.</p>
+
+<h2>L’erreur que tu verras</h2>
+
+<p>Voici le message du compilateur lui-même, tiré de ses tests :</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>La fonction prend une valeur puis se termine. La valeur est donc perdue. Le message t’indique aussi quoi faire :</p>
+
+<ul>
+<li><strong>La transmettre.</strong> Renvoie-la ou donne-la à quelqu’un d’autre.</li>
+<li><strong>Dériver <code>Drop</code>,</strong> si c’est ton propre type et que l’oublier ne pose pas de problème.</li>
+<li><strong>Ajouter une contrainte,</strong> si le type est un <code>T</code>, qui représente n’importe quel type : <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. La partie <code>T: Drop</code> s’appelle une <strong>contrainte</strong> (bound). Elle dit que n’importe quel type convient, tant qu’il peut être détruit.</li>
+</ul>
+
+<p>Pour la plupart de tes structures, la deuxième option suffit :</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Tu écris <code>struct Point { x: u32, y: u32 }</code> en Rattle ordinaire, et une fonction en crée un puis l’ignore. Que se passe-t-il ?</question>
+<wrong>Il est nettoyé à la fin, comme en Rust.</wrong>
+<right>La compilation échoue, car <code>Point</code> est linéaire.</right>
+<wrong>Le programme panique à la fin de la fonction.</wrong>
+<why>Tes propres types sont linéaires sauf indication contraire. Ajoute <code>#[derive(Drop)]</code>, et cela fonctionne comme en Rust. Dans le dialecte Rust, cela se fait automatiquement.</why>
+</quiz>

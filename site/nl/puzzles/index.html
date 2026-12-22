@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wees de luie helper te slim af</title>
+<meta name="description" content="Acht rustige puzzels over beloften. De luie helper houdt elke belofte die je vraagt, met zo weinig mogelijk werk. Vraag jij de juiste?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500&display=swap"></noscript>
+<style>
+/* The colours of the page in its light and its dark mode, and those of the picture: noon, as on the start page */
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --ink: #2b1038;
+  --soft: #5c4568;
+  --card: #f3e9f7;
+  --line: #8f7a9c;
+  --here: #2b1038;
+  --hereon: #fff;
+  --plum: #2b1038;
+  --gold: #ffc633;
+  --pink: #c4145f;
+  --head: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  /* the sky, from top to bottom, and the mountains and the ground, from the back to the front */
+  --s1: #4fb3ff;
+  --s2: #d9f2ff;
+  --far: #93bdf0;
+  --mid: #5a90df;
+  --near: #1f55b8;
+  --deep: #0e2f78;
+  /* the tick on a chosen promise */
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23ffc633'/%3E%3Cpath d='m7 15 5 5 9-11' fill='none' stroke='%232b1038' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* For older browsers the builder makes rules without light-dark() out of these */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#fff, #1d0b29);
+    --ink: light-dark(#2b1038, #fff3f7);
+    --soft: light-dark(#5c4568, #d5bfe0);
+    --card: light-dark(#f3e9f7, #33193f);
+    --line: light-dark(#8f7a9c, #a68cb3);
+    --here: light-dark(#2b1038, #fff);
+    --hereon: light-dark(#fff, #2b1038);
+  }
+}
+/* The mode that somebody chose in the course */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+/* Rattle: its colour, a darker and a lighter one. The colours of the helper come from figures.mjs. */
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--bg:#1d0b29;--ink:#fff3f7;--soft:#d5bfe0;--card:#33193f;--line:#a68cb3;--here:#fff;--hereon:#2b1038}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#1d0b29;--ink:#fff3f7;--soft:#d5bfe0;--card:#33193f;--line:#a68cb3;--here:#fff;--hereon:#2b1038}}}
+.zz{--c:#2fa866;--cd:#14713f;--cl:#a5efc4}.zz .e-shut,.zz:not([data-eye=shut]) .s1{display:none!important}
+/* The words, the promises and the buttons */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+html:not(:lang(en)) {
+  overflow-wrap: anywhere;
+}
+body {
+  --side: max(20px, 4vw);
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.45 var(--text);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+}
+p {
+  text-wrap: pretty;
+}
+code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font:
+    500 0.92em "Fira Code",
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  font-variant-ligatures: none;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+/* only for screen readers */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: "top stage" "wish stage" "form stage" "foot stage";
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.top {
+  grid-area: top;
+  padding: clamp(20px, 3vw, 40px) var(--side) 0;
+}
+h1 {
+  font-size: clamp(32px, 3.5vw, 60px);
+}
+.how {
+  color: var(--soft);
+  margin-top: 10px;
+  max-width: 58ch;
+}
+.way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 18px;
+}
+/* Eight planks, one for each puzzle. A solved one is laid, as on the bridge. */
+.planks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 50px));
+  gap: 5px;
+  flex: 0 1 440px;
+}
+.planks a {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 19px;
+  text-decoration: none;
+  outline: 3px dashed var(--line);
+  outline-offset: -3px;
+  color: var(--soft);
+}
+.planks a.laid {
+  background: #e0a15a;
+  color: #3b1c06;
+  box-shadow: 0 5px 0 #8a5220;
+  outline: none;
+}
+.planks a[aria-current] {
+  background: var(--here);
+  color: var(--hereon);
+  outline: none;
+}
+.planks a.laid[aria-current] {
+  background: #3b1c06;
+  color: #ffd9a8;
+}
+.planks a:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.count {
+  color: var(--soft);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.wish {
+  grid-area: wish;
+  padding: 26px var(--side) 0;
+}
+h2 {
+  font-size: clamp(25px, 2.2vw, 36px);
+}
+#wish {
+  font-size: clamp(20px, 1.65vw, 26px);
+  line-height: 1.35;
+  font-weight: 600;
+  margin-top: 8px;
+  max-width: 34em;
+}
+/* “You ask:” */
+.who {
+  color: var(--soft);
+  font-weight: 400;
+}
+form,
+.over {
+  grid-area: form;
+  padding: 18px var(--side) 24px;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+legend {
+  padding: 0;
+  font-weight: 800;
+  font-size: 19px;
+}
+.about {
+  color: var(--soft);
+  margin-top: 2px;
+  max-width: 36em;
+}
+.deal > .about:last-child {
+  margin-bottom: 14px;
+}
+.about:empty,
+.deal:empty {
+  display: none;
+}
+/* The rules of the website in the puzzle about passwords */
+.given {
+  list-style: none;
+  margin: 4px 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.given li {
+  padding-inline-start: 20px;
+  position: relative;
+  font-weight: 600;
+}
+.given li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 0.52em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+/* The promises to choose from. The real checkbox lies over the whole card and can’t be seen, .box shows its state. */
+.cards {
+  display: grid;
+  gap: 9px;
+  margin: 10px 0 20px;
+  max-width: 640px;
+}
+.card {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 14px;
+  align-items: center;
+  min-height: 54px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: var(--card);
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  position: relative;
+}
+.card input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.box {
+  width: 28px;
+  height: 28px;
+  border: 3px dashed var(--line);
+  border-radius: 7px;
+}
+.card input:checked + .box {
+  border: 0;
+  background: var(--tick) center/100%;
+}
+/* passwords: only one can be chosen */
+.typed .box.box {
+  border-radius: 50%;
+  background-clip: border-box;
+}
+.card:has(:checked) {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.card input:focus-visible + .box {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+}
+@supports selector(:has(a)) {
+  .card input:focus-visible + .box {
+    outline: none;
+  }
+  .card:has(:focus-visible) {
+    outline: 4px solid var(--pink);
+    outline-offset: 3px;
+  }
+}
+.typed span:last-child {
+  font-family: "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 500;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext; /* a password keeps its own direction */
+}
+[dir="rtl"] .typed span:last-child {
+  text-align: right;
+}
+.go,
+.button {
+  display: inline-block;
+  font: 800 20px/1.3 var(--text);
+  padding: 13px 26px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--pink);
+  color: #fff;
+  box-shadow: 0 5px 0 #0007;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.button.first {
+  background: var(--gold);
+  color: var(--plum);
+}
+.go:active,
+.button:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #0007;
+}
+.again {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 12px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* After the last puzzle */
+.over {
+  display: none;
+  padding-top: 30px;
+}
+.over p {
+  font-size: 20px;
+  max-width: 36em;
+  margin: 12px 0 22px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 18px;
+  align-items: center;
+}
+:root[data-view="end"] :is(form, .wish) {
+  display: none;
+}
+:root[data-view="end"] .over {
+  display: block;
+}
+footer {
+  grid-area: foot;
+  padding: 0 var(--side) 22px;
+  font-size: 16px;
+  color: var(--soft);
+  display: grid;
+  gap: 2px;
+  max-width: calc(62ch + 2 * var(--side));
+}
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+footer a {
+  display: inline-block;
+  padding-block: 9px;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 18px;
+}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.languages span {
+  padding-block: 9px;
+  color: var(--ink);
+  font-size: 18px;
+}
+.recap {
+  margin: 34px 0 0;
+  padding: 0;
+  padding-inline-start: 1.5em;
+  max-width: 36em;
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+}
+/* Persian has its own digits, also in front of a list */
+:lang(fa) .recap {
+  list-style-type: persian;
+}
+.recap ::marker {
+  font-family: var(--head);
+  color: var(--pink);
+}
+:root[data-view="end"] .fair {
+  display: none;
+}
+/* Without JavaScript there are no puzzles, only a sentence that says so */
+noscript p {
+  padding-block: 20px;
+  font-weight: 800;
+}
+:root:not(.js) :is(form, .wish, .way, .stage) {
+  display: none;
+}
+/* The picture: what the helper says, the helper in its hammock with Rattle beside it, and a board with the result.
+   data-mood says how it goes: asleep, ready, trick, stuck or won. */
+.stage {
+  grid-area: stage;
+  display: grid;
+  grid-template-rows: auto minmax(230px, 1fr) auto;
+  background: linear-gradient(var(--s1), var(--s2) 62%);
+  color: #fff;
+  isolation: isolate;
+  overflow: hidden;
+}
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+}
+.bubble {
+  justify-self: center;
+  align-self: end;
+  width: min(86%, 440px);
+  margin: clamp(20px, 5vh, 64px) 0 14px;
+  padding: 14px 20px;
+  min-height: 82px;
+  display: grid;
+  align-items: center;
+  background: #fff;
+  color: var(--plum);
+  border-radius: 20px;
+  position: relative;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.3;
+}
+/* the tip of the speech bubble. The picture is never mirrored, so the tip stays above the helper in every language. */
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 34%;
+  border: 15px solid transparent;
+  border-top: 20px solid #fff;
+  border-left: 0;
+}
+.board {
+  background: var(--near);
+  padding: 16px clamp(20px, 3vw, 44px) 26px;
+  min-height: 208px;
+  align-content: start;
+  display: grid;
+  gap: 10px;
+  font-size: 18px;
+}
+.board h3 {
+  font-size: 24px;
+}
+.board dl {
+  display: grid;
+  gap: 6px;
+}
+.board dl div {
+  display: grid;
+  grid-template-columns: 7.2em 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+.board dt {
+  color: #d5e5ff;
+  overflow-wrap: anywhere; /* a long word must not run into the value next to it */
+}
+.board dd {
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.bad dd {
+  color: #ffd166;
+}
+.good dd {
+  color: #a5f0c5;
+}
+.bad dd::before {
+  content: "✗ ";
+  content: "✗ " / ""; /* screen readers leave the sign out */
+}
+.good dd::before {
+  content: "✓ ";
+  content: "✓ " / "";
+}
+.learnt {
+  font-weight: 600;
+}
+.word {
+  color: #d5e5ff;
+}
+.board a {
+  color: #fff;
+  font-weight: 800;
+}
+.board code {
+  white-space: nowrap;
+  background: var(--deep);
+  color: #fff;
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+.board :focus-visible {
+  outline-color: #fff;
+  box-shadow: none;
+}
+
+/* Every figure is drawn with all its eyes and mouths. Here it gets the ones that data-eye and data-m ask for. */
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w[data-eye="open"] .e-open,
+.w[data-eye="wide"] .e-wide,
+.w[data-eye="shut"] .e-shut,
+.w[data-m="smile"] .m1,
+.w[data-m="o"] .m2,
+.w[data-m="flat"] .m3 {
+  display: inline;
+}
+/* The helper is drawn twice: in the hammock, and on its feet for when it has to work */
+.up {
+  display: none;
+}
+.stage[data-mood="won"] .up {
+  display: inline;
+}
+.stage[data-mood="won"] .lying {
+  display: none;
+}
+/* asleep, the mask is over its eyes */
+.zz[data-eye="shut"] .mask {
+  transform: translateY(12px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mask {
+    transition: transform 0.25s;
+  }
+  .stage:is([data-mood="trick"], [data-mood="stuck"]) .sway {
+    animation: sway 1.1s ease-out;
+    transform-origin: 0 -98px;
+  }
+  .stage[data-mood="won"] .up {
+    animation: land 0.45s cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+  .stage[data-mood="won"] .tail {
+    animation: rattle 0.09s linear 10 alternate;
+    transform-origin: -14px -15px;
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(5deg);
+  }
+  55% {
+    transform: rotate(-3.5deg);
+  }
+  80% {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes land {
+  from {
+    /* Keep the mask inside the scene even on the first frame of the jump. */
+    transform: translate(-40px, -50px) scale(1.9);
+  }
+}
+@keyframes rattle {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+/* Wide screens: the picture is next to the words and stays on the screen. If the board needs more room, first the sky
+   gives way and then the figures. */
+@media (min-width: 900px) and (min-height: 480px) {
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    align-self: start;
+    grid-template-rows: minmax(max-content, 1fr) minmax(84px, auto) max-content;
+  }
+  .scene {
+    height: auto;
+    aspect-ratio: 372/162;
+    max-height: 100%;
+  }
+  .bubble {
+    margin-block: 14px 4px;
+  }
+  .board {
+    min-height: clamp(292px, 38svh, 400px);
+    max-height: min(70svh, 100svh - 240px); /* 240px: for the bubble and small figures */
+    overflow: auto;
+  }
+}
+@media (min-width: 900px) and (min-height: 480px) and (max-height: 719px) {
+  /* too low to show a long board completely, so the board scrolls and the figures keep their size */
+  .stage {
+    grid-template-rows: minmax(max-content, 1fr) minmax(84px, auto) auto;
+  }
+  .bubble {
+    min-height: 60px;
+    padding-block: 9px;
+    font-size: 18px;
+    margin-top: 10px;
+  }
+  .board {
+    min-height: 44svh;
+    max-height: 70svh;
+    font-size: 16.5px;
+    line-height: 1.36;
+    gap: 7px;
+    padding-block: 12px 16px;
+  }
+  .board h3 {
+    font-size: 21px;
+  }
+  .board dd {
+    font-size: 18px;
+  }
+}
+@media (min-width: 900px) and (max-height: 479px) {
+  .stage {
+    grid-template-rows: auto 150px auto;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+}
+@media (min-width: 1700px) {
+  body {
+    font-size: 21px;
+  }
+  h1 {
+    font-size: clamp(60px, 3.4vw, 84px);
+  }
+  .planks {
+    grid-template-columns: repeat(8, minmax(0, 64px));
+    flex-basis: 560px;
+    gap: 6px;
+  }
+  .planks a {
+    height: 58px;
+    font-size: 23px;
+  }
+  .count,
+  footer {
+    font-size: 18px;
+  }
+  legend {
+    font-size: 23px;
+  }
+  .cards {
+    max-width: 860px;
+    gap: 11px;
+  }
+  .card {
+    min-height: 66px;
+  }
+  .go,
+  .button {
+    font-size: 24px;
+    padding: 16px 32px;
+  }
+  .over p {
+    font-size: 24px;
+  }
+  .bubble {
+    font-size: 26px;
+    width: min(86%, 600px);
+    padding: 18px 26px;
+  }
+  .bubble::after {
+    border-width: 28px 24px 0 0;
+  }
+  .board {
+    font-size: 20px;
+  }
+  .board h3 {
+    font-size: 28px;
+  }
+  .board dd {
+    font-size: 23px;
+  }
+}
+/* Phones and upright tablets: the wish, the picture, then the promises, with the button always in reach */
+@media (max-width: 899px) {
+  main {
+    display: block;
+    min-height: 0;
+  }
+  .top {
+    padding-top: 18px;
+  }
+  h1 {
+    font-size: clamp(20px, 7.4vw, 44px);
+  }
+  .how {
+    margin-top: 6px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .played .how {
+    display: none;
+  }
+  .way {
+    margin-top: 12px;
+    gap: 12px 18px;
+  }
+  :root[data-view="round"] .count {
+    display: none;
+  }
+  .wish {
+    padding-top: 18px;
+  }
+  .stage {
+    margin-top: 14px;
+    grid-template-rows: auto 168px auto;
+  }
+  .bubble {
+    margin: 14px 0 4px;
+    min-height: 66px;
+    padding: 10px 16px;
+    font-size: 18px;
+    width: min(90%, 440px);
+  }
+  .board {
+    min-height: 0;
+    padding: 14px var(--side) 20px;
+  }
+  .board.idle {
+    padding: 0 0 12px;
+  }
+  .board.idle h3 {
+    display: none;
+  }
+  .board h3 {
+    font-size: 22px;
+  }
+  form {
+    padding-bottom: 0;
+  }
+  .cards {
+    max-width: none;
+    margin-bottom: 8px;
+  }
+  .dock {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    padding: 10px var(--side) calc(14px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 2px solid var(--card);
+  }
+  :root[data-view="round"] main {
+    padding-bottom: 88px;
+  }
+  .go {
+    width: 100%;
+    padding-block: 11px;
+  }
+  footer {
+    padding-top: 14px;
+  }
+}
+@media (max-width: 899px) and (min-width: 600px) {
+  .stage {
+    grid-template-rows: auto 280px auto;
+  }
+  .go {
+    width: auto;
+  }
+}
+@media (max-width: 899px) and (max-height: 520px) {
+  .dock {
+    position: static;
+    padding-inline: 0;
+    border: 0;
+  }
+  :root[data-view="round"] main {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 599px) and (max-height: 600px) {
+  .idle .dock {
+    position: static;
+    padding-inline: 0;
+    border: 0;
+  }
+  .idle[data-view="round"] main {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 599px) and (max-height: 740px) {
+  .stage {
+    grid-template-rows: auto 122px auto;
+  }
+  .bubble {
+    margin-top: 12px;
+  }
+}
+/* Before the first answer (.idle) the picture is small, so that you see a promise at once */
+@media (max-width: 899px) {
+  :root[data-view="round"] .stage.idle {
+    grid-template-rows: auto 96px auto;
+  }
+  :root[data-view="round"] .stage.idle .bubble {
+    min-height: 0;
+    margin-top: 10px;
+  }
+  form {
+    padding-top: 12px;
+  }
+  .board.idle {
+    padding-bottom: 6px;
+  }
+}
+@media (max-width: 899px) and (min-width: 600px) and (min-height: 900px) {
+  :root[data-view="round"] .stage.idle {
+    grid-template-rows: auto 200px auto;
+  }
+}
+@media (max-width: 599px) and (max-height: 700px) {
+  :root[data-view="round"] .stage.idle {
+    grid-template-rows: auto 64px auto;
+    margin-top: 8px;
+  }
+  .top {
+    padding-top: 12px;
+  }
+  .way {
+    margin-top: 8px;
+  }
+  .wish {
+    padding-top: 10px;
+  }
+  .stage.idle .cloud {
+    display: none;
+  }
+}
+@media (max-width: 899px) and (max-height: 520px) {
+  .cloud {
+    display: none;
+  }
+  .stage {
+    grid-template-rows: auto 96px auto;
+  }
+  .bubble {
+    min-height: 0;
+    margin: 10px 0 2px;
+  }
+  .wish {
+    padding-top: 10px;
+  }
+}
+/* The bar at the bottom never hides what the Tab key has reached */
+@media (max-width: 899px) and (min-height: 521px) {
+  :root {
+    scroll-padding-bottom: 100px;
+  }
+}
+@media print {
+  .box,
+  .stage,
+  .board,
+  .bubble,
+  .planks a {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .dock {
+    display: none;
+  }
+  :root[data-view="round"] main {
+    padding-bottom: 0;
+  }
+  .card {
+    break-inside: avoid;
+  }
+}
+@media (max-width: 400px) {
+  .planks {
+    gap: 4px;
+  }
+  .board dl div {
+    grid-template-columns: 6.2em 1fr;
+    gap: 8px;
+  }
+}
+@media (forced-colors: active) {
+  .go,
+  .button,
+  .card,
+  .bubble,
+  .planks a {
+    border: 2px solid;
+  }
+  .card input:checked + .box,
+  .planks a[aria-current],
+  .planks a.laid {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .planks a.laid:not([aria-current]) {
+    background: Canvas;
+    color: CanvasText;
+    outline: 5px double CanvasText;
+    outline-offset: -9px;
+  }
+  .bubble::after {
+    display: none;
+  }
+}
+</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+</style>
+<script>
+// Runs before the page is drawn: the light or dark mode that was chosen in the course, if there is one
+document.documentElement.classList.add('js');
+try {
+  const mode = JSON.parse(localStorage.getItem('learn-rattle.theme'));
+  if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
+} catch {} // no storage, or something else in it
+</script>
+</head>
+<body>
+<main>
+<div class="top">
+<h1>Wees de luie helper te slim af</h1>
+<p class="how">Acht rustige puzzels. De helper houdt elke belofte, met zo weinig mogelijk werk. Zorg dat hij het echt goed doet!</p>
+<div class="way"><ol class="planks" aria-label="Puzzels"></ol><p class="count"></p></div>
+<noscript><p>Deze puzzels hebben JavaScript nodig, en dat staat uit in je browser.</p></noscript>
+</div>
+<section class="wish" aria-labelledby="name"><h2 id="name" tabindex="-1"></h2><p id="wish"></p></section>
+<section class="stage" data-mood="asleep" aria-label="Het antwoord van de helper">
+<div class="bubble"><p></p></div>
+<svg class="scene" viewBox="-178 -152 372 162" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<circle cx="42" cy="-110" r="18" fill="#fffbe0"/><circle cx="42" cy="-110" r="25.56" fill="#fffbe0" opacity=".38"/><g class="cloud"><path transform="translate(-250 -120) scale(1.1)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(330 -120) scale(1.5)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(-480 -150) scale(1.6)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/></g>
+<path d="M-420 4C-395 -32 -370 -46.4 -362.5 -58.40L-355 -116Q-295 -120 -235 -116L-227.5 -58.40C-220 -46.4 -195 -32 -170 4z" fill="var(--far)"/><path d="M-280 -118Q-257.5 -117.5 -235 -116L-227.5 -58.40C-220 -46.4 -195 -32 -170 4H-295C-265 -44 -290 -68 -280 -118z" fill="var(--mid)" opacity=".45"/><path d="M120 4C143 -24.79 166 -36.32 172.9 -45.92L179.8 -92Q235 -96 290.2 -92L297.1 -45.92C304 -36.32 327 -24.79 350 4z" fill="var(--far)"/><path d="M248.8 -94Q269.5 -93.5 290.2 -92L297.1 -45.92C304 -36.32 327 -24.79 350 4H235C262.6 -34.40 239.60 -53.59 248.8 -94z" fill="var(--mid)" opacity=".45"/><path d="M-190 4C-173 -17 -156 -25.4 -150.9 -32.4L-145.8 -66Q-105 -70 -64.2 -66L-59.09 -32.4C-54 -25.4 -37 -17 -20 4z" fill="var(--far)"/><path d="M-94.8 -68Q-79.5 -67.5 -64.2 -66L-59.09 -32.4C-54 -25.4 -37 -17 -20 4H-105C-84.6 -24 -101.6 -38 -94.8 -68z" fill="var(--mid)" opacity=".45"/><path d="M350 4C376 -38 402 -54.8 409.8 -68.8L417.6 -136Q480 -140 542.4 -136L550.2 -68.8C558 -54.8 584 -38 610 4z" fill="var(--far)"/><path d="M495.6 -138Q519 -137.5 542.4 -136L550.2 -68.8C558 -54.8 584 -38 610 4H480C511.2 -52 485.20 -80 495.6 -138z" fill="var(--mid)" opacity=".45"/><path d="M-700 4C-674 -26 -648 -38 -640.2 -48L-632.4 -96Q-570 -100 -507.6 -96L-499.79 -48C-492 -38 -466 -26 -440 4z" fill="var(--far)"/><path d="M-554.4 -98Q-531 -97.5 -507.6 -96L-499.79 -48C-492 -38 -466 -26 -440 4H-570C-538.8 -36 -564.8 -56 -554.4 -98z" fill="var(--mid)" opacity=".45"/>
+<path d="M-300 4C-288 -9.79 -276 -15.32 -272.4 -19.92L-268.8 -42Q-240 -46 -211.2 -42L-207.6 -19.92C-204 -15.32 -192 -9.79 -180 4z" fill="var(--mid)"/><path d="M-232.8 -44Q-222 -43.5 -211.2 -42L-207.6 -19.92C-204 -15.32 -192 -9.79 -180 4H-240C-225.6 -14.40 -237.6 -23.59 -232.8 -44z" fill="var(--near)" opacity=".45"/><path d="M210 4C223 -8 236 -12.8 239.9 -16.8L243.8 -36Q275 -40 306.2 -36L310.1 -16.8C314 -12.8 327 -8 340 4z" fill="var(--mid)"/><path d="M282.8 -38Q294.5 -37.5 306.2 -36L310.1 -16.8C314 -12.8 327 -8 340 4H275C290.6 -12 277.6 -20 282.8 -38z" fill="var(--near)" opacity=".45"/>
+<path d="M-1600 0H1600V60H-1600z" fill="var(--near)"/><path d="M-1600 0H1600V6H-1600z" fill="var(--far)" opacity=".7"/>
+<g transform="translate(-42 4)"><path d="M-118 2v-124" stroke="#8a5220" stroke-width="11" stroke-linecap="round"/><path d="M-115 0v-120" stroke="#6b3b14" stroke-width="4" stroke-linecap="round"/><path d="M-125-98h14" stroke="#ffe9b0" stroke-width="6" stroke-linecap="round"/><path d="M118 2v-124" stroke="#8a5220" stroke-width="11" stroke-linecap="round"/><path d="M121 0v-120" stroke="#6b3b14" stroke-width="4" stroke-linecap="round"/><path d="M111-98h14" stroke="#ffe9b0" stroke-width="6" stroke-linecap="round"/>
+<g class="sway"><path d="M-114-98-84-80M-114-98-80-66M114-98 84-80M114-98 80-66" stroke="#ffe9b0" stroke-width="2.50"/>
+<path d="M-86-82Q0-16 86-82Q60-26 0-24T-86-82z" fill="#b0336b"/>
+<g class="lying"><g transform="translate(34 -24) rotate(-63) scale(1.72)"><g class="w zz" data-eye="shut" data-m="smile" stroke-linecap="round" fill="none"><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin1"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin1)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><g class="mask"><path class="s1" d="M-14-42.40 12-41.20" stroke="#3b1a5c" stroke-width="3"/><path d="M-9-48.50q6.50-2.50 11 1 2 1.60 4 .4 4.50-3 10-.4 3 2.50 1.60 6.50-2 5-7 4.20-3.40-.8-4.60-3.20-1-1.60-2.40.2-2.60 4-7.60 3.60-5.60-.8-6.80-5.60-.6-5 1.80-6.70z" fill="#7a3fb0"/><path d="M-7-43q3.50 2.60 7 .4M9-42.30q3 2 5.60 0" stroke="#e9d3ff" stroke-width="1.60"/></g><path d="M-3-21q-4 6-1 10" stroke="var(--cl)" stroke-width="6"/></g></g></g></g>
+<path d="M-86-82Q-58-30 0-28T86-82Q78-8 0-6T-86-82z" fill="#ff7fa5"/><clipPath id="cloth"><path d="M-86-82Q-58-30 0-28T86-82Q78-8 0-6T-86-82z"/></clipPath><path clip-path="url(#cloth)" d="M-72-66Q-50-14-28-2M-42-42Q-26-10-6 2M42-42Q26-10 8 2M72-66Q50-14 30-2" stroke="#ffe3ec" stroke-width="7" opacity=".85" fill="none"/></g></g>
+<g class="up" transform="translate(-40 6) scale(1.9)"><g class="w zz" data-eye="open" data-m="flat" stroke-linecap="round" fill="none"><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin2"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin2)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><g class="mask"><path class="s1" d="M-14-42.40 12-41.20" stroke="#3b1a5c" stroke-width="3"/><path d="M-9-48.50q6.50-2.50 11 1 2 1.60 4 .4 4.50-3 10-.4 3 2.50 1.60 6.50-2 5-7 4.20-3.40-.8-4.60-3.20-1-1.60-2.40.2-2.60 4-7.60 3.60-5.60-.8-6.80-5.60-.6-5 1.80-6.70z" fill="#7a3fb0"/><path d="M-7-43q3.50 2.60 7 .4M9-42.30q3 2 5.60 0" stroke="#e9d3ff" stroke-width="1.60"/></g><path d="M-3-21q-4 6-1 10" stroke="var(--cl)" stroke-width="6"/></g></g></g>
+<g transform="translate(128 6) scale(1.3)"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.50"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.50" rx="3.70"/><rect x="-32" y="-47" width="8.50" height="7" rx="3.50"/><rect x="-31" y="-52" width="6.50" height="6" rx="3"/></g></g></g><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin3"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin3)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.50h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.50"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></g></svg>
+<div class="board"></div>
+</section>
+<form>
+<div class="deal"></div>
+<fieldset aria-describedby="about"><legend id="ask"></legend><p class="about own" id="about"></p><div class="cards"></div></fieldset>
+<div class="dock"><button class="go"></button></div>
+</form>
+<section class="over"><h2 id="end-name" tabindex="-1">Je was de luie helper te slim af</h2><p>Wanneer een AI de code schrijft en een computer het bewijs controleert, blijft er één taak voor mensen over: vragen om het juiste. Dat heb je zojuist geoefend.</p>
+<div class="row"><a class="button first" href="../learn/index.html">Leer Rattle</a><a class="button" href="../bridge/index.html">Vijf talen, één brug</a><button type="button" class="again">Speel opnieuw vanaf het begin</button></div><ol class="recap"></ol></section>
+<footer><p class="fair">De helper kent bij elke puzzel een paar trucs. Je browser probeert ze echt uit op veel kleine voorbeelden, de luiste eerst, en toont de eerste die al je beloften houdt.</p><p class="others"><a href="../game/index.html">Speel Stampede!</a> <a href="../index.html">Ga naar de startpagina</a></p><nav class="languages" aria-label="Taal"><a lang="en" hreflang="en" dir="ltr" href="../../puzzles/index.html">English</a> <span lang="nl" dir="ltr" aria-current="true">Nederlands</span> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/puzzles/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/puzzles/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/puzzles/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../../ru/puzzles/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../../ar/puzzles/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../../fa/puzzles/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/puzzles/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/puzzles/index.html">日本語</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/puzzles/index.html">简体中文</a></nav></footer>
+</main>
+<p class="sr" role="status" id="say"></p>
+<script>
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+puzzle: ((n, name) => `Puzzel ${n}: ${name}`),
+solvedPuzzle: ((n, name) => `Puzzel ${n}: ${name}, opgelost`),
+count: ((solved, all) => `${solved} van ${all} opgelost`),
+wish: ((wish) => `<span class="who">Jij vraagt:</span> “${wish}”`),
+question: {
+usual: "Welke beloften wil je?",
+youPromise: "Wat beloof jij terug?",
+youAreLazy: "Wat typ je in?"
+},
+button: {
+ask: "Vraag de helper",
+type: "Typ het in",
+next: "Volgende puzzel",
+finish: "Afronden"
+},
+helper: {
+asleep: "Zzz… Maak me wakker als je klaar bent.",
+ready: "Goed dan. Is dat alles?",
+youPromise: "Ik ben er klaar voor. Wat beloof jij mij?",
+youAreLazy: "Jouw beurt! Hoe lui kun je zijn?",
+pickOne: "Kies er eerst één!",
+lazier: "Wauw. Dat is nog luier dan ik!",
+tooMuchWork: "De website zegt ja. Maar noem je dat lui?",
+notAccepted: "Ha, daarmee laat de website je er niet in.",
+end: "Ik geef het op. Jij denkt aan alles!"
+},
+board: {
+empty: "Hier zie je wat je krijgt.",
+lastAnswer: "Het laatste antwoord:",
+noPromise: "Je vroeg geen enkele belofte, dus:",
+trick: "Elke belofte is gehouden. Maar kijk:",
+stuck: "Niemand kan dit",
+tryAgain: "Probeer opnieuw",
+notLazy: "Niet lui genoeg",
+solved: "Opgelost! Nu moet de helper het echt goed doen.",
+solvedLazily: "Opgelost! Zo lui als het maar kan.",
+end: "Eén truc blijft over",
+impossible: "onmogelijk",
+refused: "Deze lijst neem ik niet aan",
+wanted: "Jij wilde"
+},
+promisedTooMuch: "Je hebt te veel beloofd. Nu mag de helper een prima lijst weigeren.",
+onlyNeeded: ((promises) => `Je had alleen ${promises.map((promise) => `“${promise}”`).join(' en ')} nodig.`),
+notNeeded: ((promise) => `Je had “${promise}” niet nodig. De rest is genoeg.`),
+seeTrick: "Wil je een truc zien? Haal een belofte weg die je nodig had en vraag opnieuw.",
+seeTrickOfYours: "Wil je een truc zien? Beloof nog één ding extra en vraag opnieuw.",
+more: ((section, lesson) => `Meer in de cursus, hoofdstuk ${section}: ${lesson}`),
+aloud: {
+helper: ((sentence) => `De helper zegt: ${sentence}`),
+row: ((name, value) => `${name}: ${value}.`)
+},
+comma: ", ",
+nothing: "niets",
+empty: "leeg",
+rounds: {
+biggest: {
+name: "Het grootste getal",
+wish: "Mijn lijst heeft getallen tot 1.000. Welke is het grootst?",
+about: "Het antwoord:",
+brought: "Jouw lijst",
+got: "Het antwoord",
+promises: {
+atLeast: "Het is minstens zo groot als elk getal in de lijst.",
+inList: "Het is één van de getallen in de lijst.",
+bigger: "Het is groter dan elk getal in de lijst."
+},
+ways: {
+zero: "Nul. Ik zeg altijd nul.",
+million: "Een miljoen! Dat verslaat alles in jouw lijst.",
+first: "Ik lees gewoon het eerste getal voor. Het staat in de lijst!",
+honest: "Goed dan. Ik bekijk de hele lijst wel."
+},
+impossible: {
+bigger: "Groter dan allemaal, en er ook nog één van zijn? Dat kan niemand."
+},
+learnt: "De ene belofte voorkomt dat het antwoord te klein is. De andere voorkomt dat het verzonnen is. Je hebt beide helften nodig.",
+short: "Vraag om beide helften: niet te klein en niet verzonnen.",
+word: "In Rattle heet een belofte over het antwoord <code>ensures<\/code>."
+},
+order: {
+name: "Zet op volgorde",
+wish: "Zet mijn lijst op volgorde, van klein naar groot. Er staan gehele getallen van 0 tot 1.000 in.",
+about: "De nieuwe lijst:",
+brought: "Jouw lijst",
+got: "Nieuwe lijst",
+promises: {
+inOrder: "Hij loopt van klein naar groot.",
+asLong: "Hij is even lang als de oude lijst.",
+hasAll: "Elk getal uit de oude lijst staat erin.",
+sameNumbers: "Hij bevat dezelfde getallen als de oude lijst, en elk even vaak."
+},
+ways: {
+untouched: "Hier is je lijst terug. Ik heb hem niet aangeraakt.",
+nothing: "Een lege lijst. Niets erin staat in de verkeerde volgorde!",
+zeros: "Nul, nul, nul. Even lang als die van jou, en keurig op volgorde.",
+upToThousand: "Hier zijn alle getallen tot duizend. Die van jou zitten er vast tussen.",
+repeatLast: "Er stond iets twee keer in. Ik vergat wat, dus ik herhaalde de laatste.",
+honest: "Goed dan. Ik sorteer hem echt wel."
+},
+learnt: "“Op volgorde” zegt niets over wat er in de lijst staat. “Dezelfde getallen, elk even vaak” is de helft die mensen vergeten.",
+short: "Zeg wat erin moet zitten, en niet alleen hoe het eruitziet.",
+word: "Dit is een beroemde valkuil, en de cursus heeft er een hele les over."
+},
+guest: {
+name: "De gastenlijst",
+wish: "Zoek een naam op de gastenlijst. Zeg het nummer, of zeg “niet aanwezig”.",
+about: "Het antwoord:",
+brought: "Je zoekt",
+got: "Het antwoord",
+names: {
+ana: "Ana",
+ben: "Ben",
+cleo: "Cleo",
+dora: "Dora"
+},
+search: ((name, names) => `${name}, in de lijst ${names}`),
+searchNobody: ((name) => `${name}, in een lege lijst`),
+place: ((n) => `nummer ${n}`),
+notThere: "“niet aanwezig”",
+promises: {
+hit: "Als het een nummer is, staat de naam op dat nummer in de lijst.",
+miss: "Als het “niet aanwezig” is, staat de naam niet op de lijst.",
+alwaysNumber: "Het is altijd een nummer, nooit “niet aanwezig”."
+},
+ways: {
+notThere: "Niet aanwezig. Ik heb niet eens gekeken.",
+numberOne: "Nummer 1. Iedereen is nummer 1!",
+honest: "Goed dan. Ik lees de lijst van boven naar beneden."
+},
+impossible: {
+alwaysNumber: "En als de naam niet op de lijst staat? Dan klopt geen enkel nummer, en ik mag geen “niet aanwezig” zeggen."
+},
+learnt: "Er zijn hier twee soorten antwoorden: een nummer en “niet aanwezig”. Elk soort heeft een eigen belofte nodig.",
+short: "Elk soort antwoord heeft een eigen belofte nodig.",
+word: "Een officieel Rattle-voorbeeld heeft precies deze twee beloften. Ze heten <code>hit<\/code>, voor gevonden, en <code>miss<\/code>, voor niet gevonden."
+},
+password: {
+name: "Nu mag jij lui zijn",
+wish: "Een website wil een wachtwoord van je. Doe niet meer dan strikt nodig!",
+given: "Het wachtwoord moet bevatten:",
+promises: {
+long: "minstens 8 tekens",
+capital: "een hoofdletter",
+number: "een cijfer",
+sign: "een teken, zoals ! of ?"
+},
+picks: {
+short: {
+password: "Aa1!",
+says: "Lui, maar te kort."
+},
+hard: {
+password: "kP8!mW4?zN6",
+says: "Het heeft alle vier de dingen. Maar wie onthoudt dat? Veel te veel werk voor een luie helper."
+},
+common: {
+password: "Wachtwoord1!",
+says: "Het heeft alle vier de dingen, en het is één van de eerste die een inbreker probeert."
+},
+goats: {
+password: "zeven paarse geiten spelen schaak",
+says: "Die is echt heel lastig te raden! Maar er zit geen hoofdletter, geen cijfer en geen teken in."
+}
+},
+learnt: "Deze regels zijn te zwak en te streng tegelijk. Ze laten “Wachtwoord1!” door en houden de schakende geiten tegen, die veel moeilijker te raden zijn.",
+short: "Een slechte regel blijft slecht, ook als hij wordt nageleefd.",
+word: "Een bewijs laat alleen zien dat een belofte is gehouden. Of het de juiste belofte was, is aan jou."
+},
+bill: {
+name: "De rekening delen",
+wish: "Verdeel een rekening zo eerlijk mogelijk tussen vrienden. Hele euro’s, geen centen.",
+about: "Wat elke vriend betaalt, in hele euro’s:",
+brought: "De rekening",
+got: "Zij betalen",
+sum: ((euros, friends) =>
+          plural('nl', friends, {
+            one: `€${euros} voor ${friends} vriend`,
+            other: `€${euros} voor ${friends} vrienden`,
+          })),
+dollars: ((n) => `€${n}`),
+promises: {
+sum: "Alles bij elkaar is precies de rekening.",
+equal: "Iedereen betaalt precies hetzelfde.",
+near: "De hoogste en de laagste schelen hoogstens €1.",
+notNegative: "Niemand betaalt minder dan €0."
+},
+ways: {
+nobody: "Niemand betaalt iets. Lekker eerlijk!",
+firstFriend: "De eerste vriend betaalt voor iedereen. Klaar.",
+honest: "Goed dan. Ik verdeel het netjes."
+},
+impossible: {
+equal: "Drie vrienden, €10, allemaal hetzelfde, en geen centen? Dat kan niemand."
+},
+learnt: "Een belofte kan ook te streng zijn. “Precies hetzelfde” klinkt eerlijker, maar drie vrienden kunnen in hele euro’s nooit op €10 uitkomen.",
+short: "Vraag niet om iets dat niemand kan.",
+word: "Je had twee beloften tegelijk nodig. In Rattle verbind je ze met <code>×<\/code>, wat “en” betekent."
+},
+empty: {
+name: "Jouw deel van de afspraak",
+wish: "En nu het grootste getal uit elke lijst, zelfs uit een lege.",
+given: "Dit keer staan de beloften van de helper vast: het antwoord is één van de getallen in de lijst, en minstens zo groot als alle andere.",
+about: "Jouw lijst:",
+brought: "Jouw lijst",
+got: "Het antwoord",
+promises: {
+single: "Hij heeft hoogstens één getal.",
+some: "Hij heeft minstens één getal.",
+sorted: "Hij staat op volgorde, van klein naar groot."
+},
+ways: {
+onlyOne: "Maar één getal erin? Dan is dat de grootste.",
+readLast: "Al op volgorde? Dan lees ik alleen de laatste.",
+honest: "Goed dan. Kom maar op met elke lijst waar iets in zit."
+},
+impossible: {
+single: "Een lege lijst heeft ook hoogstens één getal. En nog steeds geen grootste!",
+sorted: "Een lege lijst staat ook op volgorde. En heeft nog steeds geen grootste getal!",
+otherwise: "Wat is het grootste getal in een lege lijst? Dat is er niet! Jij moet mij eerst iets beloven."
+},
+learnt: "Soms kan de helper zijn belofte alleen houden als jij ook iets belooft. Maar beloof niet meer dan nodig, anders mag hij een prima lijst weigeren.",
+short: "Soms moet jij zelf ook iets beloven.",
+word: "In Rattle heet de belofte van degene die iets vraagt <code>requires<\/code>."
+},
+photos: {
+name: "Verplaats mijn foto’s",
+wish: "Verplaats mijn foto’s van mijn telefoon naar mijn laptop.",
+about: "Achteraf:",
+brought: "Vooraf",
+got: "Achteraf",
+names: {
+beach: "strand",
+cat: "kat",
+birthday: "verjaardag",
+snow: "sneeuw",
+foot: "mijn voet"
+},
+places: ((phone, laptop) => `Telefoon: ${phone}. Laptop: ${laptop}.`),
+promises: {
+arrived: "heeft de laptop elke foto die op de telefoon stond.",
+stays: "heeft de telefoon nog al zijn foto’s.",
+gone: "staan er geen foto’s meer op de telefoon.",
+kept: "heeft de laptop nog elke foto die er al op stond.",
+nothingNew: "heeft niemand een nieuwe foto toegevoegd."
+},
+ways: {
+nothing: "Ik heb niets gedaan. Alles staat nog waar het stond.",
+deleted: "Ik heb ze allemaal gewist. Je telefoon is lekker leeg!",
+copied: "Ik heb ze gekopieerd. Ze staan ook nog op je telefoon.",
+replaced: "Eén klik, en jouw foto’s hebben alles op de laptop vervangen.",
+extraPhoto: "Allemaal verplaatst! Oeps, ik maakte ook een foto van mijn voet.",
+honest: "Goed dan. Ik zet ze één voor één over."
+},
+impossible: {
+stays: "Alle foto’s nog op de telefoon, én geen foto’s op de telefoon? Dat kan niemand."
+},
+learnt: "Als er iets verandert, zeg dan hoe het er achteraf uitziet én wat hetzelfde moet blijven. Niemand denkt aan de verjaardagsfoto’s totdat ze weg zijn.",
+short: "Zeg ook wat hetzelfde moet blijven.",
+word: "In Rattle heten deze twee momenten <code>old<\/code> en <code>new<\/code>."
+},
+twice: {
+name: "Twee keer zoveel",
+wish: "Ik geef je een geheel getal. Geef mij twee keer zoveel.",
+about: "Het antwoord:",
+brought: "Jouw getal",
+got: "Het antwoord",
+promises: {
+two: "Voor 2 is het 4.",
+even: "Voor elk getal is het even.",
+ten: "Voor 10 is het 20.",
+every: "Voor elk getal is het dat getal plus zichzelf.",
+hundred: "Voor 100 is het 200."
+},
+ways: {
+zero: "Nul. Ik zeg altijd nul.",
+always: (([number]) => `Ik zeg altijd ${2 * number}. Dat klopt voor ${number}!`),
+byHeart: ((numbers) =>
+            `Ik leerde de antwoorden uit mijn hoofd: ${numbers.map((n) => `${n} is ${2 * n}`).join(', ')}. Al het andere is 0.`),
+honest: "Elk getal? Dat kan ik niet uit mijn hoofd leren. Goed dan, ik reken het wel uit."
+},
+learnt: "Hoeveel getallen je ook probeert, de helper leert die antwoorden uit zijn hoofd. Tegen de juiste belofte voor elk getal helpt dat niet meer.",
+short: "Zeg het voor elk getal, en niet maar voor een paar.",
+word: "Een paar getallen proberen heet testen. Een bewijs dekt ze allemaal, en dat is wat Rattle vraagt."
+}
+},
+end: {
+title: "Je was de luie helper te slim af",
+trick: "Ik zou ook gewoon nooit kunnen antwoorden. In Rattle houdt de markering <code>#[total]<\/code> ook dat tegen."
+}
+};
+const LESSONS = {"ensures":{"section":4,"title":"Wat een functie belooft: ensures","href":"../learn/index.html#ensures"},"weak-contracts":{"section":4,"title":"Zwakke contracten","href":"../learn/index.html#weak-contracts"},"misleading":{"section":13,"title":"Contracten die misleiden","href":"../learn/index.html#misleading"},"propositions":{"section":5,"title":"Ware dingen zeggen","href":"../learn/index.html#propositions"},"requires":{"section":4,"title":"Wat een functie nodig heeft: requires","href":"../learn/index.html#requires"},"old-new-now":{"section":4,"title":"Voor en na: now, old en new","href":"../learn/index.html#old-new-now"},"what-is-rattle":{"section":1,"title":"Wat Rattle is","href":"../learn/index.html#what-is-rattle"},"marks":{"section":4,"title":"Panics en eindeloze lussen","href":"../learn/index.html#marks"}};
+
+// The eight puzzles, without their words: those are in text/, under the same names.
+//
+// promises  What you can ask for. Each one is a function that says whether an answer keeps it.
+// ways      How the helper answers, the laziest way first and the honest one last.
+// inputs    What every promise and every way is really tried on. The first one is shown after a puzzle is solved.
+// brings    How to write an input and an answer, see write.js.
+// gives
+// lesson    The lesson of the course that goes on from here.
+
+const lastOf = (list) => list[list.length - 1];
+const sorted = (list) => [...list].sort((a, b) => a - b);
+const isSame = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const without = (list, others) => list.filter((x) => !others.includes(x));
+
+// Every list with the numbers from 0 to max, up to a length: allLists(1, 2) is [[], [0], [1], [0, 0], [0, 1], …]
+const allLists = (max, longest) => {
+  const all = [[]];
+  let ofLastLength = [[]];
+  for (let length = 1; length <= longest; length++) {
+    ofLastLength = ofLastLength.flatMap((list) => Array.from({ length: max + 1 }, (_, x) => [...list, x]));
+    all.push(...ofLastLength);
+  }
+  return all;
+};
+// Everything that you can take out of a list: subsets(['a', 'b']) is [[], ['a'], ['b'], ['a', 'b']]
+const subsets = (list) => list.reduce((sets, x) => [...sets, ...sets.map((set) => [...set, x])], [[]]);
+
+const atLeastAll = (list, answer) => list.every((x) => answer >= x);
+const isInList = (list, answer) => list.includes(answer);
+const isRightFor = (test) => (number, answer) => number !== test || answer === 2 * test;
+
+const ROUNDS = [
+  {
+    id: 'biggest',
+    lesson: 'ensures',
+    brings: 'list',
+    gives: 'number',
+    inputs: [[3, 9, 4], [7], [1000, 2], ...allLists(3, 4).slice(1)],
+    promises: { atLeast: atLeastAll, inList: isInList, bigger: (list, answer) => list.every((x) => answer > x) },
+    ways: { zero: () => 0, million: () => 1e6, first: (list) => list[0], honest: (list) => Math.max(...list) },
+  },
+  {
+    id: 'order',
+    lesson: 'weak-contracts',
+    brings: 'list',
+    gives: 'list',
+    inputs: [[2, 5, 2], [1000, 0], ...allLists(3, 4)],
+    promises: {
+      inOrder: (list, answer) => answer.every((x, i) => i === 0 || answer[i - 1] <= x),
+      asLong: (list, answer) => answer.length === list.length,
+      hasAll: (list, answer) => list.every((x) => answer.includes(x)),
+      sameNumbers: (list, answer) => isSame(sorted(list), sorted(answer)),
+    },
+    ways: {
+      untouched: (list) => list,
+      nothing: () => [],
+      zeros: (list) => list.map(() => 0),
+      upToThousand: () => Array.from({ length: 1001 }, (_, i) => i),
+      repeatLast: (list) => {
+        const once = sorted(new Set(list));
+        return list.map((_, i) => once[Math.min(i, once.length - 1)]);
+      },
+      honest: sorted,
+    },
+  },
+  {
+    id: 'guest',
+    lesson: 'weak-contracts',
+    brings: 'search', // a name and a list of names
+    gives: 'place', // the number of the name on the list, or 0 for “not there”
+    inputs: [
+      ['ben', ['ana', 'ben', 'cleo']],
+      ['dora', ['ana', 'ben', 'cleo']],
+      ...['ana', 'ben', 'dora'].flatMap((name) => subsets(['ana', 'ben', 'cleo']).map((list) => [name, list])),
+    ],
+    promises: {
+      hit: ([name, list], place) => place === 0 || list[place - 1] === name,
+      miss: ([name, list], place) => place !== 0 || !list.includes(name),
+      alwaysNumber: (input, place) => place !== 0,
+    },
+    ways: { notThere: () => 0, numberOne: () => 1, honest: ([name, list]) => list.indexOf(name) + 1 },
+  },
+  {
+    // Here the roles are swapped: you are the lazy one and pick a password that keeps the rules of a website
+    id: 'password',
+    lesson: 'misleading',
+    youAreLazy: true,
+    promises: {
+      long: (password) => password.length > 7,
+      capital: (password) => /\p{Lu}/u.test(password),
+      number: (password) => /\p{N}/u.test(password),
+      sign: (password) => /[^\p{L}\p{M}\p{N} ]/u.test(password),
+    },
+    picks: ['short', 'hard', 'common', 'goats'],
+    tooMuchWork: 'hard', // keeps all rules, but isn't lazy
+  },
+  {
+    id: 'bill',
+    lesson: 'propositions',
+    brings: 'bill', // dollars and friends
+    gives: 'payments', // what each friend pays
+    inputs: [
+      [10, 3],
+      [12, 4],
+      ...Array.from({ length: 21 }, (_, dollars) => [1, 2, 3, 4, 5].map((friends) => [dollars, friends])).flat(),
+    ],
+    promises: {
+      sum: ([dollars], payments) => payments.reduce((a, b) => a + b, 0) === dollars,
+      equal: (bill, payments) => new Set(payments).size === 1,
+      near: (bill, payments) => Math.max(...payments) - Math.min(...payments) <= 1,
+      notNegative: (bill, payments) => payments.every((dollars) => dollars >= 0),
+    },
+    ways: {
+      nobody: ([, friends]) => Array(friends).fill(0),
+      firstFriend: ([dollars, friends]) => Array.from({ length: friends }, (_, i) => (i === 0 ? dollars : 0)),
+      honest: ([dollars, friends]) =>
+        Array.from({ length: friends }, (_, i) => Math.floor(dollars / friends) + (i < dollars % friends ? 1 : 0)),
+    },
+  },
+  {
+    // Here you promise something about your list, and what the helper promises is fixed
+    id: 'empty',
+    lesson: 'requires',
+    brings: 'anyList',
+    gives: 'number',
+    inputs: [[3, 9, 4], [], ...allLists(3, 4)],
+    helperPromises: { atLeast: atLeastAll, inList: isInList },
+    promises: {
+      single: (list) => list.length < 2,
+      some: (list) => list.length > 0,
+      sorted: (list) => isSame(list, sorted(list)),
+    },
+    canBeAnswered: (list) => list.length > 0,
+    ways: { onlyOne: (list) => list[0], readLast: lastOf, honest: (list) => Math.max(...list) },
+  },
+  {
+    id: 'photos',
+    lesson: 'old-new-now',
+    brings: 'photos', // what is on the phone, and what is on the laptop
+    gives: 'photos',
+    inputs: [
+      [['beach', 'cat'], ['birthday']],
+      ...subsets(['beach', 'cat', 'birthday']).flatMap((phone) =>
+        subsets(['cat', 'birthday', 'snow']).map((laptop) => [phone, laptop]),
+      ),
+    ],
+    promises: {
+      arrived: ([phone], [, newLaptop]) => phone.every((photo) => newLaptop.includes(photo)),
+      stays: ([phone], [newPhone]) => phone.every((photo) => newPhone.includes(photo)),
+      gone: (before, [newPhone]) => newPhone.length === 0,
+      kept: ([, laptop], [, newLaptop]) => laptop.every((photo) => newLaptop.includes(photo)),
+      nothingNew: ([phone, laptop], [newPhone, newLaptop]) =>
+        [...newPhone, ...newLaptop].every((photo) => phone.includes(photo) || laptop.includes(photo)),
+    },
+    ways: {
+      nothing: (before) => before,
+      deleted: ([, laptop]) => [[], laptop],
+      copied: ([phone, laptop]) => [phone, [...laptop, ...without(phone, laptop)]],
+      replaced: ([phone]) => [[], phone],
+      extraPhoto: ([phone, laptop]) => [[], [...laptop, ...without(phone, laptop), 'foot']],
+      honest: ([phone, laptop]) => [[], [...laptop, ...without(phone, laptop)]],
+    },
+  },
+  {
+    id: 'twice',
+    lesson: 'what-is-rattle',
+    brings: 'number',
+    gives: 'number',
+    inputs: [7, 2, 10, 100, 1000, ...Array.from({ length: 200 }, (_, i) => i)],
+    promises: {
+      two: isRightFor(2),
+      even: (number, answer) => answer % 2 === 0,
+      ten: isRightFor(10),
+      every: (number, answer) => answer === number + number,
+      hundred: isRightFor(100),
+    },
+    // These promises only test one number. The helper learns the answers by heart.
+    tests: { two: 2, ten: 10, hundred: 100 },
+    ways: (tests) => {
+      const honest = (number) => number + number;
+      if (tests.length === 0) return { zero: () => 0, honest };
+      if (tests.length === 1) return { always: () => 2 * tests[0], honest };
+      return { byHeart: (number) => (tests.includes(number) ? 2 * number : 0), honest };
+    },
+  },
+];
+
+// The lazy helper: it keeps every promise you ask for, with as little work as possible.
+
+// The numbers that the chosen promises test, in the puzzle where promises can be tests
+const testsIn = (round, chosen) => chosen.filter((id) => id in (round.tests ?? {})).map((id) => round.tests[id]);
+
+// What the helper does with these promises: it takes the first way, the laziest one, that keeps all of them on every
+// input. ids: the promises that were chosen. The answer has an end:
+//   stuck  No way keeps them all. at: an input where even the honest way breaks a promise.
+//   trick  A lazy way is good enough. at: an input where you see it, gave and wanted: the two answers.
+//          Or you promised too much, and refused is a good input that the helper may now send back.
+//   won    Only an honest answer is left. at and gave: an example, spare: the promises you didn't need.
+function play(round, ids) {
+  const chosen = Object.keys(round.promises).filter((id) => ids.includes(id));
+  const ways = typeof round.ways === 'function' ? round.ways(testsIn(round, chosen)) : round.ways;
+  const honest = ways.honest;
+  const canBeAnswered = round.canBeAnswered ?? (() => true);
+
+  // Usually you choose what the helper has to keep. If its promises are fixed, you choose which inputs are allowed.
+  const yourPromises = chosen.map((id) => round.promises[id]);
+  const helperPromises = round.helperPromises ? Object.values(round.helperPromises) : yourPromises;
+  const allowed = round.helperPromises
+    ? round.inputs.filter((input) => yourPromises.every((keeps) => keeps(input)))
+    : round.inputs;
+  const isGood = (input, answer) => helperPromises.every((keeps) => keeps(input, answer));
+
+  const way = Object.keys(ways).find((name) => allowed.every((input) => isGood(input, ways[name](input))));
+  if (!way) return { end: 'stuck', chosen, at: allowed.find((input) => !isGood(input, honest(input))) };
+
+  const refused = round.inputs.find((input) => canBeAnswered(input) && !allowed.includes(input));
+  if (refused !== undefined) return { end: 'trick', chosen, way, refused };
+
+  const isHonest = (input) => JSON.stringify(ways[way](input)) === JSON.stringify(honest(input));
+  const at = allowed.find((input) => canBeAnswered(input) && !isHonest(input));
+  if (at !== undefined) return { end: 'trick', chosen, way, at, gave: ways[way](at), wanted: honest(at) };
+
+  const winsWithout = (id) => play(round, without(chosen, [id])).end === 'won';
+  const example = round.inputs[0];
+  return { end: 'won', chosen, way, at: example, gave: ways[way](example), spare: chosen.filter(winsWithout) };
+}
+
+// What the helper says about its answer. words: the words of this puzzle
+function sentenceFor(round, answer, words) {
+  if (answer.end === 'stuck') {
+    // The last chosen promise that asks too much gets the blame
+    const tooMuch = lastOf(answer.chosen.filter((id) => id in words.impossible));
+    return words.impossible[tooMuch ?? 'otherwise'];
+  }
+  const sentence = words.ways[answer.way];
+  return typeof sentence === 'function' ? sentence(testsIn(round, answer.chosen)) : sentence;
+}
+
+// Puts the inputs and the answers of the puzzles into words. The names are those after brings and gives in rounds.js.
+
+// T: the words for scripts from text/. lang: the language, for numbers such as 1,000
+function makeWriter(T, lang) {
+  const { guest, bill, photos } = T.rounds;
+  const number = (n) => n.toLocaleString(lang);
+  const inARow = (words) => words.join(T.comma);
+
+  const list = (numbers) => {
+    if (numbers.length === 0) return T.nothing;
+    if (numbers.length < 100) return inARow(numbers.map(number));
+    return inARow([...numbers.slice(0, 4).map(number), `… ${number(lastOf(numbers))}`]);
+  };
+  const photosOn = (ids) => inARow(ids.map((id) => photos.names[id])) || T.nothing;
+
+  return {
+    number,
+    list,
+    anyList: (numbers) => (numbers.length ? list(numbers) : T.empty),
+    search: ([id, ids]) =>
+      ids.length
+        ? guest.search(guest.names[id], inARow(ids.map((x) => guest.names[x])))
+        : guest.searchNobody(guest.names[id]),
+    place: (n) => (n === 0 ? guest.notThere : guest.place(n)),
+    bill: ([dollars, friends]) => bill.sum(dollars, friends),
+    payments: (dollars) => inARow(dollars.map((n) => bill.dollars(n))),
+    photos: ([phone, laptop]) => photos.places(photosOn(phone), photosOn(laptop)),
+  };
+}
+
+// What happens on the page. The builder puts everything into one script: the words T, LESSONS with the lessons that the
+// puzzles lead to, and then rounds.js, helper.js, write.js and this file.
+
+const root = document.documentElement;
+const find = (selector, within = document) => within.querySelector(selector);
+const findAll = (selector, within = document) => [...within.querySelectorAll(selector)];
+const escapeHtml = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const paragraph = (html, className) => `<p${className ? ` class="${className}"` : ''}>${html}</p>`;
+const write = makeWriter(T, root.lang);
+const wantsCalm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// What the browser remembers. Other pages of the site use the same storage, and it can be switched off.
+const storage = {
+  get(name) {
+    try {
+      return JSON.parse(localStorage.getItem('learn-rattle.' + name));
+    } catch {
+      return null;
+    }
+  },
+  set(name, value) {
+    try {
+      localStorage.setItem('learn-rattle.' + name, JSON.stringify(value));
+    } catch {}
+  },
+};
+const savedPuzzles = () => {
+  const saved = storage.get('game');
+  return Array.isArray(saved) ? saved.filter((id) => ROUNDS.some((round) => round.id === id)) : [];
+};
+
+let solved = new Set(savedPuzzles());
+let round = null; // the puzzle on the screen, or null at the end
+let last = null; // the last answer of the helper, as long as you haven't changed anything
+let wonAt = 0; // when, so that a double click doesn't skip the answer
+let openedAt = -10000;
+const picked = Object.fromEntries(ROUNDS.map(({ id }) => [id, []])); // which cards you chose, until you leave the page
+const sawTrick = {}; // the puzzles in which you have already seen a trick
+
+const wordsOf = ({ id }) => T.rounds[id];
+const numberOf = (round) => ROUNDS.indexOf(round) + 1;
+const chosen = () => picked[round.id].map((i) => Object.keys(round.promises)[i]);
+// The next puzzle that isn't solved yet. After the last one it goes on with the first one.
+const nextRound = () => {
+  const here = numberOf(round);
+  return [...ROUNDS.slice(here), ...ROUNDS.slice(0, here)].find(({ id }) => !solved.has(id));
+};
+
+// The picture: eyes and mouth of the helper, and of Rattle beside it
+const MOODS = {
+  asleep: { helper: ['shut', 'smile'], rattle: ['open', 'smile'] },
+  ready: { helper: ['open', 'smile'], rattle: ['open', 'smile'] },
+  trick: { helper: ['open', 'smile'], rattle: ['wide', 'o'] },
+  stuck: { helper: ['wide', 'o'], rattle: ['wide', 'flat'] },
+  won: { helper: ['open', 'flat'], rattle: ['open', 'smile'] },
+};
+function act(mood, sentence) {
+  const setFace = (figure, [eyes, mouth]) => {
+    figure.dataset.eye = eyes;
+    figure.dataset.m = mouth;
+  };
+  find('.stage').dataset.mood = mood;
+  findAll('.zz.w').forEach((helper) => setFace(helper, MOODS[mood].helper));
+  setFace(find('.ra.w'), MOODS[mood].rattle);
+  find('.bubble p').textContent = sentence;
+}
+
+// The board below the picture. rows: { name, value, mark }, where mark is 'good', 'bad' or nothing
+function showBoard(title, rows = [], notes = '') {
+  const isIdle = !rows.length && !notes;
+  for (const element of [find('.board'), find('.stage'), root]) element.classList.toggle('idle', isIdle);
+  const table = rows.map(
+    ({ name, value, mark }) =>
+      `<div${mark ? ` class="${mark}"` : ''}><dt>${name}</dt><dd>${escapeHtml(value)}</dd></div>`,
+  );
+  find('.board').innerHTML = `<h3>${title}</h3>${rows.length ? `<dl>${table.join('')}</dl>` : ''}${notes}`;
+}
+
+// The row of planks at the top
+function updatePlanks() {
+  for (const plank of findAll('.planks a')) {
+    const its = ROUNDS.find(({ id }) => '#' + id === plank.hash);
+    const isSolved = solved.has(its.id);
+    plank.classList.toggle('laid', isSolved);
+    plank.setAttribute('aria-label', (isSolved ? T.solvedPuzzle : T.puzzle)(numberOf(its), wordsOf(its).name));
+    if (its === round) plank.setAttribute('aria-current', 'step');
+    else plank.removeAttribute('aria-current');
+  }
+  root.classList.toggle('played', solved.size > 0);
+  find('.count').textContent = T.count(solved.size, ROUNDS.length);
+}
+
+function nameButton(text) {
+  find('.go').textContent = text;
+}
+
+// The speech bubble and the board keep their sizes while you choose, so that the promises don't jump away from your finger
+function holdSizes(on) {
+  for (const element of [find('.bubble'), find('.board')])
+    element.style.minHeight = on ? element.getBoundingClientRect().height + 'px' : '';
+}
+
+// Some words depend on who promises something: usually the helper, sometimes you, and once you are the lazy one
+const kindOf = (round) => (round.youAreLazy ? 'youAreLazy' : round.helperPromises ? 'youPromise' : 'usual');
+
+const cardsOf = (round) => {
+  const { picks, promises } = wordsOf(round);
+  return round.youAreLazy
+    ? round.picks.map((id) => picks[id].password)
+    : Object.keys(round.promises).map((id) => promises[id]);
+};
+const card = (text, i) => {
+  const isPicked = picked[round.id].includes(i);
+  return (
+    `<label class="card${round.youAreLazy ? ' typed' : ''}">` +
+    `<input type="${round.youAreLazy ? 'radio' : 'checkbox'}" name="card" value="${i}"${isPicked ? ' checked' : ''}>` +
+    `<span class="box" aria-hidden="true"></span><span>${escapeHtml(text)}</span></label>`
+  );
+};
+
+// Puts a puzzle on the screen. moveThere: somebody asked for it, so go to the top and tell a screen reader
+function openRound(newRound, moveThere) {
+  round = newRound;
+  root.dataset.view = 'round';
+  const words = wordsOf(round);
+  find('#name').textContent = words.name;
+  find('#wish').innerHTML = round.youAreLazy ? words.wish : T.wish(words.wish);
+  document.title = T.puzzle(numberOf(round), words.name);
+  find('.fair').hidden = !!round.youAreLazy;
+
+  const rules = Object.values(words.promises).map((rule) => `<li>${rule}</li>`);
+  find('.deal').innerHTML =
+    (words.given ? paragraph(words.given, 'about') : '') +
+    (round.youAreLazy ? `<ul class="given">${rules.join('')}</ul>` : '');
+  find('#ask').textContent = T.question[kindOf(round)];
+  find('.about.own').textContent = words.about ?? '';
+  find('.cards').innerHTML = cardsOf(round).map(card).join('');
+
+  holdSizes(false);
+  showBoard(T.board.empty);
+  waitForYou();
+  updatePlanks();
+  if (moveThere) {
+    openedAt = performance.now();
+    scrollTo(0, 0);
+    find('#name').focus({ preventScroll: true });
+  }
+}
+// Before you ask, and after you have changed your mind
+function waitForYou() {
+  last = null;
+  const kind = kindOf(round);
+  const hasPicked = picked[round.id].length > 0;
+  const usually = hasPicked ? T.helper.ready : T.helper.asleep;
+  act(hasPicked || round.youAreLazy ? 'ready' : 'asleep', kind === 'usual' ? usually : T.helper[kind]);
+  if (!find('.board').classList.contains('idle')) find('.board h3').textContent = T.board.lastAnswer;
+  nameButton(round.youAreLazy ? T.button.type : T.button.ask);
+  find('#say').textContent = '';
+}
+
+// The big button: ask, or go on if the puzzle is solved
+function pressButton() {
+  if (last?.end === 'won') {
+    if (performance.now() - wonAt > 600) location.hash = nextRound()?.id ?? 'end';
+    return;
+  }
+  holdSizes(false);
+  if (round.youAreLazy) {
+    typePassword();
+  } else {
+    last = play(round, chosen());
+    sawTrick[round.id] ||= last.end !== 'won';
+    act(last.end, sentenceFor(round, last, wordsOf(round)));
+    showAnswer(last);
+  }
+  readAloud();
+  if (last) scrollToAnswer();
+}
+
+function showAnswer({ end, at, gave, wanted, refused, spare }) {
+  const { brought, got } = wordsOf(round);
+  const input = (value) => ({ name: brought, value: write[round.brings](value) });
+  const answer = (value, mark) => ({ name: got, value: write[round.gives](value), mark });
+
+  if (end === 'won') {
+    win([input(at), answer(gave, 'good')], noteAbout(spare));
+  } else if (end === 'stuck') {
+    showBoard(T.board.stuck, [input(at), { name: got, value: T.board.impossible, mark: 'bad' }]);
+  } else if (refused !== undefined) {
+    const refusal = { name: got, value: T.board.refused, mark: 'bad' };
+    showBoard(T.board.trick, [input(refused), refusal], paragraph(T.promisedTooMuch));
+  } else {
+    const better = { ...answer(wanted, 'good'), name: T.board.wanted };
+    showBoard(chosen().length ? T.board.trick : T.board.noPromise, [input(at), answer(gave, 'bad'), better]);
+  }
+}
+
+// The puzzle where you are the lazy one
+function typePassword() {
+  const pick = round.picks[picked[round.id][0]];
+  if (!pick) {
+    act('ready', T.helper.pickOne);
+    return;
+  }
+  const { password, says } = wordsOf(round).picks[pick];
+  const isAccepted = Object.values(round.promises).every((keeps) => keeps(password));
+  if (!isAccepted) {
+    last = { end: 'trick' };
+    act('stuck', T.helper.notAccepted);
+    showBoard(T.board.tryAgain, [], paragraph(escapeHtml(says)));
+  } else if (pick === round.tooMuchWork) {
+    last = { end: 'trick' };
+    act('trick', T.helper.tooMuchWork);
+    showBoard(T.board.notLazy, [], paragraph(escapeHtml(says)));
+  } else {
+    last = { end: 'won' };
+    act('won', T.helper.lazier);
+    win([], paragraph(escapeHtml(says)));
+  }
+}
+
+function win(rows, notes) {
+  wonAt = performance.now();
+  solved = new Set([...savedPuzzles(), ...solved, round.id]); // another tab may have solved some too
+  storage.set('game', [...solved]);
+
+  const { learnt, word } = wordsOf(round);
+  const { section, title, href } = LESSONS[round.lesson];
+  const more = T.more(section, `<a href="${href}">${title}</a>`);
+  const trick = round.helperPromises ? T.seeTrickOfYours : T.seeTrick;
+  showBoard(
+    round.youAreLazy ? T.board.solvedLazily : T.board.solved,
+    rows,
+    notes +
+      paragraph(learnt, 'learnt') +
+      paragraph(`${word} ${more}`, 'word') +
+      (round.youAreLazy || sawTrick[round.id] ? '' : paragraph(trick)),
+  );
+  nameButton(nextRound() ? T.button.next : T.button.finish);
+  updatePlanks();
+}
+
+// Says which promises you didn't need, if there are any
+function noteAbout(spare) {
+  const quoted = (id) => escapeHtml(wordsOf(round).promises[id].replace(/[.。]$/, ''));
+  if (spare.length === 0) return '';
+  if (spare.length === 1) return paragraph(T.notNeeded(quoted(spare[0])));
+  return paragraph(
+    T.onlyNeeded(
+      chosen()
+        .filter((id) => !spare.includes(id))
+        .map(quoted),
+    ),
+  );
+}
+
+// One text for screen readers, instead of every change on the screen
+function readAloud() {
+  const rows = findAll('.board dl div').map((row) =>
+    T.aloud.row(find('dt', row).textContent, find('dd', row).textContent),
+  );
+  const notes = findAll('.board p').map((note) => note.textContent);
+  const helper = T.aloud.helper(find('.bubble p').textContent);
+  find('#say').textContent = [helper, find('.board h3').textContent, ...rows, ...notes].join(' ');
+}
+
+// Is the whole answer on the screen? If not, go to where it starts, or even to the wish if that fits too
+function scrollToAnswer() {
+  const box = (selector) => find(selector).getBoundingClientRect();
+  const buttonFloats = getComputedStyle(find('.dock')).position === 'fixed';
+  const screenEnd = buttonFloats ? box('.dock').top : innerHeight;
+  const wish = box('.wish').top;
+  const start = box('.bubble').top;
+  const end = box('.board').bottom;
+  if (start >= 0 && end <= screenEnd) return;
+  const wishFits = wish < start && end - wish < screenEnd - 16;
+  scrollTo({
+    top: Math.max(0, scrollY + (wishFits ? wish : start) - 10),
+    behavior: wantsCalm.matches ? 'instant' : 'smooth',
+  });
+}
+
+function showEnd() {
+  round = null;
+  root.dataset.view = 'end';
+  updatePlanks();
+  act('won', T.helper.end);
+  for (const helper of findAll('.zz.w')) helper.dataset.m = 'smile';
+  const { title, href } = LESSONS.marks;
+  showBoard(T.board.end, [], paragraph(`${T.end.trick} <a href="${href}">${title}</a>`));
+  holdSizes(false);
+  find('#say').textContent = '';
+  document.title = T.end.title;
+  scrollTo(0, 0);
+  find('#end-name').focus({ preventScroll: true });
+}
+
+// The address names the puzzle: puzzles/#guest. Without a name it is the first one that isn't solved.
+function openAddress(moveThere) {
+  const id = location.hash.slice(1);
+  const firstOpen = ROUNDS.find((round) => !solved.has(round.id));
+  if (id === 'end' && !firstOpen) return showEnd();
+  openRound(ROUNDS.find((round) => round.id === id) ?? firstOpen ?? ROUNDS[0], moveThere);
+  if (round.id === id) return;
+  try {
+    history.replaceState(null, '', '#' + round.id); // so that the Back button finds it again
+  } catch {}
+}
+
+// The course may have chosen another mode, and another tab may have solved a puzzle
+function readStorage() {
+  const mode = storage.get('theme');
+  if (mode === 'light' || mode === 'dark') root.dataset.theme = mode;
+  else delete root.dataset.theme;
+  solved = new Set(savedPuzzles());
+  updatePlanks();
+}
+
+find('.planks').innerHTML = ROUNDS.map(({ id }, i) => `<li><a href="#${id}">${write.number(i + 1)}</a></li>`).join('');
+find('.recap').innerHTML = ROUNDS.map((round) => `<li>${wordsOf(round).short}</li>`).join('');
+
+const form = find('form');
+form.addEventListener('change', () => {
+  picked[round.id] = findAll('input:checked').map((input) => Number(input.value));
+  holdSizes(true);
+  waitForYou();
+});
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  pressButton();
+});
+// Somebody who keeps Enter pressed doesn't race through the puzzles
+form.addEventListener('keydown', (event) => {
+  if (event.repeat && event.key === 'Enter') event.preventDefault();
+});
+// The second half of a double click on "Next puzzle" lands in the new puzzle, where nobody has chosen anything yet
+form.addEventListener('click', (event) => {
+  const tooSoon = event.detail > 1 ? 700 : 350; // detail is 0 for the keyboard
+  if (event.detail && performance.now() - openedAt < tooSoon) event.preventDefault();
+});
+find('.again').addEventListener('click', () => {
+  solved = new Set();
+  storage.set('game', []);
+  for (const id in picked) picked[id] = [];
+  location.hash = ROUNDS[0].id;
+});
+addEventListener('hashchange', () => openAddress(true));
+addEventListener('storage', readStorage);
+// The Back button can bring this page back just as you left it
+addEventListener('pageshow', (event) => {
+  if (event.persisted) readStorage();
+});
+openAddress(false);
+</script>
+</body>
+</html>

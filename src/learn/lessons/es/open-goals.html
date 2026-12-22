@@ -1,0 +1,53 @@
+<p class="goal">cerrar una meta difícil paso a paso y con calma.</p>
+
+<p>Una meta abierta no es un fracaso. Es lo normal mientras trabajas. Aquí tienes una rutina para enfrentarte a ella.</p>
+
+<h2>1. Lee la meta y dila con palabras sencillas</h2>
+
+<p>«El resultado tiene que ser igual al contador.» «Esta suma tiene que caber en un <code>u32</code>.»</p>
+
+<h2>2. Pregúntate si es verdadera</h2>
+
+<p>Lee los hechos que se muestran junto a ella. ¿Te creerías la meta, en papel, usando solo esos hechos?</p>
+
+<h2>3a. Si no, busca qué falta</h2>
+
+<table>
+<tr><th>El hecho que falta trata sobre…</th><th>Ponlo en…</th></tr>
+<tr><td>algo anterior a un bucle o de una vuelta previa</td><td>el invariante del bucle</td></tr>
+<tr><td>el resultado de una función que llamas</td><td>el <code>ensures</code> de esa función</td></tr>
+<tr><td>una entrada</td><td>tu propio <code>requires</code></td></tr>
+<tr><td>un valor de tu propio tipo</td><td>el invariante del tipo</td></tr>
+</table>
+
+<p>Y a veces no falta ningún hecho. El código está mal, y acabas de encontrar un fallo sin ejecutar nada.</p>
+
+<h2>3b. Si es verdadera, ayuda a la táctica</h2>
+
+<ul>
+<li>Añade un lema al conjunto de la táctica por defecto.</li>
+<li>Divide en casos, si el código tiene ramas.</li>
+<li>Enuncia el hecho intermedio con <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Lee los números</h2>
+
+<p>Cuando <code>omega</code> o <code>grind_qf</code> fallan, a menudo muestran valores para los que la meta es falsa. Pruébalos mentalmente en tu función.</p>
+
+<ul>
+<li><strong>¿Podrían darse esos valores de verdad?</strong> Entonces tienes un fallo, o tu contrato pide demasiado poco.</li>
+<li><strong>¿Son imposibles?</strong> Entonces falta un hecho que los descarte.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">No te hagas trampas</p>
+<p>Hay formas de hacer desaparecer una meta: una promesa más débil, un <code>requires</code> más estricto o <code>proved = False</code>. Cada una de ellas cambia <em>lo que se demuestra sobre tu programa</em>. Con <code>proved = False</code>, ya no se demuestra nada. Hazlo solo si eso es realmente lo que quieres.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> muestra <code>count = 900, length = 3</code> para una meta abierta. En tu bucle es imposible tener un contador de 900 para 3 elementos. ¿Qué significa eso?</question>
+<right>La demostración no sabe que <code>count</code> es como máximo la longitud. Añade eso al invariante.</right>
+<wrong>El código tiene un fallo. En algún sitio, <code>count</code> llega de verdad a 900 para una lista de 3.</wrong>
+<wrong><code>omega</code> se ha equivocado. Usa <code>grind</code> para esta meta, porque sabe más sobre listas.</wrong>
+<why>Tú sabes que es imposible, pero nadie se lo ha dicho a la demostración.</why>
+</quiz>

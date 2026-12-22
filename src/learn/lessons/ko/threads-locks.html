@@ -1,0 +1,49 @@
+<p class="goal">Rattle이 스레드에 대해 자동으로 증명해 주는 것과 더 많은 노력이 필요한 것을 구분할 수 있어요.</p>
+
+<p>스레드를 쓰면 프로그램이 여러 일을 동시에 처리할 수 있어요. 여기에는 고전적인 버그 두 가지가 따라와요.</p>
+
+<ul>
+<li><strong>데이터 경합(data race)</strong>: 두 스레드가 동시에 같은 메모리에 접근하고, 그중 적어도 하나가 값을 쓰는 상황이에요. Rattle의 검증된 프로그램에서는 이런 일이 일어날 수 없어요. 이건 공짜로 얻는 보장이에요.</li>
+<li><strong>교착 상태(deadlock)</strong>: 두 스레드가 서로를 영원히 기다리는 상황이에요. 이걸 막으려면 일이 더 필요해요.</li>
+</ul>
+
+<h2>교착 상태 막아내기</h2>
+
+<p>값을 감싸는 잠금인 일반 <code>Mutex</code>는 증명이 필요 없지만 교착 상태에 빠질 수 있어요. 반면 <code>Mutex&lt;T, Leveled&gt;</code>에는 <strong>레벨</strong>이라는 숫자를 붙일 수 있어요. 그런 다음 코드가 언제나 높은 레벨에서 낮은 레벨 순서로만 잠금을 얻는다는 것을 증명해요. 모두가 내리막길로만 가면 아무도 빙글빙글 돌며 서로를 기다릴 수 없거든요.</p>
+
+<p>두 스레드가 함께 숫자를 세는 테스트 프로그램의 일부예요.</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>그리고 <code>main</code>은 결과를 이렇게 약속해요.</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>이 약속이 무엇을 뜻하는지 생각해 보세요. 두 스레드가 어떤 순서로 섞여 실행되더라도 숫자가 하나도 빠지지 않고, 아무도 영원히 기다리지 않으며, 프로그램은 반드시 200으로 끝나요. 스레드가 실행될 수 있는 모든 순서를 다 시험할 수는 없기 때문에, 아무리 많이 테스트해도 이런 사실은 보일 수 없어요.</p>
+
+<p>대신 이 증명을 하려면 이 강좌에서 다루는 것보다 더 고급 도구가 필요해요.</p>
+
+<h2>Rust와의 차이점</h2>
+
+<p><code>lock()</code>과 <code>join()</code> 뒤에는 <code>unwrap()</code>이 필요 없어요. Rust에서는 다른 스레드가 패닉했을 때 이 호출들이 실패할 수 있어요. 하지만 Rattle에서는 패닉이 나면 프로그램 전체가 멈추기 때문에, 그 사실을 전해 들을 스레드가 남아 있지 않아요.</p>
+
+<quiz>
+<question>두 스레드가 각각 잠금 A와 B를 필요로 해요. 하나는 A를 먼저 얻고 B를 얻으며, 다른 하나는 B를 먼저 얻고 A를 얻어요. 어떤 일이 생길 수 있나요?</question>
+<right>교착 상태가 생겨요. 각자 잠금 하나씩을 쥔 채 상대방을 기다리게 돼요.</right>
+<wrong>데이터 경합이 생겨요. 두 스레드가 동시에 같은 위치에 값을 쓰게 돼요.</wrong>
+<wrong>아무 문제도 없어요. 잠금은 언제나 올바른 순서로 넘겨져요.</wrong>
+<why>레벨을 쓰면 두 순서 중 하나만 높은 쪽에서 낮은 쪽으로 가요. 나머지 하나는 증명할 수 없어서 빌드가 거부해요.</why>
+</quiz>

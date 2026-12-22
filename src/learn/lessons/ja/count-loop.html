@@ -1,0 +1,92 @@
+<p class="goal">数えるループの不変条件を書く。</p>
+
+<p>この関数は、しきい値を超える測定値の個数を数えます。その仕様である <code>above</code> は、<a href="#lists-recursion">第5章</a>に出てきたものです。</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>動きを見てみよう</h2>
+
+<p>測定値 5、12、9、20 と、しきい値 10 で試してみましょう。<code>count</code> はここまでに数えた数です。まだ残っている個数は仕様が教えてくれます。</p>
+
+<table>
+<tr><th>時点</th><th><code>count</code></th><th>残り</th><th>残りの <code>above 10</code></th><th>合計</th></tr>
+<tr><td>開始</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>5 の後</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>12 の後</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>9 の後</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>20 の後</td><td>2</td><td>なし</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>いちばん右の列は決して変わりません。<strong>これが不変条件です：</strong>ここまでに数えた数に、残っているものの個数を足すと、リスト全体の個数になります。</p>
+
+<h2>書いてみよう</h2>
+
+<p>不変条件は専用のファイルに書きます：</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>このクレートは <code>spikes</code> という名前なので、インポートにその名前が入っています。</li>
+<li><code>count_above-given</code> はコンパイラが作ったフォームで、<code>max-needs</code>（<a href="#goals-and-answers">第6章</a>）と似ています。<code>needs</code> は証明すべきこと、<code>given</code> はあなたが与えるもの（ここではループの不変条件）です。<code>{𝓁, _}</code> はそのままコピーしてください。</li>
+<li><code>loop-x</code> はループの名前です。<code>for</code> ループは、その変数（ここでは <code>x</code>）にちなんだ名前になります。</li>
+<li><code>λ now. …</code> は、その時点での変数の値（<code>now.count</code> や <code>now.limit</code> など）を教えてくれます。</li>
+<li><code>now.readings.now</code> には <code>now</code> が2回出てきますが、意味が異なります。1つ目はループ内のその時点です。2つ目は <code>.now</code>（<a href="#old-new-now">第4章</a>を参照）です。<code>readings</code> は参照であり、<code>.now</code> はその参照が指しているリストを表します。</li>
+<li><code>now.x-iterator</code> は、残っている要素のリストです。</li>
+</ul>
+
+<p><code>×</code> の後ろにもう1つ条件があります。ここまでの数に、残っている要素の<em>個数</em>を足した値が、リストの長さ以下であるという条件です。なぜこれが必要なのでしょうか？<code>count += 1</code> があるからです。これはプラス記号なので、Rattle は型に収まるかどうかを尋ねます。リストの長さはいつでも <code>usize</code> に収まるため、この条件があれば <code>count</code> が長さを超えないことが分かります。</p>
+
+<p>この2つの部分があれば、デフォルトのタクティクがすべてのゴールを証明してくれます。</p>
+
+<exercise>
+<h2>演習：片方を消すとどうなる？</h2>
+
+<ol>
+<li>2つ目の部分がないと、どのゴールが開いたまま残りますか？</li>
+<li>1つ目の部分がないと、どのゴールが開いたまま残りますか？</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code> に関するゴールです。<code>count</code> がリストの長さ以下であることが、タクティクに分からなくなるからです。</li>
+<li><code>returns</code> のゴールです。ループの後で <code>count</code> がリストとどう関係するのか、誰も分からなくなるからです。</li>
+</ol>
+
+<p>このように、不変条件の各部分にはそれぞれの役割があります。ゴールが開いているときは、どの部分がそれを助けるべきだったかを考えてみましょう。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>ループの終わりに <code>now.x-iterator</code> は空のリストになります。そのとき、不変条件の1つ目の部分は何を述べていますか？</question>
+<wrong><code>count</code> が 0 である</wrong>
+<wrong>何も述べない。不変条件はループの途中だけのものだから。</wrong>
+<right><code>count + 0</code> がリスト全体の個数に等しい</right>
+<why>仕様の1行目より <code>above limit []</code> は 0 になります。したがって <code>count</code> は、契約が約束した値そのものになります。</why>
+</quiz>

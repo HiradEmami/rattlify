@@ -1,0 +1,72 @@
+<p class="goal">找出两个循环的不变式。</p>
+
+<p>先看看这两个循环，自己试着找一找。</p>
+
+<exercise>
+<h2>练习：用大白话写出来</h2>
+
+<ol>
+<li>在 <code>small</code> 里，循环运行时关于 <code>kept</code> 你能说出什么？</li>
+<li>在 <code>find</code> 里，关于 <code>i</code> 之前的那些位置，你知道什么？</li>
+<li>在 <code>find</code> 里，什么在不断变小？</li>
+</ol>
+
+<hint>
+<p>第 1 题可以想想那个硬币罐：你已经放进去的，加上还没处理的。</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code> 后面接上剩余部分里所有小于上限的数字，就是完整的答案。</li>
+<li>这些位置里没有一个是 key。</li>
+<li>还没检查的位置数量：列表长度减去 <code>i</code>。</li>
+</ol>
+</solution>
+</exercise>
+
+<p>现在写成 AnTT。把每一行和你刚才的话对照一下：</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>（<code>-- the imports above</code> 代表上面那一大段导入语句。）</p>
+
+<h2>手动检查第一个不变式</h2>
+
+<p>假设列表是 7、2、9、4，上限是 5。完整的答案是 <code>[ 2, 4 ]</code>。</p>
+
+<table>
+<tr><th>时刻</th><th><code>kept</code></th><th>剩余部分里小于 5 的数</th><th>拼接结果</th></tr>
+<tr><td>开始</td><td>空</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>处理 7 之后</td><td>空</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>处理 2 之后</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>处理 9 之后</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>处理 4 之后</td><td>2, 4</td><td>空</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>最后一列从来没变过，所以每一轮不变式都成立。而且循环结束时，<code>kept</code> 就是最终答案。</p>
+
+<quiz>
+<question>为什么 <code>small</code> 没有度量？</question>
+<right>它是一个遍历列表的 <code>for</code> 循环，自己就会结束。</right>
+<wrong>它没有标 <code>#[total]</code>，所以没人关心它会不会结束。</wrong>
+<wrong>它返回一个 <code>Vec</code>，而返回 <code>Vec</code> 的函数总会结束。</wrong>
+<why><code>for</code> 循环通常不需要度量。但全函数里的 <code>while</code> 循环总是需要度量。</why>
+</quiz>

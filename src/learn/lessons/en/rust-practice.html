@@ -1,0 +1,61 @@
+<p class="goal">turn a function that can panic into one that returns <code>None</code>.</p>
+
+<p>Time to write something. You can do this in the <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Exercise: A total that never panics</h2>
+
+<p>This function adds up amounts in cents. With big amounts it panics in the Rust dialect, because the sum doesn't fit in a <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Change it so that it returns <code>Option&lt;u32&gt;</code>: the total if it fits, and <code>None</code> if it doesn't.</p>
+
+<hint>
+<p>Whole numbers in Rust have a method <code>checked_add</code>. <code>a.checked_add(b)</code> gives <code>Some(a + b)</code> if the sum fits, and <code>None</code> if not. And <code>?</code> works on an <code>Option</code> too.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>The header now tells the truth: there may be no total. But it still doesn't say <em>what</em> the number is. A version that always returns <code>None</code> has the same header. Saying what the result means is the job of a contract.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>What does the header <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> promise?</question>
+<wrong>That the result is the sum of the amounts</wrong>
+<wrong>That it returns <code>None</code> only when the sum is too big</wrong>
+<right>Only the kinds of values that go in and come out</right>
+<why>A type says what <em>kind</em> of value you get. A contract says <em>which</em> value.</why>
+</quiz>

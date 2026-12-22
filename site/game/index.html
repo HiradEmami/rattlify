@@ -1,0 +1,5538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stampede! A game about proofs</title>
+<meta name="description" content="Numbers storm down the road. Tap the ones that break the rule before they reach the bridge. Until 256 come at once, and only a proof can help.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&display=swap"></noscript>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&text=0123456789%2B,%3F%20&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&text=%E2%89%A2%E2%89%A1%E2%89%A4%C3%97&display=swap">
+<style>
+/* Colours and fonts. The same world as on the start page, at noon or at night.
+   The colours of everything that moves are in script/view.js and script/draw-runners.js. */
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --ink: #2b1038;
+  --soft: #5c4568;
+  --plum: #2b1038;
+  --gold: #ffc633;
+  --pink: #c4145f;
+  --wood: #e6ab66;
+  --head: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --bib: "Nunito", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+
+  /* the sky, and table mountains in front of it from far to near */
+  --sky-top: #4fb3ff;
+  --sky-bottom: #d9f2ff;
+  --far: #93bdf0;
+  --mid: #5a90df;
+  --near: #1f55b8;
+  --on-sky: #2b1038; /* text on the sky */
+
+  /* corners and notches of phones */
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#fff, #2a1438);
+    --ink: light-dark(#2b1038, #fff3f7);
+    --soft: light-dark(#5c4568, #d5bfe0);
+    --sky-top: light-dark(#4fb3ff, #1b1046);
+    --sky-bottom: light-dark(#d9f2ff, #6a3f9e);
+    --far: light-dark(#93bdf0, #4c3590);
+    --mid: light-dark(#5a90df, #3b2a78);
+    --near: light-dark(#1f55b8, #21154f);
+    --on-sky: light-dark(#2b1038, #fff);
+  }
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--bg:#2a1438;--ink:#fff3f7;--soft:#d5bfe0;--sky-top:#1b1046;--sky-bottom:#6a3f9e;--far:#4c3590;--mid:#3b2a78;--near:#21154f;--on-sky:#fff}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#2a1438;--ink:#fff3f7;--soft:#d5bfe0;--sky-top:#1b1046;--sky-bottom:#6a3f9e;--far:#4c3590;--mid:#3b2a78;--near:#21154f;--on-sky:#fff}}}
+/* The stylesheet of the game, after colours.css. The names --horizon, --bridge, --road-middle and --road-edge, and the
+   classes low, side and dark come from script/view.js, and data-mode from script/page.js. */
+
+/* somebody has chosen a theme in the course */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+/* Ra. The drawing has every eye and every mouth she can make, and shows one of each. */
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w[data-eye="open"] .e-open,
+.w[data-m="smile"] .m1 {
+  display: inline;
+}
+
+/* ---------- everything ---------- */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--near);
+  color: var(--ink);
+  font: 18px/1.4 var(--text);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  font-synthesis: none;
+  overflow-wrap: break-word; /* for the long words of other languages */
+}
+h1,
+h2 {
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ---------- the sky and the canvas ---------- */
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--horizon, 40%) + 1px);
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+.sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.night {
+  display: none;
+}
+:root.dark .night {
+  display: inline;
+}
+:root.dark .day {
+  display: none;
+}
+:root.dark .clouds {
+  opacity: 0.16;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---------- the bar at the top ---------- */
+#bar {
+  position: absolute;
+  inset: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) auto calc(10px + var(--safe-left));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--on-sky);
+  pointer-events: none;
+}
+#bar button,
+#bar a {
+  pointer-events: auto;
+}
+.round {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--plum);
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 0 0 2.5px var(--plum);
+}
+.round svg {
+  width: 24px;
+  height: 24px;
+}
+#mute[aria-pressed="false"] .on,
+#mute[aria-pressed="true"] .off {
+  display: none;
+}
+/* the other languages, on the first screen only */
+#languages {
+  position: relative;
+  pointer-events: auto;
+}
+#languages summary {
+  list-style: none;
+}
+#languages summary::-webkit-details-marker {
+  display: none;
+}
+.languages {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  z-index: 1;
+  display: grid;
+  width: max-content;
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  padding: 8px 6px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--plum);
+  font-weight: 600;
+  box-shadow: 0 0 0 2.5px var(--plum);
+}
+.languages > * {
+  min-height: 44px;
+  padding: 9px 16px;
+  text-decoration: none;
+}
+.languages a:hover {
+  text-decoration: underline;
+}
+.languages [aria-current] {
+  font-weight: 800;
+}
+#planks {
+  display: flex;
+  gap: 3px;
+}
+#planks i {
+  width: 15px;
+  height: 30px;
+  border-radius: 4px;
+  background: linear-gradient(#f0bd7e, #d99a52 80%, #8a5220 80%);
+  transition: opacity 0.3s;
+}
+#planks .gone {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--on-sky);
+  opacity: 0.45;
+}
+#planks .crack {
+  background:
+    linear-gradient(115deg, #0000 44%, #4a2508 44% 56%, #0000 56%), linear-gradient(#f0bd7e, #d99a52 80%, #8a5220 80%);
+}
+.points {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 900 28px/1 var(--head);
+}
+#mult {
+  background: var(--gold);
+  color: var(--plum);
+  border-radius: 9px;
+  padding: 3px 8px 4px;
+  font-size: 21px;
+}
+
+/* ---------- the sign, which hangs from two ropes ---------- */
+#sign {
+  position: absolute;
+  left: 50%;
+  top: calc(62px + var(--safe-top));
+  translate: -50%;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  text-align: center;
+  background: var(--wood);
+  color: var(--plum);
+  border-radius: 14px;
+  padding: 9px 10px 10px;
+  box-shadow: 0 5px 0 #8a5220;
+  pointer-events: none;
+}
+#sign::before,
+#sign::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 4px);
+  width: 5px;
+  height: 400px;
+  background: #ffe9b0;
+  left: 16%;
+  z-index: -1;
+}
+#sign::after {
+  left: auto;
+  right: 16%;
+}
+#sign h2 {
+  font-size: clamp(23px, 6.6vw, 30px);
+  margin-bottom: 7px;
+}
+
+/* ---------- code ---------- */
+.code {
+  direction: ltr;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: 9px;
+  background: #1b0a24;
+  color: #f6eefc;
+  text-align: left;
+  font: 500 clamp(12px, 3.6vw, 16px)/1.5 var(--mono);
+  font-variant-ligatures: none;
+  counter-reset: l;
+  overflow: hidden;
+}
+.code code {
+  display: block;
+  font: inherit;
+  counter-increment: l;
+  white-space: pre-wrap;
+  padding-left: 3.1em;
+  text-indent: -3.1em;
+}
+.code code::before {
+  text-indent: 0;
+  content: counter(l);
+  display: inline-block;
+  width: 1.1em;
+  margin-right: 0.8em;
+  text-align: right;
+  color: #a58db3;
+}
+.nb {
+  white-space: nowrap;
+}
+/* the kinds of pieces, see script/code.js */
+.c-k {
+  color: #ff8db0;
+  font-weight: 700;
+}
+.c-r {
+  color: #6fe3a8;
+  font-weight: 700;
+}
+.c-t {
+  color: #7cc8ff;
+}
+.c-n {
+  color: #ff9a5c;
+}
+.c-f {
+  color: #ffc633;
+}
+.c-o {
+  color: #c9b3d6;
+}
+.c-m {
+  color: #c9b3d6;
+  font-family: "STIX Two Math", "Cambria Math", var(--mono);
+  font-size: 1.12em;
+  line-height: 0;
+}
+/* a sign of mathematics in a sentence */
+.sym {
+  font:
+    600 1.25em/0 "STIX Two Math",
+    "Cambria Math",
+    sans-serif;
+}
+.wrong {
+  text-decoration: underline wavy #ff6b85 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- the list of the rule “place”: numbers in boxes, and the last ones fall off ---------- */
+.boxes {
+  direction: ltr;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.boxes span {
+  display: grid;
+  justify-items: center;
+  width: 34px;
+  transition:
+    transform 0.6s cubic-bezier(0.5, 0, 1, 0.6),
+    opacity 0.6s;
+}
+.boxes b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 26px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #2b103880;
+  color: #6b5477;
+  font-weight: 500;
+  font-size: 15px;
+}
+.boxes .off {
+  transform: translateY(70px) rotate(30deg);
+  opacity: 0;
+}
+/* how many good ones have crossed */
+.way {
+  display: flex;
+  gap: 3px;
+  height: 9px;
+  margin: 9px 1px 0;
+}
+.way i {
+  flex: 1;
+  border-radius: 4px;
+  background: #ffe9b0;
+}
+.way .in {
+  background: #0f7a3f;
+}
+
+/* ---------- Ra, who is the button, and what she says ---------- */
+#ra {
+  position: absolute;
+  inset-inline: calc(10px + var(--safe-left)) calc(6px + var(--safe-right));
+  bottom: calc(8px + var(--safe-bottom));
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+#prove {
+  pointer-events: auto;
+  flex: none;
+  position: relative;
+  width: 118px;
+  border: 0;
+  background: none;
+  padding: 0 0 4px;
+  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  touch-action: none;
+}
+#prove svg {
+  display: block;
+  width: 100px;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+#prove b {
+  display: none;
+  position: relative;
+  margin-top: -14px;
+  font: 900 22px/1 var(--head);
+  padding: 12px 14px 13px;
+  border-radius: 15px;
+  background: var(--gold);
+  color: var(--plum);
+  box-shadow: 0 5px 0 #8a5220;
+  white-space: nowrap;
+}
+/* Ra asks for the proof: a light behind the button */
+:root[data-ask] #prove::before {
+  content: "";
+  position: absolute;
+  inset: -14px -8px -10px;
+  border-radius: 40px;
+  background: #ffc63366;
+  z-index: -1;
+}
+/* the proof, part by part */
+#stamps {
+  display: grid;
+  grid-template-columns: repeat(5, 15px);
+  gap: 6px 0;
+  margin-top: -6px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: #fff;
+  position: relative;
+}
+#stamps i {
+  width: 15px;
+  height: 7px;
+  background: #dccbe6;
+}
+#stamps i:nth-child(5n + 1) {
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+#stamps i:nth-child(5n) {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+#stamps .in {
+  background: #1c9a56;
+}
+#prove:is(.full, .done) b {
+  display: block;
+}
+#prove:is(.full, .done) #stamps {
+  display: none;
+}
+#prove.done b {
+  background: #3ddc84;
+  box-shadow: 0 5px 0 #14713f;
+}
+#say {
+  flex: 0 1 420px;
+  margin: 0 0 26px;
+  padding: 11px 15px 12px;
+  background: #fff;
+  color: var(--plum);
+  border-radius: 16px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.28;
+  position: relative;
+  align-self: center;
+}
+#say::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(100% - 3px);
+  bottom: 16px;
+  border: 9px solid #0000;
+  border-inline-start: 13px solid #fff;
+  border-inline-end: 0;
+}
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.2;
+  padding: 14px 26px 15px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--pink);
+  color: #fff;
+  box-shadow: 0 5px 0 #0006;
+  cursor: pointer;
+  text-decoration: none;
+}
+.button.first {
+  background: var(--gold);
+  color: var(--plum);
+}
+.button:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #0006;
+}
+.plain {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  padding: 9px 4px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.switch::before {
+  content: "";
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 14px 14px, #fff 9px, #0000 10px), #7d6a88;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.switch[aria-pressed="true"]::before {
+  background: radial-gradient(circle at 32px 14px, #fff 9px, #0000 10px), #14713f;
+}
+/* the knob of a switch goes to the other side too */
+:root[dir="rtl"] .switch::before {
+  scale: -1 1;
+}
+
+/* ---------- the first screen ---------- */
+#title {
+  position: absolute;
+  left: 50%;
+  top: calc(7vh + var(--safe-top));
+  translate: -50%;
+  width: min(720px, 100%);
+  padding: 0 18px;
+  text-align: center;
+  color: var(--on-sky);
+  display: none;
+}
+#title h1 {
+  direction: ltr;
+  overflow-wrap: normal;
+  font-size: clamp(54px, min(17vw, 16vh), 132px);
+  color: var(--gold);
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 0.16em var(--plum);
+  paint-order: stroke fill;
+  transform: rotate(-3deg);
+}
+#title p {
+  font-size: clamp(19px, 5vw, 26px);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: clamp(12px, 3vh, 30px) auto clamp(12px, 2.4vh, 24px);
+  max-width: 24em;
+}
+#title p span {
+  white-space: nowrap;
+}
+:where(html:not(:lang(en))) #title p span {
+  white-space: normal;
+  display: inline-block;
+}
+#title .big {
+  font-size: clamp(26px, 7vw, 36px);
+  padding: 14px 52px 17px;
+  font-family: var(--head);
+  font-weight: 900;
+}
+#title .row {
+  justify-content: center;
+  margin-top: 16px;
+}
+#title #best {
+  margin: 8px auto 0;
+  font-size: 18px;
+}
+#foot {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 10px calc(18px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(18px + var(--safe-left));
+  display: none;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: #fff;
+  font-weight: 800;
+}
+#foot a {
+  min-height: 44px;
+  padding: 10px 14px 9px;
+  background: #1b0a24d9;
+  border-radius: 12px;
+  text-decoration: none;
+}
+#foot a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- cards ---------- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+#card {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom))
+    calc(14px + var(--safe-left));
+  background: #1b0a24a6;
+  overscroll-behavior: contain;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.sheet {
+  width: min(560px, 100%);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: clamp(18px, 4.5vw, 32px);
+  box-shadow:
+    0 0 0 8px #d99a52,
+    0 8px 0 8px #8a5220;
+  display: grid;
+  gap: 14px;
+  font-size: 19px;
+}
+.sheet h2 {
+  font-size: clamp(31px, 8.4vw, 46px);
+}
+.sheet .over {
+  font-weight: 800;
+  color: var(--soft);
+  margin-bottom: -12px;
+}
+.sheet .code {
+  font-size: clamp(11.5px, 3.6vw, 18px);
+  padding: 12px 16px 12px 8px;
+}
+.sheet p code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font: 500 0.92em var(--mono);
+  font-variant-ligatures: none;
+  white-space: nowrap;
+}
+.sheet .boxes {
+  justify-self: start;
+  margin: 0;
+}
+/* a number as the runners wear it */
+.bib {
+  direction: ltr;
+  overflow-wrap: normal;
+  display: inline-block;
+  min-width: 62px;
+  padding: 8px 12px;
+  text-align: center;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--plum);
+  box-shadow: inset 0 0 0 3px var(--plum);
+  font: 900 26px/1.05 var(--bib);
+}
+.samples {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+}
+.samples li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+}
+.samples span::before {
+  content: "✓ ";
+  content: "✓ "/"";
+}
+.samples .no span::before {
+  content: "✗ ";
+  content: "✗ "/"";
+}
+.samples .yes {
+  color: #0f6b3a;
+}
+.samples .no {
+  color: #b3123a;
+}
+:root.dark .samples .yes {
+  color: #a5f0c5;
+}
+:root.dark .samples .no {
+  color: #ffa5b8;
+}
+/* why the game is lost: the number, and the reason next to it */
+.because {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.25;
+}
+.stamped {
+  justify-self: start;
+  font: 900 clamp(24px, 7.4vw, 40px)/1 var(--head);
+  color: #0f6b3a;
+  border: 5px solid;
+  border-radius: 12px;
+  padding: 9px 14px 12px;
+  transform: rotate(-3deg);
+}
+.stamped.no {
+  color: #b3123a;
+}
+:root.dark .stamped {
+  color: #a5f0c5;
+}
+:root.dark .stamped.no {
+  color: #ffa5b8;
+}
+/* points and other results */
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 34px;
+}
+.sum dt {
+  color: var(--soft);
+  font-weight: 600;
+  font-size: 17px;
+}
+.sum dd {
+  font: 900 34px/1.1 var(--head);
+}
+/* two signs to choose from */
+.signs {
+  display: grid;
+  gap: 14px;
+}
+.signs button {
+  display: grid;
+  gap: 8px;
+  text-align: start;
+  border: 0;
+  border-radius: 16px;
+  background: var(--wood);
+  color: var(--plum);
+  padding: 13px 14px 12px;
+  box-shadow: 0 5px 0 #8a5220;
+  cursor: pointer;
+}
+.signs b {
+  font: 900 24px/1.1 var(--head);
+}
+.signs button > span {
+  font-weight: 800;
+}
+.signs .code {
+  font-size: clamp(11.5px, 3.4vw, 16px);
+}
+/* who has no mouse doesn’t need to read about keys, except if somebody has just used one */
+.keys {
+  color: var(--soft);
+}
+@media (hover: none) {
+  .keys:not(.on) {
+    display: none;
+  }
+}
+
+/* ---------- what can be seen at which moment ---------- */
+:root[data-mode="title"] #title {
+  display: block;
+}
+:root[data-mode="title"] #foot {
+  display: flex;
+}
+:root[data-mode="title"] :is(#pause, #planks, .points, #ra) {
+  display: none;
+}
+:root:not([data-mode="title"]) :is(#home, #languages) {
+  display: none;
+}
+:root[data-mode="title"] #mute {
+  margin-inline-start: auto;
+}
+:root:is([data-mode="title"], [data-mode="card"]) #sign {
+  visibility: hidden;
+}
+:root[data-mode="card"] #ra,
+:root:is([data-mode="card"], [data-mode="pause"]) #pause {
+  visibility: hidden;
+}
+
+/* ---------- how many have crossed in the big stampede ---------- */
+#steps {
+  display: none;
+  position: absolute;
+  top: calc(var(--bridge) + 8px);
+  left: var(--road-middle);
+  translate: -50%;
+  width: max-content;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #0e2f78d9;
+  color: #fff;
+  font: 400 26px/1.2 var(--head);
+  pointer-events: none;
+}
+:root[data-mode="big"] #steps:not(:empty) {
+  display: block;
+}
+
+/* ---------- wide screens: Ra stands beside the bridge, and what she says is above her ---------- */
+.side #ra {
+  inset-inline: calc(var(--road-edge) + 14px) calc(14px + var(--safe-right));
+  bottom: calc(100% - var(--bridge) - 12px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.side #prove {
+  width: 190px;
+}
+.side #prove svg {
+  width: 172px;
+}
+.side #prove b {
+  font-size: 30px;
+  padding: 15px 22px 17px;
+  margin-top: -20px;
+}
+.side #stamps {
+  grid-template-columns: repeat(5, 22px);
+  gap: 8px 0;
+  padding: 13px 15px;
+}
+.side #stamps i {
+  width: 22px;
+  height: 10px;
+}
+.side #say {
+  align-self: flex-start;
+  margin: 0;
+  flex: none;
+  max-width: min(100%, 360px);
+  font-size: 20px;
+}
+.side #say::after {
+  inset-inline-start: 60px;
+  bottom: auto;
+  top: calc(100% - 3px);
+  border: 10px solid #0000;
+  border-top: 15px solid #fff;
+  border-bottom: 0;
+}
+
+/* ---------- the size of the screen ---------- */
+/* tablets and computers: everything is larger, and the sign stands at the upper edge, between the buttons */
+@media (min-width: 700px) and (min-height: 541px) {
+  #sign {
+    top: 0;
+    padding: 16px 16px 14px;
+    border-radius: 0 0 18px 18px;
+  }
+  #sign::before,
+  #sign::after {
+    display: none;
+  }
+  #sign h2 {
+    font-size: clamp(28px, 3.4vw, 40px);
+    max-width: max(100vw - 548px, 296px); /* a longer title gets two lines and leaves the points free */
+    margin-inline: auto;
+  }
+  #bar {
+    inset-block-start: calc(14px + var(--safe-top));
+    inset-inline: calc(18px + var(--safe-left)) calc(18px + var(--safe-right));
+  }
+  .points {
+    font-size: 38px;
+  }
+  #mult {
+    font-size: 27px;
+  }
+  #planks i {
+    width: 19px;
+    height: 38px;
+  }
+  .round {
+    width: 52px;
+    height: 52px;
+  }
+  #say {
+    font-size: 20px;
+  }
+  .code {
+    font-size: 17px;
+  }
+  #title {
+    top: calc(6vh + var(--safe-top));
+  }
+}
+/* Leave room on either side of a long sign for the score and multiplier. */
+@media (min-width: 700px) and (max-width: 1000px) and (min-height: 541px) and (max-height: 699px) {
+  html:not(:lang(en)) .points {
+    font-size: 32px;
+  }
+}
+/* not wide enough for that: the sign hangs below the buttons again */
+@media (min-width: 700px) and (max-width: 1000px) and (min-height: 700px) {
+  #sign {
+    top: calc(70px + var(--safe-top));
+    border-radius: 14px;
+  }
+  #sign::before,
+  #sign::after {
+    display: block;
+  }
+  #sign h2 {
+    max-width: none;
+  }
+}
+/* narrow phones */
+@media (max-width: 430px) {
+  .points {
+    font-size: 22px;
+    gap: 6px;
+  }
+  #mult {
+    font-size: 18px;
+    padding: 3px 6px;
+  }
+  #planks {
+    gap: 2px;
+  }
+  #planks i {
+    width: 12px;
+    height: 27px;
+  }
+  #bar {
+    gap: 8px;
+  }
+}
+/* small phones: Ra is smaller, so that the road is long enough */
+@media (max-height: 660px) and (max-width: 699px) {
+  #prove {
+    width: 100px;
+  }
+  #prove svg {
+    width: 74px;
+  }
+  #stamps {
+    grid-template-columns: repeat(5, 13px);
+    gap: 5px 0;
+    padding: 8px 10px;
+  }
+  #stamps i {
+    width: 13px;
+    height: 6px;
+  }
+  #prove b {
+    font-size: 19px;
+    padding: 10px 11px 11px;
+  }
+  #say {
+    font-size: 16px;
+    padding: 8px 12px 9px;
+    margin-bottom: 6px;
+    align-self: flex-end;
+  }
+}
+/* ---------- a phone on its side: the road is on the right, with the sign, Ra and the title left of it ----------
+   The road stays where it is in all languages, and so does everything around it. So left and right are meant here,
+   and only the words run from right to left. */
+.low :is(#bar, #ra) {
+  direction: ltr;
+}
+.low[dir="rtl"] :is(#say, #prove b) {
+  direction: rtl;
+}
+.low #sign {
+  left: calc(10px + var(--safe-left));
+  translate: none;
+  top: calc(60px + var(--safe-top));
+  max-width: 40%;
+  padding: 7px 8px 8px;
+}
+.low #sign h2 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.low #sign .code {
+  font-size: 11.5px;
+  padding: 6px 10px 6px 4px;
+}
+.low .way {
+  height: 7px;
+  margin-top: 6px;
+}
+.low .boxes {
+  margin-top: 5px;
+}
+.low .boxes b {
+  height: 20px;
+}
+.low #ra {
+  left: calc(8px + var(--safe-left));
+  right: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(36%, 270px);
+  gap: 8px;
+}
+.low #prove {
+  width: 92px;
+}
+.low #prove svg {
+  width: 74px;
+}
+.low #prove b {
+  font-size: 19px;
+  padding: 9px 11px 10px;
+}
+.low #say {
+  font-size: 15px;
+  margin: 0;
+  padding: 6px 10px 7px;
+  border-radius: 12px;
+  align-self: flex-start;
+  flex: none;
+  max-width: 100%;
+}
+.low #say::after {
+  left: 40px;
+  right: auto;
+  bottom: auto;
+  top: calc(100% - 3px);
+  border: 7px solid #0000;
+  border-top: 10px solid #fff;
+  border-bottom: 0;
+}
+.low #title {
+  left: var(--safe-left);
+  translate: none;
+  width: 44%;
+  top: calc(5px + var(--safe-top));
+}
+.low #title h1 {
+  font-size: clamp(34px, 6.4vw, 64px);
+  margin: 6px 0 0 44px;
+}
+.low.back #title h1 + p {
+  display: none;
+}
+.low #title p {
+  font-size: 17px;
+  margin: 10px 0 12px;
+}
+.low #title :is(p:not(:empty), .plain) {
+  background: #2b1038e0;
+  color: #fff;
+  border-radius: 12px;
+  padding: 7px 12px;
+}
+.low #title p span {
+  white-space: normal;
+  display: inline;
+}
+.low #title .row {
+  gap: 8px;
+  margin-top: 10px;
+}
+.low.back #title .big {
+  margin-top: 12px;
+}
+.low.back #title .row {
+  flex-direction: column;
+}
+.low #title .big {
+  font-size: 26px;
+  padding: 9px 40px 12px;
+}
+.low #foot {
+  justify-content: left;
+  gap: 8px;
+  font-size: 15px;
+}
+/* with long words the title needs more height, so the links go to the right of it */
+@media (min-width: 481px) {
+  .low.crowded #foot {
+    left: 44%;
+  }
+}
+.low .sheet {
+  width: min(700px, 100%);
+  gap: 6px;
+  padding: 10px 22px 12px;
+  font-size: 17px;
+}
+.low .sheet .over {
+  display: none;
+}
+.low .sheet .button {
+  padding-block: 10px 11px;
+}
+.low .sheet h2 {
+  font-size: 30px;
+}
+.low .sheet .boxes {
+  font-size: 16px;
+}
+.low .sheet .boxes b {
+  height: 19px;
+}
+.low .signs {
+  grid-template-columns: 1fr 1fr;
+}
+.low .stamped {
+  font-size: 26px;
+}
+@media (max-height: 400px) {
+  .low #prove {
+    width: auto;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+  }
+  .low #prove svg {
+    width: 62px;
+  }
+  .low #stamps {
+    margin: 0;
+  }
+  .low #prove b {
+    margin: 0;
+  }
+  .low #sign {
+    top: calc(56px + var(--safe-top));
+  }
+  .low #title p {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+}
+@media (max-height: 345px) {
+  .low #say {
+    font-size: 14px;
+    line-height: 1.2;
+    padding: 5px 9px 6px;
+  }
+  html.low:not(:lang(en)) #ra {
+    width: 40%;
+    gap: 4px;
+  }
+  html.low:not(:lang(en)) #say {
+    text-wrap: wrap;
+  }
+  .low #title #best,
+  .low #sign code:first-child,
+  .low .sheet .boxes {
+    display: none;
+  }
+  .low #sign h2:has(~ .boxes) {
+    display: none;
+  }
+  .low #sign .code {
+    counter-reset: l 1;
+  }
+}
+@media (max-width: 480px) and (max-height: 345px) {
+  .low #title p {
+    display: none;
+  }
+  #foot {
+    left: auto;
+    flex-direction: column;
+    width: 50%;
+  }
+}
+
+/* ---------- very large screens ---------- */
+@media (min-width: 1700px) and (min-height: 900px) {
+  body {
+    font-size: 21px;
+  }
+  .sheet {
+    width: 680px;
+    font-size: 23px;
+  }
+  .sheet .code {
+    font-size: 21px;
+  }
+  .sheet h2 {
+    font-size: 56px;
+  }
+  .side #say {
+    font-size: 24px;
+    max-width: 440px;
+  }
+  #sign h2 {
+    font-size: 48px;
+  }
+  .code {
+    font-size: 21px;
+  }
+  .bib {
+    font-size: 32px;
+  }
+  .button {
+    font-size: 24px;
+  }
+}
+
+/* ---------- movement, except for people who asked their computer for less of it ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  #prove.full svg {
+    animation: jump 0.5s ease-in-out infinite alternate;
+  }
+  #prove.full b {
+    animation: beat 0.5s ease-in-out infinite alternate;
+  }
+  :root[data-ask] #prove b {
+    animation: beat 0.3s ease-in-out infinite alternate;
+  }
+  .sheet {
+    animation: drop 0.38s cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+  .stamped {
+    animation: stamp 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) 0.15s backwards;
+  }
+  #sign.jolt {
+    animation: jolt 0.5s;
+  }
+  .ra .tail {
+    transform-origin: -14px -15px;
+  }
+  #prove.done .tail,
+  #prove.full .tail {
+    animation: rattle 0.09s linear infinite alternate;
+  }
+  #mult.up {
+    animation: up 0.5s cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+  .clouds {
+    animation: drift 90s linear infinite alternate;
+  }
+  #title .big {
+    animation: beat 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes up {
+  30% {
+    transform: scale(1.8) rotate(-8deg);
+  }
+}
+@keyframes jump {
+  to {
+    transform: translateY(-12px);
+  }
+}
+@keyframes beat {
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-60px) rotate(-2deg);
+    opacity: 0;
+  }
+}
+@keyframes stamp {
+  from {
+    transform: rotate(-12deg) scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes jolt {
+  20% {
+    transform: rotate(3deg);
+  }
+  50% {
+    transform: rotate(-2.5deg);
+  }
+  80% {
+    transform: rotate(1deg);
+  }
+}
+@keyframes rattle {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(80px);
+  }
+}
+
+/* ---------- high contrast, no JavaScript, on paper ---------- */
+@media (forced-colors: active) {
+  #title h1 {
+    -webkit-text-stroke: 0;
+    color: CanvasText;
+  }
+  .switch::before,
+  .way i {
+    forced-color-adjust: none;
+  }
+  .button,
+  .round,
+  #prove b,
+  #stamps,
+  #sign,
+  .sheet,
+  .bib,
+  .signs button,
+  #say {
+    border: 2px solid;
+  }
+  #planks i,
+  #stamps i {
+    forced-color-adjust: none;
+  }
+}
+noscript {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 40px 24px;
+  display: block;
+}
+noscript h1 {
+  direction: ltr;
+  width: fit-content;
+}
+:root:not(.js) :is(#bar, #title, #ra, #sign) {
+  display: none !important;
+}
+@media print {
+  body {
+    position: static;
+  }
+  canvas,
+  #bar,
+  #ra {
+    display: none;
+  }
+}
+</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+</style>
+<script>
+document.documentElement.classList.add('js');
+try {
+  const theme = JSON.parse(localStorage.getItem('learn-rattle.theme'));
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+} catch {}
+</script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><svg viewBox="-600 -200 1200 202" preserveAspectRatio="xMidYMax slice"><g class="day"><circle cx="150" cy="-128" r="21" fill="#fffbe0"/><circle cx="150" cy="-128" r="31" fill="#fffbe0" opacity=".4"/></g><g class="night" fill="#fff"><circle cx="-520" cy="-170" r="1.1"/><circle cx="-430" cy="-120" r="1.70"/><circle cx="-350" cy="-178" r="2.3"/><circle cx="-270" cy="-140" r="1.1"/><circle cx="-190" cy="-186" r="1.70"/><circle cx="-110" cy="-150" r="2.3"/><circle cx="-40" cy="-182" r="1.1"/><circle cx="60" cy="-160" r="1.70"/><circle cx="130" cy="-188" r="2.3"/><circle cx="230" cy="-130" r="1.1"/><circle cx="310" cy="-176" r="1.70"/><circle cx="400" cy="-150" r="2.3"/><circle cx="500" cy="-182" r="1.1"/><circle cx="560" cy="-120" r="1.70"/><circle cx="-560" cy="-90" r="2.3"/><circle cx="180" cy="-100" r="1.1"/><circle cx="-300" cy="-84" r="1.70"/><path d="M152-146a19 19 0 1 0 13 32 16 16 0 1 1-13-32z" fill="#fff6cf"/></g>
+<g class="clouds"><path transform="translate(-150 -112) scale(0.9)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(-420 -140) scale(1.3)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(330 -118) scale(1.2)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(62 -78) scale(0.6)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/></g>
+<path d="M-640 3C-610 -24.59 -580 -35.64 -571 -44.84L-562 -89Q-490 -93 -418 -89L-409 -44.84C-400 -35.64 -370 -24.59 -340 3z" fill="var(--far)"/><path d="M-472 -91Q-445 -90.5 -418 -89L-409 -44.84C-400 -35.64 -370 -24.59 -340 3H-490C-454 -33.80 -484 -52.19 -472 -91z" fill="var(--mid)" opacity=".45"/><path d="M-330 3C-313 -12.6 -296 -18.84 -290.9 -24.04L-285.8 -49Q-245 -53 -204.2 -49L-199.1 -24.04C-194 -18.84 -177 -12.6 -160 3z" fill="var(--far)"/><path d="M-234.8 -51Q-219.5 -50.5 -204.2 -49L-199.1 -24.04C-194 -18.84 -177 -12.6 -160 3H-245C-224.6 -17.8 -241.6 -28.2 -234.8 -51z" fill="var(--mid)" opacity=".45"/><path d="M120 3C141 -16.8 162 -24.72 168.3 -31.32L174.6 -63Q225 -67 275.4 -63L281.70 -31.32C288 -24.72 309 -16.8 330 3z" fill="var(--far)"/><path d="M237.60 -65Q256.5 -64.5 275.4 -63L281.70 -31.32C288 -24.72 309 -16.8 330 3H225C250.2 -23.40 229.2 -36.6 237.60 -65z" fill="var(--mid)" opacity=".45"/><path d="M330 3C360 -29.4 390 -42.36 399 -53.16L408 -105Q480 -109 552 -105L561 -53.16C570 -42.36 600 -29.4 630 3z" fill="var(--far)"/><path d="M498 -107Q525 -106.5 552 -105L561 -53.16C570 -42.36 600 -29.4 630 3H480C516 -40.2 486 -61.8 498 -107z" fill="var(--mid)" opacity=".45"/><path d="M-190 3C-179 -7.19 -168 -11.28 -164.7 -14.68L-161.4 -31Q-135 -35 -108.6 -31L-105.3 -14.68C-102 -11.28 -91 -7.19 -80 3z" fill="var(--mid)"/><path d="M-128.39 -33Q-118.5 -32.5 -108.6 -31L-105.3 -14.68C-102 -11.28 -91 -7.19 -80 3H-135C-121.8 -10.60 -132.8 -17.4 -128.39 -33z" fill="var(--near)" opacity=".45"/><path d="M60 3C69 -4.8 78 -7.92 80.7 -10.52L83.4 -23Q105 -27 126.6 -23L129.3 -10.52C132 -7.92 141 -4.8 150 3z" fill="var(--mid)"/><path d="M110.4 -25Q118.5 -24.5 126.6 -23L129.3 -10.52C132 -7.92 141 -4.8 150 3H105C115.8 -7.4 106.80 -12.6 110.4 -25z" fill="var(--near)" opacity=".45"/><path d="M-520 3C-507 -9 -494 -13.8 -490.1 -17.8L-486.2 -37Q-455 -41 -423.8 -37L-419.9 -17.8C-416 -13.8 -403 -9 -390 3z" fill="var(--mid)"/><path d="M-447.2 -39Q-435.5 -38.5 -423.8 -37L-419.9 -17.8C-416 -13.8 -403 -9 -390 3H-455C-439.4 -13 -452.4 -21 -447.2 -39z" fill="var(--near)" opacity=".45"/><path d="M440 3C452 -7.79 464 -12.12 467.6 -15.71L471.2 -33Q500 -37 528.8 -33L532.4 -15.71C536 -12.12 548 -7.79 560 3z" fill="var(--mid)"/><path d="M507.2 -35Q518 -34.5 528.8 -33L532.4 -15.71C536 -12.12 548 -7.79 560 3H500C514.4 -11.4 502.4 -18.59 507.2 -35z" fill="var(--near)" opacity=".45"/></svg></div>
+<canvas role="img" aria-label="The road to the bridge, with numbered runners"></canvas>
+<div id="sign"></div>
+<div id="steps" aria-hidden="true"></div>
+<div id="bar"><a id="home" class="round" href="../index.html" aria-label="Start page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500"/></svg></a><button type="button" id="pause" class="round" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg></button><div id="planks" role="img"></div><div class="points"><span id="mult" hidden></span><span id="score"></span></div><button type="button" id="mute" class="round" data-act="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button><details id="languages"><summary class="round" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3.500 9.500h17m-17 5h17M12 3q-8 9 0 18 8-9 0-18"/></svg></summary><nav class="languages" aria-label="Language"><span lang="en" dir="ltr" aria-current="true">English</span> <a lang="nl" hreflang="nl" dir="ltr" href="../nl/game/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../fr/game/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../es/game/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../pt/game/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../ru/game/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../ar/game/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../fa/game/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../ko/game/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../ja/game/index.html">日本語</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../zh/game/index.html">简体中文</a></nav></details></div>
+<main id="title">
+<h1>Stampede!</h1>
+<p>Tap the numbers that break the rule, <span>before they reach the bridge.</span></p>
+<button type="button" class="button first big" data-act="play">Play</button>
+<div class="row"><button type="button" data-act="slow" class="plain switch" aria-pressed="false">Slower runners</button><button type="button" data-act="straight" id="straight" class="plain" hidden>Endless rounds</button></div>
+<p id="best"></p>
+</main>
+<nav id="foot" aria-label="Other pages"><a href="../puzzles/index.html">Quiet puzzles instead</a><a href="../index.html">Start page</a></nav>
+<div id="ra"><p id="say" role="status" hidden></p><button type="button" id="prove" data-act="prove" aria-disabled="true"><svg viewBox="-42 -68 78 72" aria-hidden="true"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.50"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.50" rx="3.70"/><rect x="-32" y="-47" width="8.50" height="7" rx="3.50"/><rect x="-31" y="-52" width="6.50" height="6" rx="3"/></g></g></g><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin2"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin2)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.50h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.50"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></svg><b>Prove it!</b><span id="stamps" aria-hidden="true"></span></button></div>
+<div id="card" role="dialog" aria-labelledby="card-name" hidden></div>
+<noscript><h1>Stampede!</h1><p>This game needs JavaScript, and it’s switched off in your browser.</p><p><a href="../index.html">Go to the start page</a></p></noscript>
+<script>
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+sound: "Sound",
+slower: "Slower runners",
+best: ((score) => `Your best score is ${score}.`),
+prove: {
+button: "Prove it!",
+done: "Proved",
+ready: "Prove it",
+notReady: ((written, all) => `Prove it. ${written} of ${all} parts of the proof are written`)
+},
+planks: ((left, all) => `${left} of ${all} planks left`),
+across: ((n) => `${n} across`),
+rules: {
+small: {
+title: ((n) => `Smaller than ${n}`),
+road: ((n) => `under ${n}`),
+no: ((x, n) => `${x} isn’t smaller than ${n}.`),
+yes: ((x, n) => `${x} is smaller than ${n}.`),
+explain: ((n) => `x is the number on a runner. The bridge needs x to be smaller than ${n}.`)
+},
+upto: {
+title: ((n) => `${n} or smaller`),
+road: ((n) => `up to ${n}`),
+no: ((x, n) => `${x} is bigger than ${n}.`),
+yes: ((x, n) => `${x} is smaller than ${n}.`),
+allowedNow: ((n) => `${n} is allowed now.`),
+equal: ((n) => `${n} isn’t bigger than ${n}.`),
+explain: ((n) => `≤ means “smaller or equal”, so ${n} may cross too.`)
+},
+not: {
+title: ((n) => `Any number except ${n}`),
+road: ((n) => `not ${n}`),
+no: ((n) => `${n} is the only number that may not cross.`),
+yes: ((x, n) => `${x} isn’t ${n}.`),
+explain: ((n) => `≢ means “is not”. Only ${n} has to stay out.`)
+},
+even: {
+title: "Only even numbers",
+road: "even",
+no: ((x) => `${x} is odd.`),
+yes: ((x) => `${x} is even.`),
+explain: "Even numbers end in 0, 2, 4, 6 or 8. % is the rest after dividing: 7 % 2 is 1, and 8 % 2 is 0. ≡ means “is equal to”."
+},
+tens: {
+title: "Only 0, 10, 20 …",
+road: "0, 10, 20 …",
+no: ((x, digit) => `${x} ends in ${digit}, not in 0.`),
+yes: ((x) => `${x} ends in 0.`),
+zero: "0 % 10 is 0.",
+explain: "These numbers end in 0. % is the rest after dividing: 25 % 10 is 5, and 30 % 10 is 0. ≡ means “is equal to”."
+},
+between: {
+title: ((a, b) => `From ${a} to ${b}`),
+road: ((a, b) => `${a} to ${b}`),
+tooSmall: ((x, a) => `${x} is smaller than ${a}.`),
+tooBig: ((x, b) => `${x} is bigger than ${b}.`),
+yes: ((x, a, b) => `${x} is from ${a} to ${b}.`),
+explain: "× between two rules means “and”. Both have to be true."
+},
+place: {
+title: ((last) => `Places 0 to ${last}`),
+road: ((last) => `0 to ${last}`),
+no: ((i, last) => `There’s no place ${i}, the last one is ${last}.`),
+yes: ((i) => `Place ${i} is in the list.`),
+explain: ((count, last) => {
+          const inWords = { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven' }[count];
+          return `A runner has a place number, the bold one under a box. We count from 0, so the last of ${inWords} places is ${last}.`;
+        })
+},
+sum: {
+title: "Together, 255 or less",
+road: "up to 255",
+no: ((a, b, sum) => `${a} + ${b} is ${sum}, more than 255.`),
+yes: ((a, b, sum) => `${a} + ${b} is only ${sum}.`),
+explain: "Each runner has two numbers. A u8 ends at 255, so if a + b is more, it doesn’t fit."
+},
+order: {
+title: "The first isn’t bigger",
+road: "low, high",
+no: ((a, b) => `${a} is bigger than ${b}.`),
+yes: ((a, b) => `${a} is smaller than ${b}.`),
+equal: ((a) => `${a} and ${a} are equal, and that’s fine.`),
+explain: "Each runner has two numbers, low and high. ≤ lets equal ones through."
+},
+nobody: {
+title: "Smaller than 0",
+road: "under 0",
+no: ((x) => `${x} isn’t smaller than 0. Nobody is.`),
+explain: "Think before you tap. Who may cross here?",
+after: "Nobody could cross. A rule that nobody can keep is useless, even with a perfect proof."
+},
+everybody: {
+title: "255 or smaller",
+road: "up to 255",
+yes: ((x) => `${x} is fine. A u8 is never bigger than 255.`),
+explain: "Think before you tap. x is a u8, so it’s from 0 to 255.",
+after: "Everybody may cross: a u8 is never bigger than 255. That rule asked for nothing."
+}
+},
+pops: {
+close: ((points) => `Close! +${points}`),
+saved: ((points) => `Phew! +${points}`),
+double: ((points) => `Double! +${points}`),
+strike: ((points) => `Strike! +${points}`),
+oops: "Oops!",
+lazy: ((points) => `Good enough! +${points}`),
+turnBack: ((n, points) =>
+        plural('en', n, { one: `${n} turns back! +${points}`, other: `${n} turn back! +${points}` }))
+},
+say: {
+stop42: {
+tap: "Stop 42! Tap it.",
+keys: "Stop 42! Press ↓."
+},
+let3Cross: "Yes! Now 3. It’s smaller than 10, so let it cross.",
+keep3: "No, let 3 cross! It’s smaller than 10.",
+lessonDone: "Good! Every hit gives me time to write a proof. Stop the bad ones!",
+waves: ["Tap everyone who breaks the rule!", "Hit them on the yellow strip for more points!", "The one you hit knocks over the bad ones behind it.", "Look at the last digit.", "Careful, some of them change lanes."],
+proofAsGift: "My proof is ready! And here they come …",
+tooMany: {
+tap: "Too many! Press “Prove it”.",
+keys: "Too many! Press the space bar."
+},
+proofReady: {
+tap: "My proof is ready. Press “Prove it”!",
+keys: "My proof is ready. Press the space bar!"
+},
+proofStillReady: {
+tap: "My proof is still ready. Press “Prove it”!",
+keys: "My proof is still ready. Press the space bar!"
+},
+proved: "Proved! Only good numbers get past the new “if”. Tap them for extra points!",
+sorry: ((number, why) => `Sorry, ${number}! ${why}`),
+unchecked: ((why) => `The bridge doesn’t check. ${why}`),
+hidden: "Wait! I can’t see the number yet.",
+lazy: ((points) => `That slow one was allowed. ${points} points for waiting!`),
+boxesFell: ((last) => `Boxes fell off! Now the last place is ${last}.`),
+wellDone: ["Well done!", "Nice work!", "The bridge is still there!"],
+didNotLook: "See? I didn’t look at a single one of them.",
+mendedPlank: "I mended a plank for you.",
+mendedCracks: "I fixed the cracks.",
+mendedRound: "No mistakes! So I mended something.",
+allAtOnce: "All 256 at once! Quick, tap!",
+smallerThan200: ((x) => `${x} is smaller than 200!`),
+stop: ((caught) => `Stop! You caught ${caught} of 56. Nobody can do this by hand. Prove it!`),
+openRoad: "Proved! The “if” sends the bad ones home. Nobody has to watch."
+},
+cards: {
+sign: {
+over: "The bridge needs",
+mayCross: "May cross",
+tapIt: "Tap it!",
+keys: "Keys: ← ↓ → hit the first runner in a lane. Space is “Prove it”.",
+go: "Go!"
+},
+pause: {
+title: "Paused",
+rules: "Tap the runners that break the rule. You get the most points on the yellow strip. A wrong tap cracks a plank.",
+proof: "Every hit gives Ra time to write a proof. When it’s ready, press “Prove it”.",
+keys: "Keys: ← ↓ → hit the first runner in a lane. Space is “Prove it”, P is pause.",
+goOn: "Go on",
+stop: "Stop this game"
+},
+lost: {
+title: "The bridge is gone",
+tappedGoodOne: ((why) => `You tapped a good one. ${why}`),
+again: ((wave) => `Try wave ${wave} again`),
+back: "Back to the beginning",
+newBest: ((round) => `New best score! You reached round ${round}.`),
+notBest: ((round, missing, points) =>
+          plural('en', missing, {
+            one: `You reached round ${round}. Only ${points} point more, and it’s a new best!`,
+            other: `You reached round ${round}. Only ${points} points more, and it’s a new best!`,
+          })),
+playAgain: "Play again"
+},
+big: {
+ready: "You’re good at this! But a u8 can be any number from 0 to 255, and now all 256 come <strong>at once<\/strong>.",
+start: "Bring them on!"
+},
+fail: {
+stamp: "This doesn’t build",
+why: "<code>cross<\/code> needs <code>x &lt; 200<\/code>, and whoever calls it has to make sure of that. <code>stampede<\/code> doesn’t: it takes any x. So the build stops, and a program like this never starts.",
+check: "Check it first with “if”"
+},
+builds: {
+stamp: "This builds",
+why: "Inside the <code>if<\/code>, x is always smaller than 200. That’s the reason, and the proof needs it only once for all 256 numbers, before anybody runs.",
+open: "Open the road!"
+},
+end: {
+title: "All 200 made it!",
+missed: ((watched, missed) => {
+          const runners = plural('en', watched, { one: `${watched} runner`, other: `${watched} runners` });
+          const badOnes = plural('en', missed, { one: `${missed} bad one`, other: `${missed} bad ones` });
+          return `You watched ${runners} by hand and let ${badOnes} through.`;
+        }),
+stopped: ((watched, stopped) => {
+          const runners = plural('en', watched, { one: `${watched} runner`, other: `${watched} runners` });
+          const goodOnes = plural('en', stopped, { one: `${stopped} good one`, other: `${stopped} good ones` });
+          return `You watched ${runners} by hand and missed none, but you stopped ${goodOnes}.`;
+        }),
+perfect: ((watched) => {
+          const runners = plural('en', watched, { one: `${watched} runner`, other: `${watched} runners` });
+          return `You watched ${runners} by hand and missed none. Great eyes!`;
+        }),
+caughtAll: "You even caught all 56 bad ones in the last round. Wow! With the “if” nobody has to.",
+caughtSome: ((caught, rest) =>
+          `In the last round you caught ${caught} of the 56 bad ones. The “if” sent the other ${rest} home, and nobody had to watch.`),
+caughtNone: "In the last round the “if” sent all 56 bad ones home, and nobody had to watch.",
+proof: ((lastRound) =>
+          `${lastRound} Ra proved it before anybody ran. The same proof would work for billions of runners.`),
+inARow: "Most in a row",
+keepGoing: "Keep going",
+learn: "Learn Rattle"
+},
+pick: {
+over: ((round) => `Round ${round}`),
+title: "Which sign do you want?",
+faster: "It gets faster every round. After a round without a mistake, I mend a plank.",
+normal: "Normal points",
+double: "Double points",
+stop: "Stop here"
+},
+score: "Score",
+bestScore: "Your best score"
+},
+copy: {
+button: "Copy my result",
+done: "Copied",
+failed: "Copying didn’t work",
+lost: ((score, round, number) =>
+        `I got ${score} points and reached round ${round} in Stampede! Then ${number} got me. Can you beat me?`),
+won: ((watched, missed) =>
+        `I watched ${watched} runners in Stampede! and missed ${missed}. The proof watched none of them and missed none.`)
+}
+};
+const LINKS = {
+learn: "../learn/index.html"
+};
+const LAZY_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -75 100 85\" width=\"400\" height=\"340\"><style>.zz{--c:#2fa866;--cd:#14713f;--cl:#a5efc4}.e-wide,.e-shut,.m2,.m3{display:none}<\/style><g class=\"w zz\" data-eye=\"open\" data-m=\"smile\" stroke-linecap=\"round\" fill=\"none\"><path class=\"leg\" d=\"M-5-13V-2\" stroke=\"var(--cd)\" stroke-width=\"6\"/><ellipse class=\"ft\" cx=\"-3\" cy=\"-2\" rx=\"6.50\" ry=\"3.50\" fill=\"var(--cd)\"/><path class=\"leg\" d=\"M6-13V-2\" stroke=\"var(--c)\" stroke-width=\"6\"/><ellipse class=\"ft\" cx=\"8\" cy=\"-2\" rx=\"6.50\" ry=\"3.50\" fill=\"var(--c)\"/><g class=\"bod\"><clipPath id=\"skin1\"><path d=\"M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z\"/><\/clipPath><path d=\"M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z\" fill=\"var(--c)\"/><g clip-path=\"url(#skin1)\"><path d=\"M-20-12Q10-8 12-50H30V0H-20z\" fill=\"var(--cd)\" opacity=\".55\"/><\/g><path d=\"M-12.50-27a13 13 0 0 1 6-13\" stroke=\"var(--cl)\" stroke-width=\"3.50\"/><g class=\"e-open\"><circle cx=\"3\" cy=\"-31\" r=\"5.50\" fill=\"#fff\"/><circle cx=\"14\" cy=\"-31\" r=\"4.80\" fill=\"#fff\"/><circle cx=\"4.60\" cy=\"-30.50\" r=\"2.50\" fill=\"#1b0a24\"/><circle cx=\"15\" cy=\"-30.50\" r=\"2.40\" fill=\"#1b0a24\"/><\/g><g class=\"e-wide\"><circle cx=\"3\" cy=\"-32\" r=\"7.50\" fill=\"#fff\"/><circle cx=\"15\" cy=\"-32\" r=\"6.50\" fill=\"#fff\"/><circle cx=\"4\" cy=\"-29\" r=\"2.20\" fill=\"#1b0a24\"/><circle cx=\"15.50\" cy=\"-29\" r=\"2.20\" fill=\"#1b0a24\"/><\/g><path class=\"e-shut\" d=\"M-2-31q5 5 9 0M11-31q4 4 7 0\" stroke=\"#241f63\" stroke-width=\"2.50\"/><path class=\"m m1\" d=\"M4-21q4 4 8 0\" stroke=\"#1b0a24\" stroke-width=\"2.50\"/><ellipse class=\"m m2\" cx=\"9\" cy=\"-19\" rx=\"3\" ry=\"4\" fill=\"#1b0a24\"/><path class=\"m m3\" d=\"M4-19h8\" stroke=\"#1b0a24\" stroke-width=\"2.50\"/><g class=\"mask\"><path class=\"s1\" d=\"M-14-42.40 12-41.20\" stroke=\"#3b1a5c\" stroke-width=\"3\"/><path d=\"M-9-48.50q6.50-2.50 11 1 2 1.60 4 .4 4.50-3 10-.4 3 2.50 1.60 6.50-2 5-7 4.20-3.40-.8-4.60-3.20-1-1.60-2.40.2-2.60 4-7.60 3.60-5.60-.8-6.80-5.60-.6-5 1.80-6.70z\" fill=\"#7a3fb0\"/><path d=\"M-7-43q3.50 2.60 7 .4M9-42.30q3 2 5.60 0\" stroke=\"#e9d3ff\" stroke-width=\"1.60\"/><\/g><path d=\"M-3-21q-4 6-1 10\" stroke=\"var(--cl)\" stroke-width=\"6\"/><\/g><\/g><\/svg>";
+// Small tools that all the other parts use.
+const $ = (selector) => document.querySelector(selector);
+const root = document.documentElement;
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d');
+
+// Some people ask their computer for less motion. They get no shaking and less confetti.
+const lessMotion = matchMedia('(prefers-reduced-motion:reduce)');
+
+/* ---------- numbers ---------- */
+const TAU = Math.PI * 2; // a whole turn
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+// What lies between two numbers: mix(10, 20, 0.5) is 15
+const mix = (from, to, share) => from + (to - from) * share;
+
+/* ---------- luck ---------- */
+// chance(0.2) is true in one of five cases
+const chance = (share) => Math.random() < share;
+const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+const randomOf = (list) => list[Math.floor(Math.random() * list.length)];
+function shuffle(list) {
+  const mixed = [...list];
+  for (let i = mixed.length - 1; i > 0; i--) {
+    const j = randomInt(0, i);
+    [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
+  }
+  return mixed;
+}
+
+/* ---------- words ---------- */
+// All words come from text/<language>.mjs and are in T. Some of them are functions, because there is a number in them.
+const words = (text, ...numbers) => (typeof text === 'function' ? text(...numbers) : text);
+
+// 1250 becomes 1,250 in English and 1.250 in Dutch, with the same digits everywhere as on the runners
+const numberFormat = new Intl.NumberFormat(`${root.lang}-u-nu-latn`);
+const grouped = (number) => numberFormat.format(number);
+
+// In Arabic and Persian a sentence runs from right to left, but “7 % 2”, “+30” and “← ↓ →” inside it don't.
+// Two signs that nobody sees hold such a piece together: U+2066 in front of it and U+2069 behind it.
+const fromRightToLeft = root.dir === 'rtl';
+const leftToRight = (piece) => (fromRightToLeft ? `\u2066${piece}\u2069` : piece);
+const FORMULAS = [
+  /← ↓ →/,
+  /Stampede!/,
+  /\+\d+(?:[.,]\d+)*/, // +30
+  /(?:[a-z]\w*|\d+)(?:\s[+%<≤≢≡×]\s(?:[a-z]\w*|\d+))+/, // a + b, 7 % 2, x < 200
+];
+const FORMULA = new RegExp(FORMULAS.map((one) => one.source).join('|'), 'g');
+const withFormulas = (text) => (fromRightToLeft ? text.replace(FORMULA, leftToRight) : text);
+
+// Everything that makes the game easy or hard. Change a number, build the page and play.
+// Then let the bots play too: node tests/game-bots.mjs says which of them can still win.
+
+/* ---------- the five waves before the big stampede ---------- */
+// rule      what the sign says, see rules.js
+// need      so many good runners have to get across
+// seconds   how long a runner is on the road, at the start of the wave and at its end
+// rate      how many runners start in a second, at the start of the wave and in the rush at its end
+// badShare  how many of them break the rule: 0.45 are 45 of 100
+// kinds     how many of them are special, see SPECIAL
+// gift      in the middle of this wave Ra gives away a whole proof
+// drop      when this share of the wave is over, boxes fall off the list on the sign, until only so many places are left
+const WAVES = [
+  { rule: ['small', 10], need: 7, seconds: [4.4, 3.9], rate: [1.5, 2.2], badShare: 0.45, kinds: {} },
+  { rule: ['upto', 10], need: 8, seconds: [4.7, 4.2], rate: [1.25, 2], badShare: 0.45, kinds: {}, gift: true },
+  { rule: ['not', 0], need: 16, seconds: [4.1, 3.5], rate: [2, 3.2], badShare: 0.3, kinds: { sprint: 0.18 } },
+  {
+    rule: ['even'],
+    need: 12,
+    seconds: [4.4, 3.7],
+    rate: [1.45, 2.3],
+    badShare: 0.46,
+    kinds: { umbrella: 0.22, sprint: 0.1 },
+  },
+  {
+    rule: ['place', 5],
+    need: 13,
+    seconds: [4.3, 3.6],
+    rate: [1.5, 2.4],
+    badShare: 0.43,
+    kinds: { hop: 0.24, umbrella: 0.08, sprint: 0.06 },
+    drop: { share: 0.45, places: 3 },
+  },
+];
+
+/* ---------- the endless rounds after it ---------- */
+// Hard rules get more time and fewer runners.
+const ENDLESS = {
+  small: { seconds: [4.2, 3.6], rate: [1.45, 2.2], badShare: 0.44 },
+  upto: { seconds: [4.2, 3.6], rate: [1.45, 2.2], badShare: 0.44 },
+  not: { seconds: [4, 3.4], rate: [2, 3], badShare: 0.3 },
+  even: { seconds: [4.2, 3.6], rate: [1.45, 2.2], badShare: 0.46 },
+  tens: { seconds: [4.2, 3.6], rate: [1.45, 2.2], badShare: 0.44 },
+  between: { seconds: [4.4, 3.8], rate: [1.35, 2], badShare: 0.44 },
+  place: { seconds: [4.3, 3.7], rate: [1.4, 2.1], badShare: 0.42 },
+  sum: { seconds: [5.4, 4.8], rate: [0.95, 1.35], badShare: 0.44 },
+  order: { seconds: [5, 4.5], rate: [1.05, 1.5], badShare: 0.44 },
+  nobody: { seconds: [4.2, 3.8], rate: [1.5, 2], badShare: 1 },
+  everybody: { seconds: [4.2, 3.8], rate: [1.5, 2], badShare: 0 },
+};
+const ENDLESS_KINDS = { sprint: 0.1, umbrella: 0.1, hop: 0.12 };
+const ENDLESS_FASTER = 0.935; // every round has only this share of the time of the one before …
+const ENDLESS_FASTEST = 0.37; // … but never less than this share of the first one
+const endlessNeed = (round) => 10 + Math.min(6, round); // so many good runners have to get across
+
+/* ---------- the big stampede ---------- */
+const BIG = {
+  runners: 256, // every number that a u8 can be
+  limit: 200, // the rule: smaller than 200
+  speed: 0.17, // how much of the road the first row runs in a second
+  slowerSpeed: 0.13, // the same with “Slower runners”
+  stopAt: 0.93, // here Ra stops them, just before the bridge
+  speedAfterProof: 0.42,
+  blocked: 0.2, // seconds without a hit after a good one was tapped
+};
+
+/* ---------- speed ---------- */
+// Special runners need more or less of the time that the others have.
+// sprint: runs fast.  lazy: the lazy helper, slow, with the last number that is allowed.
+// umbrella: hides its number on the first part of the road.  hop: changes the lane.
+const SPECIAL = { sprint: 0.62, lazy: 1.22 };
+const SLOWER = 0.7; // the switch “Slower runners”: only 70 % of the speed
+const FASTER_AFTER_PROOF = 2; // after the proof there is little to do, so time runs faster
+// Whoever plays well gets faster runners, and whoever loses a plank slower ones.
+const PACE = {
+  rightInARow: 10, // after every ten right ones in a row …
+  up: 1.03, // … they get 3 % faster
+  most: 1.25,
+  down: 0.94, // after every lost plank 6 % slower
+  least: 0.8,
+};
+
+/* ---------- who comes, and when ---------- */
+const SENDING = {
+  start: 0.9, // how much of the first runner is there already when a wave starts: at 1 it runs
+  rushFrom: 0.3, // from this share of the wave on they come more and more often …
+  rushGrows: 0.4, // … for so much of the wave
+  rushMusic: 0.55, // from here on there are drums
+  afterProof: 2.4, // so much more often they come after the proof
+  badAfterProof: 10, // and at least so many come then, every second one a bad one, to show that nobody bad gets past
+  onRoad: 9, // not more at the same time
+  onRoadFewBad: 12, // in a wave with few bad ones
+  fewBad: 0.35,
+  lessOnLowScreen: 2, // on a phone on its side the road is short
+  gap: 0.85, // seconds between two in the same lane
+  gapOnLowScreen: 1.15,
+  gapForSprint: 2.2, // a fast one needs a free lane
+  badInARow: 3, // not more bad ones one after the other
+  goodInARow: 4, // and not more good ones
+  specialAfter: 3, // the first three are ordinary ones
+  lazyAt: 0.34, // at this share of the wave the lazy helper comes
+  followers: 0.34, // how often more bad ones follow a bad one in the same lane
+  twoFollowers: 0.45, // and how often these are two
+  followerGap: 0.62, // seconds between them
+  slowerFollowerGap: 1.35, // so many times more with “Slower runners”
+  fillers: 0.5, // while the last good ones are still on their way, bad ones come half as often as in the rush
+};
+
+// The present in the second wave: many runners at once, more than two hands can stop
+const GIFT = {
+  share: 0.55, // at this share of the wave
+  runners: 11,
+  wait: 0.5, // seconds until the first one
+  gap: 0.2, // seconds between them
+  seconds: 4.6, // how long they are on the road
+  flow: 0.1, // how fast time runs while Ra asks for the proof
+};
+
+/* ---------- points ---------- */
+const CLOSE = 0.8; // from here on the road is yellow
+const HALF_WAY = 0.45;
+const POINTS = {
+  far: 10, // a hit far away
+  halfWay: 20,
+  close: 30, // on the yellow strip
+  saved: 50, // on the first plank, at the very last moment
+  knocked: 20, // for the second one in a chain 2 × 20, for the third 3 × 20 …
+  across: 5, // a good one has crossed
+  lazyAcross: 50, // the lazy helper has crossed
+  turnedBack: 5, // the proof sends n home: 5 × n × (n + 1)
+  turnedBackLater: 10, // everyone after that
+  cheered: 10, // a tap on a good one after the proof
+  big: 10, // a hit in the big stampede
+  bigCheered: 5,
+  bigAcross: 5,
+};
+// So many right taps in a row multiply the points
+const MULTIPLIERS = [
+  { inARow: 35, times: 5 },
+  { inARow: 20, times: 4 },
+  { inARow: 10, times: 3 },
+  { inARow: 5, times: 2 },
+];
+
+/* ---------- planks and the proof ---------- */
+const PLANKS = 5;
+const PROOF = {
+  parts: 15, // so many hits until the proof is ready
+  closeHit: 2, // a hit on the yellow strip counts twice
+  mistake: 3, // a wrong tap loses so many parts
+  remindFirst: 4, // seconds until Ra reminds somebody who has never used a proof …
+  remindEvery: 7, // … and then again and again
+};
+const BLOCKED = 0.45; // seconds without a hit after a wrong tap, so that wild tapping doesn't help
+// A tap counts for the nearest runner. Bad ones are a little more attractive, so that a good one next to it is safe.
+const BAD_ONE_FIRST = 0.34;
+
+// The rules on the signs.
+//
+// The numbers on a runner are always a list: [x] for one number, [a, b] for two.
+// code     the rule on the sign, in Rattle
+// ok       may these numbers cross?
+// no, yes  one sentence why not, or why
+// good     makes numbers that may cross, mostly close to the limit, where it is hard to decide
+// bad      makes numbers that may not
+// must     these come in every wave
+// lazy     what the lazy helper wears: the last number that is still allowed
+// samples  one good and one bad runner, for the card that explains the rule
+//
+// Only some have these:
+// signature  what cross() takes, if it isn't one number called x
+// caller     the line of Rust that checks the rule, if it can't be made from the code
+// label      how the numbers stand on a runner, if it isn't one number
+// places     how many places the list has
+// joke       a joke. Its wave ends after so many `runners`, because nobody could ever get across, or nobody is bad.
+
+// Mostly one of the close numbers, sometimes any
+const mostly = (close, any) => () => [chance(0.62) ? randomOf(close) : any()];
+const LARGEST = 255; // a u8 is a number from 0 to 255
+
+// Numbers that one could take for n in a hurry
+function lookAlikes(n) {
+  if (n === 0) return [10, 100, 8, 6, 9, 20, 200];
+  const sameDigitTwice = n * 11; // 77 for 7
+  return [n - 1, n + 1, sameDigitTwice > LARGEST ? n - 2 : sameDigitTwice, n + 10, n + 100];
+}
+
+const RULES = {
+  small: (n) => ({
+    code: `x < ${n}`,
+    ok: ([x]) => x < n,
+    no: ([x]) => T.rules.small.no(x, n),
+    yes: ([x]) => T.rules.small.yes(x, n),
+    good: mostly([n - 1, n - 2, n - 3, 0], () => randomInt(0, n - 1)),
+    bad: mostly([n, n + 1, n + 2, n + 10], () => randomInt(n, Math.min(LARGEST, n * 12))),
+    must: [[n - 1], [n]],
+    lazy: [n - 1],
+    samples: [[n - 1], [n]],
+  }),
+
+  upto: (n) => ({
+    code: `x ≤ ${n}`,
+    ok: ([x]) => x <= n,
+    no: ([x]) => T.rules.upto.no(x, n),
+    yes: ([x]) => {
+      if (x < n) return T.rules.upto.yes(x, n);
+      const secondWave = game.wave === 1 && !game.round;
+      return secondWave ? T.rules.upto.allowedNow(n) : T.rules.upto.equal(n);
+    },
+    good: mostly([n, n, n - 1, n - 2, 0], () => randomInt(0, n)),
+    bad: mostly([n + 1, n + 2, n + 10, Math.min(LARGEST, n * 10)], () => randomInt(n + 1, Math.min(LARGEST, n * 12))),
+    must: [[n], [n + 1]],
+    lazy: [n],
+    samples: [[n], [n + 1]],
+  }),
+
+  not: (n) => ({
+    code: `x ≢ ${n}`,
+    ok: ([x]) => x !== n,
+    no: () => T.rules.not.no(n),
+    yes: ([x]) => T.rules.not.yes(x, n),
+    good: mostly(lookAlikes(n), () => {
+      const x = randomInt(0, LARGEST);
+      return x === n ? n + 1 : x;
+    }),
+    bad: () => [n],
+    must: [[n ? n + 1 : 10], [n]],
+    lazy: [n ? n - 1 : 1],
+    samples: [[n ? n + 1 : 10], [n]],
+  }),
+
+  even: () => ({
+    code: 'x % 2 ≡ 0',
+    ok: ([x]) => x % 2 === 0,
+    no: ([x]) => T.rules.even.no(x),
+    yes: ([x]) => T.rules.even.yes(x),
+    good: mostly([110, 130, 152, 174, 190, 0, 72, 254, 98], () => randomInt(0, 127) * 2),
+    bad: mostly([201, 221, 245, 87, 149, 43, 255, 1, 69], () => randomInt(0, 127) * 2 + 1),
+    must: [[0], [201]],
+    lazy: [0],
+    samples: [[110], [201]],
+  }),
+
+  tens: () => ({
+    code: 'x % 10 ≡ 0',
+    ok: ([x]) => x % 10 === 0,
+    no: ([x]) => T.rules.tens.no(x, x % 10),
+    yes: ([x]) => (x ? T.rules.tens.yes(x) : T.rules.tens.zero),
+    good: mostly([100, 200, 110, 10, 0], () => randomInt(0, 25) * 10),
+    bad: mostly([101, 105, 109, 1, 201, 11], () => randomInt(0, 24) * 10 + randomInt(1, 9)),
+    must: [[0], [101]],
+    lazy: [0],
+    samples: [[0], [101]],
+  }),
+
+  between: (a, b) => ({
+    code: `(${a} ≤ x) × (x ≤ ${b})`,
+    ok: ([x]) => a <= x && x <= b,
+    no: ([x]) => (x < a ? T.rules.between.tooSmall(x, a) : T.rules.between.tooBig(x, b)),
+    yes: ([x]) => T.rules.between.yes(x, a, b),
+    good: mostly([a, b, a + 1, b - 1], () => randomInt(a, b)),
+    bad: mostly([a - 1, b + 1, a - 2, b + 2, b + 10, Math.min(LARGEST, b * 10)], () =>
+      chance(0.5) ? randomInt(0, a - 1) : randomInt(b + 1, LARGEST),
+    ),
+    must: [[a], [b + 1]],
+    lazy: [b],
+    samples: [[b], [b + 1]],
+  }),
+
+  // The places of a list. Boxes can fall off it, so it's game.places that counts, and not n.
+  place: (n) => ({
+    signature: 'xs: &[u8], i: usize',
+    code: 'i < length xs.now',
+    caller: 'if i < xs.len() { cross(xs, i) }',
+    places: n,
+    ok: ([i]) => i < game.places,
+    no: ([i]) => T.rules.place.no(i, game.places - 1),
+    yes: ([i]) => T.rules.place.yes(i),
+    good: () => [chance(0.5) ? randomOf([0, game.places - 1]) : randomInt(0, game.places - 1)],
+    bad: () => [chance(0.7) ? game.places + randomInt(0, 1) : randomInt(game.places, 12)],
+    must: [[0], [n], [n - 1]],
+    lazy: 'last place',
+    samples: [[n - 1], [n]],
+    title: T.rules.place.title(n - 1),
+    road: T.rules.place.road(n - 1),
+    explain: T.rules.place.explain(n, n - 1),
+  }),
+
+  sum: () => ({
+    signature: 'a: u8, b: u8',
+    code: 'a + b ≤ 255',
+    caller: 'if b <= 255 - a { cross(a, b) }',
+    label: ([a, b]) => [`${a} +`, String(b)],
+    ok: ([a, b]) => a + b <= LARGEST,
+    no: ([a, b]) => T.rules.sum.no(a, b, a + b),
+    yes: ([a, b]) => T.rules.sum.yes(a, b, a + b),
+    good: () =>
+      randomOf([
+        [200, 55],
+        [250, 5],
+        [100, 100],
+        [155, 100],
+        [200, 50],
+        [128, 127],
+        [0, 255],
+        [150, 100],
+        [10, 10],
+      ]),
+    bad: () =>
+      randomOf([
+        [200, 56],
+        [250, 6],
+        [200, 100],
+        [128, 128],
+        [255, 1],
+        [156, 100],
+        [200, 60],
+        [250, 10],
+        [255, 255],
+      ]),
+    must: [
+      [200, 55],
+      [200, 56],
+    ],
+    lazy: [250, 5],
+    samples: [
+      [200, 55],
+      [200, 56],
+    ],
+  }),
+
+  order: () => ({
+    signature: 'low: u8, high: u8',
+    code: 'low ≤ high',
+    caller: 'if low <= high { cross(low, high) }',
+    label: ([low, high]) => [`${low}, ${high}`],
+    ok: ([low, high]) => low <= high,
+    no: ([low, high]) => T.rules.order.no(low, high),
+    yes: ([low, high]) => (low === high ? T.rules.order.equal(low) : T.rules.order.yes(low, high)),
+    good: () => {
+      const low = randomInt(0, 8);
+      return chance(0.3) ? [low, low] : [low, randomInt(low + 1, 9)];
+    },
+    bad: () => {
+      const low = randomInt(1, 9);
+      return [low, randomInt(0, low - 1)];
+    },
+    must: [
+      [3, 8],
+      [8, 3],
+      [4, 4],
+    ],
+    lazy: [4, 4],
+    samples: [
+      [4, 4],
+      [8, 3],
+    ],
+  }),
+
+  // The two jokes
+  nobody: () => ({
+    code: 'x < 0',
+    ok: () => false,
+    no: ([x]) => T.rules.nobody.no(x),
+    yes: () => '',
+    good: () => [randomInt(0, LARGEST)],
+    bad: mostly([0, 1, 10, 100], () => randomInt(0, LARGEST)),
+    must: [[0], [1]],
+    samples: [],
+    joke: true,
+    runners: 9,
+  }),
+
+  everybody: () => ({
+    code: 'x ≤ 255',
+    ok: () => true,
+    no: () => '',
+    yes: ([x]) => T.rules.everybody.yes(x),
+    good: mostly([255, 254, 0, 200], () => randomInt(0, LARGEST)),
+    bad: mostly([255], () => randomInt(0, LARGEST)),
+    must: [[255], [0]],
+    samples: [],
+    joke: true,
+    runners: 9,
+  }),
+};
+
+// The caller's line of code that keeps the rule. This is Rust, and Rust writes some signs in another way than Rattle.
+function callerOf(code) {
+  const condition = code
+    .replace(/^\((.*)\) × \((.*)\)$/, '$1 && $2')
+    .replace(/≤/g, '<=')
+    .replace(/≢/g, '!=')
+    .replace(/≡/g, '==');
+  return `if ${condition} { cross(x) }`;
+}
+
+// A whole rule, with its words: makeRule('small', 10). What stands in RULES counts more than what is the same for most rules.
+function makeRule(kind, ...numbers) {
+  const made = RULES[kind](...numbers);
+  const text = T.rules[kind];
+  return {
+    kind,
+    signature: 'x: u8',
+    caller: callerOf(made.code),
+    label: ([x]) => [String(x)], // what stands on the runner, in one or two rows
+    title: words(text.title, ...numbers),
+    road: words(text.road, ...numbers),
+    explain: words(text.explain, ...numbers),
+    after: text.after,
+    ...made,
+  };
+}
+
+// Two signs to choose from in the endless rounds: an easy one, and a harder one that counts double
+function offerSigns(round) {
+  const limit = () => randomOf([20, 25, 40, 50, 60, 75, 100, 120, 150, 200]);
+  const easy = [['small', limit()], ['upto', limit()], ['not', randomInt(3, 20)], ['tens'], ['even']];
+  const hard = [
+    ['sum'],
+    ['order'],
+    ['between', randomOf([10, 20, 30]), randomOf([40, 50, 60])],
+    ['place', randomInt(3, 7)],
+  ];
+  if (round > 1) {
+    // a joke is funny only once
+    for (const joke of ['nobody', 'everybody']) if (!game.jokes.includes(joke)) hard.push([joke]);
+  }
+  // not the same kind as in the last two rounds
+  const choose = (signs) => {
+    const others = signs.filter(([kind]) => !game.lastKinds.includes(kind));
+    return randomOf(others.length ? others : signs);
+  };
+  return [offer(choose(easy), round, false), offer(choose(hard), round, true)];
+}
+function offer([kind, ...numbers], round, double) {
+  const boxesFall = kind === 'place' && numbers[0] > 4;
+  return {
+    rule: [kind, ...numbers],
+    ...ENDLESS[kind],
+    need: endlessNeed(round),
+    kinds: ENDLESS_KINDS,
+    double,
+    drop: boxesFall ? { share: 0.5, places: numbers[0] - 2 } : null,
+  };
+}
+
+// What the browser remembers until the next visit. Without storage the game works too, it only forgets.
+const SAVED_AS = 'learn-rattle.stampede';
+
+function readSaved() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED_AS));
+  } catch {
+    return null;
+  }
+}
+
+const saved = {
+  best: 0, // the best score
+  big: false, // has the player seen the big stampede?
+  taught: false, // and the first lesson, with 42 and 3?
+  mute: false,
+  slow: false, // the switch “Slower runners”
+  ...readSaved(),
+};
+// Somebody may have written anything into the storage
+if (!Array.isArray(saved.knows)) saved.knows = []; // the kinds of rules that were explained already
+saved.best = Number.isFinite(+saved.best) ? Math.max(0, +saved.best) : 0;
+
+function keep() {
+  try {
+    localStorage.setItem(SAVED_AS, JSON.stringify(saved));
+  } catch {} // the storage is full or switched off
+}
+
+// Where everything is in the picture, for every size of screen.
+//
+// The road runs from the horizon down to the bridge. `progress` says how far somebody is on it:
+// 0 at the horizon, 1 at the bridge, 1.5 at the lower edge of the picture. `lane` is -1, 0 or 1, from left to right.
+const view = { width: 0, height: 0 };
+
+// Screens come in three shapes. The numbers are shares of the width, the height or the length of the road.
+const SHAPES = {
+  // a phone held upright
+  tall: { horizon: 0.3, underSign: 60, bridge: 0.76, roadWidth: 0.86, widthToLength: 1.5, runner: 0.33 },
+  // a tablet or a computer
+  wide: { horizon: 0.34, underSign: 74, bridge: 0.79, roadWidth: 0.62, widthToLength: 1.7, runner: 0.33 },
+  // a phone on its side: the sign stands to the left of the road
+  low: { horizon: 0.3, bridge: 0.85, roadWidth: 0.55, widthToLength: 2, runner: 0.44 },
+};
+const LARGEST_RUNNER = 170; // pixels
+
+function shapeOf(width, height) {
+  if (height <= 540 && width > height) return 'low';
+  return width < 700 ? 'tall' : 'wide';
+}
+
+// y of the far end of the road. It begins below the sign, or below the title, but not too far down.
+function horizonFor(shape, height, signEnd) {
+  const usual = height * SHAPES[shape].horizon;
+  if (shape === 'low') return usual;
+  const onTitle = game.mode === 'title';
+  const underSign = signEnd + (onTitle ? 34 : SHAPES[shape].underSign);
+  return Math.min(Math.max(usual, underSign), height * (onTitle ? 0.56 : 0.44));
+}
+
+// signEnd: y where the sign or the title at the top ends
+function layout(signEnd = 0) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+
+  const shape = shapeOf(width, height);
+  const share = SHAPES[shape];
+  const low = shape === 'low';
+  const pixelRatio = Math.min(devicePixelRatio || 1, 2);
+
+  const horizon = Math.round(horizonFor(shape, height, signEnd));
+  const bridge = Math.round(height * share.bridge);
+  const roadLength = bridge - horizon;
+  const roadWidth = Math.min(width * share.roadWidth, roadLength * share.widthToLength);
+  const middle = low ? clamp(width - roadWidth * 0.58 - 6, width * 0.6, width * 0.68) : width * 0.5;
+  const roadEdge = middle + roadWidth * 0.58;
+  const runnerSize = Math.min((roadWidth / 3) * 0.94, roadLength * share.runner, LARGEST_RUNNER);
+
+  Object.assign(view, {
+    width,
+    height,
+    pixelRatio,
+    low,
+    tall: shape === 'tall',
+    signEnd,
+    horizon, // y of the far end of the road
+    bridge, // y where the road ends and the bridge begins
+    roadWidth, // at the bridge
+    middle, // x of the middle of the road
+    runnerSize, // how tall a runner is at the bridge, in pixels
+    unit: runnerSize / 58, // runners are drawn 58 units tall. One unit is so many pixels.
+  });
+
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  forgetSprites();
+  forgetGround();
+
+  // The stylesheet puts the sky, the sign and Ra in the right places
+  root.style.setProperty('--horizon', `${view.horizon}px`);
+  root.style.setProperty('--bridge', `${view.bridge}px`);
+  root.style.setProperty('--road-middle', `${view.middle}px`);
+  root.style.setProperty('--road-edge', `${Math.round(roadEdge)}px`);
+  root.classList.toggle('low', low);
+  root.classList.toggle('side', !low && width - roadEdge > 290); // enough room for Ra next to the road
+  root.classList.toggle('dark', isDark());
+}
+
+// Things far away are half as large as those at the bridge
+const depth = (progress) => 0.5 + 0.5 * progress;
+const yAt = (progress) =>
+  progress <= 1
+    ? mix(view.horizon, view.bridge, progress)
+    : view.bridge + ((view.height - view.bridge) * (progress - 1)) / 0.5;
+const xAt = (lane, progress) => view.middle + ((lane * view.roadWidth) / 3) * depth(progress);
+const halfRoadAt = (progress) => view.roadWidth * depth(progress) * 0.53;
+
+// After half of its time a runner isn't half way: it starts slowly and seems to come closer faster and faster
+const progressAfter = (time) => (time < 1 ? Math.pow(Math.max(time, 0), 1.2) : time);
+
+/* ---------- day and night ---------- */
+const DAY = {
+  field: ['#5a90df', '#3d75cf', '#1f55b8'],
+  roadside: '#174699',
+  road: ['#d3e8fd', '#93c1f4'],
+  strip: '#ffd98f',
+  paint: '#7a4a08',
+  stones: ['#5a90df', '#143f94'],
+  canyon: ['#17489f', '#0e2f78', '#081c50'],
+  edge: '#6ea0e6',
+  river: '#0b276a',
+};
+const NIGHT = {
+  field: ['#4a3791', '#37276f', '#21154f'],
+  roadside: '#1a103f',
+  road: ['#a9a0ea', '#7168c4'],
+  strip: '#e2a950',
+  paint: '#3b1c06',
+  stones: ['#5a48a8', '#170d38'],
+  canyon: ['#241757', '#150c38', '#090419'],
+  edge: '#7a6bd0',
+  river: '#0d0624',
+};
+
+// The course has a switch for the theme. Without it the game does what the computer does.
+const nightOutside = matchMedia('(prefers-color-scheme:dark)');
+const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : nightOutside.matches);
+const colours = () => (isDark() ? NIGHT : DAY);
+nightOutside.addEventListener?.('change', () => {
+  forgetGround();
+  root.classList.toggle('dark', isDark());
+});
+
+/* ---------- fonts ---------- */
+// They are named once, in the stylesheet. A language with other letters can bring its own.
+const fontNamed = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+const TITLE_FONT = fontNamed('--head');
+const NUMBER_FONT = fontNamed('--bib');
+const CODE_FONT = fontNamed('--mono');
+const titleFont = (pixels) => `400 ${pixels}px ${TITLE_FONT}`;
+const numberFont = (pixels) => `900 ${pixels}px ${NUMBER_FONT}`;
+const codeFont = (pixels) => `500 ${pixels}px ${CODE_FONT}`;
+
+// Everything that is going on at this moment. Drawing reads it, and the clock, the taps and the buttons change it.
+
+const wholeBridge = () => ({
+  planks: Array(PLANKS).fill(null), // null is a whole plank. A broken one is { age }, the seconds since it broke.
+  cracks: Array(PLANKS).fill(false), // a plank with a crack breaks at the next mistake
+  bends: Array(PLANKS).fill(0), // how much it bends under a runner, from 1 to 0
+  mending: Array(PLANKS).fill(0), // a mended plank comes down from above, from 1 to 0
+});
+
+const game = {
+  mode: 'title', // title, card, wave, big (the big stampede) or pause. The stylesheet shows and hides things by it.
+  card: '', // the card that was shown last, see cards.js
+  wave: 0, // 0 to 4 are the five waves, 5 is the big stampede
+  round: 0, // 1 and more: the endless rounds
+  level: null, // how hard this wave is: one of WAVES, or an offer in the endless rounds
+  rule: null, // what the sign says, see rules.js
+  places: 5, // how many places the list on the sign has left
+  withKeys: false, // did the player use the keyboard last? Then Ra talks about keys.
+
+  // The clock, in seconds. It stands still while the game is paused.
+  clock: 0,
+  later: [], // what will happen at a certain time: [clock, what]
+  freeze: 0, // a hit stops everything for a moment, so that one can feel it
+  flow: 1, // how fast time goes by, for slow motion …
+  flowWanted: 1, // … and where it is going
+  halfBeats: 0, // the music
+  sinceHalfBeat: 0,
+  tempo: 108, // beats in a minute
+
+  // On the canvas
+  runners: [],
+  effects: [], // dust, confetti …
+  flyingWords: [],
+  shake: 0,
+  redFlash: 0,
+  gate: 0, // how far the gate has come down, from 0 to 1
+
+  // The player
+  score: 0,
+  scoreAtStart: 0, // of this wave, to try it again
+  combo: 0, // right taps one after the other. They multiply the points.
+  rightInARow: 0, // the same, but good ones that get across count too. They make the runners faster.
+  pace: 1, // how fast they are, see PACE
+  blocked: 0, // seconds until a tap counts again
+  proofParts: 0, // how much of the proof is written
+  proved: false, // nobody bad gets past the gate any more
+  hasUsedProof: false, // if not, Ra reminds the player
+  sinceReminder: 0,
+  hasMetLazyHelper: false, // Ra explains it once
+
+  // For the last cards
+  watched: 0,
+  caught: 0,
+  missed: 0,
+  wrongTaps: 0,
+  longestCombo: 0,
+  bestBefore: 0, // the best score before this game
+  newBest: false,
+  lostBy: null, // who broke the last plank: { label, why, wrongTap }
+
+  // Endless rounds
+  offers: [], // the two signs to choose from
+  lastKinds: [], // the kinds of rules of the last two rounds
+  jokes: [], // the jokes that were told already
+  mistakesBefore: 0, // before this round. A round without new ones mends a plank.
+  ...wholeBridge(),
+};
+
+/* ---------- questions about the game ---------- */
+const isBad = (runner) => !game.rule.ok(runner.values);
+const isRunning = (runner) => runner.state === 'run';
+// A bad one on the first plank, just before it breaks
+const canBeSaved = (runner) => runner.state === 'cross' && runner.breaks !== null && game.mode === 'wave';
+const planksLeft = () => game.planks.filter((plank) => !plank).length;
+const multiplier = () => MULTIPLIERS.find(({ inARow }) => game.combo >= inARow)?.times ?? 1;
+const doublePoints = () => (game.level?.double ? 2 : 1);
+
+// The plank that the next mistake hits: one with a crack, or else one in the middle
+function weakestPlank() {
+  const whole = [2, 3, 1, 4, 0].filter((i) => !game.planks[i]);
+  return whole.find((i) => game.cracks[i]) ?? whole[0];
+}
+
+function inSeconds(seconds, what) {
+  game.later.push([game.clock + seconds, what]);
+}
+
+/* ---------- new runners ---------- */
+function addRunner(values, more) {
+  const runner = {
+    values, // the numbers: [x] or [a, b]
+    label: game.rule.label(values), // how they are written, in one or two rows
+    kind: '', // '' is an ordinary runner, and the special ones are in SPECIAL
+    mood: '', // '' is happy, and there are angry, sad and scared
+    // run: on the road.  cross: on the bridge.  fall: from the bridge, with a parachute.
+    // bowl: was hit and rolls back.  toss: flies out of the picture.  sit: a good one that was tapped.  leave: walks off the road.
+    state: 'run',
+    age: 0, // seconds in this state
+
+    // Where it is. From these three come x, y and size.
+    lane: 0,
+    time: 0, // the share of its time on the road that is over
+    progress: 0, // see view.js
+    seconds: 4.5, // how long it needs to the bridge
+    hop: 0, // pixels above the ground, when it jumps
+    drop: 0, // pixels below the bridge, when it falls
+    spin: 0,
+    stopped: false,
+    changesTo: null, // the lane it is jumping to
+    breaks: null, // the plank that will break under it
+
+    // How it looks
+    scale: 1,
+    opacity: 1,
+    cover: 0, // how much an umbrella hides the number
+    bounce: 0, // for a moment after a touch: a little taller, or shorter if it is less than 0
+    phase: Math.random() * 6, // the swinging of its legs
+    coat: randomInt(0, COATS.length - 1),
+    ...more,
+  };
+  runner.seconds *= SPECIAL[runner.kind] ?? 1;
+  if (runner.kind === 'umbrella') runner.cover = 1;
+  place(runner);
+  game.runners.push(runner);
+  if (!game.proved) game.watched++;
+  return runner;
+}
+
+function place(runner) {
+  const smaller = runner.kind === 'sprint' ? 0.86 : 1;
+  runner.size = depth(Math.max(runner.progress, 0)) * smaller;
+  runner.x = xAt(runner.lane, runner.progress);
+  runner.y = yAt(runner.progress) + runner.drop;
+}
+
+/* ---------- starting again ---------- */
+// For a new wave: an empty road
+function clearRoad() {
+  Object.assign(game, {
+    runners: [],
+    effects: [],
+    flyingWords: [],
+    later: [],
+    freeze: 0,
+    flow: 1,
+    flowWanted: 1,
+    redFlash: 0,
+    gate: 0,
+    blocked: 0,
+    proved: false,
+    big: null, // the big stampede, see finale.js
+
+    // Who comes next, see sending.js
+    due: 0, // runners that should start now. It grows with time, and everyone who starts takes 1 away.
+    rush: false,
+    scene: null, // somebody else sends the runners: the first lesson, or the present of the second wave
+    pupil: null, // the one who waits in the lesson
+    afterProof: 0, // how many still have to come after the proof
+    hadGift: false,
+    toldToProve: false,
+    ending: false,
+  });
+  delete root.dataset.ask;
+}
+
+// For a new game
+function clearGame() {
+  clearRoad();
+  Object.assign(game, { ...wholeBridge(), score: 0, combo: 0, rightInARow: 0, pace: 1, proofParts: 0 });
+}
+
+function setLevel(level) {
+  const rule = makeRule(...level.rule);
+  Object.assign(game, {
+    level,
+    rule,
+    need: rule.runners ?? level.need, // so many good ones have to get across. In a joke: so many runners come.
+    across: 0,
+    sent: 0,
+    sameInARow: 0, // 2 are two bad ones one after the other, -2 two good ones
+    must: rule.must.map((values) => [...values]),
+    followers: [], // bad ones that come behind a bad one: { lane, at }
+    lazySent: Boolean(rule.joke), // the lazy helper comes once in a wave, and not in a joke
+    boxesFell: false,
+    scene: null,
+    ending: false,
+  });
+  if (rule.places) game.places = rule.places;
+}
+
+// Sends the runners: who comes next, when, in which lane and with which number.
+
+// How much of the wave is over, from 0 to 1
+const waveShare = () => clamp((game.rule.runners ? game.sent : game.across) / game.need);
+
+// How long a runner is on the road. Players who do well get faster ones.
+const roadSeconds = (seconds) => seconds / game.pace / (saved.slow ? SLOWER : 1);
+
+// Is the beginning of the lane free, so that nobody runs into somebody else? gap: in seconds
+function isLaneFree(lane, gap) {
+  const inTheWay = (runner) =>
+    isRunning(runner) &&
+    runner.kind !== 'lazy' &&
+    Math.abs(runner.lane - lane) < 0.7 &&
+    runner.time * runner.seconds < gap;
+  return !game.runners.some(inTheWay);
+}
+const usualGap = () => (view.low ? SENDING.gapOnLowScreen : SENDING.gap);
+
+// Numbers that nobody on the road has already, if there are any. make: the rule's good() or bad()
+function newValues(make) {
+  let values;
+  for (let i = 0; i < 6; i++) {
+    values = make();
+    const label = game.rule.label(values).join();
+    if (!game.runners.some((runner) => isRunning(runner) && runner.label.join() === label)) break;
+  }
+  return values;
+}
+
+/* ---------- one runner ---------- */
+function sendRunner() {
+  const { level } = game;
+  const share = waveShare();
+  const seconds = roadSeconds(mix(level.seconds[0], level.seconds[1], share));
+  if (game.followers.length) return sendFollower(seconds);
+
+  const lanes = shuffle([-1, 0, 1]).filter((lane) => isLaneFree(lane, usualGap()));
+  const most =
+    (level.badShare < SENDING.fewBad ? SENDING.onRoadFewBad : SENDING.onRoad) -
+    (view.low ? SENDING.lessOnLowScreen : 0);
+  if (!lanes.length || game.runners.filter(isRunning).length >= most) return;
+  game.due -= 1;
+  game.sent++;
+
+  if (!game.lazySent && share > SENDING.lazyAt) return sendLazyHelper(seconds);
+
+  const bad = chooseBad();
+  const values = chooseValues(bad);
+  const { kind, lane } = chooseKind(lanes);
+  addRunner(values, { lane, seconds, kind });
+
+  const mayBeFollowed = bad && !kind && !game.rule.runners && !game.proved;
+  if (mayBeFollowed && chance(SENDING.followers)) {
+    const gap = SENDING.followerGap * (saved.slow ? SENDING.slowerFollowerGap : 1);
+    const count = chance(SENDING.twoFollowers) ? 2 : 1;
+    game.followers = [1, 2].slice(0, count).map((n) => ({ lane, at: game.clock + n * gap }));
+  }
+}
+
+// Sometimes more bad ones come in the same lane: hit the first, and it knocks over the others
+function sendFollower(seconds) {
+  const [{ lane, at }] = game.followers;
+  if (game.clock < at) return;
+  game.followers.shift();
+  addRunner(newValues(game.rule.bad), { lane, seconds });
+  game.sent++;
+}
+
+// The lazy helper does just enough: it wears the last number that is still allowed
+function sendLazyHelper(seconds) {
+  game.lazySent = true;
+  const { lazy } = game.rule;
+  const values = lazy === 'last place' ? [game.places - 1] : lazy;
+  addRunner(values, { lane: randomOf([-0.5, 0.5]), seconds, kind: 'lazy' });
+  SOUND.giggle();
+}
+
+function chooseBad() {
+  let bad = chance(game.level.badShare);
+  if (!game.rule.runners) {
+    if (game.sameInARow >= SENDING.badInARow) bad = false;
+    if (game.sameInARow <= -SENDING.goodInARow) bad = true;
+    if (game.proved && game.afterProof > 0) {
+      game.afterProof--;
+      bad = game.afterProof % 2 === 1;
+    }
+  }
+  game.sameInARow = bad ? Math.max(1, game.sameInARow + 1) : Math.min(-1, game.sameInARow - 1);
+  return bad;
+}
+
+// First the numbers that have to come in this wave
+function chooseValues(bad) {
+  const i = game.must.findIndex((values) => game.rule.ok(values) !== bad);
+  if (i >= 0) return game.must.splice(i, 1)[0];
+  return newValues(bad ? game.rule.bad : game.rule.good);
+}
+
+function chooseKind(lanes) {
+  const ordinary = { kind: '', lane: lanes[0] };
+  let luck = Math.random();
+  if (game.sent <= SENDING.specialAfter) return ordinary;
+  for (const [kind, share] of Object.entries(game.level.kinds)) {
+    if (luck >= share) {
+      luck -= share;
+      continue;
+    }
+    if (kind !== 'sprint') return { kind, lane: lanes[0] };
+    const free = lanes.find((lane) => isLaneFree(lane, SENDING.gapForSprint));
+    if (free === undefined) return ordinary;
+    SOUND.sprint();
+    return { kind, lane: free };
+  }
+  return ordinary;
+}
+
+/* ---------- a wave ---------- */
+// Called for every picture. dt: the seconds since the one before
+function sendRunners(dt) {
+  if (game.ending) return;
+  if (game.scene) return game.scene(dt);
+  const { level, rule } = game;
+  const share = waveShare();
+  const goodOnRoad = game.runners.filter((runner) => isRunning(runner) && !isBad(runner)).length;
+  const moreToCome = rule.runners
+    ? game.sent < game.need
+    : game.across + goodOnRoad < game.need || (game.proved && game.afterProof > 0);
+  game.rush = share > SENDING.rushMusic && moreToCome;
+
+  if (shouldBoxesFall(share)) dropBoxes(level.drop.places);
+  if (level.gift && !game.hadGift && !game.proved && share >= GIFT.share) return giveProof();
+
+  if (moreToCome) {
+    const rushing = clamp((share - SENDING.rushFrom) / SENDING.rushGrows);
+    const rate = mix(level.rate[0], level.rate[1], rushing);
+    game.due = Math.min(game.due + rate * dt * (game.proved ? SENDING.afterProof : 1), 1.6);
+    if (game.followers.length || game.due >= 1) sendRunner();
+  } else if (isRoadBoring()) {
+    sendFillers(dt);
+  } else if (!game.runners.some((runner) => ['run', 'cross', 'fall', 'bowl'].includes(runner.state))) {
+    endWave();
+  }
+}
+
+// The last good ones still have a long way to go, and the player has nothing to do
+function isRoadBoring() {
+  const farAway = (runner) => isRunning(runner) && !isBad(runner) && runner.progress < 0.45;
+  return !game.rule.runners && !game.proved && planksLeft() > 3 && game.runners.some(farAway);
+}
+function sendFillers(dt) {
+  const { level } = game;
+  game.due = Math.min(game.due + level.rate[1] * SENDING.fillers * dt, 1.2);
+  if (game.due < 1) return;
+  const lane = shuffle([-1, 0, 1]).find((one) => isLaneFree(one, SENDING.gap));
+  if (lane === undefined) return;
+  game.due -= 1;
+  addRunner(newValues(game.rule.bad), { lane, seconds: roadSeconds(level.seconds[1]) });
+}
+
+// Boxes fall off the list on the sign. Nobody should be close to the bridge whose place is gone then.
+function shouldBoxesFall(share) {
+  const { drop } = game.level;
+  if (!drop || game.boxesFell || share < drop.share) return false;
+  return !game.runners.some((runner) => isRunning(runner) && runner.progress > 0.5 && runner.values[0] >= drop.places);
+}
+function dropBoxes(places) {
+  game.boxesFell = true;
+  game.places = places;
+  showSign({ jolt: true });
+  game.freeze = Math.max(game.freeze, 0.4);
+  SOUND.snap();
+  say(T.say.boxesFell(places - 1), 4);
+}
+
+/* ---------- two scenes ---------- */
+// The very first seconds of the first game: one that may not cross, and one that may
+function firstLesson() {
+  let part = 'send 42';
+  game.scene = () => {
+    if (part === 'send 42') {
+      game.pupil = addRunner([42], { seconds: 2.6 });
+      say(T.rules.small.no(42, 10), 99);
+      part = 'wait for the tap';
+    }
+    if (part === 'wait for the tap' && isRunning(game.pupil)) {
+      if (game.pupil.progress > 0.55 && !game.pupil.stopped) {
+        game.pupil.stopped = true;
+        say(tapOrKeys(T.say.stop42), 99);
+      }
+    } else if (part === 'wait for the tap') {
+      game.pupil = null;
+      addRunner([3], { seconds: 3.2 });
+      say(T.say.let3Cross, 99);
+      part = 'let 3 cross';
+    }
+    if (part === 'let 3 cross' && game.across) {
+      saved.taught = true;
+      keep();
+      say(T.say.lessonDone, 6);
+      inSeconds(0.8, () => {
+        game.scene = null;
+      });
+      part = 'over';
+    }
+  };
+}
+
+// In the second wave the first proof is a present, and then come more runners than two hands can stop
+function giveProof() {
+  game.hadGift = true;
+  game.followers = [];
+  game.proofParts = PROOF.parts;
+  showNumbers();
+  SOUND.proofReady();
+  say(T.say.proofAsGift, 9);
+
+  let sent = 0;
+  let next = game.clock + GIFT.wait;
+  game.scene = () => {
+    if (sent < GIFT.runners && game.clock >= next) {
+      const make = sent % 5 === 3 ? game.rule.good : game.rule.bad;
+      addRunner(newValues(make), { lane: (sent % 3) - 1, seconds: GIFT.seconds });
+      sent++;
+      next = game.clock + GIFT.gap;
+      SOUND.step();
+    }
+    const badOnes = game.runners.filter((runner) => isRunning(runner) && isBad(runner));
+    const allSent = sent === GIFT.runners;
+    const close = badOnes.some((runner) => runner.progress > 0.5);
+    const askAgain = game.toldToProve && !game.proved && badOnes.length > 0 && $('#say').hidden;
+    if ((allSent && close && !game.toldToProve) || askAgain) {
+      game.toldToProve = true;
+      game.flowWanted = GIFT.flow;
+      root.dataset.ask = '1';
+      say(tapOrKeys(T.say.tooMany), 99);
+    }
+    if (game.proved || (allSent && !badOnes.length)) {
+      game.scene = null;
+      game.flowWanted = 1;
+      delete root.dataset.ask;
+    }
+  };
+}
+
+// Who has never used a proof hears about it again and again
+function remindOfProof(dt) {
+  const busy = game.hasUsedProof || game.proved || game.scene || game.ending || game.proofParts < PROOF.parts;
+  if (busy) {
+    game.sinceReminder = PROOF.remindEvery - PROOF.remindFirst;
+    return;
+  }
+  game.sinceReminder += dt;
+  if (game.sinceReminder > PROOF.remindEvery) {
+    game.sinceReminder = 0;
+    say(tapOrKeys(T.say.proofStillReady), 4);
+  }
+}
+
+// What the player does with the runners: taps, keys, and the proof.
+
+// Which runner is meant? A finger covers a lot, so a tap may miss by some pixels, and the nearest one counts.
+function tapAt(x, y) {
+  if (!['wave', 'big'].includes(game.mode) || game.ending) return;
+  if (game.blocked > 0) return SOUND.dull();
+
+  let nearest = null;
+  let nearestRank = Infinity;
+  for (const runner of game.runners) {
+    if (!(isRunning(runner) || canBeSaved(runner)) || runner.progress <= 0.015) continue;
+    // Around the runner lies an oval, at least as wide as a finger. The distance is 1 at its edge.
+    const size = view.unit * runner.size * runner.scale;
+    const radiusX = Math.max(runner.crowd ? 20 : 33, 29 * size + 8);
+    const radiusY = Math.max(runner.crowd ? 24 : 36, 37 * size + 9);
+    const distance = Math.hypot((x - runner.x) / radiusX, (y - (runner.y - 27 * size)) / radiusY);
+    const rank = distance - (isBad(runner) ? BAD_ONE_FIRST : 0);
+    if (distance < 1 && rank < nearestRank) {
+      nearestRank = rank;
+      nearest = runner;
+    }
+  }
+  if (nearest) touch(nearest);
+  else addEffect('ring', 0.25, { x, y, radius: 8 });
+}
+
+// The arrow keys hit the first runner in a lane
+function pressLane(lane) {
+  if (game.ending) return;
+  if (game.blocked > 0) return SOUND.dull();
+  const inLane = game.runners
+    .filter((runner) => isRunning(runner) || canBeSaved(runner))
+    .filter((runner) => !runner.cheering && runner.progress > 0.02)
+    // The lazy helper walks between two lanes. As long as it is a good one, no key can hit it by mistake.
+    .filter((runner) => Math.abs(runner.lane - lane) < (runner.kind === 'lazy' && !isBad(runner) ? 0.3 : 0.55))
+    .sort((a, b) => b.progress - a.progress);
+  if (!inLane.length) return;
+  // In the big stampede nobody can see who is the very first
+  const bad = game.mode === 'big' ? inLane.slice(0, 5).find(isBad) : null;
+  touch(bad || inLane[0]);
+}
+
+function touch(runner) {
+  if (game.mode === 'big') return touchInBig(runner);
+  if (game.proved) return cheer(runner, POINTS.cheered * multiplier() * doublePoints());
+  if (runner.cover > 0.5 && isRunning(runner)) {
+    runner.bounce = 0.3;
+    say(T.say.hidden, 2);
+    return;
+  }
+  const inLesson = game.scene && !game.hadGift;
+  if (inLesson && !isBad(runner)) {
+    runner.bounce = 0.3;
+    say(T.say.keep3, 99);
+    SOUND.dull();
+    return;
+  }
+  if (isBad(runner)) hit(runner);
+  else wrongTap(runner);
+}
+
+// After the proof nobody has to be stopped. Good ones are happy about a tap, once.
+function cheer(runner, points) {
+  runner.bounce = 0.3;
+  if (isBad(runner) || runner.cheering) return;
+  runner.cheering = true;
+  game.score += points;
+  flyWordFrom(runner, 70, `+${points}`, '#ffe08a', 0.9);
+  SOUND.across();
+  showNumbers();
+}
+
+/* ---------- a right tap ---------- */
+function hit(runner) {
+  const lastMoment = runner.progress > 1; // it is on the first plank already
+  const close = runner.progress > CLOSE;
+  let points = POINTS.far;
+  if (lastMoment) points = POINTS.saved;
+  else if (close) points = POINTS.close;
+  else if (runner.progress > HALF_WAY) points = POINTS.halfWay;
+  points *= multiplier() * doublePoints();
+
+  // Everyone it knocks over belongs to the same chain
+  const chain = { count: 1, multiplier: multiplier(), points, word: null };
+  runner.breaks = null;
+  bowlOver(runner, chain);
+  countRightTap(points);
+  let text = `+${points}`;
+  if (lastMoment) text = T.pops.saved(points);
+  else if (close) text = T.pops.close(points);
+  chain.word = flyWordFrom(runner, 70, text, close ? '#ffc633' : '#fff', close ? 1.25 : 1);
+  writeProof(close ? PROOF.closeHit : 1);
+
+  game.freeze = Math.max(game.freeze, 0.045);
+  game.shake = Math.max(game.shake, 3);
+  SOUND.hit(game.combo - 1);
+  SOUND.flyAway();
+  navigator.vibrate?.(12);
+  showNumbers();
+}
+
+function bowlOver(runner, chain) {
+  enter(runner, 'bowl', 'scared');
+  runner.chain = chain;
+  runner.cover = 0;
+  runner.stopped = false;
+  const belly = runner.y - 26 * view.unit * runner.size * runner.scale;
+  addDust(runner.x, belly, runner.crowd ? 5 : 9, chain.count > 1 ? '#ffd98f' : '#fff');
+}
+
+// Called while a runner rolls back. from: where it was in the last picture
+function hitThoseBehind(runner, from) {
+  for (const other of game.runners) {
+    const isInTheWay =
+      other !== runner &&
+      isRunning(other) &&
+      Math.abs(other.lane - runner.lane) < 0.45 &&
+      other.progress <= from &&
+      other.progress > runner.progress - 0.05 &&
+      other.progress > 0.01;
+    if (!isInTheWay) continue;
+    if (isBad(other)) knockOver(other, runner.chain);
+    else if (!other.bounce) other.bounce = -0.35;
+  }
+}
+
+function knockOver(runner, chain) {
+  chain.count++;
+  const points = POINTS.knocked * chain.count * chain.multiplier * doublePoints();
+  bowlOver(runner, chain);
+  if (game.mode !== 'wave') return;
+  countRightTap(points);
+  writeProof(1);
+
+  // One word for the whole chain. The new one takes the place of the old one.
+  chain.points += points;
+  const before = chain.word;
+  game.flyingWords = game.flyingWords.filter((word) => word !== before);
+  const x = before ? before.x : runner.x;
+  const y = before ? risenY(before) : runner.y - 60 * view.unit * runner.size;
+  const text = chain.count === 2 ? T.pops.double(chain.points) : T.pops.strike(chain.points);
+  chain.word = flyWord(text, x, y, '#ffc633', 1.05 + chain.count * 0.1);
+
+  SOUND.knock(chain.count);
+  game.freeze = Math.max(game.freeze, 0.07);
+  game.shake = Math.max(game.shake, 3 + chain.count * 2);
+  showNumbers();
+}
+
+function countRightTap(points) {
+  game.caught++;
+  game.combo++;
+  game.rightInARow++;
+  game.score += points;
+  game.longestCombo = Math.max(game.longestCombo, game.combo);
+  if (game.rightInARow % PACE.rightInARow === 0) game.pace = Math.min(PACE.most, game.pace * PACE.up);
+}
+
+/* ---------- a wrong tap ---------- */
+// Wild tapping must not help. So it costs half a plank, a piece of the proof and the row, and for a moment no tap counts.
+function wrongTap(runner) {
+  enter(runner, 'sit', 'sad');
+  runner.cover = 0;
+  game.wrongTaps++;
+  game.combo = 0;
+  game.rightInARow = 0;
+  const proofIsSafe = game.hadGift && !(game.toldToProve && game.proofParts < PROOF.parts);
+  if (!proofIsSafe) game.proofParts = Math.max(0, game.proofParts - PROOF.mistake);
+  game.blocked = BLOCKED;
+  game.shake = Math.max(game.shake, 5);
+  SOUND.oops();
+  navigator.vibrate?.([20, 40, 20]);
+  flyWordFrom(runner, 70, T.pops.oops, '#ffd1df', 1.1);
+
+  const i = weakestPlank();
+  if (game.cracks[i]) {
+    game.cracks[i] = false;
+    game.planks[i] = { age: 0 };
+    SOUND.snap();
+  } else {
+    game.cracks[i] = true;
+  }
+  const why = game.rule.yes(runner.values);
+  say(T.say.sorry(leftToRight(runner.label.join(' ')), why), 3.5);
+  showNumbers();
+  if (!planksLeft()) loseGame(runner, why, { wrongTap: true });
+}
+
+/* ---------- the proof ---------- */
+function writeProof(parts) {
+  // In the second wave the last part is a present, so it can't be ready before that
+  const most = game.level.gift && !game.hadGift ? PROOF.parts - 1 : PROOF.parts;
+  if (game.proved || game.proofParts >= most) return;
+  game.proofParts = Math.min(most, game.proofParts + parts);
+  if (game.proofParts >= PROOF.parts) {
+    SOUND.proofReady();
+    say(tapOrKeys(T.say.proofReady), 4);
+  }
+  showNumbers();
+}
+
+function prove() {
+  if (game.mode === 'big') return proveInBig();
+  if (game.mode !== 'wave' || game.proved || game.proofParts < PROOF.parts || game.ending) return;
+  Object.assign(game, {
+    proved: true,
+    hasUsedProof: true,
+    proofParts: 0,
+    flowWanted: 1,
+    gate: 0.001, // now it begins to fall
+    freeze: 0.12,
+    shake: 8,
+    afterProof: game.rule.runners ? 0 : SENDING.badAfterProof,
+    followers: [],
+  });
+  delete root.dataset.ask;
+
+  // A bad one on the first plank is thrown back, and all others on the road go home
+  for (const runner of game.runners.filter(canBeSaved)) {
+    runner.breaks = null;
+    bowlOver(runner, { count: 1, multiplier: 1, points: 0, word: null });
+  }
+  SOUND.proved();
+  navigator.vibrate?.(40);
+  const badOnes = game.runners.filter((runner) => isRunning(runner) && isBad(runner));
+  badOnes.forEach(leave);
+  game.caught += badOnes.length;
+  const count = badOnes.length;
+  const points = POINTS.turnedBack * count * (count + 1) * multiplier() * doublePoints();
+  game.score += points;
+  if (count) {
+    const text = T.pops.turnBack(count, grouped(points));
+    flyWord(text, view.middle, mix(view.horizon, view.bridge, 0.5), '#a5f0c5', 1.15);
+  }
+  addEffect('proof', 0.9);
+  say(T.say.proved, 6);
+  showNumbers();
+}
+
+// What happens while time goes by. dt is always the time since the last picture, in seconds.
+
+function step(dt) {
+  game.clock += dt;
+  game.redFlash = Math.max(0, game.redFlash - dt * 1.8);
+  game.shake = Math.max(0, game.shake - dt * 40);
+  for (const word of game.flyingWords) word.age += dt;
+  game.flyingWords = game.flyingWords.filter((word) => word.age < 1);
+  if (game.freeze > 0) {
+    game.freeze -= dt;
+    return;
+  }
+
+  doWhatIsDue();
+  game.blocked = Math.max(0, game.blocked - dt);
+  game.flow += (game.flowWanted - game.flow) * Math.min(1, dt * 6);
+  if (game.gate) game.gate = Math.min(1, game.gate + dt * 2.6);
+  stepMusic(dt);
+  stepPlanks(dt);
+
+  if (game.mode === 'wave') {
+    sendRunners(dt);
+    remindOfProof(dt);
+  } else if (game.mode === 'big') {
+    stepBig(dt);
+  } else if (game.mode === 'title' && !lessMotion.matches) {
+    playAlone(dt);
+  }
+
+  // Behind a card only those who are in the air go on
+  const held = game.mode === 'card';
+  const faster = game.proved && game.mode === 'wave' ? FASTER_AFTER_PROOF : 1;
+  for (const runner of game.runners) {
+    if (held && ['run', 'cross'].includes(runner.state)) continue;
+    moveRunner(runner, dt, dt * game.flow * faster);
+  }
+  game.runners = game.runners.filter((runner) => !isGone(runner));
+  moveEffects(dt);
+}
+
+function doWhatIsDue() {
+  const isDue = ([time]) => time <= game.clock;
+  const due = game.later.filter(isDue);
+  game.later = game.later.filter((one) => !isDue(one));
+  for (const [, what] of due) what();
+}
+
+function stepMusic(dt) {
+  const halfBeat = 30 / game.tempo;
+  game.sinceHalfBeat += dt;
+  if (game.sinceHalfBeat < halfBeat) return;
+  game.sinceHalfBeat %= halfBeat;
+  playMusic(game.halfBeats);
+  game.halfBeats++;
+}
+
+function stepPlanks(dt) {
+  for (let i = 0; i < PLANKS; i++) {
+    if (game.planks[i]) game.planks[i].age += dt;
+    game.bends[i] = Math.max(0, game.bends[i] - dt * 5);
+    game.mending[i] = Math.max(0, game.mending[i] - dt * 2.4);
+  }
+}
+
+/* ---------- the runners ---------- */
+// roadTime: the same as dt, but slower in slow motion and faster after the proof
+function moveRunner(runner, dt, roadTime) {
+  runner.age += dt;
+  // After a touch the body swings back to its usual height
+  if (runner.bounce > 0) runner.bounce = Math.max(0, runner.bounce - dt);
+  else runner.bounce = Math.min(0, runner.bounce + dt);
+
+  MOVES[runner.state](runner, dt, roadTime);
+  if (runner.state !== 'toss') place(runner);
+}
+
+// Such a runner will not be seen again
+function isGone(runner) {
+  if (runner.flownAway || runner.progress > 1.56) return true;
+  return runner.opacity <= 0 && (!runner.crowd || runner.state === 'leave');
+}
+
+function enter(runner, state, mood = runner.mood) {
+  runner.state = state;
+  runner.mood = mood;
+  runner.age = 0;
+}
+
+// -1 or 1: the nearer side of the road
+function nearerSide(runner) {
+  if (runner.lane < -0.2) return -1;
+  if (runner.lane > 0.2) return 1;
+  return randomOf([-1, 1]);
+}
+
+// One function for every state of a runner
+const MOVES = {
+  run(runner, dt, roadTime) {
+    if (runner.stopped) return;
+    if (runner.crowd) {
+      runner.phase += dt * 13; // where it is says stepBig() in finale.js
+      return;
+    }
+    runner.time += roadTime / runner.seconds;
+    runner.progress = progressAfter(runner.time);
+    runner.phase += roadTime * ({ sprint: 19, lazy: 7 }[runner.kind] ?? 12);
+    if (runner.kind === 'umbrella') runner.cover = clamp((0.42 - runner.progress) * 7);
+    if (runner.kind === 'hop') maybeChangeLane(runner);
+    if (runner.changesTo !== null) changeLane(runner, roadTime);
+
+    const atGate = game.mode === 'wave' && game.proved && runner.progress > 0.03;
+    if (atGate && isBad(runner)) {
+      leave(runner);
+      game.score += POINTS.turnedBackLater;
+      SOUND.dull();
+      showNumbers();
+    } else if (runner.progress >= 1) {
+      arrive(runner);
+    }
+  },
+
+  cross(runner, dt, roadTime) {
+    runner.progress += (runner.breaks === null ? 0.6 : 0.42) * roadTime;
+    runner.phase += roadTime * 13;
+    let overHole = null; // how far it is over a hole, from 0 to 1
+    for (let i = 0; i < PLANKS; i++) {
+      const from = plankEdge(i);
+      const to = plankEdge(i + 1);
+      if (runner.progress <= from || runner.progress >= to) continue;
+      if (game.planks[i]) overHole = (runner.progress - from) / (to - from);
+      else game.bends[i] = Math.max(game.bends[i], 0.8);
+      if (runner.breaks === i && runner.progress > mix(from, to, 0.4)) {
+        breakPlank(runner);
+        break;
+      }
+    }
+    const jumps = runner.state === 'cross' && overHole !== null;
+    runner.hop = jumps ? Math.sin(overHole * Math.PI) * 26 : 0;
+  },
+
+  // It was hit and rolls back up the road. Bad ones in its way are knocked over, good ones only duck.
+  bowl(runner, dt) {
+    const from = runner.progress;
+    runner.progress -= dt * 1.9;
+    runner.spin -= dt * 15;
+    runner.hop = Math.abs(Math.sin(runner.age * 9)) * 16 + 6;
+    runner.phase += dt * 9;
+    if (!runner.crowd) hitThoseBehind(runner, from);
+    if (runner.progress < 0.03) {
+      enter(runner, 'toss');
+      const { x, y, size } = runner;
+      runner.tossedFrom = { x, y, size };
+      runner.side = nearerSide(runner) * (0.8 + Math.random() * 0.35);
+      MOVES.toss(runner, dt);
+    }
+  },
+
+  // From the horizon it flies out of the picture, and becomes a star
+  toss(runner, dt) {
+    const share = clamp(runner.age / 0.62);
+    const from = runner.tossedFrom;
+    runner.phase += dt * 9;
+    runner.spin -= dt * 14;
+    runner.x = from.x + runner.side * view.width * 0.34 * share;
+    runner.y = from.y - Math.sin(share * 1.5) * view.horizon * (view.tall ? 0.66 : 0.84);
+    runner.size = from.size * (1 - share * 0.82);
+    if (share < 1) return;
+    runner.flownAway = true;
+    addEffect('star', 0.5, { x: runner.x, y: runner.y - 20 * view.unit * runner.size });
+    SOUND.star();
+  },
+
+  // A good one that was tapped sits on the road for a second, and then goes home
+  sit(runner) {
+    if (runner.age > 1) leave(runner);
+  },
+
+  leave(runner, dt) {
+    if (runner.age <= 0) return; // in the big stampede they don't all leave at once
+    runner.lane += runner.side * dt * (runner.crowd ? 1.5 : 1.2);
+    runner.phase += dt * 10;
+    if (Math.abs(runner.lane) > 1.75) runner.opacity -= dt * 3;
+  },
+
+  fall(runner, dt) {
+    const parachute = runner.age > PARACHUTE_AFTER;
+    runner.fallSpeed = parachute ? mix(runner.fallSpeed, 70, Math.min(1, dt * 7)) : runner.fallSpeed + dt * 1500;
+    runner.drop += runner.fallSpeed * dt;
+    runner.phase += dt * 6;
+    runner.spin = parachute ? Math.sin(runner.age * 3) * 0.18 : 0;
+    if (runner.age > 2) runner.opacity -= dt * 2;
+  },
+};
+
+function leave(runner) {
+  enter(runner, 'leave', 'sad');
+  runner.cover = 0;
+  runner.side = nearerSide(runner);
+}
+
+/* ---------- changing lanes ---------- */
+// Once, if the other lane is free
+function maybeChangeLane(runner) {
+  if (runner.hasHopped || runner.progress <= 0.3) return;
+  runner.hasHopped = true;
+  const to = runner.lane === 0 ? randomOf([-1, 1]) : 0;
+  const isInTheWay = (other) =>
+    other !== runner &&
+    isRunning(other) &&
+    Math.abs(other.lane - to) < 0.6 &&
+    Math.abs(other.progress - runner.progress) < 0.2;
+  if (game.runners.some(isInTheWay)) return;
+  Object.assign(runner, { changesFrom: runner.lane, changesTo: to, changed: 0 });
+  SOUND.hop();
+}
+function changeLane(runner, roadTime) {
+  runner.changed = Math.min(1, runner.changed + roadTime * 2.4);
+  runner.lane = mix(runner.changesFrom, runner.changesTo, runner.changed);
+  runner.hop = Math.sin(runner.changed * Math.PI) * 22;
+  if (runner.changed === 1) {
+    runner.changesTo = null;
+    runner.hop = 0;
+  }
+}
+
+/* ---------- at the bridge ---------- */
+function arrive(runner) {
+  if (isBad(runner)) {
+    enter(runner, 'cross', 'angry');
+    runner.breaks = weakestPlank();
+    return;
+  }
+  enter(runner, 'cross');
+  runner.hasCrossed = true;
+  const lazy = runner.kind === 'lazy';
+  const points = (lazy ? POINTS.lazyAcross : POINTS.across) * multiplier() * doublePoints();
+  game.across++;
+  game.rightInARow++;
+  game.score += points;
+  SOUND.across();
+  flyWordFrom(runner, 72, lazy ? T.pops.lazy(points) : `+${points}`, '#a5f0c5', lazy ? 1.1 : 0.8);
+  if (lazy && !game.proved && !game.hasMetLazyHelper) {
+    game.hasMetLazyHelper = true;
+    say(T.say.lazy(points), 3.5);
+  }
+  showNumbers();
+}
+
+// The bridge doesn't check anybody. A bad one breaks the plank under it.
+function breakPlank(runner) {
+  const i = runner.breaks;
+  const isHole = game.planks[i]; // another one has just broken it
+  enter(runner, 'fall', 'scared');
+  runner.fallSpeed = -120; // first it jumps
+  game.missed++;
+  game.combo = 0;
+  game.rightInARow = 0;
+  showNumbers();
+  if (isHole) return;
+
+  game.planks[i] = { age: 0 };
+  game.cracks[i] = false;
+  game.pace = Math.max(PACE.least, game.pace * PACE.down);
+  game.freeze = 0.5;
+  game.shake = 14;
+  game.redFlash = 1;
+  SOUND.snap();
+  navigator.vibrate?.([60, 30, 90]);
+  say('');
+  inSeconds(1, () => say(T.say.unchecked(game.rule.no(runner.values)), 4.5));
+  showNumbers();
+  if (!planksLeft()) loseGame(runner, game.rule.no(runner.values));
+}
+
+// Small things that fly through the picture. How they look: see EFFECTS in draw.js.
+// Every effect has an age and a life in seconds. Those with a speed also have a weight, which pulls them down.
+
+function addEffect(kind, life, more = {}) {
+  game.effects.push({ kind, life, age: 0, ...more });
+}
+
+function addDust(x, y, count, colour) {
+  if (lessMotion.matches) count = 3;
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * TAU + Math.random();
+    const speed = 90 + Math.random() * 190;
+    addEffect('dust', 0.3 + Math.random() * 0.3, {
+      x,
+      y,
+      speedX: Math.cos(angle) * speed,
+      speedY: Math.sin(angle) * speed,
+      weight: 260,
+      radius: (2 + Math.random() * 4) * view.unit ** 0.5,
+      colour,
+    });
+  }
+}
+
+function addConfetti(count) {
+  if (lessMotion.matches) count = 24;
+  for (let i = 0; i < count; i++) {
+    addEffect('paper', 4.5, {
+      x: Math.random() * view.width,
+      y: -20 - Math.random() * view.height * 0.5,
+      speedX: (Math.random() - 0.5) * 60,
+      speedY: 130 + Math.random() * 150,
+      weight: 30,
+      radius: 4 + Math.random() * 5,
+      angle: Math.random() * 6,
+      colour: randomOf(['#ffc633', '#ff5fa2', '#fff', '#3ddc84', '#8f55dc', '#ff8a1f']),
+    });
+  }
+}
+
+function moveEffects(dt) {
+  for (const effect of game.effects) {
+    effect.age += dt;
+    if (effect.weight === undefined) continue;
+    effect.speedY += dt * effect.weight;
+    effect.x += effect.speedX * dt;
+    effect.y += effect.speedY * dt;
+  }
+  game.effects = game.effects.filter((effect) => effect.age < effect.life);
+}
+
+/* ---------- words that fly up ---------- */
+// Letters of Chinese, Japanese and Korean are wider than others
+const lettersIn = (text) => [...text].reduce((sum, letter) => sum + (letter > '\u2e7f' ? 1.6 : 1), 0);
+const halfWidth = (word) => word.letters * 6.5 * word.size;
+const risenY = (word) => word.y - word.age * RISE;
+
+// size: 1 is usual. Behind the title the game plays itself, and no words fly there.
+function flyWord(text, x, y, colour, size = 1) {
+  if (game.mode === 'title') return null;
+  const word = { text: withFormulas(text), letters: lettersIn(text), x, y, colour, size, age: 0 };
+
+  // Big words stay below the sign, and small ones on the road
+  let highest = view.horizon + 56;
+  if (size > 1) highest = view.low ? view.horizon * 0.72 : view.signEnd + 70;
+  word.y = Math.max(y, highest);
+
+  // If a young word is in the way, the new one starts above it, or below it if there is no room above
+  let direction = -1;
+  for (let i = 0; i < 6; i++) {
+    const inTheWay = game.flyingWords.find(
+      (other) =>
+        other.age < 0.5 &&
+        Math.abs(other.x - word.x) < halfWidth(other) + halfWidth(word) &&
+        Math.abs(risenY(other) - word.y) < 15 * (other.size + size),
+    );
+    if (!inTheWay) break;
+    const gap = 15.5 * (inTheWay.size + size);
+    if (risenY(inTheWay) - gap < highest) direction = 1;
+    word.y = risenY(inTheWay) + direction * gap;
+  }
+
+  game.flyingWords.push(word);
+  if (game.flyingWords.length > 9) game.flyingWords.shift();
+  return word;
+}
+
+// The same from the place of a runner: so many units above its feet
+function flyWordFrom(runner, above, text, colour, size) {
+  return flyWord(text, runner.x, runner.y - above * view.unit * runner.size, colour, size);
+}
+
+// The big stampede: all 256 numbers of a u8 at once. Nobody can stop 56 bad ones by hand, and that is the point of it.
+// game.big.phase: come (they run, and the player taps), stop (Ra stops them), card (two cards explain the proof),
+// go (the good ones cross), done.
+
+const BIG_BAD = BIG.runners - BIG.limit;
+
+function startBig() {
+  clearRoad();
+  game.rule = makeRule('small', BIG.limit);
+  game.level = null;
+  const wide = view.width >= 700;
+  const columns = wide ? 12 : 8;
+  game.big = {
+    phase: 'come',
+    caught: 0,
+    across: 0,
+    front: -0.02, // the progress of the first row
+    rowGap: wide ? 0.06 : 0.046,
+    hasRumbled: false,
+  };
+  shuffle([...Array(BIG.runners).keys()]).forEach((x, i) => {
+    const row = Math.floor(i / columns);
+    const shift = row % 2 ? 0.22 : -0.22; // every second row stands in the gaps of the one before
+    addRunner([x], {
+      crowd: true,
+      row,
+      lane: mix(-1.34, 1.34, ((i % columns) + 0.5 + shift) / columns),
+      scale: wide ? 0.4 : 0.46,
+      lag: (Math.random() - 0.5) * 0.012,
+      progress: -1,
+      opacity: 0,
+    });
+  });
+  game.watched -= BIG.runners; // the last card counts only the runners of the five waves
+  game.proofParts = 0;
+  setMode('big');
+  game.tempo = 150;
+  showSign();
+  showNumbers();
+  say(T.say.allAtOnce, 3);
+}
+
+function stepBig(dt) {
+  const { big } = game;
+  if (big.phase === 'come') comeCloser(big, dt);
+  if (big.phase === 'go') {
+    big.front += dt * BIG.speedAfterProof;
+    const someLeft = game.runners.some((runner) => isRunning(runner) || runner.state === 'cross');
+    if (!someLeft) {
+      big.phase = 'done';
+      inSeconds(0.5, celebrate);
+    }
+  }
+  for (const runner of game.runners.filter(isRunning)) {
+    runner.progress = big.front - runner.row * big.rowGap + runner.lag;
+    runner.opacity = clamp(runner.progress * 40);
+    if (big.phase === 'go' && runner.progress >= 1) crossInBig(runner, big);
+  }
+}
+
+function comeCloser(big, dt) {
+  big.front += dt * (saved.slow ? BIG.slowerSpeed : BIG.speed);
+  // The ground rumbles with every second half beat
+  const onBeat = game.halfBeats % 2 === 1;
+  if (onBeat && !big.hasRumbled) {
+    SOUND.rumble();
+    game.shake = Math.max(game.shake, 2 + big.front * 5);
+  }
+  big.hasRumbled = onBeat;
+  if (big.front < BIG.stopAt) return;
+
+  big.phase = 'stop';
+  for (const runner of game.runners) runner.stopped = true;
+  game.proofParts = PROOF.parts;
+  root.dataset.ask = '1';
+  SOUND.whistle();
+  showNumbers();
+  say(T.say.stop(big.caught), 999);
+}
+
+function touchInBig(runner) {
+  const { big } = game;
+  if (big.phase === 'come' && isBad(runner)) {
+    bowlOver(runner, { count: 1, multiplier: 1, points: 0, word: null });
+    big.caught++;
+    game.score += POINTS.big;
+    flyWord(`+${POINTS.big}`, runner.x, runner.y - 34, '#fff', 0.8);
+    SOUND.hit(big.caught);
+    game.shake = 3;
+    showNumbers();
+  } else if (big.phase === 'come') {
+    runner.bounce = 0.3;
+    runner.mood = 'sad';
+    SOUND.oops();
+    game.blocked = BIG.blocked;
+    say(T.say.smallerThan200(runner.values[0]), 1.5);
+    showNumbers();
+  } else if (big.phase === 'go' && !isBad(runner) && !runner.cheering) {
+    runner.cheering = true;
+    runner.bounce = 0.3;
+    game.score += POINTS.bigCheered;
+    flyWord(`+${POINTS.bigCheered}`, runner.x, runner.y - 34, '#ffe08a', 0.8);
+    SOUND.across();
+    showNumbers();
+  }
+}
+
+// The button first shows that the program doesn't build: cross(x) without an if
+function proveInBig() {
+  if (game.big.phase !== 'stop') return;
+  game.big.phase = 'card';
+  SOUND.doesNotBuild();
+  openCard('fail');
+}
+
+// Then the player has put in the if, and the road is open
+function openRoad() {
+  closeCard();
+  setMode('big');
+  Object.assign(game.big, { phase: 'go', across: 0 });
+  Object.assign(game, { proved: true, gate: 0.001, proofParts: 0, shake: 10 });
+  SOUND.proved();
+  addEffect('proof', 0.9);
+  say(T.say.openRoad, 99);
+  showNumbers();
+  for (const runner of game.runners.filter(isRunning)) {
+    runner.stopped = false;
+    runner.mood = '';
+    if (isBad(runner)) {
+      leave(runner);
+      runner.age = -Math.random() * 0.5; // not all at the same moment
+    }
+  }
+}
+
+function crossInBig(runner, big) {
+  enter(runner, 'cross');
+  runner.hasCrossed = true;
+  big.across++;
+  game.score += POINTS.bigAcross;
+  if (big.across % 4 === 0) SOUND.acrossBig(big.across);
+  showNumbers();
+}
+
+function celebrate() {
+  addConfetti(170);
+  SOUND.won();
+  saved.big = true;
+  saved.best = Math.max(saved.best, game.score);
+  keep();
+  openCard('end');
+}
+
+// The steps of a game: five waves, the big stampede, and then endless rounds. Between them stand the cards.
+
+function startGame() {
+  startAudio();
+  clearGame();
+  Object.assign(game, {
+    wave: 0,
+    round: 0,
+    lastKinds: [],
+    jokes: [],
+    hasUsedProof: false,
+    hasMetLazyHelper: false,
+    watched: 0,
+    caught: 0,
+    missed: 0,
+    wrongTaps: 0,
+    longestCombo: 0,
+  });
+  nextSign();
+}
+
+function startEndless(score) {
+  startAudio();
+  clearGame();
+  Object.assign(game, {
+    round: 1,
+    score,
+    bestBefore: saved.best,
+    lastKinds: [],
+    jokes: [],
+    hasUsedProof: true,
+    longestCombo: 0,
+  });
+  nextSign();
+}
+
+// Only the endless rounds count for the best score, and the end of the big stampede
+function keepBestScore() {
+  if (!game.round || game.score <= saved.best) return;
+  saved.best = game.score;
+  keep();
+}
+
+function nextSign() {
+  game.scoreAtStart = game.score;
+  keepBestScore();
+  if (game.round) {
+    openCard('pick');
+  } else if (game.wave < WAVES.length) {
+    setLevel(WAVES[game.wave]);
+    openCard('sign');
+  } else {
+    game.rule = makeRule('small', BIG.limit);
+    openCard('big');
+  }
+}
+
+// One of the two signs in the endless rounds. Every round is a little faster.
+function chooseSign(offer) {
+  const faster = Math.max(ENDLESS_FASTEST, ENDLESS_FASTER ** (game.round - 1));
+  const [kind] = offer.rule;
+  game.mistakesBefore = game.missed + game.wrongTaps;
+  setLevel({
+    ...offer,
+    seconds: offer.seconds.map((seconds) => seconds * faster),
+    rate: offer.rate.map((rate) => rate / faster),
+  });
+  if (game.rule.joke) game.jokes.push(kind);
+  const isKnown = game.rule.joke || saved.knows.includes(kind);
+  if (isKnown) startWave();
+  else openCard('sign'); // a new kind of rule is explained once
+}
+
+function startWave() {
+  closeCard();
+  clearRoad();
+  if (game.level.gift) game.proofParts = Math.min(game.proofParts, PROOF.parts - 1);
+  setMode('wave');
+  const faster = game.round ? 24 + game.round * 4 : game.wave * 7;
+  game.tempo = Math.min(152, 104 + faster);
+  game.due = SENDING.start;
+  SOUND.go();
+  showSign();
+  showNumbers();
+  const isVeryFirst = !game.wave && !game.round && !saved.taught;
+  if (isVeryFirst) firstLesson();
+  else if (game.round) say(game.rule.joke ? game.rule.explain : '', 4);
+  else say(T.say.waves[game.wave], 4);
+}
+
+function endWave() {
+  game.ending = true;
+  game.rush = false;
+  const { after } = game.rule; // a joke is explained, and that takes longer to read
+  if (after) say(after, 7);
+  else say(game.proved ? T.say.didNotLook : randomOf(T.say.wellDone), 4);
+  let wait = game.proved ? 1.3 : 0.8;
+  if (after) wait = 4;
+
+  // Every one of the five waves mends a plank, and every endless round without a mistake
+  const deserved = !game.round || game.missed + game.wrongTaps === game.mistakesBefore;
+  const needed = game.planks.some(Boolean) || game.cracks.some(Boolean);
+  const mends = deserved && needed;
+  inSeconds(wait, () => {
+    if (mends) mendBridge();
+    inSeconds(mends ? 1.2 : 0.3, goOn);
+  });
+}
+
+function mendBridge() {
+  const i = game.planks.findIndex(Boolean);
+  game.cracks.fill(false);
+  if (i >= 0) {
+    game.planks[i] = null;
+    game.mending[i] = 1;
+  }
+  SOUND.mend();
+  if (game.round) say(T.say.mendedRound);
+  else say(i >= 0 ? T.say.mendedPlank : T.say.mendedCracks);
+  showNumbers();
+}
+
+function goOn() {
+  if (game.round) {
+    game.lastKinds = [game.rule.kind, ...game.lastKinds].slice(0, 2);
+    game.round++;
+  } else {
+    game.wave++;
+  }
+  nextSign();
+}
+
+// The last plank is gone. why: the sentence that says what was wrong
+function loseGame(runner, why, { wrongTap = false } = {}) {
+  game.ending = true;
+  game.flowWanted = 0.25;
+  game.lostBy = { label: runner.label, why, wrongTap };
+  SOUND.lost();
+  inSeconds(1.5, () => {
+    keepBestScore();
+    game.newBest = game.score > game.bestBefore;
+    openCard('lost');
+  });
+}
+
+// The same wave once more with a whole bridge, or new endless rounds
+function tryAgain() {
+  const score = game.scoreAtStart;
+  clearGame();
+  if (game.round) return startEndless(0);
+  game.score = score;
+  setLevel(WAVES[game.wave]);
+  startWave();
+}
+
+/* ---------- the title ---------- */
+function showTitle() {
+  keepBestScore();
+  closeCard();
+  clearGame();
+  Object.assign(game, { wave: 0, round: 0, level: null });
+  setMode('title');
+  showFirstScreen();
+  if (lessMotion.matches) standStill();
+  view.width = 0; // so that fitPage() puts everybody in a new place
+  fitPage();
+}
+
+// Behind the title a game plays itself, and it never ends
+function playAlone(dt) {
+  if (!game.level) setTitleLevel();
+  game.due = Math.min(1.5, game.due + dt * 0.9);
+  if (game.followers.length || game.due >= 1) sendRunner();
+  for (const runner of game.runners) {
+    const isClose = runner.progress > 0.6 + runner.coat * 0.06;
+    if (isRunning(runner) && isBad(runner) && isClose) {
+      bowlOver(runner, { count: 1, multiplier: 1, points: 0, word: null });
+    }
+  }
+}
+
+// For those who want less motion: a picture of three runners
+function standStill() {
+  setTitleLevel();
+  addRunner([7], { lane: 1, progress: 0.3, stopped: true });
+  addRunner([3], { lane: -1, progress: 0.5, stopped: true });
+  addRunner([42], { lane: 0, progress: 0.78, stopped: true });
+}
+function setTitleLevel() {
+  setLevel({ ...WAVES[0], need: Infinity });
+  game.lazySent = true;
+}
+
+// Draws one picture: everything that can be seen on the canvas at this moment, from the back to the front.
+// The sky, the sign, Ra and the buttons are ordinary parts of the page.
+
+const GATE_AT = 0.15; // the progress at which a runner has come out from under the board
+
+function draw() {
+  if (!view.width) return;
+  const { pixelRatio, width, height } = view;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  if (game.shake && !lessMotion.matches) {
+    ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
+  }
+
+  drawGround();
+  if (game.gate) drawGate('posts');
+  drawRoadWords();
+
+  const byProgress = (a, b) => a.progress - b.progress; // the farthest first
+  const beforeBridge = (runner) => !['cross', 'fall', 'toss'].includes(runner.state);
+  const onRoad = game.runners.filter(beforeBridge).sort(byProgress);
+  const inFront = game.runners.filter((runner) => !beforeBridge(runner)).sort(byProgress);
+
+  const behindGate = onRoad.filter((runner) => runner.progress > 0 && runner.progress <= GATE_AT);
+  const pastGate = onRoad.filter((runner) => runner.progress > GATE_AT);
+  behindGate.forEach(drawRoadRunner);
+  if (game.gate) drawGate('board');
+  pastGate.forEach(drawRoadRunner);
+
+  drawFlyingWords('small');
+  drawBridge();
+  inFront.forEach(drawRunner);
+  game.effects.forEach(drawEffect);
+  drawFlyingWords('big');
+  if (game.redFlash) drawRedFlash();
+}
+
+function drawRoadRunner(runner) {
+  if (runner.stopped && runner === game.pupil) drawRings(runner);
+  drawRunner(runner);
+}
+
+// Rings around 42 in the first lesson: tap here
+function drawRings(runner) {
+  const scale = view.unit * runner.size;
+  const share = (game.clock * 1.4) % 1;
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 6;
+  for (const later of [0, 0.5]) {
+    const grown = (share + later) % 1;
+    ctx.globalAlpha = 1 - grown;
+    ctx.beginPath();
+    ctx.arc(runner.x, runner.y - 28 * scale, (34 + grown * 34) * scale, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- small things that live for a moment ---------- */
+// share: how much of its life is over. Every drawing begins with the canvas a little more transparent.
+const EFFECTS = {
+  // dust, when somebody is hit
+  dust({ x, y, radius, colour }) {
+    ctx.fillStyle = colour;
+    oval(ctx, x, y, radius, radius);
+  },
+  // a ring, where a tap has hit nobody
+  ring({ x, y, radius }, share) {
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, radius + share * 22, 0, TAU);
+    ctx.stroke();
+  },
+  // a star, where somebody has flown out of the picture
+  star({ x, y }, share) {
+    ctx.fillStyle = '#fff';
+    ctx.translate(x, y);
+    ctx.rotate(share * 2);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * TAU;
+      const radius = (i % 2 ? 3 : 15) * (1 + share * 0.6);
+      ctx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+    ctx.fill();
+  },
+  // confetti
+  paper({ x, y, radius, colour, angle, age }, share) {
+    ctx.globalAlpha = clamp((1 - share) * 4);
+    ctx.fillStyle = colour;
+    ctx.translate(x, y);
+    ctx.rotate(angle + age * 4);
+    ctx.scale(1, Math.cos(age * 7 + angle));
+    ctx.fillRect(-radius, -radius * 0.6, radius * 2, radius * 1.2);
+  },
+  // the proof runs down the road as a green wave
+  proof(effect, share) {
+    const progress = share * 1.05;
+    const half = halfRoadAt(progress);
+    ctx.globalAlpha = (1 - share) * 0.8;
+    ctx.fillStyle = '#3ddc84';
+    ctx.fillRect(view.middle - half, yAt(progress) - 16 * (1 + progress), half * 2, 22 * (1 + progress));
+  },
+};
+function drawEffect(effect) {
+  const share = effect.age / effect.life;
+  ctx.save();
+  ctx.globalAlpha = 1 - share;
+  EFFECTS[effect.kind](effect, share);
+  ctx.restore();
+}
+
+// Around the edges, when a plank breaks
+function drawRedFlash() {
+  const { width, height } = view;
+  const inner = Math.min(width, height) * 0.3;
+  const outer = Math.max(width, height) * 0.75;
+  const gradient = ctx.createRadialGradient(width / 2, height / 2, inner, width / 2, height / 2, outer);
+  gradient.addColorStop(0, '#e1123f00');
+  gradient.addColorStop(1, '#e1123f');
+  ctx.globalAlpha = game.redFlash * 0.5;
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-20, -20, width + 40, height + 40);
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- words that fly up ---------- */
+const RISE = 46; // pixels in a second
+const WORD_MARGIN = 8; // between a word and the edge of the picture
+
+// The small numbers fly behind the runners on the bridge, the big words in front of everybody.
+function drawFlyingWords(which) {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  for (const word of game.flyingWords) {
+    if (word.size > 1 === (which === 'big')) drawFlyingWord(word);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFlyingWord({ text, x, y, colour, size, age }) {
+  const usual = view.tall || view.low ? 20 : 23 * clamp(view.unit, 1, 1.5);
+  // It jumps up to a little more than its size and then settles
+  const swell = age < 0.12 ? 0.6 + (age / 0.12) * 0.5 : 1.1 - Math.min(0.1, age - 0.12);
+  let pixels = usual * size * swell;
+  ctx.font = titleFont(pixels);
+  let width = ctx.measureText(text).width;
+
+  // Long words of other languages get smaller until they fit
+  const room = view.width - 2 * WORD_MARGIN;
+  if (width > room) {
+    pixels *= room / width;
+    width = room;
+    ctx.font = titleFont(pixels);
+  }
+  const half = width / 2 + WORD_MARGIN;
+  const inside = clamp(x, half, Math.max(half, view.width - half));
+  const risen = y - age * RISE;
+
+  ctx.globalAlpha = clamp((1 - age) * 3.2);
+  ctx.lineWidth = pixels * 0.28;
+  ctx.strokeStyle = PLUM;
+  ctx.strokeText(text, inside, risen);
+  ctx.fillStyle = colour;
+  ctx.fillText(text, inside, risen);
+}
+
+// Draws the place: the field, the road, the canyon and the bridge.
+
+/* ---------- the ground ---------- */
+// It never moves, so it is drawn only once for every size of screen, on a canvas of its own, and then copied.
+let ground = null;
+function forgetGround() {
+  ground = null;
+}
+
+function drawGround() {
+  ground ??= paintGround();
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(ground, 0, 0);
+  ctx.restore();
+}
+
+function paintGround() {
+  const picture = document.createElement('canvas');
+  picture.width = canvas.width;
+  picture.height = canvas.height;
+  const c = picture.getContext('2d');
+  c.scale(view.pixelRatio, view.pixelRatio);
+  paintField(c);
+  paintRoad(c);
+  paintStones(c);
+  paintCanyon(c);
+  return picture;
+}
+
+// shades(c, 10, 90, [[0, 'red'], [1, 'blue']]): red at y = 10, blue at y = 90
+function shades(c, top, bottom, stops) {
+  const gradient = c.createLinearGradient(0, top, 0, bottom);
+  for (const [at, colour] of stops) gradient.addColorStop(at, colour);
+  return gradient;
+}
+
+function paintField(c) {
+  const { width, horizon, bridge } = view;
+  const [far, middle, near] = colours().field;
+  c.fillStyle = shades(c, horizon, bridge, [
+    [0, far],
+    [0.25, middle],
+    [1, near],
+  ]);
+  c.fillRect(0, horizon, width, bridge - horizon);
+}
+
+function paintRoad(c) {
+  const { middle, horizon, bridge } = view;
+  const { roadside, road, strip } = colours();
+  // A piece of the road, from one progress to another
+  const piece = (from, to, wider = 1) => {
+    const far = halfRoadAt(from) * wider;
+    const near = halfRoadAt(to) * wider;
+    c.beginPath();
+    c.moveTo(middle - far, yAt(from));
+    c.lineTo(middle + far, yAt(from));
+    c.lineTo(middle + near, yAt(to));
+    c.lineTo(middle - near, yAt(to));
+    c.fill();
+  };
+  c.fillStyle = roadside;
+  piece(0, 1, 1.05);
+  c.fillStyle = shades(c, horizon, bridge, [
+    [0, road[0]],
+    [1, road[1]],
+  ]);
+  piece(0, 1);
+  c.fillStyle = strip;
+  c.globalAlpha = 0.8;
+  piece(CLOSE, 1);
+  c.globalAlpha = 1;
+
+  // The broken lines between the lanes. Near the bridge they are longer and wider.
+  c.strokeStyle = '#ffffffa0';
+  for (const lane of [-0.5, 0.5]) {
+    for (let i = 0; i < 8; i++) {
+      const from = Math.pow(i / 8, 1.5);
+      const to = Math.pow((i + 0.45) / 8, 1.5);
+      c.lineWidth = 1.5 + 4 * to;
+      lines(c, [[xAt(lane, from), yAt(from), xAt(lane, to), yAt(to)]]);
+    }
+  }
+}
+
+// Stones and cactuses beside the road. They only look random: the same seed always gives the same places.
+function paintStones(c) {
+  let seed = 7;
+  const next = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const { stones } = colours();
+  for (let i = 0; i < 46; i++) {
+    const progress = Math.pow(next(), 0.8) * 0.97;
+    const side = next() < 0.5 ? -1 : 1;
+    const x = view.middle + side * (halfRoadAt(progress) * 1.12 + next() * view.width * 0.5);
+    const y = yAt(progress);
+    const size = (4 + next() * 10) * depth(progress);
+    c.fillStyle = stones[i % 3 ? 0 : 1];
+    dome(c, x, y, size * 1.5, size * 0.9);
+    if (i % 5 === 0) paintCactus(c, x, y, size);
+  }
+}
+function paintCactus(c, x, y, size) {
+  c.strokeStyle = '#2fa866';
+  c.lineCap = 'round';
+  c.lineWidth = size * 0.8;
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(x, y - size * 3.6);
+  c.moveTo(x, y - size * 1.5);
+  c.lineTo(x + size * 1.5, y - size * 1.5);
+  c.lineTo(x + size * 1.5, y - size * 2.6);
+  c.stroke();
+}
+
+function paintCanyon(c) {
+  const { width, height, bridge } = view;
+  const { canyon, edge, river } = colours();
+  const deep = height - bridge;
+  c.fillStyle = shades(c, bridge, height, [
+    [0, canyon[0]],
+    [0.5, canyon[1]],
+    [1, canyon[2]],
+  ]);
+  c.fillRect(0, bridge, width, deep);
+  c.fillStyle = edge;
+  c.fillRect(0, bridge - 2, width, 6 + height * 0.005);
+
+  // waves
+  c.fillStyle = river;
+  c.globalAlpha = 0.5;
+  for (let i = 0; i < 5; i++) {
+    const y = bridge + deep * (0.2 + i * 0.17);
+    c.beginPath();
+    c.moveTo(0, y);
+    for (let x = 0; x <= width + 40; x += 40) c.lineTo(x, y + Math.sin(x * 0.013 + i * 2) * 5);
+    c.lineTo(width, y + 8);
+    c.lineTo(0, y + 8);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+}
+
+/* ---------- the rule on the road ---------- */
+// The rule stands on the sign, but people look at the bridge. So it is painted on the yellow strip too.
+function drawRoadWords() {
+  if (!game.rule || game.mode === 'title') return;
+  const { rule } = game;
+  const text = rule.kind === 'place' ? T.rules.place.road(game.places - 1) : rule.road;
+  const y = yAt((CLOSE + 1) / 2);
+  const room = view.roadWidth * depth(0.9) * 0.94;
+  const pixels = Math.min((view.bridge - yAt(CLOSE)) * 0.8, 70);
+  const c = ctx;
+  c.save();
+  c.font = titleFont(pixels);
+  const width = c.measureText(text).width;
+  c.translate(view.middle, y + pixels * 0.05);
+  c.scale(Math.min(1, room / width), 0.82); // long words get narrower
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = colours().paint;
+  c.globalAlpha = 0.7;
+  c.fillText(text, 0, 0);
+  c.restore();
+}
+
+/* ---------- the gate ---------- */
+// After a proof the caller's own line of code stands across the road: if x < 10 { cross(x) }.
+// First the posts are drawn, and after the farthest runners the board, so that they come out from under it.
+function drawGate(part) {
+  const { gate } = game; // 0 to 1: it falls from the sky and swings a little
+  const down = 1 - (1 - gate) ** 2 * Math.cos(gate * 7);
+  const halfWidth = view.roadWidth * 0.31;
+  const height = view.runnerSize * 0.5 + 12;
+  const underSign = view.low ? 0 : view.signEnd + height + 28;
+  const y = Math.max(view.horizon + 4, underSign) - (1 - down) * view.horizon * 0.7;
+  ctx.save();
+  ctx.translate(view.middle, y);
+  if (part === 'posts') drawGatePosts(halfWidth, height);
+  else drawGateBoard(halfWidth, height);
+  ctx.restore();
+}
+
+function drawGatePosts(halfWidth, height) {
+  ctx.strokeStyle = '#8a5220';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(6, view.runnerSize * 0.07);
+  lines(
+    ctx,
+    BOTH_SIDES.map((side) => [side * halfWidth, 4, side * halfWidth, -height - 8]),
+  );
+}
+
+function drawGateBoard(halfWidth, height) {
+  const c = ctx;
+  const code = game.rule.caller;
+  c.font = codeFont(16);
+  c.direction = 'ltr';
+  const codeWidth = c.measureText(code).width;
+  const boardWidth = Math.min(view.width - 16, Math.max(halfWidth * 2 + 34, codeWidth + 26));
+  const enlarge = Math.min(1.7, (boardWidth - 24) / codeWidth);
+  const boardHeight = 16 * enlarge + 14;
+  c.fillStyle = INK;
+  c.strokeStyle = '#3ddc84';
+  c.lineWidth = 3;
+  c.beginPath();
+  c.roundRect(-boardWidth / 2, -height - boardHeight / 2, boardWidth, boardHeight, 8);
+  c.fill();
+  c.stroke();
+
+  // Letter by letter, so that Fira Code doesn't join <= to one sign
+  c.translate(0, -height);
+  c.scale(enlarge, enlarge);
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  let x = -codeWidth / 2;
+  for (const [kind, piece] of codePieces(code)) {
+    c.fillStyle = CODE_COLOURS[kind] || '#f6eefc';
+    for (const letter of piece) {
+      c.fillText(letter, x, 1);
+      x += c.measureText(letter).width;
+    }
+  }
+}
+
+/* ---------- the bridge ---------- */
+// Where the five planks begin and end, as a share of the way over the bridge. The last one ends outside the picture.
+const PLANK_EDGES = [0, 0.15, 0.33, 0.53, 0.76, 1.03];
+const plankEdge = (i) => 1 + PLANK_EDGES[i] * 0.5; // the same as a progress
+
+function drawBridge() {
+  for (let i = PLANKS - 1; i >= 0; i--) {
+    const from = plankEdge(i);
+    const to = plankEdge(i + 1);
+    const plank = { i, top: yAt(from), bottom: yAt(to) - 5, halfTop: halfRoadAt(from), halfBottom: halfRoadAt(to) };
+    plank.height = plank.bottom - plank.top;
+    if (game.planks[i]) drawHole(plank, game.planks[i].age);
+    else drawPlank(plank);
+  }
+  for (const side of BOTH_SIDES) drawRope(side);
+}
+
+// Two halves fall into the canyon, and broken ends stay
+function drawHole({ top, bottom, halfTop, halfBottom, height }, age) {
+  const c = ctx;
+  if (age < 1.1) {
+    for (const side of BOTH_SIDES) {
+      c.save();
+      c.translate(view.middle + side * halfTop * 0.52, top + age * age * (view.height - view.bridge) * 1.2);
+      c.rotate(side * age * 1.3);
+      c.scale(1 - age * 0.35, 1 - age * 0.35);
+      c.globalAlpha = clamp(1.3 - age);
+      c.fillStyle = '#c07f3c';
+      c.fillRect(-halfTop * 0.46, 0, halfTop * 0.92, height);
+      c.restore();
+    }
+  }
+  c.fillStyle = '#b9763a';
+  for (const side of BOTH_SIDES) {
+    const x1 = view.middle + side * halfTop;
+    const x2 = view.middle + side * halfBottom;
+    const end = view.runnerSize * 0.16;
+    c.beginPath();
+    c.moveTo(x1, top);
+    c.lineTo(x1 - side * end, top + 2);
+    c.lineTo(x1 - side * end * 0.6, top + height * 0.4);
+    c.lineTo(x2 - side * end * 1.2, top + height * 0.7);
+    c.lineTo(x2 - side * end * 0.7, bottom);
+    c.lineTo(x2, bottom);
+    c.fill();
+  }
+}
+
+function drawPlank(plank) {
+  const c = ctx;
+  const { i, halfTop, halfBottom, height } = plank;
+  const { middle } = view;
+  // It bends under a runner, and a mended one comes down from above
+  const mending = game.mending[i];
+  const down = game.bends[i] * 7 - mending * 46;
+  const top = plank.top + down;
+  const bottom = plank.bottom + down;
+  const shape = (y1, half1, y2, half2) => {
+    c.beginPath();
+    c.moveTo(middle - half1, y1);
+    c.lineTo(middle + half1, y1);
+    c.lineTo(middle + half2, y2);
+    c.lineTo(middle - half2, y2);
+    c.fill();
+  };
+
+  c.globalAlpha = 1 - mending * 0.9;
+  c.fillStyle = i % 2 ? '#d99a52' : '#e6ab66';
+  shape(top, halfTop, bottom, halfBottom);
+  if (game.proved) {
+    c.globalAlpha = 0.5 * (1 - mending);
+    c.fillStyle = '#3ddc84'; // now it is safe
+    c.fill();
+    c.globalAlpha = 1 - mending * 0.9;
+  }
+  const front = Math.max(3, height * 0.2);
+  c.fillStyle = '#8a5220';
+  shape(bottom - front, halfBottom, bottom, halfBottom);
+
+  // nails, and the grain of the wood
+  c.fillStyle = '#6b3b14';
+  for (const side of BOTH_SIDES) {
+    oval(c, middle + side * halfTop * 0.94, top + height * 0.4, 2 + i * 0.7, 2 + i * 0.5);
+  }
+  c.strokeStyle = '#b9763a';
+  c.lineWidth = 1.5 + i * 0.3;
+  c.lineCap = 'round';
+  lines(
+    c,
+    [-0.62, -0.1, 0.45].map((k) => {
+      const x = middle + halfTop * (k + i * 0.05);
+      return [x, top + height * 0.3, x + halfTop * 0.2, top + height * 0.33];
+    }),
+  );
+  if (game.cracks[i]) drawCrack(plank, top, bottom);
+  c.globalAlpha = 1;
+}
+
+function drawCrack({ halfTop, height }, top, bottom) {
+  const c = ctx;
+  const { middle } = view;
+  c.strokeStyle = '#4a2508';
+  c.lineWidth = Math.max(3, height * 0.09);
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(middle - halfTop * 0.12, top);
+  c.lineTo(middle + halfTop * 0.02, top + height * 0.3);
+  c.lineTo(middle - halfTop * 0.07, top + height * 0.55);
+  c.lineTo(middle + halfTop * 0.08, bottom);
+  c.moveTo(middle + halfTop * 0.02, top + height * 0.3);
+  c.lineTo(middle + halfTop * 0.16, top + height * 0.42);
+  c.stroke();
+}
+
+// The rope on one side, with its post
+function drawRope(side) {
+  const c = ctx;
+  const { middle, bridge, height, roadWidth, runnerSize } = view;
+  const rise = runnerSize * 0.5; // how high the rope hangs
+  const x1 = middle + side * roadWidth * 0.55;
+  const x2 = middle + side * roadWidth * depth(1.5) * 0.56;
+  const y1 = bridge - rise;
+  const y2 = height - rise * 0.7;
+
+  c.lineCap = 'round';
+  c.strokeStyle = '#ffe9b0';
+  c.lineWidth = Math.max(3, runnerSize * 0.05);
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.quadraticCurveTo(mix(x1, x2, 0.5), mix(y1, height, 0.6), x2, y2);
+  c.stroke();
+  // short ropes hold the planks
+  c.lineWidth = Math.max(2, runnerSize * 0.03);
+  for (const k of [0.28, 0.6, 0.9]) {
+    const x = mix(x1, x2, k);
+    const y = mix(y1, y2, k) + Math.sin(k * Math.PI) * (height - bridge) * 0.09;
+    lines(c, [[x, y, x - side * 3, y + rise * (1 + k * 0.5)]]);
+  }
+
+  // the post, its dark side, and the knot
+  const dark = x1 + runnerSize * 0.035;
+  const knot = runnerSize * 0.07;
+  c.strokeStyle = '#8a5220';
+  c.lineWidth = Math.max(8, runnerSize * 0.13);
+  lines(c, [[x1, bridge + 6, x1, y1 - 6]]);
+  c.strokeStyle = '#6b3b14';
+  c.lineWidth = Math.max(3, runnerSize * 0.045);
+  lines(c, [[dark, bridge + 6, dark, y1]]);
+  c.strokeStyle = '#ffe9b0';
+  c.lineWidth = Math.max(4, runnerSize * 0.065);
+  lines(c, [[x1 - knot, y1, x1 + knot, y1]]);
+}
+
+// Draws the runners. Every runner is drawn around the point between its feet, and is 58 units tall.
+
+// Body, its shadow side and its light edge
+const COATS = [
+  ['#ff8a1f', '#c25a04', '#ffd0a1'],
+  ['#ffc21f', '#c78700', '#fff0b3'],
+  ['#8f55dc', '#5b2a9c', '#d9bfff'],
+  ['#12a594', '#086258', '#93ecdf'],
+  ['#ff5f57', '#b52a2a', '#ffc1b8'],
+];
+const BODY = new Path2D('M-21-33a21 21 0 0 1 42 0v11a13 13 0 0 1-13 13h-16a13 13 0 0 1-13-13z');
+const SHADOW_SIDE = new Path2D('M-24-13Q12-8 15-56H30V0H-24z');
+const INK = '#1b0a24'; // eyes and mouths
+const PLUM = '#2b1038'; // numbers and outlines
+const EYES = [-7.6, 7.6];
+const BOTH_SIDES = [-1, 1];
+
+/* ---------- simple shapes ---------- */
+function oval(c, x, y, radiusX, radiusY) {
+  c.beginPath();
+  c.ellipse(x, y, radiusX, radiusY, 0, 0, TAU);
+  c.fill();
+}
+// The upper half of an oval
+function dome(c, x, y, radiusX, radiusY) {
+  c.beginPath();
+  c.ellipse(x, y, radiusX, radiusY, 0, Math.PI, TAU);
+  c.fill();
+}
+function box(c, x, y, width, height, radius) {
+  c.beginPath();
+  c.roundRect(x, y, width, height, radius);
+  c.fill();
+}
+// lines(c, [[0, 0, 10, 10], …]): many short lines at once
+function lines(c, list) {
+  c.beginPath();
+  for (const [x1, y1, x2, y2] of list) {
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+  }
+  c.stroke();
+}
+
+/* ---------- what each coat wears on its head ---------- */
+const HATS = [
+  // a headband
+  (c) => {
+    c.fillStyle = '#fff';
+    box(c, -21.5, -48, 43, 5, 2.5);
+    c.fillStyle = '#2c5fa8';
+    c.fillRect(-21, -46.3, 42, 1.8);
+  },
+  // a bowler hat
+  (c) => {
+    c.fillStyle = PLUM;
+    dome(c, 0, -47, 17, 10);
+    box(c, -19, -48.5, 38, 4, 2);
+  },
+  // three hairs
+  (c) => {
+    c.strokeStyle = '#5b2a9c';
+    c.lineWidth = 3.5;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-3, -53);
+    c.quadraticCurveTo(-8, -60, -13, -59);
+    c.moveTo(0, -54);
+    c.lineTo(0, -62);
+    c.moveTo(3, -53);
+    c.quadraticCurveTo(8, -60, 13, -59);
+    c.stroke();
+  },
+  // a helmet
+  (c) => {
+    c.fillStyle = '#ffd21f';
+    dome(c, 0, -45, 20, 13);
+    c.fillStyle = '#e0a800';
+    box(c, -23, -47, 46, 4.5, 2.2);
+    c.fillStyle = '#fff0a3';
+    box(c, -3.5, -59, 7, 13, 3);
+  },
+  // three flowers
+  (c) => {
+    c.fillStyle = '#ffe3ec';
+    for (const x of [-12, 0, 12]) oval(c, x, x === 0 ? -54 : -51, 5, 5);
+  },
+];
+
+/* ---------- body and face ---------- */
+// Drawing a face takes time, and there can be 256 of them. So every coat with every mood is drawn only once,
+// on a small canvas of its own, a sprite. After that it is only copied.
+const sprites = new Map();
+const forgetSprites = () => sprites.clear();
+const spriteScale = () => view.unit * 1.3 * view.pixelRatio; // a little larger than needed, so that it stays sharp
+
+function spriteFor(coat, mood) {
+  const name = coat + mood;
+  if (!sprites.has(name)) sprites.set(name, drawSprite(coat, mood));
+  return sprites.get(name);
+}
+
+function drawSprite(coat, mood) {
+  const scale = spriteScale();
+  const sprite = document.createElement('canvas');
+  sprite.width = Math.ceil(64 * scale);
+  sprite.height = Math.ceil(72 * scale);
+  const c = sprite.getContext('2d');
+  c.scale(scale, scale);
+  c.translate(32, 66);
+
+  const [main, dark, light] = COATS[coat];
+  c.fillStyle = main;
+  c.fill(BODY);
+  c.save();
+  c.clip(BODY);
+  c.globalAlpha = 0.55;
+  c.fillStyle = dark;
+  c.fill(SHADOW_SIDE);
+  c.restore();
+  c.strokeStyle = light;
+  c.lineWidth = 3.6;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.arc(0, -33, 16, Math.PI * 0.98, Math.PI * 1.3);
+  c.stroke();
+
+  HATS[coat](c);
+  drawFace(c, mood);
+  return sprite;
+}
+
+// mood: '' is happy, and there are angry, sad and scared
+const BROWS = {
+  angry: [
+    [-14, -45, -3, -41],
+    [14, -45, 3, -41],
+  ],
+  sad: [
+    [-14, -42, -4, -45],
+    [14, -42, 4, -45],
+  ],
+};
+function drawFace(c, mood) {
+  const scared = mood === 'scared';
+  const eye = scared ? 7.6 : 6.4;
+  const pupil = scared ? 2.5 : 3.2;
+  const pupilY = { scared: -37, sad: -34.5 }[mood] ?? -35.8;
+  c.fillStyle = '#fff';
+  for (const x of EYES) oval(c, x, -37, eye, eye);
+  c.fillStyle = INK;
+  for (const x of EYES) oval(c, x, pupilY, pupil, pupil);
+  if (scared) return oval(c, 0, -28.4, 3.4, 3); // an open mouth
+
+  c.strokeStyle = INK;
+  c.lineWidth = 2.6;
+  c.beginPath();
+  for (const [x1, y1, x2, y2] of BROWS[mood] ?? []) {
+    c.moveTo(x1, y1);
+    c.lineTo(x2, y2);
+  }
+  // Happy mouths go down in the middle, all others go up
+  const [corners, lip] = mood ? [-26.6, -29.8] : [-29.4, -25.4];
+  c.moveTo(-4.5, corners);
+  c.quadraticCurveTo(0, lip, 4.5, corners);
+  c.stroke();
+}
+
+// The lazy helper is a drawing from the other pages. The builder puts it into LAZY_SVG.
+const lazyHelper = new Image();
+lazyHelper.src = 'data:image/svg+xml,' + encodeURIComponent(LAZY_SVG);
+
+/* ---------- a whole runner ---------- */
+function drawRunner(runner) {
+  const c = ctx;
+  const size = runner.size * runner.scale;
+  const onFeet = ['run', 'cross', 'leave'].includes(runner.state);
+  const inTheAir = ['bowl', 'toss', 'fall'].includes(runner.state);
+  const running = onFeet && !runner.stopped;
+  // The legs swing like a pendulum: swing goes from -1 to 1 and back, and lift says how high the body is
+  const swing = running ? Math.sin(runner.phase) : 0;
+  const lift = running ? Math.abs(Math.cos(runner.phase)) : 0;
+  const body = { swing, lift, onFeet, running, inTheAir, squash: squashOf(runner, running) };
+
+  c.save();
+  c.translate(runner.x, runner.y);
+  if (runner.opacity < 1) c.globalAlpha = Math.max(0, runner.opacity);
+  c.scale(view.unit * size, view.unit * size);
+
+  if (!inTheAir) {
+    c.fillStyle = '#0e2f7855';
+    oval(c, 0, 0, 21 - lift * 3, 5.5); // the shadow on the road
+  }
+  c.translate(0, -runner.hop);
+  if (runner.state === 'sit') c.translate(0, 8);
+  if (runner.state === 'fall' && runner.age > PARACHUTE_AFTER) drawParachute(c, runner);
+  if (runner.spin) {
+    c.translate(0, -30);
+    c.rotate(runner.spin);
+    c.translate(0, 30);
+  }
+
+  if (runner.kind === 'lazy') drawLazyHelper(c, body);
+  else drawBody(c, runner, body);
+  drawNumber(c, runner, size);
+  if (runner.kind === 'umbrella' && runner.cover > 0) drawUmbrella(c, runner);
+  c.restore();
+}
+
+// Soft bodies get a little taller and shorter with every step, and when they are touched
+function squashOf(runner, running) {
+  return running ? 1 + 0.05 * Math.sin(runner.phase * 2) : 1 + runner.bounce;
+}
+
+function drawBody(c, runner, body) {
+  const [main, dark, light] = COATS[runner.coat];
+  c.lineCap = 'round';
+
+  c.lineWidth = 7.5;
+  for (const side of BOTH_SIDES) {
+    const colour = side < 0 ? dark : main;
+    const up = footHeight(runner, body, side);
+    const out = runner.state === 'sit' ? 5 : 0;
+    c.strokeStyle = colour;
+    lines(c, [[side * 8, -13, side * (8.5 + out), -3 - up]]);
+    c.fillStyle = colour;
+    oval(c, side * (9 + out), -2.5 - up, 7, 4);
+  }
+
+  c.translate(0, -body.lift * 4.5);
+  c.rotate(body.swing * 0.045);
+
+  c.lineWidth = 6;
+  for (const side of BOTH_SIDES) {
+    c.strokeStyle = side < 0 ? light : dark;
+    c.beginPath();
+    c.moveTo(side * 20, -25);
+    if (body.inTheAir) {
+      const hand = -46 + 4 * Math.sin(runner.phase * 4 + side); // it waves
+      c.quadraticCurveTo(side * 30, -34, side * 27, hand);
+    } else {
+      c.quadraticCurveTo(side * 28, -20, side * 25, -12 + side * body.swing * 6);
+    }
+    c.stroke();
+  }
+
+  c.save();
+  c.scale(1 / body.squash, body.squash);
+  const sprite = spriteFor(runner.coat, runner.mood);
+  const scale = spriteScale();
+  c.drawImage(sprite, -32, -66, sprite.width / scale, sprite.height / scale);
+  c.restore();
+
+  if (runner.kind === 'sprint' && body.onFeet) drawSpeedLines(c, body.lift);
+}
+
+function footHeight(runner, body, side) {
+  if (body.running) return Math.max(0, side * body.swing) * 9;
+  if (body.inTheAir) return 5 + 5 * Math.sin(runner.phase * 3 + side);
+  return runner.state === 'sit' ? 4 : 0;
+}
+
+function drawSpeedLines(c, lift) {
+  c.strokeStyle = '#ffffffb0';
+  c.lineWidth = 3;
+  lines(
+    c,
+    [-27, 27].flatMap((x) => [
+      [x, -44, x * 1.05, -44 - 10 - 8 * lift],
+      [x * 1.2, -30, x * 1.25, -30 - 8 - 8 * lift],
+    ]),
+  );
+}
+
+function drawLazyHelper(c, { swing, lift, squash }) {
+  c.save();
+  c.translate(0, -lift * 3);
+  c.rotate(swing * 0.05);
+  c.scale(1.22 / squash, 1.22 * squash);
+  if (lazyHelper.complete && lazyHelper.naturalWidth) c.drawImage(lazyHelper, -50, -75, 100, 85);
+  c.restore();
+  c.translate(0, -lift * 3);
+}
+
+const PARACHUTE_AFTER = 0.45; // seconds in the air
+function drawParachute(c, runner) {
+  const open = clamp((runner.age - PARACHUTE_AFTER) * 5);
+  c.save();
+  c.translate(0, -62);
+  c.scale(open, open);
+  c.strokeStyle = '#fff';
+  c.lineWidth = 1.5;
+  lines(
+    c,
+    [-30, -11, 11, 30].map((x) => [x, -20, x * 0.3, 14]),
+  );
+  c.fillStyle = '#ff5f57';
+  dome(c, 0, -20, 34, 28);
+  c.fillStyle = '#fff';
+  dome(c, 0, -20, 12, 28);
+  c.restore();
+}
+
+// cover: 1 as long as the umbrella hides the number, and then it goes up and away until it is 0
+function drawUmbrella(c, { cover }) {
+  c.save();
+  c.translate(0, -50 - 30 * (1 - cover));
+  c.rotate((1 - cover) * 0.8);
+  c.globalAlpha *= clamp(cover * 1.4);
+  c.strokeStyle = '#551040';
+  c.lineWidth = 3;
+  lines(c, [[0, -16, 0, 22]]);
+  c.fillStyle = '#ff5fa2';
+  dome(c, 0, 4, 36, 25);
+  c.fillStyle = '#ffe3ec';
+  dome(c, 0, 4, 13, 25);
+  c.restore();
+}
+
+// The number on the belly. It never gets smaller than people can read: far away it may look too big for its runner.
+function drawNumber(c, runner, size) {
+  const rows = runner.cover > 0.02 ? ['?'] : runner.label;
+  const twoRows = rows.length > 1;
+  c.font = numberFont(19);
+  if (runner.measured !== rows) {
+    runner.numberWidth = Math.max(...rows.map((row) => c.measureText(row).width));
+    runner.measured = rows;
+  }
+  const smallest = runner.crowd ? 11 : 20; // pixels
+  const enlarge = Math.max(19, smallest / (view.unit * size)) / 19;
+  const squeeze = Math.min(1, 64 / runner.numberWidth); // long numbers get narrower
+  const width = Math.max(36, runner.numberWidth * squeeze + 12);
+  const height = twoRows ? 39 : 23;
+
+  c.save();
+  let middle = twoRows ? -12 : -14.5;
+  if (runner.kind === 'lazy') middle = -17;
+  c.translate(0, middle);
+  c.scale(enlarge, enlarge);
+  c.fillStyle = '#fff';
+  if (runner.hasCrossed) c.fillStyle = '#c9f7dd';
+  if (runner.cheering) c.fillStyle = '#ffe08a';
+  c.strokeStyle = PLUM;
+  c.lineWidth = 1.8;
+  c.beginPath();
+  c.roundRect(-width / 2, -height / 2, width, height, 5);
+  c.fill();
+  c.stroke();
+
+  c.fillStyle = PLUM;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.direction = 'ltr'; // “3, 8” is code, in every language
+  rows.forEach((row, i) => {
+    c.save();
+    c.translate(0, twoRows ? i * 17 - 8 : 1.2);
+    c.scale(squeeze, Math.max(squeeze, 0.86));
+    c.fillText(row, 0, 0);
+    c.restore();
+  });
+  c.restore();
+}
+
+// Code with colours: on the sign, on the cards and on the gate.
+const CODE_COLOURS = { k: '#ff8db0', r: '#6fe3a8', t: '#7cc8ff', n: '#ff9a5c', f: '#ffc633', o: '#c9b3d6' }; // the same as in style.css
+
+// The kinds of pieces, and how to find them. The names of the groups are the classes in style.css: .c-k, .c-r …
+const CODE_PIECE = new RegExp(
+  [
+    String.raw`(?<space>\s+)`,
+    String.raw`\b(?<r>requires)\b`,
+    String.raw`\b(?<k>fn|if)\b`, // keywords
+    String.raw`\b(?<t>u8|usize)\b`, // types
+    String.raw`(?<n>\d+)`,
+    String.raw`\b(?<f>cross|stampede|length|len)\b`, // functions
+    String.raw`(?<name>[\p{L}_][\p{L}\d_]*)`,
+    String.raw`(?<m>[≢≡≤×])`, // signs of mathematics
+    String.raw`(?<o>[^\s\p{L}\d_≢≡≤×]+)`, // all other signs
+  ].join('|'),
+  'gu',
+);
+const PLAIN = ['space', 'name'];
+
+// codePieces('x < 10') is [['', 'x'], ['', ' '], ['o', '<'], ['', ' '], ['n', '10']]
+function codePieces(code) {
+  return [...code.matchAll(CODE_PIECE)].map(({ 0: piece, groups }) => {
+    const kind = Object.keys(groups).find((name) => groups[name] !== undefined);
+    return [PLAIN.includes(kind) ? '' : kind, piece];
+  });
+}
+
+const ESCAPED = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (sign) => ESCAPED[sign]);
+
+const colourPieces = (code) =>
+  codePieces(code)
+    .map(([kind, piece]) => (kind ? `<span class="c-${kind}">${escapeHtml(piece)}</span>` : escapeHtml(piece)))
+    .join('');
+
+// In (10 ≤ x) × (x ≤ 40) a line may only break between the brackets
+const colourLine = (line) =>
+  line
+    .split(/(\([^()]*≤[^()]*\))/)
+    .map((part, i) => (i % 2 ? `<span class="nb">${colourPieces(part)}</span>` : colourPieces(part)))
+    .join('');
+
+// Several lines of code as HTML. One of them can be marked as wrong.
+function codeHtml(codeLines, wrong = -1) {
+  const html = codeLines.map((line, i) => {
+    if (i !== wrong) return `<code>${colourLine(line)}</code>`;
+    const indent = line.match(/^ */)[0];
+    return `<code>${indent}<span class="wrong">${colourLine(line.trim())}</span></code>`;
+  });
+  return `<pre class="code">${html.join('')}</pre>`;
+}
+
+// The sign of a rule, and the two programs of the big stampede
+const signCode = (rule) => codeHtml([`fn cross(${rule.signature})`, `  requires { ${rule.code} }`]);
+const UNCHECKED_CODE = codeHtml(['fn stampede(x: u8) {', '  cross(x)', '}'], 1);
+const CHECKED_CODE = codeHtml(['fn stampede(x: u8) {', '  if x < 200 { cross(x) }', '}']);
+
+// All sounds are made here, from tones and noise. There are no sound files.
+// Browsers allow sound only after the first tap or key, so startAudio() is called from there.
+let audio = null;
+let loudness; // everything goes through here
+let noise; // half a second of noise, for everything that hisses and cracks
+
+function startAudio() {
+  if (audio) {
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+    return;
+  }
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    loudness = audio.createGain();
+    loudness.gain.value = 0.5;
+    loudness.connect(audio.createDynamicsCompressor()).connect(audio.destination);
+    noise = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  } catch {
+    audio = null; // no sound in this browser
+  }
+}
+const isQuiet = () => !audio || saved.mute || audio.state !== 'running' || game.mode === 'title';
+
+// A tone that fades away. to: the frequency it slides to. after: seconds until it starts
+function tone(frequency, seconds, { type = 'triangle', volume = 0.2, to, after = 0 } = {}) {
+  if (isQuiet()) return;
+  const start = audio.currentTime + after;
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  if (to) oscillator.frequency.exponentialRampToValueAtTime(to, start + seconds);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+  oscillator.connect(gain).connect(loudness);
+  oscillator.start(start);
+  oscillator.stop(start + seconds + 0.03);
+}
+
+// Noise around one frequency. A large sharpness sounds more like a tone, a small one more like wind.
+function hiss(frequency, seconds, { volume = 0.2, after = 0, sharpness = 1 } = {}) {
+  if (isQuiet()) return;
+  const start = audio.currentTime + after;
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
+  source.buffer = noise;
+  filter.type = 'bandpass';
+  filter.frequency.value = frequency;
+  filter.Q.value = sharpness;
+  gain.gain.setValueAtTime(volume, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+  source.connect(filter).connect(gain).connect(loudness);
+  source.start(start, Math.random() * 0.2, seconds + 0.02);
+}
+
+// note(0), note(1) … go up on a scale of five notes. Whatever is played from it sounds good together.
+const SCALE = [0, 2, 4, 7, 9];
+const note = (n, lowest = 262) => lowest * 2 ** ((SCALE[n % 5] + 12 * Math.floor(n / 5)) / 12);
+
+// tune([0, 2, 4], 0.09, …): some notes, one every 0.09 seconds
+const tune = (notes, gap, seconds, { lowest, after = 0, ...options }) =>
+  notes.forEach((n, i) => tone(note(n, lowest), seconds, { ...options, after: after + i * gap }));
+
+const SOUND = {
+  // Every right tap in a row plays the next note
+  hit(inARow) {
+    const n = Math.min(inARow, 14);
+    tone(note(n), 0.22, { volume: 0.24 });
+    tone(note(n) * 2, 0.12, { type: 'sine', volume: 0.1 });
+    hiss(1400, 0.09, { volume: 0.3 });
+  },
+  flyAway: () => tone(500, 0.5, { type: 'sine', volume: 0.09, to: 1700 }),
+  star: () => tone(2100, 0.35, { type: 'sine', volume: 0.07 }),
+  knock(n) {
+    hiss(900, 0.14, { volume: 0.5 });
+    tone(note(5 + n * 2), 0.2, { type: 'square', volume: 0.2 });
+  },
+  across() {
+    tone(784, 0.16, { type: 'sine', volume: 0.11 });
+    tone(1175, 0.3, { type: 'sine', volume: 0.09, after: 0.07 });
+  },
+  // one after the other, the 200 of the big stampede play a scale
+  acrossBig: (n) => tone(note(Math.floor(n / 20) % 11, 392), 0.12, { type: 'sine', volume: 0.07 }),
+  dull: () => tone(120, 0.06, { volume: 0.08 }),
+  oops() {
+    tone(300, 0.16, { type: 'sawtooth', volume: 0.12, to: 280 });
+    tone(235, 0.42, { type: 'sawtooth', volume: 0.13, to: 150, after: 0.17 });
+  },
+  // a plank breaks and falls
+  snap() {
+    hiss(600, 0.2, { volume: 0.9, sharpness: 0.6 });
+    hiss(2400, 0.12, { volume: 0.5, after: 0.03 });
+    tone(170, 0.35, { type: 'square', volume: 0.14, to: 50 });
+    tone(900, 0.9, { type: 'sine', volume: 0.07, to: 160, after: 0.12 });
+  },
+  mend() {
+    for (const after of [0, 0.16, 0.32]) {
+      hiss(1800, 0.05, { volume: 0.5, after });
+      tone(420, 0.06, { type: 'square', volume: 0.08, after });
+    }
+  },
+  proofReady: () => tune([5, 7, 9, 10], 0.07, 0.16, { volume: 0.16 }),
+  stamp() {
+    tone(95, 0.22, { type: 'square', volume: 0.25, to: 45 });
+    hiss(300, 0.12, { volume: 0.9 });
+  },
+  proved() {
+    SOUND.stamp();
+    tune([5, 7, 9, 10], 0.06, 0.5, { volume: 0.13, after: 0.1 });
+  },
+  doesNotBuild() {
+    SOUND.stamp();
+    tone(150, 0.5, { type: 'sawtooth', volume: 0.12, after: 0.15 });
+  },
+  go: () => tune([5, 7, 9], 0.09, 0.18, { volume: 0.15 }),
+  won: () => tune([5, 7, 9, 10, 12, 14, 15], 0.1, 0.34, { volume: 0.16 }),
+  lost: () => tune([9, 7, 5, 4, 2, 0], 0.13, 0.3, { type: 'sawtooth', volume: 0.12, lowest: 220 }),
+  whistle() {
+    tone(1900, 0.5, { type: 'sine', volume: 0.16, to: 2300 });
+    tone(2500, 0.5, { type: 'sine', volume: 0.06, to: 2100 });
+  },
+  rumble() {
+    hiss(90, 0.18, { volume: 0.5, sharpness: 0.5 });
+    tone(52, 0.16, { type: 'sine', volume: 0.16 });
+  },
+  step: () => hiss(260, 0.03, { volume: 0.16 }),
+  sprint: () => tone(700, 0.18, { volume: 0.07, to: 1300 }),
+  hop: () => tone(420, 0.12, { volume: 0.06, to: 800 }),
+  giggle() {
+    for (const after of [0, 0.08, 0.16]) tone(880, 0.07, { type: 'square', volume: 0.04, to: 1250, after });
+  },
+};
+
+// The music: hooves, a bass and a shaker. It gets faster from wave to wave, see game.tempo.
+const REST = -1;
+const BASS = [0, REST, 0, REST, 3, REST, 2, REST, 0, REST, 0, 4, 3, REST, 2, 1];
+
+// Called twice in every beat. i counts them.
+function playMusic(i) {
+  if (game.mode !== 'wave' && game.mode !== 'big') return;
+  const bass = BASS[i % BASS.length];
+  if (bass !== REST) tone(note(bass, game.proved ? 131 : 98), 0.2, { volume: 0.13 });
+  hiss(6200, 0.03, { volume: i % 2 ? 0.05 : 0.09 });
+  if (i % 4 === 0) tone(110, 0.12, { type: 'sine', volume: 0.22, to: 48 });
+  if (game.mode === 'big' || game.rush) {
+    tone(190, 0.04, { volume: 0.07, to: 130 });
+    if (i % 2) tone(150, 0.04, { volume: 0.05, to: 100, after: 0.07 });
+  }
+  // a bell for twenty right ones in a row
+  if (game.combo >= 20 && i % 4 === 2) tone(note(i % 8 === 2 ? 9 : 7), 0.1, { type: 'square', volume: 0.03 });
+}
+
+// The parts of the page around the canvas: the sign, Ra with her bubble and her button, the planks and the points.
+
+function setMode(mode) {
+  game.mode = mode;
+  root.dataset.mode = mode; // the stylesheet shows and hides things by it
+}
+
+// Some words are different for fingers and for the keyboard
+const tapOrKeys = ({ tap, keys }) => (game.withKeys ? keys : tap);
+
+/* ---------- longer words of other languages ---------- */
+// The letters get smaller, pixel by pixel, until the words fit. fits() says if they do.
+const SMALLEST_LETTERS = 12;
+function shrinkToFit(element, fits) {
+  element.style.fontSize = '';
+  let pixels = parseFloat(getComputedStyle(element).fontSize);
+  while (pixels > SMALLEST_LETTERS && !fits()) {
+    pixels--;
+    element.style.fontSize = `${pixels}px`;
+  }
+}
+
+/* ---------- Ra's bubble ---------- */
+let silentAt = 0; // when the bubble disappears, or 0
+
+function say(text, seconds = 2.6) {
+  silentAt = game.clock + seconds;
+  const bubble = $('#say');
+  bubble.hidden = !text;
+  if (!text) return;
+  bubble.textContent = withFormulas(text);
+  shrinkToFit(bubble, () => leavesRoadFree(bubble));
+}
+// The bubble grows upwards. It must not hide the road, or the sign on a phone on its side.
+function leavesRoadFree(bubble) {
+  const { top } = bubble.getBoundingClientRect();
+  if (view.low) return top >= $('#sign').getBoundingClientRect().bottom;
+  return root.classList.contains('side') || top >= view.bridge - 10;
+}
+function hideOldWords() {
+  if (!silentAt || game.clock <= silentAt) return;
+  silentAt = 0;
+  $('#say').hidden = true;
+}
+
+/* ---------- the sign ---------- */
+// The list of the rule “place”: numbers in boxes, with their places below. Boxes behind `left` have fallen off.
+const BOXES = [70, 25, 90, 44, 81, 31, 56];
+function boxesHtml(count, left = count) {
+  const boxes = BOXES.slice(0, count).map(
+    (number, i) => `<span class="${i < left ? '' : 'off'}"><b>${number}</b>${i}</span>`,
+  );
+  return `<div class="boxes" aria-hidden="true">${boxes.join('')}</div>`;
+}
+
+// dots(5, 2): five small fields, and two of them are full
+function dots(count, full) {
+  return Array.from({ length: count }, (_, i) => `<i${i < full ? ' class="in"' : ''}></i>`).join('');
+}
+
+// jolt: it shakes, because boxes have fallen off
+function showSign({ jolt = false } = {}) {
+  const { rule, places } = game;
+  const isList = rule.kind === 'place';
+  const title = isList ? T.rules.place.title(places - 1) : rule.title;
+  const showsWay = game.mode === 'wave' && !rule.runners;
+  const sign = $('#sign');
+  sign.innerHTML = [
+    `<h2>${title}</h2>`,
+    signCode(rule),
+    isList ? boxesHtml(rule.places, places) : '',
+    showsWay ? `<div class="way" aria-hidden="true">${dots(game.need, game.across)}</div>` : '',
+  ].join('');
+  sign.classList.remove('jolt');
+  if (jolt) playAgain(sign, 'jolt');
+  fitPage();
+}
+
+// An animation starts again only if the browser has seen the element without its class
+function playAgain(element, className) {
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+}
+
+/* ---------- points, planks and the proof ---------- */
+function showNumbers() {
+  $('#score').textContent = grouped(game.score);
+  showMultiplier();
+  showPlanks();
+  showProof();
+  const way = $('#sign .way');
+  if (way) way.innerHTML = dots(game.need, game.across);
+  const crossed = game.big?.across;
+  $('#steps').textContent = crossed ? T.across(crossed) : '';
+}
+
+let shownMultiplier = 1;
+function showMultiplier() {
+  const label = $('#mult');
+  const now = multiplier();
+  label.textContent = leftToRight(`×${now}`);
+  label.hidden = now < 2 || game.mode !== 'wave';
+  if (now > shownMultiplier) playAgain(label, 'up');
+  if (now < shownMultiplier) label.classList.remove('up');
+  shownMultiplier = now;
+}
+
+function showPlanks() {
+  const look = (plank, i) => {
+    if (plank) return 'gone';
+    return game.cracks[i] ? 'crack' : '';
+  };
+  $('#planks').innerHTML = game.planks.map((plank, i) => `<i class="${look(plank, i)}"></i>`).join('');
+  $('#planks').setAttribute('aria-label', T.planks(planksLeft(), PLANKS));
+}
+
+function showProof() {
+  const button = $('#prove');
+  const ready = game.proofParts >= PROOF.parts && !game.proved;
+  button.classList.toggle('full', ready);
+  button.classList.toggle('done', game.proved);
+  button.setAttribute('aria-disabled', !ready);
+  let label = T.prove.notReady(game.proofParts, PROOF.parts);
+  if (game.proved) label = T.prove.done;
+  else if (ready) label = T.prove.ready;
+  button.setAttribute('aria-label', label);
+  const word = $('#prove b');
+  word.textContent = game.proved ? T.prove.done : T.prove.button;
+  if (ready || game.proved) shrinkToFit(word, () => word.offsetWidth <= button.offsetWidth + 10);
+  $('#stamps').innerHTML = dots(PROOF.parts, game.proofParts);
+}
+
+/* ---------- the first screen ---------- */
+function showFirstScreen() {
+  $('#best').textContent = saved.best ? T.best(grouped(saved.best)) : '';
+  $('#straight').hidden = !saved.big;
+  root.classList.toggle('back', Boolean(saved.big));
+  $('#title .switch').setAttribute('aria-pressed', saved.slow);
+  $('#sign').innerHTML = '';
+  showNumbers();
+  say('');
+}
+
+// On a phone on its side long words can push the title down to the links below it
+function makeRoomForTitle() {
+  root.classList.remove('crowded');
+  const { bottom } = $('#title').getBoundingClientRect();
+  if (bottom > $('#foot').getBoundingClientRect().top) root.classList.add('crowded');
+}
+
+// The sign can have one line or three. The road begins below it, so everything is put in its place again.
+function fitPage() {
+  const before = [view.width, view.height, view.horizon, view.pixelRatio].join();
+  const above = game.mode === 'title' ? $('#title') : $('#sign');
+  layout(above.innerHTML ? above.offsetTop + above.offsetHeight : 0);
+  if (game.mode === 'title' && view.low) makeRoomForTitle();
+  const after = [view.width, view.height, view.horizon, view.pixelRatio].join();
+  if (after !== before) game.runners.forEach(place);
+}
+
+// The cards between the waves. Each one is a function that gives back its text and its row of buttons, as HTML.
+// What a button does stands in ACTIONS in main.js, under the name in data-act.
+
+/* ---------- pieces of cards ---------- */
+const firstButton = (action, text) =>
+  `<button type="button" data-act="${action}" class="button first">${text}</button>`;
+const plainButton = (action, text) => `<button type="button" data-act="${action}" class="plain">${text}</button>`;
+const switchButton = (action, text, on) =>
+  `<button type="button" data-act="${action}" class="plain switch" aria-pressed="${on}">${text}</button>`;
+// Not every browser lets a page write into the clipboard
+const copyButton = () => (navigator.clipboard ? plainButton('copy', T.copy.button) : '');
+
+// The number as it stands on a runner
+const numberHtml = (label) => `<b class="bib">${label.map(escapeHtml).join('<br>')}</b>`;
+
+// The signs ≤ ≢ ≡ × in a font that has them, and 7 % 2 stays together in one line
+function explainHtml(rule) {
+  return withFormulas(rule.explain)
+    .replace(/(\d) % (\d+)/g, '$1\u00a0%\u00a0$2')
+    .replace(/[≢≡≤×]/g, '<span class="sym">$&</span>');
+}
+
+// Two numbers with their names: sums([['Score', 1250], …])
+function sumsHtml(sums) {
+  const parts = sums.map(([name, number]) => `<div><dt>${name}</dt><dd>${grouped(number)}</dd></div>`);
+  return `<dl class="sum">${parts.join('')}</dl>`;
+}
+
+// A large stamp instead of a title: it builds, or it doesn't
+const stampHtml = (text, className) => `<p class="${className}" role="heading" aria-level="2">${text}</p>`;
+
+/* ---------- the cards ---------- */
+const CARDS = {
+  // Before a wave: the new rule
+  sign() {
+    const { rule } = game;
+    const words = T.cards.sign;
+    const [good, bad] = rule.samples.map((values) => numberHtml(rule.label(values)));
+    const showKeys = game.withKeys && !game.wave && !game.round;
+    return {
+      text: [
+        `<p class="over">${words.over}</p>`,
+        `<h2>${rule.title}</h2>`,
+        signCode(rule),
+        rule.places ? boxesHtml(rule.places) : '',
+        '<ul class="samples">',
+        `<li class="yes">${good}<span>${words.mayCross}</span></li>`,
+        `<li class="no">${bad}<span>${words.tapIt}</span></li>`,
+        '</ul>',
+        `<p>${explainHtml(rule)}</p>`,
+        showKeys ? `<p class="keys on">${withFormulas(words.keys)}</p>` : '',
+      ],
+      buttons: [firstButton('go', words.go)],
+    };
+  },
+
+  // Before the big stampede
+  big() {
+    const words = T.cards.big;
+    return {
+      text: [
+        `<p class="over">${T.cards.sign.over}</p>`,
+        `<h2>${game.rule.title}</h2>`,
+        signCode(game.rule),
+        `<p>${words.ready}</p>`,
+      ],
+      buttons: [firstButton('startBig', words.start)],
+    };
+  },
+
+  // In the middle of it: the program without an if …
+  fail() {
+    const words = T.cards.fail;
+    return {
+      text: [stampHtml(words.stamp, 'stamped no'), UNCHECKED_CODE, `<p>${words.why}</p>`],
+      buttons: [firstButton('check', words.check)],
+    };
+  },
+
+  // … and with it
+  builds() {
+    const words = T.cards.builds;
+    return {
+      text: [stampHtml(words.stamp, 'stamped'), CHECKED_CODE, `<p>${words.why}</p>`],
+      buttons: [firstButton('openRoad', words.open)],
+    };
+  },
+
+  // After the big stampede
+  end() {
+    const words = T.cards.end;
+    return {
+      text: [
+        `<h2>${words.title}</h2>`,
+        `<p>${howWavesWent()}</p>`,
+        `<p>${words.proof(howBigWent())}</p>`,
+        sumsHtml([
+          [T.cards.score, game.score],
+          [words.inARow, game.longestCombo],
+        ]),
+      ],
+      buttons: [
+        firstButton('keepGoing', words.keepGoing),
+        `<a class="button" href="${LINKS.learn}">${words.learn}</a>`,
+        copyButton(),
+      ],
+    };
+  },
+
+  // Endless rounds: two signs to choose from
+  pick() {
+    const words = T.cards.pick;
+    game.offers = offerSigns(game.round);
+    const signs = game.offers.map((offer, i) => {
+      const rule = makeRule(...offer.rule);
+      const points = offer.double ? words.double : words.normal;
+      return `<button type="button" data-act="pick${i}"><b>${rule.title}</b>${signCode(rule)}<span>${points}</span></button>`;
+    });
+    return {
+      text: [
+        `<p class="over">${words.over(game.round)}</p>`,
+        `<h2>${words.title}</h2>`,
+        game.round === 1 ? `<p>${words.faster}</p>` : '',
+        `<div class="signs">${signs.join('')}</div>`,
+      ],
+      buttons: [plainButton('title', words.stop)],
+    };
+  },
+
+  lost() {
+    const words = T.cards.lost;
+    const { label, why, wrongTap } = game.lostBy;
+    const sentence = withFormulas(wrongTap ? words.tappedGoodOne(why) : why);
+    const because = `<p class="because">${numberHtml(label)}<span>${sentence}</span></p>`;
+    if (!game.round) {
+      return {
+        text: [`<h2>${words.title}</h2>`, because],
+        buttons: [firstButton('again', words.again(game.wave + 1)), plainButton('title', words.back)],
+      };
+    }
+    const missing = Math.max(1, saved.best - game.score + 1);
+    const reached = game.newBest ? words.newBest(game.round) : words.notBest(game.round, missing, grouped(missing));
+    return {
+      text: [
+        `<h2>${words.title}</h2>`,
+        because,
+        `<p>${reached}</p>`,
+        sumsHtml([
+          [T.cards.score, game.score],
+          [T.cards.bestScore, saved.best],
+        ]),
+      ],
+      buttons: [firstButton('again', words.playAgain), copyButton(), plainButton('title', words.back)],
+    };
+  },
+
+  pause() {
+    const words = T.cards.pause;
+    const keysClass = game.withKeys ? 'keys on' : 'keys';
+    return {
+      text: [
+        `<h2>${words.title}</h2>`,
+        `<p>${words.rules}</p>`,
+        `<p>${words.proof}</p>`,
+        `<p class="${keysClass}">${withFormulas(words.keys)}</p>`,
+      ],
+      buttons: [
+        firstButton('goOn', words.goOn),
+        switchButton('mute', T.sound, !saved.mute),
+        switchButton('slow', T.slower, saved.slow),
+        plainButton('title', words.stop),
+      ],
+    };
+  },
+};
+
+function howWavesWent() {
+  const words = T.cards.end;
+  const { watched, missed, wrongTaps } = game;
+  if (missed) return words.missed(watched, missed);
+  if (wrongTaps) return words.stopped(watched, wrongTaps);
+  return words.perfect(watched);
+}
+
+function howBigWent() {
+  const words = T.cards.end;
+  const caught = game.big?.caught ?? 0;
+  if (caught === 0) return words.caughtNone;
+  if (caught === BIG_BAD) return words.caughtAll;
+  return words.caughtSome(caught, BIG_BAD - caught);
+}
+
+/* ---------- opening and closing ---------- */
+let openedAt = -Infinity; // when a card was opened and closed the last time, by the clock of the browser
+let closedAt = -Infinity;
+let modeBehindPause = '';
+
+function openCard(name) {
+  if (name === 'pause') {
+    modeBehindPause = game.mode;
+  } else {
+    game.card = name;
+    if (name === 'sign') rememberRule(game.rule.kind);
+    $('#say').hidden = true;
+    delete root.dataset.ask;
+  }
+
+  const { text, buttons } = CARDS[name]();
+  const card = $('#card');
+  card.innerHTML = `<div class="sheet ${name}">${text.join('')}<div class="row">${buttons.join('')}</div></div>`;
+  card.hidden = false;
+  card.scrollTop = 0;
+  setMode(name === 'pause' ? 'pause' : 'card');
+  openedAt = performance.now();
+  describeCard(card);
+  showNumbers();
+}
+
+// Screen readers read the title and the first paragraph. Who plays with the keys finds the first button in focus.
+function describeCard(card) {
+  const title = $('#card h2,#card .stamped');
+  title.tabIndex = -1;
+  title.id = 'card-name';
+  const paragraph = $('#card .sheet>p:not(.over,.stamped,.keys)');
+  if (paragraph) {
+    paragraph.id = 'card-text';
+    card.setAttribute('aria-describedby', 'card-text');
+  } else {
+    card.removeAttribute('aria-describedby');
+  }
+  const first = game.withKeys ? $('#card button') : title;
+  first.focus({ preventScroll: true });
+}
+
+function closeCard() {
+  const card = $('#card');
+  if (!card.hidden) closedAt = performance.now();
+  card.hidden = true;
+  card.innerHTML = '';
+  if (document.activeElement !== document.body) document.activeElement?.blur();
+}
+
+// A kind of rule is explained only once
+function rememberRule(kind) {
+  if (saved.knows.includes(kind)) return;
+  saved.knows.push(kind);
+  keep();
+}
+
+// The buttons, the taps, the keys, and the clock that keeps everything going.
+
+/* ---------- buttons ---------- */
+// What happens when somebody presses the button with this data-act
+const ACTIONS = {
+  play: startGame,
+  straight() {
+    game.watched = 0;
+    game.missed = 0;
+    startEndless(0);
+  },
+  go: startWave,
+  startBig() {
+    closeCard();
+    startBig();
+  },
+  check() {
+    SOUND.mend();
+    openCard('builds');
+  },
+  openRoad,
+  keepGoing: () => startEndless(game.score),
+  pick0: () => chooseSign(game.offers[0]),
+  pick1: () => chooseSign(game.offers[1]),
+  again: tryAgain,
+  title: showTitle,
+  prove,
+  pause: pauseGame,
+  goOn: continueGame,
+  slow(pressed) {
+    saved.slow = !saved.slow;
+    keep();
+    pressed.setAttribute('aria-pressed', saved.slow);
+  },
+  mute() {
+    saved.mute = !saved.mute;
+    keep();
+    startAudio();
+    showSound();
+  },
+  copy: copyResult,
+};
+
+function pauseGame() {
+  if (game.mode === 'wave' || game.mode === 'big') openCard('pause');
+}
+function continueGame() {
+  if (audio) startAudio();
+  closeCard();
+  setMode(modeBehindPause);
+  showNumbers();
+}
+
+function showSound() {
+  for (const one of document.querySelectorAll('[data-act=mute]')) one.setAttribute('aria-pressed', !saved.mute);
+}
+
+async function copyResult(pressed) {
+  const { watched, missed, round, score, lostBy } = game;
+  let result = T.copy.won(watched, missed);
+  if (game.card === 'lost') {
+    result = T.copy.lost(grouped(score), round, leftToRight(lostBy.label.join(' ')));
+  }
+  result = withFormulas(result);
+  const isOnline = location.protocol.startsWith('http');
+  if (isOnline) result += ` ${location.href.split(/[?#]/)[0]}`;
+  try {
+    await navigator.clipboard.writeText(result);
+    pressed.textContent = T.copy.done;
+  } catch {
+    pressed.textContent = T.copy.failed;
+  }
+}
+
+// A card can open or close just when somebody taps on the road. Then the tap must not press the button that has
+// come under the finger. event.detail is 0 when a button is pressed with a key.
+const TOO_SOON = 400; // milliseconds
+function isTooSoon(element, event) {
+  const sinceOpened = performance.now() - openedAt;
+  const sinceClosed = performance.now() - closedAt;
+  return (sinceOpened < TOO_SOON && element.closest('#card')) || (sinceClosed < TOO_SOON && event.detail);
+}
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (link && isTooSoon(link, event)) event.preventDefault();
+
+  const pressed = event.target.closest('[data-act]');
+  if (!pressed || isTooSoon(pressed, event)) return;
+  const byFinger = event.detail > 0;
+  if (pressed.id === 'prove' && byFinger) return; // pointerdown has done it already
+  game.withKeys = !byFinger;
+  if (byFinger && pressed.closest('#bar')) pressed.blur(); // so that the space bar doesn't press it again
+  ACTIONS[pressed.dataset.act](pressed);
+});
+
+/* ---------- taps ---------- */
+// pointerdown comes at once, while a click comes only when the finger goes up again
+$('#prove').addEventListener('pointerdown', (event) => {
+  event.preventDefault();
+  if (performance.now() - closedAt > TOO_SOON) prove();
+});
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.button) return;
+  event.preventDefault();
+  game.withKeys = false;
+  if (audio) startAudio();
+  const { left, top } = canvas.getBoundingClientRect();
+  tapAt(event.clientX - left, event.clientY - top);
+});
+for (const type of ['touchstart', 'contextmenu', 'dblclick']) {
+  canvas.addEventListener(type, (event) => event.preventDefault(), { passive: false });
+}
+
+/* ---------- keys ---------- */
+const LANE_KEYS = { ArrowLeft: -1, ArrowDown: 0, ArrowUp: 0, ArrowRight: 1, 1: -1, 2: 0, 3: 1 };
+const PAUSE_KEYS = ['p', 'P', 'Escape'];
+
+addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const { key, repeat } = event;
+  const focused = event.target.closest?.('button,a');
+  game.withKeys = true;
+
+  // A key that is held down does nothing more
+  if (repeat && [' ', 'Enter', ...PAUSE_KEYS].includes(key)) return event.preventDefault();
+
+  if (PAUSE_KEYS.includes(key)) {
+    if (game.mode === 'pause') continueGame();
+    else pauseGame();
+  } else if (game.mode === 'wave' || game.mode === 'big') {
+    if (key in LANE_KEYS) {
+      event.preventDefault();
+      if (!repeat) pressLane(LANE_KEYS[key]);
+    } else if (key === ' ' && (!focused || focused.id === 'prove')) {
+      event.preventDefault();
+      prove();
+    }
+  } else if (game.mode === 'card' || game.mode === 'pause') {
+    // Enter and space press the first button, also if it isn't in focus
+    const isReady = performance.now() - openedAt > TOO_SOON;
+    if ([' ', 'Enter'].includes(key) && !focused && isReady) {
+      event.preventDefault();
+      $('#card button').click();
+    }
+  }
+});
+
+/* ---------- when somebody looks away ---------- */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pauseGame();
+    audio?.suspend();
+  } else {
+    audio?.resume();
+  }
+});
+addEventListener('blur', () => {
+  if (!navigator.webdriver) pauseGame();
+});
+
+/* ---------- the clock ---------- */
+// The browser calls this before it draws the next picture, usually 60 times in a second.
+let lastFrame = 0;
+let isFrozen = false; // the tests stop the clock and call step() themselves
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  // After a long break, such as another tab, the game goes on where it was
+  const dt = Math.min(0.05, (now - lastFrame) / 1000 || 0);
+  lastFrame = now;
+  if (isFrozen) return;
+  if (game.mode !== 'pause') step(dt);
+  hideOldWords();
+  draw();
+}
+
+/* ---------- here it starts ---------- */
+addEventListener('resize', fitPage);
+showSound();
+showTitle();
+requestAnimationFrame(frame);
+
+// A canvas doesn't load fonts by itself, and a font only brings the letters that somebody asks for
+const wordsOnCanvas = [
+  ...Object.values(T.pops).map((text) => words(text, 1, 1)),
+  ...Object.values(T.rules).map((rule) => words(rule.road, 1, 1)),
+].join('');
+document.fonts?.load(numberFont(20), '0123');
+document.fonts?.load(titleFont(20), `0123${wordsOnCanvas}`);
+document.fonts?.load(codeFont(16), '0123');
+document.fonts?.addEventListener('loadingdone', () => {
+  for (const runner of game.runners) runner.measured = null;
+  fitPage();
+});
+</script>
+</body>
+</html>

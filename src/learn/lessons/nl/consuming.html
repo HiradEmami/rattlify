@@ -1,0 +1,55 @@
+<p class="goal">een lineaire waarde opgebruiken, en weten wat een destructor doet.</p>
+
+<p>Hoe kom je op de juiste manier van een lineaire waarde af? Haal hem uit elkaar. Een patroon dat <strong>alle</strong> velden benoemt, gebruikt hem op:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Een <code>main</code> die een <code>u8</code> teruggeeft, geeft dat getal aan het besturingssysteem als exitstatus. <code>let Ticket(number) = …</code> opent het kaartje en haalt het nummer eruit. Het kaartje is netjes weg.</p>
+
+<p>Kijk naar de regel erna. <code>ring</code> is een container die lineaire items kan bevatten. Je kunt hem niet zomaar vergeten, want er kunnen nog kaartjes in zitten. Daarom heeft hij een methode die hem beëindigt, en die methode vraagt om een bewijs dat hij leeg is:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destructors</h2>
+
+<p>Een type kan code hebben die wordt uitgevoerd wanneer een waarde wordt gedropt. Dat heet een destructor:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Nadat die is uitgevoerd, dropt de compiler elk veld. Een type met een lineair veld kan dus geen destructor hebben.</p>
+
+<aside class="note">
+<p class="lead">Lineair is geen garantie tegen lekken</p>
+<p>Veilige code kan een waarde nog steeds parkeren op een plek waar niemand kijkt, zoals in een <code>static</code>, een variabele die net zo lang leeft als het programma. Lineaire types vangen fouten af. Ze bewijzen niet dat elk kaartje wordt ingeleverd.</p>
+</aside>
+
+<h2>Panics ruimen niets op</h2>
+
+<p>In Rust voert een panic meestal eerst de destructors uit voordat het programma stopt. In Rattle beëindigt een panic het proces ter plekke, en wordt er geen enkele destructor uitgevoerd. Vertrouw niet op een destructor voor iets dat echt moet gebeuren.</p>
+
+<quiz>
+<question>Waarom heeft <code>destroy_empty</code> een <code>requires</code>?</question>
+<right>Items die er nog in zitten zouden verloren gaan, en die kunnen lineair zijn.</right>
+<wrong>Een lege lijst is sneller vrij te geven, en de methode moet snel zijn.</wrong>
+<wrong>Elke methode die <code>self</code> per waarde aanneemt, heeft een <code>requires</code> nodig.</wrong>
+<why>De aanroeper moet aantonen dat er niets meer in zit, zodat geen enkel lineair item samen met de container kan verdwijnen.</why>
+</quiz>

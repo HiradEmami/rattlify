@@ -1,0 +1,59 @@
+<p class="goal">بین درخواست از فراخواننده، بررسی و چرخیدن (wrapping) انتخاب کنی.</p>
+
+<p>وقتی هدفی دربارهٔ یک عملگر باز می‌ماند، سه گزینهٔ صادقانه داری. این تابع را در نظر بگیر:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>از فراخواننده بخواه</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>حالا هر فراخواننده‌ای باید نشان دهد که مجموع جا می‌شود. وقتی فراخواننده‌ها خودشان باید مراقب باشند، مثل درون کدِ خودت، این راه را انتخاب کن.</p>
+
+<h2>بررسی‌اش کن</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>حالا برای هر ورودی کار می‌کند و فراخواننده باید با <code>None</code> کنار بیاید. این راه را برای داده‌هایی که از بیرون می‌آیند، مثل پرونده‌ها و کاربران، انتخاب کن.</p>
+
+<h2>معنایش را عوض کن</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> پس از ۲۵۵ دوباره از ۰ شروع می‌شود. چیزی برای اثبات وجود ندارد. این راه را فقط وقتی انتخاب کن که چرخیدن همان چیزی است که <em>می‌خواهی</em>، مثل جمع‌های کنترلی (checksum).</p>
+
+<aside class="warn">
+<p class="lead">فقط برای ساکت کردن یک هدف، چرخیدن را انتخاب نکن</p>
+<p>با <code>wrapping_add</code>، حاصل ۲۵۰ به علاوهٔ ۱۰ می‌شود ۴. هدف ناپدید می‌شود و باگ سر جایش می‌ماند. یک هدف باز پرسشی دربارهٔ طراحی توست، پس به آن پرسش پاسخ بده.</p>
+</aside>
+
+<h2>یا از نوع بزرگ‌تری استفاده کن</h2>
+
+<p>گاهی بهترین پاسخ نوعی است که نتیجه همیشه در آن جا می‌شود. <code>score as u16 + bonus as u16</code> نمی‌تواند سرریز (overflow) کند، چون مجموع دو مقدار <code>u8</code> حداکثر ۵۱۰ است.</p>
+
+<quiz>
+<question>اندازهٔ پرونده‌هایی را که یک کاربر انتخاب کرده با هم جمع می‌زنی. کدام پاسخ مناسب‌تر است؟</question>
+<right><code>checked_add</code>، و یک خطا وقتی جا نشود</right>
+<wrong><code>requires</code> برای این‌که مجموع جا شود، تا فراخواننده خودش بداند</wrong>
+<wrong><code>wrapping_add</code>، چون هرگز پنیک (panic) نمی‌کند و هرگز شکست نمی‌خورد</wrong>
+<why>داده از بیرون می‌آید، پس هیچ فراخواننده‌ای نمی‌تواند دربارهٔ آن قولی بدهد. چرخیدن مجموع نادرستی می‌دهد.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">доказать, что цикл завершается, указав уменьшающееся число.</p>
+
+<p>Цикл <code>for</code> по списку заканчивается вместе со списком. Цикл <code>while</code> мог бы крутиться вечно. Если функция помечена <code>#[total]</code>, нужно показать, что этого не случится.</p>
+
+<p>Для этого нужна <strong>мера</strong>: натуральное число, которое уменьшается на каждом шаге. Натуральное число не может уменьшаться бесконечно, поэтому цикл обязан остановиться.</p>
+
+<p>Вот функция поиска из урока <a href="#weak-contracts">Слабые контракты</a> с её телом:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Задай два вопроса:</p>
+
+<ol>
+<li><strong>Что истинно на каждом шаге?</strong> Ничего до позиции <code>i</code> не равно искомому ключу. Иначе мы бы уже вернули ответ.</li>
+<li><strong>Что уменьшается?</strong> Количество элементов, которые мы ещё не проверили: длина минус <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Цикл называется <code>loop-i</code> — по первой переменной в его условии. Его мера носит то же имя с добавлением <code>-measure</code>. <code>get_elem?</code> — это библиотечное имя для <code>item_at</code>: оно возвращает элемент на указанной позиции или <code>None</code>. Знак <code>?</code> — часть имени, а не дыра.</p>
+
+<aside class="note">
+<p class="lead">Небольшая ловушка</p>
+<p>В инварианте список записывается как <code>now.items.now</code>. А в мере — просто <code>now.items</code>. Мера видит содержимое ссылки напрямую.</p>
+</aside>
+
+<h2>Дай циклу своё имя</h2>
+
+<p>В функции с несколькими циклами помогают метки. Если написать <code>'scan: while …</code>, то поля будут называться <code>scan</code> и <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Какая мера подойдёт для <code>while low &lt; high</code>, где на каждом шаге либо <code>low</code> растёт, либо <code>high</code> уменьшается?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Расстояние между ними уменьшается на каждом шаге. <code>low</code> может расти или оставаться прежним, а сумма может меняться в любую сторону.</why>
+
+<question>Твоя функция не помечена <code>#[total]</code>, но в ней есть цикл <code>while</code>. Нужна ли мера?</question>
+<wrong>Да, потому что она нужна каждому циклу <code>while</code></wrong>
+<wrong>Только если у функции есть <code>ensures</code></wrong>
+<right>Нет, потому что ничто не обещает, что функция завершится</right>
+<why>Без <code>#[total]</code> функция может работать вечно. Инвариант ей всё равно понадобится, если ты захочешь что-то доказать о её результате.</why>
+</quiz>

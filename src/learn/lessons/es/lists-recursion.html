@@ -1,0 +1,82 @@
+<p class="goal">escribe una especificación que recorra una lista.</p>
+
+<p>La mayoría de las especificaciones interesantes tratan sobre listas. En AnTT, una lista es una de estas dos cosas:</p>
+
+<ul>
+<li><code>[]</code>, la lista vacía, o</li>
+<li><code>x ∷ rest</code>, un primer elemento <code>x</code> seguido del resto de la lista.</li>
+</ul>
+
+<p>Así que debajo de su primera línea, una función sobre listas tiene dos líneas más, una para cada caso. Esta especificación cuenta cuántos números están por encima de un límite:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Una lista vacía tiene 0 de esos números. <code>_</code> significa «no me importa esta entrada».</li>
+<li>Si no, cuenta 1 si el primer elemento está por encima del límite y 0 si no, y suma la cuenta del resto.</li>
+<li>AnTT primero le da a una función sus entradas, y solo después hace el <code>+</code>. Así que la última línea significa <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Pasa lo mismo con <code>++</code>.</li>
+</ul>
+
+<p>La función se llama a sí misma con una lista más corta. Esto se llama <strong>recursión</strong>. Termina, porque cada llamada tiene un elemento menos.</p>
+
+<h2>Síguele el rastro a mano</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> se despliega así:</p>
+
+<table>
+<tr><th>Paso</th><th>Valor</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>En total</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Una que construye una lista</h2>
+
+<p>Esta conserva los números que están por debajo de un límite. <code>++</code> une dos listas.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Tenla presente. Vuelve en el <a href="#capstone-brief">proyecto final</a>.</p>
+
+<exercise>
+<h2>Ejercicio: Escribe una especificación: la suma de una lista</h2>
+
+<p>Escribe <code>sum</code>, que suma todos los números de una lista.</p>
+
+<hint>
+<p>¿Cuál es la suma de una lista vacía? Y si conoces la suma de <code>rest</code>, ¿cómo obtienes la suma de <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Puedes comprobar esto en un ordenador que solo tenga AnTT. La nota al final de <a href="#induction">Lemas por inducción</a> muestra cómo.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Sencillo gana a rápido</p>
+<p>Una especificación nunca se ejecuta, así que no necesita ser rápida. Escríbela de la manera más obvia posible. Si la especificación es tan ingeniosa como el código, quien la lea no podrá comprobarla, y entonces ¿de qué servía?</p>
+</aside>
+
+<quiz>
+<question>¿Cuánto vale <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 no es menor que 5, así que no añade nada. 2 y 4 se conservan en su orden.</why>
+</quiz>

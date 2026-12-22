@@ -1,0 +1,53 @@
+<p class="goal">一步步冷静地关闭难缠的目标。</p>
+
+<p>出现未关闭的目标并不算失败，这是写代码时的正常状态。遇到时，可以按下面这套流程来处理。</p>
+
+<h2>1. 读懂目标，并用大白话说出来</h2>
+
+<p>“结果必须等于计数。”“这个总和必须能装进 <code>u32</code> 里。”</p>
+
+<h2>2. 问问自己它到底成不成立</h2>
+
+<p>读一读跟着目标一起打印出来的事实。如果只是在纸上推导，光凭这些事实，你会相信这个目标成立吗？</p>
+
+<h2>3a. 如果不成立，找出缺了什么</h2>
+
+<table>
+<tr><th>缺失的事实是关于……</th><th>把它写进……</th></tr>
+<tr><td>循环开始之前或上一轮循环留下的情况</td><td>循环的不变式</td></tr>
+<tr><td>你所调用函数的返回值</td><td>那个函数的 <code>ensures</code></td></tr>
+<tr><td>某个输入</td><td>当前函数自己的 <code>requires</code></td></tr>
+<tr><td>你自己定义的类型的某个值</td><td>该类型的不变式</td></tr>
+</table>
+
+<p>有时也并不是缺了什么事实，而是代码本身写错了——你什么都没运行，就已经找到了一个 bug。</p>
+
+<h2>3b. 如果它成立，就帮策略一把</h2>
+
+<ul>
+<li>往默认策略的集合里加一条引理。</li>
+<li>如果代码有分支，就分情况讨论。</li>
+<li>用 <code>prove!</code> 写出中间步骤的事实。</li>
+</ul>
+
+<h2>4. 看懂打印出来的数字</h2>
+
+<p>当 <code>omega</code> 或 <code>grind_qf</code> 失败时，它经常会打印出让目标不成立的一组值。在脑海里把这些值代进你的函数试试。</p>
+
+<ul>
+<li><strong>这些值真的可能出现吗？</strong>如果可能，说明你的代码有 bug，或者契约要求得太少。</li>
+<li><strong>这些值不可能出现吗？</strong>说明缺少一个能把它们排除掉的事实。</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">别糊弄自己</p>
+<p>确实有些办法能让目标消失：写一个更弱的承诺、写一个更强的 <code>requires</code>，或者干脆设置 <code>proved = False</code>。但每一种做法都会改变<em>你对程序到底证明了什么</em>。一旦用了 <code>proved = False</code>，就什么都没证明了。除非你真的想这么做，否则别用这些办法。</p>
+</aside>
+
+<quiz>
+<question>针对一个未关闭的目标，<code>omega</code> 打印出了 <code>count = 900, length = 3</code>。在你的循环里，3 个元素绝对不可能数出 900 个。这说明了什么？</question>
+<right>证明并不知道 <code>count</code> 最多等于长度。把这一条加进不变式里。</right>
+<wrong>代码有 bug。在某个地方，长度为 3 的列表真的让 <code>count</code> 涨到了 900。</wrong>
+<wrong><code>omega</code> 算错了。这个目标该用 <code>grind</code>，因为它更懂列表。</wrong>
+<why>你知道这是不可能的，但没有人告诉过证明。</why>
+</quiz>

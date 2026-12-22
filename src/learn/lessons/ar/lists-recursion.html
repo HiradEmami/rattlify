@@ -1,0 +1,82 @@
+<p class="goal">كتابة مواصفة تمرّ عبر عناصر قائمة.</p>
+
+<p>معظم المواصفات المثيرة للاهتمام تدور حول القوائم. في AnTT، تكون القائمة إحدى حالتين:</p>
+
+<ul>
+<li><code>[]</code>، وهي القائمة الفارغة، أو</li>
+<li><code>x ∷ rest</code>، أي عنصر أول <code>x</code> متبوعاً ببقية القائمة.</li>
+</ul>
+
+<p>لذلك، تحت سطرها الأول، تحتوي الدالة التي تعمل على القوائم على سطرين آخرين، واحد لكل حالة. هذه المواصفة تحسب عدد الأعداد التي تفوق حداً معيناً:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>تحتوي القائمة الفارغة على 0 من هذه الأعداد. الرمز <code>_</code> يعني «لا يهمني هذا المُدخَل».</li>
+<li>وإلا، فاحسب 1 إذا كان العنصر الأول أكبر من الحد، و0 إذا لم يكن كذلك، ثم أضِف الناتج إلى عدد بقية القائمة.</li>
+<li>تُعطي AnTT الدالة مُدخَلاتها أولاً، وبعد ذلك فقط تنفّذ عملية <code>+</code>. لذا يعني السطر الأخير <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. وينطبق الأمر نفسه على <code>++</code>.</li>
+</ul>
+
+<p>تستدعي الدالة نفسها على قائمة أقصر. ويُسمّى هذا <strong>التكرار الذاتي</strong>. وهو يتوقف حتماً، لأن كل استدعاء يقلّ فيه عدد العناصر بمقدار عنصر واحد.</p>
+
+<h2>تتبّعها يدوياً</h2>
+
+<p>تتفرّع <code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> على النحو الآتي:</p>
+
+<table>
+<tr><th>الخطوة</th><th>القيمة</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>المجموع الكلي</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>دالة تبني قائمة</h2>
+
+<p>تحتفظ هذه الدالة بالأعداد الأصغر من حد معين. والرمز <code>++</code> يدمج قائمتين معاً.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>أبقِ هذه الدالة في ذهنك؛ فستعود للظهور في <a href="#capstone-brief">المشروع النهائي</a>.</p>
+
+<exercise>
+<h2>تمرين: اكتب مواصفة لمجموع قائمة</h2>
+
+<p>اكتب <code>sum</code>، وهي دالة تجمع كل الأعداد في قائمة.</p>
+
+<hint>
+<p>ما مجموع القائمة الفارغة؟ وإذا كنت تعرف مجموع <code>rest</code>، فكيف تحصل على مجموع <code>x ∷ rest</code>؟</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>يمكنك فحص هذا على حاسوب لا يملك سوى AnTT. وتوضح الملاحظة في نهاية درس <a href="#induction">تمهيديات بالاستقراء</a> كيفية ذلك.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">البساطة تتفوّق على السرعة</p>
+<p>المواصفة لا تُشغَّل أبداً، لذا لا تحتاج إلى أن تكون سريعة. اكتبها بأوضح صورة ممكنة. فإذا كانت المواصفة معقّدة بذكاء الكود نفسه، فلن يستطيع القارئ التحقق منها، وعندها ما الفائدة؟</p>
+</aside>
+
+<quiz>
+<question>ما ناتج <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>؟</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>العدد 7 ليس أصغر من 5، لذا لا يُضاف شيء. أما 2 و4 فيُحتفَظ بهما بالترتيب نفسه.</why>
+</quiz>

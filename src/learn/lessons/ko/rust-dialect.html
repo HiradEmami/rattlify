@@ -1,0 +1,61 @@
+<p class="goal">Rust 방언을 사용하고, 이 모드가 정확히 무엇을 증명하는지 말할 수 있어요.</p>
+
+<p>처음부터 증명으로 시작하지 않아도 돼요. Rattle에는 <strong>Rust 방언</strong>이라는 모드가 있어요. 두 가지 방법 중 하나로 켤 수 있어요.</p>
+
+<ul>
+<li><code>.rt</code> 파일 맨 위에 <code>#![dialect(Rust)]</code>를 적거나,</li>
+<li>파일 확장자를 <code>.rs</code>로 지어요.</li>
+</ul>
+
+<p>이 모드에서는 보통 Rust 코드를 작성하면, Rattle이 대부분 여러분의 도움 없이도 메모리 안전성을 증명해 줘요. 아래는 저장소의 테스트 프로그램 중 하나에서 가져온 함수예요. 계약도 없고 증명도 없어요.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>단어를 받아서 알파벳 글자만 남기고 소문자로 바꿔요.</p>
+
+<h2>증명 없이 어떻게 가능한가요?</h2>
+
+<p>Rust 방언은 프로그램이 실행되는 동안 일어나는 검사를 추가해요. 일반 Rattle에는 이런 검사가 없어요.</p>
+
+<table>
+<tr><th>문제가 생길 수 있는 상황</th><th>Rust 방언에서는</th><th>일반 Rattle에서는</th></tr>
+<tr><td>합이 타입에 담기기에 너무 클 때</td><td>프로그램이 패닉해요</td><td>그런 일이 일어날 수 없음을 증명해야 해요</td></tr>
+<tr><td>인덱스가 끝을 넘어갈 때</td><td>프로그램이 패닉해요</td><td>그런 일이 일어날 수 없음을 증명해야 해요</td></tr>
+<tr><td>정수가 <code>as u8</code>에 들어가지 않을 때</td><td>남는 비트를 잘라 내요</td><td>값이 들어맞음을 증명해야 해요</td></tr>
+<tr><td>소수점 계산이 NaN(“숫자가 아님”)을 낼 때</td><td>허용돼요</td><td>그런 일이 일어날 수 없음을 증명해야 해요</td></tr>
+<tr><td>값이 범위를 벗어날 때</td><td>자동으로 정리돼요</td><td>타입이 허용할 때만 가능해요. <a href="#linear-types">9장</a>을 참고하세요.</td></tr>
+</table>
+
+<p><strong>패닉</strong>은 무언가 잘못되었을 때 프로그램 전체를 즉시 멈추는 거예요. 성가시긴 하지만 <em>안전해요</em>. 프로그램이 읽어서는 안 되는 메모리를 읽는 일은 결코 없어요.</p>
+
+<aside class="warn">
+<p class="lead">안전하다고 해서 올바른 것은 아니에요</p>
+<p>Rust 방언은 안전성만 증명해요. 프로그램이 여전히 패닉하거나, 무한히 돌거나, 틀린 답을 출력할 수 있어요.</p>
+</aside>
+
+<h2>여기서 다음 단계로 나아가기</h2>
+
+<p>두 모드는 서로를 호출할 수 있어요. 그래서 작은 Rust 프로그램을 거의 고치지 않고 가져온 뒤, 중요한 함수부터 하나씩 진짜 계약이 붙은 일반 Rattle로 옮길 수 있어요. 다만 모든 Rust 프로그램이 그대로 돌아가지는 않아요. 빠진 기능도 있고, 표준 라이브러리 일부와 외부 패키지는 전부 빠져 있어요.</p>
+
+<p>꼭 기억할 규칙이 하나 있어요. <code>.rs</code> 파일에는 계약을 적을 수 없어요. 계약을 추가하고 싶다면 확장자를 <code>.rt</code>로 바꾸고 맨 위에 <code>#![dialect(Rust)]</code>를 넣으세요.</p>
+
+<quiz>
+<question>Rust 방언에서 항목이 3개인 리스트에 <code>items[10]</code>을 사용했어요. 어떤 일이 일어나나요?</question>
+<wrong>열린 목표가 남아 빌드가 실패해요.</wrong>
+<right>프로그램이 그 줄에 도달했을 때 패닉해요.</right>
+<wrong>메모리에 들어 있는 아무 값이나 읽어요.</wrong>
+<why>Rust 방언은 프로그램이 실행될 때 인덱스를 검사해요. 일반 Rattle이었다면 10이 범위 안이라는 것을 증명할 수 없으므로 빌드가 실패했을 거예요.</why>
+
+<question>Rattle이 Rust 방언으로 작성한 프로그램을 통과시켰어요. 무엇이 증명된 건가요?</question>
+<right>정의되지 않은 동작(undefined behavior)이 없어요.</right>
+<wrong>절대 패닉하지 않아요.</wrong>
+<wrong>올바른 답을 출력해요.</wrong>
+<why>메모리 안전성만 증명돼요. 그 이상을 원한다면 계약이 필요해요.</why>
+</quiz>

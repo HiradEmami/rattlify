@@ -1,0 +1,37 @@
+<p class="goal">explicar qué es un invariante de bucle y por qué Rattle no puede adivinarlo.</p>
+
+<p>El código sin bucles es fácil de razonar. Lo sigues de arriba abajo y cada línea añade un hecho.</p>
+
+<p>Un bucle es distinto. Puede ejecutarse 3 veces o 3 000 millones de veces. Nadie puede seguir cada vuelta, así que necesitamos una sola afirmación que cubra <strong>todas</strong> las vueltas a la vez. Se llama <strong>invariante de bucle</strong>: algo que es cierto antes de que empiece el bucle y sigue siendo cierto después de cada vuelta.</p>
+
+<h2>Un ejemplo cotidiano</h2>
+
+<p>Estás contando monedas de un montón y metiéndolas en un tarro, diciendo el número en voz alta mientras avanzas. En todo momento, se cumple esto:</p>
+
+<blockquote><p>monedas en el tarro + monedas que quedan en el montón = todas las monedas</p></blockquote>
+
+<p>Se cumple al principio, cuando el tarro está vacío. Cada vuelta mueve una moneda, así que sigue siendo cierto. Al final el montón está vacío, y por tanto el tarro tiene todas las monedas. Has demostrado que contaste bien, sin tener que saber nunca cuántas monedas hay.</p>
+
+<h2>Las tres preguntas</h2>
+
+<p>Rattle convierte un invariante en metas que encajan con esta historia:</p>
+
+<table>
+<tr><th>Pregunta</th><th>El nombre de la meta termina en</th></tr>
+<tr><td>¿Es cierto al principio?</td><td><code>-init</code></td></tr>
+<tr><td>Si es cierto antes de una vuelta, ¿sigue siendo cierto después?</td><td><code>-preserved</code></td></tr>
+<tr><td>Cuando termina el bucle, ¿da lo que prometí?</td><td>a menudo <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">Lo que cambia el bucle se olvida</p>
+<p>De todo lo que cambia el bucle, después solo quedan dos cosas: lo que dice tu invariante y que el bucle ha terminado. Supón que el bucle cambia los elementos de una lista pero no su longitud, y necesitas la longitud más adelante. Entonces el invariante tiene que decir que sigue siendo la misma.</p>
+</aside>
+
+<quiz>
+<question>Un bucle suma los elementos de una lista con una variable <code>total</code> acumulada. ¿Qué afirmación es el mejor invariante?</question>
+<right><code>total</code> más la suma de lo que queda es la suma de toda la lista.</right>
+<wrong><code>total</code> es la suma de toda la lista en cada vuelta del bucle.</wrong>
+<wrong><code>total</code> es al menos tan grande como en la vuelta anterior.</wrong>
+<why>«La suma de toda la lista» es falso hasta el final. «Al menos tan grande como antes» puede ser cierto, pero no ayuda. «<code>total</code> más la suma de lo que queda» es cierto todo el tiempo, y cuando no queda nada dice exactamente lo que quieres.</why>
+</quiz>

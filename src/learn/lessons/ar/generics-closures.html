@@ -1,0 +1,49 @@
+<p class="goal">استدعاء إغلاق في Rattle العادية، ومعرفة ما تعنيه قيوده.</p>
+
+<h2>الكود العام يُثبَت مرة واحدة</h2>
+
+<p>تعمل الدالة العامة مع أنواع كثيرة. تثبتها Rattle <strong>مرة واحدة</strong>، لكل نوع يملك السمات المناسبة. وعادةً ما تُصرَّف مرة واحدة أيضاً. أما Rust فتصنع نسخة جديدة لكل نوع بدلاً من ذلك.</p>
+
+<p>تذكّر من درس <a href="#linear-types">الخطية وDrop وCopy</a> أن النوع العام <code>T</code> قد يكون خطياً. فإذا كانت دالتك تسقط قيمة منه، فاكتب <code>T: Drop</code>.</p>
+
+<h2>للإغلاق عقد أيضاً</h2>
+
+<p>الإغلاق هو دالة صغيرة تكتبها في منتصف كود آخر. ويمكن أن يحتوي على بنود:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>لذا إذا استقبلت دالةٌ إغلاقاً واستدعته، فعليها إثبات بند <code>requires</code> الخاص بذلك الإغلاق، وهو ما لا تعرفه. هناك مخرجان:</p>
+
+<ul>
+<li>اطلب إغلاقاً يمكن استدعاؤه <strong>دائماً</strong>، باستخدام القيد <code>Unconditional</code>.</li>
+<li>أو مرّر السؤال إلى المستدعي، عبر بند <code>requires</code> حول الإغلاق.</li>
+</ul>
+
+<p>الحل الأول أبسط. هذا المثال من اختبارات المستودع:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> تعني أنه يُستدعى بلا مُدخَلات ويرجع <code>u8</code>. و<code>Unconditional</code> تعني أنه بلا شروط مسبقة. و<code>Drop</code> تعني أنه يجوز لنا التخلص منه في النهاية.</p>
+
+<aside class="note">
+<p class="lead">اكتب حلقات عندما تريد إثبات أشياء</p>
+<p>السلاسل مثل <code>.iter().map(…).filter(…)</code> ممتعة في القراءة، لكن يصعب إثبات أشياء حولها. لديها عقود بالفعل، غير أن التكتيك الافتراضي يعجز غالباً عن استخدامها. للكود ذي العقد القوي، فضّل حلقة <code>for</code> بسيطة.</p>
+</aside>
+
+<quiz>
+<question>ماذا يقول القيد <code>Unconditional</code> عن إغلاق؟</question>
+<right>أنه يمكن استدعاؤه في أي وقت، وبأي مُدخَل من النوع المناسب</right>
+<wrong>أنه لا يقع في ذعر أبداً، ما دام بند <code>requires</code> الخاص به متحققاً</wrong>
+<wrong>أنه يرجع القيمة نفسها في كل مرة يُستدعى فيها</wrong>
+<why>ليس له بند <code>requires</code> يضطر المستدعي إلى إثباته. مع ذلك يمكن أن يقع في ذعر، ما لم يستبعد عقده ذلك.</why>
+</quiz>

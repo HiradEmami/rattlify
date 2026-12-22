@@ -1,0 +1,47 @@
+<p class="goal">usar <code>?</code> para ver qué falta en una demostración a medio terminar.</p>
+
+<p>No escribes las demostraciones de una sola vez. Escribes una parte, preguntas qué falta y sigues adelante.</p>
+
+<p>Pon un <code>?</code> donde no sepas qué escribir. Se llama <strong>hueco</strong>. La compilación te dice qué espera ahí. Puedes ponerle un nombre, como <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Esto dice: «Usa el hecho <code>p</code> para sustituir <code>a</code> por <code>b</code>. Luego no lo sé.» La comprobación imprime ahora lo que queda por demostrar en <code>?rest</code>.</p>
+
+<h2>Cómo se ve una meta abierta</h2>
+
+<p>Esta es una meta de un programa real del repositorio, acortada por sus autores. El programa es un pequeño compilador. La meta pertenece a su función <code>interpret</code>, que calcula cuánto vale una fórmula:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Léela como: «Falta por demostrar: el resultado es igual a lo que da <code>twin.interpret</code> para <code>expr</code>.» El enunciado va entre <code>⟦</code> y <code>⟧</code>. <code>twin.interpret</code> es la misma función, escrita una segunda vez en AnTT. Los autores necesitaron ese gemelo porque un contrato no puede llamar a funciones de Rattle.</p>
+
+<p>Encima de esa línea, la salida enumera los hechos en orden, uno por cada paso de la función: las entradas y después lo que devolvió y prometió cada llamada. Una meta puede usar cualquier hecho que aparezca impreso encima de ella.</p>
+
+<h2>El ciclo</h2>
+
+<ol>
+<li>Ejecuta <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Encuentra la primera meta abierta. Lee lo que pide.</li>
+<li>Lee los hechos que tiene encima. ¿Se deduce la meta de ellos si lo razonas en papel?</li>
+<li><strong>Sí:</strong> ayuda a la táctica con un lema o responde tú mismo a esa meta.</li>
+<li><strong>No:</strong> falta algo. Añade un hecho a un contrato o a un invariante de bucle, o corrige el error que acabas de encontrar.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Copia los nombres, no los adivines</p>
+<p>Los hechos tienen nombres como <code>known.loop-i.invariant</code>. El compilador los crea a partir de tu código. Cópialos de su salida. Si escribes un nombre incorrecto a propósito, como <code>known.zzz</code>, el error enumera todos los correctos.</p>
+</aside>
+
+<quiz>
+<question>Lees una meta abierta y no se deduce de los hechos impresos, ni siquiera en papel. ¿Qué toca hacer ahora?</question>
+<wrong>Probar una táctica tras otra hasta que alguna cierre la meta.</wrong>
+<right>Encontrar el hecho que falta y añadirlo a un contrato o a un invariante, o corregir el código.</right>
+<wrong>Añadir la meta como axioma y escribir un comentario explicando por qué es cierta.</wrong>
+<why>Ninguna táctica puede demostrar algo que no se deduce. Este paso en papel ahorra más tiempo que cualquier otro.</why>
+</quiz>

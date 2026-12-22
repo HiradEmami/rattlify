@@ -1,0 +1,43 @@
+<p class="goal">een voorwaarde vooraf gebruiken en weten wie die moet bewijzen.</p>
+
+<p>Sommige functies werken alleen voor bepaalde invoer. <code>requires</code> zegt welke. Dit voorbeeld komt uit de testen van de repository:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>In woorden: “Om <code>pick</code> aan te roepen, moet je een index meegeven die binnen de lijst ligt.” <code>length all.now</code> is de lengte van de lijst. Je komt <code>.now</code> tegen in de volgende les.</p>
+
+<p>Nu is het werk in tweeën gesplitst:</p>
+
+<ul>
+<li><strong>Binnen <code>pick</code></strong> mag je als feit aannemen dat <code>index</code> binnen bereik valt. Dus <code>all[index]</code> is in orde.</li>
+<li><strong>Iedereen die <code>pick</code> aanroept</strong> moet bewijzen dat zijn index binnen bereik valt.</li>
+</ul>
+
+<h2>Het wordt niet tijdens het uitvoeren gecontroleerd</h2>
+
+<p>In veel talen zou je een controle schrijven die het programma stopt als de invoer niet klopt. <code>requires</code> is anders. Niets controleert dit tijdens het draaien, omdat elke geverifieerde aanroeper het al bewezen heeft.</p>
+
+<aside class="warn">
+<p class="lead">Aanroepers die niet geverifieerd zijn</p>
+<p>Als code zonder bewijzen <code>pick</code> aanroept met een ongeldige index, houdt niets dat tegen, en het programma kan geheugen lezen waar het niet mag komen. Een <code>requires</code> beschermt je dus alleen als alle code die de functie aanroept ook geverifieerd is. Een geverifieerde crate mag niet afhangen van een onbewezen crate, maar een onbewezen crate kan nog wel de jouwe aanroepen.</p>
+</aside>
+
+<h2>Vraag weinig, beloof veel</h2>
+
+<p>Een zwakke <code>requires</code> is makkelijk aan te roepen. Een sterke <code>ensures</code> is nuttig voor aanroepers. Als je merkt dat je steeds meer moet vragen in <code>requires</code>, doet de functie misschien te veel.</p>
+
+<p>Er is ook een valkuil. Als je iets <em>onmogelijks</em> vraagt, zoals <code>requires { 2 &lt; 1 }</code>, kun je binnen de functie alles bewijzen. Niemand kan haar ooit aanroepen, dus het bewijs is waardeloos. Als een moeilijk bewijs ineens makkelijk wordt, controleer dan je <code>requires</code>.</p>
+
+<quiz>
+<question><code>pick</code> wordt aangeroepen met een index die van de gebruiker komt. Waar hoort de controle thuis?</question>
+<wrong>Binnen <code>pick</code>, met een panic als de index te groot is</wrong>
+<wrong>Nergens, omdat Rattle elke index controleert terwijl het programma draait</wrong>
+<right>Bij de aanroeper, met een <code>if index &lt; items.len()</code> vóór de aanroep</right>
+<why>De aanroeper moet de <code>requires</code> bewijzen. Een <code>if</code> geeft hem dat feit: binnen de <code>if</code> weet Rattle dat de index binnen bereik valt.</why>
+</quiz>

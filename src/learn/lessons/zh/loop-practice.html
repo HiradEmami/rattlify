@@ -1,0 +1,75 @@
+<p class="goal">在写任何 AnTT 之前，先在纸上推导出不变式。</p>
+
+<p>最难的是思路，不是语法。所以这个练习只用平实的语言来做。</p>
+
+<h2>一个管用的方法</h2>
+
+<ol>
+<li>拿 3 或 4 个元素在纸上跑一遍循环，每轮结束后记下各个变量的值。</li>
+<li>用一句话说出它们的含义：“<code>best</code> 是<em>到目前为止</em>最大的元素”。</li>
+<li>检查一下：第一轮开始前它成立吗？经过一轮后它还成立吗？结束时它能推出想要的结果吗？</li>
+</ol>
+
+<exercise>
+<h2>练习：最大的元素</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>找出一个足够强的不变式，好证明每个元素都不超过最终结果。它应该谈论哪些元素？</p>
+
+<solution>
+<p>“我们<strong>已经看过</strong>的每个元素都不超过 <code>best</code>。”</p>
+
+<ul>
+<li>第一轮开始前，我们还什么都没看过，所以它成立。</li>
+<li>一轮循环会查看 <code>x</code>。之后 <code>best</code> 至少是 <code>x</code>，而且它只会变大不会变小，所以之前的元素也依然没问题。</li>
+<li>结束时，我们已经看过每一个元素了。</li>
+</ul>
+
+<p>一个常见的错误是说“每个元素都不超过 <code>best</code>”。那是我们想要在结束时得到的结论，但在循环中途它是假的。</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>练习：不断折半</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>它计算一个数字有多少位二进制数（0 会返回 0）。这个循环的度量是什么？</p>
+
+<hint>
+<p>只要循环条件还成立，哪个变量每一轮都会变小？</p>
+</hint>
+
+<solution>
+<p>就是 <code>n</code> 本身。当 <code>n</code> 大于 0 时，它的一半（向下取整）一定小于 <code>n</code>。这里的循环条件很关键：对于 0 来说，它的一半还是 0，并没有变小。但那时循环已经结束了。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>目标 <code>loop-i-preserved</code> 还是未关闭的状态，而你确信代码是对的。下面哪一项可能是原因？</question>
+<wrong>度量写错了，所以循环可能会永远运行下去。</wrong>
+<wrong>策略超时了，换台更快的电脑就能通过。</wrong>
+<right>不变式是真的，但太弱了，不足以推出下一轮也成立。</right>
+<why>“保持”的意思是，一轮开始<em>之前</em>的不变式必须足以证明一轮<em>之后</em>它依然成立。如果不够，就补上漏掉的那个事实。如果它在纸上已经足够了，那可能是策略需要你提供一条引理。</why>
+</quiz>

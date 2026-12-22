@@ -1,0 +1,28 @@
+<p class="goal">إثبات برنامج، وتشغيله، ومعرفة كيف تتأكد من نجاح البرهان.</p>
+
+<p>ابقَ داخل المجلد الداخلي <code>rattle</code> وشغّل:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>يبني الأمر الأول برنامجاً ينسخ مُدخَله إلى مُخرَجه، لذا ستظهر لك كلمة <code>hello</code>. في أول تشغيل، يفحص Bazel أيضاً المنطق والمكتبة القياسية، وهو ما يستغرق نحو 5 دقائق على 12 نواة. أما التشغيلات اللاحقة فتكون أسرع بكثير.</p>
+
+<h2>أين الرسالة التي تقول «تم الإثبات»؟</h2>
+
+<p>لا توجد رسالة كهذه، وهذا يفاجئ الكثيرين. فالبناء الناجح لا يطبع عادةً أي شيء عن براهينه. العلامة على إثبات كل شيء هي أن <strong><code>bazel build</code> انتهى بلا خطأ</strong>، وهو ما يسمّيه المبرمجون رمز الخروج 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>لا تعتمد على وجود الملف التنفيذي كعلامة. فبعد فشل البناء، قد يظل الملف الناتج عن آخر بناء ناجح موجوداً كما هو.</p>
+
+<quiz>
+<question>كيف تعرف أن جميع البراهين قد نجحت؟</question>
+<wrong>يطبع البناء كلمة «مُتحقَّق منه».</wrong>
+<right>ينتهي البناء برمز الخروج 0.</right>
+<wrong>يوجد ملف تنفيذي.</wrong>
+<why>قد يتبقّى ملف تنفيذي قديم من بناء سابق، والبناء الناجح يلتزم الصمت. اعتمد دائماً على رمز الخروج.</why>
+</quiz>

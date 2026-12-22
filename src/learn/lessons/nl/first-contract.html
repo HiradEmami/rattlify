@@ -1,0 +1,69 @@
+<p class="goal">een kleine Rattle-functie en het bijbehorende contract hardop voorlezen.</p>
+
+<p>Hier is een complete Rattle-functie uit de officiële repository. Ze geeft het grootste van twee getallen terug.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Neem het regel voor regel door.</p>
+
+<table>
+<tr><th>Regel</th><th>Lees het als</th></tr>
+<tr><td><code>#[total]</code></td><td>Deze functie eindigt altijd en crasht nooit met een panic.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>Een publieke functie met de naam <code>max</code>. Ze neemt twee gehele getallen van 0 tot en met 255 en geeft er één terug.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>Wanneer de functie terugkeert, is het volgende waar.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>Het resultaat is gelijk aan het grootste getal van <code>x</code> en <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>De code die wordt uitgevoerd.</td></tr>
+</table>
+
+<p>Het groene gedeelte is de tekst van het contract. <strong>In deze hele cursus is groene code wiskunde die nooit wordt uitgevoerd.</strong></p>
+
+<p>Drie tekens zijn hier nieuw. <code>≡</code> betekent “is gelijk aan”. <code>result</code> is de waarde die de functie teruggeeft. En <code>specs.larger x y</code> roept een functie met de naam <code>larger</code> aan met <code>x</code> en <code>y</code>: AnTT schrijft <code>f x y</code> waar de meeste talen <code>f(x, y)</code> schrijven.</p>
+
+<h2>Wie bepaalt wat “larger” betekent?</h2>
+
+<p>Jijzelf. <code>larger</code> staat in de map <code>specs</code> van het project:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> is de verzameling van natuurlijke getallen: 0, 1, 2 enzovoort, zonder bovengrens. De eerste regel zegt dat <code>larger</code> er twee inneemt en er één teruggeeft. De tweede regel zegt: als <code>x</code> kleiner is dan <code>y</code>, is het antwoord <code>y</code>, en anders <code>x</code>.</p>
+
+<p>Je denkt misschien dat de code en de specificatie bijna hetzelfde zeggen. Voor zo'n kleine functie klopt dat ook. Het verschil wordt pas groot bij echte programma's, waar de specificatie een paar regels blijft terwijl de code lang en slim wordt om snel te zijn.</p>
+
+<exercise>
+<h2>Oefening: Zeg het in je eigen woorden</h2>
+
+<p>Lees dit contract hardop voor als één Nederlandse zin. Het hoort bij een methode die een waarde aan een lijst toevoegt.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> plakt twee lijsten aan elkaar, en <code>[ value ]</code> is een lijst met één element erin. <code>old</code> is vóór de aanroep en <code>new</code> is erna.</p>
+</hint>
+
+<solution>
+<p>“Na <code>push</code> is de lijst gelijk aan de oude lijst met <code>value</code> aan het einde toegevoegd.”</p>
+
+<p>Merk op hoeveel die ene regel uitsluit. De methode kan de lijst niet herschikken, geen element kwijtraken en de waarde niet twee keer toevoegen.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Wat doet <code>ensures { result ≡ specs.larger x y }</code> terwijl het programma draait?</question>
+<right>Niets. Het is al tijdens de build gecontroleerd.</right>
+<wrong>Het controleert het resultaat en stopt het programma als het fout is.</wrong>
+<wrong>Het print een waarschuwing als het resultaat fout is.</wrong>
+<why>Contracten kosten niets tijdens de uitvoering. Ze worden één keer bewezen, wanneer je bouwt.</why>
+</quiz>

@@ -1,0 +1,79 @@
+<p class="goal">combinar afirmações com e, ou, se e para todo.</p>
+
+<p>A cláusula de um contrato contém uma <strong>proposição</strong>, que é uma afirmação que pode ser provada. Você constrói as grandes a partir das pequenas.</p>
+
+<table>
+<tr><th>Você quer dizer</th><th>Você escreve</th></tr>
+<tr><td>A e B</td><td><code>A × B</code></td></tr>
+<tr><td>A ou B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Se A, então B</td><td><code>A → B</code></td></tr>
+<tr><td>A é falso</td><td><code>¬ A</code></td></tr>
+<tr><td>Para todo número <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Existe um número <code>i</code> com …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“Para todo” parece uma função que recebe um <code>i</code>. Isso não é acidente. Uma prova de “para todo <code>i</code>, isto vale” realmente é uma função: entregue a ela qualquer <code>i</code>, e ela devolve a prova para esse <code>i</code>. Do mesmo modo, uma prova de “A e B” é um par de provas.</p>
+
+<h2>Leia esta devagar</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Parte</th><th>Significado</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Se o resultado for <code>None</code>, então</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>para toda posição <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>o item na posição <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>não é <code>key</code></td></tr>
+</table>
+
+<p>E se <code>i</code> passar do final da lista? <code>item_at</code> devolve <code>None</code> nesse caso, e <code>None</code> não é <code>Some key</code>, então a afirmação continua valendo.</p>
+
+<h2>Uma armadilha em padrões</h2>
+
+<p>Às vezes você quer olhar o formato de um resultado. <code>elim</code> faz isso, como o <code>match</code> em Rattle. Tenha cuidado com nomes:</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Isso parece dizer “o resultado é <code>Some</code> da minha constante <code>LIMIT</code>”. Mas um nome simples em um padrão é uma <strong>nova variável</strong>, então isso aceita <em>qualquer</em> <code>Some</code>. Não há aviso. Escreva a equação no lugar. (<code>types.</code> é como um contrato nomeia os tipos e constantes do seu código, assim como <code>specs.</code> serve para suas próprias definições.)</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Exercício: Traduza para AnTT</h2>
+
+<p>Escreva estas afirmações como proposições. <code>xs</code> é uma lista de números, e <code>item_at xs i</code> devolve <code>Some</code> item ou <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> é menor que 10, ou <code>b</code> é 0.</li>
+<li>Se <code>n</code> estiver acima de 5, então <code>m</code> é pelo menos <code>n</code>.</li>
+<li>Todo item em <code>xs</code> é menor que 100.</li>
+</ol>
+
+<hint>
+<p>Para a terceira, comece com “para toda posição <code>i</code> e todo valor <code>v</code>: se o item em <code>i</code> for <code>v</code>, então …”.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Quando a afirmação <code>n &lt; 0 → result ≡ 5</code> é verdadeira para um número natural <code>n</code>?</question>
+<right>Sempre, porque <code>n &lt; 0</code> nunca acontece</right>
+<wrong>Apenas se a função devolver 5</wrong>
+<wrong>Nunca, porque <code>n &lt; 0</code> é falso</wrong>
+<why>“Se A então B” não diz nada quando A é falso. Um contrato cheio de condições que não podem acontecer não promete nada, então confira se as suas podem.</why>
+</quiz>

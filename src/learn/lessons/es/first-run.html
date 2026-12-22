@@ -1,0 +1,28 @@
+<p class="goal">demostrar un programa, ejecutarlo y saber cómo comprobar que la demostración ha pasado.</p>
+
+<p>Quédate dentro de la carpeta interior <code>rattle</code> y ejecuta:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>El primer comando compila un programa que copia su entrada en su salida, así que deberías ver <code>hello</code>. En la primera ejecución, Bazel también comprueba la lógica y la biblioteca estándar, lo que tarda unos 5 minutos en 12 núcleos. Las ejecuciones posteriores son mucho más rápidas.</p>
+
+<h2>¿Dónde está el mensaje que dice «proved»?</h2>
+
+<p>No existe ninguno, y esto sorprende a mucha gente. Una compilación que pasa normalmente no imprime nada sobre sus demostraciones. La señal de que todo quedó demostrado es que <strong><code>bazel build</code> terminó sin ningún error</strong>, lo que los programadores llaman código de salida 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>No busques el archivo ejecutable como señal. Después de una compilación que falla, el archivo de tu última compilación correcta puede seguir ahí.</p>
+
+<quiz>
+<question>¿Cómo sabes que todas las demostraciones han pasado?</question>
+<wrong>La compilación imprime la palabra «verified».</wrong>
+<right>La compilación termina con código de salida 0.</right>
+<wrong>Hay un archivo ejecutable.</wrong>
+<why>Un ejecutable antiguo puede haber quedado de una compilación anterior, y una compilación correcta es silenciosa. Fíate del código de salida.</why>
+</quiz>

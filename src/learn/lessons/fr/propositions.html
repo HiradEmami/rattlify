@@ -1,0 +1,79 @@
+<p class="goal">combiner des énoncés avec et, ou, si et pour tout.</p>
+
+<p>Une clause de contrat contient une <strong>proposition</strong>, c’est-à-dire un énoncé qui peut être prouvé. On construit les grandes à partir des petites.</p>
+
+<table>
+<tr><th>Tu veux dire</th><th>Tu écris</th></tr>
+<tr><td>A et B</td><td><code>A × B</code></td></tr>
+<tr><td>A ou B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Si A, alors B</td><td><code>A → B</code></td></tr>
+<tr><td>A est faux</td><td><code>¬ A</code></td></tr>
+<tr><td>Pour tout nombre <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Il existe un nombre <code>i</code> tel que …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>« Pour tout » ressemble à une fonction qui prend un <code>i</code>. Ce n’est pas un hasard. Une preuve de « pour tout <code>i</code>, ceci est vrai » est vraiment une fonction : donne-lui n’importe quel <code>i</code>, et elle te renvoie la preuve pour ce <code>i</code>. De la même manière, une preuve de « A et B » est une paire de preuves.</p>
+
+<h2>Lis celle-ci doucement</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Morceau</th><th>Sens</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Si le résultat est <code>None</code>, alors</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>pour toute position <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>l’élément à la position <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>n’est pas <code>key</code></td></tr>
+</table>
+
+<p>Et si <code>i</code> dépasse la fin de la liste ? <code>item_at</code> renvoie <code>None</code> dans ce cas, et <code>None</code> n’est pas <code>Some key</code>, donc l’énoncé reste vrai.</p>
+
+<h2>Un piège dans les motifs</h2>
+
+<p>Parfois, tu veux examiner la forme d’un résultat. <code>elim</code> fait cela, comme <code>match</code> en Rattle. Fais attention aux noms :</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>On dirait « le résultat est <code>Some</code> de ma constante <code>LIMIT</code> ». Mais un nom simple dans un motif est une <strong>nouvelle variable</strong>, donc cela accepte <em>n’importe quel</em> <code>Some</code>. Il n’y a aucun avertissement. Écris plutôt l’équation. (<code>types.</code> est la façon dont un contrat nomme les types et constantes de ton code, comme <code>specs.</code> sert pour tes propres définitions.)</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Exercice : traduis en AnTT</h2>
+
+<p>Écris ces phrases sous forme de propositions. <code>xs</code> est une liste de nombres, et <code>item_at xs i</code> renvoie <code>Some</code> élément ou <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> est inférieur à 10, ou <code>b</code> vaut 0.</li>
+<li>Si <code>n</code> est supérieur à 5, alors <code>m</code> est au moins égal à <code>n</code>.</li>
+<li>Chaque élément de <code>xs</code> est inférieur à 100.</li>
+</ol>
+
+<hint>
+<p>Pour la troisième, commence par « pour toute position <code>i</code> et toute valeur <code>v</code> : si l’élément à la position <code>i</code> vaut <code>v</code>, alors … ».</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Quand l’énoncé <code>n &lt; 0 → result ≡ 5</code> est-il vrai pour un entier naturel <code>n</code> ?</question>
+<right>Toujours, car <code>n &lt; 0</code> n’arrive jamais</right>
+<wrong>Seulement si la fonction renvoie 5</wrong>
+<wrong>Jamais, car <code>n &lt; 0</code> est faux</wrong>
+<why>« Si A alors B » ne dit rien quand A est faux. Un contrat rempli de conditions impossibles ne promet rien, vérifie donc que les tiennes peuvent arriver.</why>
+</quiz>

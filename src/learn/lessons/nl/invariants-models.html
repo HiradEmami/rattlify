@@ -1,0 +1,80 @@
+<p class="goal">een type een regel geven die altijd geldt, en een eenvoudige waarde voor contracten.</p>
+
+<p>Sommige regels horen bij een type en niet bij één functie. “Het begin van een bereik ligt nooit na het einde.” “Dit getal is altijd even.” Je zou die regel in elk contract kunnen herhalen. Het is beter om hem één keer te zeggen, op het type zelf.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>De invariant</h2>
+
+<p><code>ghost even: { … }</code> ziet eruit als een veld, maar het is een <strong>type-invariant</strong>. <code>ghost</code> betekent dat het alleen voor bewijzen bestaat, dus het kost geen geheugen.</p>
+
+<ul>
+<li><strong>Als je een waarde maakt of verandert</strong> van het type <code>Even</code>, moet je bewijzen dat <code>n</code> even is.</li>
+<li><strong>Als je een waarde krijgt</strong> van het type <code>Even</code>, krijg je het feit dat <code>n</code> even is er gratis bij. Rattle leert dat zodra je code het veld <code>n</code> gebruikt. Code die <code>n</code> niet kan zien, heeft een <code>ensures</code> nodig die dat zegt.</li>
+</ul>
+
+<h2>Het model</h2>
+
+<p>Een model zegt wat een waarde <em>betekent</em>, en verbergt hoe die waarde is opgeslagen. <code>Value = { ℕ }</code> zegt: “in contracten is een <code>Even</code> gewoon een getal.” De regel erna zegt hoe je dat getal uit de velden haalt.</p>
+
+<p>Daarom kan het contract van <code>new</code> gewoon <code>result ≡ 0</code> zeggen, ook al is het resultaat eigenlijk een struct.</p>
+
+<p>Voor <code>Even</code> is dat een klein gemak. Voor grotere types is het wat contracten leesbaar houdt. Een zoekboom kan het model “een verzameling getallen” hebben. Dan gaat het contract van <code>insert</code> over verzamelingen, en hoeft niemand erbuiten te weten dat er een boom achter zit.</p>
+
+<h2>Invarianten betalen zichzelf terug</h2>
+
+<p>Hier staat de regel op één variant van een enum. Kijk naar <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Voor de aftrekking is een bewijs nodig dat hij niet onder nul uitkomt. Daar is geen <code>requires</code> en geen test voor nodig, omdat elke <code>Span</code> al <code>low ≤ high</code> heeft.</p>
+
+<quiz>
+<question>Wie moet de invariant van een type bewijzen?</question>
+<wrong>Alle code die een waarde van dat type leest</wrong>
+<wrong>Niemand, want een invariant is een aanname</wrong>
+<right>Code die een waarde van dat type aanmaakt of verandert</right>
+<why>Lezers krijgen het feit gratis, omdat elke schrijver het al moest bewijzen.</why>
+
+<question>Wat ziet een aanroeper in de code hierboven bij het lezen van een contract waarin een <code>Even</code> voorkomt?</question>
+<right>Een natuurlijk getal</right>
+<wrong>Een struct met een veld <code>n</code></wrong>
+<wrong>De bytes in het geheugen</wrong>
+<why>Dat is wat het model zegt met <code>Value = { ℕ }</code>.</why>
+</quiz>

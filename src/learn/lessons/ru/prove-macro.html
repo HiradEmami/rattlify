@@ -1,0 +1,45 @@
+<p class="goal">добавлять полезный факт прямо в середину функции.</p>
+
+<p>Иногда нескольким целям нужен один и тот же небольшой факт. Запиши его прямо в тело функции с помощью <code>prove!</code>. Этот пример взят из тестов компилятора:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Он добавляет цель по имени <code>prove</code>. Как только она доказана, все последующие цели могут использовать её как <code>known.prove</code>. Здесь оператору <code>+</code> нужно знать, что сумма поместится в <code>u8</code>, и ровно это тут и сказано:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Цель <code>prove</code> — простая арифметика, так что с ней справляется <code>omega</code>. Половина от 255 равна 127, а 127 + 127 равно 254.</li>
+<li>Цель <code>overflow_add-result</code> («это сложение не переполняется») тогда в точности совпадает с тем фактом, который у нас уже есть.</li>
+</ul>
+
+<p><code>prove!</code> никогда не выполняется во время работы программы. И в контракт он тоже не входит, так что вызывающий код его не видит. Это просто заметка для доказательства — как строчка в выкладках, на которую удобно сослаться позже.</p>
+
+<exercise>
+<h2>Задание: правильна ли эта функция?</h2>
+
+<p>Доказано, что <code>average</code> безопасна и никогда не переполняется. Посчитай <code>average(3, 5)</code> и <code>average(1, 1)</code> вручную. Что ты замечаешь?</p>
+
+<solution>
+<p><code>average(3, 5)</code> даёт <code>1 + 2 = 3</code>, хотя среднее равно 4. <code>average(1, 1)</code> даёт <code>0 + 0 = 0</code>, хотя среднее равно 1.</p>
+
+<p>Если делить сначала, теряются половинки. С доказательством всё в порядке, потому что у функции нет контракта. Показано лишь, что она <em>безопасна</em>. Ты исправишь её в уроке <a href="#average-practice">Практика: правильное среднее</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Кто может использовать факт из <code>prove!</code>?</question>
+<right>Более поздние цели в той же функции</right>
+<wrong>Все, кто вызывает функцию</wrong>
+<wrong>Каждая функция в том же крейте</wrong>
+<why>Чтобы сообщить что-то вызывающему коду, запиши это в <code>ensures</code>.</why>
+</quiz>

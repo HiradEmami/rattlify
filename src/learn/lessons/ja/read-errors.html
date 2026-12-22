@@ -1,0 +1,65 @@
+<p class="goal">最初の数行からエラーの原因を見つけられるようになる。</p>
+
+<p>エラーはたくさん目にすることになります。誰でもそうです。うれしいことに、形さえ分かれば Rattle のエラーは読みやすく親切です。</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>次の順番で読んでみましょう。</p>
+
+<ol>
+<li><strong>最初の行</strong>には、何がまずいのかが書かれています。</li>
+<li><strong>矢印</strong>は、場所（ファイル名、行、列）を示しています。</li>
+<li><strong>note</strong> は、もう1つ重要な場所を示しています。この関数は自分自身の変数を貸し出していますが、その変数は関数が終わると消えてしまいます。</li>
+</ol>
+
+<h2>初心者がよく出会う2つのエラー</h2>
+
+<p>こちらは、<code>.rs</code> ファイルに契約を書いたときに出るエラーです。</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>そしてこちらは、数学のように比較をつなげて書いたときのエラーです。</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>どちらも、何をすればよいかをそのまま（あるいはほぼそのまま）教えてくれます。何かを書き換える前に、<strong>必ず最初の文を最後まで読みましょう。</strong></p>
+
+<h2>証明側から出るエラー</h2>
+
+<p>契約や証明の中のエラーは AnTT から出てくるため、見た目が少し違います。いくつかヒントを挙げます。</p>
+
+<ul>
+<li>まず <strong><code>Parse</code></strong> エラーから直しましょう。同じファイルにあるほかのエラーがすべて隠れてしまいます。</li>
+<li><strong><code>Scope</code></strong> は、その名前が知られていないという意味です。ほとんどの場合、インポートが抜けています。</li>
+<li><strong><code>unsolved ?k</code></strong> は、AnTT が何かを推測できなかったという意味です。省略せずに書き出しましょう。</li>
+</ul>
+
+<quiz>
+<question>ファイルに <code>Parse</code> エラーが1つあり、ほかにもエラーがあるはずです。どうすればよいでしょうか？</question>
+<wrong>ほかのエラーの方が重要なので、先にそちらを直す。</wrong>
+<right><code>Parse</code> エラーを直して、もう一度ビルドする。</right>
+<wrong>ファイルを削除する。</wrong>
+<why>AnTT はその先を読めないため、ほかのエラーはそれを直した後にならないと表示されません。</why>
+</quiz>

@@ -1,0 +1,54 @@
+<p class="goal">code, spec en bewijs samenbrengen voor een hele crate.</p>
+
+<p>Je hebt nu alle onderdelen voor een volledig geverifieerde crate. In <a href="#first-spec">hoofdstuk 5</a> schreef je een spec, een contract en een body voor <code>min</code>.</p>
+
+<exercise>
+<h2>Oefening: Schrijf de ontbrekende bestanden</h2>
+
+<p>De crate heet <code>least</code>. Schrijf het Bazel-bestand en het bewijsbestand ervan. Maak het bewijs op twee manieren: één keer met de standaardtactiek, en één keer met de hand zoals het bewijs van <code>max</code>.</p>
+
+<hint>
+<p>Begin voor het bewijs met de hand bij het bewijs van <code>max</code> in <a href="#goals-and-answers">Doelen, feiten en antwoorden</a>. Welke namen moeten veranderen?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Met de standaardtactiek is het bewijsbestand één regel:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Met de hand verander je de naam van de crate en de naam van de functie. De rest blijft zoals bij <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Maak hem nu kapot</h2>
+
+<p>Als je Rattle hebt geïnstalleerd, doe dit dan ook. Verander de body in <code>if x &lt; y { y } else { x }</code> en draai <code>.dev</code> opnieuw. Het doel <code>returns</code> moet nu open blijven staan, omdat de code nu het grootste getal teruggeeft.</p>
+
+<p><strong>Doe dit bij elk bewijs dat je schrijft.</strong> Een bewijs zien falen wanneer de code fout is, is de manier waarop je weet dat het echt iets betekent.</p>
+
+<quiz>
+<question>Je verwisselt de twee takken van <code>min</code>, en de crate bouwt nog steeds. Wat zegt dat je?</question>
+<wrong>De tactiek is slim genoeg om beide versies te bewijzen.</wrong>
+<right>Het contract is te zwak, of het is niet het contract dat je denkt.</right>
+<wrong>Niets, want <code>min</code> is symmetrisch in zijn twee invoerwaarden.</wrong>
+<why>Een contract dat zowel de goede als de foute code accepteert, zegt niet wat je wilde.</why>
+</quiz>

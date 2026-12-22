@@ -1,0 +1,49 @@
+<p class="goal">프로그램이 다루는 파일과 바이트에 대해 계약이 무엇을 말할 수 있는지 읽을 수 있어요.</p>
+
+<p>지금까지 계약은 값에 대해서만 이야기했어요. 하지만 계약은 프로그램이 <em>무엇을 하는지</em>도 말할 수 있어요. 입력을 출력으로 복사하는 <code>cat</code>을 기억하시나요? 이 프로그램의 <code>main</code>은 이렇게 생겼어요.</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p><a href="#marks">4장</a>에서는 함수가 입출력을 하려면 <code>#[unconfined]</code>가 필요했어요. 그 표시는 모든 것을 허용하기 때문에 아무것도 약속하지 않아요. 무언가를 약속하고 싶은 프로그램을 위한 두 번째 방법도 있어요. <code>println!</code>을 쓰지 않고, <code>io</code> 절로 어떤 요청을 보낼 수 있는지 정확히 적는 거예요.</p>
+
+<p>Rattle은 프로그램이 운영체제에 보내는 모든 요청의 <strong>로그</strong>를 기록해요. 이 로그는 증명 속에서만 존재해요. 계약은 이 로그를 다음과 같이 설명할 수 있어요.</p>
+
+<table>
+<tr><th>절</th><th>성립하는 시점</th></tr>
+<tr><td><code>requires io</code></td><td>호출 전</td></tr>
+<tr><td><code>always io</code></td><td>중간 과정을 포함해 <strong>모든</strong> 요청 직후</td></tr>
+<tr><td><code>ensures io</code></td><td>함수가 값을 돌려줄 때</td></tr>
+</table>
+
+<p>여기서 특별한 것은 <code>always io</code>예요. <code>cat</code>의 입력은 끝나지 않을 수도 있어서, 끝날 때에 대한 약속만으로는 소용이 없어요. <code>always</code>는 모든 순간에 지금까지의 출력이 올바르다고 말해 줘요.</p>
+
+<p><code>Copying</code>과 <code>Exits</code>라는 이름은 프로그램의 <code>specs</code> 폴더에서 가져온 거예요. <code>cat</code>의 계약을 말로 풀어 쓰면 이래요.</p>
+
+<ul>
+<li><code>always io</code>: 모든 순간에, 지금까지 쓴 내용은 지금까지 읽은 내용의 앞부분과 같아요.</li>
+<li><code>ensures io</code>: <code>main</code>이 0을 돌려주면 입력 전체가 복사되었다는 뜻이에요. 1을 돌려주면 요청 중 하나가 실패했다는 뜻이고요.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">이 계약이 다루는 범위</p>
+<p>이런 계약은 프로그램이 보내는 요청에 관한 거예요. 바이트가 실제로 디스크에 도달했다는 것까지 증명하지는 않아요. 그 부분은 운영체제와 하드웨어의 몫이에요.</p>
+</aside>
+
+<quiz>
+<question>끝나지 않을 수도 있는 프로그램에서 <code>always io</code>가 유용한 이유는 무엇인가요?</question>
+<wrong>프로그램이 언젠가는 반드시 끝나도록 보장해 줘요.</wrong>
+<wrong>프로그램이 출력을 더 큰 덩어리로 쓸 수 있게 해 줘요.</wrong>
+<right>끝날 때만이 아니라 실행되는 동안 항상 약속이 성립하기 때문이에요.</right>
+<why><code>ensures</code>는 함수가 반환될 때만 따져요. 서버나 끝없이 이어지는 복사 작업에서는 <em>지금까지</em> 모든 것이 올바른지 알아야 해요.</why>
+</quiz>

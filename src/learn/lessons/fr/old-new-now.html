@@ -1,0 +1,61 @@
+<p class="goal">décrire dans un contrat une modification de données empruntées.</p>
+
+<p>Une référence pointe vers quelque chose, et ce quelque chose peut changer. Un contrat doit donc préciser <em>à quel moment</em> il regarde.</p>
+
+<table>
+<tr><th>Le paramètre</th><th>Dans le contrat</th><th>Signification</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>La valeur elle-même</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Ce vers quoi elle pointe</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Ce vers quoi elle pointait au moment de l’appel</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Ce qui s’y trouve à la fin de l’emprunt</td></tr>
+</table>
+
+<p>Voici une fonction qui modifie un emplacement dans un tableau :</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>« Tu dois donner un indice dans les bornes de la liste telle qu’elle est maintenant. Après l’appel, la liste est l’ancienne liste dans laquelle <code>value</code> a été placée à <code>index</code>. »</p>
+
+<h2>Dire ce qui ne change pas</h2>
+
+<p>Regarde ce que le <code>ensures</code> ne dit <em>pas</em>. Il ne dit pas « l’élément à <code>index</code> vaut <code>value</code> ». Ce serait vrai, mais trop faible : cela laisserait la fonction effacer tous les autres éléments.</p>
+
+<p>En disant que <strong>toute</strong> la nouvelle liste est égale à quelque chose, le contrat fixe aussi tout ce qui n’a pas changé. C’est une bonne habitude. Quand une fonction modifie quelque chose, décris l’ensemble du nouvel état et pas seulement la partie à laquelle tu pensais.</p>
+
+<exercise>
+<h2>Exercice : trouver ce qui manque</h2>
+
+<p>Quelqu’un écrit un contrat pour une fonction qui vide une liste et renvoie le nombre d’éléments qu’elle contenait.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Qu’a-t-il oublié ?</p>
+
+<solution>
+<p>Il n’a rien dit sur <code>items.new</code>. Une fonction qui renvoie la longueur et laisse la liste pleine passerait quand même. Une seconde clause corrige cela :</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Dans <code>requires</code>, que peux-tu utiliser pour un paramètre <code>&amp;mut</code> appelé <code>list</code> ?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> porte sur le moment de l’appel, donc seul <code>old</code> a un sens. <code>new</code> n’est pas encore connu, et <code>now</code> sert pour un simple <code>&amp;</code>.</why>
+</quiz>

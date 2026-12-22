@@ -1,0 +1,36 @@
+<p class="goal">设置默认策略，让简单的目标无需编写证明文本。</p>
+
+<p>你肯定不想为每个函数都写一份上一节那样的证明。在 <code>proofs/Lib.antt</code> 里加上这一行，就会请一个策略去尝试每一个你还没有回答的目标：</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>对于很多 crate 来说，<strong>这就是整个证明文件了。</strong>把它放进每个新的 crate 里吧。</p>
+
+<h2>教给它更多知识</h2>
+
+<p><code>auto</code> 了解整数、列表长度和比特位，但它并不是什么事实都知道。当它还需要另一条事实时，去掉上面那一行，换上你自己定义的一组策略：</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>这一组里还加入了 <code>append-nil</code>（“列表拼上空列表还是原来的列表”）和 <code>append_assoc</code>（“拼接三个列表时，先拼哪两个都一样”）。集合里的每个名字都必须先导入，包括 <code>auto</code> 在内。你可以在<a href="#capstone-proof">最终项目</a>里看到完整的文件，那里正好需要这两条。</p>
+
+<p>还有一些现成的更大集合。例如，<code>with_elements</code> 适合处理列表中的元素位置，<code>with_powers</code> 适合处理像 <code>1 &lt;&lt; k</code> 这样的移位运算。</p>
+
+<h2>它做不到的事情</h2>
+
+<ul>
+<li>它不会自己<strong>发明</strong>新事实。循环需要你提供一条事实，这就是<a href="#why-invariants">第 8 章</a>要讲的内容。</li>
+<li>它不会做<strong>归纳法</strong>，也就是针对任意长度列表的论证。这类小证明需要你自己来写，你会在<a href="#induction">第 8 章</a>看到。用来辅助证明其他事实的已证明小事实，叫做<strong>引理</strong>。</li>
+</ul>
+
+<quiz>
+<question>你的 crate 配置了默认策略，但还有一个目标没有关闭。最好的第一步是什么？</question>
+<wrong>删掉默认策略，把所有证明都手写一遍，看看哪一个最难。</wrong>
+<right>阅读这个目标，问问自己它能不能从随附打印的事实中推出来。</right>
+<wrong>给策略更多时间，它最终总能算出来的。</wrong>
+<why>已经关闭的目标会保持关闭。只管处理剩下的那一个就行。通常情况是缺少某条事实，或者代码里真的有 bug。</why>
+</quiz>

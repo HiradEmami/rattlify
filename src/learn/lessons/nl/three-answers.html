@@ -1,0 +1,59 @@
+<p class="goal">kiezen tussen de aanroeper vragen, testen en omlopen.</p>
+
+<p>Wanneer een doel over een operator open blijft, heb je drie eerlijke opties. Neem deze functie:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Vraag het aan de aanroeper</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Nu moet elke aanroeper aantonen dat de som past. Kies dit wanneer aanroepers dat zelf horen te weten, bijvoorbeeld binnen je eigen code.</p>
+
+<h2>Test het</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Nu werkt het voor elke invoer, en moet de aanroeper <code>None</code> afhandelen. Kies dit voor gegevens van buitenaf, zoals bestanden en gebruikers.</p>
+
+<h2>Verander de betekenis</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> begint na 255 weer opnieuw bij 0. Er valt niets te bewijzen. Kies dit alleen als omlopen is wat je <em>wilt</em>, zoals bij controlesommen.</p>
+
+<aside class="warn">
+<p class="lead">Kies niet voor omlopen alleen om een doel stil te krijgen</p>
+<p>Met <code>wrapping_add</code> is 250 plus 10 gelijk aan 4. Het doel verdwijnt en de bug blijft. Een open doel is een vraag over je ontwerp, dus beantwoord die vraag.</p>
+</aside>
+
+<h2>Of gebruik een groter type</h2>
+
+<p>Soms is het beste antwoord een type waarin het resultaat altijd past. <code>score as u16 + bonus as u16</code> kan geen overflow krijgen, want twee <code>u8</code>-waarden zijn samen hooguit 510.</p>
+
+<quiz>
+<question>Je telt de groottes op van bestanden die een gebruiker heeft gekozen. Welk antwoord past het best?</question>
+<right><code>checked_add</code>, en een foutmelding als het niet past</right>
+<wrong><code>requires</code> dat de som past, zodat de aanroeper het moet weten</wrong>
+<wrong><code>wrapping_add</code>, omdat het nooit een panic geeft en nooit faalt</wrong>
+<why>De gegevens komen van buitenaf, dus geen enkele aanroeper kan er iets over beloven. Omlopen zou een verkeerd totaal opleveren.</why>
+</quiz>

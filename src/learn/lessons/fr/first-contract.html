@@ -1,0 +1,69 @@
+<p class="goal">lire à voix haute une petite fonction Rattle et son contrat.</p>
+
+<p>Voici une fonction Rattle complète tirée du dépôt officiel. Elle renvoie le plus grand de deux nombres.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Regardons-la une ligne à la fois.</p>
+
+<table>
+<tr><th>Ligne</th><th>Lis-la ainsi</th></tr>
+<tr><td><code>#[total]</code></td><td>Cette fonction se termine toujours et ne plante jamais avec une panique.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>Une fonction publique nommée <code>max</code>. Elle prend deux nombres entiers de 0 à 255 et en renvoie un.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>Quand elle renvoie sa valeur, ce qui suit est vrai.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>Le résultat est égal au plus grand de <code>x</code> et <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>Le code qui s’exécute.</td></tr>
+</table>
+
+<p>La partie verte est le texte du contrat. <strong>Tout au long de ce cours, le code vert représente des mathématiques qui ne s’exécutent jamais.</strong></p>
+
+<p>Trois éléments sont nouveaux ici. <code>≡</code> signifie « est égal à ». <code>result</code> est la valeur que renvoie la fonction. Et <code>specs.larger x y</code> appelle une fonction nommée <code>larger</code> avec <code>x</code> et <code>y</code> : AnTT écrit <code>f x y</code> là où la plupart des langages écrivent <code>f(x, y)</code>.</p>
+
+<h2>Qui définit ce que veut dire « larger » ?</h2>
+
+<p>Toi. <code>larger</code> se trouve dans le dossier <code>specs</code> du projet :</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> est l’ensemble des entiers naturels : 0, 1, 2 et ainsi de suite, sans limite supérieure. La première ligne indique que <code>larger</code> en prend deux et en renvoie un. La seconde dit : si <code>x</code> est inférieur à <code>y</code>, la réponse est <code>y</code>, sinon <code>x</code>.</p>
+
+<p>Tu as peut-être l’impression que le code et la spec disent presque la même chose. Pour une fonction aussi petite, c’est vrai. L’écart se creuse dans de vrais programmes, où la spec reste longue de quelques lignes tandis que le code devient long et astucieux pour aller vite.</p>
+
+<exercise>
+<h2>Exercice : dis-le avec tes propres mots</h2>
+
+<p>Lis ce contrat à voix haute en une seule phrase en français. Il concerne une méthode qui ajoute une valeur à une liste.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> réunit deux listes, et <code>[ value ]</code> est une liste contenant un seul élément. <code>old</code> correspond à l’état avant l’appel et <code>new</code> à l’état après.</p>
+</hint>
+
+<solution>
+<p>« Après <code>push</code>, la liste est l’ancienne liste à laquelle <code>value</code> a été ajoutée à la fin. »</p>
+
+<p>Remarque tout ce qu’écarte cette seule ligne. La méthode ne peut ni réordonner la liste, ni perdre un élément, ni ajouter la valeur deux fois.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Que fait <code>ensures { result ≡ specs.larger x y }</code> pendant l’exécution du programme ?</question>
+<right>Rien. Il a été vérifié pendant la compilation.</right>
+<wrong>Il vérifie le résultat et arrête le programme s’il est faux.</wrong>
+<wrong>Il affiche un avertissement si le résultat est faux.</wrong>
+<why>Les contrats ne coûtent rien à l’exécution. Ils sont prouvés une seule fois, quand tu compiles.</why>
+</quiz>

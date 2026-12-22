@@ -1,0 +1,65 @@
+<p class="goal">오류 메시지의 첫 몇 줄에서 원인을 찾아내기.</p>
+
+<p>앞으로 오류를 정말 많이 보게 될 거예요. 누구나 그래요. 다행히 Rattle의 오류 메시지는 생김새만 익혀 두면 꽤 친절해요.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>다음 순서대로 읽어 보세요.</p>
+
+<ol>
+<li><strong>첫 번째 줄</strong>은 무엇이 잘못되었는지 알려 줘요.</li>
+<li><strong>화살표</strong>는 어디인지 알려 줘요. 파일, 줄, 칸 번호 순서예요.</li>
+<li><strong>note</strong>는 함께 살펴봐야 할 다른 위치를 보여 줘요. 이 함수는 자기 안의 지역 변수를 빌려주고 있는데, 함수가 끝나면 그 변수는 사라져 버려요.</li>
+</ol>
+
+<h2>처음 쓰는 분들이 자주 만나는 오류 두 가지</h2>
+
+<p>이 오류는 <code>.rs</code> 파일에 계약을 썼을 때 나타나요.</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>그리고 이 오류는 수학처럼 비교 연산자를 연달아 썼을 때 나타나요.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>둘 다 어떻게 고쳐야 하는지 거의 다 알려 주죠. 무언가를 고치기 전에 <strong>항상 첫 문장을 끝까지 읽어 보세요</strong>.</p>
+
+<h2>증명 쪽에서 나오는 오류</h2>
+
+<p>계약과 증명에서 나는 오류는 AnTT에서 나오기 때문에 모양이 달라요. 몇 가지 힌트를 드릴게요.</p>
+
+<ul>
+<li><strong><code>Parse</code></strong> 오류부터 먼저 고치세요. 같은 파일의 다른 오류를 모두 가려 버리거든요.</li>
+<li><strong><code>Scope</code></strong>는 알 수 없는 이름이라는 뜻이에요. 거의 대부분 가져오기(import)가 빠져 있어요.</li>
+<li><strong><code>unsolved ?k</code></strong>는 AnTT가 무언가를 스스로 추측하지 못했다는 뜻이에요. 직접 적어 주세요.</li>
+</ul>
+
+<quiz>
+<question>파일에 <code>Parse</code> 오류가 하나 있고, 다른 오류도 더 있을 거라고 예상했어요. 어떻게 해야 할까요?</question>
+<wrong>더 중요해 보이는 다른 오류부터 먼저 고쳐요.</wrong>
+<right><code>Parse</code> 오류를 먼저 고치고 다시 빌드해요.</right>
+<wrong>파일을 삭제해요.</wrong>
+<why>AnTT는 그 지점 뒤를 읽지 못하기 때문에, 다른 오류들은 그걸 고친 뒤에야 나타나요.</why>
+</quiz>

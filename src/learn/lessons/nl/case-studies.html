@@ -1,0 +1,46 @@
+<p class="goal">zien hoe dezelfde ideeën opschalen naar grote software.</p>
+
+<p>De repository bevat verschillende grote geverifieerde programma’s. Twee daarvan laten zien hoe ver deze ideeën reiken. Je weet nu genoeg om hun belangrijkste beloftes te lezen.</p>
+
+<h2>Een geverifieerde compiler</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> zet kleine formules om in Linux-programma’s. Je geeft het <code>1 2 add 7 mul neg</code>, en het maakt een programma dat <code>-21</code> afdrukt. De hele belofte luidt als volgt:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>“Het bestand dat eruit komt drukt, wanneer Linux het uitvoert, precies af wat de interpreter zegt dat de formule waard is.” De interpreter bestaat uit een paar voor de hand liggende regels. Hij is twee keer geschreven: een keer in Rattle en een keer in AnTT als zijn <strong>tweeling</strong>, omdat een contract geen Rattle-functies kan aanroepen. Een bewijs laat zien dat de twee overeenkomen. De compiler produceert ruwe machinecode, en dit contract koppelt die aan de tweeling.</p>
+
+<h2>Een geverifieerde zlib</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> comprimeert en pakt gegevens uit, zoals in <code>.zip</code>- en <code>.png</code>-bestanden. Kijk eens naar dit contract:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>“Comprimeer iets en pak het weer uit, en je krijgt precies terug wat je had.” Voor <em>elke</em> invoer.</p>
+
+<p>Er zijn drie versies van: een directe versie, een snellere versie en een versie met handgeschreven machinecode. Alle drie voldoen ze aan dezelfde specificatie van 500 regels. De auteurs maten bij het uitpakken ongeveer 1,5 keer de snelheid van libdeflate, een heel snelle gewone bibliotheek, en noemen dat resultaat voorlopig.</p>
+
+<h2>Wat je ervan kunt leren</h2>
+
+<ul>
+<li><strong>Schrijf eerst de trage, voor de hand liggende versie.</strong> Gebruik die als de spec, of om de lemma’s te vinden.</li>
+<li><strong>Het contract verandert niet wanneer de code sneller wordt.</strong> Je kunt dus zo slim zijn als je maar wilt, en het bewijs vertelt je meteen als je te ver bent gegaan.</li>
+<li><strong>Splits het werk op in kleine functies,</strong> elk met een eigen contract. Geen enkel bewijs hoeft alles tegelijk te overzien.</li>
+</ul>
+
+<quiz>
+<question>De versies van zlib werken vanbinnen op verschillende manieren. Wat is voor alle drie hetzelfde?</question>
+<wrong>Hun bewijzen</wrong>
+<right>Hun contract</right>
+<wrong>Hun snelheid</wrong>
+<why>Iemand die de bibliotheek gebruikt, leest één contract. Daarna kan diegene overstappen op een andere versie, en de belofte blijft hetzelfde. (De versie met machinecode heeft wel een processor met AVX-512 nodig.)</why>
+</quiz>

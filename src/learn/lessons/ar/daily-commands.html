@@ -1,0 +1,43 @@
+<p class="goal">اختيار الأمر المناسب للمهمة.</p>
+
+<p>يعيد البناء الكامل إثبات الحزمة بأكملها بعد كل تعديل. وهذا بطيء جداً أثناء العمل، لذا توجد أوامر أخف.</p>
+
+<p>في الجدول، <code>PACKAGE</code> هو مجلد الحزمة، و<code>NAME</code> هو الاسم المذكور في ملف Bazel الخاص بها. لذا فإن الأمر الأول للحزمة من الدرس السابق هو <code>bazel run //hello:hello.dev</code>. شغّله داخل المجلد الذي يحتوي على <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>الأمر</th><th>ماذا يفعل</th><th>بماذا يعد</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>يعيد فحص ما عدّلته فقط، ويعرض الأهداف المفتوحة</td><td>لا شيء نهائياً</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>الأمر نفسه، لكن فقط للدوال التي تبدأ أسماؤها بـ <code>PREFIX</code></td><td>لا شيء نهائياً</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>يُثبت كل شيء</td><td><strong>الإجابة الحقيقية</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>يفحص دوال <code>#[test]</code> الخاصة بك</td><td>لا شيء نهائياً</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>يتجاوز كل البراهين، ويعمل دون Bazel</td><td>لا شيء على الإطلاق</td></tr>
+</table>
+
+<p>يبدو الإيقاع الجيد للعمل على هذا النحو:</p>
+
+<ol>
+<li>عدّل الكود، ثم شغّل <code>.dev</code>. كرّر ذلك حتى لا تظهر أي أهداف مفتوحة.</li>
+<li>شغّل <code>bazel build</code>. عند هذه اللحظة فقط يصبح الكود مُثبتاً.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">البناءات غير المُثبتة غير آمنة حقاً</p>
+<p>في Rust العادية، يظل الكود الآمن آمناً في كل بناء. أما Rattle فمختلفة؛ إذ لا تحتوي Rattle الصرفة على <em>أي</em> فحوصات للفيضان (overflow) أو للفهارس الخاطئة وقت التشغيل، لأن البراهين هي التي يُفترض أن تستبعدها. لذا إذا تجاوزت البراهين، فحتى الكود الخالي من <code>unsafe</code> قد يُتلف الذاكرة.</p>
+</aside>
+
+<h2>إعدادات في ملف Bazel</h2>
+
+<table>
+<tr><th>ما تكتبه</th><th>ما تحصل عليه</th></tr>
+<tr><td><code>o3 = True</code></td><td>برنامج محسَّن الأداء</td></tr>
+<tr><td><code>proved = False</code></td><td>بلا براهين لهذه الحزمة والحزم التي تستخدمها. لا يمكن لحزمة مُتحقَّق منها أن تعتمد عليها.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>إذن باستخدام المسلّمات التي تذكرها في القائمة. <a href="#axioms-and-ffi">المزيد عن ذلك لاحقاً</a>.</td></tr>
+</table>
+
+<quiz>
+<question>لم يُظهر <code>.dev</code> أي أهداف مفتوحة. هل انتهيت؟</question>
+<wrong>نعم، الحزمة مُتحقَّق منها.</wrong>
+<right>لا، شغّل <code>bazel build</code> لتحصل على الإجابة الحقيقية.</right>
+<wrong>لا، عليك تشغيل البرنامج باستخدام <code>--unproved</code> أولاً.</wrong>
+<why>الأمر <code>.dev</code> مخصّص للسرعة، وهو نفسه يصرّح بأنه لا يعطي حكماً نهائياً. البناء العادي هو الذي يفحص كل شيء.</why>
+</quiz>

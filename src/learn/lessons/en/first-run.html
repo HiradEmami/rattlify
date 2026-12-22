@@ -1,0 +1,28 @@
+<p class="goal">prove a program, run it, and know how to tell that the proof passed.</p>
+
+<p>Stay in the inner <code>rattle</code> folder and run:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>The first command builds a program that copies its input to its output, so you should see <code>hello</code>. On the first run, Bazel also checks the logic and the standard library, which takes about 5 minutes on 12 cores. Later runs are much faster.</p>
+
+<h2>Where is the message that says "proved"?</h2>
+
+<p>There isn't one, and this surprises people. A build that passes usually prints nothing about its proofs. The sign that everything was proved is that <strong><code>bazel build</code> ended without an error</strong>, which programmers call exit status 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Don't look for the executable file as your sign. After a build that fails, the file from your last good build can still be there.</p>
+
+<quiz>
+<question>How do you know that all proofs passed?</question>
+<wrong>The build prints the word "verified".</wrong>
+<right>The build ends with exit status 0.</right>
+<wrong>There is an executable file.</wrong>
+<why>An old executable can be left over from an earlier build, and a passing build is quiet. Go by the exit status.</why>
+</quiz>

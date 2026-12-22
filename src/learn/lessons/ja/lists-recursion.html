@@ -1,0 +1,82 @@
+<p class="goal">リストをたどって処理する仕様を書けるようになる。</p>
+
+<p>おもしろい仕様のほとんどはリストについてのものです。AnTT では、リストは次の2つのどちらかです。</p>
+
+<ul>
+<li><code>[]</code>（空のリスト）、または</li>
+<li><code>x ∷ rest</code>（先頭の要素 <code>x</code> に、残りのリストが続いたもの）。</li>
+</ul>
+
+<p>そのためリストを扱う関数は、1行目の下に各ケース1行ずつ、合計2行を追加します。次の仕様は、ある上限より大きい数がいくつあるかを数えます。</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>空のリストに条件を満たす数は 0 個です。<code>_</code> は「この入力は気にしない」という意味です。</li>
+<li>そうでなければ、先頭の要素が上限より大きければ 1、そうでなければ 0 を数え、残りのリストの個数を足します。</li>
+<li>AnTT はまず関数に入力を渡し、そのあとで <code>+</code> を行います。だから最後の行は <code>(cond (ltb limit x) 1 0) + (above limit rest)</code> を意味します。<code>++</code> でも同じです。</li>
+</ul>
+
+<p>関数が、より短いリストに対して自分自身を呼び出しています。これを<strong>再帰</strong>と呼びます。呼び出しのたびに要素が1つ減るので、必ず止まります。</p>
+
+<h2>手で追ってみよう</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> は次のように展開されます。</p>
+
+<table>
+<tr><th>ステップ</th><th>値</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>合計</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>リストを作る仕様</h2>
+
+<p>こちらは、ある上限より小さい数だけを残します。<code>++</code> は2つのリストをつなげます。</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>これは覚えておいてください。<a href="#capstone-brief">最終プロジェクト</a>でもう一度出てきます。</p>
+
+<exercise>
+<h2>演習：仕様を書こう：リストの合計</h2>
+
+<p>リストの中の数をすべて足し合わせる <code>sum</code> を書いてみましょう。</p>
+
+<hint>
+<p>空のリストの合計はいくつでしょう？そして <code>rest</code> の合計がわかっているとき、<code>x ∷ rest</code> の合計はどうやって求めますか？</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>これは AnTT だけがあるコンピュータでも確かめられます。<a href="#induction">帰納法による補題</a>の最後にあるメモでやり方を紹介しています。</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">速さよりシンプルさ</p>
+<p>仕様は実行されることがないので、速くする必要はありません。できるだけわかりやすい書き方にしましょう。仕様までコードと同じくらい巧妙だと、読む人が確認できなくなり、何のために書いたのかわからなくなってしまいます。</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> は何になりますか？</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 は 5 より小さくないので何も追加されません。2 と 4 は元の順番のまま残ります。</why>
+</quiz>

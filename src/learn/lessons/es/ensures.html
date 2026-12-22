@@ -1,0 +1,36 @@
+<p class="goal">escribir una promesa sobre el resultado de una función.</p>
+
+<p>A partir de aquí usamos <strong>Rattle puro</strong>, que es un archivo <code>.rt</code> sin <code>#![dialect(Rust)]</code>.</p>
+
+<p><code>ensures</code> va después de la cabecera de la función y antes de su cuerpo. Dice qué es cierto cuando la función devuelve un resultado.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Tres reglas explican la mayor parte de lo que verás:</p>
+
+<ol>
+<li><strong>Solo habla de lo que pasa si la función regresa.</strong> Una función que se ejecuta para siempre cumple toda promesa <code>ensures</code>, porque nunca llega al punto en el que la promesa cuenta. Para descartar eso, consulta <a href="#marks">Pánicos y bucles infinitos</a>.</li>
+<li><strong>Usa matemáticas reales.</strong> En el contrato, <code>n + 10</code> es la suma normal de números naturales. No puede desbordarse. Solo el <code>+</code> del cuerpo puede hacerlo.</li>
+<li><strong>No puede llamar a funciones de Rattle.</strong> El contrato solo puede usar definiciones de AnTT, como las de tu carpeta <code>specs</code>.</li>
+</ol>
+
+<p>La segunda regla es lo que hace honestos a los contratos. El contrato dice cuál <em>debería</em> ser la respuesta en un mundo sin límites. El código tiene que convivir con los límites y aun así llegar a ella.</p>
+
+<aside class="note">
+<p class="lead">El cuerpo de una función es privado</p>
+<p>Cuando otra función llama a <code>add_ten</code>, su demostración solo ve el contrato. Nunca mira dentro del cuerpo. Así puedes reescribir el cuerpo como quieras y, mientras el contrato siga cumpliéndose, ninguna otra demostración se romperá. También significa que cualquier cosa que olvides prometer es desconocida para quienes te llaman.</p>
+</aside>
+
+<quiz>
+<question>Una función no tiene ningún contrato. ¿Qué demuestra Rattle sobre ella?</question>
+<right>Que no tiene comportamiento indefinido</right>
+<wrong>Nada, hasta que escribas uno</wrong>
+<wrong>Que devuelve el valor correcto</wrong>
+<why>La seguridad de memoria siempre se demuestra. Sin un contrato, la función todavía puede entrar en pánico o no terminar nunca, y quienes la llaman no saben nada sobre su resultado.</why>
+</quiz>

@@ -1,0 +1,63 @@
+<p class="goal">lire les clauses nommées, les conditions de panique et les paramètres fantômes.</p>
+
+<p>Tu connais maintenant les principales clauses. Les quelques autres ci-dessous rendent les contrats plus faciles à lire et à prouver. Toutes proviennent d’<a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">une même crate de test</a>.</p>
+
+<h2>Donner un nom aux clauses</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> et <code>ordered</code> ne sont que des noms. Tu peux avoir plusieurs clauses, et toutes doivent être vraies. Dans une preuve, tu peux ensuite demander un fait par son nom. <code>result.0</code> et <code>result.1</code> sont les deux éléments de la paire.</p>
+
+<h2>Dire quand elle peut paniquer, et quand elle se termine</h2>
+
+<p><code>#[total]</code> signifie « elle se termine toujours et ne panique jamais ». Parfois, ce n’est vrai que pour certaines entrées. <code>total_if</code> dit quand elle est sûre de se terminer. <code>panics_only_if</code> dit quand elle peut paniquer :</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> est sûre de se terminer si <code>forever</code> est faux. Le symbole <code>⊥</code> signifie « jamais vrai », donc elle ne panique jamais. <code>checked</code> ne peut paniquer que pour 0.</p>
+
+<h2>Paramètres fantômes</h2>
+
+<p>Une valeur <strong>fantôme</strong> (ghost) n’existe que dans les preuves. Le programme qui s’exécute ne l’a pas.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>« Choisis n’importe quel nombre <code>limit</code>. Si ta valeur est en dessous, le résultat est en dessous aussi. » L’appelant choisit <code>limit</code> dans sa preuve, et le programme n’en paie jamais le coût.</p>
+
+<quiz>
+<question>Que peux-tu dire d’un appel à <code>checked(5)</code> ?</question>
+<right>Il ne panique pas.</right>
+<wrong>Il peut paniquer, car la fonction contient un <code>assert!</code>.</wrong>
+<wrong>Il renvoie 5.</wrong>
+<why>Elle ne panique que si <code>n</code> vaut 0. Mais regarde de plus près : il n’y a pas de <code>ensures</code>, donc un appelant ne connaît pas non plus le résultat, même si le corps donne clairement 4.</why>
+</quiz>

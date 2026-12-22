@@ -1,0 +1,37 @@
+<p class="goal">expliquer ce qu’est un invariant de boucle et pourquoi Rattle ne peut pas le deviner.</p>
+
+<p>Il est facile de raisonner sur du code sans boucle. Tu le suis de haut en bas, et chaque ligne ajoute un fait.</p>
+
+<p>Une boucle, c’est différent. Elle peut tourner 3 fois ou 3 milliards de fois. Personne ne peut suivre chaque tour, alors il nous faut un seul énoncé qui couvre <strong>tous</strong> les tours d’un coup. On appelle cela un <strong>invariant de boucle</strong> : quelque chose qui est vrai avant que la boucle commence, et encore vrai après chaque tour.</p>
+
+<h2>Un exemple du quotidien</h2>
+
+<p>Tu comptes des pièces d’une pile en les mettant dans un bocal, et tu dis le nombre à voix haute au fur et à mesure. À chaque instant, ceci est vrai :</p>
+
+<blockquote><p>pièces dans le bocal + pièces restantes dans la pile = toutes les pièces</p></blockquote>
+
+<p>C’est vrai au départ, quand le bocal est vide. Chaque tour déplace une pièce, donc cela reste vrai. À la fin, la pile est vide, et le bocal contient donc toutes les pièces. Tu as prouvé que tu as bien compté, sans même avoir besoin de savoir combien il y a de pièces.</p>
+
+<h2>Les trois questions</h2>
+
+<p>Rattle transforme un invariant en objectifs qui correspondent à cette histoire :</p>
+
+<table>
+<tr><th>Question</th><th>Le nom de l’objectif finit par</th></tr>
+<tr><td>Est-ce vrai au départ ?</td><td><code>-init</code></td></tr>
+<tr><td>Si c’est vrai avant un tour, est-ce encore vrai après ?</td><td><code>-preserved</code></td></tr>
+<tr><td>Quand la boucle est terminée, est-ce que cela donne ce que j’ai promis ?</td><td>souvent <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">Ce que la boucle modifie est oublié</p>
+<p>Pour tout ce que la boucle modifie, il ne reste ensuite que deux choses : ce que dit ton invariant, et le fait que la boucle est terminée. Suppose que la boucle modifie les éléments d’une liste mais pas sa longueur, et que tu aies besoin de cette longueur plus tard. Alors l’invariant doit dire qu’elle reste la même.</p>
+</aside>
+
+<quiz>
+<question>Une boucle additionne les éléments d’une liste dans un <code>total</code> courant. Quel énoncé est le meilleur invariant ?</question>
+<right><code>total</code> plus la somme de ce qu’il reste égale la somme de toute la liste.</right>
+<wrong><code>total</code> est la somme de toute la liste, à chaque tour de boucle.</wrong>
+<wrong><code>total</code> est au moins aussi grand qu’au tour précédent.</wrong>
+<why>« La somme de toute la liste » est faux jusqu’à la fin. « Au moins aussi grand qu’avant » peut être vrai, mais n’aide pas. « <code>total</code> plus la somme de ce qu’il reste » est vrai à tout moment, et quand il ne reste plus rien, cela dit exactement ce que tu veux.</why>
+</quiz>

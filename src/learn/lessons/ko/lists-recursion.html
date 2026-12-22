@@ -1,0 +1,82 @@
+<p class="goal">리스트를 차례대로 훑는 명세를 써 보기.</p>
+
+<p>흥미로운 명세는 대부분 리스트에 관한 거예요. AnTT에서 리스트는 다음 두 가지 중 하나예요.</p>
+
+<ul>
+<li>빈 리스트인 <code>[]</code>, 또는</li>
+<li><code>x ∷ rest</code>, 즉 첫 번째 항목 <code>x</code> 뒤에 나머지 리스트가 이어진 형태.</li>
+</ul>
+
+<p>그래서 리스트를 다루는 함수는 첫 번째 줄 아래에 각 경우를 다루는 두 줄이 더 있어요. 이 명세는 기준값보다 큰 숫자가 몇 개인지 세어요.</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>빈 리스트에는 그런 숫자가 0개예요. <code>_</code>는 “이 입력은 신경 쓰지 않는다”라는 뜻이에요.</li>
+<li>그렇지 않으면 첫 번째 항목이 기준값보다 크면 1, 아니면 0으로 세고, 나머지 리스트에서 센 개수를 더해요.</li>
+<li>AnTT는 먼저 함수에 입력을 넘겨주고, 그다음에 <code>+</code>를 계산해요. 그래서 마지막 줄은 <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>를 뜻해요. <code>++</code>도 마찬가지예요.</li>
+</ul>
+
+<p>함수가 더 짧은 리스트에 대해 자기 자신을 다시 불러요. 이것을 <strong>재귀</strong>라고 해요. 호출할 때마다 항목이 하나씩 줄어들기 때문에 언젠가 멈춰요.</p>
+
+<h2>손으로 따라가 보기</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code>는 이렇게 풀려요.</p>
+
+<table>
+<tr><th>단계</th><th>값</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>모두 합치면</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>리스트를 만드는 명세</h2>
+
+<p>이번 명세는 기준값보다 작은 숫자만 남겨요. <code>++</code>는 두 리스트를 이어 붙여요.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>이 명세를 기억해 두세요. <a href="#capstone-brief">최종 프로젝트</a>에서 다시 등장해요.</p>
+
+<exercise>
+<h2>연습: 명세 쓰기 — 리스트의 합</h2>
+
+<p>리스트의 모든 숫자를 더하는 <code>sum</code>을 작성해 보세요.</p>
+
+<hint>
+<p>빈 리스트의 합은 얼마일까요? 그리고 <code>rest</code>의 합을 알고 있다면 <code>x ∷ rest</code>의 합은 어떻게 구할까요?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>AnTT만 설치된 컴퓨터에서도 이걸 직접 확인해 볼 수 있어요. <a href="#induction">귀납법으로 보조정리 쓰기</a> 끝부분의 참고 상자에 방법이 나와 있어요.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">빠른 것보다 단순한 게 나아요</p>
+<p>명세는 실제로 실행되지 않으므로 빠를 필요가 없어요. 할 수 있는 한 가장 분명하고 단순하게 쓰세요. 명세가 코드만큼 교묘하면 읽는 사람이 맞는지 확인할 수 없는데, 그러면 명세를 쓰는 의미가 사라지잖아요?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>의 결과는 무엇일까요?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7은 5보다 작지 않으므로 아무것도 넣지 않아요. 2와 4는 원래 순서대로 남아요.</why>
+</quiz>

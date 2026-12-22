@@ -1,0 +1,61 @@
+<p class="goal">превратить функцию, которая может запаниковать, в функцию, возвращающую <code>None</code>.</p>
+
+<p>Пора что-нибудь написать. Можно сделать это прямо в <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Упражнение: сумма, которая никогда не паникует</h2>
+
+<p>Эта функция складывает суммы в центах. На больших значениях в диалекте Rust она паникует, потому что сумма не помещается в <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Измени её так, чтобы она возвращала <code>Option&lt;u32&gt;</code>: общую сумму, если она помещается, и <code>None</code>, если нет.</p>
+
+<hint>
+<p>У целых чисел в Rust есть метод <code>checked_add</code>. <code>a.checked_add(b)</code> возвращает <code>Some(a + b)</code>, если сумма помещается, и <code>None</code>, если нет. А <code>?</code> работает и с <code>Option</code>.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>Теперь заголовок говорит правду: суммы может и не быть. Но он по-прежнему не говорит, <em>какое</em> именно это число. Версия, которая всегда возвращает <code>None</code>, имеет точно такой же заголовок. Сказать, что означает результат, — это задача контракта.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Что обещает заголовок <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code>?</question>
+<wrong>Что результат — это сумма переданных значений</wrong>
+<wrong>Что функция возвращает <code>None</code> только тогда, когда сумма слишком велика</wrong>
+<right>Только какого рода значения входят и выходят</right>
+<why>Тип говорит, <em>какого рода</em> значение ты получишь. Контракт говорит, <em>какое именно</em> значение.</why>
+</quiz>

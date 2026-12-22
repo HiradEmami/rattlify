@@ -1,0 +1,45 @@
+<p class="goal">read a trait that promises something about all of its implementations.</p>
+
+<p>A <strong>trait</strong> is a list of methods that a type can offer, like an interface in other languages. In Rattle, a trait can also say what its methods <em>mean</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>The trait has a <strong>ghost member</strong>, <code>value</code>. It is a mathematical function from the type to a number.</li>
+<li>The method <code>score</code> promises to return exactly that number.</li>
+<li>Each type that implements the trait says what its own <code>value</code> is. For a card, it is the rank.</li>
+</ul>
+
+<p>Now you can write code that works for <em>anything</em> with a score, and prove it once. You don't know what the score is, but you know that <code>score()</code> returns it.</p>
+
+<h2>Where do the clauses go?</h2>
+
+<p>On the trait. An <code>impl</code> of a trait can't add its own <code>requires</code> or <code>ensures</code>. It can still add marks that say when the method ends and what it may do, such as <code>#[total]</code> or <code>#[unconfined]</code>. If two types need to promise different things, put a ghost member on the trait, and let each type fill it in.</p>
+
+<h2>Laws</h2>
+
+<p>Some traits come with rules. If you write your own comparison with <code>Ord</code>, you must prove that it makes sense: if <code>a</code> is at most <code>b</code>, and <code>b</code> is at most <code>c</code>, then <code>a</code> is at most <code>c</code>. Sorting depends on such rules, and in most languages nobody checks them.</p>
+
+<quiz>
+<question>A new type implements <code>Score</code>, but its <code>score</code> method returns the wrong number. What happens?</question>
+<wrong>The build passes, and the mistake only shows when somebody notices it.</wrong>
+<right>The build fails, because the method doesn't meet the trait's <code>ensures</code>.</right>
+<wrong>The trait's <code>value</code> changes, so that it matches what <code>score</code> returns.</wrong>
+<why>The impl has to prove the trait's promise with its own <code>value</code>.</why>
+</quiz>

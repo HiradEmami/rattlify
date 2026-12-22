@@ -1,0 +1,75 @@
+<p class="goal">AnTT 코드를 쓰기 전에 종이 위에서 불변식을 먼저 생각해 내기.</p>
+
+<p>어려운 부분은 문법이 아니라 아이디어예요. 그래서 이번 연습은 평범한 말로 풀어 봐요.</p>
+
+<h2>잘 통하는 방법</h2>
+
+<ol>
+<li>항목 3~4개로 반복문을 종이 위에서 직접 돌려 보면서, 한 바퀴 돌 때마다 변수 값을 적어 두세요.</li>
+<li>각 변수가 무엇을 뜻하는지 말로 표현해 보세요. “<code>best</code>는 <em>지금까지</em> 본 항목 중 가장 큰 값이다”처럼요.</li>
+<li>확인해 보세요. 첫 바퀴를 돌기 전에도 참인가요? 한 바퀴 돈 뒤에도 여전히 참인가요? 끝났을 때 원하는 결과를 주나요?</li>
+</ol>
+
+<exercise>
+<h2>연습: 가장 큰 항목</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>모든 항목이 결과 이하라는 것을 보이기에 충분히 강한 불변식을 찾아보세요. 어떤 항목들에 대해 말해야 할까요?</p>
+
+<solution>
+<p>“우리가 <strong>이미 살펴본</strong> 모든 항목은 <code>best</code> 이하이다.”</p>
+
+<ul>
+<li>첫 바퀴를 돌기 전에는 아무것도 보지 않았으므로 참이에요.</li>
+<li>한 바퀴에서 <code>x</code>를 살펴봐요. 그 뒤에는 <code>best</code>가 최소한 <code>x</code> 이상이고, 절대 작아지지 않으므로 이전에 본 모든 항목도 여전히 괜찮아요.</li>
+<li>끝나면 모든 항목을 살펴본 상태가 돼요.</li>
+</ul>
+
+<p>흔히 하는 실수는 “모든 항목은 <code>best</code> 이하이다”라고 쓰는 거예요. 그건 끝났을 때 원하는 사실이지, 중간 과정에서는 거짓이에요.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>연습: 반으로 나누기</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>이 함수는 어떤 숫자가 이진수로 몇 자리인지 세어 줘요(0이면 0을 돌려줘요). 이 반복문의 측도는 무엇일까요?</p>
+
+<hint>
+<p>반복문의 조건이 참인 동안 매 바퀴마다 작아지는 변수는 무엇인가요?</p>
+</hint>
+
+<solution>
+<p><code>n</code> 그 자체예요. <code>n</code>이 0보다 큰 동안에는 절반으로 나눈 값(소수점 버림)이 <code>n</code>보다 작아요. 여기서 조건이 중요해요. 0의 절반은 0이라서 더 작아지지 않거든요. 하지만 그때는 이미 반복문이 끝나요.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>loop-i-preserved</code> 목표가 열려 있는데, 코드는 틀림없이 맞다고 확신해요. 원인은 무엇일 수 있을까요?</question>
+<wrong>측도가 잘못되어 반복문이 영원히 돌 수 있어요.</wrong>
+<wrong>전술의 시간이 부족했으니 더 빠른 컴퓨터라면 풀 수 있어요.</wrong>
+<right>불변식은 참이지만, 다음 바퀴에서도 스스로를 증명하기에는 너무 약해요.</right>
+<why>“유지됨(preserved)”은 한 바퀴 돌기 <em>전</em>의 불변식만으로 한 바퀴 돈 <em>후</em>의 불변식을 증명할 수 있어야 한다는 뜻이에요. 그렇지 않다면 빠진 사실을 추가하세요. 종이 위에서는 충분한데도 안 닫힌다면, 전술에 보조정리가 필요할 수 있어요.</why>
+</quiz>

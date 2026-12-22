@@ -1,0 +1,51 @@
+<p class="goal">read a proof file and say what each part does.</p>
+
+<p>When you build a crate, the compiler makes a list of facts that it needs. Each is a <strong>goal</strong> with a name. You give each goal an <strong>answer</strong>, which is a proof.</p>
+
+<p><code>max</code> has one goal, named <code>returns</code>: the result has to meet the <code>ensures</code>. Here is its proof file, as the official guide shows it:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>It looks frightening. Most of it is the same in every file.</p>
+
+<h2>The parts you copy</h2>
+
+<ul>
+<li>The first two lines open each proof file that answers a goal by name, as this one does, and also the file with the invariants. Copy them. The word after <code>mod</code> is <code>proofs</code> in <code>proofs/Lib.antt</code>, and <code>invariants</code>, with a small i, in <code>proofs/Invariants.antt</code>. In other files it is usually the file's own name.</li>
+<li><code>{𝓁}</code> is bookkeeping. Copy it where you see it.</li>
+<li><code>needs.max-needs</code> is the list of goals of <code>max</code>. The compiler made it. The <code>a</code> in <code>Rattle.a.crate.needs</code> is the crate's name.</li>
+</ul>
+
+<h2>The parts you think about</h2>
+
+<ul>
+<li><code>record { returns = … }</code> is like filling in a form. There is one field for each goal, and <code>max</code> has one field.</li>
+<li><code>λ known. …</code> gives you <strong>everything that is known</strong> at that point in the code. You can call it anything, but <code>known</code> is the habit.</li>
+<li><code>known.if-x-y.branch</code> says which way the <code>if</code> went.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> handles both ways, like a <code>match</code> with two arms. <code>inl</code> stands for the first way and <code>inr</code> for the second. <code>way</code> is a name that we choose for the facts of that way. <code>↦</code> stands between a case and its proof, like <code>=&gt;</code> in a <code>match</code>.</li>
+<li><code>grind_qf</code> is a <strong>tactic</strong>. It looks for a proof by itself, using equalities and arithmetic.</li>
+</ul>
+
+<p>In plain words: <em>"To show that the result is right, look at which way the <code>if</code> went. In the first case, work it out. In the second case, work it out."</em></p>
+
+<aside class="note">
+<p class="lead">Why split at all?</p>
+<p>In one branch the result is <code>y</code>, and in the other it is <code>x</code>. Each case is easy, and the tactic can do it. Splitting a problem into easy cases is half of all proving.</p>
+</aside>
+
+<quiz>
+<question>What is <code>known</code> in a proof?</question>
+<wrong>All the theorems that the library has proved</wrong>
+<wrong>The contract of the function that you prove</wrong>
+<right>The facts that hold at that point in the code</right>
+<why>For example, it has what <code>requires</code> says, which way an <code>if</code> went, and what the functions that you called have promised.</why>
+</quiz>

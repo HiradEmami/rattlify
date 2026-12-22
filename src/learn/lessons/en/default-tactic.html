@@ -1,0 +1,36 @@
+<p class="goal">set a default tactic, so that easy goals need no proof text.</p>
+
+<p>You don't want to write a proof like the last one for every function. This one line in <code>proofs/Lib.antt</code> asks a tactic to try every goal that you haven't answered:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>For many crates, <strong>that is the whole proof file.</strong> Put it in every new crate.</p>
+
+<h2>Teach it more</h2>
+
+<p><code>auto</code> knows about whole numbers, lengths of lists, and bits. It doesn't know every fact. When it needs another one, take out the line above, and write a set of your own in its place:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>This set also has <code>append-nil</code>, "a list joined with the empty list is the same list", and <code>append_assoc</code>, "when you join three lists, it doesn't matter which two you join first". Every name in the set has to be imported first, also <code>auto</code>. You can see a whole file in the <a href="#capstone-proof">final project</a>, where you will need exactly these two.</p>
+
+<p>There are ready-made bigger sets. For example, <code>with_elements</code> helps with positions in lists, and <code>with_powers</code> with shifts like <code>1 &lt;&lt; k</code>.</p>
+
+<h2>What it can't do</h2>
+
+<ul>
+<li>It doesn't <strong>invent</strong> anything. Loops need a fact from you, which is the topic of <a href="#why-invariants">section 8</a>.</li>
+<li>It does no <strong>induction</strong>, which is the argument for lists of any length. You write those small proofs yourself, as you will see in <a href="#induction">section 8</a>. A small proved fact that helps to prove others is called a <strong>lemma</strong>.</li>
+</ul>
+
+<quiz>
+<question>Your crate has the default tactic, and one goal is still open. What is the best first step?</question>
+<wrong>Remove the default tactic, and write all the proofs by hand to see which one is hard.</wrong>
+<right>Read that goal and ask whether it follows from the facts that are printed with it.</right>
+<wrong>Give the tactic more time, because it will get there in the end.</wrong>
+<why>The goals that are closed stay closed. Work on the one that is left. Often a fact is missing, or the code really has a bug.</why>
+</quiz>

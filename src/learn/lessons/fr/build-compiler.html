@@ -1,0 +1,34 @@
+<p class="goal">obtenir un compilateur fonctionnel dans <code>build/rattle</code>.</p>
+
+<p>Commence par récupérer le dépôt :</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Oui, <code>rattle</code> deux fois. Le dépôt comporte trois parties : <code>rattle/</code> est le langage, <code>antt/</code> est l’assistant de preuve, et <code>x86-model/</code> décrit le processeur.</p>
+
+<p>Lance maintenant ces deux lignes depuis ce dossier interne :</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Puis laisse-le tourner pendant quelques heures. <strong>Il peut rester silencieux pendant une heure tout en fonctionnant normalement.</strong> Il affiche aussi une note indiquant que certaines fonctions ne sont pas compilées, ce qui est sans gravité.</p>
+
+<p>Une fois terminé, le compilateur se trouve dans <code>build/rattle</code>.</p>
+
+<h2>Si quelque chose tourne mal</h2>
+
+<ul>
+<li><strong>Il s’arrête avec une erreur de manque de mémoire.</strong> La compilation nécessite 32 Go. Ferme d’autres programmes, ou utilise une machine plus puissante.</li>
+<li><strong>Il ne trouve pas un outil.</strong> Vérifie que <code>gcc</code>, <code>bazel</code> et <code>rustup</code> fonctionnent dans le même terminal.</li>
+<li><strong>Tu as modifié le code du compilateur lui-même.</strong> Lance <code>./bootstrap.sh build/rattle</code>. Cela repart du compilateur que tu as déjà et prend environ 45 minutes.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Tu veux seulement essayer les preuves ?</p>
+<p>AnTT fonctionne sans le reste. Il se compile en environ 15 minutes avec <code>cargo build --release -p antt</code> dans le dossier <code>antt</code>, ce qui demande environ 9 Go de mémoire. Les chapitres 5 et 8 proposent des exercices qui n’ont besoin que d’AnTT.</p>
+</aside>

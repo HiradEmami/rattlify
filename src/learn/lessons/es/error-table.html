@@ -1,0 +1,34 @@
+<p class="goal">buscar un síntoma y encontrar la causa habitual.</p>
+
+<p>Guarda esta página para más adelante. El repositorio tiene <a href="repo:skills/rattle/references/errors.md">una lista más larga</a>.</p>
+
+<table>
+<tr><th>Lo que ves</th><th>La causa habitual</th><th>Qué hacer</th></tr>
+<tr><td>Una meta abierta <code>result ≡ specs.f a</code> que parece obvia</td><td><code>f</code> está cerrada a las demostraciones</td><td>Escribe <code>abbrev pub f</code> en <code>specs/Lib.antt</code></td></tr>
+<tr><td>Un nombre que no se encuentra, ni siquiera <code>ℕ</code> o <code>≡</code></td><td>No está importado</td><td>Añade una línea <code>from … use …</code></td></tr>
+<tr><td><code>a+b</code> no se encuentra</td><td>Faltan espacios</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> no es un campo</td><td>El bucle tiene otro nombre</td><td>Mira las metas impresas, o ponle una etiqueta al bucle</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Se mezclan números con signo y sin signo</td><td>Usa <code>&lt;ℤ</code>, <code>+ℤ</code> y <code>pos 5</code> para los que tienen signo</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>Un <code>Bool</code> se usa como afirmación</td><td>Escribe <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>El valor es lineal</td><td><code>#[derive(Drop)]</code>, o <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Has usado <code>println!</code></td><td>Añade la marca y mueve el contrato a otra función</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>Falta un hecho, o no es aritmética sencilla</td><td>Lee los valores que muestra, o prueba con <code>grind</code></td></tr>
+<tr><td>Las metas sobre listas siguen abiertas tras añadir un elemento</td><td><code>auto</code> solo conoce las longitudes</td><td>Añade <code>append-nil</code> y <code>append_assoc</code></td></tr>
+<tr><td>Una compilación que pasa con código erróneo</td><td>El contrato es demasiado débil</td><td>Consulta <a href="#misleading">Contratos que engañan</a></td></tr>
+</table>
+
+<h2>Algunas costumbres de Rust que conviene dejar</h2>
+
+<ul>
+<li>En un contrato, escribe <code>max a b</code> y no <code>max(a, b)</code>, y <code>length xs.now</code> y no <code>xs.len()</code>.</li>
+<li>Indica el tipo de los números en los bucles: <code>let mut i = 0</code> puede convertirse en un <code>i32</code> si nada indica lo contrario.</li>
+<li>En un <code>impl</code> de un rasgo, no puedes añadir <code>requires</code> ni <code>ensures</code>. Ponlos en el rasgo. En el <code>impl</code> propio de un tipo sí puedes.</li>
+</ul>
+
+<quiz>
+<question>Una demostración sobre una función de especificación se ha atascado. <code>f</code> está declarada como <code>pub f : ℕ → ℕ</code>. ¿Qué pruebas primero?</question>
+<wrong>Quitar <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Volver a escribir <code>f</code> en el archivo de demostración</wrong>
+<why>Sin <code>abbrev</code>, las demostraciones fuera del archivo no pueden mirar dentro de <code>f</code>.</why>
+</quiz>

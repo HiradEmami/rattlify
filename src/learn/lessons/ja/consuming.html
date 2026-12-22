@@ -1,0 +1,55 @@
+<p class="goal">線形型の値を使い切る方法と、デストラクタの働きを理解します。</p>
+
+<p>線形型の値を正しく片づけるにはどうすればよいでしょうか？分解して取り出せばよいのです。<strong>すべての</strong>フィールドに名前を付けるパターンを使うと、その値を使い切ったことになります：</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p><code>u8</code> を返す <code>main</code> は、その数を終了ステータスとして OS に渡します。<code>let Ticket(number) = …</code> はチケットを開いて中の数を取り出します。こうしてチケットはきちんとした手順で消えます。</p>
+
+<p>その次の行を見てください。<code>ring</code> は線形型の要素を入れられるコンテナです。中にまだチケットが残っているかもしれないので、ただ忘れることはできません。そこで終わらせるためのメソッドがあり、そのメソッドは空であることの証明を求めます：</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>デストラクタ</h2>
+
+<p>型には、値が破棄されるときに実行されるコードを持たせることができます。これをデストラクタと呼びます：</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>デストラクタが実行されたあと、コンパイラは各フィールドを破棄します。そのため、線形型のフィールドを持つ型はデストラクタを持てません。</p>
+
+<aside class="note">
+<p class="lead">線形型は漏れゼロの保証ではない</p>
+<p>安全なコードでも、誰も見ない場所（たとえばプログラムが動くあいだずっと生き続ける変数 <code>static</code> の中など）に値を置き去りにすることはできます。線形型はうっかりミスを防ぎますが、すべてのチケットが必ず提出されることまで証明するわけではありません。</p>
+</aside>
+
+<h2>パニックは何も片づけない</h2>
+
+<p>Rust では、パニックが起きると通常は抜け出しながらデストラクタを実行します。Rattle では、パニックはその場でプロセスを終了させ、デストラクタは一切実行されません。必ず実行したい処理をデストラクタに頼ってはいけません。</p>
+
+<quiz>
+<question><code>destroy_empty</code> に <code>requires</code> が付いているのはなぜですか？</question>
+<right>中に残っている要素が失われてしまい、それが線形型かもしれないから。</right>
+<wrong>空のリストのほうが解放が速く、このメソッドは高速でなければならないから。</wrong>
+<wrong><code>self</code> を値で受け取るメソッドにはすべて <code>requires</code> が必要だから。</wrong>
+<why>呼び出し側は要素が何も残っていないことを示す必要があり、そうすることで線形型の要素がコンテナと一緒に消えてしまうのを防ぎます。</why>
+</quiz>

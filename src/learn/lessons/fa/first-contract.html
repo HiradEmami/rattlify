@@ -1,0 +1,69 @@
+<p class="goal">یک تابع کوچک Rattle و قراردادش را با صدای بلند بخوانی.</p>
+
+<p>اینجا یک تابع کامل Rattle از مخزن رسمی آمده است. این تابع بزرگ‌ترین عدد از بین دو عدد را برمی‌گرداند.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>خط‌به‌خط پیش برویم.</p>
+
+<table>
+<tr><th>خط</th><th>این‌طور بخوانش</th></tr>
+<tr><td><code>#[total]</code></td><td>این تابع همیشه تمام می‌شود و هیچ‌وقت با پنیک (panic) متوقف نمی‌شود.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>یک تابع عمومی به نام <code>max</code>. دو عدد صحیح از ۰ تا ۲۵۵ می‌گیرد و یکی برمی‌گرداند.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>وقتی برمی‌گردد، عبارت زیر درست است.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>نتیجه برابر است با بزرگ‌ترین عدد بین <code>x</code> و <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>کدی که اجرا می‌شود.</td></tr>
+</table>
+
+<p>بخش سبز، متن قرارداد است. <strong>در سراسر این دوره، کد سبز یعنی ریاضیاتی که هیچ‌وقت اجرا نمی‌شود.</strong></p>
+
+<p>سه نشانه اینجا تازه‌اند. <code>≡</code> یعنی «برابر است با». <code>result</code> مقداری است که تابع برمی‌گرداند. و <code>specs.larger x y</code> تابعی به نام <code>larger</code> را با <code>x</code> و <code>y</code> صدا می‌زند: AnTT می‌نویسد <code>f x y</code>، در حالی که بیشتر زبان‌ها می‌نویسند <code>f(x, y)</code>.</p>
+
+<h2>چه کسی می‌گوید «بزرگ‌تر» یعنی چه؟</h2>
+
+<p>تو. <code>larger</code> در پوشهٔ <code>specs</code> پروژه قرار دارد:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> مجموعهٔ اعداد طبیعی است: ۰، ۱، ۲ و الی آخر، بدون سقف. خط اول می‌گوید <code>larger</code> دو عدد طبیعی می‌گیرد و یکی پس می‌دهد. خط دوم می‌گوید: اگر <code>x</code> کوچک‌تر از <code>y</code> باشد، پاسخ <code>y</code> است وگرنه <code>x</code>.</p>
+
+<p>شاید فکر کنی کد و مشخصه تقریباً یک چیز را می‌گویند. برای تابعی به این کوچکی، واقعاً همین‌طور است. فاصله در برنامه‌های واقعی باز می‌شود؛ جایی که مشخصه همچنان چند خط ساده می‌ماند ولی کد برای سریع بودن بلند و پیچیده می‌شود.</p>
+
+<exercise>
+<h2>تمرین: با زبان خودت بگو</h2>
+
+<p>این قرارداد را با صدای بلند در یک جملهٔ فارسی بخوان. مربوط به متدی است که مقداری را به یک فهرست اضافه می‌کند.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> دو فهرست را به هم می‌چسباند، و <code>[ value ]</code> فهرستی با یک عضو است. <code>old</code> پیش از فراخوانی است و <code>new</code> پس از آن.</p>
+</hint>
+
+<solution>
+<p>«پس از <code>push</code>، فهرست برابر است با فهرست قبلی که <code>value</code> به انتهای آن اضافه شده است.»</p>
+
+<p>دقت کن همین یک خط چقدر رفتارهای نادرست را خط می‌زند. متد نمی‌تواند ترتیب فهرست را به هم بزند، عضوی را گم کند یا مقدار را دو بار اضافه کند.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>ensures { result ≡ specs.larger x y }</code> هنگام اجرای برنامه چه کار می‌کند؟</question>
+<right>هیچ کار. هنگام ساخت بررسی شده است.</right>
+<wrong>نتیجه را بررسی می‌کند و اگر اشتباه باشد برنامه را متوقف می‌کند.</wrong>
+<wrong>اگر نتیجه اشتباه باشد یک هشدار چاپ می‌کند.</wrong>
+<why>قراردادها هنگام اجرا هیچ هزینه‌ای ندارند. یک بار هنگام ساخت اثبات می‌شوند.</why>
+</quiz>

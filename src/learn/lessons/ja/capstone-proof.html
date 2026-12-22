@@ -1,0 +1,84 @@
+<p class="goal">クレートを完成させ、証明に意味があることを確かめる。</p>
+
+<p>これが証明ファイルの全体です：</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>なぜこの2つの補題なの？</h2>
+
+<p><code>small</code> のループ1回分を考えてみましょう。実行前は <code>kept</code> と <code>x ∷ rest</code> に対する答えをつなげたものです。実行後は <code>x</code> が右側から左側の末尾へ移ります。何も変わっていないことを見抜くには、カッコを付け替えてよいとタクティクが知っている必要があります：<code>(a ++ b) ++ c</code> は <code>a ++ (b ++ c)</code> と同じです。それが <code>append_assoc</code> です。そしてループの最後には右側が空になり、<code>append-nil</code> が「空リストをつなげても変わらない」と教えてくれます。</p>
+
+<h2>残った1つのゴール</h2>
+
+<p>タクティクはほとんどを片づけ、ゴールが1つだけ残ります：<code>find</code> の <code>miss</code> 節です。その名前 <code>find-returns-clause-miss</code> が、どこから来たゴールかをそのまま語っています。関数 <code>find</code> が値を返す場所での、<code>miss</code> という名前の節についてのゴールです。<a href="#goals-and-answers">第6章</a>では関数のゴールを全部まとめて <code>record</code> に埋めましたが、ここのように名前を指定して1つだけ答えることもできます。答えは関数になっており、その引数は節を左から右へ読んだ順番に並びます：</p>
+
+<ul>
+<li><code>known</code> は、その時点で分かっている事実です。</li>
+<li><code>_</code> は、結果が <code>None</code> であるという事実です。この答えでは使いません。</li>
+<li><code>i</code> は位置です。</li>
+<li><code>found</code> は、位置 <code>i</code> にキーが<em>入っている</em>という仮定です。<code>≢</code> を証明するには、いったん <code>≡</code> を仮定して、それが不可能だと示します。</li>
+</ul>
+
+<p>つまりこの答えは、こう言っています：「位置 <code>i</code> にキーがあると仮定しよう。<code>i</code> に対する不変条件にリストの要素についてのライブラリの事実を組み合わせれば、矛盾が出る。」</p>
+
+<h2>さあ、わざと壊してみよう</h2>
+
+<p>証明に価値があるのは、間違ったコードで失敗してくれるときだけです。下の変更を1つずつ試し、そのたびに <code>.dev</code> を実行してみてください。最後の例では、古い証明のテキストを残しておくと、消えた名前についてのエラーが出ます。</p>
+
+<table>
+<tr><th>変更内容</th><th>起きるはずのこと</th></tr>
+<tr><td><code>x &lt; limit</code> を <code>x &lt;= limit</code> に変える</td><td><code>small</code> に開いているゴールが出ます。新しいコードは上限と同じ値まで残してしまうからです。</td></tr>
+<tr><td><code>i += 1</code> を <code>i += 2</code> に変える</td><td><code>find</code> に開いているゴールが出ます。半分もの位置を一度も見ていないからです。</td></tr>
+<tr><td><code>miss</code> 節を消し、ループなしでいきなり <code>None</code> を返すようにする。さらに <code>find</code> に関する証明（不変条件、<code>miss</code> への答え、それらがインポートする <code>find-given</code> と <code>find-returns-clause-miss-goal</code> の2つ）も消す。<code>small-given</code> は <code>small</code> がまだ使うので残しておく。</td><td>ビルドが<strong>通ります</strong>。これでこの節が何のためだったのか分かりますね。</td></tr>
+</table>
+
+<exercise>
+<h2>演習：クレートを拡張しよう</h2>
+
+<p>3つ目の関数 <code>count_small</code> を追加してみましょう。上限未満の数が<em>何個あるか</em>を返す関数です。新しい仕様を書き足さずに契約を書いてみてください。そのあと、不変条件も考えてみましょう。</p>
+
+<hint>
+<p><code>below</code> はもうあります。その結果の長さは何でしょうか？</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>不変条件は、<a href="#count-loop">第8章</a>の <code>count_above</code> と同じ2つの部分から成ります：ここまでの個数に残りの分の <code>below</code> の長さを足すと最終的な答えになること、そして <code>count</code> と残りの要素数の合計がリストの長さ以下であること、です。</p>
+
+<p>新しい補題は要らないかもしれません。既定のタクティクは、2つのリストをつなげた長さがそれぞれの長さの和になることを最初から知っています。それでもゴールが開いたまま残ったら、そのゴールを読んで、どの事実が足りないのかを考えてみましょう。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>i += 1</code> を <code>i += 2</code> に変えたら、不変条件のゴールが開いたままになりました。なぜでしょうか？</question>
+<wrong>ループが終わらなくなってしまい、測度が間違ったから。</wrong>
+<wrong>長いリストの末尾で、<code>i</code> が <code>usize</code> に収まらないほど大きくなるから。</wrong>
+<right>位置を1つ飛ばしてしまい、そこに key がないことを誰も知らないから。</right>
+<why>不変条件は「<code>i</code> より前のどの位置にもキーはない」と言っています。2つ飛ばしにすると、その範囲に一度も調べていない位置が含まれてしまいます。</why>
+</quiz>

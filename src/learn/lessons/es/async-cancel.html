@@ -1,0 +1,44 @@
+<p class="goal">leer la cláusula <code>canceled</code>.</p>
+
+<p>Una función <code>async</code> puede pausarse mientras espera y dejar que se ejecute otro trabajo. Eso trae una pregunta que muchos lenguajes ignoran: <strong>¿qué pasa si el programa descarta el trabajo antes de que termine?</strong> Entonces el trabajo queda <em>descartado</em> y decimos que se ha <strong>cancelado</strong>.</p>
+
+<p>Rattle tiene una cláusula para eso:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Si termina, tienes un tique y el contador ha subido en uno.</li>
+<li>Si se cancela, el contador queda como estaba.</li>
+</ul>
+
+<p>Así que no existe un tercer caso en el que el contador haya subido y nadie se haya llevado el tique. Mira el cuerpo para ver por qué. La única pausa, <code>.await</code>, viene antes del cambio.</p>
+
+<exercise>
+<h2>Ejercicio: Rómpelo</h2>
+
+<p>Supón que alguien mueve la línea <code>*next += 1;</code> por encima del <code>.await</code>. ¿Qué cláusula deja de poder demostrarse?</p>
+
+<solution>
+<p><code>canceled</code>. Si el trabajo se cancela durante la pausa, el contador ya habrá subido y nadie tendrá el tique. En sistemas reales, este tipo de error pierde asientos, existencias o dinero, y las pruebas casi nunca lo encuentran.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>¿Cuándo cuenta la cláusula <code>canceled</code>?</question>
+<wrong>Cuando la función entra en pánico antes de terminar</wrong>
+<wrong>Cuando la función devuelve un error</wrong>
+<right>Cuando el trabajo se descarta antes de terminar</right>
+<why>Dice qué es cierto si el trabajo se tira antes de acabar, incluso si nunca llegó a empezar.</why>
+</quiz>

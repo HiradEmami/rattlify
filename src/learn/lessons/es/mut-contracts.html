@@ -1,0 +1,52 @@
+<p class="goal">escribir un contrato para un método con <code>&amp;mut self</code>.</p>
+
+<p>La mayoría de los tipos reales tienen métodos que los modifican. Sus contratos siguen un patrón, y ya has visto su mejor ejemplo:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>Y esta es la otra dirección, sacada de una pila en las pruebas del repositorio (este tipo de pila es una lista donde solo añades y sacas elementos por el final). <code>pop</code> saca el último elemento:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Lee la última línea dos veces. No dice cómo calcular la nueva lista. Dice que la lista <strong>antigua</strong> es la nueva con el resultado al final. Esa única ecuación te da tanto la nueva lista como el resultado.</p>
+
+<h2>Puedes dar la vuelta a las ecuaciones</h2>
+
+<p>Un contrato es una afirmación y no una receta. Elige la forma más fácil de leer. Si cuesta decir qué <em>es</em> el resultado, di cómo <em>encajan</em> el resultado y la entrada.</p>
+
+<p>Una división es así. En vez de explicar cómo dividir, puedes decir: el cociente por el divisor, más el resto, es el número con el que empezaste, y el resto es más pequeño que el divisor.</p>
+
+<exercise>
+<h2>Ejercicio: sacar del principio</h2>
+
+<p>Escribe un contrato para <code>take_first</code>, que quita y devuelve el primer elemento de una lista que no está vacía. Debería decir todo lo que quien llama pueda querer saber.</p>
+
+<hint>
+<p><code>x ∷ rest</code> es una lista con <code>x</code> delante.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>«La lista antigua es el resultado, seguido de la lista nueva.»</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> promete <code>self.old ≡ self.new ++ [ result ]</code>. Haces push de 5 y luego pop. ¿Qué puedes demostrar sobre el valor que sale?</question>
+<wrong>Solo que es algún elemento de la pila</wrong>
+<right>Que es 5, y que la pila queda como estaba antes.</right>
+<wrong>Nada, porque el contrato no menciona 5</wrong>
+<why>Llama <code>s</code> a la pila del principio. Tras hacer push, la pila es <code>s ++ [ 5 ]</code>. La promesa de <code>pop</code> dice que esa misma lista es la pila nueva con <code>result</code> al final. Si dos listas son iguales, sus últimos elementos son iguales, y también el resto. Así que <code>result</code> es 5 y la pila nueva es <code>s</code>.</why>
+</quiz>

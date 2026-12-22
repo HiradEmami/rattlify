@@ -1,0 +1,55 @@
+<p class="goal">consommer une valeur linéaire, et savoir ce que fait un destructeur.</p>
+
+<p>Comment te débarrasser proprement d’une valeur linéaire ? En la décomposant. Un motif qui nomme <strong>tous</strong> ses champs la consomme entièrement :</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Un <code>main</code> qui renvoie un <code>u8</code> donne ce nombre au système d’exploitation comme code de sortie. <code>let Ticket(number) = …</code> ouvre le ticket et en extrait le numéro. Le ticket a disparu, de façon ordonnée.</p>
+
+<p>Regarde la ligne suivante. <code>ring</code> est un conteneur qui peut contenir des éléments linéaires. Tu ne peux pas simplement l’oublier, car il pourrait encore contenir des tickets. Il possède donc une méthode qui y met fin, et cette méthode demande une preuve qu’il est vide :</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destructeurs</h2>
+
+<p>Un type peut avoir du code qui s’exécute lorsqu’une valeur est détruite. On appelle cela un destructeur :</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Une fois qu’il a tourné, le compilateur détruit chaque champ. Un type contenant un champ linéaire ne peut donc pas avoir de destructeur.</p>
+
+<aside class="note">
+<p class="lead">Linéaire ne garantit pas l’absence de fuites</p>
+<p>Du code sûr peut quand même garer une valeur quelque part où personne ne regarde, par exemple dans une <code>static</code>, qui est une variable vivant aussi longtemps que le programme. Les types linéaires attrapent des oublis. Ils ne prouvent pas que chaque ticket finira par être remis.</p>
+</aside>
+
+<h2>Les paniques ne nettoient rien</h2>
+
+<p>En Rust, une panique exécute en général les destructeurs en sortant. En Rattle, une panique arrête le processus sur-le-champ, et aucun destructeur ne s’exécute. Ne compte pas sur un destructeur pour quelque chose qui doit absolument se produire.</p>
+
+<quiz>
+<question>Pourquoi <code>destroy_empty</code> a-t-elle un <code>requires</code> ?</question>
+<right>Des éléments restés à l’intérieur seraient perdus, et ils peuvent être linéaires.</right>
+<wrong>Une liste vide est plus rapide à libérer, et la méthode doit être rapide.</wrong>
+<wrong>Toute méthode qui prend <code>self</code> par valeur a besoin d’un <code>requires</code>.</wrong>
+<why>L’appelant doit montrer qu’il ne reste rien, afin qu’aucun élément linéaire ne puisse disparaître avec le conteneur.</why>
+</quiz>

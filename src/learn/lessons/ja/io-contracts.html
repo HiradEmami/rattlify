@@ -1,0 +1,49 @@
+<p class="goal">プログラムが扱うファイルやバイト列について、契約に何が書けるかを読めるようになる。</p>
+
+<p>ここまでの契約は、値について語ってきました。でも契約は、プログラムが<em>何をするか</em>についても語れます。入力をそのまま出力にコピーする <code>cat</code> を覚えていますか？これがその <code>main</code> です：</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p><a href="#marks">第4章</a>では、入出力を行う関数に <code>#[unconfined]</code> が必要でした。この印は何でも許可してしまうため、何も約束できません。きちんと約束したいプログラムには、もう1つの方法があります。<code>println!</code> は使わず、どのリクエストを出してよいかを <code>io</code> 節で正確に書く方法です。</p>
+
+<p>Rattle は、プログラムがオペレーティングシステムに送ったすべてのリクエストの<strong>ログ</strong>を保持します。これは証明の中だけに存在するものです。契約ではそのログを次のように書けます：</p>
+
+<table>
+<tr><th>節</th><th>成り立つとき</th></tr>
+<tr><td><code>requires io</code></td><td>呼び出しの前</td></tr>
+<tr><td><code>always io</code></td><td><strong>すべて</strong>のリクエストの後（途中も含む）</td></tr>
+<tr><td><code>ensures io</code></td><td>関数が戻るとき</td></tr>
+</table>
+
+<p>ここで特別なのが <code>always io</code> です。<code>cat</code> の入力は永遠に終わらないかもしれないので、終了時だけの約束では役に立ちません。<code>always</code> なら、どの瞬間でも「ここまでの出力は正しい」と言えます。</p>
+
+<p><code>Copying</code> と <code>Exits</code> という名前は、プログラムの <code>specs</code> フォルダにあります。言葉で言うと、<code>cat</code> の契約は次のことを表しています：</p>
+
+<ul>
+<li><code>always io</code>：どの瞬間でも、書き込んだ内容は読み込んだ内容の先頭部分になっている。</li>
+<li><code>ensures io</code>：<code>main</code> が 0 を返したなら入力全体がコピーされた。1 を返したならどこかのリクエストが失敗した。</li>
+</ul>
+
+<aside class="note">
+<p class="lead">何が保証されるか</p>
+<p>こうした契約が扱うのは、プログラムが出すリクエストです。バイト列が実際にディスクに届いたかどうかまでは証明しません。それはオペレーティングシステムとハードウェアの責任です。</p>
+</aside>
+
+<quiz>
+<question>終わらないかもしれないプログラムで <code>always io</code> が便利なのはなぜですか？</question>
+<wrong>プログラムがいつか必ず終わるようにしてくれるから。</wrong>
+<wrong>出力をもっと大きなかたまりで書き出せるようになるから。</wrong>
+<right>終了時だけでなく、いつでも約束が成り立つから。</right>
+<why><code>ensures</code> が働くのは関数が戻るときだけです。サーバーや終わりのないコピー処理では、<em>ここまで</em>がずっと正しいと知りたいのです。</why>
+</quiz>

@@ -1,0 +1,52 @@
+<p class="goal">een contract schrijven voor een methode met <code>&amp;mut self</code>.</p>
+
+<p>De meeste echte types hebben methodes die ze veranderen. De contracten daarvoor volgen een vast patroon, en het beste voorbeeld heb je al gezien:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>En dit is de andere richting, uit een stack in de tests van de repository (zo’n stack is een lijst waar je alleen aan het einde items toevoegt en weghaalt). <code>pop</code> haalt het laatste item eraf:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Lees de laatste regel twee keer. Die zegt niet hoe je de nieuwe lijst berekent. Die zegt dat de <strong>oude</strong> lijst gelijk is aan de nieuwe lijst met het resultaat eraan vast. Die ene vergelijking geeft je zowel de nieuwe lijst als het resultaat.</p>
+
+<h2>Je mag vergelijkingen omdraaien</h2>
+
+<p>Een contract is een uitspraak en geen recept. Kies de vorm die het makkelijkst leest. Als het lastig is om te zeggen wat het resultaat <em>is</em>, zeg dan hoe het resultaat en de invoer <em>in elkaar passen</em>.</p>
+
+<p>Bij delen werkt dat ook zo. In plaats van uit te leggen hoe je moet delen, kun je zeggen: het quotiënt keer de deler, plus de rest, is het getal waarmee je begon, en de rest is kleiner dan de deler.</p>
+
+<exercise>
+<h2>Oefening: Pak van voren</h2>
+
+<p>Schrijf een contract voor <code>take_first</code>, een functie die het eerste item uit een niet-lege lijst verwijdert en teruggeeft. Het contract moet alles zeggen wat een aanroeper wil weten.</p>
+
+<hint>
+<p><code>x ∷ rest</code> is een lijst met <code>x</code> vooraan.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“De oude lijst is het resultaat, gevolgd door de nieuwe lijst.”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> belooft <code>self.old ≡ self.new ++ [ result ]</code>. Je pusht 5 en doet daarna een pop. Wat kun je bewijzen over de gepopte waarde?</question>
+<wrong>Alleen dat het een of ander item uit de stack is</wrong>
+<right>Het is 5, en de stack is weer zoals daarvoor.</right>
+<wrong>Niets, omdat het contract 5 niet noemt</wrong>
+<why>Noem de stack aan het begin <code>s</code>. Na de push is de stack <code>s ++ [ 5 ]</code>. De belofte van <code>pop</code> zegt dat diezelfde lijst de nieuwe stack is met <code>result</code> aan het einde. Als twee lijsten gelijk zijn, zijn hun laatste items gelijk, en de rest ook. Dus <code>result</code> is 5, en de nieuwe stack is <code>s</code>.</why>
+</quiz>

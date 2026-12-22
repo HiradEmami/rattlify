@@ -1,0 +1,61 @@
+<p class="goal">契約の中で、借用されたデータの変化を表す。</p>
+
+<p>参照は何らかの値を指しており、その中身は変化することがあります。そのため契約では、<em>いつ</em>時点の値を見ているのかを示す必要があります。</p>
+
+<table>
+<tr><th>引数</th><th>契約での書き方</th><th>意味</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>値そのもの</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>参照先の中身</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>関数が呼ばれたときの参照先の中身</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>借用が終わるときの参照先の中身</td></tr>
+</table>
+
+<p>配列の1か所を変更する関数の例です：</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>「今のリストの範囲内のインデックスを渡さなければならない。実行後のリストは、元のリストの <code>index</code> の位置に <code>value</code> を入れたものになる。」</p>
+
+<h2>変わらないものも書く</h2>
+
+<p>この <code>ensures</code> があえて書いて<em>いない</em>ことに注目してください。「<code>index</code> の要素が <code>value</code> である」とは書いていません。それは正しくても弱すぎるため、関数がほかの要素を全部消してしまっても通ってしまいます。</p>
+
+<p>新しいリスト<strong>全体</strong>がある値に等しいと述べることで、変わらなかった部分もすべて固定されます。これは良い習慣です。何かを変更する関数では、注目している部分だけでなく、新しい状態全体を書くようにしましょう。</p>
+
+<exercise>
+<h2>演習：抜けている約束を見つける</h2>
+
+<p>リストを空にして、もともと入っていた要素数を返す関数の契約を誰かが書きました。</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>何を書き忘れていますか？</p>
+
+<solution>
+<p><code>items.new</code> について何も書いていません。長さを返すだけでリストはそのまま残す関数でも通ってしまいます。2つ目の節を追加すれば直ります：</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>requires</code> の中で、<code>list</code> という名前の <code>&amp;mut</code> 引数に使えるのはどれですか？</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> は関数呼び出しの瞬間についての条件なので、使えるのは <code>old</code> だけです。<code>new</code> はまだ決まっていませんし、<code>now</code> はふつうの <code>&amp;</code> 用です。</why>
+</quiz>

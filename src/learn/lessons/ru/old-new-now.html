@@ -1,0 +1,61 @@
+<p class="goal">описывать в контракте изменение заимствованных данных.</p>
+
+<p>Ссылка указывает на какие-то данные, а эти данные могут меняться. Поэтому контракт должен уточнять, <em>в какой момент</em> он на них смотрит.</p>
+
+<table>
+<tr><th>Параметр</th><th>В контракте</th><th>Смысл</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Само значение</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>То, на что ссылка указывает</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>То, на что ссылка указывала в момент вызова функции</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>То, что там окажется, когда заимствование закончится</td></tr>
+</table>
+
+<p>Вот функция, которая меняет один элемент в массиве:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>«Ты должен передать индекс в границах текущего списка. После этого список будет равен старому списку, в котором значение <code>value</code> записано по индексу <code>index</code>».</p>
+
+<h2>Говори о том, что остаётся прежним</h2>
+
+<p>Обрати внимание, чего это <code>ensures</code> <em>не</em> говорит. Оно не говорит «элемент по индексу <code>index</code> равен <code>value</code>». Это было бы правдой, но слишком слабой. Тогда функция могла бы стереть все остальные элементы.</p>
+
+<p>Утверждая, чему равен <strong>весь</strong> новый список, контракт заодно фиксирует всё, что не изменилось. Это хорошая привычка. Когда функция что-то меняет, описывай всё новое состояние целиком, а не только ту часть, о которой ты думал.</p>
+
+<exercise>
+<h2>Упражнение: найди пробел</h2>
+
+<p>Кто-то пишет контракт для функции, которая очищает список и возвращает, сколько элементов в нём было.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Что здесь забыли?</p>
+
+<solution>
+<p>Здесь ничего не сказано про <code>items.new</code>. Функция, которая просто возвращает длину и оставляет список полным, прошла бы проверку. Второе условие это исправляет:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Что можно использовать в <code>requires</code> для параметра <code>&amp;mut</code> по имени <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> относится к моменту вызова, поэтому смысл имеет только <code>old</code>. <code>new</code> ещё неизвестно, а <code>now</code> используется для обычной ссылки <code>&amp;</code>.</why>
+</quiz>

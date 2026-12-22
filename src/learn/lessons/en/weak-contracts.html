@@ -1,0 +1,92 @@
+<p class="goal">test a contract by imagining the laziest function that still meets it.</p>
+
+<p>This may be the most useful lesson in the course, also outside Rattle.</p>
+
+<p>A proof can't tell you that your contract is too weak. It just passes. So before you prove anything, ask: <strong>what is the laziest or nastiest code that still meets this contract?</strong></p>
+
+<h2>An example</h2>
+
+<p><code>find</code> looks for a number in a list and returns its position. Here is a first try at a contract:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>In words: "For every <code>i</code>: if the result is <code>Some i</code>, then the item at <code>i</code> is <code>key</code>." (<code>item_at</code> looks up a position in a list. It gives <code>Some</code> item, or <code>None</code> if the position is past the end. So <code>≡ Some key</code> means "there is an item, and it is <code>key</code>".) That sounds right. Now be lazy:</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>This passes. It never says <code>Some</code>, so the promise about <code>Some</code> is never tested. We need a second clause for the other case. This is the real contract from the repository:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>"And if the result is <code>None</code>, then no position holds <code>key</code>." Now the lazy version fails.</p>
+
+<h2>A checklist</h2>
+
+<ol>
+<li>Did you cover <strong>every case</strong> of the result? <code>Some</code> and <code>None</code>, <code>Ok</code> and <code>Err</code>, <code>true</code> and <code>false</code>.</li>
+<li>Did you say what happens to <strong>everything that can change</strong>?</li>
+<li>Does it need to finish? Then write <code>#[total]</code>.</li>
+<li>Is the <code>requires</code> possible? Think of one real input that meets it.</li>
+<li>When it all passes, <strong>break the body on purpose</strong>, so that it gives a wrong answer, and build again. If it still passes, the contract is too weak.</li>
+</ol>
+
+<p>The wrong answer matters. In <code>if x &lt; y { y } else { x }</code>, you can write <code>&lt;=</code> instead of <code>&lt;</code>, and you still get the larger number every time. A good contract lets that change pass.</p>
+
+<exercise>
+<h2>Exercise: Be the lazy programmer</h2>
+
+<p>A function should return the largest number of a list that isn't empty. Its contract says: "every item in the list is at most <code>result</code>." Write a lazy body that meets it. Then say what is missing.</p>
+
+<solution>
+<p>The lazy body returns the largest <code>u32</code> there is, <code>u32::MAX</code>. Every item is at most that.</p>
+
+<p>What's missing is: "<code>result</code> is one of the items in the list." You need both halves. One stops the answer from being too small, and the other stops it from being made up.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Exercise: Exactly at the limit</h2>
+
+<p>A shop accepts an order only if its total is at or below a limit:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Somebody changes <code>&lt;=</code> to <code>&lt;</code>. Does it still pass? Which order shows the mistake? And what is missing from the contract?</p>
+
+<solution>
+<p>It still passes. A total below the limit is also at or below the limit, so the promise is kept.</p>
+
+<p>The mistake shows when an order lands exactly on the limit, such as a total of 100 with a limit of 100. The shop should accept it, and now it refuses.</p>
+
+<p>What's missing is the other direction: <code>(total ≤ limit) → (result ≡ true)</code>. In words: "If it fits, accept it." Without that, even a shop that refuses every order keeps its promise.</p>
+
+<p>The same change was tried in <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">a real experiment with Rattle</a>. The tests noticed it. The proof passed, because the contract didn't say when an order must be accepted.</p>
+</solution>
+
+<p>Do you want more practice? In <a href="page:puzzles">Outsmart the lazy helper</a>, eight short puzzles, you pick the promises and somebody very lazy keeps them.</p>
+</exercise>
+
+<quiz>
+<question>A sort function promises "the result is sorted" and "the result is as long as the input". What is the laziest body that still passes?</question>
+<wrong>Return an empty list, whatever the input is</wrong>
+<right>Return a list of zeros that is as long as the input</right>
+<wrong>There is none, because the contract is complete</wrong>
+<why>A list of zeros is sorted and has the right length. The contract also has to say that the result holds the same items in another order.</why>
+</quiz>

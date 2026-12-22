@@ -1,0 +1,53 @@
+<p class="goal">fechar uma meta teimosa um passo calmo de cada vez.</p>
+
+<p>Uma meta aberta não é uma falha. É o estado normal das coisas enquanto você trabalha. Aqui vai uma rotina para lidar com ela.</p>
+
+<h2>1. Leia a meta e diga com palavras simples</h2>
+
+<p>“O resultado tem que ser igual à contagem.” “Essa soma tem que caber em um <code>u32</code>.”</p>
+
+<h2>2. Pergunte se ela é verdadeira</h2>
+
+<p>Leia os fatos que são mostrados com ela. Você acreditaria na meta, no papel, só com esses fatos?</p>
+
+<h2>3a. Se não for, descubra o que falta</h2>
+
+<table>
+<tr><th>O fato que falta é sobre…</th><th>Coloque em…</th></tr>
+<tr><td>algo antes de um laço ou de uma volta anterior</td><td>a invariante do laço</td></tr>
+<tr><td>o resultado de uma função que você chama</td><td>o <code>ensures</code> dessa função</td></tr>
+<tr><td>uma entrada</td><td>o seu próprio <code>requires</code></td></tr>
+<tr><td>um valor do seu próprio tipo</td><td>a invariante do tipo</td></tr>
+</table>
+
+<p>E às vezes não falta fato nenhum. O código está errado, e você acabou de encontrar um bug sem rodar nada.</p>
+
+<h2>3b. Se for verdadeira, ajude a tática</h2>
+
+<ul>
+<li>Adicione um lema ao conjunto da tática padrão.</li>
+<li>Divida em casos, se o código tiver desvios.</li>
+<li>Declare o fato intermediário com <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Leia os números</h2>
+
+<p>Quando <code>omega</code> ou <code>grind_qf</code> falha, muitas vezes imprime valores para os quais a meta é falsa. Coloque esses valores na sua função de cabeça.</p>
+
+<ul>
+<li><strong>Esses valores podem mesmo acontecer?</strong> Então você tem um bug, ou seu contrato pede pouco demais.</li>
+<li><strong>Eles são impossíveis?</strong> Então falta um fato que os descarte.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Não se engane</p>
+<p>Existem jeitos de fazer uma meta sumir: uma promessa mais fraca, um <code>requires</code> mais forte ou <code>proved = False</code>. Cada um deles muda <em>o que está provado sobre o seu programa</em>. Com <code>proved = False</code>, nada mais é provado. Faça isso só se for realmente o que você quer.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> imprime <code>count = 900, length = 3</code> para uma meta aberta. Uma contagem de 900 para 3 itens é impossível no seu laço. O que isso significa?</question>
+<right>A prova não sabe que <code>count</code> é no máximo o tamanho. Adicione isso à invariante.</right>
+<wrong>O código tem um bug. Em algum lugar, <code>count</code> chega mesmo a 900 para uma lista de 3.</wrong>
+<wrong><code>omega</code> cometeu um erro. Use <code>grind</code> para esta meta, porque ele sabe mais sobre listas.</wrong>
+<why>Você sabe que é impossível, mas ninguém contou isso para a prova.</why>
+</quiz>

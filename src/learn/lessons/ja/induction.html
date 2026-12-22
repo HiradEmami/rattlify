@@ -1,0 +1,91 @@
+<p class="goal">自分自身を呼び出す関数で、すべてのリストについての事実を証明します。</p>
+
+<p>開いているゴールを閉じるには、どのタクティクも知らない「自分の仕様についての事実」が必要になることがあります。そのときは、その事実を<strong>補題</strong>として一度証明し、タクティクに渡します。</p>
+
+<p>上限より小さい数だけを残す <code>below</code> を考えてみましょう。つないだ2つのリストを絞り込んだ結果は、それぞれを絞り込んでからつないだ結果と同じになるはずです。</p>
+
+<p>これが<em>どんな</em>長さのリストでも成り立つのはなぜでしょうか？その論法は<strong>帰納法</strong>と呼ばれます：</p>
+
+<ol>
+<li>最初のリストが空のときに成り立つ。</li>
+<li>あるリストで成り立つなら、先頭に要素を1つ足したリストでも成り立つ。</li>
+</ol>
+
+<p>すると長さ 0 で成り立ち、次に 1、その次に 2……と永遠に成り立ちます。AnTT では、帰納法による証明は自分自身を呼び出す関数として書きます：</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>1行目は主張です。「すべての上限とすべてのリスト <code>xs</code>・<code>ys</code> について、…」と述べています。</li>
+<li>2行目は空リストの場合です。両辺が同じものに計算されるので、<code>refl</code> だけで足ります。</li>
+<li>3行目はステップです。<code>below-append limit xs ys</code> は、より短いリスト <code>xs</code> に対する同じ補題です。<code>grind</code> にその事実を渡せば、残りは自動で片づけます。</li>
+</ul>
+
+<p><strong>この形はほとんどいつも同じです：</strong>仕様の各ケースに1行ずつ書き、ステップでは <code>rest</code> のような短いリストに対して補題自身を呼び出します。</p>
+
+<h2>使ってみる</h2>
+
+<p>補題を <code>proofs/Lib.antt</code> のデフォルトタクティクの行より上に置き、その集合に追加します：</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>演習：自分の補題を証明する</h2>
+
+<p>第5章で <code>sum</code> を書きました。次の事実を述べて証明してください：「つないだ2つのリストの合計は、1つ目の合計と2つ目の合計を足したものに等しい」。</p>
+
+<hint>
+<p><code>below-append</code> の形をまねてみましょう。上限はなく、右辺の <code>++</code> が <code>+</code> に変わります。</p>
+</hint>
+
+<solution>
+<p>AnTT ガイドにも、独自の <code>sum</code> に対するまったく同じ補題が載っています：</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p><code>unfolding sum</code> の行は定義を展開します。その <code>sum</code> が <code>abbrev</code> ではないため、ここで必要になります。同じファイルに <code>sum</code> があるので動きます。別のファイルからはふつうの <code>pub</code> 定義を <code>unfolding</code> で開けないため、仕様では <code>abbrev pub</code> と書いておきましょう。</p>
+
+<p><code>below-append</code> のように最初のケースで <code>refl</code> と書きましたか？ここではそれでは足りません。片方が <code>sum ys</code>、もう片方が <code>0 + sum ys</code> になっており、AnTT はこの2つが同じだとは自力では気づけないからです。そこで証明では、<code>0 + n</code> が <code>n</code> であることを示す小さなライブラリ事実 <code>zero-add</code> を使います。<code>sym</code> は等式の左右を入れ替えます。</p>
+
+<p>たとえば両方のケースで <code>grind</code> を使うなど、別の書き方になっていてもかまいません。AnTT が受け入れれば正解です。</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle コンパイラなしで試してみる</p>
+<p>これに必要なのは AnTT だけです。フォルダを作って次のような <code>antt-project.json</code> を置きます。ここで <code>ANTT</code> は <code>antt</code> フォルダへのパスです：</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>コードを <code>src/Lib.antt</code> に置きます。ファイルの先頭には、<code>sum</code> と <code>sum-append</code> が使うものをインポートする次の行を書きます：</p>
+
+<pre class="antt" file="src/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>まだ AnTT 単体を持っていない場合は、<code>antt</code> フォルダで <code>cargo build --release -p antt</code> を実行してください。これで <code>antt</code> というプログラムが <code>ANTT/target/release</code> フォルダに作られます。（Rattle 全体のビルドでは別の場所に置かれます。）実行するコマンドは <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code> です。</p>
+</aside>
+
+<quiz>
+<question>帰納法の証明のステップで、補題自身を呼び出すと何が得られますか？</question>
+<wrong>同じリストについての事実（これはごまかしになる）</wrong>
+<right>より短いリストについての事実</right>
+<wrong>空リスト</wrong>
+<why>呼び出しはより小さい値に対するものでなければなりません。ここでは <code>x ∷ xs</code> ではなく <code>xs</code> です。小さくなっていない値に対して自分自身を呼び出す証明は、AnTT が拒否します。</why>
+</quiz>

@@ -1,0 +1,95 @@
+<p class="goal">responder al menos 12 de 15 preguntas sin mirar atrás.</p>
+
+<p>Tómate tu tiempo. Comprueba cada respuesta sobre la marcha. Tu puntuación está al final.</p>
+
+<quiz final>
+<question>¿Qué te dice una demostración en Rattle que un test no puede decirte?</question>
+<wrong>Que el programa es rápido</wrong>
+<wrong>Que el contrato es el correcto</wrong>
+<right>Que una promesa se cumple para cualquier entrada</right>
+<why>Un test cubre las entradas que probaste. Ni una demostración ni un test pueden decir si pediste lo correcto.</why>
+
+<question>¿Qué pasa con <code>requires { n &lt; 100 }</code> en el programa terminado?</question>
+<wrong>Se convierte en un <code>if</code> que detiene el programa cuando <code>n</code> es demasiado grande.</wrong>
+<right>Nada. Se demostró en cada llamada durante la compilación.</right>
+<wrong>Se convierte en un aviso en un archivo de registro y el programa sigue.</wrong>
+<why>Los contratos no existen en tiempo de ejecución.</why>
+
+<question>En un contrato, <code>items</code> es un <code>&amp;mut Vec&lt;u32&gt;</code>. ¿Cómo escribes su longitud después de la llamada?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> es antes y <code>new</code> es después, para un <code>&amp;mut</code>. <code>now</code> es para un <code>&amp;</code> normal.</why>
+
+<question>En un contrato, ¿cuánto es <code>4 - 9</code> para números naturales?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>Un error</wrong>
+<why>La resta se detiene en 0. Es una trampa clásica.</why>
+
+<question>¿Qué marca necesitas para asegurarte de que una función termina y vuelve?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Solo <code>#[total]</code> dice que termina. <code>#[never_panics]</code> todavía permite un bucle infinito.</why>
+
+<question>¿Cómo escribes <code>f(a + 1, b)</code> en AnTT?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>Las entradas siguen a la función separadas por espacios, y los operadores necesitan espacios alrededor.</why>
+
+<question>Escribiste <code>pub larger : …</code> en tus especificaciones y las demostraciones no pueden ver dentro. ¿Qué falta?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> crea una definición que las demostraciones pueden abrir en todas partes.</why>
+
+<question>¿Qué hay en <code>known</code>?</question>
+<right>Los hechos que se cumplen en ese punto del código</right>
+<wrong>Todos los lemas que ha demostrado la biblioteca</wrong>
+<wrong>Tus propios invariantes y nada más</wrong>
+<why>Contiene los <code>requires</code>, las ramas tomadas y las promesas de las funciones que se llamaron.</why>
+
+<question>Un bucle multiplica <code>result</code> por <code>base</code> y va bajando <code>n</code> hasta 0. ¿Cuál es un buen invariante si la meta es <code>base</code> elevado a <code>start</code>?</question>
+<wrong><code>result</code> es igual a <code>base</code> elevado a <code>start</code> en cada vuelta del bucle</wrong>
+<wrong><code>n</code> se hace más pequeño en cada vuelta y <code>result</code> crece o se queda igual</wrong>
+<right><code>result</code> multiplicado por <code>base</code> elevado a <code>n</code> es igual a <code>base</code> elevado a <code>start</code></right>
+<why>Lo que tenemos, combinado con lo que queda por hacer, es la respuesta final. Otra vez el tarro de monedas.</why>
+
+<question>¿Qué es una medida?</question>
+<right>Un número natural que se hace más pequeño en cada vuelta de un bucle</right>
+<wrong>El tiempo máximo que puede tardar un bucle en terminar</wrong>
+<wrong>El número de metas que un bucle añade a la demostración</wrong>
+<why>Muestra que el bucle tiene que terminar.</why>
+
+<question>Un struct tuyo sale de ámbito en Rattle puro y la compilación falla. ¿Cuál es el arreglo habitual?</question>
+<wrong>Añadir <code>#[total]</code></wrong>
+<wrong>Añadir <code>unsafe</code></wrong>
+<right>Añadir <code>#[derive(Drop)]</code></right>
+<why>Tus propios tipos son lineales por defecto, así que no pueden simplemente perderse.</why>
+
+<question>¿Quién tiene que demostrar el invariante de un tipo?</question>
+<wrong>El código que lee o imprime un valor</wrong>
+<right>El código que crea o cambia un valor</right>
+<wrong>El código que recibe un valor de quien lo llama</wrong>
+<why>Por eso quienes lo leen pueden fiarse de él.</why>
+
+<question>¿Qué hace Rattle puro con <code>a[i]</code> si <code>i</code> es inválido en tiempo de ejecución?</question>
+<wrong>Entra en pánico y te dice la línea donde ocurrió.</wrong>
+<wrong>Devuelve 0 o un valor vacío del tipo correcto.</wrong>
+<right>No hace ninguna comprobación, porque una demostración probó que no puede pasar.</right>
+<why>Por eso también son peligrosas las compilaciones sin demostrar.</why>
+
+<question>¿Cuál de estas cosas <em>no</em> se demuestra, sino que se da por fiable?</question>
+<wrong>El cuerpo de cada función que escribes</wrong>
+<right>El front-end, que lee tu código fuente</right>
+<wrong>Lo que dice el borrow checker sobre tu código</wrong>
+<why>Se confía en el front-end y tiene fallos conocidos. Los resultados del borrow checker los comprueba AnTT.</why>
+
+<question>Tu crate pasa. ¿Cuál es el mejor último paso?</question>
+<right>Romper el código a propósito y comprobar que la compilación falla.</right>
+<wrong>Borrar las demostraciones, porque el programa ya no las necesita.</wrong>
+<wrong>Añadir las metas difíciles como axiomas para que la compilación sea más rápida.</wrong>
+<why>Si el código roto sigue pasando, el contrato no dice suficiente.</why>
+</quiz>

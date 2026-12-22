@@ -1,0 +1,61 @@
+<p class="goal">utiliser le dialecte Rust et dire exactement ce qu’il prouve.</p>
+
+<p>Tu n’es pas obligé de commencer par des preuves. Rattle propose un mode appelé le <strong>dialecte Rust</strong>. Tu l’actives de deux façons :</p>
+
+<ul>
+<li>en plaçant <code>#![dialect(Rust)]</code> en haut d’un fichier <code>.rt</code>, ou</li>
+<li>en nommant le fichier <code>.rs</code>.</li>
+</ul>
+
+<p>Dans ce mode, tu écris du Rust ordinaire et Rattle prouve qu’il offre la sûreté mémoire, en général sans ton aide. Voici une fonction tirée d’un des programmes de test du dépôt. Elle n’a ni contrat ni preuve :</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Elle prend un mot, ne garde que les lettres et les met en minuscules.</p>
+
+<h2>Comment cela peut-il marcher sans preuves ?</h2>
+
+<p>Le dialecte ajoute des vérifications effectuées pendant l’exécution du programme. Rattle pur n’en ajoute aucune.</p>
+
+<table>
+<tr><th>Ce qui peut mal tourner</th><th>Dans le dialecte Rust</th><th>En Rattle pur</th></tr>
+<tr><td>Une somme est trop grande pour son type</td><td>Le programme panique</td><td>Tu prouves que cela ne peut pas arriver</td></tr>
+<tr><td>Un indice dépasse la fin</td><td>Le programme panique</td><td>Tu prouves que cela ne peut pas arriver</td></tr>
+<tr><td>Un nombre entier ne tient pas dans <code>as u8</code></td><td>Les bits en trop sont coupés</td><td>Tu prouves qu’il tient</td></tr>
+<tr><td>Un calcul décimal donne NaN (« pas un nombre »)</td><td>C’est autorisé</td><td>Tu prouves que cela ne peut pas arriver</td></tr>
+<tr><td>Une valeur sort de portée</td><td>Elle est nettoyée</td><td>Seulement si son type l’autorise. Voir le <a href="#linear-types">chapitre 9</a>.</td></tr>
+</table>
+
+<p><strong>Paniquer</strong> signifie arrêter tout le programme sur-le-champ parce que quelque chose ne va pas. C’est gênant, mais c’est <em>sûr</em>. Le programme ne lit jamais une zone mémoire qu’il ne devrait pas lire.</p>
+
+<aside class="warn">
+<p class="lead">Sûr ne veut pas dire juste</p>
+<p>Le dialecte ne prouve que la sûreté. Ton programme peut encore paniquer, tourner à l’infini ou afficher une mauvaise réponse.</p>
+</aside>
+
+<h2>Et pour la suite</h2>
+
+<p>Les deux modes peuvent s’appeler mutuellement. Tu peux donc importer un petit programme Rust, souvent avec peu de modifications, puis basculer une fonction importante à la fois en Rattle pur, avec un vrai contrat. Tous les programmes Rust ne fonctionneront pas : certaines fonctionnalités manquent, ainsi que des parties de la bibliothèque standard et tous les paquets externes.</p>
+
+<p>Une règle à retenir : un fichier <code>.rs</code> ne peut pas contenir de contrats. Renomme-le en <code>.rt</code> et ajoute <code>#![dialect(Rust)]</code> lorsque tu veux en écrire un.</p>
+
+<quiz>
+<question>Dans le dialecte Rust, on utilise <code>items[10]</code> sur une liste de 3 éléments. Que se passe-t-il ?</question>
+<wrong>La compilation échoue avec un objectif ouvert.</wrong>
+<right>Le programme panique lorsqu’il atteint cette ligne.</right>
+<wrong>Le programme lit ce qui se trouve par hasard en mémoire.</wrong>
+<why>Le dialecte vérifie les indices pendant l’exécution du programme. En Rattle pur, la compilation échouerait, car tu ne pourrais pas prouver que 10 est dans les limites.</why>
+
+<question>Rattle accepte ton programme dans le dialecte Rust. Qu’est-ce qui a été prouvé ?</question>
+<right>Il ne comporte aucun comportement indéfini.</right>
+<wrong>Il ne panique jamais.</wrong>
+<wrong>Il affiche la bonne réponse.</wrong>
+<why>Seulement la sûreté mémoire. Pour tout le reste, il faut un contrat.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">값의 소유자가 누구인지, 언제 <code>&amp;</code>나 <code>&amp;mut</code>가 필요한지 구분할 수 있어요.</p>
+
+<p>이것은 다른 대부분의 언어에는 없는 Rust만의 핵심 개념이에요. Rattle도 이 개념을 그대로 사용해요.</p>
+
+<p><strong>모든 값에는 단 한 명의 소유자가 있어요.</strong> <code>String</code>이나 리스트 같은 값을 함수에 넘기면 소유권까지 함께 넘어가서, 그 뒤에는 더 이상 원래 값을 쓸 수 없어요. 숫자처럼 작은 값은 예외예요. 복사되어 넘어가므로 원래 값을 계속 쓸 수 있어요.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust는 이 프로그램을 거부해요. <code>shout(name)</code>이 문자열을 넘겨줘 버렸기 때문에 마지막 줄에는 출력할 값이 남아 있지 않아요.</p>
+
+<h2>대신 빌려주기</h2>
+
+<p>대부분의 경우 값을 넘겨주기보다 잠깐 빌려주고 싶을 뿐이에요. 이것을 <strong>빌림</strong>이라고 하며, 두 가지 종류가 있어요.</p>
+
+<ul>
+<li><code>&amp;</code>는 값을 <strong>보기만</strong> 하게 해요. 동시에 여러 사람에게 빌려줄 수 있어요.</li>
+<li><code>&amp;mut</code>는 값을 <strong>바꿀 수</strong> 있게 해요. 한 번에 한 명에게만 빌려줄 수 있고, 그동안 다른 사람은 볼 수도 없어요.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>종이 문서를 떠올려 보세요. 여러 사람이 동시에 읽을 수는 있어요. 하지만 누군가 문서를 고치고 있다면 그 사람만 혼자 가지고 있어야 해요.</p>
+
+<h2>이 규칙이 증명에 도움이 되는 이유</h2>
+
+<p><code>&amp;mut</code>를 쥐고 있는 동안에는 다른 누구도 그 값을 바꿀 수 없어요. 그래서 Rattle이 여러분의 함수에 대해 무언가를 증명할 때 프로그램의 나머지 부분을 걱정하지 않아도 돼요. 메모리에 관한 대부분의 사실이 여러분의 도움 없이도 증명되는 이유가 바로 이것이에요.</p>
+
+<quiz>
+<question>함수가 리스트를 제자리에서 정렬해야 해요. 리스트를 어떻게 받아야 할까요?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>로 받고 아무것도 돌려주지 않기</wrong>
+<why>정렬은 리스트를 바꾸므로 함수에 <code>&amp;mut</code>가 필요해요. <code>&amp;</code>로는 보기만 할 수 있어요. 리스트의 소유권을 가져가고 아무것도 돌려주지 않으면 호출한 쪽은 리스트를 잃어버려요.</why>
+</quiz>

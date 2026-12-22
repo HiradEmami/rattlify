@@ -1,0 +1,34 @@
+<p class="goal">een werkende compiler hebben in <code>build/rattle</code>.</p>
+
+<p>Haal eerst de repository op:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Ja, twee keer <code>rattle</code>. De repository bestaat uit drie delen: <code>rattle/</code> is de taal, <code>antt/</code> is de bewijsassistent en <code>x86-model/</code> beschrijft de processor.</p>
+
+<p>Voer nu deze twee regels uit vanuit die binnenste map:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Laat het daarna een paar uur met rust. <strong>Het kan een uur stil blijven en toch helemaal goed gaan.</strong> Er wordt ook een melding geprint dat sommige functies niet gecompileerd zijn; dat kan geen kwaad.</p>
+
+<p>Als het klaar is, staat de compiler in <code>build/rattle</code>.</p>
+
+<h2>Als er iets misgaat</h2>
+
+<ul>
+<li><strong>Het stopt met een foutmelding over te weinig geheugen.</strong> De build heeft 32 GB nodig. Sluit andere programma's af of gebruik een grotere machine.</li>
+<li><strong>Een hulpmiddel wordt niet gevonden.</strong> Controleer of <code>gcc</code>, <code>bazel</code> en <code>rustup</code> in dezelfde terminal werken.</li>
+<li><strong>Je hebt de eigen code van de compiler aangepast.</strong> Voer <code>./bootstrap.sh build/rattle</code> uit. Dat begint vanaf de compiler die je al hebt en duurt ongeveer 45 minuten.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Wil je alleen bewijzen uitproberen?</p>
+<p>AnTT werkt ook zonder de rest. Je bouwt het in ongeveer 15 minuten met <code>cargo build --release -p antt</code> in de map <code>antt</code>, en dat vereist ongeveer 9 GB geheugen. Hoofdstuk 5 en 8 hebben oefeningen waarvoor je alleen AnTT nodig hebt.</p>
+</aside>

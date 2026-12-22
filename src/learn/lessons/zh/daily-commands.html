@@ -1,0 +1,43 @@
+<p class="goal">为当前任务选择合适的命令。</p>
+
+<p>完整构建会在每次修改后重新证明整个 crate。开发时这样做太慢了，因此有一些更轻量的命令。</p>
+
+<p>下表中，<code>PACKAGE</code> 是 crate 所在的文件夹，<code>NAME</code> 是它 Bazel 文件里的名字。因此对于上一节课的 crate，第一条命令是 <code>bazel run //hello:hello.dev</code>。请在包含 <code>MODULE.bazel</code> 的文件夹中运行它。</p>
+
+<table>
+<tr><th>命令</th><th>作用</th><th>它承诺什么</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>只重新检查你改动过的部分，并显示未关闭的目标</td><td>不做最终保证</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>同上，但只检查名字以 <code>PREFIX</code> 开头的函数</td><td>不做最终保证</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>证明全部内容</td><td><strong>真正的结果</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>检查你的 <code>#[test]</code> 函数</td><td>不做最终保证</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>跳过所有证明，并且无需 Bazel 就能运行</td><td>什么都不承诺</td></tr>
+</table>
+
+<p>比较好的工作节奏是这样的：</p>
+
+<ol>
+<li>修改代码，然后运行 <code>.dev</code>。不断重复，直到没有未关闭的目标。</li>
+<li>运行 <code>bazel build</code>。只有这时，程序才真正通过了证明。</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">未证明的构建真的不安全</p>
+<p>在普通 Rust 中，安全代码在任何构建模式下都保持安全。Rattle 不一样。纯 Rattle 在运行时<em>没有</em>溢出或越界索引检查，因为这些本该由证明来排除。所以如果你跳过了证明，哪怕代码里没有任何 <code>unsafe</code>，也有可能破坏内存。</p>
+</aside>
+
+<h2>Bazel 文件中的设置</h2>
+
+<table>
+<tr><th>你写的设置</th><th>得到的效果</th></tr>
+<tr><td><code>o3 = True</code></td><td>优化后的程序</td></tr>
+<tr><td><code>proved = False</code></td><td>不为这个 crate 及其依赖执行证明。已验证的 crate 不能依赖它。</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>允许使用你列出的公理。<a href="#axioms-and-ffi">后文会详细介绍</a>。</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> 显示没有未关闭的目标了，这就大功告成了吗？</question>
+<wrong>是的，这个 crate 已经验证完成了。</wrong>
+<right>还没有，需要运行 <code>bazel build</code> 才能得到真正的结果。</right>
+<wrong>还没有，你必须先用 <code>--unproved</code> 运行程序。</wrong>
+<why><code>.dev</code> 是为了开发速度设计的，它本身也会说明自己不给出最终结论。只有正常构建才会检查一切。</why>
+</quiz>

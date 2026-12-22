@@ -1,0 +1,53 @@
+<p class="goal">een hardnekkig doel stap voor stap rustig sluiten.</p>
+
+<p>Een open doel is geen mislukking. Het is de normale toestand terwijl je werkt. Hier is een vaste aanpak daarvoor.</p>
+
+<h2>1. Lees het doel en zeg het in gewone woorden</h2>
+
+<p>“Het resultaat moet gelijk zijn aan de teller.” “Deze som moet in een <code>u32</code> passen.”</p>
+
+<h2>2. Vraag je af of het waar is</h2>
+
+<p>Lees de feiten die erbij staan afgedrukt. Zou je het doel op papier geloven op basis van deze feiten alleen?</p>
+
+<h2>3a. Zo niet, zoek uit wat er ontbreekt</h2>
+
+<table>
+<tr><th>Het ontbrekende feit gaat over…</th><th>Zet het in…</th></tr>
+<tr><td>iets vóór een lus of uit een eerdere ronde</td><td>de invariant van de lus</td></tr>
+<tr><td>het resultaat van een functie die je aanroept</td><td>de <code>ensures</code> van die functie</td></tr>
+<tr><td>een invoerwaarde</td><td>je eigen <code>requires</code></td></tr>
+<tr><td>een waarde van je eigen type</td><td>de invariant van het type</td></tr>
+</table>
+
+<p>En soms ontbreekt er geen feit. Dan klopt de code niet en heb je zojuist een bug gevonden zonder iets uit te voeren.</p>
+
+<h2>3b. Als het wel waar is, help de tactiek</h2>
+
+<ul>
+<li>Voeg een lemma toe aan de verzameling van de standaardtactiek.</li>
+<li>Splits in gevallen, als de code vertakkingen heeft.</li>
+<li>Vermeld het tussenliggende feit met <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Lees de getallen</h2>
+
+<p>Wanneer <code>omega</code> of <code>grind_qf</code> faalt, drukt het vaak waarden af waarvoor het doel onwaar is. Vul die in gedachten in je functie in.</p>
+
+<ul>
+<li><strong>Kunnen deze waarden echt voorkomen?</strong> Dan heb je een bug, of je contract vraagt te weinig.</li>
+<li><strong>Zijn ze onmogelijk?</strong> Dan ontbreekt er een feit dat ze uitsluit.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Houd jezelf niet voor de gek</p>
+<p>Er zijn manieren om een doel te laten verdwijnen: een zwakkere belofte, een sterkere <code>requires</code>, of <code>proved = False</code>. Elk daarvan verandert <em>wat er over je programma wordt bewezen</em>. Met <code>proved = False</code> wordt er niets meer bewezen. Doe dit alleen als dat echt is wat je wilt.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> drukt <code>count = 900, length = 3</code> af voor een open doel. Een teller van 900 bij 3 elementen is in jouw lus onmogelijk. Wat betekent dat?</question>
+<right>Het bewijs weet niet dat <code>count</code> hoogstens gelijk is aan de lengte. Voeg dat toe aan de invariant.</right>
+<wrong>De code bevat een bug. Ergens loopt <code>count</code> echt op tot 900 voor een lijst van 3.</wrong>
+<wrong><code>omega</code> maakte een fout. Gebruik <code>grind</code> voor dit doel, want dat weet meer over lijsten.</wrong>
+<why>Jij weet dat het onmogelijk is, maar niemand heeft het aan het bewijs verteld.</why>
+</quiz>

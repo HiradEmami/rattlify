@@ -1,0 +1,80 @@
+<p class="goal">задать типу правило, которое всегда выполняется, и простое значение для контрактов.</p>
+
+<p>Некоторые правила относятся к самому типу, а не к одной конкретной функции. «Начало диапазона никогда не больше его конца». «Это число всегда чётное». Можно было бы повторять правило в каждом контракте, но лучше записать его один раз — прямо в типе.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Инвариант</h2>
+
+<p><code>ghost even: { … }</code> выглядит как поле, но это <strong>инвариант типа</strong>. <code>ghost</code> означает, что он существует только для доказательств и не занимает память.</p>
+
+<ul>
+<li><strong>Если ты создаёшь или изменяешь</strong> значение <code>Even</code>, ты обязан доказать, что <code>n</code> чётное.</li>
+<li><strong>Если ты получаешь</strong> значение <code>Even</code>, факт чётности <code>n</code> достаётся тебе бесплатно. Rattle узнаёт об этом, когда твой код обращается к полю <code>n</code>. Коду, который не видит <code>n</code>, понадобится условие <code>ensures</code>, сообщающее об этом.</li>
+</ul>
+
+<h2>Модель</h2>
+
+<p>Модель объясняет, что значение <em>означает</em>, и скрывает, как оно хранится. Строка <code>Value = { ℕ }</code> говорит: «в контрактах <code>Even</code> — это просто число». Следующая строка описывает, как получить это число из полей структуры.</p>
+
+<p>Именно поэтому контракт функции <code>new</code> может писать <code>result ≡ 0</code>, хотя на самом деле возвращается структура.</p>
+
+<p>Для <code>Even</code> это просто небольшое удобство. Для более крупных типов именно модель делает контракты читаемыми. У дерева поиска моделью может быть «множество чисел». Тогда контракт метода <code>insert</code> говорит о множествах, и снаружи никому не нужно знать, что внутри дерево.</p>
+
+<h2>Инварианты окупаются</h2>
+
+<p>Здесь правило задано для одного из вариантов перечисления. Посмотри на метод <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Для вычитания нужно доказательство, что результат не уйдёт ниже нуля. Здесь не нужны ни <code>requires</code>, ни тесты, потому что в каждом <code>Span</code> уже гарантировано <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Кто должен доказывать инвариант типа?</question>
+<wrong>Весь код, который читает значение этого типа</wrong>
+<wrong>Никто, потому что инвариант — это допущение</wrong>
+<right>Код, который создаёт или изменяет значение этого типа</right>
+<why>Читатели получают этот факт бесплатно, потому что каждый писатель обязан был его доказать.</why>
+
+<question>Что видит вызывающий код, когда читает контракт из примера выше, где упоминается <code>Even</code>?</question>
+<right>Натуральное число</right>
+<wrong>Структуру с полем <code>n</code></wrong>
+<wrong>Байты в памяти</wrong>
+<why>Именно это задаёт модель строкой <code>Value = { ℕ }</code>.</why>
+</quiz>

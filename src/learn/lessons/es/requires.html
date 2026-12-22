@@ -1,0 +1,43 @@
+<p class="goal">usar una precondición y saber quién tiene que demostrarla.</p>
+
+<p>Algunas funciones solo funcionan para ciertas entradas. <code>requires</code> dice cuáles. Este ejemplo es de las pruebas del repositorio:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>En palabras: «Para llamar a <code>pick</code>, debes dar un índice que esté dentro de la lista.» <code>length all.now</code> es la longitud de la lista. Conocerás <code>.now</code> en la siguiente lección.</p>
+
+<p>Ahora el trabajo se divide en dos:</p>
+
+<ul>
+<li><strong>Dentro de <code>pick</code>,</strong> puedes dar por hecho que <code>index</code> está dentro del rango. Así que <code>all[index]</code> está bien.</li>
+<li><strong>Todo el que llame a <code>pick</code></strong> tiene que demostrar que su índice está dentro del rango.</li>
+</ul>
+
+<h2>No se comprueba en tiempo de ejecución</h2>
+
+<p>En muchos lenguajes escribirías una comprobación que detiene el programa cuando la entrada es mala. <code>requires</code> es diferente. Nada la comprueba en tiempo de ejecución, porque cada llamante verificado ya la ha demostrado.</p>
+
+<aside class="warn">
+<p class="lead">Llamantes que no están verificados</p>
+<p>Si código sin demostraciones llama a <code>pick</code> con un índice erróneo, nada lo detiene y el programa podría leer memoria que no debe. Por eso un <code>requires</code> solo te protege si todo el código que llama a la función también está verificado. Un crate verificado no tiene permitido depender de uno sin demostrar, pero un crate sin demostrar sí puede llamar al tuyo.</p>
+</aside>
+
+<h2>Pide poco, promete mucho</h2>
+
+<p>Un <code>requires</code> débil es fácil de llamar. Un <code>ensures</code> fuerte resulta útil para quienes llaman. Si te encuentras pidiendo cada vez más cosas en <code>requires</code>, puede que la función esté haciendo demasiado.</p>
+
+<p>También hay una trampa. Si pides algo <em>imposible</em>, como <code>requires { 2 &lt; 1 }</code>, entonces puedes demostrar cualquier cosa dentro de la función. Nadie podrá llamarla nunca, así que la demostración no vale nada. Si una demostración difícil se vuelve fácil de repente, revisa tu <code>requires</code>.</p>
+
+<quiz>
+<question>Se llama a <code>pick</code> con un índice que viene del usuario. ¿Dónde debe ir la comprobación?</question>
+<wrong>Dentro de <code>pick</code>, con un pánico cuando el índice sea demasiado grande</wrong>
+<wrong>En ningún sitio, porque Rattle comprueba cada índice mientras el programa se ejecuta</wrong>
+<right>En quien llama, con un <code>if index &lt; items.len()</code> antes de la llamada</right>
+<why>Quien llama tiene que demostrar el <code>requires</code>. Un <code>if</code> le da ese hecho: dentro del <code>if</code>, Rattle sabe que el índice está dentro del rango.</why>
+</quiz>

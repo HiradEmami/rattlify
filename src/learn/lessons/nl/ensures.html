@@ -1,0 +1,36 @@
+<p class="goal">een belofte schrijven over het resultaat van een functie.</p>
+
+<p>Vanaf hier gebruiken we <strong>gewoon Rattle</strong>, dat wil zeggen een <code>.rt</code>-bestand zonder <code>#![dialect(Rust)]</code>.</p>
+
+<p><code>ensures</code> staat na de kopregel van de functie en vóór de body. Het zegt wat er waar is wanneer de functie terugkeert.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Drie regels verklaren het meeste van wat je zult zien:</p>
+
+<ol>
+<li><strong>Het gaat alleen over wat er gebeurt als de functie terugkeert.</strong> Een functie die eindeloos blijft draaien houdt elke <code>ensures</code>-belofte, omdat ze nooit bij het punt komt waarop de belofte telt. Om dat uit te sluiten, zie <a href="#marks">Panics en eindeloze lussen</a>.</li>
+<li><strong>Het gebruikt echte wiskunde.</strong> In het contract is <code>n + 10</code> gewoon optellen op natuurlijke getallen. Dat kan geen overflow krijgen. Alleen de <code>+</code> in de body kan dat.</li>
+<li><strong>Het kan geen Rattle-functies aanroepen.</strong> Het contract mag alleen AnTT-definities gebruiken, zoals die in je map <code>specs</code>.</li>
+</ol>
+
+<p>De tweede regel is wat contracten eerlijk maakt. Het contract zegt wat het antwoord <em>zou moeten</em> zijn, in een wereld zonder grenzen. De code moet met die grenzen leven en toch daar uitkomen.</p>
+
+<aside class="note">
+<p class="lead">De body van een functie is privé</p>
+<p>Wanneer een andere functie <code>add_ten</code> aanroept, ziet haar bewijs alleen het contract. Het kijkt nooit in de body. Je kunt de body dus herschrijven zoals je wilt, en zolang het contract blijft gelden, gaat geen enkel ander bewijs kapot. Het betekent ook dat alles wat je vergeet te beloven onbekend blijft voor je aanroepers.</p>
+</aside>
+
+<quiz>
+<question>Een functie heeft helemaal geen contract. Wat bewijst Rattle erover?</question>
+<right>Dat ze geen ongedefinieerd gedrag heeft</right>
+<wrong>Niets, totdat je er een schrijft</wrong>
+<wrong>Dat ze de juiste waarde teruggeeft</wrong>
+<why>Geheugenveiligheid wordt altijd bewezen. Zonder contract kan de functie nog steeds in panic gaan of nooit terugkeren, en aanroepers weten niets over het resultaat.</why>
+</quiz>

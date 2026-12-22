@@ -1,0 +1,51 @@
+<p class="goal">voorspellen of een waarde uit scope mag gaan.</p>
+
+<p>Een variabele bestaat tot het einde van het blok <code>{ … }</code> waarin hij is gemaakt. Op dat moment <strong>gaat hij uit scope</strong>. In Rust kun je de waarde dan vergeten, omdat Rust die opruimt. In gewoon Rattle <strong>mag dat niet, tenzij het type het toestaat</strong>.</p>
+
+<table>
+<tr><th>Soort</th><th>Hoe je het krijgt</th><th>Wat je met een waarde mag doen</th></tr>
+<tr><td><strong>Lineair</strong></td><td>De standaard voor je eigen types</td><td>Precies één keer opgebruiken. Kwijtraken is een fout.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Uit scope laten gaan. Het wordt opgeruimd, net als in Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Een <code>Copy</code>-type, zoals elk getal</td><td>Zo vaak kopiëren als je wilt, en weer vergeten.</td></tr>
+</table>
+
+<h2>Waarom zou je lineair willen?</h2>
+
+<p>Omdat sommige dingen niet vergeten mogen worden. Denk aan een kaartje dat moet worden ingeleverd, of een betaling die moet worden afgerond of geannuleerd. Met een lineair type herinnert de compiler je daaraan. Het is net een bibliotheekboek: je kunt het houden, uitlenen of terugbrengen, maar je kunt niet doen alsof je het nooit hebt gehad.</p>
+
+<h2>De foutmelding die je zult zien</h2>
+
+<p>Dit is de eigen melding van de compiler, uit zijn tests:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>De functie neemt een waarde aan en stopt dan. De waarde gaat dus verloren. De melding zegt ook wat je moet doen:</p>
+
+<ul>
+<li><strong>Geef hem door.</strong> Geef hem terug, of geef hem aan iemand anders.</li>
+<li><strong>Leid <code>Drop</code> af,</strong> als het je eigen type is en het prima is om het te vergeten.</li>
+<li><strong>Voeg een bound toe,</strong> als het type een <code>T</code> is, die voor elk willekeurig type staat: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. Het stuk <code>T: Drop</code> heet een <strong>bound</strong>. Het zegt dat elk type mag, zolang het maar gedropt kan worden.</li>
+</ul>
+
+<p>Voor de meeste van je structs werkt de tweede optie prima:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Je schrijft <code>struct Point { x: u32, y: u32 }</code> in gewoon Rattle, en een functie maakt er een aan en negeert die. Wat gebeurt er?</question>
+<wrong>Hij wordt aan het einde opgeruimd, net als in Rust.</wrong>
+<right>De build faalt, omdat <code>Point</code> lineair is.</right>
+<wrong>Het programma krijgt een panic aan het einde van de functie.</wrong>
+<why>Je eigen types zijn lineair, tenzij je iets anders aangeeft. Voeg <code>#[derive(Drop)]</code> toe, en het werkt zoals in Rust. In het Rust-dialect gebeurt dat vanzelf.</why>
+</quiz>

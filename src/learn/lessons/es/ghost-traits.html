@@ -1,0 +1,45 @@
+<p class="goal">leer un trait que promete algo sobre todas sus implementaciones.</p>
+
+<p>Un <strong>trait</strong> es una lista de métodos que un tipo puede ofrecer, como una interfaz en otros lenguajes. En Rattle, un trait también puede decir qué <em>significan</em> sus métodos.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>El trait tiene un <strong>miembro fantasma</strong>, <code>value</code>. Es una función matemática que va del tipo a un número.</li>
+<li>El método <code>score</code> promete devolver exactamente ese número.</li>
+<li>Cada tipo que implementa el trait dice cuál es su propio <code>value</code>. Para una carta, es su rango.</li>
+</ul>
+
+<p>Ahora puedes escribir código que funcione para <em>cualquier cosa</em> con una puntuación, y demostrarlo una sola vez. No sabes cuál es la puntuación, pero sabes que <code>score()</code> la devuelve.</p>
+
+<h2>¿Dónde van las cláusulas?</h2>
+
+<p>En el trait. Un <code>impl</code> de un trait no puede añadir sus propios <code>requires</code> o <code>ensures</code>. Sí puede añadir marcas que digan cuándo termina el método y qué puede hacer, como <code>#[total]</code> o <code>#[unconfined]</code>. Si dos tipos necesitan prometer cosas distintas, pon un miembro fantasma en el trait y deja que cada tipo lo rellene.</p>
+
+<h2>Leyes</h2>
+
+<p>Algunos traits traen reglas consigo. Si escribes tu propia comparación con <code>Ord</code>, debes demostrar que tiene sentido: si <code>a</code> es como mucho <code>b</code>, y <code>b</code> es como mucho <code>c</code>, entonces <code>a</code> es como mucho <code>c</code>. Ordenar depende de reglas así, y en la mayoría de los lenguajes nadie las comprueba.</p>
+
+<quiz>
+<question>Un tipo nuevo implementa <code>Score</code>, pero su método <code>score</code> devuelve un número equivocado. ¿Qué ocurre?</question>
+<wrong>La compilación pasa, y el fallo solo aparece cuando alguien se da cuenta.</wrong>
+<right>La compilación falla, porque el método no cumple el <code>ensures</code> del trait.</right>
+<wrong>El <code>value</code> del trait cambia para que coincida con lo que devuelve <code>score</code>.</wrong>
+<why>La implementación tiene que demostrar la promesa del trait con su propio <code>value</code>.</why>
+</quiz>

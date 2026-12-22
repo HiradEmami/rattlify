@@ -1,0 +1,80 @@
+<p class="goal">타입에 항상 성립하는 규칙을 달고, 계약에서 쓸 간단한 값을 정하기.</p>
+
+<p>어떤 규칙은 함수 하나가 아니라 타입 자체에 속해요. “구간의 시작은 끝보다 뒤에 오지 않는다.” “이 숫자는 항상 짝수다.” 이런 규칙을 계약마다 반복해서 쓸 수도 있지만, 타입에 한 번만 적어 두는 편이 훨씬 좋아요.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>불변식</h2>
+
+<p><code>ghost even: { … }</code>는 필드처럼 보이지만 <strong>타입 불변식</strong>이에요. <code>ghost</code>는 증명에만 존재한다는 뜻이라서 메모리를 전혀 차지하지 않아요.</p>
+
+<ul>
+<li><strong>값을 만들거나 바꿀 때는</strong> <code>Even</code>의 <code>n</code>이 짝수임을 증명해야 해요.</li>
+<li><strong>값을 건네받을 때는</strong> <code>Even</code>의 <code>n</code>이 짝수라는 사실을 공짜로 얻어요. 코드에서 필드 <code>n</code>을 사용할 때 Rattle이 이 사실을 알게 돼요. <code>n</code>을 볼 수 없는 코드에는 이 사실을 알려 주는 <code>ensures</code>가 필요해요.</li>
+</ul>
+
+<h2>모델</h2>
+
+<p>모델은 값이 무엇을 <em>뜻하는지</em> 말해 주고, 값이 어떻게 저장되는지는 감춰 줘요. <code>Value = { ℕ }</code>은 “계약에서 <code>Even</code>은 그냥 숫자 하나다”라는 뜻이에요. 그다음 줄은 필드에서 그 숫자를 어떻게 꺼내는지 알려 줘요.</p>
+
+<p>그래서 실제로는 구조체를 돌려주는데도 <code>new</code>의 계약에 <code>result ≡ 0</code>이라고 쓸 수 있어요.</p>
+
+<p><code>Even</code>에서는 소소한 편리함 정도지만, 더 큰 타입에서는 모델을 써야 계약을 읽기 쉬워져요. 예를 들어 탐색 트리의 모델을 “숫자들의 집합”으로 둘 수 있어요. 그러면 <code>insert</code>는 집합에 대한 계약을 갖게 되고, 바깥에서는 안에 트리가 있다는 사실을 알 필요가 없어요.</p>
+
+<h2>불변식이 주는 보상</h2>
+
+<p>여기서는 열거형의 한 가지 경우에만 규칙을 달았어요. <code>width</code>를 보세요.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>뺄셈을 하려면 결과가 0보다 작아지지 않는다는 증명이 필요해요. 여기서는 <code>requires</code>도 검사 코드도 필요 없어요. 모든 <code>Span</code>이 이미 <code>low ≤ high</code>를 만족하니까요.</p>
+
+<quiz>
+<question>타입의 불변식은 누가 증명해야 하나요?</question>
+<wrong>그 타입의 값을 읽는 모든 코드</wrong>
+<wrong>불변식은 가정이므로 아무도 증명하지 않음</wrong>
+<right>그 타입의 값을 만들거나 바꾸는 코드</right>
+<why>값을 쓰는 모든 코드가 이미 증명해 두었기 때문에, 읽는 쪽은 그 사실을 공짜로 얻어요.</why>
+
+<question>위 코드에서 <code>Even</code>을 언급하는 계약을 읽을 때 호출하는 쪽에는 무엇이 보이나요?</question>
+<right>자연수 하나</right>
+<wrong>필드 <code>n</code>을 가진 구조체</wrong>
+<wrong>메모리 속 바이트들</wrong>
+<why>모델에서 <code>Value = { ℕ }</code>으로 그렇게 정했기 때문이에요.</why>
+</quiz>

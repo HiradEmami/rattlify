@@ -1,0 +1,45 @@
+<p class="goal">在函数中间插入一个有帮助的事实。</p>
+
+<p>有时候，好几个目标都需要同一条小事实。可以用 <code>prove!</code> 把它直接写进函数体里。下面这段来自编译器的测试：</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>它会增加一个名为 <code>prove</code> 的目标。一旦这个目标被证明，后面的所有目标都可以通过 <code>known.prove</code> 使用它。在这里，<code>+</code> 需要知道相加的结果能放进 <code>u8</code>，而这条事实说的正是这件事：</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>目标 <code>prove</code> 是简单的算术，所以 <code>omega</code> 就能搞定。255 的一半是 127，127 + 127 是 254。</li>
+<li>目标 <code>overflow_add-result</code>（“这个加号不会溢出”）随后正好就是我们已经拥有的那条事实。</li>
+</ul>
+
+<p><code>prove!</code> 永远不会在运行时执行。它也不属于契约的一部分，所以调用者看不到它。它是写给证明看的便条，就像草稿演算里标出来方便后面引用的一行。</p>
+
+<exercise>
+<h2>练习：这个函数写对了吗？</h2>
+
+<p><code>average</code> 被证明是安全的，而且永远不会溢出。用手算一下 <code>average(3, 5)</code> 和 <code>average(1, 1)</code>。你发现了什么？</p>
+
+<solution>
+<p><code>average(3, 5)</code> 的结果是 <code>1 + 2 = 3</code>，但平均值其实是 4。<code>average(1, 1)</code> 的结果是 <code>0 + 0 = 0</code>，但平均值其实是 1。</p>
+
+<p>先做除法把两个小数部分都丢掉了。证明本身没问题，因为这个函数根本没有写契约。它所证明的全部内容只是这个函数是<em>安全的</em>。你会在<a href="#average-practice">练习：正确的平均值</a>里把它修好。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>谁可以使用 <code>prove!</code> 提供的事实？</question>
+<right>同一个函数里位于它后面的目标</right>
+<wrong>所有调用这个函数的代码</wrong>
+<wrong>同一个 crate 里的所有函数</wrong>
+<why>如果想告诉调用者某件事，请把它写进 <code>ensures</code> 里。</why>
+</quiz>

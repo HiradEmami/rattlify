@@ -1,0 +1,75 @@
+<p class="goal">work out invariants on paper before you write any AnTT.</p>
+
+<p>The hard part is the idea and not the syntax. So this practice is in plain words.</p>
+
+<h2>A method that works</h2>
+
+<ol>
+<li>Run the loop on paper with 3 or 4 items, and write down the variables after each turn.</li>
+<li>Say in words what they mean: "<code>best</code> is the largest item <em>so far</em>".</li>
+<li>Check: is it true before the first turn? Is it still true after one? Does it give the result at the end?</li>
+</ol>
+
+<exercise>
+<h2>Exercise: The largest item</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Find an invariant that is strong enough to show that every item is at most the result. Which items should it talk about?</p>
+
+<solution>
+<p>"Every item that we have <strong>already seen</strong> is at most <code>best</code>."</p>
+
+<ul>
+<li>Before the first turn, we have seen nothing, so it is true.</li>
+<li>A turn looks at <code>x</code>. Afterwards <code>best</code> is at least <code>x</code>, and it never gets smaller, so all earlier items are fine too.</li>
+<li>At the end we have seen every item.</li>
+</ul>
+
+<p>A common mistake is to say "every item is at most <code>best</code>". That is what we want at the end, but it's false in the middle.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Exercise: Halving</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>It counts how many binary digits a number has (and gives 0 for 0). What is a measure for this loop?</p>
+
+<hint>
+<p>Which variable shrinks on every turn, as long as the loop's condition holds?</p>
+</hint>
+
+<solution>
+<p><code>n</code> itself. While <code>n</code> is above 0, half of it (rounded down) is smaller than <code>n</code>. The condition matters here: for 0, half of it is 0, and that isn't smaller. But then the loop is over.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>The goal <code>loop-i-preserved</code> is open, and you are sure that the code is right. Which of these can be the cause?</question>
+<wrong>The measure is wrong, so the loop may go on for ever.</wrong>
+<wrong>The tactic ran out of time, and a faster computer would do it.</wrong>
+<right>The invariant is true, but too weak to prove itself for the next turn.</right>
+<why>"Preserved" means that the invariant <em>before</em> a turn has to be enough to prove it <em>after</em> the turn. If it isn't, add the fact that is missing. If it is enough on paper, the tactic may need a lemma from you.</why>
+</quiz>

@@ -1,0 +1,80 @@
+<p class="goal">give a type a rule that always holds, and a simple value for contracts.</p>
+
+<p>Some rules belong to a type and not to one function. "The start of a range is never after its end." "This number is always even." You could repeat the rule in each contract. It's better to say it once, on the type.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>The invariant</h2>
+
+<p><code>ghost even: { … }</code> looks like a field, but it's a <strong>type invariant</strong>. <code>ghost</code> means that it exists only for proofs, so it takes no memory.</p>
+
+<ul>
+<li><strong>If you make or change</strong> an <code>Even</code>, you have to prove that <code>n</code> is even.</li>
+<li><strong>If you are given</strong> an <code>Even</code>, you get the fact that <code>n</code> is even for free. Rattle learns it when your code uses the field <code>n</code>. Code that can't see <code>n</code> needs an <code>ensures</code> that says it.</li>
+</ul>
+
+<h2>The model</h2>
+
+<p>A model says what a value <em>means</em>, and it hides how the value is stored. <code>Value = { ℕ }</code> says: "in contracts, an <code>Even</code> is just a number." The next line says how to get that number from the fields.</p>
+
+<p>That is why the contract of <code>new</code> can say <code>result ≡ 0</code>, although the result is really a struct.</p>
+
+<p>For <code>Even</code>, this is a small comfort. For bigger types it is what makes contracts readable. A search tree can have the model "a set of numbers". Then its <code>insert</code> has a contract about sets, and nobody outside needs to know that there is a tree.</p>
+
+<h2>Invariants pay you back</h2>
+
+<p>Here the rule is on one case of an enum. Look at <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>The minus needs a proof that it doesn't go below zero. It needs no <code>requires</code> and no test, because every <code>Span</code> already has <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Who has to prove a type's invariant?</question>
+<wrong>All code that reads a value of that type</wrong>
+<wrong>Nobody, because an invariant is an assumption</wrong>
+<right>Code that creates or changes a value of that type</right>
+<why>Readers get the fact for free, because every writer had to prove it.</why>
+
+<question>In the code above, what does a caller see when it reads a contract that mentions an <code>Even</code>?</question>
+<right>A natural number</right>
+<wrong>A struct with a field <code>n</code></wrong>
+<wrong>The bytes in memory</wrong>
+<why>That is what the model says with <code>Value = { ℕ }</code>.</why>
+</quiz>

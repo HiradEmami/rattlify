@@ -1,0 +1,46 @@
+<p class="goal">aan een vriend uitleggen hoe Rattle verschilt van een gewone taal.</p>
+
+<p>De meeste programma's worden gecontroleerd door te testen. Je kiest een paar invoerwaarden, voert de code uit en kijkt wat eruit komt. Als elke test slaagt, weet je dat de code werkt <em>voor die invoerwaarden</em>.</p>
+
+<p>Rattle voegt een sterkere controle toe. Je schrijft op wat een functie belooft, en de build slaagt alleen als er een <strong>bewijs</strong> is dat de belofte geldt voor elke invoer die de functie accepteert. Als het bewijs ontbreekt of niet klopt, mislukt de build.</p>
+
+<p>Rattle is een programmeertaal van Anthropic. De taal werd op 17 december 2026 uitgebracht als onderzoekspreview. Rattle ziet eruit en voelt aan als Rust, compileert naar snelle native programma's en heeft geen garbage collector.</p>
+
+<h2>Twee talen naast elkaar</h2>
+
+<p>Een Rattle-project bevat twee soorten tekst:</p>
+
+<ul>
+<li><strong>Rattle-code</strong>, in <code>.rt</code>-bestanden. Dit is wat wordt uitgevoerd. Als je Rust kent, kun je het grootste deel hiervan al lezen.</li>
+<li><strong>AnTT-tekst</strong>, in <code>.antt</code>-bestanden en tussen de accolades van een contract. Dit is de wiskunde: wat de code moet doen, en waarom die dat doet. Deze tekst wordt tijdens de build gecontroleerd en wordt nooit uitgevoerd.</li>
+</ul>
+
+<p>AnTT is een <em>bewijsassistent</em>: een programma dat bewijzen stap voor stap controleert. Je spreekt het uit als een woord, en het zit in dezelfde repository als Rattle.</p>
+
+<h2>Van jouw code naar een programma</h2>
+
+<ol>
+<li>Je schrijft code met contracten.</li>
+<li>De compiler stelt een lijst op van feiten die waar moeten zijn. Elk feit heet een <strong>doel</strong>. De routinematige doelen bewijst de compiler zelf, zoals de meeste feiten over geheugen.</li>
+<li>Jij bewijst de rest. Heel vaak vraag je in één regel aan een <strong>tactiek</strong> om dat te doen. Dat is een hulpmiddel dat zelfstandig naar een bewijs zoekt.</li>
+<li>AnTT controleert elk bewijs. Als alle bewijzen kloppen, krijg je een uitvoerbaar programma voor Linux.</li>
+</ol>
+
+<aside class="note">
+<p class="lead">Waarom zou iemand dit willen?</p>
+<p>Anthropic bouwde Rattle met door AI geschreven code in gedachten. Als een machine duizenden regels schrijft, wil niemand die allemaal zelf lezen. Met contracten lees je de korte belofte en laat je de bewijscontroleur de lange code controleren.</p>
+</aside>
+
+<quiz>
+<question>Een functie slaagt voor 1.000 willekeurige tests. Wat weet je dan?</question>
+<right>De functie gaf het juiste antwoord voor die 1.000 invoerwaarden.</right>
+<wrong>De functie zal ook voor elke andere invoer juist zijn.</wrong>
+<wrong>De functie heeft geen geheugenbugs, want 1.000 is veel.</wrong>
+<why>Een test vertelt je alleen iets over de invoer die gebruikt is. Een bewijs is een redenering die elke mogelijke invoer tegelijk dekt.</why>
+
+<question>Welk deel van een Rattle-project wordt nooit uitgevoerd?</question>
+<wrong>De body van een functie in een <code>.rt</code>-bestand</wrong>
+<wrong>De <code>main</code>-functie</wrong>
+<right>De tekst tussen de accolades van een contract</right>
+<why>Contracten zijn AnTT-tekst. De build controleert ze, en er blijft niets van over in het uiteindelijke programma.</why>
+</quiz>

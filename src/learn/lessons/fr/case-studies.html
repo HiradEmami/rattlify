@@ -1,0 +1,46 @@
+<p class="goal">voir comment les mêmes idées passent à l’échelle sur de gros logiciels.</p>
+
+<p>Le dépôt contient plusieurs grands programmes vérifiés. Deux d’entre eux montrent jusqu’où ces idées peuvent aller. Tu en sais maintenant assez pour lire leurs promesses principales.</p>
+
+<h2>Un compilateur vérifié</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> transforme de petites formules en programmes Linux. Tu lui donnes <code>1 2 add 7 mul neg</code>, et il fabrique un programme qui affiche <code>-21</code>. Voici toute sa promesse :</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>« Le fichier produit, quand Linux l’exécute, affiche ce que l’interpréteur dit que vaut la formule. » L’interpréteur ne fait que quelques lignes évidentes. Il est écrit deux fois : une fois en Rattle, et une fois en AnTT comme son <strong>jumeau</strong>, parce qu’un contrat ne peut pas appeler de fonctions Rattle. Une preuve montre que les deux sont d’accord. Le compilateur produit du code machine brut, et ce contrat le relie au jumeau.</p>
+
+<h2>Une bibliothèque zlib vérifiée</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> compresse et décompresse des données, comme dans les fichiers <code>.zip</code> et <code>.png</code>. Regarde ce contrat :</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>« Compresse quelque chose puis décompresse-le, et tu retrouves exactement ce que tu avais. » Pour <em>toutes</em> les entrées.</p>
+
+<p>Il en existe trois versions : une directe, une plus rapide, et une avec du code machine écrit à la main. Les trois respectent la même spécification de 500 lignes. Leurs auteurs ont mesuré une décompression environ 1,5 fois plus rapide que libdeflate, une bibliothèque ordinaire très rapide, et qualifient ce résultat de préliminaire.</p>
+
+<h2>Ce qu’il faut en retenir</h2>
+
+<ul>
+<li><strong>Écris d’abord la version lente et évidente.</strong> Utilise-la comme spec, ou pour trouver les lemmes.</li>
+<li><strong>Le contrat ne change pas quand le code devient plus rapide.</strong> Tu peux donc être aussi astucieux que tu veux, et la preuve te dira si tu es allé trop loin.</li>
+<li><strong>Découpe le travail en petites fonctions,</strong> chacune avec son propre contrat. Aucune preuve ne devrait avoir à tout regarder en même temps.</li>
+</ul>
+
+<quiz>
+<question>Les versions de zlib fonctionnent différemment à l’intérieur. Qu’ont-elles toutes les trois en commun ?</question>
+<wrong>Leurs preuves</wrong>
+<right>Leur contrat</right>
+<wrong>Leur vitesse</wrong>
+<why>Celui qui utilise la bibliothèque lit un seul contrat. Il peut ensuite passer à une autre version, et la promesse reste la même. (La version en code machine nécessite aussi un processeur avec AVX-512.)</why>
+</quiz>

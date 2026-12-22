@@ -1,0 +1,58 @@
+<p class="goal">根据函数的结束方式选择合适的标记。</p>
+
+<p><code>ensures</code> 说的是函数返回时的情况。但它真的会返回吗？函数上方的标记就是用来回答这个问题的。</p>
+
+<table>
+<tr><th>写法</th><th>这个函数……</th></tr>
+<tr><td>不写标记</td><td>可能 panic，也可能永远运行下去。但依然是内存安全的。</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>不会 panic，但可能永远运行下去。</td></tr>
+<tr><td><code>#[total]</code></td><td>不会 panic，而且一定会结束。</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>可以打印输出、读取文件或退出程序。</td></tr>
+</table>
+
+<p><code>#[total]</code> 加上一份好的 <code>ensures</code>，就是最强的承诺：<em>这个函数一定会返回，并且给出正确答案。</em></p>
+
+<h2>为整个 crate 设置</h2>
+
+<p>把 <code>#![total]</code> 放在 crate 的主代码文件开头（程序是 <code>src/main.rt</code>，库是 <code>src/lib.rt</code>）。注意多出来的那个 <code>!</code>。这样每个函数都必须是 total 的。之后如果想豁免某个函数，就在它上方加上 <code>#[partial]</code>。</p>
+
+<h2>为什么 total 函数不能打印？</h2>
+
+<p>打印操作需要请求操作系统去做一件事，而操作系统可能会让程序一直等待，甚至永远等下去。因此 Rattle 无法证明它会结束。total 代码不做任何输入或输出。</p>
+
+<p>此外，<code>println!</code> 需要 <code>#[unconfined]</code>。带有这个标记的 <code>main</code> 可以做任何事情，因此它也不能承诺任何东西。常见的做法是把程序分成两部分：</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>重要的核心逻辑有契约保护；负责打印的外壳很薄，简单到一眼就能看清。</p>
+
+<aside class="note">
+<p class="lead">栈空间耗尽</p>
+<p>哪怕是 total 函数，也可能因为栈或内存满了而停下来。（<strong>栈</strong>是内存里用来存放当前正在运行的函数调用的那一部分，调用套调用太多就会把它填满。）没有任何契约能排除栈溢出的可能。</p>
+</aside>
+
+<quiz>
+<question>一个函数标了 <code>#[never_panics]</code>，也有很强的 <code>ensures</code>，但里面的循环永远不会结束。它能通过吗？</question>
+<wrong>不能。<code>ensures</code> 的意思是它一定会返回。</wrong>
+<wrong>不能。死循环总是会被拒绝。</wrong>
+<right>能。没有任何地方承诺它会结束。</right>
+<why><code>ensures</code> 只在函数返回时才算数。如果你想要“一定会结束”的证明，请使用 <code>#[total]</code>。</why>
+
+<question>为什么标了 <code>#[total]</code> 的函数不能读文件？</question>
+<wrong>文件里可能包含错误或损坏的数据。</wrong>
+<right>操作系统可能永远不会回应。</right>
+<wrong>Rattle 没有用于读取文件的库。</wrong>
+<why>一次系统调用可能永远等待下去，所以谁也无法证明这个函数一定会结束。</why>
+</quiz>

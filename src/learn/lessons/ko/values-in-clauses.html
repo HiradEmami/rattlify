@@ -1,0 +1,54 @@
+<p class="goal">Rattle 타입을 대응하는 AnTT 표현으로 바꾸어 읽기.</p>
+
+<p>계약은 바이트나 포인터를 보지 않아요. 그 뒤에 있는 수학적 값을 봐요.</p>
+
+<table>
+<tr><th>코드에서</th><th>계약에서</th><th>주의할 점</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>자연수, <code>ℕ</code></td><td><code>-</code>는 0에서 멈춰서 <code>3 - 5</code>는 <code>0</code>이에요</td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>정수, <code>ℤ</code></td><td>전용 기호를 써요: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>그 자체로는 명제가 아니에요. <code>result ≡ true</code>처럼 쓰세요.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>리스트</td><td><code>xs.len()</code>은 <code>length xs</code>로 써요. <code>xs</code>가 <code>&amp;</code>이면 <code>length xs.now</code>, <code>&amp;mut</code>이면 <code>length xs.old</code>나 <code>length xs.new</code>라고 써요.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>그냥 <code>T</code></td><td>상자는 보이지 않아요</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>바이트들의 리스트</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td><code>.0</code>과 <code>.1</code>이 있는 쌍</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>여기서 도와주는 도구가 많지 않아요. <a href="#floats-simd">부동소수점과 빠른 벡터</a> 강의를 참고하세요.</td></tr>
+</table>
+
+<h2>뺄셈은 0에서 멈춰요</h2>
+
+<p>이건 누구나 한 번쯤 걸려드는 함정이에요. 자연수는 음수가 될 수 없어서, AnTT는 <code>3 - 5</code>를 <code>0</code>으로 정의해요. 0으로 나눌 때도 <code>0</code>이 나와요. 이 계약을 살펴보세요.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>괜찮아 보이죠. 하지만 <code>amount</code>가 <code>balance</code>보다 크면 이 계약은 <code>0</code>을 약속하고, 손님은 공짜 돈을 얻게 돼요. 그걸 원하지 않는다면 <code>requires { amount ≤ balance }</code>를 적거나 오류를 돌려줄 수 있는 결과 타입으로 분명히 밝혀야 해요.</p>
+
+<h2><code>bool</code>은 명제가 아니에요</h2>
+
+<p>계약 속의 <code>a &lt; 3</code>은 증명할 수 있는 <strong>명제</strong>예요. 반면 코드 속의 <code>true</code>는 <strong>값</strong>이에요. 둘을 연결하려면 <code>Bool</code>을 돌려주는 비교 함수를 써야 해요.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code>는 “보다 작다”를 <code>Bool</code>로 돌려주는 함수예요. 비슷한 친구들로 “작거나 같다”를 뜻하는 <code>leb</code>와 “같다”를 뜻하는 <code>eqb</code>가 있어요.</p>
+
+<quiz>
+<question>계약에 <code>result ≡ a - b</code>라고 적혀 있고, 함수가 <code>a = 2</code>, <code>b = 7</code>로 호출되었어요. 이 계약은 어떤 결과를 약속할까요?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>아무것도 약속하지 않는다. 뺄셈이 오류이기 때문이다.</wrong>
+<why>부호 없는 정수에 대해 계약은 자연수를 사용하며, 자연수의 뺄셈은 0에서 멈춰요.</why>
+
+<question>“<code>items: &amp;[u32]</code>가 가리키는 리스트에 항목이 4개 있다”는 어떻게 쓸까요?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code>는 참조이므로 리스트에 접근하려면 <code>.now</code>가 필요해요. <code>.len()</code> 같은 메서드는 계약에 존재하지 않아요.</why>
+</quiz>

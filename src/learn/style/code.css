@@ -1,0 +1,264 @@
+/* Code, in both designs: the same look as on the bridge page. Green is maths that never runs. */
+:root {
+  --mono: "Fira Code", "STIX Two Math", ui-monospace, Menlo, Consolas, "Cambria Math", "Segoe UI Symbol", monospace;
+  --panel: #1d0b29;
+  --panel-green: #063a2a;
+}
+:root[data-theme="dark"] {
+  --panel: #100518;
+  --panel-green: #03291d;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root,
+  :root[data-theme] {
+    --panel: light-dark(#1d0b29, #100518);
+    --panel-green: light-dark(#063a2a, #03291d);
+  }
+}
+code,
+pre {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-weight: 500;
+}
+.code,
+.try .code {
+  background: var(--panel);
+  color: #fff;
+  overflow: hidden;
+}
+.code.antt,
+.try .code.antt {
+  background: var(--panel-green);
+  color: #d3fbe4;
+}
+.code figcaption,
+.code.antt figcaption {
+  color: #e3cdec;
+}
+.code.antt figcaption {
+  color: #a5dcc0;
+}
+.code figcaption > span:first-child {
+  color: #fff;
+}
+:root .code .copy {
+  color: inherit;
+}
+:root .code .copy:hover {
+  background: #ffffff1f;
+}
+.code :focus-visible {
+  outline-color: #ffc633;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+.code figcaption a:focus-visible {
+  outline-offset: 2px;
+}
+pre {
+  margin: 0;
+  padding: 6px 20px 18px;
+  font-size: clamp(15px, 1.2vw, var(--code-most, 17px));
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  counter-reset: l;
+}
+pre[tabindex] {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff73 transparent;
+}
+pre code {
+  font-size: inherit;
+}
+/* a short word of code in a table stays in one piece on a phone */
+@media (max-width: 640px) {
+  .short {
+    white-space: nowrap;
+  }
+}
+/* code runs from left to right, also on an Arabic or Persian page */
+[dir="rtl"] :is(code, pre) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* one row per line of code: its number, then the code. A long line continues a little further in */
+.l {
+  display: block;
+}
+.l > span {
+  display: block;
+  padding-inline-start: calc(var(--i) * 1ch);
+  text-indent: calc(var(--i) * -1ch);
+  text-wrap: pretty;
+}
+.l.keep > span {
+  white-space: pre;
+  padding: 0;
+  text-indent: 0;
+}
+.num {
+  padding-inline-start: 0;
+}
+.num .l {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  counter-increment: l;
+}
+.num .l::before {
+  content: counter(l);
+  content: counter(l) / "";
+  text-align: end;
+  white-space: nowrap;
+  padding-inline-end: 1.1em;
+  color: #a893b6;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.antt .l::before {
+  color: #7fb89c;
+}
+pre .nb {
+  white-space: pre;
+}
+pre .el {
+  font-size: 1.25em;
+  line-height: 0;
+}
+pre .ck {
+  color: #ff8db0;
+  font-weight: 700;
+}
+pre .ct {
+  color: #7cc8ff;
+}
+pre .cf {
+  color: #ffc633;
+}
+pre :is(.ca, .cs) {
+  color: #ff9a5c;
+}
+pre .cp {
+  color: #c9b3d6;
+}
+pre .cn {
+  color: #c3a9d1;
+}
+pre .cg {
+  color: #6fe3a8;
+  font-weight: 700;
+}
+/* a contract stays in one piece if it can: it moves to the next row as a whole */
+pre .cl {
+  color: #c6f9dc;
+  background: #12805a80;
+  border-radius: 6px;
+  display: inline-block;
+  max-width: 100%;
+  padding-inline-start: 2ch;
+  text-indent: -2ch;
+}
+/* unless a ; follows */
+pre .cl.on {
+  display: inline;
+  padding: 2px 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.antt pre :is(.cp, .cn) {
+  color: #9fd9bd;
+}
+/* a comment in a terminal stays in one piece too, and close to its command */
+.sh pre .cn {
+  display: inline-block;
+  max-width: 100%;
+  text-indent: 0;
+}
+.sh .l + .l {
+  margin-top: 0.5em;
+}
+@media (pointer: coarse) {
+  :root .code .copy {
+    min-height: 44px;
+  }
+}
+@media (max-width: 640px) {
+  pre {
+    font-size: clamp(14px, 4vw, 16px);
+    padding: 0 var(--edge, 16px) 16px;
+  }
+  .num {
+    padding-block: 0 16px;
+    padding-inline: 0 8px;
+  }
+  .num .l {
+    grid-template-columns: 2.1em minmax(0, 1fr);
+  }
+  .num .l::before {
+    padding-inline-end: 0.5em;
+  }
+  /* on a phone the code gets the whole width of the screen */
+  .lesson > .code,
+  .lesson > .try > .code {
+    margin-inline: calc(var(--edge) * -1);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* "Copy" keeps its corner, and what doesn't fit beside the name goes under it */
+  .code figcaption {
+    position: relative;
+    background: inherit;
+    padding-block: 4px 8px;
+    padding-inline: var(--edge, 16px) 62px;
+    gap: 0 10px;
+  }
+  .code figcaption > span:first-child {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin-inline-end: 0;
+  }
+  .code figcaption > :not(:first-child, .copy) {
+    margin-block: -6px;
+  }
+  :root .code .copy {
+    position: absolute;
+    top: 2px;
+    inset-inline-end: calc(var(--edge, 16px) - 10px);
+    min-height: 44px;
+    padding: 4px 10px;
+    margin: 0;
+    background: inherit;
+  }
+}
+@media print {
+  .code,
+  .code.antt,
+  .try .code,
+  .try .code.antt {
+    background: none;
+    border: 1px solid #999;
+    margin-inline: 0;
+  }
+  .code,
+  .code *,
+  .code .l::before {
+    color: #000 !important;
+    background: none !important;
+  }
+  .code .cl,
+  .code .cg,
+  .code.antt pre * {
+    color: #0c6244 !important;
+  }
+  .code .l::before,
+  .code .cn {
+    color: #555 !important;
+  }
+  pre {
+    font-size: 10.5pt;
+  }
+}

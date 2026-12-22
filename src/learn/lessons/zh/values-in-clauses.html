@@ -1,0 +1,54 @@
+<p class="goal">把 Rattle 类型对应到它们在 AnTT 里的写法。</p>
+
+<p>契约看不到字节和指针，它看到的是背后的数学值。</p>
+
+<table>
+<tr><th>在代码里</th><th>在契约里</th><th>需要注意</th></tr>
+<tr><td><code>u8</code>、<code>u32</code>、<code>u64</code>、<code>usize</code></td><td>自然数，<code>ℕ</code></td><td><code>-</code> 减到 0 为止，所以 <code>3 - 5</code> 是 <code>0</code></td></tr>
+<tr><td><code>i32</code>、<code>i64</code></td><td>整数，<code>ℤ</code></td><td>它有自己的一套符号：<code>x &lt;ℤ pos 100</code>、<code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>它本身不是一条陈述。要写成 <code>result ≡ true</code>。</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>、<code>[T; 4]</code>、<code>&amp;[T]</code></td><td>列表</td><td><code>xs.len()</code> 要写成 <code>length xs</code>。如果 <code>xs</code> 是 <code>&amp;</code>，写成 <code>length xs.now</code>。如果是 <code>&amp;mut</code>，写成 <code>length xs.old</code> 或 <code>length xs.new</code>。</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>直接就是 <code>T</code></td><td>这个盒子是透明的</td></tr>
+<tr><td><code>String</code>、<code>&amp;str</code></td><td>它的字节列表</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>序对，用 <code>.0</code> 和 <code>.1</code> 访问</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>这里能帮上忙的工具很少。见<a href="#floats-simd">浮点数与高速向量</a>。</td></tr>
+</table>
+
+<h2>减法到零为止</h2>
+
+<p>这个坑几乎每个人都会踩。自然数不能是负数，所以 AnTT 把 <code>3 - 5</code> 定义为 <code>0</code>。除以零的结果也是 <code>0</code>。看看这份契约：</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>它看起来没问题。但如果 <code>amount</code> 比 <code>balance</code> 大，它承诺返回 <code>0</code>，顾客就白拿钱了。如果这不是你想要的，就明确写出来：要么加上 <code>requires { amount ≤ balance }</code>，要么把返回类型改成可以表示错误的结果。</p>
+
+<h2><code>bool</code> 不是一条陈述</h2>
+
+<p>契约里的 <code>a &lt; 3</code> 是一条<strong>陈述</strong>，也就是可以被证明的东西。代码里的 <code>true</code> 是一个<strong>值</strong>。要把它们连起来，需要使用返回 <code>Bool</code> 的比较函数：</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> 是返回 <code>Bool</code> 的“小于”函数。它的亲戚还有表示“小于等于”的 <code>leb</code> 和表示“等于”的 <code>eqb</code>。</p>
+
+<quiz>
+<question>一份契约写着 <code>result ≡ a - b</code>，调用函数时传入 <code>a = 2</code>、<code>b = 7</code>。它承诺返回哪个结果？</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>没有结果，减法会报错。</wrong>
+<why>对于无符号整数，契约使用的是自然数，里面的减法减到 0 为止。</why>
+
+<question>“<code>items: &amp;[u32]</code> 指向的列表有 4 个元素”该怎么写？</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> 是引用，所以需要加上 <code>.now</code> 才能拿到列表本身。<code>.len()</code> 这样的方法在契约里不存在。</why>
+</quiz>

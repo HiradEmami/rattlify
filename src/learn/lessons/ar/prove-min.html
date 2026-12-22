@@ -1,0 +1,54 @@
+<p class="goal">الجمع بين الكود والمواصفة والبرهان لحزمة كاملة.</p>
+
+<p>أصبحت لديك كل القطع اللازمة لبناء حزمة كاملة مُتحقَّق منها. في <a href="#first-spec">القسم 5</a> كتبتَ مواصفةً وعقداً وجسماً للدالة <code>min</code>.</p>
+
+<exercise>
+<h2>تمرين: اكتب الملفات الناقصة</h2>
+
+<p>اسم الحزمة هو <code>least</code>. اكتب ملف Bazel الخاص بها وملف البرهان. أنجز البرهان بطريقتين: مرةً باستخدام التكتيك الافتراضي، ومرةً يدوياً مثل برهان <code>max</code>.</p>
+
+<hint>
+<p>للبرهان اليدوي، ابدأ من برهان <code>max</code> في درس <a href="#goals-and-answers">الأهداف والحقائق والإجابات</a>. ما الأسماء التي يجب تغييرها؟</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>مع التكتيك الافتراضي، يتكون ملف البرهان من سطر واحد:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>يدوياً، غيّر اسم الحزمة واسم الدالة، ويبقى الباقي كما كان في <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>الآن اكسرها عمداً</h2>
+
+<p>إذا كانت Rattle مثبّتةً لديك، فجرّب هذا أيضاً: غيّر جسم الدالة إلى <code>if x &lt; y { y } else { x }</code> وشغّل <code>.dev</code> مجدداً. يجب أن يبقى الهدف <code>returns</code> مفتوحاً، لأن الكود يعيد الآن العدد الأكبر.</p>
+
+<p><strong>افعل ذلك مع كل برهان تكتبه.</strong> رؤية البرهان يفشل عندما يكون الكود خاطئاً هي الطريقة التي تتأكد بها أن للبرهان معنى حقيقياً.</p>
+
+<quiz>
+<question>بدّلتَ بين فرعَي <code>min</code>، ومع ذلك لا تزال الحزمة تُبنى بنجاح. ماذا يخبرك ذلك؟</question>
+<wrong>أن التكتيك ذكي بما يكفي لإثبات النسختين معاً.</wrong>
+<right>أن العقد ضعيف جداً، أو أنه لا يقول ما تظنّه يقوله.</right>
+<wrong>لا شيء، لأن <code>min</code> متماثلة بالنسبة لمُدخَليها.</wrong>
+<why>العقد الذي يقبل الكود الصحيح والكود الخاطئ معاً لا يعبّر عما أردت.</why>
+</quiz>

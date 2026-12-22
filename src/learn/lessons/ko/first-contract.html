@@ -1,0 +1,69 @@
+<p class="goal">작은 Rattle 함수와 그 계약을 소리 내어 읽기.</p>
+
+<p>공식 저장소에서 가져온 완전한 Rattle 함수 하나를 살펴봐요. 두 숫자 중 더 큰 쪽을 돌려주는 함수예요.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>한 줄씩 살펴봐요.</p>
+
+<table>
+<tr><th>줄</th><th>이렇게 읽어요</th></tr>
+<tr><td><code>#[total]</code></td><td>이 함수는 항상 끝나며, 패닉으로 중단되는 일이 없어요.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td><code>max</code>라는 공개 함수예요. 0부터 255까지의 정수 두 개를 받아서 하나를 돌려줘요.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>함수가 값을 돌려줄 때 다음 내용이 참이에요.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>결과는 <code>x</code>와 <code>y</code> 중 더 큰 값과 같아요.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>실제로 실행되는 코드예요.</td></tr>
+</table>
+
+<p>초록색 부분이 계약 텍스트예요. <strong>이 강좌 전체에서 초록색 코드는 실제로 실행되지 않는 수학을 뜻해요.</strong></p>
+
+<p>여기에는 처음 보는 표현이 세 가지 있어요. <code>≡</code>는 “같다”를 뜻해요. <code>result</code>는 함수가 돌려주는 값이에요. 그리고 <code>specs.larger x y</code>는 <code>larger</code>라는 함수를 <code>x</code>와 <code>y</code>로 호출하는 표현이에요. AnTT에서는 <code>f x y</code>라고 쓰는데, 대부분의 언어에서 <code>f(x, y)</code>라고 쓰는 것과 같아요.</p>
+
+<h2>“larger”의 뜻은 누가 정할까요?</h2>
+
+<p>여러분이 정해요. <code>larger</code>는 프로젝트의 <code>specs</code> 폴더에 들어 있어요.</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code>은 자연수의 집합으로 0, 1, 2처럼 상한 없이 계속 이어지는 수예요. 첫 번째 줄은 <code>larger</code>가 자연수 두 개를 받아서 하나를 돌려준다고 말해요. 두 번째 줄은 <code>x</code>가 <code>y</code>보다 작으면 답이 <code>y</code>이고, 그렇지 않으면 <code>x</code>라는 뜻이에요.</p>
+
+<p>코드와 명세가 거의 똑같은 말을 하고 있다고 느껴질 수도 있어요. 이렇게 작은 함수에서는 실제로 그렇죠. 하지만 진짜 프로그램에서는 차이가 커져요. 명세는 몇 줄로 유지되는 반면, 코드는 빠르게 실행하려고 길고 영리하게 복잡해지거든요.</p>
+
+<exercise>
+<h2>연습 문제: 내 말로 풀어 보기</h2>
+
+<p>이 계약을 자연스러운 한국어 한 문장으로 소리 내어 읽어 보세요. 리스트에 값을 추가하는 메서드의 계약이에요.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code>는 두 리스트를 이어 붙이고, <code>[ value ]</code>는 값이 하나만 들어 있는 리스트예요. <code>old</code>는 호출 전, <code>new</code>는 호출 후를 뜻해요.</p>
+</hint>
+
+<solution>
+<p>“<code>push</code>를 호출한 뒤의 리스트는, 이전 리스트 끝에 <code>value</code>가 추가된 리스트와 같다.”</p>
+
+<p>이 한 줄이 얼마나 많은 실수를 막아 주는지 살펴보세요. 이 메서드는 리스트의 순서를 바꾸거나, 항목을 잃어버리거나, 값을 두 번 추가할 수 없어요.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>프로그램이 실행되는 동안 <code>ensures { result ≡ specs.larger x y }</code>는 무엇을 하나요?</question>
+<right>아무것도 하지 않아요. 빌드하는 동안 이미 검사되었거든요.</right>
+<wrong>결과를 검사해서 틀리면 프로그램을 멈춰요.</wrong>
+<wrong>결과가 틀리면 경고를 출력해요.</wrong>
+<why>계약은 실행 시점에 비용이 전혀 들지 않아요. 빌드할 때 한 번 증명하고 끝나요.</why>
+</quiz>

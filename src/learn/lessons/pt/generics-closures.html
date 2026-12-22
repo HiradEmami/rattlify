@@ -1,0 +1,49 @@
+<p class="goal">chamar uma closure em Rattle puro e entender o que seus limites significam.</p>
+
+<h2>Código genérico é provado uma vez</h2>
+
+<p>Uma função genérica funciona para vários tipos. O Rattle a prova <strong>uma vez</strong>, para todo tipo que tenha as traits certas. Ela também costuma ser compilada uma única vez. Em vez disso, o Rust gera uma cópia nova para cada tipo.</p>
+
+<p>Lembre-se de <a href="#linear-types">Linear, Drop e Copy</a> que um <code>T</code> genérico pode ser linear. Se a sua função descartar um, escreva <code>T: Drop</code>.</p>
+
+<h2>Uma closure também tem um contrato</h2>
+
+<p>Uma closure é uma pequena função que você escreve no meio de outro código. Ela pode ter cláusulas:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Então, se uma função recebe uma closure e a chama, ela precisa provar o <code>requires</code> dessa closure, que ela não conhece. Há duas saídas:</p>
+
+<ul>
+<li>Pedir uma closure que possa ser chamada <strong>sempre</strong>, com o limite <code>Unconditional</code>.</li>
+<li>Ou repassar a pergunta adiante, com um <code>requires</code> sobre a closure.</li>
+</ul>
+
+<p>A primeira é mais simples. Este exemplo vem dos testes do repositório:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> diz que ela é chamada sem argumentos e retorna um <code>u8</code>. <code>Unconditional</code> significa que ela não tem exigências. <code>Drop</code> significa que podemos descartá-la no final.</p>
+
+<aside class="note">
+<p class="lead">Escreva laços quando quiser provar coisas</p>
+<p>Cadeias como <code>.iter().map(…).filter(…)</code> são ótimas de ler, mas difíceis de provar. Elas até têm contratos, mas a tática padrão muitas vezes não consegue usá-los. Para código com um contrato forte, prefira um laço <code>for</code> simples.</p>
+</aside>
+
+<quiz>
+<question>O que o limite <code>Unconditional</code> diz sobre uma closure?</question>
+<right>Que ela pode ser chamada a qualquer momento, com qualquer entrada do tipo certo</right>
+<wrong>Que ela nunca entra em pânico, desde que seu próprio <code>requires</code> valha</wrong>
+<wrong>Que ela retorna o mesmo valor toda vez que é chamada</wrong>
+<why>Ela não tem nenhum <code>requires</code> que quem a chama precisaria provar. Ela ainda pode entrar em pânico, a menos que seu contrato descarte isso.</why>
+</quiz>

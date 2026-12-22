@@ -1,0 +1,49 @@
+<p class="goal">call a closure in plain Rattle, and know what its bounds mean.</p>
+
+<h2>Generic code is proved once</h2>
+
+<p>A generic function works for many types. Rattle proves it <strong>once</strong>, for every type that has the right traits. It is also usually compiled once. Rust makes a new copy for each type instead.</p>
+
+<p>Remember from <a href="#linear-types">Linear, Drop and Copy</a> that a generic <code>T</code> may be linear. If your function drops one, say <code>T: Drop</code>.</p>
+
+<h2>A closure has a contract too</h2>
+
+<p>A closure is a small function that you write in the middle of other code. It can have clauses:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>So if a function takes a closure and calls it, it has to prove that closure's <code>requires</code>, which it doesn't know. There are two ways out:</p>
+
+<ul>
+<li>Ask for a closure that can <strong>always</strong> be called, with the bound <code>Unconditional</code>.</li>
+<li>Or pass the question on, with a <code>requires</code> about the closure.</li>
+</ul>
+
+<p>The first is simpler. This one is from the repository's tests:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> says that it is called with nothing and returns a <code>u8</code>. <code>Unconditional</code> means that it has no demands. <code>Drop</code> means that we may forget it at the end.</p>
+
+<aside class="note">
+<p class="lead">Write loops when you want to prove things</p>
+<p>Chains like <code>.iter().map(…).filter(…)</code> are lovely to read, but hard to prove things about. They do have contracts, but the default tactic often can't use them. For code with a strong contract, prefer a plain <code>for</code> loop.</p>
+</aside>
+
+<quiz>
+<question>What does the bound <code>Unconditional</code> say about a closure?</question>
+<right>That it can be called at any time, with any input of the right type</right>
+<wrong>That it never panics, as long as its own <code>requires</code> holds</wrong>
+<wrong>That it returns the same value each time it is called</wrong>
+<why>It has no <code>requires</code> that the caller would have to prove. It can still panic, unless its contract rules that out.</why>
+</quiz>

@@ -1,0 +1,37 @@
+<p class="goal">decide whether to install Rattle or to follow along by reading.</p>
+
+<p>There is no download button yet. You build Rattle from its source, and that is slow. Check this table before you start.</p>
+
+<table>
+<tr><th></th><th>To use Rattle</th><th>To build it first</th></tr>
+<tr><td>System</td><td>x86-64 Linux, with a processor that has AVX2</td><td>The same</td></tr>
+<tr><td>Memory</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Disk</td><td>About 10 GB</td><td>The README gives no separate number, so leave some extra room</td></tr>
+<tr><td>Programs</td><td>gcc, and <a href="https://bazel.build/install/bazelisk">Bazelisk</a> installed as <code>bazel</code></td><td>Also <a href="https://rustup.rs">rustup</a>, Bash 4.4 or newer, and the GNU command line tools</td></tr>
+<tr><td>Time</td><td>About 5 minutes for the first check, on 12 cores</td><td>Four to six hours, on 12 cores</td></tr>
+</table>
+
+<p><strong>Bazel</strong> is a build tool. You tell it what your project is made of, in small files named <code>BUILD.bazel</code>, and it runs the compiler and the proof checker for you. Bazelisk is a small program that downloads the right version of Bazel.</p>
+
+<p>Not sure about AVX2? On Linux, this prints <code>avx2</code> if you have it:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows and Mac</p>
+<p>The documents only talk about x86-64 Linux. A cloud machine or a Linux computer is the safe choice. Windows has WSL, which runs Linux programs, but the documents don't mention it, so count it as untested. Macs with Apple chips have a different kind of processor, so they are out.</p>
+</aside>
+
+<h2>Why does it take so long?</h2>
+
+<p>The Rattle compiler is written in Rattle. So something else has to compile it the first time. AnTT does that job by <em>running</em> a small Rattle compiler that is written in AnTT. That first step is very slow. After it, the new compiler compiles itself several times, and the last two results have to match byte for byte.</p>
+
+<quiz>
+<question>You have a laptop with Linux, AVX2 and 16 GB of memory. What can you do?</question>
+<wrong>Nothing. Rattle refuses to start with less than 64 GB of memory.</wrong>
+<wrong>Build the compiler from source overnight, and then use it.</wrong>
+<right>Use Rattle, if you get a compiler that was built on a bigger machine.</right>
+<why>Using Rattle takes 16 GB. Building the compiler takes 32 GB. A rented cloud machine can do the big build.</why>
+</quiz>

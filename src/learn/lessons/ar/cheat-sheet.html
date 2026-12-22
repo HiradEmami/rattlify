@@ -1,0 +1,86 @@
+<p class="goal">إيجاد أي صيغة لغوية في ثوانٍ معدودة.</p>
+
+<p>هذه النسخة المختصرة. يوجد أيضاً <a href="page:cheatsheet">ملخص سريع أكبر</a> في صفحة مستقلة يمكنك البحث فيه وطباعته وتنزيله.</p>
+
+<h2>البنود والعلامات</h2>
+
+<table>
+<tr><th>اكتب</th><th>المعنى</th></tr>
+<tr><td><code>requires { P }</code></td><td>على المُستدعين إثبات <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td>تتحقّق <code>Q</code> إذا عادت الدالة</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>الشيء نفسه، مع اسم للبند</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>لا تتوقف بذعر (panic)</td></tr>
+<tr><td><code>#[total]</code></td><td>لا تتوقف بذعر، وتنتهي حتماً</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>يجوز لها الطباعة، والقيام بأي إدخال وإخراج، وإنهاء البرنامج</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>لا يمكن أن تتوقف بذعر إلا إذا تحقّقت <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>تنتهي بالتأكيد إذا تحقّقت <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>كل دالة في الحزمة كلية (total)</td></tr>
+<tr><td><code>#[partial]</code></td><td>ما عدا هذه الدالة</td></tr>
+<tr><td><code>prove! { P };</code></td><td>أثبت <code>P</code> هنا، واستخدمها لاحقاً</td></tr>
+<tr><td><code>ghost name: { P }</code> داخل بنية (struct)</td><td>ثابت للنوع</td></tr>
+</table>
+
+<h2>الأسماء داخل العقد</h2>
+
+<table>
+<tr><th>اكتب</th><th>المعنى</th></tr>
+<tr><td><code>result</code></td><td>ما تُعيده الدالة</td></tr>
+<tr><td><code>x.now</code></td><td>ما يشير إليه مرجع <code>&amp;</code></td></tr>
+<tr><td><code>x.old</code>، <code>x.new</code></td><td>ما يشير إليه مرجع <code>&amp;mut</code>، قبل الاستدعاء وبعده</td></tr>
+<tr><td><code>specs.f</code></td><td>تعريفك <code>f</code> من مجلد <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>ثابتك <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>طول قائمة</td></tr>
+<tr><td><code>pos 5</code></td><td>العدد الصحيح الموجب 5</td></tr>
+</table>
+
+<h2>رموز للنسخ</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>ملف مواصفات</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>ملف براهين تبدأ به</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>ثابت حلقة</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>الأوامر</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>قبل أن تقول إنك انتهيت</h2>
+
+<ol>
+<li>لكل نوع من النتائج بند خاص به.</li>
+<li>كل ما يمكن أن يتغيّر موصوف في العقد.</li>
+<li>وجود <code>#[total]</code> إن كان يجب أن تنتهي الدالة.</li>
+<li>لا يوجد شرط <code>requires</code> مستحيل التحقّق.</li>
+<li>ينتهي الأمر <code>bazel build</code> برمز خروج 0.</li>
+<li>الكود المكسور يجعل البناء يفشل.</li>
+</ol>

@@ -1,0 +1,49 @@
+<p class="goal">dizer o que o Rattle prova sobre threads de graça e o que exige mais trabalho.</p>
+
+<p>Threads permitem que um programa faça várias coisas ao mesmo tempo. Dois bugs clássicos vêm com elas:</p>
+
+<ul>
+<li>Uma <strong>corrida de dados</strong>: duas threads acessam a mesma memória ao mesmo tempo, e pelo menos uma escreve. Em Rattle, um programa verificado não pode ter uma. Você ganha isso de graça.</li>
+<li>Um <strong>deadlock</strong>: duas threads ficam esperando uma pela outra para sempre. Isso dá mais trabalho.</li>
+</ul>
+
+<h2>Descartando deadlocks</h2>
+
+<p>Um <code>Mutex</code> simples, que é uma trava ao redor de um valor, não exige prova, mas pode sofrer deadlock. Um <code>Mutex&lt;T, Leveled&gt;</code> pode ter um número, chamado de seu <strong>nível</strong>. Você então prova que seu código sempre pega as travas de um nível mais alto para um mais baixo. Se todo mundo desce a ladeira, ninguém fica esperando em círculo.</p>
+
+<p>Aqui está um trecho de um programa de teste no qual duas threads contam juntas:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>E o seu <code>main</code> promete o resultado:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Pense no que isso significa. Não importa como as duas threads se misturem, nenhuma contagem é perdida, ninguém espera para sempre e o programa termina com 200. Nenhuma quantidade de testes poderia mostrar isso, porque você não consegue testar todas as ordens em que as threads podem executar.</p>
+
+<p>O preço é que as provas exigem ferramentas mais avançadas do que as que este curso cobre.</p>
+
+<h2>Diferenças em relação ao Rust</h2>
+
+<p><code>lock()</code> e <code>join()</code> não precisam de <code>unwrap()</code>. Em Rust, eles podem falhar porque outra thread entrou em pânico. Em Rattle, um pânico encerra o programa inteiro, então não sobra ninguém para avisar.</p>
+
+<quiz>
+<question>Duas threads precisam das travas A e B. Uma pega A e depois B, e a outra pega B e depois A. O que pode acontecer?</question>
+<right>Um deadlock. Cada uma segura uma trava e espera pela outra.</right>
+<wrong>Uma corrida de dados. As duas threads escrevem no mesmo lugar ao mesmo tempo.</wrong>
+<wrong>Nada de ruim. As travas sempre passam a vez na ordem certa.</wrong>
+<why>Com níveis, apenas uma das duas ordens vai do mais alto para o mais baixo. A outra não pode ser provada, então a compilação a recusa.</why>
+</quiz>

@@ -1,0 +1,61 @@
+<p class="goal">توصیف کردن تغییر در داده‌های قرض‌گرفته‌شده در یک قرارداد.</p>
+
+<p>یک ارجاع به چیزی اشاره می‌کند و آن چیز می‌تواند تغییر کند. پس قرارداد باید بگوید <em>چه زمانی</em> دارد به آن نگاه می‌کند.</p>
+
+<table>
+<tr><th>پارامتر</th><th>در قرارداد</th><th>معنا</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>خود مقدار</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>چیزی که به آن اشاره می‌کند</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>چیزی که هنگام صدا زدن تابع به آن اشاره می‌کرد</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>چیزی که هنگام پایان قرض آنجا هست</td></tr>
+</table>
+
+<p>اینجا تابعی هست که یک خانه را در آرایه تغییر می‌دهد:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>«باید اندیسی بدهی که در محدودهٔ فهرستِ فعلی باشد. پس از آن، فهرست برابر با فهرست قبلی است که <code>value</code> در جایگاه <code>index</code> آن گذاشته شده است.»</p>
+
+<h2>بگو چه چیزی ثابت می‌ماند</h2>
+
+<p>نگاه کن این <code>ensures</code> چه چیزی <em>نمی‌گوید</em>. نمی‌گوید «عضو موجود در <code>index</code> برابر با <code>value</code> است». آن جمله درست می‌بود، اما ضعیف. به تابع اجازه می‌داد همهٔ عضوهای دیگر را پاک کند.</p>
+
+<p>با گفتن این‌که <strong>کل</strong> فهرست جدید برابر با چیزی است، قرارداد هر چیزی را که تغییر نکرده هم قفل و مشخص می‌کند. این عادت خوبی است. وقتی تابعی چیزی را تغییر می‌دهد، تمام وضعیت جدید را توصیف کن و نه فقط بخشی را که در ذهن داشتی.</p>
+
+<exercise>
+<h2>تمرین: جای خالی را پیدا کن</h2>
+
+<p>کسی قراردادی برای تابعی می‌نویسد که یک فهرست را خالی می‌کند و برمی‌گرداند چند عضو داشته است.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>چه چیزی را فراموش کرده است؟</p>
+
+<solution>
+<p>هیچ چیزی دربارهٔ <code>items.new</code> نگفته است. تابعی که طول را برگرداند و فهرست را پر رها کند، قبول می‌شود. یک بند دوم مشکل را حل می‌کند:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>در <code>requires</code>، برای یک پارامتر <code>&amp;mut</code> با نام <code>list</code> از کدام‌یک می‌توانی استفاده کنی؟</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> دربارهٔ لحظهٔ صدا زدن است، پس فقط <code>old</code> معنا دارد. <code>new</code> هنوز مشخص نیست و <code>now</code> برای یک <code>&amp;</code> ساده است.</why>
+</quiz>

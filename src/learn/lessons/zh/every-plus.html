@@ -1,0 +1,66 @@
+<p class="goal">列出 Rattle 会对一行算术代码提出哪些问题。</p>
+
+<p>在大多数语言里，<code>a + b</code> 可能会悄无声息地出错。结果可能放不下，于是数字就会回绕，或者程序直接停止。</p>
+
+<p>普通 Rattle 采用了另一种做法。它不在程序运行时做检查，而是<strong>要求你提供证明</strong>。</p>
+
+<table>
+<tr><th>你写的代码</th><th>你必须证明</th></tr>
+<tr><td><code>a + b</code>、<code>a - b</code>、<code>a * b</code>、<code>-a</code></td><td>结果能放进该类型</td></tr>
+<tr><td><code>a / b</code>、<code>a % b</code></td><td><code>b</code> 不为零，且 <code>a / b</code> 的结果能放进该类型</td></tr>
+<tr><td><code>a &lt;&lt; n</code>、<code>a &gt;&gt; n</code></td><td><code>n</code> 不为负，且小于位数</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> 在列表范围内</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>区间在列表范围内；如果是文本，不会把一个字符切成两半</td></tr>
+<tr><td><code>n as u8</code></td><td>数字能放进更小的类型</td></tr>
+<tr><td><code>f64</code> 类型的 <code>x + y</code></td><td>结果不是 NaN</td></tr>
+</table>
+
+<p>上面每一种情况都会变成一个目标，名字类似 <code>overflow_add-sum</code> 或 <code>in_bounds-items</code>。对于算术运算，名字的最后一部分通常是接收结果的变量；对于索引访问，则是你所查找的列表。</p>
+
+<h2>比想象中省事</h2>
+
+<p>很多时候，答案从周围的代码就能一眼看出来，编译器或默认策略会自己找到它。</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>数一数这里有几个问题：<code>i - 1</code> 不能小于零，而且 <code>i - 1</code> 和 <code>i</code> 都必须在列表范围内。这三个问题都能从循环本身推出来。<code>1..bytes.len()</code> 就像 Python 里的 <code>range(1, len(bytes))</code>：<code>i</code> 从 1 开始，到长度减 1 为止。遍历范围的 <code>for</code> 循环自己就知道计数器的上下界。</p>
+
+<exercise>
+<h2>练习：数一数目标</h2>
+
+<p>这个函数里的哪些运算符需要理由？各自的理由又是什么？</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>有两个：</p>
+
+<ul>
+<li><code>total / people</code> 需要 <code>people</code> 不等于 0。</li>
+<li><code>+</code> 需要相加之和能放进 <code>u32</code>。</li>
+</ul>
+
+<p>函数里没有任何条件能保证这两点成立，所以两个目标都会保持未关闭状态。下一节课会告诉你该怎么办。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>为什么普通 Rattle 不在程序运行时检查 <code>a[i]</code>？</question>
+<wrong>因为越界索引会返回 0，不会造成什么危害</wrong>
+<wrong>因为当 <code>i</code> 太大时，列表会自动扩容</wrong>
+<right>因为只有证明了 <code>i</code> 在范围内，构建才会通过</right>
+<why>运行时检查纯粹是浪费时间。证明已经表明它绝对不会失败。</why>
+</quiz>

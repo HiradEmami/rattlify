@@ -1,0 +1,34 @@
+<p class="goal">症状からよくある原因を引けるようになる。</p>
+
+<p>このページは後で見返せるように残しておきましょう。リポジトリには<a href="repo:skills/rattle/references/errors.md">さらに長い一覧</a>があります。</p>
+
+<table>
+<tr><th>起きていること</th><th>よくある原因</th><th>対処法</th></tr>
+<tr><td>明らかそうな <code>result ≡ specs.f a</code> が開いているゴールのまま</td><td>証明から <code>f</code> の中身が見えない</td><td><code>specs/Lib.antt</code> で <code>abbrev pub f</code> と書く</td></tr>
+<tr><td><code>ℕ</code> や <code>≡</code> まで名前が見つからない</td><td>インポートされていない</td><td><code>from … use …</code> の行を追加する</td></tr>
+<tr><td><code>a+b</code> が見つからない</td><td>空白が足りない</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> というフィールドがない</td><td>ループの名前が別になっている</td><td>表示されたゴールを見るか、ループにラベルを付ける</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>符号付きと符号なしの数が混ざっている</td><td>符号付きには <code>&lt;ℤ</code>、<code>+ℤ</code>、<code>pos 5</code> を使う</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td><code>Bool</code> を文として使っている</td><td><code>b ≡ true</code> と書く</td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>値が線形型である</td><td><code>#[derive(Drop)]</code> または <code>T: Drop</code> を使う</td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td><code>println!</code> を使っている</td><td>その印を付け、契約を別の関数へ移す</td></tr>
+<tr><td><code>omega</code>：<code>the goal does not follow from what it read</code></td><td>事実が足りないか、単純な算術ではない</td><td>表示された値を読むか、<code>grind</code> を試す</td></tr>
+<tr><td>push のあとにリストのゴールが開いたまま</td><td><code>auto</code> は長さしか知らない</td><td><code>append-nil</code> と <code>append_assoc</code> を追加する</td></tr>
+<tr><td>間違ったコードでもビルドが通る</td><td>契約が弱すぎる</td><td><a href="#misleading">誤解を招く契約</a>を見る</td></tr>
+</table>
+
+<h2>手放すべきいくつかの Rust のクセ</h2>
+
+<ul>
+<li>契約の中では、<code>max(a, b)</code> ではなく <code>max a b</code>、<code>xs.len()</code> ではなく <code>length xs.now</code> と書きます。</li>
+<li>ループの変数には数値型を明記しましょう。何の指定もないと <code>let mut i = 0</code> が <code>i32</code> になることがあります。</li>
+<li>トレイトの <code>impl</code> には <code>requires</code> や <code>ensures</code> を追加できません。トレイト側に書いてください。型そのものの <code>impl</code> には書けます。</li>
+</ul>
+
+<quiz>
+<question>仕様関数についての証明が詰まっています。<code>f</code> は <code>pub f : ℕ → ℕ</code> と宣言されています。最初に何を試しますか？</question>
+<wrong><code>pub</code> を外す</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>証明ファイルに <code>f</code> をもう一度書く</wrong>
+<why><code>abbrev</code> がないと、ファイルの外にある証明から <code>f</code> の中身を見られません。</why>
+</quiz>

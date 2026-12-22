@@ -1,0 +1,49 @@
+<p class="goal">スレッドについて Rattle が自動で証明してくれることと、追加の作業が要ることが分かるようになる。</p>
+
+<p>スレッドを使うと、プログラムで複数のことを同時に行えます。それに伴う代表的なバグが2つあります：</p>
+
+<ul>
+<li><strong>データ競合</strong>：2つのスレッドが同じメモリに同時に触れ、少なくとも一方が書き込むこと。Rattle の検証済みプログラムではこれが起きません。追加の作業なしで手に入ります。</li>
+<li><strong>デッドロック</strong>：2つのスレッドが互いを永遠に待ち続けること。こちらを防ぐには追加の作業が要ります。</li>
+</ul>
+
+<h2>デッドロックをなくす</h2>
+
+<p>値を守るロックであるふつうの <code>Mutex</code> は、証明が要らない代わりにデッドロックを起こすことがあります。<code>Mutex&lt;T, Leveled&gt;</code> には、<strong>レベル</strong>と呼ばれる数を付けられます。そして、コードが常に高いレベルから低いレベルの順にロックを取ることを証明します。全員が下り坂を進むなら、輪になって待ち続けることは起きません。</p>
+
+<p>2つのスレッドがいっしょに数えるテストプログラムの一部を見てみましょう：</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>そして、その <code>main</code> が結果を約束しています：</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>これが意味することを考えてみてください。2つのスレッドがどんな順番で入り混じっても、カウントは1つも失われず、誰も永遠に待つことなく、プログラムは 200 で終わります。スレッドの実行順をすべて試すことはできないので、どんなにテストしてもこれは示せません。</p>
+
+<p>その代わり、この証明にはこのコースで扱う範囲より発展的な道具が必要になります。</p>
+
+<h2>Rust との違い</h2>
+
+<p><code>lock()</code> や <code>join()</code> に <code>unwrap()</code> は要りません。Rust では別のスレッドがパニックするとこれらが失敗し得ます。Rattle ではパニックするとプログラム全体が止まるため、それを伝える相手はもう残っていないのです。</p>
+
+<quiz>
+<question>2つのスレッドがどちらもロック A と B を必要としています。一方は A から B の順に、もう一方は B から A の順に取ります。何が起き得ますか？</question>
+<right>デッドロック。互いに片方のロックを持ったまま、もう片方を待ち続ける。</right>
+<wrong>データ競合。両方のスレッドが同じ場所に同時に書き込む。</wrong>
+<wrong>悪いことは何も起きない。ロックはいつでも正しい順に受け渡される。</wrong>
+<why>レベルを使えば、高いほうから低いほうへ向かう順序は片方だけになります。もう片方は証明できないため、ビルドが拒否してくれます。</why>
+</quiz>

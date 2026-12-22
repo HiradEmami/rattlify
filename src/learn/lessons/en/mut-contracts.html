@@ -1,0 +1,52 @@
+<p class="goal">write a contract for a method with <code>&amp;mut self</code>.</p>
+
+<p>Most real types have methods that change them. The contracts for these follow a pattern, and you have seen its best example:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>And this is the other direction, from a stack in the repository's tests (this kind of stack is a list where you add and take items only at the end). <code>pop</code> takes the last item off:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Read the last line twice. It doesn't say how to compute the new list. It says that the <strong>old</strong> list is the new one with the result at the end. That single equation gives you both the new list and the result.</p>
+
+<h2>You can turn equations around</h2>
+
+<p>A contract is a statement and not a recipe. Pick the form that is easiest to read. If it is hard to say what the result <em>is</em>, say how the result and the input <em>fit together</em>.</p>
+
+<p>A division is like that. Instead of explaining how to divide, you can say: the quotient times the divisor, plus the remainder, is the number you started with, and the remainder is smaller than the divisor.</p>
+
+<exercise>
+<h2>Exercise: Take from the front</h2>
+
+<p>Write a contract for <code>take_first</code>, which removes and returns the first item of a list that isn't empty. It should say everything that a caller may want to know.</p>
+
+<hint>
+<p><code>x ∷ rest</code> is a list with <code>x</code> in front.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>"The old list is the result, followed by the new list."</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> promises <code>self.old ≡ self.new ++ [ result ]</code>. You push 5 and then pop. What can you prove about the popped value?</question>
+<wrong>Only that it is some item of the stack</wrong>
+<right>It is 5, and the stack is as it was before.</right>
+<wrong>Nothing, because the contract doesn't mention 5</wrong>
+<why>Call the stack at the start <code>s</code>. After the push, the stack is <code>s ++ [ 5 ]</code>. The promise of <code>pop</code> says that this same list is the new stack with <code>result</code> at the end. If two lists are equal, their last items are equal, and so is the rest. So <code>result</code> is 5, and the new stack is <code>s</code>.</why>
+</quiz>

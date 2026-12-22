@@ -1,0 +1,44 @@
+<p class="goal">الاختيار بين <code>omega</code> و<code>grind</code> و<code>refl</code> ورفاقها.</p>
+
+<p>التكتيك أداة تبحث عن برهان. إليك التكتيكات التي ينبغي أن تعرفها:</p>
+
+<table>
+<tr><th>التكتيك</th><th>بارع في</th><th>مثال على هدف</th></tr>
+<tr><td><code>refl</code></td><td>الأشياء المتطابقة بمجرد حسابها</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>الجمع والطرح والمقارنات والضرب في عدد ثابت</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>الحساب الممزوج بالمعادلات والحالات والتمهيديات</td><td>معظم الأهداف المتعلقة بالكود</td></tr>
+<tr><td><code>grind_qf</code></td><td>الكود الذي يحتوي على تفرّعات؛ إنه أسرع، ويحتاج إلى التمهيديات مع تعبئة مُدخَلاتها.</td><td><code>max</code>، أعلاه</td></tr>
+<tr><td><code>rw lemma</code></td><td>استبدال أحد طرفَي معادلة بالطرف الآخر</td><td>خطوة واحدة معروفة</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>تكرار هذا الاستبدال مراراً وتكراراً</td><td>تبسيط تعبير طويل</td></tr>
+</table>
+
+<p>جرّبها بهذا الترتيب: <code>omega</code> إذا كان الهدف حسابياً فقط، ثم <code>grind</code>. وبعد ذلك فكّر بنفسك.</p>
+
+<h2>تزويدها بالحقائق</h2>
+
+<p>يمكن للتكتيك أن يأخذ قائمةً من الحقائق الإضافية بين قوسين:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>هذا السطر مأخوذ من برهان حول الأشجار، ويُثبت أن للشجرة وصورتها المعكوسة الحجم نفسه. <code>l</code> و<code>r</code> هما الجزء الأيسر والجزء الأيمن من الشجرة، و<code>size-mirror l</code> و<code>size-mirror r</code> هما الحقيقة نفسها لهذين الجزأين الأصغر. يتلقّى <code>omega</code> الحقيقتين معاً ويُنجز الحساب بهما.</p>
+
+<h2>التكتيكات تعبيرات</h2>
+
+<p>في لغة Lean، تبدأ الكلمة <code>by</code> نصّاً برمجياً للبرهان. أما في AnTT فلا توجد نصوص برهان منفصلة؛ بل يُكتب التكتيك مباشرةً حيث يُتوقَّع البرهان، مثل أي قيمة أخرى. يملأ هذا المثال ثلاثة أشياء دفعةً واحدة: عدداً وبرهانين:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>المعنى: «إذا كان <code>b</code> أكبر من <code>a</code> بمقدار 2 على الأقل، فهناك عدد <code>m</code> بينهما.» يعطي البرهان ذلك العدد، وهو <code>a + 1</code>، ثم يدع <code>omega</code> يُثبت كلا الطرفين.</p>
+
+<quiz>
+<question>أي تكتيك تجرّبه أولاً لإثبات <code>x ≤ 10 → 2 * x ≤ 20</code>؟</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>ليست إلا مقارنةً وعدد مضروب في عدد ثابت، وهذا بالضبط ما صُمّم له <code>omega</code>.</why>
+</quiz>

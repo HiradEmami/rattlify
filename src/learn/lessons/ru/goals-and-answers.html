@@ -1,0 +1,51 @@
+<p class="goal">читать файл доказательства и объяснять, что делает каждая его часть.</p>
+
+<p>Когда ты собираешь крейт, компилятор составляет список фактов, которые ему нужны. Каждый из них — это <strong>цель</strong> со своим именем. Ты даёшь каждой цели <strong>ответ</strong>, то есть доказательство.</p>
+
+<p>У функции <code>max</code> одна цель по имени <code>returns</code>: результат должен соответствовать условию <code>ensures</code>. Вот её файл доказательства из официального руководства:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Выглядит пугающе. Но большая часть этого текста одинакова в каждом файле.</p>
+
+<h2>Части, которые просто копируют</h2>
+
+<ul>
+<li>Первые две строки открывают каждый файл доказательства, который отвечает на цель по имени, как этот, а также файл с инвариантами. Просто копируй их. Слово после <code>mod</code> — это <code>proofs</code> в <code>proofs/Lib.antt</code> и <code>invariants</code>, со строчной i, в <code>proofs/Invariants.antt</code>. В других файлах это обычно имя самого файла.</li>
+<li><code>{𝓁}</code> — техническая пометка. Копируй её везде, где видишь.</li>
+<li><code>needs.max-needs</code> — список целей для <code>max</code>. Его создал компилятор. Буква <code>a</code> в <code>Rattle.a.crate.needs</code> — это имя крейта.</li>
+</ul>
+
+<h2>Части, над которыми нужно подумать</h2>
+
+<ul>
+<li><code>record { returns = … }</code> — это как заполнение анкеты. По одному полю на каждую цель, а у <code>max</code> оно всего одно.</li>
+<li><code>λ known. …</code> даёт тебе <strong>всё, что известно</strong> в этой точке кода. Назвать это можно как угодно, но обычно используют <code>known</code>.</li>
+<li><code>known.if-x-y.branch</code> говорит, по какой ветке пошёл <code>if</code>.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> разбирает оба варианта, как <code>match</code> с двумя ветками. <code>inl</code> означает первую ветку, а <code>inr</code> — вторую. <code>way</code> — имя, которое мы сами выбрали для фактов этой ветки. Знак <code>↦</code> отделяет случай от его доказательства, как <code>=&gt;</code> в <code>match</code>.</li>
+<li><code>grind_qf</code> — это <strong>тактика</strong>. Она сама ищет доказательство, пользуясь равенствами и арифметикой.</li>
+</ul>
+
+<p>Простыми словами: <em>«Чтобы показать, что результат верный, посмотри, по какой ветке пошёл <code>if</code>. В первом случае выведи это. Во втором случае тоже выведи это».</em></p>
+
+<aside class="note">
+<p class="lead">Зачем вообще разделять случаи?</p>
+<p>В одной ветке результат равен <code>y</code>, а в другой — <code>x</code>. Каждый случай прост, и тактика с ним справляется. Разбить задачу на простые случаи — это половина любого доказательства.</p>
+</aside>
+
+<quiz>
+<question>Что такое <code>known</code> в доказательстве?</question>
+<wrong>Все теоремы, которые уже доказала библиотека</wrong>
+<wrong>Контракт функции, которую ты доказываешь</wrong>
+<right>Факты, которые верны в этой точке кода</right>
+<why>Например, там есть то, что сказано в <code>requires</code>, по какой ветке пошёл <code>if</code> и что пообещали вызванные тобой функции.</why>
+</quiz>

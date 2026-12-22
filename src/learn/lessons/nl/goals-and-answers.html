@@ -1,0 +1,51 @@
+<p class="goal">een bewijsbestand lezen en vertellen wat elk onderdeel doet.</p>
+
+<p>Wanneer je een crate bouwt, maakt de compiler een lijst met feiten die hij nodig heeft. Elk feit is een <strong>doel</strong> met een naam. Jij geeft elk doel een <strong>antwoord</strong>, en dat is een bewijs.</p>
+
+<p><code>max</code> heeft één doel, met de naam <code>returns</code>: het resultaat moet voldoen aan de <code>ensures</code>. Hier is het bewijsbestand ervan, zoals de officiële gids het laat zien:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Het ziet er afschrikwekkend uit. Het grootste deel is in elk bestand hetzelfde.</p>
+
+<h2>De delen die je kopieert</h2>
+
+<ul>
+<li>De eerste twee regels openen elk bewijsbestand dat een doel bij naam beantwoordt, zoals deze doet, en ook het bestand met de invarianten. Kopieer ze gewoon. Het woord na <code>mod</code> is <code>proofs</code> in <code>proofs/Lib.antt</code>, en <code>invariants</code>, met een kleine i, in <code>proofs/Invariants.antt</code>. In andere bestanden is het meestal de eigen naam van het bestand.</li>
+<li><code>{𝓁}</code> is boekhouding. Kopieer het waar je het ziet staan.</li>
+<li><code>needs.max-needs</code> is de lijst met doelen van <code>max</code>. De compiler heeft die aangemaakt. De <code>a</code> in <code>Rattle.a.crate.needs</code> is de naam van de crate.</li>
+</ul>
+
+<h2>De delen waar je over nadenkt</h2>
+
+<ul>
+<li><code>record { returns = … }</code> is alsof je een formulier invult. Er is één veld voor elk doel, en <code>max</code> heeft één veld.</li>
+<li><code>λ known. …</code> geeft je <strong>alles wat bekend is</strong> op dat punt in de code. Je mag het noemen zoals je wilt, maar <code>known</code> is gebruikelijk.</li>
+<li><code>known.if-x-y.branch</code> zegt welke kant de <code>if</code> op ging.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> behandelt beide kanten, net als een <code>match</code> met twee takken. <code>inl</code> staat voor de eerste kant en <code>inr</code> voor de tweede. <code>way</code> is een naam die wij kiezen voor de feiten van die kant. <code>↦</code> staat tussen een geval en het bewijs ervoor, zoals <code>=&gt;</code> in een <code>match</code>.</li>
+<li><code>grind_qf</code> is een <strong>tactiek</strong>. Die zoekt zelf naar een bewijs met behulp van gelijkheden en rekenen.</li>
+</ul>
+
+<p>In gewone taal: <em>“Om te laten zien dat het resultaat klopt, kijk je welke kant de <code>if</code> op ging. In het eerste geval reken je het uit. In het tweede geval reken je het uit.”</em></p>
+
+<aside class="note">
+<p class="lead">Waarom überhaupt opsplitsen?</p>
+<p>In de ene tak is het resultaat <code>y</code>, en in de andere is het <code>x</code>. Elk geval is makkelijk, en de tactiek kan het aan. Een probleem opsplitsen in makkelijke gevallen is het halve werk bij bewijzen.</p>
+</aside>
+
+<quiz>
+<question>Wat is <code>known</code> in een bewijs?</question>
+<wrong>Alle stellingen die de bibliotheek heeft bewezen</wrong>
+<wrong>Het contract van de functie die je bewijst</wrong>
+<right>De feiten die op dat punt in de code gelden</right>
+<why>Het bevat bijvoorbeeld wat <code>requires</code> zegt, welke kant een <code>if</code> op ging en wat de functies die je hebt aangeroepen hebben beloofd.</why>
+</quiz>

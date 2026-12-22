@@ -1,0 +1,58 @@
+<p class="goal">関数の終わり方に合った正しい印を選ぶ。</p>
+
+<p><code>ensures</code> は、関数が戻ってきたときの話です。では、本当に関数は戻ってくるのでしょうか？そのためにあるのが、関数の上に付ける印です。</p>
+
+<table>
+<tr><th>書くもの</th><th>その関数は…</th></tr>
+<tr><td>何も書かない</td><td>パニックする可能性があり、無限ループする可能性もあります。メモリ安全であることは保たれます。</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>パニックしません。無限ループする可能性はあります。</td></tr>
+<tr><td><code>#[total]</code></td><td>パニックせず、必ず終了します。</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>出力、ファイル読み込み、プログラムの終了などをしてよいです。</td></tr>
+</table>
+
+<p><code>#[total]</code> としっかりした <code>ensures</code> の組み合わせが最強の約束です。<em>関数は必ず戻ってきて、しかも正しい答えを返す</em>ことを意味します。</p>
+
+<h2>クレート全体に設定する</h2>
+
+<p>クレートのメインファイル（プログラムなら <code>src/main.rt</code>、ライブラリなら <code>src/lib.rt</code>）の先頭に <code>#![total]</code> と書きます。<code>!</code> が付くことに注意してください。これですべての関数が total（パニックせず必ず終了する）である必要が出ます。特定の1つの関数だけ例外にしたいときは、その関数の上に <code>#[partial]</code> を付けます。</p>
+
+<h2>なぜ total な関数は画面に出力できないのか</h2>
+
+<p>画面への出力はオペレーティングシステムに処理を頼むことになり、システムによってはプログラムをずっと待たせてしまう可能性があります。そのため Rattle は終了することを約束できません。total なコードでは入出力を行いません。</p>
+
+<p>また、<code>println!</code> には <code>#[unconfined]</code> が必要です。その印が付いた <code>main</code> は何でもできるため、何も約束できません。そこでふつうは、プログラムを2つに分けます：</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>大事な部分には契約が付いています。出力するだけの部分は薄くシンプルなので、目で見て確認できます。</p>
+
+<aside class="note">
+<p class="lead">スタックが足りなくなる場合</p>
+<p>total な関数でも、スタックやメモリがいっぱいになると停止してしまいます。（<strong>スタック</strong>とは、現在実行中の関数呼び出しを置くためのメモリ領域のことです。呼び出しの入れ子が深すぎると満杯になります。）スタック不足を防げる契約はありません。</p>
+</aside>
+
+<quiz>
+<question><code>#[never_panics]</code> と強い <code>ensures</code> が付いた関数ですが、ループが終わりません。これは通りますか？</question>
+<wrong>いいえ。<code>ensures</code> は戻ってくることを意味するからです。</wrong>
+<wrong>いいえ。無限ループは常に拒否されます。</wrong>
+<right>はい。終了するとはどこにも約束していないからです。</right>
+<why><code>ensures</code> が効くのは関数が戻ってきた場合だけです。必ず終わることも証明したいなら <code>#[total]</code> を使いましょう。</why>
+
+<question><code>#[total]</code> な関数がファイルを読めないのはなぜですか？</question>
+<wrong>ファイルに壊れたデータが入っているかもしれないから。</wrong>
+<right>オペレーティングシステムから永遠に応答が返ってこないかもしれないから。</right>
+<wrong>Rattle にはファイルを読むライブラリがないから。</wrong>
+<why>システムコールは永遠に待ち続ける可能性があるため、関数が終了することを誰にも証明できません。</why>
+</quiz>

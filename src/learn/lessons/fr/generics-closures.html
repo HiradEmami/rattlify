@@ -1,0 +1,49 @@
+<p class="goal">appeler une fermeture en Rattle ordinaire et comprendre le sens de ses contraintes.</p>
+
+<h2>Le code générique n’est prouvé qu’une fois</h2>
+
+<p>Une fonction générique fonctionne pour plusieurs types. Rattle la prouve <strong>une seule fois</strong>, pour tout type possédant les bons traits. Elle n’est aussi généralement compilée qu’une fois, alors que Rust en crée une nouvelle copie pour chaque type.</p>
+
+<p>Souviens-toi de la leçon <a href="#linear-types">Linéaire, Drop et Copy</a> : un type générique <code>T</code> peut être linéaire. Si ta fonction en abandonne une valeur, indique <code>T: Drop</code>.</p>
+
+<h2>Une fermeture a aussi un contrat</h2>
+
+<p>Une fermeture est une petite fonction que tu écris au milieu d’un autre code. Elle peut porter des clauses :</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Donc, si une fonction reçoit une fermeture et l’appelle, elle doit prouver le <code>requires</code> de cette fermeture, qu’elle ne connaît pas. Il existe deux solutions :</p>
+
+<ul>
+<li>Demander une fermeture qui peut <strong>toujours</strong> être appelée, avec la contrainte <code>Unconditional</code>.</li>
+<li>Ou transmettre la question à l’appelant, avec un <code>requires</code> portant sur la fermeture.</li>
+</ul>
+
+<p>La première est plus simple. Cet exemple vient des tests du dépôt :</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> indique qu’on l’appelle sans argument et qu’elle renvoie un <code>u8</code>. <code>Unconditional</code> signifie qu’elle n’a aucune exigence. <code>Drop</code> signifie qu’on peut l’oublier à la fin.</p>
+
+<aside class="note">
+<p class="lead">Écris des boucles quand tu veux prouver des propriétés</p>
+<p>Les chaînes comme <code>.iter().map(…).filter(…)</code> sont agréables à lire, mais difficiles à prouver. Elles ont bien des contrats, mais la tactique par défaut ne parvient souvent pas à les exploiter. Pour du code doté d’un contrat fort, préfère une simple boucle <code>for</code>.</p>
+</aside>
+
+<quiz>
+<question>Que dit la contrainte <code>Unconditional</code> à propos d’une fermeture ?</question>
+<right>Qu’elle peut être appelée à tout moment, avec n’importe quelle entrée du bon type</right>
+<wrong>Qu’elle ne panique jamais, tant que son propre <code>requires</code> est vérifié</wrong>
+<wrong>Qu’elle renvoie la même valeur à chaque appel</wrong>
+<why>Elle n’a aucun <code>requires</code> que l’appelant devrait prouver. Elle peut tout de même paniquer, à moins que son contrat ne l’exclue.</why>
+</quiz>

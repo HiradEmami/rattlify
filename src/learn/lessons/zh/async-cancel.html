@@ -1,0 +1,44 @@
+<p class="goal">读懂 <code>canceled</code> 子句。</p>
+
+<p><code>async</code> 函数在等待时可以暂停，让其他工作先运行。这引出了一个很多语言都会忽略的问题：<strong>如果程序在任务完成前就把它丢弃了怎么办？</strong>这时任务会被<em>丢弃（drop）</em>，我们称它被<strong>取消</strong>了。</p>
+
+<p>Rattle 为此专门提供了一个子句：</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>如果它执行完了，你就拿到了一个号码，计数器加 1。</li>
+<li>如果它被取消了，计数器保持原样。</li>
+</ul>
+
+<p>因此，不存在“计数器加了 1 但没人拿到号码”这第三种情况。看看函数体就知道原因：唯一的暂停点 <code>.await</code> 位于修改之前。</p>
+
+<exercise>
+<h2>练习：把它弄坏</h2>
+
+<p>假设有人把 <code>*next += 1;</code> 这一行移到了 <code>.await</code> 上面。哪个子句将无法再被证明？</p>
+
+<solution>
+<p><code>canceled</code>。如果任务在暂停期间被取消，计数器已经加 1 了，却没有人拿到号码。在真实系统里，这类 bug 会丢掉座位、库存或金钱，而且测试几乎永远发现不了它。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>canceled</code> 子句在什么时候生效？</question>
+<wrong>当函数在完成前发生 panic 时</wrong>
+<wrong>当函数返回错误时</wrong>
+<right>当任务在完成前被丢弃时</right>
+<why>它说明了如果任务在完成前被丢弃（哪怕从未开始执行），什么事实依然成立。</why>
+</quiz>

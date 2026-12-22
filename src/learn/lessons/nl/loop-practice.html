@@ -1,0 +1,75 @@
+<p class="goal">invarianten op papier uitwerken voordat je ook maar één regel AnTT schrijft.</p>
+
+<p>Het lastige deel is het idee, niet de syntaxis. Deze oefening is daarom in gewone woorden.</p>
+
+<h2>Een aanpak die werkt</h2>
+
+<ol>
+<li>Loop de lus op papier door met 3 of 4 elementen, en schrijf na elke ronde de variabelen op.</li>
+<li>Zeg in woorden wat ze betekenen: “<code>best</code> is het grootste element <em>tot nu toe</em>”.</li>
+<li>Controleer: is het waar vóór de eerste ronde? Is het na een ronde nog steeds waar? Levert het aan het einde het resultaat op?</li>
+</ol>
+
+<exercise>
+<h2>Oefening: Het grootste element</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Vind een invariant die sterk genoeg is om te laten zien dat elk element hooguit zo groot is als het resultaat. Over welke elementen moet ze gaan?</p>
+
+<solution>
+<p>“Elk element dat we <strong>al hebben gezien</strong> is hooguit <code>best</code>.”</p>
+
+<ul>
+<li>Vóór de eerste ronde hebben we nog niets gezien, dus het klopt.</li>
+<li>Een ronde bekijkt <code>x</code>. Daarna is <code>best</code> minstens <code>x</code>, en die wordt nooit kleiner, dus alle eerdere elementen zitten ook goed.</li>
+<li>Aan het einde hebben we elk element gezien.</li>
+</ul>
+
+<p>Een veelgemaakte fout is om te zeggen: “elk element is hooguit <code>best</code>”. Dat is wat we aan het einde willen, maar halverwege is het niet waar.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Oefening: Halveren</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Deze functie telt hoeveel binaire cijfers een getal heeft (en geeft 0 voor 0). Wat is een maat voor deze lus?</p>
+
+<hint>
+<p>Welke variabele wordt elke ronde kleiner, zolang de voorwaarde van de lus geldt?</p>
+</hint>
+
+<solution>
+<p><code>n</code> zelf. Zolang <code>n</code> boven 0 ligt, is de helft ervan (naar beneden afgerond) kleiner dan <code>n</code>. De voorwaarde doet er hier toe: voor 0 is de helft 0, en dat is niet kleiner. Maar dan is de lus voorbij.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Het doel <code>loop-i-preserved</code> staat open, en je weet zeker dat de code klopt. Welke van deze oorzaken kan het zijn?</question>
+<wrong>De maat klopt niet, dus de lus gaat misschien eindeloos door.</wrong>
+<wrong>De tactiek had te weinig tijd, en een snellere computer zou het wel redden.</wrong>
+<right>De invariant is waar, maar te zwak om zichzelf voor de volgende ronde te bewijzen.</right>
+<why>“Preserved” betekent dat de invariant <em>vóór</em> een ronde genoeg moet zijn om haar <em>na</em> de ronde te bewijzen. Is dat niet zo, voeg dan het ontbrekende feit toe. Is het op papier wel genoeg, dan heeft de tactiek misschien een lemma van jou nodig.</why>
+</quiz>

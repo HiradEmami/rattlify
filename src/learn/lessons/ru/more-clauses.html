@@ -1,0 +1,63 @@
+<p class="goal">понимать именованные условия, условия паники и призрачные параметры.</p>
+
+<p>Ты уже знаешь главные условия. Эти несколько дополнительных делают контракты проще для чтения и доказательства. Все они взяты из <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">одного тестового крейта</a>.</p>
+
+<h2>Давай условиям имена</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> и <code>ordered</code> — это просто имена. Условий может быть несколько, и все они должны выполняться. Потом в доказательстве можно запросить нужный факт по его имени. <code>result.0</code> и <code>result.1</code> — это две части пары.</p>
+
+<h2>Укажи, когда возможна паника и когда функция завершается</h2>
+
+<p><code>#[total]</code> означает «всегда завершается и никогда не паникует». Иногда это верно только для части входных значений. <code>total_if</code> говорит, когда функция точно завершится. <code>panics_only_if</code> говорит, когда она может запаниковать:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> точно завершится, если <code>forever</code> ложно. Знак <code>⊥</code> означает «никогда не истинно», поэтому она никогда не паникует. <code>checked</code> может запаниковать только при 0.</p>
+
+<h2>Призрачные параметры</h2>
+
+<p><strong>Призрачное</strong> значение (ghost) существует только в доказательствах. В работающей программе его нет.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>«Выбери любое число <code>limit</code>. Если твоё значение меньше него, то и результат будет меньше него». Вызывающий код выбирает <code>limit</code> в своём доказательстве, и программа за это ничего не платит.</p>
+
+<quiz>
+<question>Что можно сказать о вызове <code>checked(5)</code>?</question>
+<right>Он не вызовет панику.</right>
+<wrong>Он может вызвать панику, потому что внутри функции есть <code>assert!</code>.</wrong>
+<wrong>Он вернёт 5.</wrong>
+<why>Функция паникует только если <code>n</code> равно 0. Но посмотри ещё раз: здесь нет <code>ensures</code>, поэтому вызывающий код ничего не знает и о результате, хотя в теле функции явно возвращается 4.</why>
+</quiz>

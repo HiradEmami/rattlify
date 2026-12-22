@@ -1,0 +1,49 @@
+<p class="goal">savoir ce que Rattle prouve gratuitement sur les threads, et ce qui demande plus de travail.</p>
+
+<p>Les threads permettent à un programme de faire plusieurs choses en même temps. Ils s’accompagnent de deux bugs classiques :</p>
+
+<ul>
+<li>Une <strong>course aux données</strong> (data race) : deux threads touchent la même mémoire en même temps, et au moins l’un d’eux y écrit. En Rattle, un programme vérifié ne peut pas en avoir. Tu l’obtiens gratuitement.</li>
+<li>Un <strong>interblocage</strong> (deadlock) : deux threads s’attendent l’un l’autre pour toujours. Cela demande plus de travail.</li>
+</ul>
+
+<h2>Écarter les interblocages</h2>
+
+<p>Un simple <code>Mutex</code>, qui est un verrou autour d’une valeur, ne demande aucune preuve mais peut provoquer un interblocage. Un <code>Mutex&lt;T, Leveled&gt;</code> peut recevoir un nombre, appelé son <strong>niveau</strong>. Tu prouves alors que ton code prend toujours les verrous d’un niveau plus élevé vers un niveau plus bas. Si tout le monde descend la pente, personne ne peut attendre en cercle.</p>
+
+<p>Voici un extrait d’un programme de test dans lequel deux threads comptent ensemble :</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>Et son <code>main</code> promet le résultat :</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Réfléchis à ce que cela signifie. Quelle que soit la façon dont les deux threads s’entrelacent, aucun incrément n’est perdu, personne n’attend indéfiniment et le programme se termine avec 200. Aucune quantité de tests ne pourrait le montrer, car tu ne peux pas tester tous les ordres possibles d’exécution des threads.</p>
+
+<p>Le prix à payer est que ces preuves demandent des outils plus avancés que ceux abordés dans ce cours.</p>
+
+<h2>Différences avec Rust</h2>
+
+<p><code>lock()</code> et <code>join()</code> n’ont pas besoin d’un <code>unwrap()</code>. En Rust, ils peuvent échouer parce qu’un autre thread a paniqué. En Rattle, une panique arrête tout le programme, donc il ne reste personne à prévenir.</p>
+
+<quiz>
+<question>Deux threads ont chacun besoin des verrous A et B. L’un prend A puis B, et l’autre prend B puis A. Que peut-il se passer ?</question>
+<right>Un interblocage. Chacun tient un verrou et attend l’autre.</right>
+<wrong>Une course aux données. Les deux threads écrivent au même endroit en même temps.</wrong>
+<wrong>Rien de grave. Les verrous se cèdent toujours la place dans le bon ordre.</wrong>
+<why>Avec les niveaux, un seul des deux ordres va du haut vers le bas. L’autre ne peut pas être prouvé, donc la compilation le refuse.</why>
+</quiz>

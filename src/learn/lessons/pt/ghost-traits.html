@@ -1,0 +1,45 @@
+<p class="goal">ler uma trait que promete algo sobre todas as suas implementações.</p>
+
+<p>Uma <strong>trait</strong> é uma lista de métodos que um tipo pode oferecer, como uma interface em outras linguagens. Em Rattle, uma trait também pode dizer o que seus métodos <em>significam</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>A trait tem um <strong>membro fantasma</strong>, <code>value</code>. É uma função matemática que leva o tipo a um número.</li>
+<li>O método <code>score</code> promete retornar exatamente esse número.</li>
+<li>Cada tipo que implementa a trait diz qual é o seu próprio <code>value</code>. Para uma carta, é o seu valor.</li>
+</ul>
+
+<p>Agora você pode escrever código que funciona para <em>qualquer coisa</em> com uma pontuação e prová-lo uma única vez. Você não sabe qual é a pontuação, mas sabe que <code>score()</code> a retorna.</p>
+
+<h2>Onde ficam as cláusulas?</h2>
+
+<p>Na própria trait. Uma <code>impl</code> de uma trait não pode adicionar seus próprios <code>requires</code> ou <code>ensures</code>. Ela ainda pode adicionar marcas que dizem quando o método termina e o que ele pode fazer, como <code>#[total]</code> ou <code>#[unconfined]</code>. Se dois tipos precisarem prometer coisas diferentes, coloque um membro fantasma na trait e deixe cada tipo preenchê-lo.</p>
+
+<h2>Leis</h2>
+
+<p>Algumas traits vêm com regras. Se você escrever sua própria comparação com <code>Ord</code>, precisa provar que ela faz sentido: se <code>a</code> for no máximo <code>b</code> e <code>b</code> for no máximo <code>c</code>, então <code>a</code> é no máximo <code>c</code>. A ordenação depende de regras assim, e na maioria das linguagens ninguém as confere.</p>
+
+<quiz>
+<question>Um novo tipo implementa <code>Score</code>, mas seu método <code>score</code> retorna o número errado. O que acontece?</question>
+<wrong>A compilação passa, e o erro só aparece quando alguém o percebe.</wrong>
+<right>A compilação falha, porque o método não cumpre o <code>ensures</code> da trait.</right>
+<wrong>O <code>value</code> da trait muda para corresponder ao que <code>score</code> retorna.</wrong>
+<why>A implementação precisa provar a promessa da trait com o seu próprio <code>value</code>.</why>
+</quiz>

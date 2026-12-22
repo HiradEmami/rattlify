@@ -1,0 +1,61 @@
+<p class="goal">het Rust-dialect gebruiken en precies zeggen wat het bewijst.</p>
+
+<p>Je hoeft niet met bewijzen te beginnen. Rattle heeft een modus die het <strong>Rust-dialect</strong> heet. Je krijgt die op een van twee manieren:</p>
+
+<ul>
+<li>zet <code>#![dialect(Rust)]</code> bovenaan een <code>.rt</code>-bestand, of</li>
+<li>geef het bestand de naam <code>.rs</code>.</li>
+</ul>
+
+<p>In deze modus schrijf je gewoon Rust, en Rattle bewijst dat het geheugenveilig is, meestal helemaal zonder hulp van jou. Hier is een functie uit een van de testprogramma’s van de repository. Ze heeft geen contract en geen bewijs:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Ze neemt een woord, bewaart alleen de letters en zet ze om in kleine letters.</p>
+
+<h2>Hoe kan dit werken zonder bewijzen?</h2>
+
+<p>Het dialect voegt controles toe die plaatsvinden terwijl het programma draait. Gewoon Rattle heeft die niet.</p>
+
+<table>
+<tr><th>Wat er mis kan gaan</th><th>In het Rust-dialect</th><th>In gewoon Rattle</th></tr>
+<tr><td>Een som is te groot voor het type</td><td>Het programma gaat in panic</td><td>Jij bewijst dat dit niet kan gebeuren</td></tr>
+<tr><td>Een index ligt voorbij het einde</td><td>Het programma gaat in panic</td><td>Jij bewijst dat dit niet kan gebeuren</td></tr>
+<tr><td>Een geheel getal past niet in <code>as u8</code></td><td>De extra bits worden afgekapt</td><td>Jij bewijst dat het past</td></tr>
+<tr><td>Een decimale berekening geeft NaN (“geen getal”)</td><td>Dat is toegestaan</td><td>Jij bewijst dat dit niet kan gebeuren</td></tr>
+<tr><td>Een waarde gaat buiten bereik</td><td>Ze wordt opgeruimd</td><td>Alleen als haar type dat toestaat. Zie <a href="#linear-types">hoofdstuk 9</a>.</td></tr>
+</table>
+
+<p>In <strong>panic</strong> gaan betekent het hele programma meteen stoppen omdat er iets mis is. Dat is vervelend, maar het is wel <em>veilig</em>. Het programma leest nooit geheugen waar het niet mag komen.</p>
+
+<aside class="warn">
+<p class="lead">Veilig is niet hetzelfde als juist</p>
+<p>Het dialect bewijst alleen veiligheid. Je programma kan nog steeds in panic gaan, eindeloos blijven draaien of het verkeerde antwoord afdrukken.</p>
+</aside>
+
+<h2>Hiervandaan verder</h2>
+
+<p>De twee modi kunnen elkaar aanroepen. Je kunt dus een klein Rust-programma overzetten, vaak met weinig aanpassingen, en daarna één belangrijke functie tegelijk verplaatsen naar gewoon Rattle, met een echt contract. Niet elk Rust-programma zal werken. Sommige functies ontbreken, net als delen van de standaardbibliotheek en alle pakketten van anderen.</p>
+
+<p>Eén regel om te onthouden: een <code>.rs</code>-bestand kan geen contracten bevatten. Hernoem het naar <code>.rt</code> en voeg <code>#![dialect(Rust)]</code> toe wanneer je er een wilt toevoegen.</p>
+
+<quiz>
+<question>In het Rust-dialect wordt <code>items[10]</code> gebruikt op een lijst met 3 dingen. Wat gebeurt er?</question>
+<wrong>De build faalt met een open doel.</wrong>
+<right>Het programma gaat in panic zodra het daar aankomt.</right>
+<wrong>Het programma leest wat er maar in het geheugen staat.</wrong>
+<why>Het dialect controleert indexen terwijl het programma draait. In gewoon Rattle zou de build falen, omdat je niet zou kunnen bewijzen dat 10 binnen het bereik valt.</why>
+
+<question>Rattle keurt je programma in het Rust-dialect goed. Wat is er bewezen?</question>
+<right>Het heeft geen ongedefinieerd gedrag.</right>
+<wrong>Het gaat nooit in panic.</wrong>
+<wrong>Het drukt het juiste antwoord af.</wrong>
+<why>Alleen geheugenveiligheid. Voor alles daarboven heb je een contract nodig.</why>
+</quiz>

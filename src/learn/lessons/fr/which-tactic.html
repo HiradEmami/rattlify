@@ -1,0 +1,44 @@
+<p class="goal">choisir entre <code>omega</code>, <code>grind</code>, <code>refl</code> et leurs cousins.</p>
+
+<p>Une tactique est un outil qui cherche une preuve. Voici celles qu’il faut connaître :</p>
+
+<table>
+<tr><th>Tactique</th><th>Points forts</th><th>Exemple d’objectif</th></tr>
+<tr><td><code>refl</code></td><td>Ce qui est identique une fois calculé</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Additions, soustractions, comparaisons, multiplications par un nombre fixe</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Arithmétique mêlée d’équations, de cas et de lemmes</td><td>La plupart des objectifs sur le code</td></tr>
+<tr><td><code>grind_qf</code></td><td>Code avec des branches. Plus rapide, mais demande des lemmes dont les entrées sont déjà renseignées.</td><td><code>max</code>, ci-dessus</td></tr>
+<tr><td><code>rw lemma</code></td><td>Remplacer un côté d’une équation par l’autre</td><td>Une étape connue</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Faire cela à répétition</td><td>Nettoyer une longue expression</td></tr>
+</table>
+
+<p>Essaie-les dans cet ordre : <code>omega</code> s’il ne s’agit que d’arithmétique, puis <code>grind</code>. Réfléchis par toi-même ensuite.</p>
+
+<h2>Leur fournir des faits</h2>
+
+<p>Une tactique peut recevoir une liste de faits supplémentaires entre parenthèses :</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Cette ligne vient d’une preuve sur des arbres. Elle montre qu’un arbre et son image miroir ont la même taille. <code>l</code> et <code>r</code> sont les parties gauche et droite de l’arbre, et <code>size-mirror l</code> ainsi que <code>size-mirror r</code> sont le même fait appliqué à ces sous-parties plus petites. <code>omega</code> reçoit les deux faits et fait l’arithmétique avec eux.</p>
+
+<h2>Les tactiques sont des termes</h2>
+
+<p>En Lean, le mot <code>by</code> lance un script de preuve. En AnTT, il n’y a pas de scripts. Une tactique s’écrit directement là où une preuve est attendue, comme n’importe quelle valeur. Cet exemple remplit trois choses à la fois, un nombre et deux preuves :</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Cela dit : « Si <code>b</code> dépasse <code>a</code> d’au moins 2, alors il existe un nombre <code>m</code> entre les deux. » La preuve fournit ce nombre, <code>a + 1</code>, et laisse <code>omega</code> démontrer les deux inégalités.</p>
+
+<quiz>
+<question>Quelle tactique essaierais-tu en premier pour <code>x ≤ 10 → 2 * x ≤ 20</code> ?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>Il n’y a qu’une comparaison et un nombre multiplié par un nombre fixe, exactement ce pour quoi <code>omega</code> est fait.</why>
+</quiz>

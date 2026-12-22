@@ -1,0 +1,95 @@
+<p class="goal">minstens 12 van de 15 vragen beantwoorden zonder terug te kijken.</p>
+
+<p>Neem de tijd. Controleer elk antwoord meteen. Je score staat aan het einde.</p>
+
+<quiz final>
+<question>Wat vertelt een bewijs in Rattle je dat een test niet kan vertellen?</question>
+<wrong>Dat het programma snel is</wrong>
+<wrong>Dat het contract het juiste is</wrong>
+<right>Dat een belofte geldt voor elke invoer</right>
+<why>Een test dekt alleen de invoerwaarden die je hebt geprobeerd. Noch een bewijs noch een test kan zeggen of je om het juiste hebt gevraagd.</why>
+
+<question>Wat gebeurt er met <code>requires { n &lt; 100 }</code> in het uiteindelijke programma?</question>
+<wrong>Het wordt een <code>if</code> die het programma stopt wanneer <code>n</code> te groot is.</wrong>
+<right>Niets. Het is bij elke aanroep al tijdens het bouwen bewezen.</right>
+<wrong>Het wordt een waarschuwing in een logbestand, en het programma gaat verder.</wrong>
+<why>Contracten bestaan niet tijdens het uitvoeren.</why>
+
+<question>In een contract is <code>items</code> een <code>&amp;mut Vec&lt;u32&gt;</code>. Hoe schrijf je de lengte ervan na de aanroep?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> is ervoor en <code>new</code> is erna, voor een <code>&amp;mut</code>. <code>now</code> is voor een gewone <code>&amp;</code>.</why>
+
+<question>Wat is <code>4 - 9</code> in een contract voor natuurlijke getallen?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>Een foutmelding</wrong>
+<why>Aftrekken stopt bij 0. Dat is een klassieke valkuil.</why>
+
+<question>Welke markering heb je nodig om zeker te weten dat een functie terugkeert?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Alleen <code>#[total]</code> zegt dat de functie eindigt. <code>#[never_panics]</code> laat een oneindige lus nog steeds toe.</why>
+
+<question>Hoe schrijf je <code>f(a + 1, b)</code> in AnTT?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>Argumenten volgen achter de functie met spaties ertussen, en operatoren hebben spaties eromheen nodig.</why>
+
+<question>Je hebt <code>pub larger : …</code> geschreven in je specs, en bewijzen kunnen er niet in kijken. Wat ontbreekt er?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> maakt een definitie die bewijzen overal kunnen openen.</why>
+
+<question>Wat zit er in <code>known</code>?</question>
+<right>De feiten die op dat punt in de code gelden</right>
+<wrong>Alle lemma’s die de bibliotheek heeft bewezen</wrong>
+<wrong>Je eigen invarianten, en verder niets</wrong>
+<why>Het bevat de <code>requires</code>, de gekozen vertakkingen en de beloftes van de functies die zijn aangeroepen.</why>
+
+<question>Een lus vermenigvuldigt <code>result</code> met <code>base</code> en telt <code>n</code> af naar 0. Wat is een goede invariant als het doel <code>base</code> tot de macht <code>start</code> is?</question>
+<wrong><code>result</code> is in elke ronde van de lus gelijk aan <code>base</code> tot de macht <code>start</code></wrong>
+<wrong><code>n</code> wordt in elke ronde kleiner, en <code>result</code> wordt groter of blijft gelijk</wrong>
+<right><code>result</code> keer <code>base</code> tot de macht <code>n</code> is gelijk aan <code>base</code> tot de macht <code>start</code></right>
+<why>Wat we al hebben, gecombineerd met wat er nog moet gebeuren, is het eindantwoord. Het is weer de muntenpot.</why>
+
+<question>Wat is een maat?</question>
+<right>Een natuurlijk getal dat in elke ronde van een lus kleiner wordt</right>
+<wrong>De maximale tijd die een lus mag duren</wrong>
+<wrong>Het aantal doelen dat een lus aan het bewijs toevoegt</wrong>
+<why>Het laat zien dat de lus wel moet eindigen.</why>
+
+<question>Een eigen struct van jou gaat in gewoon Rattle buiten scope, en de build faalt. Wat is de gebruikelijke oplossing?</question>
+<wrong>Voeg <code>#[total]</code> toe</wrong>
+<wrong>Voeg <code>unsafe</code> toe</wrong>
+<right>Voeg <code>#[derive(Drop)]</code> toe</right>
+<why>Je eigen types zijn standaard lineair, dus ze kunnen niet zomaar verloren gaan.</why>
+
+<question>Wie moet de invariant van een type bewijzen?</question>
+<wrong>Code die een waarde leest of afdrukt</wrong>
+<right>Code die een waarde aanmaakt of verandert</right>
+<wrong>Code die een waarde ontvangt van een aanroeper</wrong>
+<why>Daarom kunnen lezers erop vertrouwen.</why>
+
+<question>Wat doet gewoon Rattle tijdens het uitvoeren bij <code>a[i]</code> met een ongeldige <code>i</code>?</question>
+<wrong>Het panickt, en meldt op welke regel het gebeurde.</wrong>
+<wrong>Het geeft 0 terug, of een lege waarde van het juiste type.</wrong>
+<right>Er is geen controle, omdat een bewijs al heeft aangetoond dat dit niet kan gebeuren.</right>
+<why>Dat is ook waarom onbewezen builds gevaarlijk zijn.</why>
+
+<question>Welk van deze onderdelen wordt <em>niet</em> bewezen, maar vertrouwd?</question>
+<wrong>De inhoud van elke functie die je schrijft</wrong>
+<right>De front-end, die je broncode leest</right>
+<wrong>Wat de borrow checker over je code zegt</wrong>
+<why>De front-end wordt vertrouwd, en bevat bekende bugs. De resultaten van de borrow checker worden door AnTT gecontroleerd.</why>
+
+<question>Je crate slaagt. Wat is de beste laatste stap?</question>
+<right>Maak de code expres stuk en controleer of de build faalt.</right>
+<wrong>Verwijder de bewijzen, omdat het programma ze niet meer nodig heeft.</wrong>
+<wrong>Voeg de moeilijke doelen toe als axioma’s, zodat het bouwen sneller gaat.</wrong>
+<why>Als kapotte code nog steeds slaagt, zegt het contract niet genoeg.</why>
+</quiz>

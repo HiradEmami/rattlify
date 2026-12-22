@@ -1,0 +1,226 @@
+/* Keep the shortcuts in the sky, with the menu free to open over the tiles. */
+.top {
+  position: relative;
+}
+.shortcuts {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 10px;
+  inset-inline-start: var(--side);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.shortcuts > a,
+.picker summary,
+.community a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  border: 2px solid var(--plum);
+  border-radius: 16px;
+  background: var(--plum);
+  color: white;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 4px var(--deep);
+}
+.shortcuts svg,
+.community svg {
+  flex: none;
+}
+.picker summary {
+  cursor: pointer;
+  list-style: none;
+  background: #fff3de;
+  color: var(--plum);
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.picker[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.choices {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-start: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  width: min(348px, 100vw - 2 * var(--side));
+  max-height: calc(100vh - 82px);
+  max-height: calc(100svh - 82px);
+  overflow: auto;
+  padding: 8px;
+  background: #fff9ee;
+  border: 3px solid var(--plum);
+  border-radius: 20px;
+  box-shadow:
+    0 5px var(--plum),
+    0 12px 30px #2b103842;
+}
+.choices > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--plum);
+  text-decoration: none;
+  font-weight: 600;
+}
+.choices a:is(:hover, :focus-visible) {
+  background: #ffdfeb;
+}
+.choices span {
+  background: var(--gold);
+  font-weight: 800;
+}
+.shortcuts :focus-visible,
+.community a:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
+.choices a:focus-visible {
+  outline-offset: -3px;
+}
+.shortcuts > a:hover,
+.picker summary:hover,
+.community a:hover {
+  translate: 0 -2px;
+}
+.shortcuts > a:active,
+.picker summary:active,
+.community a:active {
+  translate: 0 3px;
+  box-shadow: none;
+}
+.community {
+  --deep: #9c2b68;
+  color: var(--plum);
+  background: #ffe4ed;
+  margin-block-start: 28px;
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 36px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 30px;
+}
+.community p {
+  flex: 1 1 16em;
+  font-size: clamp(19px, 1.8vw, 25px);
+  font-weight: 800;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.community div {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.community a {
+  font-size: 17px;
+  text-align: center;
+  line-height: 1.3;
+}
+.community a + a {
+  background: white;
+  color: var(--plum);
+}
+@media (max-width: 520px), (max-height: 620px) {
+  .shortcuts {
+    font-size: 15px;
+    gap: 8px;
+    inset-block-start: 6px;
+  }
+  .shortcuts > a,
+  .picker summary {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  .shortcuts svg {
+    width: 19px;
+  }
+  .community a,
+  .community div {
+    width: 100%;
+  }
+}
+@media (max-width: 359px), (max-width: 700px) and (max-height: 620px) {
+  .shortcuts > a svg:first-child {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (min-height: 561px) and (min-aspect-ratio: 11/10) {
+  .sky {
+    container-type: size;
+    padding-top: 0;
+  }
+  @supports (height: 1cqh) {
+    h1 {
+      --size: min(12.4vw, 25svh, max(44px, 100cqh - 62px));
+    }
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 11/10) {
+  .sky {
+    padding-top: max(66px, min(9vh, 110px));
+  }
+}
+@media (max-width: 599px) {
+  .sky {
+    padding-top: 60px;
+  }
+  h1 {
+    --size: min(15vw, 84px);
+  }
+  .host {
+    height: min(100% - 58px, 30vw);
+  }
+}
+/* Leave the bottom row in reach on a short phone, even with both shortcuts visible. */
+@media (max-width: 599px) and (max-height: 680px) {
+  h1 {
+    --size: min(13.5vw, 9.5vh);
+  }
+  .ground {
+    padding-block: 10px 12px;
+  }
+  .ground p {
+    font-size: 16px;
+  }
+}
+@media (min-width: 560px) and (max-height: 560px), (min-width: 600px) and (max-width: 760px) and (max-height: 620px) {
+  .sky {
+    padding-top: 0;
+    container-type: size;
+  }
+  .host {
+    height: min(100% - 58px, 13.5vw);
+  }
+  h1 {
+    --size: min(7.2vw, 17svh, max(24px, 52cqh - 30px));
+  }
+}
+@media print {
+  .shortcuts,
+  .community {
+    display: none;
+  }
+}

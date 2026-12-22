@@ -1,0 +1,43 @@
+<p class="goal">nommer les parties de Rattle qui ne sont pas prouvées.</p>
+
+<p>Une preuve ne vaut que ce que vaut l’outil qui la vérifie. Tout système de ce genre a donc une <strong>base de confiance</strong> : les parties où un bug pourrait laisser passer un énoncé faux.</p>
+
+<table>
+<tr><th>Partie</th><th>Ce qu’elle fait</th><th>Prouvée ?</th></tr>
+<tr><td>Tes contrats et tes specs</td><td>Disent ce que signifie « juste »</td><td>Non. <strong>C’est ton travail.</strong></td></tr>
+<tr><td>Le front-end</td><td>Lit ton code source et le transforme en un code plus simple, appelé MIR</td><td>Non. On lui fait confiance, et il a des bugs connus.</td></tr>
+<tr><td>Le générateur de preuves et le vérificateur d’emprunts, qui contrôle les règles de <code>&amp;</code> et <code>&amp;mut</code></td><td>Produisent les preuves</td><td>Non, mais ce n’est pas nécessaire. AnTT vérifie ce qu’ils produisent.</td></tr>
+<tr><td>AnTT</td><td>Vérifie toutes les preuves</td><td>Non. On lui fait confiance.</td></tr>
+<tr><td>Le back-end</td><td>Transforme le MIR en code machine</td><td>Son code source est prouvé. Mais le compilateur que tu exécutes, le fichier <code>rattle</code>, a été compilé sans vérifier les preuves. On fait donc confiance à ce fichier.</td></tr>
+<tr><td>Bazel et le code qui lance AnTT</td><td>Exécutent chaque étape et agissent selon la réponse</td><td>Non. On leur fait confiance.</td></tr>
+<tr><td>Les modèles du processeur et de Linux</td><td>Décrivent ce que fait chaque instruction et chaque appel</td><td>Non. Ils sont testés.</td></tr>
+</table>
+
+<h2>La ligne la plus importante de ce tableau</h2>
+
+<p>Les preuves portent sur le <strong>MIR</strong>, et non sur le texte que tu as tapé. Si le front-end lit mal ton code source, alors Rattle prouve des propriétés sur un programme légèrement différent. Les auteurs disent ouvertement qu’il « compile silencieusement de travers certains programmes ».</p>
+
+<h2>Est-ce que cela rend l’outil inutile ?</h2>
+
+<p>Non. Compare avec la situation habituelle, où tu fais confiance au compilateur, aux bibliothèques, au processeur <em>et à tout ton propre code</em>. Ici, le corps de tes propres fonctions sort de la liste, et seuls tes contrats et tes specs y restent. Le reste est partagé par tous les utilisateurs de Rattle, donc un bug y a bien plus de chances d’être découvert.</p>
+
+<p>Mais cela veut dire que « vérifié » ne signifie jamais « certain ». Alors :</p>
+
+<ul>
+<li><strong>Exécute ton programme.</strong> Un programme qui épuise la pile dès le départ respecte tous les contrats.</li>
+<li><strong>Teste-le quand même.</strong> Les tests vérifient les choses que les preuves supposent vraies.</li>
+</ul>
+
+<quiz>
+<question>Le vérificateur d’emprunts de Rattle a un bug et fabrique une fausse preuve. Que se passe-t-il ?</question>
+<wrong>Le programme faux est accepté, et personne ne s’en aperçoit.</wrong>
+<wrong>Le programme compile, mais il plante à l’exécution.</wrong>
+<right>AnTT refuse la preuve, et la compilation échoue.</right>
+<why>Les parties qui ne font que <em>produire</em> des preuves n’ont pas besoin d’être de confiance, car un autre composant vérifie leur travail.</why>
+
+<question>Tu veux savoir si tu peux te fier à un programme vérifié. Que dois-tu lire ?</question>
+<right>Ses contrats et ses specs, ainsi que ce qu’ils importent</right>
+<wrong>Toutes ses preuves, de la première à la dernière</wrong>
+<wrong>Rien, car la compilation a déjà tout vérifié</wrong>
+<why>Le vérificateur lit les preuves. Seul un humain peut dire si le contrat demande la bonne chose.</why>
+</quiz>

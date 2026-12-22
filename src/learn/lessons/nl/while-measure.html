@@ -1,0 +1,64 @@
+<p class="goal">bewijzen dat een lus eindigt door een getal te geven dat kleiner wordt.</p>
+
+<p>Een <code>for</code>-lus over een lijst stopt zodra de lijst op is. Een <code>while</code>-lus kan eindeloos doorgaan. Als de functie <code>#[total]</code> is, moet je laten zien dat dit niet gebeurt.</p>
+
+<p>Dat doe je met een <strong>maat</strong>: een natuurlijk getal dat elke ronde kleiner wordt. Een natuurlijk getal kan niet eindeloos blijven krimpen, dus de lus moet stoppen.</p>
+
+<p>Hier is de zoekfunctie uit <a href="#weak-contracts">Zwakke contracten</a>, nu met haar body:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Stel twee vragen:</p>
+
+<ol>
+<li><strong>Wat is in elke ronde waar?</strong> Niets vóór positie <code>i</code> is de gezochte waarde. Anders waren we al teruggekeerd.</li>
+<li><strong>Wat wordt kleiner?</strong> Het aantal elementen dat we nog niet bekeken hebben: de lengte min <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>De lus heet <code>loop-i</code>, naar de eerste variabele in haar voorwaarde. Haar maat heeft dezelfde naam met <code>-measure</code> erachter. <code>get_elem?</code> is de eigen naam van de bibliotheek voor <code>item_at</code>: die geeft het element op een positie, of <code>None</code>. Het <code>?</code> hoort bij de naam, en is geen gat.</p>
+
+<aside class="note">
+<p class="lead">Een kleine valkuil</p>
+<p>In de invariant heet de lijst <code>now.items.now</code>. In de maat is het gewoon <code>now.items</code>. De maat ziet rechtstreeks waar een verwijzing naar wijst.</p>
+</aside>
+
+<h2>Geef een lus een eigen naam</h2>
+
+<p>In een functie met meerdere lussen helpen labels. Schrijf je <code>'scan: while …</code>, dan heten de velden <code>scan</code> en <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Welke maat werkt voor <code>while low &lt; high</code>, waarbij elke ronde <code>low</code> groter of <code>high</code> kleiner maakt?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>De afstand ertussen wordt elke ronde kleiner. <code>low</code> kan groeien of gelijk blijven, en de som kan beide kanten op.</why>
+
+<question>Je functie is niet <code>#[total]</code> en heeft een <code>while</code>-lus. Heb je een maat nodig?</question>
+<wrong>Ja, want elke <code>while</code>-lus heeft er een nodig</wrong>
+<wrong>Alleen als de functie een <code>ensures</code> heeft</wrong>
+<right>Nee, want niets belooft dat zij eindigt</right>
+<why>Zonder <code>#[total]</code> mag een functie eindeloos draaien. Ze heeft nog steeds een invariant nodig als je iets over haar resultaat wilt bewijzen.</why>
+</quiz>

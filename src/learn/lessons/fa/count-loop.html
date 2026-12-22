@@ -1,0 +1,92 @@
+<p class="goal">ناوردای یک حلقهٔ شمارشی را بنویسی.</p>
+
+<p>این تابع عددهای خوانده‌شده‌ای را می‌شمارد که از یک حد بیشترند. مشخصه‌اش، <code>above</code>، همان است که در <a href="#lists-recursion">بخش ۵</a> دیدی.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>اجرایش را تماشا کن</h2>
+
+<p>عددهای ۵، ۱۲، ۹ و ۲۰ را با حدِ ۱۰ در نظر بگیر. <code>count</code> آن چیزی است که تا اینجا داریم. مشخصه می‌تواند به ما بگوید چند تا دیگر در راه است.</p>
+
+<table>
+<tr><th>لحظه</th><th><code>count</code></th><th>آن‌چه مانده</th><th><code>above 10</code> از آن‌چه مانده</th><th>با هم</th></tr>
+<tr><td>شروع</td><td>۰</td><td>۵، ۱۲، ۹، ۲۰</td><td>۲</td><td><strong>۲</strong></td></tr>
+<tr><td>پس از ۵</td><td>۰</td><td>۱۲، ۹، ۲۰</td><td>۲</td><td><strong>۲</strong></td></tr>
+<tr><td>پس از ۱۲</td><td>۱</td><td>۹، ۲۰</td><td>۱</td><td><strong>۲</strong></td></tr>
+<tr><td>پس از ۹</td><td>۱</td><td>۲۰</td><td>۱</td><td><strong>۲</strong></td></tr>
+<tr><td>پس از ۲۰</td><td>۲</td><td>هیچ‌چیز</td><td>۰</td><td><strong>۲</strong></td></tr>
+</table>
+
+<p>ستون آخر هرگز عوض نمی‌شود. <strong>ناوردا همین است:</strong> شمارش تا اینجا، به علاوهٔ شمارشِ آن‌چه مانده، برابر شمارش کل فهرست است.</p>
+
+<h2>بنویسش</h2>
+
+<p>ناورداها در پروندهٔ خودشان قرار می‌گیرند:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>نام بسته (crate) برابر <code>spikes</code> است، پس نامش در دستورهای وارد کردن آمده است.</li>
+<li><code>count_above-given</code> فرمی است که کامپایلر ساخته، مثل <code>max-needs</code> در <a href="#goals-and-answers">بخش ۶</a>. <code>needs</code> آن چیزی است که باید اثبات کنی. <code>given</code> آن چیزی است که باید بدهی، اینجا یک ناوردا برای حلقه. <code>{𝓁, _}</code> را عیناً کپی کن.</li>
+<li><code>loop-x</code> نام حلقه است. حلقهٔ <code>for</code> به نام متغیر خودش نام‌گذاری می‌شود، اینجا <code>x</code>.</li>
+<li><code>λ now. …</code> متغیرها را همان‌طور که در آن لحظه هستند به تو می‌دهد: <code>now.count</code>، <code>now.limit</code> و جز آن.</li>
+<li><code>now.readings.now</code> واژهٔ <code>now</code> را دو بار با دو معنا دارد. اولی لحظهٔ درون حلقه است. دومی همان <code>.now</code> از <a href="#old-new-now">بخش ۴</a> است: <code>readings</code> یک ارجاع است و <code>.now</code> فهرستی است که به آن اشاره می‌کند.</li>
+<li><code>now.x-iterator</code> فهرست آن‌چه باقی مانده است.</li>
+</ul>
+
+<p>پس از <code>×</code> بخش دومی هست: شمارش، به علاوهٔ <em>تعداد</em> عضوهای باقی‌مانده، حداکثر برابر طول فهرست است. چرا این لازم است؟ به خاطر <code>count += 1</code>. یک جمع است، پس Rattle می‌پرسد آیا جا می‌شود یا نه. طول یک فهرست همیشه در یک <code>usize</code> جا می‌شود و این می‌گوید <code>count</code> هرگز از طول فهرست جلو نمی‌زند.</p>
+
+<p>با این دو بخش، تاکتیک پیش‌فرض همهٔ هدف‌ها را اثبات می‌کند.</p>
+
+<exercise>
+<h2>تمرین: اگر یکی را جا بیندازی چه می‌شود؟</h2>
+
+<ol>
+<li>بدون بخش دوم، کدام هدف باز می‌ماند؟</li>
+<li>بدون بخش اول، کدام هدف باز می‌ماند؟</li>
+</ol>
+
+<solution>
+<ol>
+<li>هدف مربوط به <code>count += 1</code>. تاکتیک دیگر نمی‌داند که <code>count</code> حداکثر برابر طول فهرست است.</li>
+<li>هدف <code>returns</code>، چون پس از حلقه هیچ‌کس نمی‌داند <code>count</code> چه ربطی به فهرست دارد.</li>
+</ol>
+
+<p>پس هر بخش از ناوردا کاری بر عهده دارد. وقتی هدفی باز ماند، بپرس کدام بخش باید به آن کمک می‌کرد.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>در پایان حلقه، <code>now.x-iterator</code> فهرست خالی است. بخش اول ناوردا آن موقع چه می‌گوید؟</question>
+<wrong><code>count</code> برابر ۰ است</wrong>
+<wrong>هیچ‌چیز. ناوردا فقط برای وسط کار است.</wrong>
+<right><code>count + 0</code> برابر شمارش کل فهرست است</right>
+<why>طبق خط اول مشخصه، <code>above limit []</code> برابر ۰ است. پس <code>count</code> دقیقاً همان چیزی است که قرارداد قول می‌دهد.</why>
+</quiz>

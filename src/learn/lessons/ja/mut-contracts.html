@@ -1,0 +1,52 @@
+<p class="goal"><code>&amp;mut self</code> を持つメソッドの契約を書きます。</p>
+
+<p>実用的な型のほとんどには、中身を変えるメソッドがあります。そうしたメソッドの契約には決まった形があり、いちばん良い例をすでに見ています：</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>今度は逆向きです。リポジトリのテストにあるスタックの例です（この種のスタックは、末尾だけで要素を追加したり取り出したりするリストです）。<code>pop</code> は最後の要素を取り除きます：</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>最後の行を2回読んでみてください。新しいリストの作り方は書かれていません。<strong>古い</strong>リストは、新しいリストの末尾に結果を付けたものと同じだ、と書いてあります。たった1つの等式で、新しいリストと結果の両方を決めているのです。</p>
+
+<h2>等式はひっくり返してもよい</h2>
+
+<p>契約は手順書ではなく主張です。いちばん読みやすい形を選びましょう。結果が<em>何であるか</em>を言いにくいときは、結果と入力が<em>どう結びつくか</em>を言ってみてください。</p>
+
+<p>割り算もそれと同じです。割り算の手順を説明する代わりに、「商に割る数を掛けて余りを足すと元の数になり、しかも余りは割る数より小さい」と言うことができます。</p>
+
+<exercise>
+<h2>演習：先頭から取り出す</h2>
+
+<p>空でないリストの先頭要素を取り除いて返す <code>take_first</code> の契約を書いてください。呼び出し側が知りたいことをすべて言い表すようにします。</p>
+
+<hint>
+<p><code>x ∷ rest</code> は、先頭に <code>x</code> が付いたリストです。</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>「古いリストは、結果の後ろに新しいリストが続いたものだ」。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> は <code>self.old ≡ self.new ++ [ result ]</code> を約束します。5 をプッシュしてからポップしたとき、取り出した値について何が証明できますか？</question>
+<wrong>スタックに入っていた要素のどれかであることだけ</wrong>
+<right>値は 5 で、スタックはプッシュ前の状態に戻る。</right>
+<wrong>契約に 5 が登場しないので、何も証明できない</wrong>
+<why>最初のスタックを <code>s</code> と呼びましょう。プッシュのあと、スタックは <code>s ++ [ 5 ]</code> です。<code>pop</code> の約束は、この同じリストが新しいスタックの末尾に <code>result</code> を付けたものだと言っています。2つのリストが等しいなら最後の要素も等しく、残りの部分も等しくなります。したがって <code>result</code> は 5 で、新しいスタックは <code>s</code> です。</why>
+</quiz>

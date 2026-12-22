@@ -1,0 +1,86 @@
+<p class="goal">원하는 문법을 몇 초 만에 찾을 수 있어요.</p>
+
+<p>이건 짧은 버전이에요. 검색하고 인쇄하고 내려받을 수 있는 <a href="page:cheatsheet">더 큰 요약표</a>도 따로 있어요.</p>
+
+<h2>절과 표시</h2>
+
+<table>
+<tr><th>작성법</th><th>뜻</th></tr>
+<tr><td><code>requires { P }</code></td><td>호출자가 <code>P</code>를 증명해야 해요</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>함수가 반환되면 <code>Q</code>가 성립해요</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>이름을 붙인 같은 절이에요</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>패닉하지 않아요</td></tr>
+<tr><td><code>#[total]</code></td><td>패닉하지 않고 반드시 끝나요</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>출력, 모든 입출력, 종료를 할 수 있어요</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td><code>P</code>일 때만 패닉할 수 있어요</td></tr>
+<tr><td><code>total_if { P }</code></td><td><code>P</code>이면 확실히 끝나요</td></tr>
+<tr><td><code>#![total]</code></td><td>크레이트의 모든 함수가 반드시 끝나요</td></tr>
+<tr><td><code>#[partial]</code></td><td>이 함수는 예외로 해요</td></tr>
+<tr><td><code>prove! { P };</code></td><td>여기서 <code>P</code>를 증명하고 나중에 써요</td></tr>
+<tr><td>구조체 안의 <code>ghost name: { P }</code></td><td>타입의 불변식이에요</td></tr>
+</table>
+
+<h2>계약 안의 이름들</h2>
+
+<table>
+<tr><th>작성법</th><th>뜻</th></tr>
+<tr><td><code>result</code></td><td>함수가 돌려주는 값</td></tr>
+<tr><td><code>x.now</code></td><td><code>&amp;</code>가 가리키는 값</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td><code>&amp;mut</code>가 가리키는 호출 전과 후의 값</td></tr>
+<tr><td><code>specs.f</code></td><td><code>specs/</code>에 정의한 <code>f</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>직접 정의한 상수 <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>리스트의 길이</td></tr>
+<tr><td><code>pos 5</code></td><td>부호 있는 정수 5</td></tr>
+</table>
+
+<h2>복사해서 쓸 기호</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>명세 파일</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>처음 시작할 증명 파일</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>불변식</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>명령어</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>끝냈다고 부르기 전에</h2>
+
+<ol>
+<li>모든 종류의 결과에 절이 있어요.</li>
+<li>바뀔 수 있는 모든 것이 설명되어 있어요.</li>
+<li>끝나야 한다면 <code>#[total]</code>을 붙였어요.</li>
+<li>불가능한 <code>requires</code>가 없어요.</li>
+<li><code>bazel build</code>가 종료 코드 0으로 끝나요.</li>
+<li>코드를 망가뜨리면 빌드가 실패해요.</li>
+</ol>

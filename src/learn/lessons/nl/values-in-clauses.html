@@ -1,0 +1,54 @@
+<p class="goal">Rattle-typen vertalen naar hun AnTT-tegenhangers.</p>
+
+<p>Een contract ziet geen bytes en pointers. Het ziet de wiskundige waarde erachter.</p>
+
+<table>
+<tr><th>In de code</th><th>In een contract</th><th>Let op</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Een natuurlijk getal, <code>ℕ</code></td><td><code>-</code> stopt bij 0, dus <code>3 - 5</code> is <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Een geheel getal, <code>ℤ</code></td><td>Heeft eigen tekens: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Op zichzelf geen uitspraak. Schrijf <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Een lijst</td><td><code>xs.len()</code> schrijf je als <code>length xs</code>. Als <code>xs</code> een <code>&amp;</code> is, schrijf je <code>length xs.now</code>. Als het een <code>&amp;mut</code> is, schrijf je <code>length xs.old</code> of <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Gewoon <code>T</code></td><td>De box is onzichtbaar</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Een lijst van de bytes ervan</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Een paar, met <code>.0</code> en <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Weinig hulpmiddelen helpen hierbij. Zie <a href="#floats-simd">Floats</a>.</td></tr>
+</table>
+
+<h2>Aftrekken stopt bij nul</h2>
+
+<p>Hier trapt iedereen wel eens in. Natuurlijke getallen kunnen niet negatief zijn, dus definieert AnTT <code>3 - 5</code> als <code>0</code>. Delen door nul geeft ook <code>0</code>. Bekijk dit contract:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Dat lijkt prima. Maar als <code>amount</code> groter is dan <code>balance</code>, belooft het <code>0</code>, en krijgt de klant gratis geld. Als je dat niet wilt, zeg dat dan met <code>requires { amount ≤ balance }</code> of met een resultaat dat een fout kan zijn.</p>
+
+<h2>Een <code>bool</code> is geen uitspraak</h2>
+
+<p><code>a &lt; 3</code> in een contract is een <strong>uitspraak</strong>, iets wat bewezen kan worden. <code>true</code> in code is een <strong>waarde</strong>. Om ze met elkaar te verbinden, gebruik je een vergelijking die een <code>Bool</code> oplevert:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> is “kleiner dan” als een functie die een <code>Bool</code> oplevert. De verwante functies zijn <code>leb</code> voor “hoogstens” en <code>eqb</code> voor “gelijk aan”.</p>
+
+<quiz>
+<question>Een contract zegt <code>result ≡ a - b</code>, en de functie wordt aangeroepen met <code>a = 2</code> en <code>b = 7</code>. Welk resultaat belooft het?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Niets. De aftrekking is een fout.</wrong>
+<why>Voor unsigned getallen gebruikt het contract natuurlijke getallen, waarbij aftrekken stopt bij 0.</why>
+
+<question>Hoe schrijf je “de lijst waarnaar <code>items: &amp;[u32]</code> verwijst heeft 4 elementen”?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> is een referentie, dus je hebt <code>.now</code> nodig om bij de lijst te komen. Methoden zoals <code>.len()</code> bestaan niet in een contract.</why>
+</quiz>

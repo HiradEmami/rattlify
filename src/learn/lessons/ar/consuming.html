@@ -1,0 +1,55 @@
+<p class="goal">استهلاك قيمة خطية، ومعرفة ما يفعله الهادم (destructor).</p>
+
+<p>كيف تتخلص من قيمة خطية بالطريقة الصحيحة؟ فكّكها. فالنمط الذي يذكر <strong>جميع</strong> حقولها يستهلكها بالكامل:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>الدالة <code>main</code> التي تعيد <code>u8</code> تسلم ذلك العدد إلى نظام التشغيل بوصفه رمز الخروج. ويفتح السطر <code>let Ticket(number) = …</code> التذكرة ويستخرج منها العدد. وهكذا تنتهي التذكرة بطريقة منظّمة.</p>
+
+<p>انظر إلى السطر الذي يليه. المتغير <code>ring</code> هو حاوية يمكنها الاحتفاظ بعناصر خطية. لا يمكنك نسيانها فحسب، لأنها قد لا تزال تحتوي على تذاكر بداخلها. لذلك تملك طريقة تُنهيها، وتطلب تلك الطريقة برهاناً على أنها فارغة:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>الهادمات</h2>
+
+<p>يمكن لأي نوع أن يحتوي على كود يعمل عند إسقاط قيمة منه. ويُسمّى هذا هادماً (destructor):</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>بعد أن يعمل الهادم، يُسقط المصرّف كل حقل على حدة. لذلك لا يمكن لنوعٍ يضم حقلاً خطياً أن يكون له هادم.</p>
+
+<aside class="note">
+<p class="lead">الخطية ليست ضماناً ضد التسرّب</p>
+<p>لا يزال بإمكان الكود الآمن أن يركن قيمة في مكان لا ينظر إليه أحد، مثل متغير <code>static</code>، وهو متغير يعيش ما دام البرنامج يعمل. الأنواع الخطية تلتقط الأخطاء، لكنها لا تُثبت أن كل تذكرة ستُسلَّم فعلاً.</p>
+</aside>
+
+<h2>الذعر لا ينظّف شيئاً</h2>
+
+<p>في Rust، يشغّل الذعر (panic) عادةً الهادمات وهو في طريقه للخروج. أما في Rattle، فالذعر يُنهي العملية فوراً، ولا يعمل أي هادم. لذا لا تعتمد على هادم لأمر يجب أن يحدث حتماً.</p>
+
+<quiz>
+<question>لماذا تحتوي <code>destroy_empty</code> على <code>requires</code>؟</question>
+<right>لأن العناصر التي لا تزال بداخلها ستُفقد، وقد تكون خطية.</right>
+<wrong>لأن تحرير قائمة فارغة أسرع، والطريقة يجب أن تكون سريعة.</wrong>
+<wrong>لأن كل طريقة تأخذ <code>self</code> بالقيمة تحتاج إلى <code>requires</code>.</wrong>
+<why>يجب على المُستدعي أن يُثبت أنه لم يبقَ شيء في الداخل، حتى لا يختفي أي عنصر خطي مع الحاوية.</why>
+</quiz>

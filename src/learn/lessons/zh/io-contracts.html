@@ -1,0 +1,49 @@
+<p class="goal">读懂契约如何描述程序触碰的文件与字节。</p>
+
+<p>到目前为止，契约讨论的都是值。但契约也可以描述程序<em>做了什么</em>。还记得把输入复制到输出的 <code>cat</code> 吗？下面是它的 <code>main</code>：</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>在<a href="#marks">第 4 章</a>中，函数需要加上 <code>#[unconfined]</code> 才能做输入输出。那个标记什么都允许，因此什么也没有承诺。对于想作出承诺的程序，还有第二种做法：它们不使用 <code>println!</code>，而是用 <code>io</code> 子句精确说明允许发出哪些请求。</p>
+
+<p>Rattle 会维护一份<strong>日志</strong>，记录程序向操作系统发出的每一个请求。它只存在于证明里。契约可以这样描述这份日志：</p>
+
+<table>
+<tr><th>子句</th><th>何时成立</th></tr>
+<tr><td><code>requires io</code></td><td>调用之前</td></tr>
+<tr><td><code>always io</code></td><td><strong>每次</strong>请求之后，包括执行中途</td></tr>
+<tr><td><code>ensures io</code></td><td>函数返回时</td></tr>
+</table>
+
+<p>这里比较特别的是 <code>always io</code>。<code>cat</code> 的输入可能永远不会结束，所以只对结束时作承诺并没有帮助。<code>always</code> 表示在每一刻，到目前为止的输出都是正确的。</p>
+
+<p>名称 <code>Copying</code> 和 <code>Exits</code> 来自该程序的 <code>specs</code> 文件夹。用自然语言来说，<code>cat</code> 的契约意思是：</p>
+
+<ul>
+<li><code>always io</code>：在每一刻，已写入的内容都是已读取内容的开头部分。</li>
+<li><code>ensures io</code>：如果 <code>main</code> 返回 0，说明整个输入都已复制完成。如果返回 1，说明某个请求失败了。</li>
+</ul>
+
+<aside class="note">
+<p class="lead">它覆盖的范围</p>
+<p>这样的契约只约束程序发出的请求，并不会证明字节真的写入了磁盘。那取决于操作系统和硬件。</p>
+</aside>
+
+<quiz>
+<question>为什么 <code>always io</code> 对可能永远不会结束的程序很有用？</question>
+<wrong>它能确保程序最终一定会结束。</wrong>
+<wrong>它能让程序以更大的分块写入输出。</wrong>
+<right>它的承诺始终成立，而不只是在结束时成立。</right>
+<why><code>ensures</code> 只在函数返回时才生效。对于服务器或无限持续的复制程序，你想知道的是<em>到目前为止</em>一切都对。</why>
+</quiz>

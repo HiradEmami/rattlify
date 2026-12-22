@@ -1,0 +1,64 @@
+<p class="goal">识破那些看似很强、其实说得太少的契约。</p>
+
+<p>下面这些都是真实发生过的情况。Rattle 会接受它们中的每一个，而且<strong>不发出任何警告</strong>。</p>
+
+<h2>1. 什么都能匹配上的名字</h2>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>这段代码本意是说“结果是 <code>Some</code> 包裹的常量 <code>LIMIT</code>”。但在模式匹配里，<code>LIMIT</code> 会被当成一个新变量，所以任何 <code>Some</code> 都能通过。正确的写法是 <code>result ≡ Some types.LIMIT</code>。</p>
+
+<h2>2. 减到零就停下的减法</h2>
+
+<p><code>result ≡ a - b</code> 承诺返回 <code>0</code>（只要 <code>b</code> 更大）。详见<a href="#values-in-clauses">契约里看到的 Rattle 值</a>。</p>
+
+<h2>3. 除以零</h2>
+
+<p>在契约里，<code>n / 0</code> 的结果是 <code>0</code>。所以关于空列表平均值的命题，可能会以你意想不到的方式“成立”。</p>
+
+<h2>4. 两个短横线</h2>
+
+<p>在 AnTT 里，<code>--</code> 表示注释开始。这一行中它后面的所有内容都会被忽略掉。</p>
+
+<h2>5. 契约看不透内部的值</h2>
+
+<p>Rust 有几个类型，哪怕你只拿着普通的 <code>&amp;</code> 引用，里面的内容也可能变化。<code>Cell</code> 和 <code>RefCell</code> 就是其中两个，给值加锁的 <code>Mutex</code> 也是。契约没法看到这些类型的内部。不管里面装着什么，它们两两看起来都是相等的，所以 <code>result ≡ a</code> 对它们的内容什么也证明不了。（<code>Box&lt;T&gt;</code> 没问题，契约能看见里面的 <code>T</code>。）</p>
+
+<h2>6. 不可能满足的要求</h2>
+
+<p>如果没人能满足某个 <code>requires</code>，那函数里面的一切命题都会变成真。</p>
+
+<h2>如何保护自己</h2>
+
+<ul>
+<li>针对每条子句，大声说出最偷懒的代码可以怎么应付它。（<a href="#weak-contracts">这招你已经学过了。</a>）</li>
+<li>故意把函数体改坏，看看构建会不会失败。</li>
+<li>请别人帮你读一读 <code>specs</code> 文件夹。它很短，这正是它的意义所在。</li>
+</ul>
+
+<exercise>
+<h2>练习：找出问题</h2>
+
+<p>下面这个函数用来把钱分给几个人，它的契约有什么问题？</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>当 <code>people = 0</code> 时，契约会说结果是 <code>0</code>，因为在 AnTT 里除以零的结果是 0。如果有人在人数为 0 时调用它，会像没事一样拿到 0，这笔钱就凭空消失了。</p>
+
+<p>另外，余数也悄悄丢掉了：10 块钱分给 3 个人，每人 3 块，还剩 1 块。更好的契约应该加上 <code>requires { 0 &lt; people }</code>，并且把余数也一起返回。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>下面哪一种情况 Rattle 会向你发出警告？</question>
+<wrong>在模式匹配里写了常量名</wrong>
+<wrong>契约太弱</wrong>
+<right>以上都不会，它保持沉默</right>
+<why>无论是在模式里写常量名，还是契约太弱，Rattle 都会照单全收且不发警告。这就是为什么上面那份检查清单如此重要。</why>
+</quiz>

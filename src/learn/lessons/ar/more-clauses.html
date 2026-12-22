@@ -1,0 +1,63 @@
+<p class="goal">قراءة البنود المُسمّاة، وشروط الذعر، والمعاملات الشبحية.</p>
+
+<p>أنت تعرف الآن البنود الرئيسية. وهذه البنود القليلة تجعل العقود أسهل في القراءة والإثبات. وجميعها مأخوذة من <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">حزمة اختبار واحدة</a>.</p>
+
+<h2>أعطِ البنود أسماءً</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code> و<code>sum</code> و<code>ordered</code> مجرد أسماء. يمكنك وضع عدة بنود، ويجب أن تتحقق جميعها. وعند كتابة البرهان يمكنك حينها طلب حقيقة باسمها. و<code>result.0</code> و<code>result.1</code> هما جزآ الزوج المرتّب.</p>
+
+<h2>حدّد متى قد تتوقف بذعر، ومتى تنتهي</h2>
+
+<p>تعني <code>#[total]</code> «أنها تنتهي دائماً ولا تتوقف بذعر أبداً». لكن ذلك قد لا يصح أحياناً إلا لبعض المُدخَلات. يحدد بند <code>total_if</code> متى يُضمن انتهاؤها، ويحدد بند <code>panics_only_if</code> متى يُحتمل أن تتوقف بذعر:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p>تنتهي الدالة <code>wait</code> حتماً إذا كانت قيمة <code>forever</code> تساوي خطأ (false). ويعني الرمز <code>⊥</code> «غير صحيح أبداً»، لذا فهي لا تتوقف بذعر مطلقاً. أما <code>checked</code> فلا يمكن أن تتوقف بذعر إلا عند القيمة 0.</p>
+
+<h2>المعاملات الشبحية (ghost)</h2>
+
+<p>القيمة <strong>الشبحية (ghost)</strong> هي قيمة لا توجد إلا في البراهين، ولا وجود لها في البرنامج أثناء التشغيل.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>«اختر أي عدد <code>limit</code>. إذا كانت قيمتك أصغر منه، فستكون النتيجة أصغر منه أيضاً». يختار المستدعي قيمة <code>limit</code> داخل برهانه، ولا يدفع البرنامج أي تكلفة مقابلها وقت التشغيل.</p>
+
+<quiz>
+<question>ماذا يمكنك أن تقول عن استدعاء <code>checked(5)</code>؟</question>
+<right>لن يتوقف بذعر.</right>
+<wrong>قد يتوقف بذعر، لأن الدالة تحتوي على <code>assert!</code>.</wrong>
+<wrong>يعيد القيمة 5.</wrong>
+<why>لا تتوقف الدالة بذعر إلا إذا كانت <code>n</code> تساوي 0. لكن انظر مجدداً: لا يوجد بند <code>ensures</code>، لذا لا يعرف المستدعي النتيجة أيضاً، مع أن جسم الدالة يعطي بوضوح 4.</why>
+</quiz>

@@ -1,0 +1,95 @@
+<p class="goal">見直さずに 15 問中 12 問以上正解する。</p>
+
+<p>ゆっくりで大丈夫です。1問ずつ答え合わせをしながら進みましょう。最後にスコアが表示されます。</p>
+
+<quiz final>
+<question>テストにはできなくて、Rattle の証明には分かることは何でしょうか？</question>
+<wrong>プログラムが速いこと</wrong>
+<wrong>契約が正しいこと</wrong>
+<right>すべての入力に対して約束が成り立つこと</right>
+<why>テストが確かめられるのは試した入力だけです。そして、そもそも正しいことを求めたかどうかは、証明にもテストにも分かりません。</why>
+
+<question>完成したプログラムの中で、<code>requires { n &lt; 100 }</code> はどうなりますか？</question>
+<wrong><code>n</code> が大きすぎたときにプログラムを止める <code>if</code> 文になる。</wrong>
+<right>何も残りません。ビルドのときにすべての呼び出し箇所で証明済みだからです。</right>
+<wrong>ログファイルに警告が出るだけで、プログラムは動き続ける。</wrong>
+<why>契約は実行時には存在しません。</why>
+
+<question>契約の中で、<code>items</code> は <code>&amp;mut Vec&lt;u32&gt;</code> です。呼び出し後の長さはどう書きますか？</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>&amp;mut</code> では前が <code>old</code>、後が <code>new</code> です。<code>now</code> はふつうの <code>&amp;</code> に使います。</why>
+
+<question>契約の中で、自然数の <code>4 - 9</code> はいくつですか？</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>エラーになる</wrong>
+<why>引き算は 0 で止まります。定番の落とし穴です。</why>
+
+<question>関数が必ず戻ってくることを確かめるには、どの印が必要ですか？</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>終わることを約束するのは <code>#[total]</code> だけです。<code>#[never_panics]</code> では無限ループも許されます。</why>
+
+<question>AnTT で <code>f(a + 1, b)</code> はどう書きますか？</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>引数は関数の後ろにスペース区切りで並べ、演算子の前後にもスペースを入れます。</why>
+
+<question>仕様に <code>pub larger : …</code> と書いたら、証明から中身が見えません。何が足りませんか？</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> にすると、どこからでも証明の中で定義を開けます。</why>
+
+<question><code>known</code> には何が入っていますか？</question>
+<right>コードのその時点で成り立つ事実</right>
+<wrong>ライブラリで証明されたすべての補題</wrong>
+<wrong>自分で書いた不変条件だけ</wrong>
+<why><code>requires</code>、通ってきた分岐、呼び出した関数の約束などが入っています。</why>
+
+<question>ループで毎回 <code>result</code> に <code>base</code> を掛けながら、<code>n</code> を 0 まで減らしていきます。目指す答えが <code>base</code> の <code>start</code> 乗のとき、よい不変条件はどれですか？</question>
+<wrong>ループの各回で、<code>result</code> が <code>base</code> の <code>start</code> 乗に等しい</wrong>
+<wrong>毎回のループで <code>n</code> が小さくなり、<code>result</code> が大きくなるか同じままになる</wrong>
+<right><code>result</code> に <code>base</code> の <code>n</code> 乗を掛けたものが、<code>base</code> の <code>start</code> 乗に等しい</right>
+<why>今までにできた分と、これからやる分を合わせると最終的な答えになります。またあの貯金箱の考え方です。</why>
+
+<question>測度とは何ですか？</question>
+<right>ループのたびに小さくなる自然数</right>
+<wrong>ループが終わるまでにかけてよい最長の時間</wrong>
+<wrong>ループによって証明に増えるゴールの数</wrong>
+<why>これによって、ループが必ず終わることを示します。</why>
+
+<question>ふつうの Rattle で自作の構造体がスコープを抜けたとき、ビルドが失敗しました。いつもの直し方はどれですか？</question>
+<wrong><code>#[total]</code> を付ける</wrong>
+<wrong><code>unsafe</code> を付ける</wrong>
+<right><code>#[derive(Drop)]</code> を付ける</right>
+<why>自作の型は既定で線形型なので、うっかり捨てることができません。</why>
+
+<question>型の不変条件を証明しなければならないのは誰ですか？</question>
+<wrong>値を読んだり表示したりするコード</wrong>
+<right>値を作ったり変更したりするコード</right>
+<wrong>呼び出し元から値を受け取るコード</wrong>
+<why>だからこそ、読む側は安心してその不変条件を信じられます。</why>
+
+<question>ふつうの Rattle は、実行時に不正な <code>i</code> で <code>a[i]</code> を読んだらどうなりますか？</question>
+<wrong>パニックして、問題の行を教えてくれる。</wrong>
+<wrong>0 か、その型の空の値を返す。</wrong>
+<right>チェックは一切ない。起こりえないことを証明が示したから。</right>
+<why>だからこそ、証明を通していないビルドは危険です。</why>
+
+<question>次のうち、証明されて<em>おらず</em>、信頼するしかないものはどれですか？</question>
+<wrong>あなたが書いた各関数の本体</wrong>
+<right>ソースコードを読み込むフロントエンド</right>
+<wrong>借用チェッカーがコードについて出した結果</wrong>
+<why>フロントエンドは信頼する対象であり、既知のバグもあります。借用チェッカーの結果は AnTT がチェックします。</why>
+
+<question>クレートのビルドが通りました。最後にやるべきベストなことは何ですか？</question>
+<right>コードをわざと壊して、ビルドが失敗することを確かめる。</right>
+<wrong>もうプログラムに証明は要らないので、証明を削除する。</wrong>
+<wrong>ビルドを速くするため、難しかったゴールを公理として追加する。</wrong>
+<why>壊したコードでも通ってしまうなら、契約が十分ではありません。</why>
+</quiz>

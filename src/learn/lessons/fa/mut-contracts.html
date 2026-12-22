@@ -1,0 +1,52 @@
+<p class="goal">نوشتن قرارداد برای متدی با <code>&amp;mut self</code>.</p>
+
+<p>بیشتر نوع‌های واقعی متدهایی دارند که آن‌ها را تغییر می‌دهند. قرارداد این متدها از یک الگو پیروی می‌کند و بهترین نمونه‌اش را قبلاً دیده‌ای:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>و این جهت برعکس آن است، از یک پشته (stack) در آزمون‌های مخزن (این نوع پشته فهرستی است که فقط به انتهایش عضو اضافه می‌کنی و از همان انتها برمی‌داری). <code>pop</code> آخرین عضو را برمی‌دارد:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>خط آخر را دو بار بخوان. نمی‌گوید چطور فهرست جدید را محاسبه کنی. می‌گوید فهرست <strong>قدیمی</strong> همان فهرست جدید است با نتیجه در انتهایش. همان یک معادله هم فهرست جدید را مشخص می‌کند و هم نتیجه را.</p>
+
+<h2>می‌توانی معادله‌ها را برعکس کنی</h2>
+
+<p>قرارداد یک گزاره است، نه یک دستورالعمل. شکلی را انتخاب کن که خواندنش از همه ساده‌تر است. اگر گفتن اینکه نتیجه <em>چیست</em> سخت است، بگو نتیجه و ورودی چطور <em>با هم جور می‌شوند</em>.</p>
+
+<p>تقسیم هم همین‌طور است. به‌جای توضیح دادن روش تقسیم کردن، می‌توانی بگویی: خارج‌قسمت ضربدر مقسوم‌علیه، به علاوهٔ باقی‌مانده، برابر همان عددی است که با آن شروع کردی، و باقی‌مانده از مقسوم‌علیه کوچک‌تر است.</p>
+
+<exercise>
+<h2>تمرین: برداشتن از ابتدا</h2>
+
+<p>برای <code>take_first</code> قراردادی بنویس که اولین عضو یک فهرستِ غیرخالی را حذف و برمی‌گرداند. باید هر چیزی را که فراخواننده ممکن است بخواهد بداند بگوید.</p>
+
+<hint>
+<p><code>x ∷ rest</code> فهرستی است که <code>x</code> در ابتدای آن است.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>«فهرست قدیمی برابر است با نتیجه، و به دنبالش فهرست جدید.»</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> قول می‌دهد <code>self.old ≡ self.new ++ [ result ]</code>. عدد ۵ را push می‌کنی و بعد pop می‌کنی. دربارهٔ مقدار popشده چه چیزی می‌توانی اثبات کنی؟</question>
+<wrong>فقط اینکه یکی از عضوهای پشته است</wrong>
+<right>مقدارش ۵ است و پشته دقیقاً مثل قبل شده است.</right>
+<wrong>هیچ‌چیز، چون قرارداد اسمی از ۵ نمی‌برد</wrong>
+<why>پشتهٔ اولیه را <code>s</code> بنام. پس از push، پشته برابر <code>s ++ [ 5 ]</code> است. قولِ <code>pop</code> می‌گوید همین فهرست برابر پشتهٔ جدید با <code>result</code> در انتهایش است. اگر دو فهرست برابر باشند، آخرین عضوهایشان برابرند و بقیه‌شان هم همین‌طور. پس <code>result</code> برابر ۵ و پشتهٔ جدید همان <code>s</code> است.</why>
+</quiz>

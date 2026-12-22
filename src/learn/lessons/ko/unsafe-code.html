@@ -1,0 +1,39 @@
+<p class="goal">Rattle의 쉬운 영역을 벗어나는 시점을 알아볼 수 있어요.</p>
+
+<p>때로는 날것의 메모리 주소인 <strong>원시 포인터</strong>가 필요할 때가 있어요. 컴파일러는 이런 포인터를 따라갈 수 없기 때문에, Rust에서는 코드에 <code>unsafe</code>를 붙이고 조심하겠다고 약속해요.</p>
+
+<p>Rattle에서는 <code>unsafe</code> 코드도 안전하다는 것을 <em>증명</em>해야 해요. 이 작은 프로그램은 한 포인터로 값을 쓰고 다른 포인터로 값을 읽어요.</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>이 증명은 <em>분리 논리</em>라는 방식으로 <strong>직접 손으로</strong> 작성해요. 핵심 기호는 <code>∗</code>로, “그리고 이들은 서로 분리된 메모리 조각이다”라는 뜻이에요. 증명은 코드를 한 줄씩 따라가며 어느 조각이 누구 것인지 추적해요. 위의 작은 프로그램만 해도 벌써 14단계가 필요해요.</p>
+
+<p>이것은 지금까지 이 강좌에서 다룬 모든 것보다 훨씬 손이 많이 가는 작업이에요. 현재로서는 반드시 끝나야 하는 함수 안에서 스레드를 기다리는 경우처럼, 안전한 코드 중에도 손으로 쓰는 증명이 필요한 경우가 있어요.</p>
+
+<h2>어떻게 해야 할까요</h2>
+
+<ul>
+<li>가능하면 원시 포인터는 피하세요. 리스트의 위치(인덱스)를 쓰거나 슬라이스를 둘로 나누는 것만으로 충분한 경우가 많아요.</li>
+<li>꼭 필요하다면 명확한 계약을 붙인 작은 크레이트 하나에 모아 두고, 나머지 코드에서는 그 크레이트를 가져다 쓰세요.</li>
+<li>준비가 되었다면 <a href="repo:rattle/docs/BY_HAND.md">손으로 쓰는 증명</a> 문서를 읽어 보세요.</li>
+</ul>
+
+<quiz>
+<question>검증된 Rattle 프로그램에서 <code>unsafe</code>는 무엇을 뜻하나요?</question>
+<wrong>빌드가 이 부분을 건너뛰어 아무도 검사하지 않으니, 주의해서 테스트해야 해요.</wrong>
+<wrong>이 부분은 충돌할 수 있지만, 프로그램의 나머지 부분은 그로부터 보호돼요.</wrong>
+<right>컴파일러의 일반 규칙만으로는 부족하므로, 안전성을 따로 증명해야 한다는 뜻이에요.</right>
+<why>Rust에서는 컴파일러가 <code>unsafe</code> 부분에 대해 개발자를 믿어요. Rattle에서는 그 부분도 증명이 필요해요. 따라서 <code>unsafe</code>는 안전성을 보여 주는 방식만 바꿀 뿐이에요.</why>
+</quiz>

@@ -1,0 +1,44 @@
+<p class="goal">خواندن بند <code>canceled</code>.</p>
+
+<p>یک تابع <code>async</code> می‌تواند هنگام انتظار مکث کند و بگذارد کارهای دیگر اجرا شوند. این یک پرسش به میان می‌آورد که بسیاری از زبان‌ها نادیده‌اش می‌گیرند: <strong>اگر برنامه پیش از تمام شدن کار آن را کنار بگذارد چه می‌شود؟</strong> در این حالت کار <em>رها</em> می‌شود و می‌گوییم <strong>لغو شده</strong> است.</p>
+
+<p>Rattle برای این حالت بندی دارد:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>اگر به پایان برسد، یک بلیت داری و شمارنده یکی بیشتر شده است.</li>
+<li>اگر لغو شود، شمارنده همان‌طور که بود باقی می‌ماند.</li>
+</ul>
+
+<p>پس حالت سومی وجود ندارد که شمارنده بالا رفته باشد و کسی بلیت نگرفته باشد. به بدنهٔ تابع نگاه کن تا ببینی چرا: تنها مکث، یعنی <code>.await</code>، پیش از تغییر دادن مقدار می‌آید.</p>
+
+<exercise>
+<h2>تمرین: خرابش کن</h2>
+
+<p>فرض کن کسی خط <code>*next += 1;</code> را به بالای <code>.await</code> منتقل کند. کدام بند دیگر اثبات‌پذیر نخواهد بود؟</p>
+
+<solution>
+<p><code>canceled</code>. اگر کار در طول مکث لغو شود، شمارنده از قبل بالا رفته و هیچ‌کس بلیتی نگرفته است. در سیستم‌های واقعی، این نوع خطا باعث گم شدن صندلی، موجودی کالا یا پول می‌شود و آزمون‌ها به ندرت پیدایش می‌کنند.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>بند <code>canceled</code> چه زمانی حساب می‌شود؟</question>
+<wrong>وقتی تابع پیش از تمام شدن پنیک کند</wrong>
+<wrong>وقتی تابع خطا برگرداند</wrong>
+<right>وقتی کار پیش از تمام شدن رها شود</right>
+<why>این بند می‌گوید اگر کار پیش از تمام شدن کنار گذاشته شود چه چیزی درست است، حتی اگر هرگز شروع نشده باشد.</why>
+</quiz>

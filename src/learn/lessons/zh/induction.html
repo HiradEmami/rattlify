@@ -1,0 +1,91 @@
+<p class="goal">用调用自身的函数证明关于所有列表的事实。</p>
+
+<p>有时，一个目标需要关于你自己的规约的事实，而没有任何策略知道它。这时，你可以把这个事实当作<strong>引理</strong>证明一次，再交给策略去用。</p>
+
+<p>以 <code>below</code> 为例，它会保留小于某个上限的数字。下面这件事应该成立：先拼接两个列表再过滤，和先分别过滤再拼接结果是一样的。</p>
+
+<p>为什么它对<em>任意</em>长度的列表都成立呢？这种论证方式叫做<strong>归纳法</strong>：</p>
+
+<ol>
+<li>如果第一个列表为空，它成立。</li>
+<li>如果它对某个列表成立，那么在列表前面多加一个元素，它也依然成立。</li>
+</ol>
+
+<p>这样一来，它对长度为 0 的列表成立，接着是 1、2，以此类推，永远成立。在 AnTT 中，归纳法证明就是一个调用自身的函数：</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>第一行是命题本身：“对于每个上限以及所有列表 <code>xs</code> 和 <code>ys</code>，……”。</li>
+<li>第二行是空列表的情况。两边都会算出相同的结果，所以用 <code>refl</code> 就足够了。</li>
+<li>第三行是递推步骤。<code>below-append limit xs ys</code> 就是对更短的列表 <code>xs</code> 应用同一条引理。<code>grind</code> 拿到这个事实后，会自动完成剩下的部分。</li>
+</ul>
+
+<p><strong>模式几乎总是相同的：</strong>规约里的每种情况对应一行，而在递推步骤中，对 <code>rest</code> 调用引理自身。</p>
+
+<h2>使用它</h2>
+
+<p>把这条引理放进 <code>proofs/Lib.antt</code>，放在默认策略那一行之前，再把它加到规则集里：</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>练习：证明你自己的引理</h2>
+
+<p>在第 5 章中，你写过 <code>sum</code>。请陈述并证明这件事：两个拼接在一起的列表之和，等于第一个列表的和加上第二个列表的和。</p>
+
+<hint>
+<p>照着 <code>below-append</code> 的形状来写。这里没有上限，而且右边的 <code>++</code> 会变成 <code>+</code>。</p>
+</hint>
+
+<solution>
+<p>AnTT 指南里正好就有这条引理，对应它自己版本的 <code>sum</code>：</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p><code>unfolding sum</code> 这一行会展开定义。这里需要它，因为那个 <code>sum</code> 不是 <code>abbrev</code>。它能生效，是因为 <code>sum</code> 在同一个文件里。从另一个文件里，<code>unfolding</code> 无法展开普通的 <code>pub</code> 定义，所以在你的规约里请写 <code>abbrev pub</code>。</p>
+
+<p>你在第一种情况里写了 <code>refl</code> 吗（像 <code>below-append</code> 那样）？这里那样还不够。一边是 <code>sum ys</code>，另一边是 <code>0 + sum ys</code>，而 AnTT 不会自己看出这两者相等。所以这个证明用到了一个小的库事实 <code>zero-add</code>，它说 <code>0 + n</code> 等于 <code>n</code>。<code>sym</code> 则用来把等式左右调换。</p>
+
+<p>你的写法可能会不太一样，比如在两种情况里都用 <code>grind</code>。只要 AnTT 接受它，就是对的。</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">没有 Rattle 编译器也能试一试</p>
+<p>这里只需要 AnTT。新建一个文件夹，在里面放一个像下面这样的 <code>antt-project.json</code> 文件，其中 <code>ANTT</code> 是 <code>antt</code> 文件夹的路径：</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>把你的代码放进 <code>src/Lib.antt</code>。文件开头加上下面这几行，导入 <code>sum</code> 和 <code>sum-append</code> 用到的内容：</p>
+
+<pre class="antt" file="src/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>如果你还没有单独的 AnTT，请运行 <code>cargo build --release -p antt</code>（在 <code>antt</code> 文件夹里）。这会把程序 <code>antt</code> 放到 <code>ANTT/target/release</code> 文件夹里。（完整构建 Rattle 时会把它放在别的位置。）运行命令是 <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>。</p>
+</aside>
+
+<quiz>
+<question>在归纳法证明的递推步骤中，调用引理自身会给你什么？</question>
+<wrong>同一个列表的事实，这相当于作弊</wrong>
+<right>更短列表的事实</right>
+<wrong>空列表</wrong>
+<why>调用必须用在更小的东西上，这里是 <code>xs</code> 而不是 <code>x ∷ xs</code>。如果证明在并不更小的东西上调用自身，AnTT 会拒绝它。</why>
+</quiz>

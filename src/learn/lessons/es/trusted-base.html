@@ -1,0 +1,43 @@
+<p class="goal">nombrar las partes de Rattle que no están demostradas.</p>
+
+<p>Una demostración solo es tan buena como aquello que la comprueba. Por eso todo sistema así tiene una <strong>base de confianza</strong>: las partes donde un fallo podría hacer pasar por buena una afirmación falsa.</p>
+
+<table>
+<tr><th>Parte</th><th>Qué hace</th><th>¿Demostrada?</th></tr>
+<tr><td>Tus contratos y especificaciones</td><td>Dicen qué significa «correcto»</td><td>No. <strong>Ese es tu trabajo.</strong></td></tr>
+<tr><td>El frontend</td><td>Lee tu código fuente y lo convierte en un código más simple, llamado MIR</td><td>No. Se confía en él, y tiene fallos conocidos.</td></tr>
+<tr><td>El generador de demostraciones y el comprobador de préstamos, que comprueba las reglas de <code>&amp;</code> y <code>&amp;mut</code></td><td>Generan las demostraciones</td><td>No, pero no hace falta. AnTT comprueba lo que producen.</td></tr>
+<tr><td>AnTT</td><td>Comprueba todas las demostraciones</td><td>No. Se confía en él.</td></tr>
+<tr><td>El backend</td><td>Convierte MIR en código máquina</td><td>Su código fuente está demostrado. Pero el compilador que ejecutas, el archivo <code>rattle</code>, se compiló sin comprobar demostraciones. Así que se confía en ese archivo.</td></tr>
+<tr><td>Bazel y el código que arranca AnTT</td><td>Ejecutan cada paso y actúan según la respuesta</td><td>No. Se confía en ellos.</td></tr>
+<tr><td>Los modelos del procesador y de Linux</td><td>Dicen qué hace cada instrucción y cada petición</td><td>No. Se prueban con tests.</td></tr>
+</table>
+
+<h2>La línea más importante de esa tabla</h2>
+
+<p>Las demostraciones hablan de <strong>MIR</strong>, y no del texto que tú escribiste. Si el frontend lee mal tu código fuente, entonces Rattle demuestra cosas sobre un programa ligeramente distinto. Los autores dicen abiertamente que «compila mal en silencio algunos programas».</p>
+
+<h2>¿Hace esto que no sirva de nada?</h2>
+
+<p>No. Compáralo con la situación habitual, donde confías en el compilador, las bibliotecas, el procesador <em>y todo tu propio código</em>. Aquí, los cuerpos de tus propias funciones salen de la lista, y solo se quedan tus contratos y especificaciones. El resto lo comparte todo el mundo que usa Rattle, así que es más probable encontrar un fallo allí.</p>
+
+<p>Pero sí significa que «verificado» nunca es «seguro al cien por cien». Así que:</p>
+
+<ul>
+<li><strong>Ejecuta tu programa.</strong> Un programa que se queda sin pila al instante cumple todos los contratos.</li>
+<li><strong>Haz tests igualmente.</strong> Los tests comprueban las cosas que las demostraciones dan por supuestas.</li>
+</ul>
+
+<quiz>
+<question>El comprobador de préstamos de Rattle tiene un fallo y genera una demostración errónea. ¿Qué ocurre?</question>
+<wrong>Se acepta el programa erróneo y nadie se da cuenta.</wrong>
+<wrong>El programa compila, pero falla al ejecutarse.</wrong>
+<right>AnTT rechaza la demostración y la compilación falla.</right>
+<why>No hace falta confiar en las partes que solo <em>producen</em> demostraciones, porque otra pieza comprueba su trabajo.</why>
+
+<question>Quieres saber si puedes fiarte de un programa verificado. ¿Qué tienes que leer?</question>
+<right>Sus contratos y especificaciones, y lo que importan</right>
+<wrong>Todas sus demostraciones, de la primera a la última</wrong>
+<wrong>Nada, porque la compilación ya lo ha comprobado todo</wrong>
+<why>El comprobador lee las demostraciones. Solo una persona puede decir si el contrato pide lo correcto.</why>
+</quiz>

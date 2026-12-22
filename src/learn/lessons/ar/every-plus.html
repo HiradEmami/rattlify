@@ -1,0 +1,66 @@
+<p class="goal">تحديد ما ستسأل عنه Rattle في سطر من العمليات الحسابية.</p>
+
+<p>في معظم اللغات، قد تخطئ العملية <code>a + b</code> بصمت. فقد لا يتسع النوع للنتيجة، وعندها يلتف العدد حول نفسه أو يتوقف البرنامج.</p>
+
+<p>تسلك Rattle العادية طريقاً آخر. فهي لا تفحص شيئاً أثناء تشغيل البرنامج، بل <strong>تطلب منك برهاناً بدلاً من ذلك</strong>.</p>
+
+<table>
+<tr><th>ما تكتبه</th><th>ما عليك إثباته</th></tr>
+<tr><td><code>a + b</code>، <code>a - b</code>، <code>a * b</code>، <code>-a</code></td><td>أن النتيجة تتسع في النوع</td></tr>
+<tr><td><code>a / b</code>، <code>a % b</code></td><td>أن <code>b</code> لا يساوي صفراً، وأن نتيجة <code>a / b</code> تتسع في النوع</td></tr>
+<tr><td><code>a &lt;&lt; n</code>، <code>a &gt;&gt; n</code></td><td>أن <code>n</code> ليس سالباً، وأنه أقل من عدد البتات</td></tr>
+<tr><td><code>a[i]</code></td><td>أن <code>i</code> داخل حدود القائمة</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>أن النطاق داخل القائمة، وأنه بالنسبة للنص لا يقطع حرفاً إلى نصفين</td></tr>
+<tr><td><code>n as u8</code></td><td>أن العدد يتسع في النوع الأصغر</td></tr>
+<tr><td><code>x + y</code> مع <code>f64</code></td><td>أن النتيجة ليست NaN</td></tr>
+</table>
+
+<p>يتحول كل واحد من هذه إلى هدف باسم مثل <code>overflow_add-sum</code> أو <code>in_bounds-items</code>. في العمليات الحسابية، يكون الجزء الأخير عادةً اسم المتغير الذي يستقبل النتيجة. أما في الفهرسة، فهو اسم القائمة التي تبحث بداخلها.</p>
+
+<h2>عمل أقل مما يبدو</h2>
+
+<p>غالباً ما تكون الإجابة واضحة من الكود المحيط بها، وعندها يعثر عليها المصرّف أو التكتيك الافتراضي بنفسه.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>عُدّ الأسئلة هنا: يجب ألا ينزل <code>i - 1</code> تحت الصفر، ويجب أن يكون كل من <code>i - 1</code> و<code>i</code> داخل حدود القائمة. وتنتج الثلاثة جميعها من الحلقة نفسها. التعبير <code>1..bytes.len()</code> يشبه <code>range(1, len(bytes))</code> في Python: يبدأ <code>i</code> من 1 ويتوقف قبل الطول مباشرةً. حلقة <code>for</code> على نطاق تعرف حدود عدّادها من تلقاء نفسها.</p>
+
+<exercise>
+<h2>تمرين: عُدّ الأهداف</h2>
+
+<p>أيّ العوامل في هذه الدالة تحتاج إلى سبب، وما السبب لكل منها؟</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>اثنان منها:</p>
+
+<ul>
+<li>تحتاج <code>total / people</code> إلى أن يكون <code>people</code> قيمة غير 0.</li>
+<li>تحتاج <code>+</code> إلى أن يتسع المجموع في النوع <code>u32</code>.</li>
+</ul>
+
+<p>لا يوجد في الدالة ما يجعل أياً منهما صحيحاً، لذا يبقى الهدفان مفتوحين. ويوضح الدرس التالي ما يمكنك فعله.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>لماذا لا تفحص Rattle العادية التعبير <code>a[i]</code> أثناء تشغيل البرنامج؟</question>
+<wrong>لأن الفهرس الخاطئ يعيد 0، وذلك لا يسبب ضرراً</wrong>
+<wrong>لأن القائمة تتسع من تلقاء نفسها عندما يكون <code>i</code> كبيراً جداً</wrong>
+<right>لأن البناء لا ينجح إلا ببرهان يثبت أن <code>i</code> ضمن النطاق</right>
+<why>سيكون الفحص مضيعة للوقت؛ فالبرهان يثبت أنه لن يفشل أبداً.</why>
+</quiz>

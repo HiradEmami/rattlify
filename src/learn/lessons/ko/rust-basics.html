@@ -1,0 +1,118 @@
+<p class="goal">간단한 Rust 함수, 구조체, 열거형, 반복문을 읽을 수 있어요.</p>
+
+<p>Rattle 코드는 Rust와 아주 비슷하게 생겼어요. 이 강의는 다른 언어에서 온 분들을 위한 빠른 안내예요. Rust를 이미 알고 있다면 <a href="#rust-dialect">Rust 방언</a> 강의로 넘어가세요.</p>
+
+<h2>함수, 조건문, 반복문</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li><code>fn grade(score: u32) -&gt; char</code>는 숫자 하나를 받아 문자 하나를 돌려줘요. 타입은 함수 머리에 함께 적어요.</li>
+<li>함수에서 세미콜론이 없는 마지막 줄이 반환값이 돼요. 그래서 여기서 <code>'A'</code>는 “A를 돌려준다”는 뜻이에요.</li>
+<li><code>let</code>은 변수를 만들어요. <code>let mut</code>라고 쓰지 않으면 값을 바꿀 수 없어요.</li>
+<li><code>println!</code>은 화면에 출력해요. <code>{}</code> 자리에 값이 채워져요.</li>
+</ul>
+
+<h2>숫자 타입</h2>
+
+<p>숫자 타입의 이름에는 크기가 드러나 있어요. <code>u8</code>은 0부터 255까지의 8비트 정수예요. <code>u32</code>와 <code>u64</code>는 더 큰 수를 담아요. <code>i32</code>는 음수도 담을 수 있어요. <code>usize</code>는 길이와 위치에 써요. <code>f64</code>는 소수점이 있는 수예요.</p>
+
+<p><strong>이 점은 Rattle에서 아주 중요해요.</strong> 255가 들어 있는 <code>u8</code>에 1을 더하면 결과가 들어가지 못하는데, 이것을 <strong>오버플로</strong>라고 해요. Rattle은 그런 일이 왜 일어날 수 없는지 알고 싶어 해요.</p>
+
+<h2>구조체와 열거형</h2>
+
+<p><strong>구조체(struct)</strong>는 여러 값을 하나로 묶어요. <strong>열거형(enum)</strong>은 여러 형태 중 하나를 나타내며, <code>match</code>로 그중 어느 형태인지 살펴봐요.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p><code>Option</code>은 언어에 기본으로 들어 있는 열거형이에요. <code>Some(value)</code>이거나 <code>None</code> 중 하나이며, 앞으로 아주 자주 보게 될 거예요. 짝을 이루는 <code>Result</code>는 <code>Ok(value)</code>이거나 <code>Err(problem)</code> 중 하나예요.</p>
+
+<h2>조금 더 알아 둘 표현들</h2>
+
+<p>이 표를 외울 필요는 없어요. 아래 표현이 나올 때마다 다시 돌아와서 참고하면 돼요.</p>
+
+<table>
+<tr><th>보게 될 표현</th><th>이렇게 읽으세요</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>크기가 늘어날 수 있는 <code>u32</code> 리스트</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>보기만 할 수 있는 리스트 또는 그 일부</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>의 <code>T</code></td><td>어떤 타입이든 될 수 있는 자리. 이런 <code>T</code>가 들어간 코드를 <strong>제네릭</strong>이라고 해요.</td></tr>
+<tr><td><code>impl Bank { … }</code></td><td><code>Bank</code> 타입에 속한 함수들이에요. 대부분 <strong>메서드</strong>라고 불러요.</td></tr>
+<tr><td><code>self</code></td><td>Python에서처럼 메서드가 호출된 대상 값이에요</td></tr>
+<tr><td><code>*x</code></td><td><code>x</code>가 가리키는 값이에요. <code>&amp;</code>나 <code>&amp;mut</code>로 만든 이런 <code>x</code>를 <strong>참조(reference)</strong>라고 하며, 다음 강의에서 자세히 설명해요.</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>보기만 하는 리스트를 하나씩 훑어요. 이때 <code>n</code>은 참조가 아니라 각 항목 값 자체예요.</td></tr>
+<tr><td><code>1..5</code></td><td>Python의 <code>range(1, 5)</code>처럼 숫자 1, 2, 3, 4예요</td></tr>
+<tr><td><code>n as u64</code></td><td>숫자 <code>n</code>을 <code>u64</code> 타입으로 바꾼 값이에요</td></tr>
+<tr><td><code>()</code></td><td>Python의 <code>None</code>처럼 “여기 아무것도 없음”이라는 뜻이에요</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>컴파일러에게 이 타입의 기본 코드를 자동으로 만들어 달라고 요청해요</td></tr>
+<tr><td><code>println!</code> 안의 <code>{:?}</code></td><td><code>Some(4)</code>처럼 코드에 적는 모양 그대로 값을 출력해요</td></tr>
+</table>
+
+<quiz>
+<question><code>first_even(&amp;[3, 8, 4])</code>는 무엇을 돌려주나요?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>반복문이 첫 번째 짝수인 8에서 바로 반환하고, 함수는 그 값을 <code>Some</code>으로 감싸 돌려줘요.</why>
+</quiz>

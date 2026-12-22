@@ -1,0 +1,45 @@
+<p class="goal">قراءة سمة تعد بشيء عن جميع تطبيقاتها.</p>
+
+<p><strong>السمة</strong> هي قائمة من الدوال يمكن لأي نوع أن يقدّمها، مثل الواجهة في لغات أخرى. وفي Rattle، يمكن للسمة أيضاً أن تبيّن ما <em>تعنيه</em> دوالها.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>تحتوي السمة على <strong>عضو شبحي</strong>، وهو <code>value</code>. إنه دالة رياضية تنقل من النوع إلى عدد.</li>
+<li>الدالة <code>score</code> تعد بإرجاع ذلك العدد بالضبط.</li>
+<li>كل نوع يطبّق السمة يحدد ما هي قيمة <code>value</code> الخاصة به. بالنسبة لبطاقة، هي رتبتها.</li>
+</ul>
+
+<p>يمكنك الآن كتابة كود يعمل مع <em>أي شيء</em> له نقاط، وإثباته مرة واحدة. أنت لا تعرف كم تبلغ النقاط، لكنك تعرف أن <code>score()</code> ترجعها.</p>
+
+<h2>أين توضع البنود؟</h2>
+
+<p>على السمة نفسها. لا يمكن لكتلة <code>impl</code> خاصة بسمة أن تضيف بنود <code>requires</code> أو <code>ensures</code> من عندها. مع ذلك، يمكنها إضافة علامات تبيّن متى تنتهي الدالة وما يُسمح لها بفعله، مثل <code>#[total]</code> أو <code>#[unconfined]</code>. إذا احتاج نوعان إلى تقديم وعود مختلفة، فضع عضواً شبحياً على السمة، ودع كل نوع يملؤه.</p>
+
+<h2>القوانين</h2>
+
+<p>بعض السمات تأتي مع قواعد. إذا كتبت مقارنتك الخاصة باستخدام <code>Ord</code>، فعليك إثبات أنها منطقية: إذا كان <code>a</code> أصغر من أو يساوي <code>b</code>، وكان <code>b</code> أصغر من أو يساوي <code>c</code>، فإن <code>a</code> أصغر من أو يساوي <code>c</code>. يعتمد الترتيب على مثل هذه القواعد، وفي معظم اللغات لا أحد يتحقق منها.</p>
+
+<quiz>
+<question>نوع جديد يطبّق <code>Score</code>، لكن دالته <code>score</code> ترجع العدد الخطأ. ماذا يحدث؟</question>
+<wrong>ينجح البناء، ولا يظهر الخطأ إلا عندما يلاحظه أحدهم.</wrong>
+<right>يفشل البناء، لأن الدالة لا تفي ببند <code>ensures</code> الخاص بالسمة.</right>
+<wrong>تتغير <code>value</code> الخاصة بالسمة، بحيث تطابق ما ترجعه <code>score</code>.</wrong>
+<why>يجب على كتلة التطبيق إثبات وعد السمة باستخدام <code>value</code> الخاصة به.</why>
+</quiz>

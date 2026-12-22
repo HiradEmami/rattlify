@@ -1,0 +1,43 @@
+<p class="goal">使用前置条件，并弄清楚由谁来证明它。</p>
+
+<p>有些函数只对一部分输入有效。<code>requires</code> 用来说明需要满足哪些条件。下面这段代码来自仓库的测试：</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>用大白话说就是：“要调用 <code>pick</code>，你必须传入一个在列表范围内的下标。” <code>length all.now</code> 是列表的长度。你会在下一节课见到 <code>.now</code>。</p>
+
+<p>现在工作分成两半：</p>
+
+<ul>
+<li><strong>在 <code>pick</code> 内部，</strong>你可以直接把“<code>index</code> 在范围内”当成已知事实，所以 <code>all[index]</code> 完全没问题。</li>
+<li><strong>每一个调用 <code>pick</code> 的地方，</strong>都必须证明自己传入的下标在范围内。</li>
+</ul>
+
+<h2>它不会在运行时检查</h2>
+
+<p>在许多语言里，遇到坏输入时你会写一段检查代码让程序停下来。但 <code>requires</code> 不一样。程序运行时没有任何代码检查它，因为每一个经过验证的调用者都已经提前证明过了。</p>
+
+<aside class="warn">
+<p class="lead">未经验证的调用者</p>
+<p>如果一段没有证明的代码用错误的下标调用了 <code>pick</code>，没有任何东西能拦住它，程序就可能读到不该读的内存。所以只有当所有调用该函数的代码也都经过验证时，<code>requires</code> 才能保护你。已验证的 crate 不能依赖未经证明的 crate，但未经证明的 crate 依然可以调用你的 crate。</p>
+</aside>
+
+<h2>少提要求，多作承诺</h2>
+
+<p>弱一点的 <code>requires</code> 让函数更容易调用；强一点的 <code>ensures</code> 对调用者更有用。如果你发现自己在 <code>requires</code> 里提的要求越来越多，那这个函数可能揽了太多活。</p>
+
+<p>这里还有一个陷阱。如果你要求一件<em>不可能</em>的事，比如 <code>requires { 2 &lt; 1 }</code>，那么你在函数里面可以证明任何东西。但没有任何人能调用它，所以这份证明毫无价值。如果一个原本很难的证明突然变得很简单，不妨回头检查一下你的 <code>requires</code>。</p>
+
+<quiz>
+<question>调用 <code>pick</code> 时，下标来自用户输入。检查应该放在哪里？</question>
+<wrong>放在 <code>pick</code> 里面，下标太大时就 panic</wrong>
+<wrong>哪里都不用放，因为 Rattle 会在运行时检查每个下标</wrong>
+<right>放在调用者里，在调用前写一个 <code>if index &lt; items.len()</code></right>
+<why>调用者必须证明 <code>requires</code>。一个 <code>if</code> 就能提供这个事实：在 <code>if</code> 分支内部，Rattle 知道下标在范围内。</why>
+</quiz>

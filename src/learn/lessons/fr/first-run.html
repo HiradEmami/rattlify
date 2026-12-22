@@ -1,0 +1,28 @@
+<p class="goal">prouver un programme, l’exécuter et savoir comment vérifier que la preuve a réussi.</p>
+
+<p>Reste dans le dossier interne <code>rattle</code> et lance :</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>La première commande construit un programme qui copie son entrée vers sa sortie, tu devrais donc voir <code>hello</code>. Lors de la première exécution, Bazel vérifie aussi la logique et la bibliothèque standard, ce qui prend environ 5 minutes sur 12 cœurs. Les exécutions suivantes sont beaucoup plus rapides.</p>
+
+<h2>Où est le message qui dit « prouvé » ?</h2>
+
+<p>Il n’y en a pas, et cela surprend souvent. Une compilation qui réussit n’affiche généralement rien à propos de ses preuves. Le signe que tout a été prouvé est que <strong><code>bazel build</code> s’est terminé sans erreur</strong>, ce que les développeurs appellent le code de sortie 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Ne te fie pas à la présence du fichier exécutable. Après une compilation qui échoue, le fichier issu de ta dernière compilation réussie peut encore s’y trouver.</p>
+
+<quiz>
+<question>Comment savoir que toutes les preuves ont réussi ?</question>
+<wrong>La compilation affiche le mot « vérifié ».</wrong>
+<right>La compilation se termine avec le code de sortie 0.</right>
+<wrong>Un fichier exécutable est présent.</wrong>
+<why>Un ancien exécutable peut subsister d’une compilation précédente, et une compilation réussie reste silencieuse. Fie-toi au code de sortie.</why>
+</quiz>

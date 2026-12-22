@@ -1,0 +1,65 @@
+<p class="goal">从报错信息的前几行找出原因。</p>
+
+<p>你会遇到很多报错，每个人都是这样。好消息是，一旦熟悉了它们的格式，Rattle 的报错信息其实很友好。</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>按这个顺序来读：</p>
+
+<ol>
+<li><strong>第一行</strong>说明出了什么问题。</li>
+<li><strong>箭头</strong>说明位置：文件、行号、列号。</li>
+<li><strong>note</strong> 指出另一个关键位置。这个函数借出了自己的局部变量，而这个变量在函数结束时就会消失。</li>
+</ol>
+
+<h2>新手常遇到的两个报错</h2>
+
+<p>下面这个报错是因为在 <code>.rs</code> 文件里写了契约：</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>下面这个报错是因为像数学里一样连写比较符号：</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>这两条报错都差不多直接告诉你该怎么改了。动手修改之前，<strong>一定要把第一句话读完</strong>。</p>
+
+<h2>来自证明这一边的报错</h2>
+
+<p>契约和证明中的报错来自 AnTT，格式不太一样。给你几个小提示：</p>
+
+<ul>
+<li>先修 <strong><code>Parse</code></strong> 错误。它会把该文件里的其他所有报错都藏起来。</li>
+<li><strong><code>Scope</code></strong> 表示找不到某个名字。绝大多数情况下是漏掉了导入。</li>
+<li><strong><code>unsolved ?k</code></strong> 表示 AnTT 没法猜出某个内容，请把它明确写出来。</li>
+</ul>
+
+<quiz>
+<question>你的文件里有一个 <code>Parse</code> 错误，而且你预计可能还有别的报错。你该怎么做？</question>
+<wrong>先修其他的报错，因为它们更重要。</wrong>
+<right>先修 <code>Parse</code> 错误，然后重新构建。</right>
+<wrong>删掉这个文件。</wrong>
+<why>AnTT 没法继续往下读，所以其他报错要等它修好后才会显示出来。</why>
+</quiz>

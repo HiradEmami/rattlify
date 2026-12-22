@@ -1,0 +1,34 @@
+<p class="goal">پیدا کردن علت رایج هر نشانهٔ خطا در یک نگاه.</p>
+
+<p>این صفحه را برای بعد نگه دار. مخزن <a href="repo:skills/rattle/references/errors.md">فهرست بلندتری</a> هم دارد.</p>
+
+<table>
+<tr><th>چه می‌بینی</th><th>علت رایج</th><th>چه کار کنی</th></tr>
+<tr><td>یک هدف بازِ <code>result ≡ specs.f a</code> که بدیهی به نظر می‌رسد</td><td><code>f</code> برای اثبات‌ها بسته است</td><td><code>abbrev pub f</code> را در <code>specs/Lib.antt</code> بنویس</td></tr>
+<tr><td>نامی پیدا نمی‌شود، حتی <code>ℕ</code> یا <code>≡</code></td><td>وارد (import) نشده است</td><td>یک سطر <code>from … use …</code> اضافه کن</td></tr>
+<tr><td><code>a+b</code> پیدا نمی‌شود</td><td>فاصله‌ها جا افتاده‌اند</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> یک فیلد نیست</td><td>حلقه نام دیگری دارد</td><td>هدف‌های چاپ‌شده را ببین، یا به حلقه برچسب بده</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>عددهای علامت‌دار و بی‌علامت قاطی شده‌اند</td><td>برای عددهای علامت‌دار از <code>&lt;ℤ</code>، <code>+ℤ</code> و <code>pos 5</code> استفاده کن</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>یک <code>Bool</code> به‌جای گزاره به کار رفته است</td><td>بنویس <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>مقدار خطی است</td><td><code>#[derive(Drop)]</code>، یا <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>از <code>println!</code> استفاده کرده‌ای</td><td>نشانه را اضافه کن و قرارداد را به تابع دیگری ببر</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>حقیقتی جا افتاده، یا فقط حساب ساده نیست</td><td>مقدارهایی را که چاپ می‌کند بخوان، یا <code>grind</code> را امتحان کن</td></tr>
+<tr><td>هدف‌های مربوط به فهرست‌ها بعد از اضافه کردن عنصر باز می‌مانند</td><td><code>auto</code> فقط طول‌ها را می‌شناسد</td><td><code>append-nil</code> و <code>append_assoc</code> را اضافه کن</td></tr>
+<tr><td>ساختی که با کد اشتباه قبول می‌شود</td><td>قرارداد خیلی ضعیف است</td><td>ببین: <a href="#misleading">قراردادهای گمراه‌کننده</a></td></tr>
+</table>
+
+<h2>چند عادت Rust که باید کنار بگذاری</h2>
+
+<ul>
+<li>در قرارداد بنویس <code>max a b</code> و نه <code>max(a, b)</code>، و <code>length xs.now</code> و نه <code>xs.len()</code>.</li>
+<li>در حلقه‌ها نوع عدد را مشخص کن: <code>let mut i = 0</code> اگر چیزی خلافش نگوید ممکن است <code>i32</code> شود.</li>
+<li>در <code>impl</code> یک صفت نمی‌توانی <code>requires</code> یا <code>ensures</code> اضافه کنی. آن‌ها را روی خود صفت بگذار. در <code>impl</code> اختصاصیِ یک نوع، می‌توانی.</li>
+</ul>
+
+<quiz>
+<question>اثباتی دربارهٔ یک تابع مشخصه گیر کرده است. <code>f</code> به‌صورت <code>pub f : ℕ → ℕ</code> تعریف شده است. اول چه چیزی را امتحان می‌کنی؟</question>
+<wrong>حذف کردن <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>دوباره نوشتن <code>f</code> در پروندهٔ اثبات</wrong>
+<why>بدون <code>abbrev</code>، اثبات‌های بیرون از آن پرونده نمی‌توانند درون <code>f</code> را ببینند.</why>
+</quiz>

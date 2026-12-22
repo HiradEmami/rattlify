@@ -1,0 +1,54 @@
+<p class="goal">Rattle の型を、対応する AnTT の型に置き換えられるようになる。</p>
+
+<p>契約からはバイトやポインタは見えません。契約が見ているのは、その背後にある数学的な値です。</p>
+
+<table>
+<tr><th>コードでは</th><th>契約では</th><th>注意点</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>自然数 <code>ℕ</code></td><td><code>-</code> は 0 で止まるので、<code>3 - 5</code> は <code>0</code> になります</td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>整数 <code>ℤ</code></td><td>専用の記号を使います：<code>x &lt;ℤ pos 100</code>、<code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>これ単体では命題になりません。<code>result ≡ true</code> と書きます。</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>リスト</td><td><code>xs.len()</code> は <code>length xs</code> と書きます。<code>xs</code> が <code>&amp;</code> なら <code>length xs.now</code>、<code>&amp;mut</code> なら <code>length xs.old</code> または <code>length xs.new</code> と書きます。</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>ただの <code>T</code></td><td>箱は見えません</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>バイトのリスト</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>ペア（<code>.0</code> と <code>.1</code> で参照）</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>ここで助けてくれるツールは多くありません。<a href="#floats-simd">浮動小数点と高速ベクトル</a>を参照してください。</td></tr>
+</table>
+
+<h2>引き算はゼロで止まる</h2>
+
+<p>これは誰もが一度はひっかかる点です。自然数は負になれないので、AnTT では <code>3 - 5</code> を <code>0</code> と定義しています。ゼロで割る計算も <code>0</code> になります。次の契約を見てください。</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>問題なさそうに見えます。でも <code>amount</code> が <code>balance</code> より大きいと、約束は <code>0</code> になってしまい、お客さんはタダでお金を引き出せてしまいます。それを望まないなら、<code>requires { amount ≤ balance }</code> を書くか、エラーを返せる結果型を使うなどして、はっきり書きましょう。</p>
+
+<h2><code>bool</code> は命題ではない</h2>
+
+<p>契約の中の <code>a &lt; 3</code> は、証明できる<strong>文（命題）</strong>です。コードの中の <code>true</code> は<strong>値</strong>です。この2つをつなぐには、<code>Bool</code> を返す比較を使います。</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> は <code>Bool</code> を返す「より小さい」の関数です。仲間には「以下」の <code>leb</code> や「等しい」の <code>eqb</code> があります。</p>
+
+<quiz>
+<question>契約に <code>result ≡ a - b</code> とあり、<code>a = 2</code> と <code>b = 7</code> で呼び出しました。契約はどの結果を約束しますか？</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>なし。引き算はエラーになる。</wrong>
+<why>符号なし整数の場合、契約は自然数を使うため、引き算は 0 で止まります。</why>
+
+<question>「<code>items: &amp;[u32]</code> が指すリストには4つの要素がある」はどう書きますか？</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> は参照なので、リスト本体にアクセスするには <code>.now</code> が必要です。<code>.len()</code> のようなメソッドは契約の中にはありません。</why>
+</quiz>

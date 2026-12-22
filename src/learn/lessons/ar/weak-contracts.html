@@ -1,0 +1,92 @@
+<p class="goal">اختبار العقد بتخيّل أكثر دالة كسولة لا تزال تفي به.</p>
+
+<p>قد يكون هذا أكثر درس مفيد في الدورة كلها، حتى خارج Rattle.</p>
+
+<p>لا يستطيع البرهان إخبارك بأن عقدك أضعف مما ينبغي؛ فهو ينجح فحسب. لذا قبل أن تبرهن على أي شيء، اسأل نفسك: <strong>ما أكثر كود كسول أو خبيث لا يزال يفي بهذا العقد؟</strong></p>
+
+<h2>مثال</h2>
+
+<p>تبحث الدالة <code>find</code> عن عدد في قائمة وتعيد موضعه. إليك محاولة أولى لكتابة عقد لها:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>بالكلمات: «لكل <code>i</code>: إذا كانت النتيجة <code>Some i</code>، فإن العنصر في الموضع <code>i</code> هو <code>key</code>.» (تبحث الدالة <code>item_at</code> عن موضع في قائمة؛ فتعطي <code>Some</code> لعنصر، أو <code>None</code> إذا تجاوز الموضع نهاية القائمة. لذا فإن <code>≡ Some key</code> تعني «يوجد عنصر، وهو <code>key</code>».) يبدو هذا سليماً. الآن تكاسَل قليلاً:</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>هذا الكود ينجح. فهو لا يعيد <code>Some</code> أبداً، لذا لا يُختبَر الوعد المتعلق بـ <code>Some</code> قط. نحتاج إلى بند ثانٍ للحالة الأخرى. إليك العقد الحقيقي من المستودع:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>«وإذا كانت النتيجة <code>None</code>، فلا يوجد أي موضع يحتوي على <code>key</code>.» الآن تفشل النسخة الكسولة.</p>
+
+<h2>قائمة مراجعة</h2>
+
+<ol>
+<li>هل غطّيت <strong>كل حالة</strong> للنتيجة؟ <code>Some</code> و<code>None</code>، و<code>Ok</code> و<code>Err</code>، و<code>true</code> و<code>false</code>.</li>
+<li>هل ذكرت ما يحدث <strong>لكل شيء يمكن أن يتغير</strong>؟</li>
+<li>هل تحتاج الدالة إلى الانتهاء؟ إذاً اكتب <code>#[total]</code>.</li>
+<li>هل شرط <code>requires</code> قابل للتحقق أصلاً؟ فكّر في مُدخَل حقيقي واحد يفي به.</li>
+<li>عندما ينجح كل شيء، <strong>أفسِد جسم الدالة عمداً</strong> بحيث يعطي إجابة خاطئة، وأعِد البناء. إذا ظل ينجح، فالعقد أضعف مما ينبغي.</li>
+</ol>
+
+<p>المهم أن تصبح الإجابة خاطئة فعلاً. ففي <code>if x &lt; y { y } else { x }</code> يمكنك كتابة <code>&lt;=</code> بدلاً من <code>&lt;</code>، وستحصل مع ذلك على العدد الأكبر في كل مرة. والعقد الجيد يسمح بمرور هذا التغيير.</p>
+
+<exercise>
+<h2>تمرين: كُن المبرمج الكسول</h2>
+
+<p>ينبغي لدالة أن تعيد أكبر عدد في قائمة غير فارغة. يقول عقدها: «كل عنصر في القائمة أقل من أو يساوي <code>result</code>.» اكتب جسم دالة كسولاً يفي بهذا العقد، ثم اذكر ما ينقصه.</p>
+
+<solution>
+<p>يعيد جسم الدالة الكسول أكبر قيمة <code>u32</code> ممكنة، وهي <code>u32::MAX</code>. فكل عنصر أقل من أو يساوي تلك القيمة.</p>
+
+<p>ما ينقص العقد هو: «<code>result</code> أحد العناصر الموجودة في القائمة.» أنت بحاجة إلى النصفين معاً؛ فأحدهما يمنع الإجابة من أن تكون أصغر من اللازم، والآخر يمنع اختلاقها.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>تمرين: عند الحد تماماً</h2>
+
+<p>هناك متجر لا يقبل أي طلب إلا إذا كان مجموعه لا يتجاوز حداً معيناً:</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>غيّر أحدهم <code>&lt;=</code> إلى <code>&lt;</code>. هل سيظل الكود ينجح؟ أي طلب يكشف الخطأ؟ وما الذي ينقص العقد؟</p>
+
+<solution>
+<p>نعم، سيظل ينجح. فالمجموع الأقل من الحد لا يتجاوز الحد أيضاً، ولذلك يتحقق الوعد.</p>
+
+<p>يظهر الخطأ عندما يساوي مجموع الطلب الحد تماماً، مثل مجموع قدره 100 مع حد قدره 100. ينبغي للمتجر أن يقبل هذا الطلب، لكنه يرفضه الآن.</p>
+
+<p>ما ينقص هو الاتجاه الآخر: <code>(total ≤ limit) → (result ≡ true)</code>. وبالكلمات: «إذا كان ضمن الحد، فاقبله.» من دون ذلك، حتى المتجر الذي يرفض كل الطلبات يفي بوعده.</p>
+
+<p>جُرّب التغيير نفسه في <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">تجربة حقيقية مع Rattle</a>. اكتشفته الاختبارات، أما البرهان فنجح، لأن العقد لم يذكر متى يجب قبول الطلب.</p>
+</solution>
+
+<p>هل تريد مزيداً من التدريب؟ في <a href="page:puzzles">تغلب على المساعد الكسول</a>، ثمانية ألغاز قصيرة، تختار فيها الوعود ويفي بها شخص كسول للغاية.</p>
+</exercise>
+
+<quiz>
+<question>دالة ترتيب تعد بأن «النتيجة مرتّبة» وأن «طول النتيجة يساوي طول المُدخَل». ما أكثر جسم دالة كسول لا يزال ينجح؟</question>
+<wrong>إعادة قائمة فارغة مهما كان المُدخَل</wrong>
+<right>إعادة قائمة من الأصفار بطول المُدخَل نفسه</right>
+<wrong>لا يوجد جسم كسول، لأن العقد مكتمل</wrong>
+<why>قائمة الأصفار مرتّبة ولها الطول الصحيح. يجب أن ينص العقد أيضاً على أن النتيجة تحتوي على العناصر نفسها بترتيب آخر.</why>
+</quiz>

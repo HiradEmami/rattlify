@@ -1,0 +1,54 @@
+<p class="goal">juntar código, especificação e prova em uma crate inteira.</p>
+
+<p>Você tem todas as peças para uma crate verificada completa. Na <a href="#first-spec">seção 5</a> você escreveu uma especificação, um contrato e um corpo para <code>min</code>.</p>
+
+<exercise>
+<h2>Exercício: Escreva os arquivos que faltam</h2>
+
+<p>A crate se chama <code>least</code>. Escreva o arquivo Bazel e o arquivo de prova dela. Faça a prova de duas maneiras: uma com a tática padrão e outra à mão, como a prova de <code>max</code>.</p>
+
+<hint>
+<p>Para a prova à mão, comece pela prova de <code>max</code> em <a href="#goals-and-answers">Metas, fatos e respostas</a>. Quais nomes precisam mudar?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Com a tática padrão, o arquivo de prova tem uma linha:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>À mão, mude o nome da crate e o nome da função. O resto fica como era para <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Agora quebre</h2>
+
+<p>Se você tem o Rattle instalado, faça isto também. Mude o corpo para <code>if x &lt; y { y } else { x }</code> e execute <code>.dev</code> de novo. A meta <code>returns</code> deve continuar aberta, porque agora o código devolve o número maior.</p>
+
+<p><strong>Faça isso com toda prova que você escrever.</strong> Ver uma prova falhar quando o código está errado é como você sabe que ela significa alguma coisa.</p>
+
+<quiz>
+<question>Você troca os dois ramos de <code>min</code>, e a crate ainda compila. O que isso diz a você?</question>
+<wrong>A tática é esperta o suficiente para provar as duas versões.</wrong>
+<right>O contrato está fraco demais, ou não é o que você pensa.</right>
+<wrong>Nada, porque <code>min</code> é simétrica em relação às duas entradas.</wrong>
+<why>Um contrato que aceita tanto o código certo quanto o errado não diz o que você queria.</why>
+</quiz>

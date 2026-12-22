@@ -1,0 +1,64 @@
+<p class="goal">معرفة مَن يملك القيمة، ومتى تحتاج إلى <code>&amp;</code> أو <code>&amp;mut</code>.</p>
+
+<p>هذه هي الفكرة الفريدة في Rust التي لا تملكها معظم اللغات الأخرى، وتستخدمها Rattle أيضاً.</p>
+
+<p><strong>لكل قيمة مالك واحد.</strong> عندما تمرّر قيمة مثل <code>String</code> أو قائمة إلى دالة، فإنك تسلّمها إليها، ولا يعود بإمكانك استخدامها بعد ذلك. القيم الصغيرة كالأعداد هي الاستثناء؛ فهي تُنسخ، لذا يمكنك متابعة استخدام نسختك.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>ترفض Rust هذا البرنامج. فقد سلّمت <code>shout(name)</code> النص، فلم يبقَ للسطر الأخير شيء يطبعه.</p>
+
+<h2>أعِرها بدلاً من ذلك</h2>
+
+<p>في معظم الأحيان تريد فقط إعارة القيمة. يُسمّى هذا <strong>الاستعارة</strong>، ولها نوعان:</p>
+
+<ul>
+<li>تسمح <code>&amp;</code> للآخرين <strong>بالنظر</strong> فقط. يمكنك الإعارة لعدة ناظرين في الوقت نفسه.</li>
+<li>تسمح <code>&amp;mut</code> لشخص واحد <strong>بتغيير</strong> القيمة؛ مستعير واحد فقط في كل مرة، ولا يُسمح لأي شخص آخر بالنظر في هذه الأثناء.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>فكّر في مستند ورقي: يستطيع كثيرون قراءته في الوقت نفسه، لكن إذا كان أحدهم يعدّل عليه، فالأفضل أن يكون معه وحده.</p>
+
+<h2>لماذا يساعد هذا في البراهين</h2>
+
+<p>ما دمت تملك <code>&amp;mut</code>، فلا يستطيع أي أحد آخر تغيير القيمة. لذا عندما تُثبت Rattle شيئاً حول دالتك، لا تضطر للقلق بشأن بقية البرنامج. ولهذا يمكن إثبات معظم الحقائق المتعلقة بالذاكرة دون مساعدتك.</p>
+
+<quiz>
+<question>يُفترض بدالة أن ترتّب قائمة في مكانها. كيف ينبغي أن تستقبل القائمة؟</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>، وألا تعيد شيئاً</wrong>
+<why>الترتيب يغيّر القائمة، لذا تحتاج الدالة إلى <code>&amp;mut</code>. أما مع <code>&amp;</code> فيمكنها النظر فقط. وإذا أخذت القائمة ولم تُعد شيئاً، فسيخسرها المُستدعي.</why>
+</quiz>

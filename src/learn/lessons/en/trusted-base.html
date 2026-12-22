@@ -1,0 +1,43 @@
+<p class="goal">name the parts of Rattle that are not proved.</p>
+
+<p>A proof is only as good as the thing that checks it. So every system like this has a <strong>trusted base</strong>: the parts where a bug could make a false statement pass.</p>
+
+<table>
+<tr><th>Part</th><th>What it does</th><th>Proved?</th></tr>
+<tr><td>Your contracts and specs</td><td>Say what "right" means</td><td>No. <strong>That's your job.</strong></td></tr>
+<tr><td>The front end</td><td>Reads your source and turns it into simpler code, called MIR</td><td>No. It is trusted, and it has known bugs.</td></tr>
+<tr><td>The proof generator, and the borrow checker, which checks the rules for <code>&amp;</code> and <code>&amp;mut</code></td><td>Make the proofs</td><td>No, but they needn't be. AnTT checks what they produce.</td></tr>
+<tr><td>AnTT</td><td>Checks all proofs</td><td>No. It is trusted.</td></tr>
+<tr><td>The backend</td><td>Turns MIR into machine code</td><td>Its source is proved. But the compiler that you run, the file <code>rattle</code>, was built without checking proofs. So that file is trusted.</td></tr>
+<tr><td>Bazel and the code that starts AnTT</td><td>Run each step and act on the answer</td><td>No. They are trusted.</td></tr>
+<tr><td>The models of the processor and Linux</td><td>Say what each instruction and request does</td><td>No. They are tested.</td></tr>
+</table>
+
+<h2>The most important line in that table</h2>
+
+<p>Proofs are about <strong>MIR</strong>, and not about the text that you typed. If the front end misreads your source, then Rattle proves things about a slightly different program. The authors say openly that it "silently miscompiles some programs".</p>
+
+<h2>Does this make it pointless?</h2>
+
+<p>No. Compare it with the usual situation, where you trust the compiler, the libraries, the processor <em>and all of your own code</em>. Here, the bodies of your own functions drop off the list, and only your contracts and specs stay on it. The rest is shared by everyone who uses Rattle, so a bug there is more likely to be found.</p>
+
+<p>But it does mean that "verified" is never "certain". So:</p>
+
+<ul>
+<li><strong>Run your program.</strong> A program that runs out of stack at once meets every contract.</li>
+<li><strong>Test it anyway.</strong> Tests check the things that proofs assume.</li>
+</ul>
+
+<quiz>
+<question>The borrow checker in Rattle has a bug and makes a wrong proof. What happens?</question>
+<wrong>The wrong program is accepted, and nobody notices.</wrong>
+<wrong>The program builds, but it crashes when it runs.</wrong>
+<right>AnTT refuses the proof, and the build fails.</right>
+<why>Parts that only <em>produce</em> proofs don't have to be trusted, because something else checks their work.</why>
+
+<question>You want to know whether you can rely on a verified program. What do you have to read?</question>
+<right>Its contracts and specs, and what they import</right>
+<wrong>All of its proofs, from the first to the last</wrong>
+<wrong>Nothing, because the build has checked it all</wrong>
+<why>The checker reads the proofs. Only a person can say whether the contract asks for the right thing.</why>
+</quiz>

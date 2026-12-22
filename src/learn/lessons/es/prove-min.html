@@ -1,0 +1,54 @@
+<p class="goal">juntar código, especificación y demostración para un crate completo.</p>
+
+<p>Ya tienes todas las piezas para un crate verificado completo. En la <a href="#first-spec">sección 5</a> escribiste una especificación, un contrato y un cuerpo para <code>min</code>.</p>
+
+<exercise>
+<h2>Ejercicio: Escribe los archivos que faltan</h2>
+
+<p>El crate se llama <code>least</code>. Escribe su archivo de Bazel y su archivo de demostración. Haz la demostración de dos formas: una con la táctica por defecto y otra a mano, como la demostración de <code>max</code>.</p>
+
+<hint>
+<p>Para la demostración a mano, parte de la demostración de <code>max</code> en <a href="#goals-and-answers">Metas, hechos y respuestas</a>. ¿Qué nombres tienen que cambiar?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Con la táctica por defecto, el archivo de demostración es una línea:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>A mano, cambia el nombre del crate y el nombre de la función. El resto se queda como estaba para <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Ahora rómpelo</h2>
+
+<p>Si tienes Rattle instalado, haz esto también. Cambia el cuerpo a <code>if x &lt; y { y } else { x }</code> y vuelve a ejecutar <code>.dev</code>. La meta <code>returns</code> debería seguir abierta, porque el código ahora devuelve el número mayor.</p>
+
+<p><strong>Haz esto con cada demostración que escribas.</strong> Ver fallar una demostración cuando el código está mal es como sabes que significa algo.</p>
+
+<quiz>
+<question>Intercambias las dos ramas de <code>min</code> y el crate sigue compilando. ¿Qué te dice eso?</question>
+<wrong>Que la táctica es lo bastante lista como para demostrar ambas versiones.</wrong>
+<right>Que el contrato es demasiado débil, o no es el que crees.</right>
+<wrong>Nada, porque <code>min</code> es simétrica en sus dos entradas.</wrong>
+<why>Un contrato que acepta tanto el código correcto como el incorrecto no dice lo que querías.</why>
+</quiz>

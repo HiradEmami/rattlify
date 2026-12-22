@@ -1,0 +1,49 @@
+<p class="goal">read what a contract can say about the files and bytes that a program touches.</p>
+
+<p>So far, contracts talked about values. But a contract can also talk about what a program <em>does</em>. Remember <code>cat</code>, which copies its input to its output? This is its <code>main</code>:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>In <a href="#marks">section 4</a>, a function needed <code>#[unconfined]</code> for input and output. That mark allows everything, and so it promises nothing. There is a second way, for programs that want to promise something. They don't use <code>println!</code>, and their <code>io</code> clauses say exactly which requests they may make.</p>
+
+<p>Rattle keeps a <strong>log</strong> of every request that a program makes to the operating system. It exists only in proofs. Contracts can describe that log:</p>
+
+<table>
+<tr><th>Clause</th><th>When it holds</th></tr>
+<tr><td><code>requires io</code></td><td>Before the call</td></tr>
+<tr><td><code>always io</code></td><td>After <strong>every</strong> request, also in the middle</td></tr>
+<tr><td><code>ensures io</code></td><td>When the function returns</td></tr>
+</table>
+
+<p><code>always io</code> is the special one here. The input of <code>cat</code> may never end, so a promise about the end wouldn't help. <code>always</code> says that at every moment, the output so far is right.</p>
+
+<p>The names <code>Copying</code> and <code>Exits</code> come from the program's <code>specs</code> folder. In words, the contract of <code>cat</code> says:</p>
+
+<ul>
+<li><code>always io</code>: at every moment, what was written is the beginning of what was read.</li>
+<li><code>ensures io</code>: if <code>main</code> returns 0, the whole input was copied. If it returns 1, a request failed.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">What it covers</p>
+<p>Such a contract is about the requests that the program makes. It doesn't prove that the bytes really reach the disk. That is up to the operating system and the hardware.</p>
+</aside>
+
+<quiz>
+<question>Why is <code>always io</code> useful for a program that may never end?</question>
+<wrong>It makes sure that the program ends at some point.</wrong>
+<wrong>It lets the program write its output in larger pieces.</wrong>
+<right>Its promise holds all the time, and not only at the end.</right>
+<why><code>ensures</code> counts only when the function returns. For a server or an endless copy, you want to know that everything is right <em>so far</em>.</why>
+</quiz>

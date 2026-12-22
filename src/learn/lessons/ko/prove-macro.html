@@ -1,0 +1,45 @@
+<p class="goal">함수 중간에 도움이 되는 사실을 적어 넣을 수 있어요.</p>
+
+<p>가끔 여러 목표가 똑같은 작은 사실을 필요로 할 때가 있어요. 그럴 때는 <code>prove!</code>를 써서 함수 본문 안에 적어 두세요. 아래는 컴파일러 테스트에서 가져온 예제예요:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>이렇게 하면 <code>prove</code>라는 이름의 목표가 추가돼요. 이 목표가 증명되고 나면, 그 뒤에 나오는 모든 목표에서 <code>known.prove</code>로 쓸 수 있어요. 여기서는 <code>+</code>가 합이 <code>u8</code> 안에 들어간다는 사실을 알아야 하는데, 이 줄이 바로 그 사실을 말해 줘요:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>목표 <code>prove</code>는 단순한 산술이라서 <code>omega</code>가 해결해요. 255의 절반은 127이고, 127 + 127은 254예요.</li>
+<li>그러면 “이 덧셈은 오버플로가 나지 않는다”는 목표 <code>overflow_add-result</code>는 방금 얻은 사실과 정확히 일치해요.</li>
+</ul>
+
+<p><code>prove!</code>는 실제로 실행되지 않아요. 계약의 일부도 아니어서 함수를 호출하는 쪽에서는 볼 수 없어요. 계산 과정에서 나중에 다시 가리켜 쓰려고 적어 두는 중간 메모처럼, 증명을 위한 메모예요.</p>
+
+<exercise>
+<h2>연습: 이 함수는 올바를까요?</h2>
+
+<p><code>average</code>는 안전하다고 증명되었고, 절대 오버플로가 나지 않아요. <code>average(3, 5)</code>와 <code>average(1, 1)</code>을 손으로 직접 계산해 보세요. 무엇이 보이나요?</p>
+
+<solution>
+<p><code>average(3, 5)</code>는 <code>1 + 2 = 3</code>이지만 진짜 평균은 4예요. <code>average(1, 1)</code>은 <code>0 + 0 = 0</code>이지만 진짜 평균은 1이에요.</p>
+
+<p>먼저 나누어 버리면 소수점 아래의 절반들이 사라져요. 함수에 계약이 없기 때문에 증명은 통과했어요. 증명된 것은 이 함수가 <em>안전하다</em>는 것뿐이에요. 이 함수는 <a href="#average-practice">연습: 올바른 평균 구하기</a>에서 고쳐 볼 거예요.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>prove!</code>로 얻은 사실은 누가 쓸 수 있나요?</question>
+<right>같은 함수 안에 있는 그 이후의 목표들</right>
+<wrong>이 함수를 호출하는 모든 곳</wrong>
+<wrong>같은 크레이트 안의 모든 함수</wrong>
+<why>함수를 호출하는 쪽에 무언가를 알려 주려면 <code>ensures</code>에 적어야 해요.</why>
+</quiz>

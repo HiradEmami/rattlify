@@ -1,0 +1,91 @@
+<p class="goal">자기 자신을 호출하는 함수로 모든 리스트에 관한 사실을 증명하기.</p>
+
+<p>어떤 목표는 전술이 알지 못하는, 여러분이 직접 쓴 명세에 관한 사실을 필요로 할 때가 있어요. 그럴 때는 그 사실을 <strong>보조정리</strong>로 한 번 증명해 두고 전술에 넘겨주면 돼요.</p>
+
+<p>어떤 상한보다 작은 수만 남기는 <code>below</code>를 생각해 봐요. 이어 붙인 두 리스트를 거른 결과는 각 리스트를 거른 뒤 이어 붙인 결과와 같아야 해요.</p>
+
+<p>왜 <em>어떤</em> 길이의 리스트에서도 이게 참일까요? 이 논증 방법을 <strong>귀납법</strong>이라고 해요.</p>
+
+<ol>
+<li>첫 번째 리스트가 비어 있으면 참이에요.</li>
+<li>어떤 리스트에서 참이라면, 맨 앞에 항목을 하나 더 붙인 리스트에서도 참이에요.</li>
+</ol>
+
+<p>따라서 길이 0에서 참이고, 그다음엔 1, 그다음엔 2, 이런 식으로 영원히 참이에요. AnTT에서 귀납법 증명은 자기 자신을 호출하는 함수예요.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>첫째 줄은 명제예요. “모든 상한과 모든 리스트 <code>xs</code>, <code>ys</code>에 대해, …”라는 뜻이에요.</li>
+<li>둘째 줄은 빈 리스트인 경우예요. 양변이 똑같은 값으로 계산되므로 <code>refl</code>만으로 충분해요.</li>
+<li>셋째 줄은 단계 부분이에요. <code>below-append limit xs ys</code>는 더 짧은 리스트 <code>xs</code>에 대한 같은 보조정리예요. <code>grind</code>가 그 사실을 받아서 나머지를 해결해 줘요.</li>
+</ul>
+
+<p><strong>패턴은 거의 항상 같아요.</strong> 명세의 경우마다 한 줄씩 쓰고, 단계 부분에서는 <code>rest</code>에 대해 보조정리 자기 자신을 호출해요.</p>
+
+<h2>사용하기</h2>
+
+<p>이 보조정리를 <code>proofs/Lib.antt</code>에서 기본 전술이 적힌 줄 위에 넣고, 규칙 집합에 추가하세요.</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>연습: 나만의 보조정리 증명하기</h2>
+
+<p>5장에서 <code>sum</code>을 작성했어요. 다음 사실을 진술하고 증명해 보세요. 이어 붙인 두 리스트의 합은 첫 번째 리스트의 합에 두 번째 리스트의 합을 더한 것과 같아요.</p>
+
+<hint>
+<p><code>below-append</code>의 모양을 따라 해 보세요. 여기서는 상한이 없고, 오른쪽의 <code>++</code>가 <code>+</code>로 바뀌어요.</p>
+</hint>
+
+<solution>
+<p>AnTT 가이드에도 자체 버전의 <code>sum</code>에 대해 바로 이 보조정리가 들어 있어요.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p><code>unfolding sum</code> 줄은 정의를 펼쳐 보여 줘요. 여기서의 <code>sum</code>은 <code>abbrev</code>가 아니기 때문에 이 줄이 필요해요. <code>sum</code>이 같은 파일에 있어서 이렇게 쓸 수 있어요. 다른 파일에서는 <code>unfolding</code>으로 일반 <code>pub</code> 정의를 펼칠 수 없으니, 명세를 쓸 때는 <code>abbrev pub</code>이라고 적어 주세요.</p>
+
+<p><code>below-append</code>에서처럼 첫 번째 경우에 <code>refl</code>을 쓰셨나요? 여기서는 그것만으로 부족해요. 한쪽은 <code>sum ys</code>이고 다른 쪽은 <code>0 + sum ys</code>인데, AnTT는 이 둘이 같다는 것을 스스로 알아차리지 못해요. 그래서 이 증명에서는 <code>0 + n</code>이 <code>n</code>이라는 작은 라이브러리 사실인 <code>zero-add</code>를 사용해요. <code>sym</code>은 등식의 양변을 뒤집어 줘요.</p>
+
+<p>여러분의 풀이는 다를 수도 있어요. 예를 들어 두 경우 모두에 <code>grind</code>를 썼을 수도 있죠. AnTT가 통과시켰다면 맞는 풀이에요.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle 컴파일러 없이 해 보기</p>
+<p>이 연습은 AnTT만 있으면 돼요. 새 폴더를 만들고 아래처럼 <code>antt-project.json</code> 파일을 넣으세요. 여기서 <code>ANTT</code>는 <code>antt</code> 폴더의 경로예요.</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>코드는 <code>src/Lib.antt</code>에 넣으세요. 파일 맨 위에는 <code>sum</code>과 <code>sum-append</code>가 쓰는 항목을 가져오는 다음 줄들을 적으세요.</p>
+
+<pre class="antt" file="src/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>아직 AnTT만 따로 빌드하지 않았다면 <code>antt</code> 폴더에서 <code>cargo build --release -p antt</code>를 실행하세요. 그러면 <code>ANTT/target/release</code> 폴더에 <code>antt</code> 프로그램이 생겨요. (Rattle 전체 빌드에서는 다른 위치에 놓여요.) 실행 명령어는 <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>예요.</p>
+</aside>
+
+<quiz>
+<question>귀납법 증명의 단계 부분에서, 보조정리 자기 자신을 호출하면 무엇을 얻을 수 있나요?</question>
+<wrong>같은 리스트에 대한 사실(하지만 그건 반칙이에요)</wrong>
+<right>더 짧은 리스트에 대한 사실</right>
+<wrong>빈 리스트</wrong>
+<why>호출은 반드시 더 작은 대상에 대해 이루어져야 해요. 여기서는 <code>x ∷ xs</code> 대신 <code>xs</code>를 넘겼죠. 더 작아지지 않은 대상으로 자기 자신을 호출하는 증명은 AnTT가 거부해요.</why>
+</quiz>

@@ -1,0 +1,82 @@
+<p class="goal">een spec schrijven die door een lijst loopt.</p>
+
+<p>De meeste interessante specs gaan over lijsten. In AnTT is een lijst een van twee dingen:</p>
+
+<ul>
+<li><code>[]</code>, de lege lijst, of</li>
+<li><code>x ∷ rest</code>, een eerste element <code>x</code> gevolgd door de rest van de lijst.</li>
+</ul>
+
+<p>Onder de eerste regel heeft een functie op lijsten dus nog twee regels, één voor elk geval. Deze spec telt hoeveel getallen boven een grens liggen:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Een lege lijst heeft 0 van zulke getallen. <code>_</code> betekent “deze invoerwaarde maakt me niet uit”.</li>
+<li>Anders tel je 1 als het eerste element boven de grens ligt en 0 als dat niet zo is, en tel je daar het aantal voor de rest bij op.</li>
+<li>AnTT geeft eerst een functie zijn invoerwaarden en voert pas daarna de <code>+</code> uit. De laatste regel betekent dus <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Hetzelfde geldt voor <code>++</code>.</li>
+</ul>
+
+<p>De functie roept zichzelf aan op een kortere lijst. Dit heet <strong>recursie</strong>. Het stopt vanzelf, omdat elke aanroep één element minder heeft.</p>
+
+<h2>Volg het met de hand</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> vouwt zich als volgt uit:</p>
+
+<table>
+<tr><th>Stap</th><th>Waarde</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Alles bij elkaar</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Een die een lijst opbouwt</h2>
+
+<p>Deze bewaart de getallen die onder een grens liggen. <code>++</code> plakt twee lijsten aan elkaar.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Onthoud deze goed. Hij komt terug in het <a href="#capstone-brief">eindproject</a>.</p>
+
+<exercise>
+<h2>Oefening: Schrijf een spec: de som van een lijst</h2>
+
+<p>Schrijf <code>sum</code>, die alle getallen in een lijst bij elkaar optelt.</p>
+
+<hint>
+<p>Wat is de som van een lege lijst? En als je de som van <code>rest</code> weet, hoe krijg je dan de som van <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Je kunt dit controleren op een computer waar alleen AnTT op staat. De opmerking aan het einde van <a href="#induction">Lemma’s met inductie</a> laat zien hoe.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Eenvoudig wint het van snel</p>
+<p>Een spec wordt nooit uitgevoerd, dus hij hoeft niet snel te zijn. Schrijf hem zo vanzelfsprekend mogelijk. Als de spec net zo slim is als de code, kan een lezer hem niet controleren, en wat was dan het nut?</p>
+</aside>
+
+<quiz>
+<question>Wat is <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 ligt niet onder 5, dus dat voegt niets toe. 2 en 4 blijven in hun volgorde bewaard.</why>
+</quiz>

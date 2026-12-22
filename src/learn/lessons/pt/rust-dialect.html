@@ -1,0 +1,61 @@
+<p class="goal">usar o dialeto Rust e dizer exatamente o que ele prova.</p>
+
+<p>Você não precisa começar com provas. O Rattle tem um modo chamado <strong>dialeto Rust</strong>. Você o ativa de uma de duas maneiras:</p>
+
+<ul>
+<li>coloque <code>#![dialect(Rust)]</code> no topo de um arquivo <code>.rt</code>, ou</li>
+<li>dê ao arquivo a extensão <code>.rs</code>.</li>
+</ul>
+
+<p>Nesse modo você escreve Rust comum, e o Rattle prova que ele tem segurança de memória, geralmente sem nenhuma ajuda sua. Aqui está uma função de um dos programas de teste do repositório. Ela não tem contrato nem prova:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Ela recebe uma palavra, mantém as letras e as deixa minúsculas.</p>
+
+<h2>Como isso funciona sem provas?</h2>
+
+<p>O dialeto adiciona verificações que acontecem enquanto o programa roda. O Rattle puro não tem nenhuma.</p>
+
+<table>
+<tr><th>O que pode dar errado</th><th>No dialeto Rust</th><th>No Rattle puro</th></tr>
+<tr><td>Uma soma é grande demais para o tipo</td><td>O programa entra em pânico</td><td>Você prova que isso não pode acontecer</td></tr>
+<tr><td>Um índice passa do fim</td><td>O programa entra em pânico</td><td>Você prova que isso não pode acontecer</td></tr>
+<tr><td>Um número inteiro não cabe em <code>as u8</code></td><td>Os bits extras são cortados</td><td>Você prova que ele cabe</td></tr>
+<tr><td>Um cálculo decimal dá NaN (“não é um número”)</td><td>Isso é permitido</td><td>Você prova que isso não pode acontecer</td></tr>
+<tr><td>Um valor sai de escopo</td><td>Ele é limpo</td><td>Só se o tipo dele permitir isso. Veja a <a href="#linear-types">seção 9</a>.</td></tr>
+</table>
+
+<p>Entrar em <strong>pânico</strong> significa parar o programa inteiro de uma vez porque algo está errado. Isso é chato, mas é <em>seguro</em>. O programa nunca lê memória que não deveria.</p>
+
+<aside class="warn">
+<p class="lead">Seguro não é o mesmo que correto</p>
+<p>O dialeto prova apenas segurança. Seu programa ainda pode entrar em pânico, rodar para sempre ou imprimir a resposta errada.</p>
+</aside>
+
+<h2>Seguindo em frente a partir daqui</h2>
+
+<p>Os dois modos podem chamar um ao outro. Então você pode trazer um pequeno programa em Rust, muitas vezes com poucas mudanças, e depois mover uma função importante de cada vez para o Rattle puro, com um contrato de verdade. Nem todo programa em Rust vai funcionar. Alguns recursos estão faltando, assim como partes da biblioteca padrão e todos os pacotes de terceiros.</p>
+
+<p>Uma regra para lembrar: um arquivo <code>.rs</code> não pode conter contratos. Renomeie-o para <code>.rt</code> e adicione <code>#![dialect(Rust)]</code> quando quiser adicionar um.</p>
+
+<quiz>
+<question>No dialeto Rust, <code>items[10]</code> é usado em uma lista com 3 itens. O que acontece?</question>
+<wrong>A compilação falha com uma meta em aberto.</wrong>
+<right>O programa entra em pânico quando chega lá.</right>
+<wrong>O programa lê o que estiver na memória.</wrong>
+<why>O dialeto confere índices enquanto o programa roda. No Rattle puro a compilação falharia, porque você não conseguiria provar que 10 está dentro do intervalo.</why>
+
+<question>O Rattle aceita o seu programa no dialeto Rust. O que foi provado?</question>
+<right>Ele não tem comportamento indefinido.</right>
+<wrong>Ele nunca entra em pânico.</wrong>
+<wrong>Ele imprime a resposta certa.</wrong>
+<why>Apenas segurança de memória. Para qualquer coisa além disso, você precisa de um contrato.</why>
+</quiz>

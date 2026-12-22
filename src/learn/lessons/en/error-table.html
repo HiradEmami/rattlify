@@ -1,0 +1,34 @@
+<p class="goal">look up a symptom and find the usual cause.</p>
+
+<p>Keep this page for later. The repository has <a href="repo:skills/rattle/references/errors.md">a longer list</a>.</p>
+
+<table>
+<tr><th>What you see</th><th>The usual cause</th><th>What to do</th></tr>
+<tr><td>An open goal <code>result ≡ specs.f a</code> that looks obvious</td><td><code>f</code> is closed to proofs</td><td>Write <code>abbrev pub f</code> in <code>specs/Lib.antt</code></td></tr>
+<tr><td>A name that isn't found, even <code>ℕ</code> or <code>≡</code></td><td>It isn't imported</td><td>Add a <code>from … use …</code> line</td></tr>
+<tr><td><code>a+b</code> isn't found</td><td>Missing spaces</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> is not a field</td><td>The loop has another name</td><td>Look at the printed goals, or give the loop a label</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Signed and unsigned numbers are mixed</td><td>Use <code>&lt;ℤ</code>, <code>+ℤ</code> and <code>pos 5</code> for signed ones</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>A <code>Bool</code> is used as a statement</td><td>Write <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>The value is linear</td><td><code>#[derive(Drop)]</code>, or <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>You used <code>println!</code></td><td>Add the mark, and move the contract to another function</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>A fact is missing, or it isn't simple arithmetic</td><td>Read the values that it prints, or try <code>grind</code></td></tr>
+<tr><td>Goals about lists stay open after a push</td><td><code>auto</code> knows only lengths</td><td>Add <code>append-nil</code> and <code>append_assoc</code></td></tr>
+<tr><td>A build that passes with wrong code</td><td>The contract is too weak</td><td>See <a href="#misleading">Contracts that mislead</a></td></tr>
+</table>
+
+<h2>A few Rust habits to drop</h2>
+
+<ul>
+<li>In a contract, write <code>max a b</code> and not <code>max(a, b)</code>, and <code>length xs.now</code> and not <code>xs.len()</code>.</li>
+<li>Give number types in loops: <code>let mut i = 0</code> may become an <code>i32</code> if nothing says otherwise.</li>
+<li>In an <code>impl</code> of a trait, you can't add <code>requires</code> or <code>ensures</code>. Put them on the trait. In a type's own <code>impl</code>, you can.</li>
+</ul>
+
+<quiz>
+<question>A proof about a spec function is stuck. <code>f</code> is declared as <code>pub f : ℕ → ℕ</code>. What do you try first?</question>
+<wrong>Removing <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Writing <code>f</code> again in the proof file</wrong>
+<why>Without <code>abbrev</code>, proofs outside the file can't look inside <code>f</code>.</why>
+</quiz>

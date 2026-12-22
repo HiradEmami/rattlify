@@ -1,0 +1,51 @@
+<p class="goal">ler um arquivo de prova e dizer o que cada parte faz.</p>
+
+<p>Quando você compila uma crate, o compilador gera uma lista de fatos de que precisa. Cada um é uma <strong>meta</strong> com um nome. Você dá a cada meta uma <strong>resposta</strong>, que é uma prova.</p>
+
+<p><code>max</code> tem uma meta, chamada <code>returns</code>: o resultado precisa atender ao <code>ensures</code>. Aqui está o arquivo de prova dela, como mostra o guia oficial:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Parece assustador. A maior parte é igual em todo arquivo.</p>
+
+<h2>As partes que você copia</h2>
+
+<ul>
+<li>As duas primeiras linhas abrem cada arquivo de prova que responde a uma meta pelo nome, como este faz, e também o arquivo com os invariantes. Copie essas linhas. A palavra depois de <code>mod</code> é <code>proofs</code> em <code>proofs/Lib.antt</code>, e <code>invariants</code>, com i minúsculo, em <code>proofs/Invariants.antt</code>. Em outros arquivos, costuma ser o próprio nome do arquivo.</li>
+<li><code>{𝓁}</code> é apenas um controle interno. Copie onde você o vir.</li>
+<li><code>needs.max-needs</code> é a lista de metas de <code>max</code>. O compilador a criou. O <code>a</code> em <code>Rattle.a.crate.needs</code> é o nome da crate.</li>
+</ul>
+
+<h2>As partes em que você pensa</h2>
+
+<ul>
+<li><code>record { returns = … }</code> é como preencher um formulário. Há um campo para cada meta, e <code>max</code> tem um campo.</li>
+<li><code>λ known. …</code> entrega a você <strong>tudo o que é conhecido</strong> naquele ponto do código. Você pode dar qualquer nome, mas <code>known</code> é o costume.</li>
+<li><code>known.if-x-y.branch</code> diz qual caminho o <code>if</code> seguiu.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> trata os dois caminhos, como um <code>match</code> com dois ramos. <code>inl</code> representa o primeiro caminho e <code>inr</code>, o segundo. <code>way</code> é um nome que escolhemos para os fatos desse caminho. <code>↦</code> fica entre um caso e sua prova, como <code>=&gt;</code> em um <code>match</code>.</li>
+<li><code>grind_qf</code> é uma <strong>tática</strong>. Ela procura uma prova sozinha, usando igualdades e aritmética.</li>
+</ul>
+
+<p>Em palavras simples: <em>“Para mostrar que o resultado está certo, olhe qual caminho o <code>if</code> seguiu. No primeiro caso, resolva. No segundo caso, resolva.”</em></p>
+
+<aside class="note">
+<p class="lead">Por que dividir em casos?</p>
+<p>Em um ramo o resultado é <code>y</code>, e no outro é <code>x</code>. Cada caso é fácil, e a tática consegue resolvê-lo. Dividir um problema em casos fáceis é metade de toda prova.</p>
+</aside>
+
+<quiz>
+<question>O que é <code>known</code> em uma prova?</question>
+<wrong>Todos os teoremas que a biblioteca provou</wrong>
+<wrong>O contrato da função que você está provando</wrong>
+<right>Os fatos que valem naquele ponto do código</right>
+<why>Por exemplo, ele traz o que <code>requires</code> diz, qual caminho um <code>if</code> seguiu e o que as funções que você chamou prometeram.</why>
+</quiz>

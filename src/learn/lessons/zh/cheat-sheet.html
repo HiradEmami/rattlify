@@ -1,0 +1,86 @@
+<p class="goal">几秒钟内查到任何一条语法。</p>
+
+<p>这里是精简版。还有一个<a href="page:cheatsheet">更完整的独立速查表页面</a>，支持搜索、打印和下载。</p>
+
+<h2>子句与标记</h2>
+
+<table>
+<tr><th>写法</th><th>含义</th></tr>
+<tr><td><code>requires { P }</code></td><td>调用方必须证明 <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td>如果函数返回，<code>Q</code> 就成立</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>含义相同，但给子句起了名字</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>不会 panic</td></tr>
+<tr><td><code>#[total]</code></td><td>不会 panic，并且一定会结束</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>可以打印、进行任意输入输出以及退出</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>只有在 <code>P</code> 成立时才可能 panic</td></tr>
+<tr><td><code>total_if { P }</code></td><td>如果 <code>P</code> 成立，就一定会结束</td></tr>
+<tr><td><code>#![total]</code></td><td>整个 crate 里的每个函数都是全函数</td></tr>
+<tr><td><code>#[partial]</code></td><td>把这一个函数排除在外</td></tr>
+<tr><td><code>prove! { P };</code></td><td>在这里证明 <code>P</code>，供后面使用</td></tr>
+<tr><td><code>ghost name: { P }</code>（写在结构体里）</td><td>这个类型的不变式</td></tr>
+</table>
+
+<h2>契约里的名字</h2>
+
+<table>
+<tr><th>写法</th><th>含义</th></tr>
+<tr><td><code>result</code></td><td>函数的返回值</td></tr>
+<tr><td><code>x.now</code></td><td><code>&amp;</code> 引用所指向的值</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td><code>&amp;mut</code> 引用在调用前和调用后所指向的值</td></tr>
+<tr><td><code>specs.f</code></td><td>你的定义 <code>f</code>（来自 <code>specs/</code>）</td></tr>
+<tr><td><code>types.LIMIT</code></td><td>你的常量 <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>列表的长度</td></tr>
+<tr><td><code>pos 5</code></td><td>有符号整数 5</td></tr>
+</table>
+
+<h2>可以直接复制的符号</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>一份规约文件</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>起步用的证明文件</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>一个不变式</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>常用命令</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>在宣布完工之前</h2>
+
+<ol>
+<li>每一种返回值都有对应的子句。</li>
+<li>所有可能发生变化的东西都描述清楚了。</li>
+<li>如果函数必须结束，加上了 <code>#[total]</code>。</li>
+<li>没有任何不可能满足的 <code>requires</code>。</li>
+<li><code>bazel build</code> 以退出状态 0 结束。</li>
+<li>故意把代码改坏会让构建失败。</li>
+</ol>

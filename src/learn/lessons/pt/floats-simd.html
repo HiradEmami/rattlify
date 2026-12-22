@@ -1,0 +1,26 @@
+<p class="goal">saber o que esperar quando você prova coisas sobre <code>f64</code>.</p>
+
+<h2>Números de ponto flutuante</h2>
+
+<p>Números com casas decimais, como <code>f64</code>, muitas vezes são apenas próximos do valor real. Por exemplo, 2,0 é armazenado com exatidão, mas 0,1 não é. Eles também têm um convidado estranho chamado <strong>NaN</strong>, “not a number” (não é um número), que você obtém em coisas como zero dividido por zero.</p>
+
+<p>Em Rattle puro, cada <code>+</code>, <code>-</code>, <code>*</code> e <code>/</code> em números de ponto flutuante pede que você mostre que o resultado não é NaN. E uma entrada pode <em>ser</em> NaN, então até <code>a * 2.0</code> é uma meta aberta no início. Há duas saídas:</p>
+
+<ul>
+<li>Dizer em um <code>requires</code> o que você sabe sobre as entradas.</li>
+<li>Usar o tipo <code>MaybeNan&lt;f64&gt;</code>, que permite NaN e não exige nada.</li>
+</ul>
+
+<p>A tática padrão não sabe nada sobre números de ponto flutuante, então provas sobre eles são difíceis. Onde puder, conte com números inteiros, como o banco que guardava seu dinheiro em centavos.</p>
+
+<h2>Vetores</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> guarda <code>N</code> números, e você trabalha com todos eles em uma única operação. O processador muitas vezes consegue lidar com vários deles em uma só instrução. Isso deixa o código rápido. Seus operadores não fazem perguntas: números inteiros dão a volta, e números de ponto flutuante podem virar NaN. Em um contrato, um vetor assim é a lista das suas partes.</p>
+
+<quiz>
+<question>Por que <code>a * 2.0</code> é uma meta aberta para <code>a: f64</code>?</question>
+<wrong>O resultado pode ser grande demais.</wrong>
+<right><code>a</code> já pode ser NaN.</right>
+<wrong>2,0 não pode ser armazenado com exatidão.</wrong>
+<why>Nada diz que a entrada é um número válido. Ser grande demais não é problema aqui, porque números de ponto flutuante viram “infinito” e isso não é NaN.</why>
+</quiz>

@@ -1,0 +1,75 @@
+<p class="goal">ساختن یک تعریف در <code>specs/</code> و به کار بردن آن در یک قرارداد.</p>
+
+<p>برگردیم به <code>max</code>. این دوباره همان مشخصهٔ آن است، این بار با خط‌های import که پیش‌تر از آن‌ها گذشتیم:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>وارد کردن نام‌ها (import)</h2>
+
+<p>یک پروندهٔ <code>.antt</code> با هیچ‌چیز شروع می‌شود. <strong>حتی <code>ℕ</code> را هم باید وارد کنی.</strong> خطِ <code>from A use b, c</code> نام‌های <code>b</code> و <code>c</code> را از کتابخانهٔ <code>A</code> می‌آورد.</p>
+
+<p>قرارداد درون یک پروندهٔ <code>.rt</code> فرق دارد. رایج‌ترین نام‌ها را خودش در اختیار دارد، مثل <code>ℕ</code>، <code>≡</code>، <code>length</code>، <code>ltb</code> و <code>cond</code>. نام‌های دیگر، مثل <code>item_at</code>، در بالای پروندهٔ <code>.rt</code> به خطی به شکل <code>ghost { from … use … };</code> نیاز دارند. نمونه‌اش را در <a href="#capstone-code">پروژهٔ پایانی</a> خواهی دید.</p>
+
+<p>فراموش کردن یک import رایج‌ترین خطاست، و یک import اضافه هم هیچ ضرری ندارد. برای همین خیلی‌ها یک بلوک بزرگ از importها را نگه می‌دارند و در هر پرونده جای‌گذاری می‌کنند. مخزن <a href="repo:skills/rattle/SKILL.md">چنین بلوکی</a> دارد.</p>
+
+<p>عملگرها هم با نامشان وارد می‌شوند. در آنجا <code>◌</code> جای ورودی‌ها را نشان می‌دهد، پس عملگر جمع می‌شود <code>◌+◌</code>.</p>
+
+<h2>انتخاب کردن با cond</h2>
+
+<p>عبارت <code>cond test a b</code> اگر شرط درست باشد <code>a</code> می‌دهد و در غیر این صورت <code>b</code>. این همان «if» در AnTT است. حواست به ترتیب باشد: <strong>شرط، آن‌گاه، وگرنه</strong>.</p>
+
+<h2>واژه‌های abbrev و pub</h2>
+
+<ul>
+<li><code>pub</code> نام را بیرون از پرونده قابل دیدن می‌کند. بدون آن، قراردادت نمی‌تواند از آن استفاده کند.</li>
+<li><code>abbrev</code> به اثبات‌ها اجازه می‌دهد درون تعریف را ببینند. بدون آن، <code>larger</code> یک جعبهٔ بسته می‌ماند: اثبات‌ها فقط می‌دانند وجود دارد و نه هیچ چیز بیشتر.</li>
+</ul>
+
+<p>برای مشخصه‌هایی که قراردادها از آن‌ها استفاده می‌کنند، با <code>abbrev pub</code> شروع کن.</p>
+
+<exercise>
+<h2>تمرین: برعکسش را بنویس</h2>
+
+<p>مشخصهٔ <code>smaller</code> و همچنین قرارداد و بدنهٔ تابعی به نام <code>min</code> را بنویس که کوچک‌ترِ دو عدد <code>u8</code> را برمی‌گرداند.</p>
+
+<hint>
+<p>از روی <code>larger</code> کپی کن و فکر کن وقتی <code>x</code> از <code>y</code> کوچک‌تر است، کدام‌یک از این دو را می‌خواهی.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>این یکی را در <a href="#prove-min">بخش ۶</a> اثبات خواهی کرد.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>اثباتی دربارهٔ تابعت گیر کرده و هدف باز هنوز می‌گوید <code>specs.larger x y</code>. تعریفت با <code>pub larger : …</code> شروع می‌شود. راه‌حل محتمل چیست؟</question>
+<right>بنویسی <code>abbrev pub larger</code>، تا اثبات‌ها بتوانند درونش را ببینند.</right>
+<wrong>نام <code>larger</code> را در بالای پروندهٔ اثبات وارد کنی.</wrong>
+<wrong>واژهٔ <code>pub</code> را برداری تا فقط همین بسته (crate) بتواند از آن استفاده کند.</wrong>
+<why>یک تعریف ساده بسته است. با <code>abbrev</code>، ابزارها می‌توانند <code>larger x y</code> را با معنای آن جایگزین کنند.</why>
+</quiz>

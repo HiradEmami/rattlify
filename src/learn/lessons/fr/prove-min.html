@@ -1,0 +1,54 @@
+<p class="goal">réunir code, spec et preuve pour toute une crate.</p>
+
+<p>Tu as toutes les pièces pour une crate vérifiée complète. Au <a href="#first-spec">chapitre 5</a>, tu as écrit une spec, un contrat et un corps pour <code>min</code>.</p>
+
+<exercise>
+<h2>Exercice : écrire les fichiers manquants</h2>
+
+<p>La crate s’appelle <code>least</code>. Écris son fichier Bazel et son fichier de preuve. Fais la preuve de deux façons : une fois avec la tactique par défaut, et une fois à la main comme la preuve de <code>max</code>.</p>
+
+<hint>
+<p>Pour la preuve à la main, pars de la preuve de <code>max</code> dans <a href="#goals-and-answers">Objectifs, faits et réponses</a>. Quels noms doivent changer ?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Avec la tactique par défaut, le fichier de preuve tient en une seule ligne :</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>À la main, change le nom de la crate et le nom de la fonction. Le reste est identique à ce que nous avions pour <code>max</code> :</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Maintenant, casse-le</h2>
+
+<p>Si tu as installé Rattle, fais aussi ceci. Remplace le corps par <code>if x &lt; y { y } else { x }</code> et relance <code>.dev</code>. L’objectif <code>returns</code> doit rester ouvert, car le code renvoie maintenant le plus grand nombre.</p>
+
+<p><strong>Fais cela pour chaque preuve que tu écris.</strong> Voir une preuve échouer quand le code est faux est le meilleur moyen de savoir qu’elle veut vraiment dire quelque chose.</p>
+
+<quiz>
+<question>Tu inverses les deux branches de <code>min</code>, et la crate compile toujours. Qu’est-ce que cela t’indique ?</question>
+<wrong>La tactique est assez maligne pour prouver les deux versions.</wrong>
+<right>Le contrat est trop faible, ou ce n’est pas celui que tu crois.</right>
+<wrong>Rien, car <code>min</code> est symétrique par rapport à ses deux entrées.</wrong>
+<why>Un contrat qui accepte à la fois le bon code et le mauvais code ne dit pas ce que tu voulais.</why>
+</quiz>

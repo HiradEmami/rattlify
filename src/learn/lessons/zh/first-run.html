@@ -1,0 +1,28 @@
+<p class="goal">证明一个程序、运行它，并知道如何判断证明已经通过。</p>
+
+<p>留在里层的 <code>rattle</code> 文件夹中，运行：</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>第一条命令会构建一个把输入原样复制到输出的程序，因此你应该会看到 <code>hello</code>。首次运行时，Bazel 还会检查逻辑系统和标准库，在 12 核机器上大约需要 5 分钟。之后的运行会快得多。</p>
+
+<h2>“已证明”的提示在哪儿？</h2>
+
+<p>没有这样的提示，这一点常常让人意外。构建通过时，通常不会打印任何与证明有关的信息。一切都已得到证明的标志是：<strong><code>bazel build</code> 没有报错地结束了</strong>，程序员称之为退出状态码 0。</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>不要把可执行文件是否存在当成标志。构建失败后，上一次成功构建留下的文件可能还在那里。</p>
+
+<quiz>
+<question>你如何知道所有证明都通过了？</question>
+<wrong>构建输出了“verified”字样。</wrong>
+<right>构建以退出状态码 0 结束。</right>
+<wrong>目录下有一个可执行文件。</wrong>
+<why>旧的可执行文件可能是上一次构建遗留下来的，而通过的构建通常非常安静。请以退出状态码为准。</why>
+</quiz>

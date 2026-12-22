@@ -1,0 +1,64 @@
+<p class="goal">определять, кто владеет значением и когда нужны <code>&amp;</code> или <code>&amp;mut</code>.</p>
+
+<p>Это единственная идея в Rust, которой нет в большинстве других языков. Rattle тоже её использует.</p>
+
+<p><strong>У каждого значения один владелец.</strong> Когда ты передаёшь в функцию значение вроде <code>String</code> или списка, ты отдаёшь его и больше не можешь им пользоваться. Исключение — небольшие значения вроде чисел. Они копируются, так что ты можешь спокойно пользоваться своей копией дальше.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust отвергает эту программу. Вызов <code>shout(name)</code> отдал строку, поэтому в последней строке печатать уже нечего.</p>
+
+<h2>Лучше одолжи его</h2>
+
+<p>Чаще всего значение нужно просто одолжить. Это называется <strong>заимствованием</strong>, и оно бывает двух видов:</p>
+
+<ul>
+<li><code>&amp;</code> позволяет <strong>смотреть</strong>. Одолжить для просмотра можно сразу многим.</li>
+<li><code>&amp;mut</code> позволяет <strong>менять</strong>. Только одному за раз, и никто другой не может в это время смотреть.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>Представь бумажный документ. Читать его могут многие одновременно. Но если кто-то его правит, лучше оставить документ у него одного.</p>
+
+<h2>Почему это помогает доказательствам</h2>
+
+<p>Пока у тебя есть <code>&amp;mut</code>, никто другой не может изменить значение. Поэтому, когда Rattle что-то доказывает о твоей функции, ему не нужно беспокоиться об остальной части программы. Вот почему большинство фактов о памяти удаётся доказать без твоей помощи.</p>
+
+<quiz>
+<question>Функция должна отсортировать список на месте. Как ей стоит принять этот список?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>, и ничего не возвращать</wrong>
+<why>Сортировка изменяет список, поэтому функции нужна ссылка <code>&amp;mut</code>. С помощью <code>&amp;</code> она может только смотреть. А если она заберёт список и ничего не вернёт, вызывающий код его потеряет.</why>
+</quiz>

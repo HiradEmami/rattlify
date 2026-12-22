@@ -1,0 +1,79 @@
+<p class="goal">ربط العبارات المنطقية باستخدام «و» و«أو» و«إذا» و«لكل».</p>
+
+<p>يحتوي بند العقد على <strong>قضية منطقية</strong>، وهي عبارة يمكن برهنتها. وتبني القضايا الكبيرة من قضايا صغيرة.</p>
+
+<table>
+<tr><th>تريد أن تقول</th><th>تكتب</th></tr>
+<tr><td>A وB</td><td><code>A × B</code></td></tr>
+<tr><td>A أو B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>إذا كان A، فإن B</td><td><code>A → B</code></td></tr>
+<tr><td>A خاطئة</td><td><code>¬ A</code></td></tr>
+<tr><td>لكل عدد <code>i</code>، …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>يوجد عدد <code>i</code> يحقق …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>تبدو صيغة «لكل» شبيهة بدالة تأخذ <code>i</code>. وليس ذلك مصادفة؛ فالبرهان على «لكل <code>i</code>، يتحقق هذا» هو بالفعل دالة: أعطِها أي قيمة لـ <code>i</code>، فتعطيك البرهان الخاص بتلك القيمة <code>i</code>. وبالطريقة نفسها، فإن برهان «A وB» هو زوج من البراهين.</p>
+
+<h2>اقرأ هذه العبارة ببطء</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>الجزء</th><th>المعنى</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>إذا كانت النتيجة <code>None</code>، فإن</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>لكل موضع <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>العنصر في الموضع <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>ليس <code>key</code></td></tr>
+</table>
+
+<p>ماذا لو تجاوز <code>i</code> نهاية القائمة؟ تعطي <code>item_at</code> عندئذ القيمة <code>None</code>، وبما أن <code>None</code> ليست <code>Some key</code>، تظل العبارة صحيحة.</p>
+
+<h2>فخّ في الأنماط</h2>
+
+<p>أحياناً تريد النظر إلى شكل النتيجة. تقوم <code>elim</code> بذلك، مثل <code>match</code> في Rattle. لكن انتبه للأسماء:</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>تبدو العبارة وكأنها تعني «النتيجة هي <code>Some</code> للثابت الخاص بي <code>LIMIT</code>». لكن أي اسم عادي داخل النمط يُعدّ <strong>متغيراً جديداً</strong>، لذا فهذا يقبل <em>أي</em> قيمة <code>Some</code> من دون أي تحذير. اكتب المعادلة بدلاً من ذلك. (البادئة <code>types.</code> هي الطريقة التي يشير بها العقد إلى الأنواع والثوابت القادمة من كودك، تماماً كما تشير <code>specs.</code> إلى تعريفاتك الخاصة.)</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>تمرين: ترجم إلى AnTT</h2>
+
+<p>اكتب هذه الجمل في صورة قضايا منطقية. المتغير <code>xs</code> قائمة من الأعداد، وتعطي <code>item_at xs i</code> إما <code>Some</code> لعنصر أو <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> أصغر من 10، أو <code>b</code> يساوي 0.</li>
+<li>إذا كان <code>n</code> أكبر من 5، فإن <code>m</code> أكبر من أو يساوي <code>n</code>.</li>
+<li>كل عنصر في <code>xs</code> أصغر من 100.</li>
+</ol>
+
+<hint>
+<p>للجملة الثالثة، ابدأ بـ «لكل موضع <code>i</code> ولكل قيمة <code>v</code>: إذا كان العنصر في الموضع <code>i</code> هو <code>v</code>، فإن …».</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>متى تكون العبارة <code>n &lt; 0 → result ≡ 5</code> صحيحة لعدد طبيعي <code>n</code>؟</question>
+<right>دائماً، لأن <code>n &lt; 0</code> لا يحدث أبداً</right>
+<wrong>فقط إذا أعادت الدالة 5</wrong>
+<wrong>أبداً، لأن <code>n &lt; 0</code> خاطئة</wrong>
+<why>العبارة «إذا كان A فإن B» لا تفرض شيئاً عندما تكون A خاطئة. والعقد المليء بشروط مستحيلة الحدوث لا يعد بشيء، لذا تأكد دائماً أن شروطك قابلة للتحقق.</why>
+</quiz>

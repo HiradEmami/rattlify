@@ -1,0 +1,59 @@
+<p class="goal">호출자에게 요구하기, 검사하기, 한 바퀴 돌리기 중에서 고르기.</p>
+
+<p>연산자에 관한 목표가 열린 채로 남아 있을 때, 정직하게 선택할 수 있는 방법은 세 가지예요. 이 함수를 예로 들어 볼게요.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>호출자에게 요구하기</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>이제 모든 호출자가 합이 타입 안에 들어간다는 사실을 보여야 해요. 여러분 자신의 코드 내부처럼 호출자가 상황을 잘 알고 있어야 할 때 이 방법을 고르세요.</p>
+
+<h2>직접 검사하기</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>이제 모든 입력에 대해 동작하며, 호출자는 <code>None</code> 경우를 처리해야 해요. 파일이나 사용자처럼 외부에서 들어오는 데이터라면 이 방법을 고르세요.</p>
+
+<h2>연산의 의미 바꾸기</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code>는 255 다음을 다시 0부터 시작해요. 증명할 것이 아무것도 없어요. 체크섬처럼 한 바퀴 도는 동작이 정말로 <em>원하는</em> 결과일 때만 이 방법을 고르세요.</p>
+
+<aside class="warn">
+<p class="lead">목표를 없애려고 무작정 한 바퀴 돌리기를 고르지 마세요</p>
+<p><code>wrapping_add</code>를 쓰면 250 더하기 10이 4가 돼요. 목표는 사라지지만 버그는 그대로 남아요. 열린 목표는 설계에 대한 질문이니, 그 질문에 제대로 답하세요.</p>
+</aside>
+
+<h2>아니면 더 큰 타입 쓰기</h2>
+
+<p>때로는 결과가 언제나 들어가는 더 큰 타입을 쓰는 것이 최선의 답이에요. <code>score as u16 + bonus as u16</code>은 오버플로가 날 수 없어요. <code>u8</code> 값 두 개를 더해 봐야 최대 510이니까요.</p>
+
+<quiz>
+<question>사용자가 고른 파일들의 크기를 모두 더하려고 해요. 어떤 방법이 가장 알맞을까요?</question>
+<right><code>checked_add</code>를 쓰고, 범위 안에 들어가지 않으면 오류를 돌려주기</right>
+<wrong>합이 들어간다는 <code>requires</code>를 적어 호출자가 알아서 보장하게 하기</wrong>
+<wrong>절대 패닉하거나 실패하지 않으므로 <code>wrapping_add</code> 쓰기</wrong>
+<why>외부에서 들어온 데이터라서 어떤 호출자도 그 크기를 미리 약속할 수 없어요. 한 바퀴 돌리기를 쓰면 잘못된 합계가 나와요.</why>
+</quiz>

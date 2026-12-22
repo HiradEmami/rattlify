@@ -1,0 +1,51 @@
+<p class="goal">التنبؤ بما إذا كان يجوز لقيمة ما أن تخرج عن النطاق.</p>
+
+<p>يبقى المتغير موجوداً حتى نهاية الكتلة <code>{ … }</code> التي أُنشئ فيها. وعند تلك النقطة <strong>يخرج عن النطاق</strong>. في Rust، يمكنك حينها أن تنسى قيمته لأن Rust تنظّفها. أما في Rattle العادية، <strong>فلا يمكنك ذلك ما لم يسمح نوعها به</strong>.</p>
+
+<table>
+<tr><th>النوع</th><th>كيف تحصل عليه</th><th>ما يجوز لك فعله بالقيمة</th></tr>
+<tr><td><strong>خطي</strong></td><td>الوضع الافتراضي لأنواعك الخاصة</td><td>استهلكها بالكامل مرة واحدة بالضبط. فقدانها يُعدّ خطأ.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>دعها تخرج عن النطاق. سيتم تنظيفها كما في Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>نوع <code>Copy</code>، مثل أي عدد</td><td>انسخها بقدر ما تشاء، وانسَها متى شئت.</td></tr>
+</table>
+
+<h2>لماذا قد يرغب أحدهم في الأنواع الخطية؟</h2>
+
+<p>لأن بعض الأشياء لا يجوز نسيانها. فكّر في تذكرة يجب تسليمها، أو دفعة مالية يجب إتمامها أو إلغاؤها. مع النوع الخطي، يذكّرك المصرّف بها. الأمر يشبه كتاباً من المكتبة: يمكنك الاحتفاظ به أو إعارته أو إرجاعه، لكن لا يمكنك التظاهر بأنك لم تستلمه قط.</p>
+
+<h2>الخطأ الذي ستراه</h2>
+
+<p>هذه رسالة المصرّف نفسها، من اختباراته:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>تأخذ الدالة قيمة ثم تنتهي. وهكذا تُفقد القيمة. وتخبرك الرسالة أيضاً بما يجب فعله:</p>
+
+<ul>
+<li><strong>مرّرها إلى جهة أخرى.</strong> أعدها من الدالة، أو سلّمها إلى دالة أخرى.</li>
+<li><strong>اشتق <code>Drop</code>،</strong> إذا كان النوع من تعريفك وكان نسيانه لا يسبّب مشكلة.</li>
+<li><strong>أضف قيداً،</strong> إذا كان النوع هو <code>T</code>، الذي يمثّل أي نوع: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. يُسمّى الجزء <code>T: Drop</code> <strong>قيداً</strong> (bound). وهو يقول إن أي نوع يفي بالغرض ما دام قابلاً للإسقاط.</li>
+</ul>
+
+<p>معظم البُنى (structs) التي تكتبها سيكفيها الخيار الثاني:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>كتبت <code>struct Point { x: u32, y: u32 }</code> في Rattle العادية، وقامت دالة بإنشاء قيمة منه ثم تجاهلتها. ماذا يحدث؟</question>
+<wrong>يتم تنظيفها في النهاية، كما في Rust.</wrong>
+<right>يفشل البناء، لأن <code>Point</code> خطي.</right>
+<wrong>يدخل البرنامج في حالة ذعر (panic) عند نهاية الدالة.</wrong>
+<why>أنواعك الخاصة تكون خطية ما لم تقل خلاف ذلك. أضف <code>#[derive(Drop)]</code>، وستعمل كما في Rust. أما في لهجة Rust، فيحدث ذلك تلقائياً.</why>
+</quiz>

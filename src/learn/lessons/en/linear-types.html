@@ -1,0 +1,51 @@
+<p class="goal">predict whether a value may go out of scope.</p>
+
+<p>A variable exists until the end of the block <code>{ … }</code> in which it was made. At that point it <strong>goes out of scope</strong>. In Rust, you can then forget about its value, because Rust cleans it up. In plain Rattle, <strong>you can't, unless its type says so</strong>.</p>
+
+<table>
+<tr><th>Kind</th><th>How you get it</th><th>What you may do with a value</th></tr>
+<tr><td><strong>Linear</strong></td><td>The default for your own types</td><td>Use it up exactly once. Losing it is an error.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Let it go out of scope. It is cleaned up, as in Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>A <code>Copy</code> type, such as any number</td><td>Copy it as often as you like, and forget it.</td></tr>
+</table>
+
+<h2>Why would anyone want linear?</h2>
+
+<p>Because some things must not be forgotten. Think of a ticket that has to be handed in, or a payment that has to be finished or cancelled. With a linear type, the compiler reminds you. It is like a library book: you can keep it, lend it or return it, but you can't pretend that you never had it.</p>
+
+<h2>The error that you will see</h2>
+
+<p>This is the compiler's own message, from its tests:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>The function takes a value and then ends. So the value is lost. The message also tells you what to do:</p>
+
+<ul>
+<li><strong>Pass it on.</strong> Return it, or give it to someone else.</li>
+<li><strong>Derive <code>Drop</code>,</strong> if it is your own type and forgetting it is fine.</li>
+<li><strong>Add a bound,</strong> if the type is a <code>T</code>, which stands for any type: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. The part <code>T: Drop</code> is called a <strong>bound</strong>. It says that any type will do, as long as it can be dropped.</li>
+</ul>
+
+<p>Most of your structs will be fine with the second one:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>You write <code>struct Point { x: u32, y: u32 }</code> in plain Rattle, and a function makes one and ignores it. What happens?</question>
+<wrong>It is cleaned up at the end, as in Rust.</wrong>
+<right>The build fails, because <code>Point</code> is linear.</right>
+<wrong>The program panics at the end of the function.</wrong>
+<why>Your own types are linear unless you say otherwise. Add <code>#[derive(Drop)]</code>, and it works as in Rust. In the Rust dialect, that happens by itself.</why>
+</quiz>

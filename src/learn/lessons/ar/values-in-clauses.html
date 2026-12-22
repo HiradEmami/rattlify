@@ -1,0 +1,54 @@
+<p class="goal">تحويل أنواع Rattle إلى ما يقابلها في AnTT.</p>
+
+<p>لا يرى العقد البايتات والمؤشرات؛ بل يرى القيمة الرياضية الكامنة وراءها.</p>
+
+<table>
+<tr><th>في الكود</th><th>في العقد</th><th>انتبه</th></tr>
+<tr><td><code>u8</code>، <code>u32</code>، <code>u64</code>، <code>usize</code></td><td>عدد طبيعي، <code>ℕ</code></td><td>يتوقف الطرح <code>-</code> عند 0، لذا فإن <code>3 - 5</code> يساوي <code>0</code></td></tr>
+<tr><td><code>i32</code>، <code>i64</code></td><td>عدد صحيح، <code>ℤ</code></td><td>له رموزه الخاصة: <code>x &lt;ℤ pos 100</code> و<code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>ليس عبارة منطقية بحد ذاته. اكتب <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>، <code>[T; 4]</code>، <code>&amp;[T]</code></td><td>قائمة</td><td>تُكتب <code>xs.len()</code> بالشكل <code>length xs</code>. إذا كانت <code>xs</code> من النوع <code>&amp;</code> فاكتب <code>length xs.now</code>. وإذا كانت من النوع <code>&amp;mut</code> فاكتب <code>length xs.old</code> أو <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>مجرد <code>T</code></td><td>الصندوق غير مرئي في العقد</td></tr>
+<tr><td><code>String</code>، <code>&amp;str</code></td><td>قائمة من بايتاتها</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>زوج، مع <code>.0</code> و<code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>قلة من الأدوات تساعد هنا. راجع <a href="#floats-simd">الأعداد العشرية</a>.</td></tr>
+</table>
+
+<h2>الطرح يتوقف عند الصفر</h2>
+
+<p>يقع الجميع في هذا الفخ. لا يمكن للأعداد الطبيعية أن تكون سالبة، لذا تعرّف AnTT ناتج <code>3 - 5</code> على أنه <code>0</code>. والقسمة على صفر تعطي أيضاً <code>0</code>. انظر إلى هذا العقد:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>يبدو هذا سليماً. لكن إذا كان <code>amount</code> أكبر من <code>balance</code>، فإنه يعد بالقيمة <code>0</code>، ويحصل العميل على مال مجاني. إذا لم يكن هذا ما تريده، فصرّح بذلك عبر <code>requires { amount ≤ balance }</code> أو عبر نتيجة يمكن أن تكون خطأً.</p>
+
+<h2>النوع <code>bool</code> ليس عبارة منطقية</h2>
+
+<p>التعبير <code>a &lt; 3</code> في العقد هو <strong>عبارة منطقية</strong>، أي شيء يمكن برهنته. أما <code>true</code> في الكود فهي <strong>قيمة</strong>. وللربط بينهما، استخدم مقارنة تعطي قيمة من النوع <code>Bool</code>:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p>الدالة <code>ltb</code> تعني «أصغر من» بوصفها دالة تعيد <code>Bool</code>. ومن أقربائها <code>leb</code> لـ «أقل من أو يساوي» و<code>eqb</code> لـ «يساوي».</p>
+
+<quiz>
+<question>ينص عقد على <code>result ≡ a - b</code>، واستُدعيت الدالة بالقيمتين <code>a = 2</code> و<code>b = 7</code>. بأي نتيجة يعد العقد؟</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>لا شيء؛ عملية الطرح تُعدّ خطأً.</wrong>
+<why>بالنسبة للأعداد غير الموقّعة، يستخدم العقد الأعداد الطبيعية، حيث يتوقف الطرح عند 0.</why>
+
+<question>كيف تكتب «القائمة التي تشير إليها <code>items: &amp;[u32]</code> تحتوي على 4 عناصر»؟</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> مرجع، لذا تحتاج إلى <code>.now</code> للوصول إلى القائمة. أما التوابع مثل <code>.len()</code> فغير موجودة داخل العقد.</why>
+</quiz>

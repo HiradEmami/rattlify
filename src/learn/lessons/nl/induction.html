@@ -1,0 +1,91 @@
+<p class="goal">een feit over alle lijsten bewijzen met een functie die zichzelf aanroept.</p>
+
+<p>Soms heeft een doel een feit over je eigen spec nodig dat geen enkele tactiek kent. Dan bewijs je dat feit één keer, als een <strong>lemma</strong>, en geef je het mee aan de tactiek.</p>
+
+<p>Neem <code>below</code>, die de getallen onder een grens bewaart. Dit moet waar zijn: twee samengevoegde lijsten filteren is hetzelfde als elk apart filteren en de resultaten samenvoegen.</p>
+
+<p>Waarom klopt dit voor lijsten van <em>elke</em> lengte? Die redenering heet <strong>inductie</strong>:</p>
+
+<ol>
+<li>Het is waar als de eerste lijst leeg is.</li>
+<li>Als het waar is voor een lijst, dan is het ook waar met één extra element ervoor.</li>
+</ol>
+
+<p>Dus geldt het voor lengte 0, dan 1, dan 2, en zo eindeloos verder. In AnTT is een bewijs met inductie een functie die zichzelf aanroept:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>De eerste regel is de uitspraak: “voor elke grens en alle lijsten <code>xs</code> en <code>ys</code> geldt …”.</li>
+<li>De tweede regel is het geval van de lege lijst. Beide kanten rekenen uit tot hetzelfde, dus <code>refl</code> is genoeg.</li>
+<li>De derde regel is de stap. <code>below-append limit xs ys</code> is hetzelfde lemma voor de kortere lijst <code>xs</code>. <code>grind</code> krijgt dat feit mee en doet de rest.</li>
+</ul>
+
+<p><strong>Het patroon is bijna altijd hetzelfde:</strong> één regel voor elk geval van je spec, en in de stap een aanroep van het lemma zelf op <code>rest</code>.</p>
+
+<h2>Gebruik het</h2>
+
+<p>Zet het lemma in <code>proofs/Lib.antt</code>, boven de regel met de standaardtactiek, en voeg het toe aan de verzameling:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Oefening: Bewijs je eigen lemma</h2>
+
+<p>In hoofdstuk 5 schreef je <code>sum</code>. Formuleer en bewijs dit: de som van twee samengevoegde lijsten is de som van de eerste plus de som van de tweede.</p>
+
+<hint>
+<p>Neem de vorm van <code>below-append</code> over. Er is geen grens, en <code>++</code> aan de rechterkant wordt <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>De AnTT-gids bevat precies dit lemma, voor zijn eigen versie van <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>De regel <code>unfolding sum</code> opent de definitie. Je hebt die daar nodig omdat die <code>sum</code> geen <code>abbrev</code> is. Het werkt omdat <code>sum</code> in hetzelfde bestand staat. Vanuit een ander bestand kan <code>unfolding</code> een gewone <code>pub</code>-definitie niet openen, dus schrijf <code>abbrev pub</code> in je specs.</p>
+
+<p>Schreef je <code>refl</code> voor het eerste geval, net als in <code>below-append</code>? Dat is hier niet genoeg. De ene kant is <code>sum ys</code> en de andere is <code>0 + sum ys</code>, en AnTT ziet niet vanzelf dat die gelijk zijn. Daarom gebruikt het bewijs een klein feit uit de bibliotheek, <code>zero-add</code>, dat zegt dat <code>0 + n</code> gelijk is aan <code>n</code>. <code>sym</code> draait een gelijkheid om.</p>
+
+<p>Die van jou ziet er misschien anders uit, bijvoorbeeld met <code>grind</code> in beide gevallen. Als AnTT het accepteert, is het goed.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Probeer het zonder een Rattle-compiler</p>
+<p>Hiervoor heb je alleen AnTT nodig. Maak een map aan met een bestand <code>antt-project.json</code> zoals dit, waarin <code>ANTT</code> het pad naar de map <code>antt</code> is:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Zet je code in <code>src/Lib.antt</code>. Begin het bestand met deze regels, die importeren wat <code>sum</code> en <code>sum-append</code> gebruiken:</p>
+
+<pre class="antt" file="src/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Als je AnTT nog niet los hebt staan, voer dan <code>cargo build --release -p antt</code> uit in de map <code>antt</code>. Dat zet het programma <code>antt</code> in de map <code>ANTT/target/release</code>. (De grote build van Rattle zet het ergens anders.) De opdracht is <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Wat levert de aanroep van het lemma zelf je op in de stap van een inductiebewijs?</question>
+<wrong>Het feit voor dezelfde lijst, wat vals spelen zou zijn</wrong>
+<right>Het feit voor de kortere lijst</right>
+<wrong>De lege lijst</wrong>
+<why>De aanroep moet op iets kleiners zijn, hier <code>xs</code> in plaats van <code>x ∷ xs</code>. AnTT weigert een bewijs dat zichzelf aanroept op iets dat niet kleiner is.</why>
+</quiz>

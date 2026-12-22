@@ -1,0 +1,36 @@
+<p class="goal">write a promise about a function's result.</p>
+
+<p>From here on we use <strong>plain Rattle</strong>, which is a <code>.rt</code> file without <code>#![dialect(Rust)]</code>.</p>
+
+<p><code>ensures</code> comes after the function's header and before its body. It says what is true when the function returns.</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Three rules explain most of what you will see:</p>
+
+<ol>
+<li><strong>It only talks about what happens if the function returns.</strong> A function that runs forever keeps every <code>ensures</code> promise, because it never gets to the point where the promise counts. To rule that out, see <a href="#marks">Panics and endless loops</a>.</li>
+<li><strong>It uses real mathematics.</strong> In the contract, <code>n + 10</code> is ordinary addition on natural numbers. It can't overflow. Only the <code>+</code> in the body can.</li>
+<li><strong>It can't call Rattle functions.</strong> The contract may only use AnTT definitions, like those in your <code>specs</code> folder.</li>
+</ol>
+
+<p>The second rule is what makes contracts honest. The contract says what the answer <em>should</em> be, in a world without limits. The code has to live with the limits and still get there.</p>
+
+<aside class="note">
+<p class="lead">A function's body is private</p>
+<p>When another function calls <code>add_ten</code>, its proof sees only the contract. It never looks inside the body. So you can rewrite the body as you like, and as long as the contract still holds, no other proof breaks. It also means that anything you forget to promise is unknown to your callers.</p>
+</aside>
+
+<quiz>
+<question>A function has no contract at all. What does Rattle prove about it?</question>
+<right>That it has no undefined behavior</right>
+<wrong>Nothing, until you write one</wrong>
+<wrong>That it returns the right value</wrong>
+<why>Memory safety is always proved. Without a contract, the function may still panic or never return, and callers know nothing about its result.</why>
+</quiz>

@@ -1,0 +1,75 @@
+<p class="goal">descobrir invariantes no papel antes de escrever qualquer AnTT.</p>
+
+<p>A parte difícil é a ideia, e não a sintaxe. Então esta prática é em palavras simples.</p>
+
+<h2>Um método que funciona</h2>
+
+<ol>
+<li>Execute o laço no papel com 3 ou 4 itens e anote as variáveis depois de cada volta.</li>
+<li>Diga em palavras o que elas significam: “<code>best</code> é o maior item <em>até agora</em>”.</li>
+<li>Confira: isso é verdade antes da primeira volta? Continua sendo verdade depois de uma? Entrega o resultado no final?</li>
+</ol>
+
+<exercise>
+<h2>Exercício: O maior item</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Encontre uma invariante forte o suficiente para mostrar que todo item é no máximo igual ao resultado. De quais itens ela deve falar?</p>
+
+<solution>
+<p>“Todo item que já <strong>vimos</strong> é no máximo <code>best</code>.”</p>
+
+<ul>
+<li>Antes da primeira volta, não vimos nada, então é verdade.</li>
+<li>Uma volta olha para <code>x</code>. Depois disso, <code>best</code> é pelo menos <code>x</code> e nunca diminui, então todos os itens anteriores também continuam certos.</li>
+<li>No final, já vimos todos os itens.</li>
+</ul>
+
+<p>Um erro comum é dizer “todo item é no máximo <code>best</code>”. Isso é o que queremos no final, mas é falso no meio do laço.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Exercício: Dividindo ao meio</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Ela conta quantos dígitos binários um número tem (e retorna 0 para 0). Qual é uma medida para este laço?</p>
+
+<hint>
+<p>Qual variável diminui a cada volta, enquanto a condição do laço for verdadeira?</p>
+</hint>
+
+<solution>
+<p>O próprio <code>n</code>. Enquanto <code>n</code> for maior que 0, a metade dele (arredondada para baixo) é menor que <code>n</code>. A condição importa aqui: para 0, a metade é 0, e isso não é menor. Mas aí o laço já acabou.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>A meta <code>loop-i-preserved</code> está aberta e você tem certeza de que o código está certo. Qual destas pode ser a causa?</question>
+<wrong>A medida está errada, então o laço pode continuar para sempre.</wrong>
+<wrong>A tática ficou sem tempo, e um computador mais rápido resolveria.</wrong>
+<right>A invariante é verdade, mas fraca demais para provar a si mesma na próxima volta.</right>
+<why>“Preservado” significa que a invariante <em>antes</em> de uma volta precisa bastar para prová-la <em>depois</em> da volta. Se não bastar, adicione o fato que está faltando. Se bastar no papel, a tática pode precisar de um lema escrito por você.</why>
+</quiz>

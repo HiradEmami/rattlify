@@ -1,0 +1,55 @@
+<p class="goal">consumir un valor lineal y saber qué hace un destructor.</p>
+
+<p>¿Cómo te deshaces correctamente de un valor lineal? Desmóntalo. Un patrón que nombra <strong>todos</strong> sus campos lo consume:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Un <code>main</code> que devuelve un <code>u8</code> le pasa ese número al sistema operativo como estado de salida. <code>let Ticket(number) = …</code> abre la entrada y saca el número. La entrada desaparece, de forma ordenada.</p>
+
+<p>Mira la línea siguiente. <code>ring</code> es un contenedor que puede guardar elementos lineales. No puedes simplemente olvidarlo, porque podría seguir habiendo entradas dentro. Por eso tiene un método que lo cierra, y ese método pide una demostración de que está vacío:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destructores</h2>
+
+<p>Un tipo puede tener código que se ejecuta cuando un valor se descarta. Eso se llama destructor:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Después de ejecutarse, el compilador descarta cada campo. Por eso un tipo con un campo lineal no puede tener un destructor.</p>
+
+<aside class="note">
+<p class="lead">Ser lineal no garantiza que no haya fugas</p>
+<p>El código seguro todavía puede aparcar un valor donde nadie mira, por ejemplo en una <code>static</code>, que es una variable que vive tanto como el programa. Los tipos lineales atrapan errores. No demuestran que todas las entradas se entreguen.</p>
+</aside>
+
+<h2>Los pánicos no limpian nada</h2>
+
+<p>En Rust, un pánico suele ejecutar los destructores al salir. En Rattle, un pánico termina el proceso al instante y no se ejecuta ningún destructor. No dependas de un destructor para algo que deba ocurrir sí o sí.</p>
+
+<quiz>
+<question>¿Por qué <code>destroy_empty</code> tiene un <code>requires</code>?</question>
+<right>Los elementos que siguieran dentro se perderían, y podrían ser lineales.</right>
+<wrong>Una lista vacía es más rápida de liberar, y el método tiene que ser rápido.</wrong>
+<wrong>Todo método que recibe <code>self</code> por valor necesita un <code>requires</code>.</wrong>
+<why>Quien llama tiene que demostrar que no queda nada, para que ningún elemento lineal pueda desaparecer con el contenedor.</why>
+</quiz>

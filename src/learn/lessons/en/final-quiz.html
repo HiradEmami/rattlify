@@ -1,0 +1,95 @@
+<p class="goal">answer at least 12 of 15 questions without looking back.</p>
+
+<p>Take your time. Check each answer as you go. Your score is at the end.</p>
+
+<quiz final>
+<question>What does a proof in Rattle tell you that a test can't?</question>
+<wrong>That the program is fast</wrong>
+<wrong>That the contract is the right one</wrong>
+<right>That a promise holds for every input</right>
+<why>A test covers the inputs that you tried. Neither a proof nor a test can say whether you asked for the right thing.</why>
+
+<question>What happens to <code>requires { n &lt; 100 }</code> in the finished program?</question>
+<wrong>It becomes an <code>if</code> that stops the program when <code>n</code> is too large.</wrong>
+<right>Nothing. It was proved at every call during the build.</right>
+<wrong>It becomes a warning in a log file, and the program goes on.</wrong>
+<why>Contracts don't exist at run time.</why>
+
+<question>In a contract, <code>items</code> is a <code>&amp;mut Vec&lt;u32&gt;</code>. How do you write its length after the call?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> is before and <code>new</code> is after, for a <code>&amp;mut</code>. <code>now</code> is for a plain <code>&amp;</code>.</why>
+
+<question>In a contract, what is <code>4 - 9</code> for natural numbers?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>An error</wrong>
+<why>Subtraction stops at 0. It is a classic trap.</why>
+
+<question>Which mark do you need to be sure that a function comes back?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Only <code>#[total]</code> says that it finishes. <code>#[never_panics]</code> still allows an endless loop.</why>
+
+<question>How do you write <code>f(a + 1, b)</code> in AnTT?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>Inputs follow the function with spaces between, and operators need spaces around them.</why>
+
+<question>You wrote <code>pub larger : …</code> in your specs, and proofs can't see inside it. What is missing?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> makes a definition that proofs can open everywhere.</why>
+
+<question>What is in <code>known</code>?</question>
+<right>The facts that hold at that point in the code</right>
+<wrong>All the lemmas that the library has proved</wrong>
+<wrong>Your own invariants, and nothing else</wrong>
+<why>It has the <code>requires</code>, the branches taken, and the promises of the functions that were called.</why>
+
+<question>A loop multiplies <code>result</code> by <code>base</code> and counts <code>n</code> down to 0. Which is a good invariant, if the goal is <code>base</code> to the power <code>start</code>?</question>
+<wrong><code>result</code> equals <code>base</code> to the power <code>start</code> on every turn of the loop</wrong>
+<wrong><code>n</code> gets smaller on every turn, and <code>result</code> gets larger or stays the same</wrong>
+<right><code>result</code> times <code>base</code> to the power <code>n</code> equals <code>base</code> to the power <code>start</code></right>
+<why>What we have, combined with what is still to do, is the final answer. It is the coin jar again.</why>
+
+<question>What is a measure?</question>
+<right>A natural number that gets smaller on every turn of a loop</right>
+<wrong>The longest time that a loop may take to finish</wrong>
+<wrong>The number of goals that a loop adds to the proof</wrong>
+<why>It shows that the loop has to end.</why>
+
+<question>A struct of yours goes out of scope in plain Rattle, and the build fails. What is the usual fix?</question>
+<wrong>Add <code>#[total]</code></wrong>
+<wrong>Add <code>unsafe</code></wrong>
+<right>Add <code>#[derive(Drop)]</code></right>
+<why>Your own types are linear by default, so they can't just be lost.</why>
+
+<question>Who has to prove a type's invariant?</question>
+<wrong>Code that reads or prints a value</wrong>
+<right>Code that creates or changes a value</right>
+<wrong>Code that receives a value from a caller</wrong>
+<why>That is why readers can rely on it.</why>
+
+<question>What does plain Rattle do about <code>a[i]</code> with a bad <code>i</code> at run time?</question>
+<wrong>It panics, and tells you the line where it happened.</wrong>
+<wrong>It returns 0, or an empty value of the right type.</wrong>
+<right>It has no check, because a proof showed that this can't happen.</right>
+<why>That is also why unproved builds are dangerous.</why>
+
+<question>Which of these is <em>not</em> proved, but trusted?</question>
+<wrong>The body of each function that you write</wrong>
+<right>The front end, which reads your source code</right>
+<wrong>What the borrow checker says about your code</wrong>
+<why>The front end is trusted, and it has known bugs. The borrow checker's results are checked by AnTT.</why>
+
+<question>Your crate passes. What is the best last step?</question>
+<right>Break the code on purpose, and check that the build fails.</right>
+<wrong>Delete the proofs, because the program no longer needs them.</wrong>
+<wrong>Add the goals that were hard as axioms, so that the build gets faster.</wrong>
+<why>If broken code still passes, the contract doesn't say enough.</why>
+</quiz>

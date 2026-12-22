@@ -1,0 +1,43 @@
+<p class="goal">use a precondition, and know who has to prove it.</p>
+
+<p>Some functions only work for some inputs. <code>requires</code> says which ones. This is from the repository's tests:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>In words: "To call <code>pick</code>, you must give an index that is inside the list." <code>length all.now</code> is the list's length. You will meet <code>.now</code> in the next lesson.</p>
+
+<p>Now the work is split in two:</p>
+
+<ul>
+<li><strong>Inside <code>pick</code>,</strong> you may take it as a fact that <code>index</code> is in range. So <code>all[index]</code> is fine.</li>
+<li><strong>Everyone who calls <code>pick</code></strong> has to prove that their index is in range.</li>
+</ul>
+
+<h2>It isn't checked while running</h2>
+
+<p>In many languages you would write a check that stops the program when the input is bad. <code>requires</code> is different. Nothing checks it at run time, because every verified caller has proved it already.</p>
+
+<aside class="warn">
+<p class="lead">Callers that aren't verified</p>
+<p>If code without proofs calls <code>pick</code> with a bad index, nothing stops it, and the program may read memory that it shouldn't. So a <code>requires</code> protects you only if all the code that calls the function is verified too. A verified crate isn't allowed to depend on an unproved one, but an unproved crate can still call yours.</p>
+</aside>
+
+<h2>Ask for little, promise a lot</h2>
+
+<p>A weak <code>requires</code> is easy to call. A strong <code>ensures</code> is useful to callers. If you find yourself asking for more and more in <code>requires</code>, the function may be doing too much.</p>
+
+<p>There is also a trap. If you ask for something <em>impossible</em>, such as <code>requires { 2 &lt; 1 }</code>, then you can prove anything inside the function. No one can ever call it, so the proof is worthless. If a hard proof suddenly becomes easy, check your <code>requires</code>.</p>
+
+<quiz>
+<question><code>pick</code> is called with an index that came from the user. Where does the check belong?</question>
+<wrong>Inside <code>pick</code>, with a panic when the index is too large</wrong>
+<wrong>Nowhere, because Rattle checks each index while the program runs</wrong>
+<right>In the caller, with an <code>if index &lt; items.len()</code> before the call</right>
+<why>The caller has to prove the <code>requires</code>. An <code>if</code> gives it that fact: inside the <code>if</code>, Rattle knows that the index is in range.</why>
+</quiz>

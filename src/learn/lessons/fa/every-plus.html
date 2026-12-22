@@ -1,0 +1,66 @@
+<p class="goal">فهرست کنی Rattle دربارهٔ یک خط حساب چه می‌پرسد.</p>
+
+<p>در بیشتر زبان‌ها، <code>a + b</code> می‌تواند بی‌سروصدا خراب شود. ممکن است نتیجه جا نشود، و آن‌وقت عدد از اول می‌چرخد یا برنامه متوقف می‌شود.</p>
+
+<p>Rattle معمولی راه دیگری در پیش می‌گیرد. هنگام اجرای برنامه هیچ چیزی را بررسی نمی‌کند و <strong>به‌جایش از تو اثبات می‌خواهد</strong>.</p>
+
+<table>
+<tr><th>تو می‌نویسی</th><th>باید نشان دهی</th></tr>
+<tr><td><code>a + b</code>، <code>a - b</code>، <code>a * b</code>، <code>-a</code></td><td>نتیجه در این نوع جا می‌شود</td></tr>
+<tr><td><code>a / b</code>، <code>a % b</code></td><td><code>b</code> صفر نیست، و نتیجهٔ <code>a / b</code> جا می‌شود</td></tr>
+<tr><td><code>a &lt;&lt; n</code>، <code>a &gt;&gt; n</code></td><td><code>n</code> منفی نیست و از تعداد بیت‌ها کمتر است</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> درون فهرست است</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>بازه درون فهرست است، و برای متن یک نویسه را دو نیم نمی‌کند</td></tr>
+<tr><td><code>n as u8</code></td><td>عدد در نوع کوچک‌تر جا می‌شود</td></tr>
+<tr><td><code>x + y</code> با <code>f64</code></td><td>نتیجه NaN نیست</td></tr>
+</table>
+
+<p>هر کدام از این‌ها تبدیل به یک هدف با نامی مثل <code>overflow_add-sum</code> یا <code>in_bounds-items</code> می‌شود. برای حساب، بخش آخر معمولاً متغیری است که نتیجه را می‌گیرد. برای اندیس، فهرستی است که در آن نگاه می‌کنی.</p>
+
+<h2>کمتر از آن‌چه به نظر می‌رسد کار دارد</h2>
+
+<p>اغلب پاسخ از روی کدِ اطرافش روشن است، و آن‌وقت کامپایلر یا تاکتیک پیش‌فرض خودش آن را پیدا می‌کند.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>پرسش‌ها را بشمار: <code>i - 1</code> نباید زیر صفر برود، و <code>i - 1</code> و <code>i</code> هر دو باید درون فهرست باشند. هر سه از خود حلقه نتیجه می‌شوند. <code>1..bytes.len()</code> مثل <code>range(1, len(bytes))</code> در Python است: <code>i</code> از ۱ شروع می‌شود و درست پیش از طول فهرست متوقف می‌شود. یک <code>for</code> روی یک بازه خودش حدهای شمارنده‌اش را می‌داند.</p>
+
+<exercise>
+<h2>تمرین: هدف‌ها را بشمار</h2>
+
+<p>کدام عملگرها در این تابع به دلیل نیاز دارند، و دلیلِ هر کدام چیست؟</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>دو تا از آن‌ها:</p>
+
+<ul>
+<li><code>total / people</code> نیاز دارد که <code>people</code> چیزی غیر از ۰ باشد.</li>
+<li>عملگر <code>+</code> نیاز دارد که مجموع در یک <code>u32</code> جا شود.</li>
+</ul>
+
+<p>هیچ‌چیز در این تابع هیچ‌کدام از این دو را درست نمی‌کند، پس هر دو هدف باز می‌مانند. درس بعدی نشان می‌دهد چه کار کنی.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>چرا Rattle معمولی هنگام اجرای برنامه <code>a[i]</code> را بررسی نمی‌کند؟</question>
+<wrong>چون اندیس نادرست مقدار ۰ می‌دهد و ضرری ندارد</wrong>
+<wrong>چون وقتی <code>i</code> بیش از حد بزرگ است فهرست خودش بزرگ می‌شود</wrong>
+<right>چون ساخت برنامه فقط با اثبات این‌که <code>i</code> در بازه است انجام می‌شود</right>
+<why>آن بررسی اتلاف وقت خواهد بود. اثبات نشان می‌دهد که هرگز نمی‌تواند شکست بخورد.</why>
+</quiz>

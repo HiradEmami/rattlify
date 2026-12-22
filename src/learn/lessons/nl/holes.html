@@ -1,0 +1,47 @@
+<p class="goal"><code>?</code> gebruiken om te zien wat er ontbreekt in een half voltooid bewijs.</p>
+
+<p>Je schrijft bewijzen niet in één keer. Je schrijft een stukje, vraagt wat er nog ontbreekt en gaat verder.</p>
+
+<p>Zet een <code>?</code> overal waar je nog niet weet wat je moet schrijven. Dat heet een <strong>gat</strong>. De build vertelt je wat daar nodig is. Je kunt het een naam geven, zoals <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Hier staat: “Gebruik het feit <code>p</code> om <code>a</code> te vervangen door <code>b</code>. Daarna weet ik het niet.” De controle drukt nu af wat er bij <code>?rest</code> nog bewezen moet worden.</p>
+
+<h2>Hoe een open doel eruitziet</h2>
+
+<p>Dit is een doel uit een echt programma in de repository, ingekort door de auteurs. Het programma is een kleine compiler. Het doel hoort bij de functie <code>interpret</code>, die uitrekent wat een formule waard is:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Lees het als: “Nog te bewijzen: het resultaat is gelijk aan wat <code>twin.interpret</code> geeft voor <code>expr</code>.” De uitspraak staat tussen <code>⟦</code> en <code>⟧</code>. <code>twin.interpret</code> is dezelfde functie, een tweede keer geschreven in AnTT. De auteurs hadden die tweeling nodig omdat een contract geen Rattle-functies kan aanroepen.</p>
+
+<p>Boven die regel somt de uitvoer de feiten op volgorde op, één voor elke stap van de functie: de invoerwaarden, en daarna wat elke aanroep teruggaf en beloofde. Een doel mag elk feit gebruiken dat erboven wordt afgedrukt.</p>
+
+<h2>De cyclus</h2>
+
+<ol>
+<li>Voer <code>bazel run //PACKAGE:NAME.dev</code> uit.</li>
+<li>Zoek het eerste open doel. Lees wat het vraagt.</li>
+<li>Lees de feiten erboven. Volgt het doel daaruit als je op papier redeneert?</li>
+<li><strong>Ja:</strong> help de tactiek met een lemma, of beantwoord dat doel zelf.</li>
+<li><strong>Nee:</strong> er ontbreekt iets. Voeg een feit toe aan een contract of een lusinvariant, of los de bug op die je net hebt gevonden.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Kopieer namen, gok ze niet</p>
+<p>Feiten hebben namen zoals <code>known.loop-i.invariant</code>. De compiler maakt ze aan op basis van je code. Kopieer ze uit de uitvoer. Als je expres een verkeerde naam schrijft, zoals <code>known.zzz</code>, geeft de foutmelding alle juiste namen op een rij.</p>
+</aside>
+
+<quiz>
+<question>Je leest een open doel, en zelfs op papier volgt het niet uit de afgedrukte feiten. Wat doe je nu?</question>
+<wrong>Probeer de ene tactiek na de andere totdat een van hen het doel sluit.</wrong>
+<right>Zoek het ontbrekende feit en voeg het toe aan een contract of een invariant, of pas de code aan.</right>
+<wrong>Voeg het doel toe als axioma en schrijf een opmerking waarin staat waarom het waar is.</wrong>
+<why>Geen enkele tactiek kan iets bewijzen wat niet volgt. Deze stap op papier bespaart meer tijd dan elke andere.</why>
+</quiz>

@@ -1,0 +1,45 @@
+<p class="goal">读懂对所有实现都作出承诺的 trait。</p>
+
+<p><strong>trait</strong> 是类型可以提供的一组方法列表，类似于其他语言里的接口。在 Rattle 中，trait 还可以说明这些方法<em>意味着什么</em>。</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>这个 trait 有一个<strong>幽灵成员</strong> <code>value</code>，它是一个从该类型到数字的数学函数。</li>
+<li><code>score</code> 方法承诺返回的值恰好就是这个数字。</li>
+<li>每个实现该 trait 的类型都要说明自己的 <code>value</code> 是什么。对于卡牌（Card）来说，它就是点数。</li>
+</ul>
+
+<p>现在，你可以编写适用于<em>任何</em>带有分数的东西的代码，并且只需要证明一次。你不知道具体的分数是多少，但你知道 <code>score()</code> 会返回这个分数。</p>
+
+<h2>子句写在哪里？</h2>
+
+<p>写在 trait 上。trait 的 <code>impl</code> 不能添加自己的 <code>requires</code> 或 <code>ensures</code>。不过它仍然可以添加说明方法何时结束、允许做什么的标记，例如 <code>#[total]</code> 或 <code>#[unconfined]</code>。如果两个类型需要作出不同的承诺，就在 trait 上放一个幽灵成员，让每个类型各自填写。</p>
+
+<h2>法则</h2>
+
+<p>有些 trait 还带有规则。如果你用 <code>Ord</code> 编写自己的比较逻辑，就必须证明它合乎常理：如果 <code>a</code> 不大于 <code>b</code>，且 <code>b</code> 不大于 <code>c</code>，那么 <code>a</code> 也不大于 <code>c</code>。排序依赖这些规则，但在大多数语言里没有人会检查它们。</p>
+
+<quiz>
+<question>一个新类型实现了 <code>Score</code>，但它的 <code>score</code> 方法返回了错误的数字。会发生什么？</question>
+<wrong>构建通过，这个错误只有等到有人发现时才会暴露。</wrong>
+<right>构建失败，因为该方法不满足 trait 的 <code>ensures</code>。</right>
+<wrong>trait 的 <code>value</code> 会跟着改变，以匹配 <code>score</code> 的返回值。</wrong>
+<why>这个 impl 必须用自己的 <code>value</code> 来证明 trait 的承诺。</why>
+</quiz>

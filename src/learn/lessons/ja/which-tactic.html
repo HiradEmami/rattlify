@@ -1,0 +1,44 @@
+<p class="goal"><code>omega</code>、<code>grind</code>、<code>refl</code> とその仲間たちを使い分けられるようになる。</p>
+
+<p>タクティクとは、証明を探してくれる道具のことです。覚えておきたいのは次のものです：</p>
+
+<table>
+<tr><th>タクティク</th><th>得意なこと</th><th>ゴールの例</th></tr>
+<tr><td><code>refl</code></td><td>計算すると同じになるもの</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>足し算、引き算、比較、定数倍</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>算術と等式、ケース分け、補題の組み合わせ</td><td>コードに関する大半のゴール</td></tr>
+<tr><td><code>grind_qf</code></td><td>分岐のあるコード。高速だが、補題には引数を埋めて渡す必要がある</td><td>先ほどの <code>max</code></td></tr>
+<tr><td><code>rw lemma</code></td><td>等式の片側をもう片側に置き換える</td><td>わかっている1ステップの変形</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>置き換えを何度も繰り返す</td><td>長い式を整理する</td></tr>
+</table>
+
+<p>試す順番はこうです：算術だけなら <code>omega</code>、その次に <code>grind</code>。それでもだめなら自分で考えます。</p>
+
+<h2>事実を渡す</h2>
+
+<p>タクティクには、丸括弧の中に追加の事実の一覧を渡せます：</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>この行は木構造に関する証明からの抜粋で、木とその左右反転した鏡像のサイズが同じであることを示しています。<code>l</code> と <code>r</code> は木の左部分と右部分で、<code>size-mirror l</code> と <code>size-mirror r</code> はそれらの小さな部分に対する同じ事実です。<code>omega</code> は両方の事実を受け取って算術で処理します。</p>
+
+<h2>タクティクは式（項）である</h2>
+
+<p>Lean では <code>by</code> というキーワードで証明スクリプトを始めます。AnTT にスクリプトはありません。タクティクはふつうの値と同じように、証明が求められる場所にそのまま書きます。次の例では、数1つと証明2つの合計3つを一度に埋めています：</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>これは「もし <code>b</code> が <code>a</code> より少なくとも2大きければ、その間に数 <code>m</code> が存在する」という意味です。証明ではその数として <code>a + 1</code> を渡し、両側の不等式を <code>omega</code> に示させています。</p>
+
+<quiz>
+<question><code>x ≤ 10 → 2 * x ≤ 20</code> には、まずどのタクティクを試しますか？</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>比較と定数倍だけなので、まさに <code>omega</code> の得意分野です。</why>
+</quiz>

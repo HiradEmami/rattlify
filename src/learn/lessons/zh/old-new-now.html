@@ -1,0 +1,61 @@
+<p class="goal">在契约中描述对借用数据的修改。</p>
+
+<p>引用指向某个东西，而那个东西可能会被修改。因此契约需要说清楚它看的是<em>什么时候</em>的值。</p>
+
+<table>
+<tr><th>参数</th><th>契约里的写法</th><th>含义</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>这个值本身</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>它当前指向的值</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>调用函数时它指向的值</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>借用结束时那里的值</td></tr>
+</table>
+
+<p>下面是一个修改数组中某个位置的函数：</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>“你必须传入一个在当前列表范围内的下标。调用之后，列表会变成旧列表把 <code>index</code> 位置换成 <code>value</code> 的结果。”</p>
+
+<h2>说明哪些没有变</h2>
+
+<p>留意这个 <code>ensures</code> <em>没有</em>怎么写。它没有只写“位于 <code>index</code> 的元素是 <code>value</code>”。那样写虽然也是对的，但太弱了——它甚至允许函数把其他所有元素都清空。</p>
+
+<p>通过直接说明<strong>整个</strong>新列表等于什么，契约同时也固定住了所有没有改变的部分。这是一个好习惯：当函数修改某个东西时，请描述整个新状态，而不只是你脑海里想着的那一小部分。</p>
+
+<exercise>
+<h2>练习：找出漏洞</h2>
+
+<p>有人为一个“清空列表并返回原来元素个数”的函数写了下面这份契约：</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>他们漏掉了什么？</p>
+
+<solution>
+<p>他们完全没有提到 <code>items.new</code>。一个只返回长度、却让列表依然满满当当的函数也能通过验证。加上第二条子句就能修好它：</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>在 <code>requires</code> 中，对于一个叫 <code>list</code> 的 <code>&amp;mut</code> 参数，你能用哪一个？</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> 关心的是函数被调用的那一刻，所以只有 <code>old</code> 才有意义。<code>new</code> 这时还未知，而 <code>now</code> 是给普通 <code>&amp;</code> 用的。</why>
+</quiz>

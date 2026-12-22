@@ -1,0 +1,51 @@
+<p class="goal">قراءة ملف برهان وتحديد وظيفة كل جزء فيه.</p>
+
+<p>عندما تبني حزمة (crate)، يُنشئ المصرّف قائمةً بالحقائق التي يحتاج إليها. كل حقيقة منها هي <strong>هدف</strong> له اسم. وأنت تعطي كل هدف <strong>إجابة</strong>، وهي عبارة عن برهان.</p>
+
+<p>للدالة <code>max</code> هدف واحد اسمه <code>returns</code>: يجب أن تفي النتيجة ببند <code>ensures</code>. إليك ملف البرهان الخاص بها كما يعرضه الدليل الرسمي:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>يبدو مخيفاً للوهلة الأولى، لكن معظمه يتكرر كما هو في كل ملف.</p>
+
+<h2>الأجزاء التي تنسخها كما هي</h2>
+
+<ul>
+<li>السطران الأولان يفتتحان كل ملف برهان يُجيب عن هدف بالاسم كما في هذا الملف، وكذلك ملف الثوابت. انسخهما كما هما. الكلمة بعد <code>mod</code> هي <code>proofs</code> في <code>proofs/Lib.antt</code>، وهي <code>invariants</code> بحرف i صغير في <code>proofs/Invariants.antt</code>. وفي الملفات الأخرى تكون عادةً اسم الملف نفسه.</li>
+<li><code>{𝓁}</code> مجرد تفصيل تنظيمي داخلي. انسخه أينما رأيته.</li>
+<li><code>needs.max-needs</code> هي قائمة أهداف الدالة <code>max</code>، وقد أنشأها المصرّف. والحرف <code>a</code> في <code>Rattle.a.crate.needs</code> هو اسم الحزمة.</li>
+</ul>
+
+<h2>الأجزاء التي تفكّر فيها</h2>
+
+<ul>
+<li><code>record { returns = … }</code> يشبه تعبئة استمارة؛ هناك حقل واحد لكل هدف، وللدالة <code>max</code> حقل واحد فقط.</li>
+<li><code>λ known. …</code> يمنحك <strong>كل ما هو معروف</strong> عند تلك النقطة في الكود. يمكنك تسميته أي اسم تشاء، لكن العادة جرت على تسميته <code>known</code>.</li>
+<li><code>known.if-x-y.branch</code> يخبرك بالمسار الذي سلكته جملة <code>if</code>.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> يعالج المسارين معاً، مثل جملة <code>match</code> ذات فرعين. يشير <code>inl</code> إلى المسار الأول و<code>inr</code> إلى المسار الثاني. و<code>way</code> اسم نختاره لحقائق ذلك المسار. أما الرمز <code>↦</code> فيفصل بين الحالة وبرهانها، مثل <code>=&gt;</code> في <code>match</code>.</li>
+<li><code>grind_qf</code> هو <strong>تكتيك</strong>؛ يبحث عن برهان بنفسه مستخدماً المساواة والحساب.</li>
+</ul>
+
+<p>بكلمات بسيطة: <em>«لإثبات أن النتيجة صحيحة، انظر أي مسار سلكته جملة <code>if</code>. في الحالة الأولى، استنتج البرهان. وفي الحالة الثانية، استنتج البرهان.»</em></p>
+
+<aside class="note">
+<p class="lead">لماذا التقسيم أصلاً؟</p>
+<p>في أحد الفرعين تكون النتيجة <code>y</code>، وفي الآخر تكون <code>x</code>. كل حالة على حدة سهلة، ويستطيع التكتيك إثباتها. تقسيم المسألة إلى حالات سهلة هو نصف فنّ البرهان.</p>
+</aside>
+
+<quiz>
+<question>ما هو <code>known</code> في البرهان؟</question>
+<wrong>كل النظريات التي أثبتتها المكتبة</wrong>
+<wrong>عقد الدالة التي تبرهنها</wrong>
+<right>الحقائق الصحيحة عند تلك النقطة في الكود</right>
+<why>مثلاً، يحتوي على ما ينصّ عليه <code>requires</code>، وأي مسار سلكته جملة <code>if</code>، وما وعدت به الدوال التي استدعيتها.</why>
+</quiz>

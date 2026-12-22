@@ -1,0 +1,80 @@
+<p class="goal">给类型加上一条始终成立的规则，以及一个在契约里更好用的简单值。</p>
+
+<p>有些规则属于整个类型，而不属于某一个函数。“范围的起点永远不能在终点之后。”“这个数永远是偶数。”你可以把规则在每份契约里重复一遍，但更好的做法是在类型上只写一次。</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>不变式</h2>
+
+<p><code>ghost even: { … }</code> 看起来像一个字段，但它其实是一条<strong>类型不变式</strong>。<code>ghost</code> 的意思是它只为了证明而存在，不占任何内存。</p>
+
+<ul>
+<li><strong>如果你创建或修改</strong>一个 <code>Even</code>，就必须证明 <code>n</code> 是偶数。</li>
+<li><strong>如果你拿到</strong>一个 <code>Even</code>，就能免费获得“<code>n</code> 是偶数”这个事实。当你的代码用到字段 <code>n</code> 时，Rattle 会知道这一点。看不到 <code>n</code> 的代码，则需要一个 <code>ensures</code> 把它写出来。</li>
+</ul>
+
+<h2>模型</h2>
+
+<p>模型说明了一个值<em>代表什么含义</em>，同时隐藏了它的存储方式。<code>Value = { ℕ }</code> 的意思是：“在契约里，一个 <code>Even</code> 就是一个数字。”下一行则说明了怎么从字段里得到这个数字。</p>
+
+<p>这就是为什么 <code>new</code> 的契约可以直接写 <code>result ≡ 0</code>，尽管它返回的实际上是一个结构体。</p>
+
+<p>对于 <code>Even</code> 来说，这只是省了点小事；但对于更复杂的类型，正是它让契约变得清晰易读。一棵搜索树的模型可以是“一组数字”，于是它的 <code>insert</code> 就可以写出关于集合的契约，外面谁也不需要知道里面其实是一棵树。</p>
+
+<h2>不变式会回报你</h2>
+
+<p>下面这条规则写在一个枚举的某一个分支上。看看 <code>width</code>：</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>这个减法需要证明结果不会小于零。它不需要任何 <code>requires</code>，也不需要测试，因为每个 <code>Span</code> 本身就已经带着 <code>low ≤ high</code>。</p>
+
+<quiz>
+<question>谁必须证明类型的不变式？</question>
+<wrong>所有读取该类型值的代码</wrong>
+<wrong>谁都不用，因为不变式只是一个假设</wrong>
+<right>创建或修改该类型值的代码</right>
+<why>读取方可以免费获得这个事实，因为每个写入方都必须先证明它。</why>
+
+<question>在上面的代码里，调用方读到一份提到 <code>Even</code> 的契约时，看到的会是什么？</question>
+<right>一个自然数</right>
+<wrong>一个带有字段 <code>n</code> 的结构体</wrong>
+<wrong>内存里的字节</wrong>
+<why>这正是模型用 <code>Value = { ℕ }</code> 所表达的意思。</why>
+</quiz>

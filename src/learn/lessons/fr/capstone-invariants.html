@@ -1,0 +1,72 @@
+<p class="goal">trouver l’invariant des deux boucles.</p>
+
+<p>Regarde les deux boucles et essaie d’abord par toi-même.</p>
+
+<exercise>
+<h2>Exercice : trouve-les avec des mots simples</h2>
+
+<ol>
+<li>Dans <code>small</code>, que peux-tu dire de <code>kept</code> pendant que la boucle tourne ?</li>
+<li>Dans <code>find</code>, que sais-tu des positions avant <code>i</code> ?</li>
+<li>Qu’est-ce qui diminue dans <code>find</code> ?</li>
+</ol>
+
+<hint>
+<p>Pour la première, repense au bocal à pièces : ce que tu as déjà, combiné à ce qu’il reste à traiter.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, suivi des nombres inférieurs à la limite dans ce qu’il reste, forme la réponse complète.</li>
+<li>Aucune d’elles ne contient la clé.</li>
+<li>Le nombre de positions restantes : la longueur moins <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Maintenant en AnTT. Compare chaque ligne avec tes propres mots :</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> représente le long bloc d’imports.)</p>
+
+<h2>Vérifie le premier à la main</h2>
+
+<p>Prends la liste 7, 2, 9, 4 avec la limite 5. La réponse complète est <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Moment</th><th><code>kept</code></th><th>Inférieurs à 5 dans ce qui reste</th><th>Réunis</th></tr>
+<tr><td>Début</td><td>vide</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Après 7</td><td>vide</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Après 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Après 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Après 4</td><td>2, 4</td><td>vide</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>La dernière colonne ne change jamais, donc l’invariant est vrai à chaque tour. Et à la fin, <code>kept</code> contient la réponse.</p>
+
+<quiz>
+<question>Pourquoi <code>small</code> n’a-t-elle pas de mesure ?</question>
+<right>C’est une boucle <code>for</code> sur une liste, qui se termine d’elle-même.</right>
+<wrong>Elle ne porte pas <code>#[total]</code>, donc personne ne demande si elle se termine.</wrong>
+<wrong>Elle renvoie un <code>Vec</code>, et une fonction qui renvoie un <code>Vec</code> se termine toujours.</wrong>
+<why>Une boucle <code>for</code> n’a généralement pas besoin de mesure. Une boucle <code>while</code> dans une fonction totale en a toujours besoin.</why>
+</quiz>

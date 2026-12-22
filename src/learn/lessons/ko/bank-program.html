@@ -1,0 +1,74 @@
+<p class="goal">90줄짜리 프로그램을 따라 읽고 무엇이 증명되는지 말하기.</p>
+
+<p>저장소 테스트에 들어 있는 은행 프로그램이에요. Rust 방언으로 쓰여 있어요. 핵심 부분만 살펴볼 텐데, <a href="repo:rattle/tests/first_programs/bank/src/main.rt">여기에서 전체 코드를 읽을 수 있어요</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>돈은 정수로 센트 단위로 저장해요. 이렇게 하면 소수점 반올림 문제를 피할 수 있어요.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code>는 이 메서드가 은행을 변경할 수 있다는 뜻이에요.</li>
+<li><code>self.account_mut(id)</code>는 은행의 또 다른 메서드예요. 그 번호를 가진 계좌를 찾아서 수정할 수 있게 빌려줘요. 그런 계좌가 없으면 오류를 돌려줘요.</li>
+<li><code>?</code>는 “여기서 실패하면 멈추고 오류를 돌려줘라”라는 뜻이에요.</li>
+<li><code>if</code>는 돈을 빼기 전에 잔액이 충분한지 확인해요.</li>
+</ul>
+
+<p>테스트 모음은 이 프로그램을 실행하고 다음과 같은 출력을 기대해요:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>그럼 무엇이 증명될까요?</h2>
+
+<p>프로그램이 메모리 안전하다는 것뿐이에요. 돈이 갑자기 생기거나 사라지지 않는다는 약속은 어디에도 없어요. 누군가 <code>+= cents</code>가 있는 줄을 지워도 프로그램은 돈을 잃어버리지만, Rattle은 여전히 통과시켜요.</p>
+
+<p>그런 일을 막으려면 “모든 계좌의 합계는 실행 전과 후가 같다” 같은 계약을 써야 해요. 다음 장에서 바로 그걸 시작해요.</p>
+
+<exercise>
+<h2>연습: 여전히 잘못될 수 있는 부분 찾기</h2>
+
+<p><code>transfer</code>를 다시 살펴보세요. 출금 계좌에서 돈이 빠져나간 뒤에도 패닉할 수 있는 줄이 하나 있어요. 어느 줄이고, 언제 그럴까요?</p>
+
+<hint>
+<p>어떤 연산의 결과가 <code>u64</code> 안에 들어가지 못할 수 있을까요?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>입금 계좌에 <code>u64</code> 최댓값에 가까운 돈이 들어 있으면 합계가 들어가지 못해요. 그러면 이 방언은 패닉하고, 돈을 뺀 뒤 더하기 전에 프로그램이 멈춰 버려요. 실제 금액으로는 절대 일어나지 않겠지만, 코드에는 그런 내용이 없어요. 일반 Rattle에서는 이 <code>+</code>가 열린 목표가 되므로 직접 처리해야 해요.</p>
+
+<p>그 위의 뺄셈은 <code>if</code> 덕분에 잘못될 수 없어요.</p>
+</solution>
+</exercise>

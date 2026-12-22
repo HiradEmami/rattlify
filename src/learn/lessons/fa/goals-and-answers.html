@@ -1,0 +1,51 @@
+<p class="goal">یک پروندهٔ اثبات را بخوانی و بگویی هر بخش آن چه کاری انجام می‌دهد.</p>
+
+<p>وقتی یک بسته (crate) را می‌سازی، کامپایلر فهرستی از حقیقت‌هایی که نیاز دارد تهیه می‌کند. هرکدام یک <strong>هدف</strong> با نام خودش است. تو برای هر هدف یک <strong>پاسخ</strong> می‌دهی که همان اثبات است.</p>
+
+<p>تابع <code>max</code> یک هدف به نام <code>returns</code> دارد: نتیجه باید با بند <code>ensures</code> مطابقت داشته باشد. پروندهٔ اثبات آن، همان‌طور که در راهنمای رسمی آمده، این است:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>در نگاه اول ترسناک به نظر می‌رسد، اما بیشتر آن در همهٔ پرونده‌ها یکسان است.</p>
+
+<h2>بخش‌هایی که فقط کپی می‌کنی</h2>
+
+<ul>
+<li>دو خط اول، آغازگر هر پروندهٔ اثباتی است که مانند این نمونه با نام به یک هدف پاسخ می‌دهد، و همین‌طور پروندهٔ ناورداها. این دو خط را کپی کن. واژهٔ پس از <code>mod</code> در <code>proofs/Lib.antt</code> برابر <code>proofs</code> است، و در <code>proofs/Invariants.antt</code> برابر <code>invariants</code> با حرف کوچک i است. در پرونده‌های دیگر معمولاً نام خود پرونده می‌آید.</li>
+<li><code>{𝓁}</code> فقط یک کار دفترداریِ کامپایلر است. هر جا دیدی، کپی‌اش کن.</li>
+<li><code>needs.max-needs</code> فهرست هدف‌های <code>max</code> است که کامپایلر ساخته است. حرف <code>a</code> در <code>Rattle.a.crate.needs</code> نام بسته است.</li>
+</ul>
+
+<h2>بخش‌هایی که باید به آن‌ها فکر کنی</h2>
+
+<ul>
+<li><code>record { returns = … }</code> شبیه پر کردن یک فرم است. برای هر هدف یک فیلد وجود دارد و <code>max</code> فقط یک فیلد دارد.</li>
+<li><code>λ known. …</code> <strong>همهٔ چیزهایی را که تا آن نقطه از کد می‌دانیم</strong> در اختیارت می‌گذارد. می‌توانی هر نامی برایش بگذاری، اما معمولاً <code>known</code> می‌گذارند.</li>
+<li><code>known.if-x-y.branch</code> می‌گوید دستور <code>if</code> از کدام مسیر رفته است.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> هر دو مسیر را بررسی می‌کند، شبیه یک <code>match</code> با دو شاخه. <code>inl</code> یعنی مسیر اول و <code>inr</code> یعنی مسیر دوم. <code>way</code> نامی است که خودمان برای حقیقت‌های آن مسیر انتخاب می‌کنیم. <code>↦</code> بین هر حالت و اثبات آن قرار می‌گیرد، درست مثل <code>=&gt;</code> در <code>match</code>.</li>
+<li><code>grind_qf</code> یک <strong>تاکتیک</strong> است. خودش با استفاده از تساوی‌ها و حساب به دنبال اثبات می‌گردد.</li>
+</ul>
+
+<p>به زبان ساده: <em>«برای این‌که نشان بدهی نتیجه درست است، ببین <code>if</code> از کدام مسیر رفته. در حالت اول، اثباتش را پیدا کن. در حالت دوم هم اثباتش را پیدا کن.»</em></p>
+
+<aside class="note">
+<p class="lead">اصلاً چرا دو حالت را جدا می‌کنیم؟</p>
+<p>در یک شاخه نتیجه برابر <code>y</code> است و در شاخهٔ دیگر برابر <code>x</code>. هر حالت به‌تنهایی ساده است و تاکتیک از پسش برمی‌آید. شکستن یک مسئله به حالت‌های ساده نیمی از کل کار اثبات است.</p>
+</aside>
+
+<quiz>
+<question><code>known</code> در یک اثبات چیست؟</question>
+<wrong>همهٔ قضیه‌هایی که کتابخانه اثبات کرده است</wrong>
+<wrong>قرارداد تابعی که داری اثباتش می‌کنی</wrong>
+<right>حقیقت‌هایی که در آن نقطه از کد برقرارند</right>
+<why>برای نمونه، شامل چیزهایی است که <code>requires</code> می‌گوید، این‌که یک <code>if</code> از کدام مسیر رفته، و قول‌هایی که تابع‌های فراخوانی‌شده داده‌اند.</why>
+</quiz>

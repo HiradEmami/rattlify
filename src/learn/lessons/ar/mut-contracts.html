@@ -1,0 +1,52 @@
+<p class="goal">كتابة عقد لطريقة تأخذ <code>&amp;mut self</code>.</p>
+
+<p>معظم الأنواع الحقيقية لها طرق تُغيّرها. وتتبع عقود هذه الطرق نمطاً واضحاً، وقد رأيت بالفعل أفضل مثال عليه:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>وهذا هو الاتجاه المعاكس، من مكدّس (stack) في اختبارات المستودع (هذا النوع من المكدّسات عبارة عن قائمة تُضيف إليها العناصر وتأخذها من نهايتها فقط). تقوم <code>pop</code> بإزالة العنصر الأخير:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>اقرأ السطر الأخير مرتين. إنه لا يخبرك بكيفية حساب القائمة الجديدة، بل يقول إن القائمة <strong>القديمة</strong> هي القائمة الجديدة مضافاً إلى نهايتها الناتج. تلك المعادلة الواحدة تعطيك القائمة الجديدة والناتج معاً.</p>
+
+<h2>يمكنك قلب المعادلات</h2>
+
+<p>العقد عبارة منطقية وليس وصفة تنفيذ. اختر الصيغة الأسهل للقراءة. وإذا صَعُب عليك أن تقول ما <em>هي</em> النتيجة، فقُل كيف <em>يترابط</em> الناتج والمُدخَل معاً.</p>
+
+<p>القسمة تعمل بالطريقة نفسها. بدلاً من شرح كيفية القسمة، يمكنك أن تقول: ناتج القسمة مضروباً في المقسوم عليه، مضافاً إليه الباقي، يساوي العدد الذي بدأت به، والباقي أصغر من المقسوم عليه.</p>
+
+<exercise>
+<h2>تمرين: الأخذ من المقدّمة</h2>
+
+<p>اكتب عقداً لـ <code>take_first</code>، التي تزيل وتُعيد أول عنصر في قائمة غير فارغة. ينبغي أن يقول العقد كل ما قد يحتاج المُستدعي إلى معرفته.</p>
+
+<hint>
+<p><code>x ∷ rest</code> هي قائمة يتصدّرها العنصر <code>x</code>.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>«القائمة القديمة هي الناتج، متبوعاً بالقائمة الجديدة.»</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>تعد <code>pop</code> بأن <code>self.old ≡ self.new ++ [ result ]</code>. قمت بدفع 5 ثم سحب عنصر. ماذا يمكنك إثباته حول القيمة المسحوبة؟</question>
+<wrong>فقط أنها أحد عناصر المكدّس</wrong>
+<right>أنها 5، وأن المكدّس عاد كما كان من قبل.</right>
+<wrong>لا شيء، لأن العقد لا يذكر 5</wrong>
+<why>سمِّ المكدّس في البداية <code>s</code>. بعد الدفع، يصبح المكدّس <code>s ++ [ 5 ]</code>. ويقول وعد <code>pop</code> إن هذه القائمة نفسها هي المكدّس الجديد مع <code>result</code> في نهايته. وإذا تساوت قائمتان، تساوى عنصراهما الأخيران وتساوى الباقي أيضاً. إذن <code>result</code> هو 5، والمكدّس الجديد هو <code>s</code>.</why>
+</quiz>

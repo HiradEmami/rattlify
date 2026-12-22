@@ -1,0 +1,36 @@
+<p class="goal">デフォルトのタクティクを設定して、簡単なゴールには証明を書かずに済ませる。</p>
+
+<p>すべての関数について先ほどのような証明を書くのは大変です。<code>proofs/Lib.antt</code> に次の1行を書いておくと、まだ答えていないすべてのゴールに対してタクティクに試してもらえます：</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>多くのクレートでは、<strong>証明ファイルはこれだけで終わりです。</strong>新しいクレートには毎回入れておきましょう。</p>
+
+<h2>もう少し賢くする</h2>
+
+<p><code>auto</code> は整数、リストの長さ、ビットについての事実を知っています。ただし、あらゆる事実を知っているわけではありません。別の事実が必要なときは、上の行を消して代わりに自分のルールセットを書きます：</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>このルールセットには、「空リストを連結しても元のリストと同じ」という <code>append-nil</code> と、「3つのリストを連結するとき、どの2つを先に連結しても同じ」という <code>append_assoc</code> も入っています。<code>auto</code> も含め、ルールセットに入れる名前はすべて先にインポートしておく必要があります。ファイル全体の例は<a href="#capstone-proof">最終プロジェクト</a>で見られます。そこでもまさにこの2つを使います。</p>
+
+<p>あらかじめ用意されたもっと大きなセットもあります。たとえば <code>with_elements</code> はリスト内の位置に、<code>with_powers</code> は <code>1 &lt;&lt; k</code> のようなビットシフトに役立ちます。</p>
+
+<h2>できないこと</h2>
+
+<ul>
+<li>何かを新しく<strong>思いつく</strong>ことはできません。ループにはあなたの側から事実を1つ与える必要があります。これについては<a href="#why-invariants">第8章</a>で学びます。</li>
+<li>どんな長さのリストについても成り立つことを示す<strong>帰納法</strong>は使えません。こうした小さな証明は自分で書きます（<a href="#induction">第8章</a>を参照）。ほかの証明を助けるために証明しておいた小さな事実は<strong>補題</strong>と呼びます。</li>
+</ul>
+
+<quiz>
+<question>クレートにデフォルトのタクティクを入れたのに、ゴールが1つ開いたままです。最初にすべき最善の行動は何ですか？</question>
+<wrong>デフォルトのタクティクを外し、どれが難しいか調べるためにすべての証明を手で書く。</wrong>
+<right>そのゴールを読み、一緒に表示されている事実から導けるかどうかを確かめる。</right>
+<wrong>いつかは解けるはずなので、タクティクにもっと時間を与える。</wrong>
+<why>閉じたゴールは閉じたままです。残っている1つに集中しましょう。たいていは事実が1つ足りないか、コードに本当にバグがあります。</why>
+</quiz>

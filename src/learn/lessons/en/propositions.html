@@ -1,0 +1,79 @@
+<p class="goal">combine statements with and, or, if and for all.</p>
+
+<p>A contract's clause holds a <strong>proposition</strong>, which is a statement that can be proved. You build big ones from small ones.</p>
+
+<table>
+<tr><th>You want to say</th><th>You write</th></tr>
+<tr><td>A and B</td><td><code>A × B</code></td></tr>
+<tr><td>A or B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>If A, then B</td><td><code>A → B</code></td></tr>
+<tr><td>A is false</td><td><code>¬ A</code></td></tr>
+<tr><td>For every number <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>There is a number <code>i</code> with …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>"For every" looks like a function that takes an <code>i</code>. That's no accident. A proof of "for every <code>i</code>, this holds" really is a function: give it any <code>i</code>, and it gives you the proof for that <code>i</code>. In the same way, a proof of "A and B" is a pair of proofs.</p>
+
+<h2>Read this one slowly</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Piece</th><th>Meaning</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>If the result is <code>None</code>, then</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>for every position <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>the item at position <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>is not <code>key</code></td></tr>
+</table>
+
+<p>What if <code>i</code> is past the end of the list? <code>item_at</code> gives <code>None</code> there, and <code>None</code> isn't <code>Some key</code>, so the statement still holds.</p>
+
+<h2>A trap in patterns</h2>
+
+<p>Sometimes you want to look at the shape of a result. <code>elim</code> does that, like <code>match</code> in Rattle. Take care with names:</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>It looks like "the result is <code>Some</code> of my constant <code>LIMIT</code>". But a plain name in a pattern is a <strong>new variable</strong>, so this accepts <em>any</em> <code>Some</code>. There is no warning. Write the equation instead. (<code>types.</code> is how a contract names the types and constants from your code, as <code>specs.</code> is for your own definitions.)</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Exercise: Translate to AnTT</h2>
+
+<p>Write these as propositions. <code>xs</code> is a list of numbers, and <code>item_at xs i</code> gives <code>Some</code> item or <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> is less than 10, or <code>b</code> is 0.</li>
+<li>If <code>n</code> is above 5, then <code>m</code> is at least <code>n</code>.</li>
+<li>Every item in <code>xs</code> is less than 100.</li>
+</ol>
+
+<hint>
+<p>For the third, start with "for every position <code>i</code> and every value <code>v</code>: if the item at <code>i</code> is <code>v</code>, then …".</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>When is the statement <code>n &lt; 0 → result ≡ 5</code> true for a natural number <code>n</code>?</question>
+<right>Always, because <code>n &lt; 0</code> never happens</right>
+<wrong>Only if the function returns 5</wrong>
+<wrong>Never, because <code>n &lt; 0</code> is false</wrong>
+<why>"If A then B" says nothing when A is false. A contract full of conditions that can't happen promises nothing, so check that yours can.</why>
+</quiz>

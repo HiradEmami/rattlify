@@ -1,0 +1,75 @@
+<p class="goal">在 <code>specs/</code> 里写一个定义，并在契约中使用它。</p>
+
+<p>回到 <code>max</code>。下面是它的规约，这次把之前省略的导入行也加上了：</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>导入</h2>
+
+<p>一个 <code>.antt</code> 文件开头是一片空白。<strong>就连 <code>ℕ</code> 也得自己导入。</strong><code>from A use b, c</code> 这一行表示从库 <code>A</code> 里引入 <code>b</code> 和 <code>c</code>。</p>
+
+<p><code>.rt</code> 文件里的契约则不一样。它自带了最常用的名字，比如 <code>ℕ</code>、<code>≡</code>、<code>length</code>、<code>ltb</code> 和 <code>cond</code>。其他名字，比如 <code>item_at</code>，就需要在 <code>.rt</code> 文件顶部写一行 <code>ghost { from … use … };</code>。你在<a href="#capstone-code">最终项目</a>里会见到它。</p>
+
+<p>漏掉导入是最常见的错误，而多导入一个又没有任何坏处。所以很多人会保存一大块常用导入，复制粘贴到每个文件里。仓库里就有<a href="repo:skills/rattle/SKILL.md">这样一段</a>。</p>
+
+<p>运算符也按名字导入。里面的 <code>◌</code> 标记输入放在哪里，所以加号写成 <code>◌+◌</code>。</p>
+
+<h2>用 cond 做选择</h2>
+
+<p><code>cond test a b</code> 在测试为真时返回 <code>a</code>，否则返回 <code>b</code>。它就是 AnTT 里的“if”。注意顺序：<strong>条件、然后、否则</strong>。</p>
+
+<h2>abbrev 和 pub 这两个词</h2>
+
+<ul>
+<li><code>pub</code> 让这个名字在文件外部可见。不写它的话，你的契约用不到这个定义。</li>
+<li><code>abbrev</code> 让证明可以展开查看定义内部。不写它的话，<code>larger</code> 就像个关着的盒子：证明只知道它存在，别的什么都不知道。</li>
+</ul>
+
+<p>给契约用的规约，开头就写 <code>abbrev pub</code>。</p>
+
+<exercise>
+<h2>练习：写一个相反的</h2>
+
+<p>请写出规约 <code>smaller</code>，以及函数 <code>min</code> 的契约和函数体，它返回两个 <code>u8</code> 中较小的那个。</p>
+
+<hint>
+<p>照着 <code>larger</code> 抄一份，然后想想当 <code>x</code> 小于 <code>y</code> 时，你想要的是哪一个。</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>你会在<a href="#prove-min">第 6 章</a>亲手证明它。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>关于你函数的证明卡住了，未关闭的目标里还写着 <code>specs.larger x y</code>。你的定义开头写的是 <code>pub larger : …</code>。最可能的修复方法是什么？</question>
+<right>写成 <code>abbrev pub larger</code>，让证明能看到它里面。</right>
+<wrong>在证明文件顶部按名字导入 <code>larger</code>。</wrong>
+<wrong>删掉 <code>pub</code>，让它只在当前 crate 里可用。</wrong>
+<why>普通定义是封闭的。加上 <code>abbrev</code> 后，工具才能把 <code>larger x y</code> 替换成它真正的含义。</why>
+</quiz>

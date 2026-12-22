@@ -1,0 +1,86 @@
+<p class="goal">найти любой фрагмент синтаксиса за несколько секунд.</p>
+
+<p>Это короткая версия. Есть ещё и <a href="page:cheatsheet">более подробная шпаргалка</a> на отдельной странице: её можно искать, печатать и скачивать.</p>
+
+<h2>Условия и метки</h2>
+
+<table>
+<tr><th>Запись</th><th>Смысл</th></tr>
+<tr><td><code>requires { P }</code></td><td>Вызывающий код должен доказать <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> выполняется, если функция возвращает управление</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>То же самое, но с именем</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Не паникует</td></tr>
+<tr><td><code>#[total]</code></td><td>Не паникует и завершается</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Может печатать, выполнять любой ввод-вывод и завершать работу</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Может запаниковать только при <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Гарантированно завершается при <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Каждая функция в крейте тотальна</td></tr>
+<tr><td><code>#[partial]</code></td><td>А вот эта — нет</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Доказать <code>P</code> здесь и использовать дальше</td></tr>
+<tr><td><code>ghost name: { P }</code> в структуре</td><td>Инвариант типа</td></tr>
+</table>
+
+<h2>Имена в контракте</h2>
+
+<table>
+<tr><th>Запись</th><th>Смысл</th></tr>
+<tr><td><code>result</code></td><td>То, что возвращает функция</td></tr>
+<tr><td><code>x.now</code></td><td>На что указывает <code>&amp;</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>На что указывает <code>&amp;mut</code> до и после</td></tr>
+<tr><td><code>specs.f</code></td><td>Твоё определение <code>f</code> из <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Твоя константа <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>Длина списка</td></tr>
+<tr><td><code>pos 5</code></td><td>Знаковое число 5</td></tr>
+</table>
+
+<h2>Знаки для копирования</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Файл спецификаций</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Файл доказательств для старта</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Инвариант</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Команды</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Прежде чем считать задачу готовой</h2>
+
+<ol>
+<li>У каждого вида результата есть своё условие.</li>
+<li>Всё, что может измениться, описано.</li>
+<li>Стоит <code>#[total]</code>, если функция должна завершаться.</li>
+<li>Нет невозможных <code>requires</code>.</li>
+<li><code>bazel build</code> завершается с кодом 0.</li>
+<li>Сломанный код заставляет сборку упасть.</li>
+</ol>

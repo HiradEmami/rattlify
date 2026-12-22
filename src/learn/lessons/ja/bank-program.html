@@ -1,0 +1,74 @@
+<p class="goal">90行のプログラムの流れを追い、何が証明されているかを言えるようになる。</p>
+
+<p>これはリポジトリのテストにある銀行プログラムです。Rust 方言で書かれています。ここでは中心部分を見ますが、<a href="repo:rattle/tests/first_programs/bank/src/main.rt">全体はこちらから読めます</a>。</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>お金はセント単位の整数として保持されます。こうすることで、小数特有の丸め誤差を避けられます。</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> は、このメソッドが銀行の状態を変更してもよいことを意味します。</li>
+<li><code>self.account_mut(id)</code> は銀行のもう1つのメソッドです。その番号の口座を探し、変更できるように貸し出します。該当する口座がなければエラーを返します。</li>
+<li><code>?</code> は「もしこれが失敗したら、ここで止まってエラーを返す」という意味です。</li>
+<li><code>if</code> は、お金を引き出す前に十分な残高があることを確かめます。</li>
+</ul>
+
+<p>テストスイートを実行すると、次のような出力が期待されます：</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>では、何が証明されているのでしょうか？</h2>
+
+<p>証明されているのは、プログラムがメモリ安全であることだけです。お金が勝手に増えたり消えたりしないとは、どこにも書かれていません。もし誰かが <code>+= cents</code> の行を消したら、プログラムはお金を失ってしまいますが、Rattle はそれでも受け入れます。</p>
+
+<p>それを防ぐには、「すべての口座の合計は実行の前後で同じ」といった契約を書きます。次の章では、その方法を学び始めます。</p>
+
+<exercise>
+<h2>演習：まだ起こりうる問題を見つける</h2>
+
+<p><code>transfer</code> をもう一度見てみましょう。元の口座からお金を引いたあとに、まだパニックしうる行が1つあります。どの行で、どんなときに起こりますか？</p>
+
+<hint>
+<p>どの演算が、<code>u64</code> に収まらない数を生み出す可能性がありますか？</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>送り先の口座に <code>u64</code> の最大値に近い金額が入っていると、合計が収まりません。そのとき方言はパニックし、お金を引いてから足すまでの途中でプログラムが停止します。現実の金額では起きませんが、コードのどこにもそうは書かれていません。ふつうの Rattle では、この <code>+</code> は開いているゴールになり、対処が必要になります。</p>
+
+<p>そのすぐ上の引き算は、<code>if</code> があるおかげで失敗しません。</p>
+</solution>
+</exercise>

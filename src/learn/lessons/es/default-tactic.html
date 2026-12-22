@@ -1,0 +1,36 @@
+<p class="goal">definir una táctica por defecto para que las metas fáciles no necesiten texto de demostración.</p>
+
+<p>No querrás escribir una demostración como la anterior para cada función. Esta única línea en <code>proofs/Lib.antt</code> le pide a una táctica que intente resolver cada meta que no hayas respondido:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Para muchos crates, <strong>ese es todo el archivo de demostración.</strong> Ponlo en cada crate nuevo.</p>
+
+<h2>Enséñale más</h2>
+
+<p><code>auto</code> sabe de números enteros, longitudes de listas y bits. No conoce todos los hechos. Cuando necesite otro, quita la línea de arriba y escribe en su lugar un conjunto propio:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Este conjunto también incluye <code>append-nil</code>, «una lista unida a la lista vacía es la misma lista», y <code>append_assoc</code>, «cuando unes tres listas, da igual qué dos unas primero». Cada nombre del conjunto tiene que importarse antes, también <code>auto</code>. Puedes ver un archivo completo en el <a href="#capstone-proof">proyecto final</a>, donde necesitarás exactamente estos dos.</p>
+
+<p>Ya existen conjuntos más grandes listos para usar. Por ejemplo, <code>with_elements</code> ayuda con las posiciones en listas, y <code>with_powers</code> con desplazamientos como <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Lo que no puede hacer</h2>
+
+<ul>
+<li>No <strong>inventa</strong> nada. Los bucles necesitan un hecho escrito por ti, que es el tema de la <a href="#why-invariants">sección 8</a>.</li>
+<li>No hace <strong>inducción</strong>, que es el argumento para listas de cualquier longitud. Esas pequeñas demostraciones las escribes tú, como verás en la <a href="#induction">sección 8</a>. Un pequeño hecho demostrado que ayuda a demostrar otros se llama <strong>lema</strong>.</li>
+</ul>
+
+<quiz>
+<question>Tu crate tiene la táctica por defecto y una meta sigue abierta. ¿Cuál es el mejor primer paso?</question>
+<wrong>Quitar la táctica por defecto y escribir todas las demostraciones a mano para ver cuál es difícil.</wrong>
+<right>Leer esa meta y preguntarte si se deduce de los hechos que se imprimen con ella.</right>
+<wrong>Darle más tiempo a la táctica, porque al final lo conseguirá.</wrong>
+<why>Las metas que ya están cerradas siguen cerradas. Trabaja en la que queda. A menudo falta un hecho, o el código tiene de verdad un error.</why>
+</quiz>

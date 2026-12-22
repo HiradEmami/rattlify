@@ -1,0 +1,43 @@
+<p class="goal">utiliser une précondition, et savoir qui doit la prouver.</p>
+
+<p>Certaines fonctions ne marchent que pour certaines entrées. <code>requires</code> dit lesquelles. Voici un exemple tiré des tests du dépôt :</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>En clair : « Pour appeler <code>pick</code>, tu dois donner un indice qui se trouve dans la liste. » <code>length all.now</code> est la longueur de la liste. Tu découvriras <code>.now</code> dans la leçon suivante.</p>
+
+<p>Maintenant, le travail se partage en deux :</p>
+
+<ul>
+<li><strong>À l’intérieur de <code>pick</code>,</strong> tu peux tenir pour acquis que <code>index</code> est dans les bornes. Donc <code>all[index]</code> est sûr.</li>
+<li><strong>Tous ceux qui appellent <code>pick</code></strong> doivent prouver que leur indice est dans les bornes.</li>
+</ul>
+
+<h2>Ce n’est pas vérifié à l’exécution</h2>
+
+<p>Dans beaucoup de langages, tu écrirais une vérification qui arrête le programme quand l’entrée est mauvaise. <code>requires</code> fonctionne autrement. Rien ne le vérifie à l’exécution, car chaque appelant vérifié l’a déjà prouvé.</p>
+
+<aside class="warn">
+<p class="lead">Les appelants qui ne sont pas vérifiés</p>
+<p>Si du code sans preuves appelle <code>pick</code> avec un mauvais indice, rien ne l’en empêche, et le programme risque de lire de la mémoire qu’il ne devrait pas lire. Un <code>requires</code> ne te protège donc que si tout le code qui appelle la fonction est vérifié lui aussi. Une crate vérifiée n’a pas le droit de dépendre d’une crate non prouvée, mais une crate non prouvée peut quand même appeler la tienne.</p>
+</aside>
+
+<h2>Demande peu, promets beaucoup</h2>
+
+<p>Un <code>requires</code> faible est facile à appeler. Un <code>ensures</code> fort est utile aux appelants. Si tu te retrouves à demander de plus en plus de choses dans <code>requires</code>, la fonction en fait peut-être trop.</p>
+
+<p>Il y a aussi un piège. Si tu demandes quelque chose d’<em>impossible</em>, comme <code>requires { 2 &lt; 1 }</code>, alors tu peux prouver n’importe quoi à l’intérieur de la fonction. Personne ne pourra jamais l’appeler, donc la preuve ne vaut rien. Si une preuve difficile devient soudain facile, vérifie ton <code>requires</code>.</p>
+
+<quiz>
+<question><code>pick</code> est appelée avec un indice qui vient de l’utilisateur. Où doit se trouver la vérification ?</question>
+<wrong>À l’intérieur de <code>pick</code>, avec une panique quand l’indice est trop grand</wrong>
+<wrong>Nulle part, car Rattle vérifie chaque indice pendant l’exécution du programme</wrong>
+<right>Chez l’appelant, avec un <code>if index &lt; items.len()</code> avant l’appel</right>
+<why>C’est l’appelant qui doit prouver le <code>requires</code>. Un <code>if</code> lui donne ce fait : à l’intérieur du <code>if</code>, Rattle sait que l’indice est dans les bornes.</why>
+</quiz>

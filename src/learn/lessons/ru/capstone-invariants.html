@@ -1,0 +1,72 @@
+<p class="goal">найти инвариант для обоих циклов.</p>
+
+<p>Посмотри на два цикла и сначала попробуй сам.</p>
+
+<exercise>
+<h2>Упражнение: сформулируй их простыми словами</h2>
+
+<ol>
+<li>В <code>small</code>: что можно сказать о <code>kept</code>, пока идёт цикл?</li>
+<li>В <code>find</code>: что ты знаешь о позициях до <code>i</code>?</li>
+<li>Что уменьшается в <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Для первого представь банку с монетами: то, что у тебя уже есть, вместе с тем, что ещё впереди.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, а за ним числа меньше предела из оставшейся части, — это и есть полный ответ.</li>
+<li>Ни на одной из них нет искомого ключа.</li>
+<li>Количество оставшихся позиций: длина минус <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Теперь на AnTT. Сравни каждую строку со своими словами:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> обозначает длинный блок импортов.)</p>
+
+<h2>Проверь первый вручную</h2>
+
+<p>Возьми список 7, 2, 9, 4 с пределом 5. Полный ответ — <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Момент</th><th><code>kept</code></th><th>Меньше 5 в остатке</th><th>Вместе</th></tr>
+<tr><td>Начало</td><td>пусто</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>После 7</td><td>пусто</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>После 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>После 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>После 4</td><td>2, 4</td><td>пусто</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Последний столбец никогда не меняется, поэтому инвариант держится на каждом шаге. А в конце <code>kept</code> и есть ответ.</p>
+
+<quiz>
+<question>Почему у <code>small</code> нет меры?</question>
+<right>Это цикл <code>for</code> по списку, а он завершается сам по себе.</right>
+<wrong>Он не помечен как <code>#[total]</code>, поэтому никто не спрашивает, завершится ли он.</wrong>
+<wrong>Он возвращает <code>Vec</code>, а функция, возвращающая <code>Vec</code>, всегда завершается.</wrong>
+<why>Циклу <code>for</code> мера обычно не нужна. Циклу <code>while</code> в тотальной функции — нужна всегда.</why>
+</quiz>

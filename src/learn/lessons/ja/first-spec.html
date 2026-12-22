@@ -1,0 +1,75 @@
+<p class="goal"><code>specs/</code> に定義を1つ作り、それを契約で使えるようになる。</p>
+
+<p><code>max</code> に戻りましょう。先ほどは省略したインポート行も含めた、仕様全体がこちらです。</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>インポート</h2>
+
+<p><code>.antt</code> ファイルは真っさらな状態から始まります。<strong><code>ℕ</code> でさえインポートが必要です。</strong><code>from A use b, c</code> という行は、ライブラリ <code>A</code> から <code>b</code> と <code>c</code> を取り込みます。</p>
+
+<p><code>.rt</code> ファイルの中の契約は少し違います。<code>ℕ</code>、<code>≡</code>、<code>length</code>、<code>ltb</code>、<code>cond</code> のようによく使う名前は自動で手に入ります。それ以外の <code>item_at</code> のような名前を使うには、<code>.rt</code> ファイルの先頭に <code>ghost { from … use … };</code> の行が必要です。<a href="#capstone-code">最終プロジェクト</a>で実例が出てきます。</p>
+
+<p>一番よくあるエラーはインポート忘れで、余分なインポートがあっても害はありません。そのため、大きなインポートの塊を1つ用意して、すべてのファイルに貼り付ける人もよくいます。リポジトリにも<a href="repo:skills/rattle/SKILL.md">そのようなブロック</a>があります。</p>
+
+<p>演算子も名前でインポートします。そこでは <code>◌</code> が入力の入る場所を表すので、プラスは <code>◌+◌</code> になります。</p>
+
+<h2>cond で選ぶ</h2>
+
+<p><code>cond test a b</code> は、テストが真なら <code>a</code>、そうでなければ <code>b</code> を返します。AnTT の「if」にあたるものです。順番に気をつけましょう。<strong>条件、真のとき、偽のとき</strong>です。</p>
+
+<h2>abbrev と pub という語</h2>
+
+<ul>
+<li><code>pub</code> を付けると、その名前がファイルの外からも見えるようになります。これがないと契約から使えません。</li>
+<li><code>abbrev</code> を付けると、証明が定義の中身を見られるようになります。これがないと <code>larger</code> は閉じた箱のままで、証明には「そういうものが存在する」ということしかわかりません。</li>
+</ul>
+
+<p>契約で使う仕様は、<code>abbrev pub</code> で始めましょう。</p>
+
+<exercise>
+<h2>演習：逆を書いてみよう</h2>
+
+<p>仕様 <code>smaller</code> と、2つの <code>u8</code> のうち小さい方を返す関数 <code>min</code> の契約と本体を書いてみましょう。</p>
+
+<hint>
+<p><code>larger</code> をコピーして、<code>x</code> が <code>y</code> より小さいときにどちらを返したいかを考えてみてください。</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>これを証明するのは<a href="#prove-min">第6章</a>で行います。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>関数についての証明が行き詰まり、開いているゴールにはまだ <code>specs.larger x y</code> と残っています。定義が <code>pub larger : …</code> で始まっているとき、直す方法として有力なのはどれでしょう？</question>
+<right><code>abbrev pub larger</code> と書いて、証明から中身を見られるようにする。</right>
+<wrong>証明ファイルの先頭で <code>larger</code> を名前でインポートする。</wrong>
+<wrong><code>pub</code> を外して、このクレート内だけで使えるようにする。</wrong>
+<why>ふつうの定義は閉じられています。<code>abbrev</code> を付けると、ツールが <code>larger x y</code> をその意味に置き換えられるようになります。</why>
+</quiz>

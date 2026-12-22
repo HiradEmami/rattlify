@@ -1,0 +1,54 @@
+<p class="goal">把代码、规约和证明组合成一个完整的 crate。</p>
+
+<p>要完成一个经过验证的完整 crate，你已经掌握了所有拼图。在<a href="#first-spec">第 5 章</a>里，你已经为 <code>min</code> 写好了规约、契约和函数体。</p>
+
+<exercise>
+<h2>练习：写出缺失的文件</h2>
+
+<p>这个 crate 的名字叫 <code>least</code>。请写出它的 Bazel 文件和证明文件。证明请用两种方式完成：一次使用默认策略，一次像 <code>max</code> 的证明那样手写。</p>
+
+<hint>
+<p>手写证明时，可以从<a href="#goals-and-answers">目标、事实与解答</a>里的 <code>max</code> 证明出发。有哪些名字需要改掉？</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>使用默认策略时，证明文件只有一行：</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>手写的话，改掉 crate 的名字和函数的名字即可。其余部分和 <code>max</code> 的一样：</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>现在试着破坏它</h2>
+
+<p>如果你已经安装了 Rattle，也来做做这个实验。把函数体改成 <code>if x &lt; y { y } else { x }</code>，然后重新运行 <code>.dev</code>。目标 <code>returns</code> 应该会保持未关闭状态，因为现在的代码返回的是较大的那个数。</p>
+
+<p><strong>对你写的每一份证明都做一次这样的测试。</strong>亲眼看到代码写错时证明会失败，你才能确认这份证明真的有意义。</p>
+
+<quiz>
+<question>你交换了 <code>min</code> 的两条分支，结果这个 crate 依然能构建成功。这说明了什么？</question>
+<wrong>策略非常聪明，两个版本都能证明出来。</wrong>
+<right>契约写得太弱了，或者它并没有表达你以为的意思。</right>
+<wrong>说明不了什么，因为 <code>min</code> 对两个输入是对称的。</wrong>
+<why>一份既放过正确代码又放过错误代码的契约，并没有说出你真正想要的东西。</why>
+</quiz>

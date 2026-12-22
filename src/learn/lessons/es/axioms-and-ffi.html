@@ -1,0 +1,36 @@
+<p class="goal">averiguar qué da por supuesto un programa verificado.</p>
+
+<h2>Axiomas</h2>
+
+<p>Un <strong>axioma</strong> es una afirmación que se acepta como verdadera sin demostración. Por defecto, Rattle no permite ninguno. Algunos tipos de matemáticas necesitan uno o dos muy conocidos, y entonces los indicas en el archivo de Bazel:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>El primero dice que toda afirmación es verdadera o falsa. El segundo es el axioma de elección. Todo el que use tu crate tiene que indicarlos también, así que no pueden colarse sin que se note. Cuando se verifica un programa, se imprimen todos sus axiomas.</p>
+
+<h2>Código de otros lenguajes</h2>
+
+<p>Puedes llamar a una función escrita en C. Rattle no puede mirar dentro de ella, así que toma el contrato de esa función <strong>como un axioma</strong>. Se cree lo que escribiste.</p>
+
+<aside class="warn">
+<p class="lead">Una sola línea mal basta</p>
+<p>Si el contrato de una sola función externa es falso, entonces todas las promesas del programa entero se anulan, incluida la seguridad de memoria. Mantén esos contratos pocos, cortos y modestos.</p>
+</aside>
+
+<p>Además, con código externo la demostración solo llega hasta MIR. También se confía en los pasos que van desde ahí hasta el programa terminado.</p>
+
+<h2>Dónde mirar</h2>
+
+<p>Después de compilar, el archivo <code>NAME.verdict.axioms</code> enumera todos los axiomas de un programa. Si el programa no tiene código externo y su archivo de Bazel no incluye ningún axioma, ese archivo no existe.</p>
+
+<p>Si alguien te entrega un programa «verificado», no te fíes de la lista que venga con él. Vuelve a compilar el programa tú mismo y después lee la lista.</p>
+
+<quiz>
+<question>Un programa verificado llama a una biblioteca en C para descomprimir imágenes. ¿Qué sabes sobre él?</question>
+<right>No tiene fallos de memoria, <em>si</em> el contrato que se escribió para la biblioteca en C es verdadero.</right>
+<wrong>No tiene fallos de memoria, porque el programa entero pasó la compilación, y eso incluye la biblioteca.</wrong>
+<wrong>Nada en absoluto. Una sola llamada a código en C invalida todas las demostraciones del programa.</wrong>
+<why>El código en C nunca se comprueba. Su contrato es una suposición sobre la que se apoya todo lo demás.</why>
+</quiz>

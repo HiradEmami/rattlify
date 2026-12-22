@@ -1,0 +1,64 @@
+<p class="goal">prouver qu’une boucle se termine en donnant un nombre qui diminue.</p>
+
+<p>Une boucle <code>for</code> sur une liste se termine quand la liste se termine. Une boucle <code>while</code>, elle, pourrait tourner indéfiniment. Si la fonction porte <code>#[total]</code>, tu dois montrer que ce n’est pas le cas.</p>
+
+<p>Tu fais cela avec une <strong>mesure</strong> : un entier naturel qui diminue à chaque tour. Un entier naturel ne peut pas diminuer éternellement, donc la boucle doit s’arrêter.</p>
+
+<p>Voici la fonction de recherche de <a href="#weak-contracts">Contrats faibles</a>, avec son corps :</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Pose-toi deux questions :</p>
+
+<ol>
+<li><strong>Qu’est-ce qui est vrai à chaque tour ?</strong> Aucun élément avant la position <code>i</code> n’est la clé. Sinon, on aurait déjà renvoyé le résultat.</li>
+<li><strong>Qu’est-ce qui diminue ?</strong> Le nombre d’éléments que nous n’avons pas encore regardés : la longueur moins <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>La boucle s’appelle <code>loop-i</code> d’après la première variable de sa condition. Sa mesure porte le même nom suivi de <code>-measure</code>. <code>get_elem?</code> est le nom utilisé par la bibliothèque pour <code>item_at</code> : il renvoie l’élément à une position donnée, ou <code>None</code>. Le <code>?</code> fait partie du nom, ce n’est pas un trou.</p>
+
+<aside class="note">
+<p class="lead">Un petit piège</p>
+<p>Dans l’invariant, la liste est <code>now.items.now</code>. Dans la mesure, c’est simplement <code>now.items</code>. La mesure voit directement ce vers quoi pointe une référence.</p>
+</aside>
+
+<h2>Donner ton propre nom à une boucle</h2>
+
+<p>Dans une fonction qui contient plusieurs boucles, les étiquettes sont bien utiles. Si tu écris <code>'scan: while …</code>, alors les champs s’appellent <code>scan</code> et <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Quelle mesure fonctionne pour <code>while low &lt; high</code>, où chaque tour agrandit <code>low</code> ou réduit <code>high</code> ?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>L’écart entre les deux diminue à chaque tour. <code>low</code> peut augmenter ou rester pareil, et la somme peut varier dans un sens comme dans l’autre.</why>
+
+<question>Ta fonction ne porte pas <code>#[total]</code> et contient une boucle <code>while</code>. As-tu besoin d’une mesure ?</question>
+<wrong>Oui, parce que toute boucle <code>while</code> en a besoin</wrong>
+<wrong>Seulement si la fonction a une clause <code>ensures</code></wrong>
+<right>Non, parce que rien ne promet qu’elle se termine</right>
+<why>Sans <code>#[total]</code>, une fonction peut tourner indéfiniment. Elle a tout de même besoin d’un invariant si tu veux prouver quelque chose sur son résultat.</why>
+</quiz>

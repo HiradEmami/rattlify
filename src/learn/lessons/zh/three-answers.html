@@ -1,0 +1,59 @@
+<p class="goal">学会在要求调用者、运行时检测和回绕之间做出选择。</p>
+
+<p>当某个运算符的目标依然未关闭时，你有三种诚实的选择。来看这个函数：</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>要求调用者</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>现在，每个调用者都必须证明相加之和放得下。当调用者应该清楚数据情况时（比如在你自己的代码内部），就选这种方式。</p>
+
+<h2>检测溢出</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>现在它对所有输入都能正常工作，而调用者必须处理 <code>None</code>。对于来自外部的数据（比如文件和用户输入），就选这种方式。</p>
+
+<h2>改变含义</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> 在超过 255 后会从 0 重新开始，没有什么需要证明的。只有当你<em>真的想要</em>回绕效果时（比如计算校验和），才选这种方式。</p>
+
+<aside class="warn">
+<p class="lead">不要为了消掉目标而随便选回绕</p>
+<p>用 <code>wrapping_add</code> 时，250 加 10 等于 4。目标是消失了，但 bug 还在。未关闭的目标是在向你的设计发问，所以请正面回答这个问题。</p>
+</aside>
+
+<h2>或者换用更大的类型</h2>
+
+<p>有时候最好的办法是换一个绝对放得下结果的类型。<code>score as u16 + bonus as u16</code> 不会溢出，因为两个 <code>u8</code> 的值加起来最多只有 510。</p>
+
+<quiz>
+<question>你要把用户选择的多个文件大小加起来，哪种处理方式最合适？</question>
+<right>用 <code>checked_add</code>，放不下时返回错误</right>
+<wrong>用 <code>requires</code> 要求总和放得下，让调用者自己保证</wrong>
+<wrong>用 <code>wrapping_add</code>，因为它永远不会 panic，也不会失败</wrong>
+<why>数据来自外部，没有哪个调用者能对它做出承诺。回绕则会得出错误的总大小。</why>
+</quiz>

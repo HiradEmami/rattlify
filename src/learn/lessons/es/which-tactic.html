@@ -1,0 +1,44 @@
+<p class="goal">elegir entre <code>omega</code>, <code>grind</code>, <code>refl</code> y sus variantes.</p>
+
+<p>Una táctica es una herramienta que busca una demostración. Estas son las que conviene conocer:</p>
+
+<table>
+<tr><th>Táctica</th><th>Buena para</th><th>Ejemplo de meta</th></tr>
+<tr><td><code>refl</code></td><td>Cosas que son iguales una vez calculadas</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Sumas, restas, comparaciones y multiplicar por un número fijo</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Aritmética mezclada con ecuaciones, casos y lemas</td><td>La mayoría de metas sobre código</td></tr>
+<tr><td><code>grind_qf</code></td><td>Código con ramas. Es más rápida y necesita los lemas con sus entradas rellenadas.</td><td><code>max</code>, más arriba</td></tr>
+<tr><td><code>rw lemma</code></td><td>Sustituir un lado de una ecuación por el otro</td><td>Un paso conocido</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Hacer eso una y otra vez</td><td>Simplificar una expresión larga</td></tr>
+</table>
+
+<p>Pruébalas en este orden: <code>omega</code> si es solo aritmética, y luego <code>grind</code>. Después de eso, toca pensar por tu cuenta.</p>
+
+<h2>Darles hechos</h2>
+
+<p>Una táctica puede recibir una lista de hechos adicionales entre paréntesis:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Esta línea procede de una demostración sobre árboles. Muestra que un árbol y su imagen especular tienen el mismo tamaño. <code>l</code> y <code>r</code> son la parte izquierda y la parte derecha del árbol, y <code>size-mirror l</code> y <code>size-mirror r</code> son el mismo hecho para esas partes más pequeñas. <code>omega</code> recibe ambos hechos y hace la aritmética con ellos.</p>
+
+<h2>Las tácticas son términos</h2>
+
+<p>En Lean, la palabra <code>by</code> inicia un guion de demostración. En AnTT no hay guiones. Una táctica se escribe justo donde se espera una demostración, como cualquier valor. Este ejemplo rellena tres cosas a la vez, un número y dos demostraciones:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Dice: «Si <code>b</code> es al menos 2 más que <code>a</code>, entonces hay un número <code>m</code> entre ambos.» La demostración da ese número, <code>a + 1</code>, y deja que <code>omega</code> demuestre los dos lados.</p>
+
+<quiz>
+<question>¿Qué táctica probarías primero para <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>Solo es una comparación y un número multiplicado por un número fijo, que es justo para lo que sirve <code>omega</code>.</why>
+</quiz>

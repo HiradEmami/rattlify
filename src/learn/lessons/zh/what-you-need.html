@@ -1,0 +1,37 @@
+<p class="goal">决定是要安装 Rattle，还是只通过阅读跟着学。</p>
+
+<p>目前还没有一键下载按钮。你需要从源码构建 Rattle，而且过程很慢。动手之前先看看下面这张表。</p>
+
+<table>
+<tr><th></th><th>使用 Rattle</th><th>先从头构建 Rattle</th></tr>
+<tr><td>系统</td><td>x86-64 Linux，处理器需要支持 AVX2</td><td>同左</td></tr>
+<tr><td>内存</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>磁盘</td><td>约 10 GB</td><td>README 没有单独给出数字，建议多留一些空间</td></tr>
+<tr><td>软件</td><td>gcc，以及 <a href="https://bazel.build/install/bazelisk">Bazelisk</a>（安装名为 <code>bazel</code>）</td><td>还需要 <a href="https://rustup.rs">rustup</a>、Bash 4.4 或更新版本，以及 GNU 命令行工具</td></tr>
+<tr><td>时间</td><td>12 核机器上首次检查约 5 分钟</td><td>12 核机器上需要 4 到 6 小时</td></tr>
+</table>
+
+<p><strong>Bazel</strong> 是一个构建工具。你在名叫 <code>BUILD.bazel</code> 的小文件里告诉它项目由哪些部分组成，它就会替你运行编译器和证明检查器。Bazelisk 是一个小工具，会自动下载正确版本的 Bazel。</p>
+
+<p>不确定有没有 AVX2？在 Linux 上，如果支持，下面这条命令会打印出 <code>avx2</code>：</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows 和 Mac</p>
+<p>官方文档只提到了 x86-64 Linux。最稳妥的选择是使用云主机或 Linux 电脑。Windows 上有可以运行 Linux 程序的 WSL，但文档里没有提到它，所以暂时算作未测试。搭载 Apple 芯片的 Mac 使用的是另一种处理器架构，因此不支持。</p>
+</aside>
+
+<h2>为什么需要这么久？</h2>
+
+<p>Rattle 编译器本身就是用 Rattle 写的，所以第一次必须靠别的工具来编译它。AnTT 承担了这个工作：它会直接<em>运行</em>一个用 AnTT 编写的小型 Rattle 编译器。第一步非常慢。那之后，新编译器会把自己重新编译好几次，直到最后两次的结果逐字节完全一致。</p>
+
+<quiz>
+<question>你有一台 Linux 笔记本，支持 AVX2，有 16 GB 内存。你能做什么？</question>
+<wrong>什么都做不了。内存少于 64 GB 时 Rattle 会拒绝启动。</wrong>
+<wrong>挂一晚上从源码构建编译器，然后再用它。</wrong>
+<right>如果你能拿到一份在更大机器上构建好的编译器，就可以直接用 Rattle。</right>
+<why>使用 Rattle 需要 16 GB 内存，而构建编译器需要 32 GB。大构建可以租一台云主机来完成。</why>
+</quiz>

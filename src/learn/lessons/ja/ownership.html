@@ -1,0 +1,64 @@
+<p class="goal">値をだれが所有しているかを見分け、<code>&amp;</code> や <code>&amp;mut</code> がいつ必要かわかるようになる。</p>
+
+<p>これは、ほかの多くの言語にはない Rust ならではの考え方です。Rattle でもそのまま使います。</p>
+
+<p><strong>すべての値には、所有者が1人だけいます。</strong><code>String</code> やリストのような値を関数に渡すと、所有権ごと手放すことになり、元の変数からはもう使えません。数値のような小さな値は例外で、コピーされるので引き続き使えます。</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust はこのプログラムを拒否します。<code>shout(name)</code> が文字列を手放してしまったので、最後の行には表示するものが残っていないからです。</p>
+
+<h2>手放す代わりに貸す</h2>
+
+<p>たいていの場合は、値をちょっと貸したいだけです。これを<strong>借用</strong>と呼び、2つの種類があります：</p>
+
+<ul>
+<li><code>&amp;</code> は相手に<strong>見る</strong>ことを許します。見る人だけなら、同時に何人にも貸せます。</li>
+<li><code>&amp;mut</code> は相手に<strong>書き換える</strong>ことを許します。同時に貸せるのは1人だけで、その間はほかの人が見ることもできません。</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>紙の書類を思い浮かべてみてください。読むだけなら大勢で同時に見られます。でも、だれかが書き直している間は、その人だけに渡しておきたいですよね。</p>
+
+<h2>なぜこれが証明に役立つのか</h2>
+
+<p><code>&amp;mut</code> を持っている間、ほかのだれもその値を変更できません。そのため Rattle が関数について何かを証明するとき、プログラムの残りの部分を気にせずに済みます。メモリに関する事実のほとんどを人の手なしで証明できるのは、このためです。</p>
+
+<quiz>
+<question>リストをその場で並べ替える関数があります。引数はどのように受け取るべきですか？</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code> で受け取り、何も返さない</wrong>
+<why>並べ替えはリストを書き換えるので、関数には <code>&amp;mut</code> が必要です。<code>&amp;</code> では見るだけしかできませんし、所有権を受け取って何も返さないと呼び出し元がリストを失ってしまいます。</why>
+</quiz>

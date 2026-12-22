@@ -1,0 +1,1403 @@
+/* The stylesheet of the game, after colours.css. The names --horizon, --bridge, --road-middle and --road-edge, and the
+   classes low, side and dark come from script/view.js, and data-mode from script/page.js. */
+
+/* somebody has chosen a theme in the course */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+/* Ra. The drawing has every eye and every mouth she can make, and shows one of each. */
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w[data-eye="open"] .e-open,
+.w[data-m="smile"] .m1 {
+  display: inline;
+}
+
+/* ---------- everything ---------- */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--near);
+  color: var(--ink);
+  font: 18px/1.4 var(--text);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  font-synthesis: none;
+  overflow-wrap: break-word; /* for the long words of other languages */
+}
+h1,
+h2 {
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ---------- the sky and the canvas ---------- */
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--horizon, 40%) + 1px);
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+.sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.night {
+  display: none;
+}
+:root.dark .night {
+  display: inline;
+}
+:root.dark .day {
+  display: none;
+}
+:root.dark .clouds {
+  opacity: 0.16;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---------- the bar at the top ---------- */
+#bar {
+  position: absolute;
+  inset: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) auto calc(10px + var(--safe-left));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--on-sky);
+  pointer-events: none;
+}
+#bar button,
+#bar a {
+  pointer-events: auto;
+}
+.round {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--plum);
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 0 0 2.5px var(--plum);
+}
+.round svg {
+  width: 24px;
+  height: 24px;
+}
+#mute[aria-pressed="false"] .on,
+#mute[aria-pressed="true"] .off {
+  display: none;
+}
+/* the other languages, on the first screen only */
+#languages {
+  position: relative;
+  pointer-events: auto;
+}
+#languages summary {
+  list-style: none;
+}
+#languages summary::-webkit-details-marker {
+  display: none;
+}
+.languages {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  z-index: 1;
+  display: grid;
+  width: max-content;
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  padding: 8px 6px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--plum);
+  font-weight: 600;
+  box-shadow: 0 0 0 2.5px var(--plum);
+}
+.languages > * {
+  min-height: 44px;
+  padding: 9px 16px;
+  text-decoration: none;
+}
+.languages a:hover {
+  text-decoration: underline;
+}
+.languages [aria-current] {
+  font-weight: 800;
+}
+#planks {
+  display: flex;
+  gap: 3px;
+}
+#planks i {
+  width: 15px;
+  height: 30px;
+  border-radius: 4px;
+  background: linear-gradient(#f0bd7e, #d99a52 80%, #8a5220 80%);
+  transition: opacity 0.3s;
+}
+#planks .gone {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--on-sky);
+  opacity: 0.45;
+}
+#planks .crack {
+  background:
+    linear-gradient(115deg, #0000 44%, #4a2508 44% 56%, #0000 56%), linear-gradient(#f0bd7e, #d99a52 80%, #8a5220 80%);
+}
+.points {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 900 28px/1 var(--head);
+}
+#mult {
+  background: var(--gold);
+  color: var(--plum);
+  border-radius: 9px;
+  padding: 3px 8px 4px;
+  font-size: 21px;
+}
+
+/* ---------- the sign, which hangs from two ropes ---------- */
+#sign {
+  position: absolute;
+  left: 50%;
+  top: calc(62px + var(--safe-top));
+  translate: -50%;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  text-align: center;
+  background: var(--wood);
+  color: var(--plum);
+  border-radius: 14px;
+  padding: 9px 10px 10px;
+  box-shadow: 0 5px 0 #8a5220;
+  pointer-events: none;
+}
+#sign::before,
+#sign::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 4px);
+  width: 5px;
+  height: 400px;
+  background: #ffe9b0;
+  left: 16%;
+  z-index: -1;
+}
+#sign::after {
+  left: auto;
+  right: 16%;
+}
+#sign h2 {
+  font-size: clamp(23px, 6.6vw, 30px);
+  margin-bottom: 7px;
+}
+
+/* ---------- code ---------- */
+.code {
+  direction: ltr;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: 9px;
+  background: #1b0a24;
+  color: #f6eefc;
+  text-align: left;
+  font: 500 clamp(12px, 3.6vw, 16px)/1.5 var(--mono);
+  font-variant-ligatures: none;
+  counter-reset: l;
+  overflow: hidden;
+}
+.code code {
+  display: block;
+  font: inherit;
+  counter-increment: l;
+  white-space: pre-wrap;
+  padding-left: 3.1em;
+  text-indent: -3.1em;
+}
+.code code::before {
+  text-indent: 0;
+  content: counter(l);
+  display: inline-block;
+  width: 1.1em;
+  margin-right: 0.8em;
+  text-align: right;
+  color: #a58db3;
+}
+.nb {
+  white-space: nowrap;
+}
+/* the kinds of pieces, see script/code.js */
+.c-k {
+  color: #ff8db0;
+  font-weight: 700;
+}
+.c-r {
+  color: #6fe3a8;
+  font-weight: 700;
+}
+.c-t {
+  color: #7cc8ff;
+}
+.c-n {
+  color: #ff9a5c;
+}
+.c-f {
+  color: #ffc633;
+}
+.c-o {
+  color: #c9b3d6;
+}
+.c-m {
+  color: #c9b3d6;
+  font-family: "STIX Two Math", "Cambria Math", var(--mono);
+  font-size: 1.12em;
+  line-height: 0;
+}
+/* a sign of mathematics in a sentence */
+.sym {
+  font:
+    600 1.25em/0 "STIX Two Math",
+    "Cambria Math",
+    sans-serif;
+}
+.wrong {
+  text-decoration: underline wavy #ff6b85 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- the list of the rule “place”: numbers in boxes, and the last ones fall off ---------- */
+.boxes {
+  direction: ltr;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.boxes span {
+  display: grid;
+  justify-items: center;
+  width: 34px;
+  transition:
+    transform 0.6s cubic-bezier(0.5, 0, 1, 0.6),
+    opacity 0.6s;
+}
+.boxes b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 26px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #2b103880;
+  color: #6b5477;
+  font-weight: 500;
+  font-size: 15px;
+}
+.boxes .off {
+  transform: translateY(70px) rotate(30deg);
+  opacity: 0;
+}
+/* how many good ones have crossed */
+.way {
+  display: flex;
+  gap: 3px;
+  height: 9px;
+  margin: 9px 1px 0;
+}
+.way i {
+  flex: 1;
+  border-radius: 4px;
+  background: #ffe9b0;
+}
+.way .in {
+  background: #0f7a3f;
+}
+
+/* ---------- Ra, who is the button, and what she says ---------- */
+#ra {
+  position: absolute;
+  inset-inline: calc(10px + var(--safe-left)) calc(6px + var(--safe-right));
+  bottom: calc(8px + var(--safe-bottom));
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+#prove {
+  pointer-events: auto;
+  flex: none;
+  position: relative;
+  width: 118px;
+  border: 0;
+  background: none;
+  padding: 0 0 4px;
+  cursor: pointer;
+  display: grid;
+  justify-items: center;
+  touch-action: none;
+}
+#prove svg {
+  display: block;
+  width: 100px;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+#prove b {
+  display: none;
+  position: relative;
+  margin-top: -14px;
+  font: 900 22px/1 var(--head);
+  padding: 12px 14px 13px;
+  border-radius: 15px;
+  background: var(--gold);
+  color: var(--plum);
+  box-shadow: 0 5px 0 #8a5220;
+  white-space: nowrap;
+}
+/* Ra asks for the proof: a light behind the button */
+:root[data-ask] #prove::before {
+  content: "";
+  position: absolute;
+  inset: -14px -8px -10px;
+  border-radius: 40px;
+  background: #ffc63366;
+  z-index: -1;
+}
+/* the proof, part by part */
+#stamps {
+  display: grid;
+  grid-template-columns: repeat(5, 15px);
+  gap: 6px 0;
+  margin-top: -6px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: #fff;
+  position: relative;
+}
+#stamps i {
+  width: 15px;
+  height: 7px;
+  background: #dccbe6;
+}
+#stamps i:nth-child(5n + 1) {
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+#stamps i:nth-child(5n) {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+#stamps .in {
+  background: #1c9a56;
+}
+#prove:is(.full, .done) b {
+  display: block;
+}
+#prove:is(.full, .done) #stamps {
+  display: none;
+}
+#prove.done b {
+  background: #3ddc84;
+  box-shadow: 0 5px 0 #14713f;
+}
+#say {
+  flex: 0 1 420px;
+  margin: 0 0 26px;
+  padding: 11px 15px 12px;
+  background: #fff;
+  color: var(--plum);
+  border-radius: 16px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.28;
+  position: relative;
+  align-self: center;
+}
+#say::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(100% - 3px);
+  bottom: 16px;
+  border: 9px solid #0000;
+  border-inline-start: 13px solid #fff;
+  border-inline-end: 0;
+}
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.2;
+  padding: 14px 26px 15px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--pink);
+  color: #fff;
+  box-shadow: 0 5px 0 #0006;
+  cursor: pointer;
+  text-decoration: none;
+}
+.button.first {
+  background: var(--gold);
+  color: var(--plum);
+}
+.button:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #0006;
+}
+.plain {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  padding: 9px 4px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.switch::before {
+  content: "";
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 14px 14px, #fff 9px, #0000 10px), #7d6a88;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.switch[aria-pressed="true"]::before {
+  background: radial-gradient(circle at 32px 14px, #fff 9px, #0000 10px), #14713f;
+}
+/* the knob of a switch goes to the other side too */
+:root[dir="rtl"] .switch::before {
+  scale: -1 1;
+}
+
+/* ---------- the first screen ---------- */
+#title {
+  position: absolute;
+  left: 50%;
+  top: calc(7vh + var(--safe-top));
+  translate: -50%;
+  width: min(720px, 100%);
+  padding: 0 18px;
+  text-align: center;
+  color: var(--on-sky);
+  display: none;
+}
+#title h1 {
+  direction: ltr;
+  overflow-wrap: normal;
+  font-size: clamp(54px, min(17vw, 16vh), 132px);
+  color: var(--gold);
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 0.16em var(--plum);
+  paint-order: stroke fill;
+  transform: rotate(-3deg);
+}
+#title p {
+  font-size: clamp(19px, 5vw, 26px);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: clamp(12px, 3vh, 30px) auto clamp(12px, 2.4vh, 24px);
+  max-width: 24em;
+}
+#title p span {
+  white-space: nowrap;
+}
+:where(html:not(:lang(en))) #title p span {
+  white-space: normal;
+  display: inline-block;
+}
+#title .big {
+  font-size: clamp(26px, 7vw, 36px);
+  padding: 14px 52px 17px;
+  font-family: var(--head);
+  font-weight: 900;
+}
+#title .row {
+  justify-content: center;
+  margin-top: 16px;
+}
+#title #best {
+  margin: 8px auto 0;
+  font-size: 18px;
+}
+#foot {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 10px calc(18px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(18px + var(--safe-left));
+  display: none;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: #fff;
+  font-weight: 800;
+}
+#foot a {
+  min-height: 44px;
+  padding: 10px 14px 9px;
+  background: #1b0a24d9;
+  border-radius: 12px;
+  text-decoration: none;
+}
+#foot a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- cards ---------- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+#card {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom))
+    calc(14px + var(--safe-left));
+  background: #1b0a24a6;
+  overscroll-behavior: contain;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.sheet {
+  width: min(560px, 100%);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: clamp(18px, 4.5vw, 32px);
+  box-shadow:
+    0 0 0 8px #d99a52,
+    0 8px 0 8px #8a5220;
+  display: grid;
+  gap: 14px;
+  font-size: 19px;
+}
+.sheet h2 {
+  font-size: clamp(31px, 8.4vw, 46px);
+}
+.sheet .over {
+  font-weight: 800;
+  color: var(--soft);
+  margin-bottom: -12px;
+}
+.sheet .code {
+  font-size: clamp(11.5px, 3.6vw, 18px);
+  padding: 12px 16px 12px 8px;
+}
+.sheet p code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font: 500 0.92em var(--mono);
+  font-variant-ligatures: none;
+  white-space: nowrap;
+}
+.sheet .boxes {
+  justify-self: start;
+  margin: 0;
+}
+/* a number as the runners wear it */
+.bib {
+  direction: ltr;
+  overflow-wrap: normal;
+  display: inline-block;
+  min-width: 62px;
+  padding: 8px 12px;
+  text-align: center;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--plum);
+  box-shadow: inset 0 0 0 3px var(--plum);
+  font: 900 26px/1.05 var(--bib);
+}
+.samples {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+}
+.samples li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+}
+.samples span::before {
+  content: "✓ ";
+  content: "✓ "/"";
+}
+.samples .no span::before {
+  content: "✗ ";
+  content: "✗ "/"";
+}
+.samples .yes {
+  color: #0f6b3a;
+}
+.samples .no {
+  color: #b3123a;
+}
+:root.dark .samples .yes {
+  color: #a5f0c5;
+}
+:root.dark .samples .no {
+  color: #ffa5b8;
+}
+/* why the game is lost: the number, and the reason next to it */
+.because {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.25;
+}
+.stamped {
+  justify-self: start;
+  font: 900 clamp(24px, 7.4vw, 40px)/1 var(--head);
+  color: #0f6b3a;
+  border: 5px solid;
+  border-radius: 12px;
+  padding: 9px 14px 12px;
+  transform: rotate(-3deg);
+}
+.stamped.no {
+  color: #b3123a;
+}
+:root.dark .stamped {
+  color: #a5f0c5;
+}
+:root.dark .stamped.no {
+  color: #ffa5b8;
+}
+/* points and other results */
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 34px;
+}
+.sum dt {
+  color: var(--soft);
+  font-weight: 600;
+  font-size: 17px;
+}
+.sum dd {
+  font: 900 34px/1.1 var(--head);
+}
+/* two signs to choose from */
+.signs {
+  display: grid;
+  gap: 14px;
+}
+.signs button {
+  display: grid;
+  gap: 8px;
+  text-align: start;
+  border: 0;
+  border-radius: 16px;
+  background: var(--wood);
+  color: var(--plum);
+  padding: 13px 14px 12px;
+  box-shadow: 0 5px 0 #8a5220;
+  cursor: pointer;
+}
+.signs b {
+  font: 900 24px/1.1 var(--head);
+}
+.signs button > span {
+  font-weight: 800;
+}
+.signs .code {
+  font-size: clamp(11.5px, 3.4vw, 16px);
+}
+/* who has no mouse doesn’t need to read about keys, except if somebody has just used one */
+.keys {
+  color: var(--soft);
+}
+@media (hover: none) {
+  .keys:not(.on) {
+    display: none;
+  }
+}
+
+/* ---------- what can be seen at which moment ---------- */
+:root[data-mode="title"] #title {
+  display: block;
+}
+:root[data-mode="title"] #foot {
+  display: flex;
+}
+:root[data-mode="title"] :is(#pause, #planks, .points, #ra) {
+  display: none;
+}
+:root:not([data-mode="title"]) :is(#home, #languages) {
+  display: none;
+}
+:root[data-mode="title"] #mute {
+  margin-inline-start: auto;
+}
+:root:is([data-mode="title"], [data-mode="card"]) #sign {
+  visibility: hidden;
+}
+:root[data-mode="card"] #ra,
+:root:is([data-mode="card"], [data-mode="pause"]) #pause {
+  visibility: hidden;
+}
+
+/* ---------- how many have crossed in the big stampede ---------- */
+#steps {
+  display: none;
+  position: absolute;
+  top: calc(var(--bridge) + 8px);
+  left: var(--road-middle);
+  translate: -50%;
+  width: max-content;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #0e2f78d9;
+  color: #fff;
+  font: 400 26px/1.2 var(--head);
+  pointer-events: none;
+}
+:root[data-mode="big"] #steps:not(:empty) {
+  display: block;
+}
+
+/* ---------- wide screens: Ra stands beside the bridge, and what she says is above her ---------- */
+.side #ra {
+  inset-inline: calc(var(--road-edge) + 14px) calc(14px + var(--safe-right));
+  bottom: calc(100% - var(--bridge) - 12px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.side #prove {
+  width: 190px;
+}
+.side #prove svg {
+  width: 172px;
+}
+.side #prove b {
+  font-size: 30px;
+  padding: 15px 22px 17px;
+  margin-top: -20px;
+}
+.side #stamps {
+  grid-template-columns: repeat(5, 22px);
+  gap: 8px 0;
+  padding: 13px 15px;
+}
+.side #stamps i {
+  width: 22px;
+  height: 10px;
+}
+.side #say {
+  align-self: flex-start;
+  margin: 0;
+  flex: none;
+  max-width: min(100%, 360px);
+  font-size: 20px;
+}
+.side #say::after {
+  inset-inline-start: 60px;
+  bottom: auto;
+  top: calc(100% - 3px);
+  border: 10px solid #0000;
+  border-top: 15px solid #fff;
+  border-bottom: 0;
+}
+
+/* ---------- the size of the screen ---------- */
+/* tablets and computers: everything is larger, and the sign stands at the upper edge, between the buttons */
+@media (min-width: 700px) and (min-height: 541px) {
+  #sign {
+    top: 0;
+    padding: 16px 16px 14px;
+    border-radius: 0 0 18px 18px;
+  }
+  #sign::before,
+  #sign::after {
+    display: none;
+  }
+  #sign h2 {
+    font-size: clamp(28px, 3.4vw, 40px);
+    max-width: max(100vw - 548px, 296px); /* a longer title gets two lines and leaves the points free */
+    margin-inline: auto;
+  }
+  #bar {
+    inset-block-start: calc(14px + var(--safe-top));
+    inset-inline: calc(18px + var(--safe-left)) calc(18px + var(--safe-right));
+  }
+  .points {
+    font-size: 38px;
+  }
+  #mult {
+    font-size: 27px;
+  }
+  #planks i {
+    width: 19px;
+    height: 38px;
+  }
+  .round {
+    width: 52px;
+    height: 52px;
+  }
+  #say {
+    font-size: 20px;
+  }
+  .code {
+    font-size: 17px;
+  }
+  #title {
+    top: calc(6vh + var(--safe-top));
+  }
+}
+/* Leave room on either side of a long sign for the score and multiplier. */
+@media (min-width: 700px) and (max-width: 1000px) and (min-height: 541px) and (max-height: 699px) {
+  html:not(:lang(en)) .points {
+    font-size: 32px;
+  }
+}
+/* not wide enough for that: the sign hangs below the buttons again */
+@media (min-width: 700px) and (max-width: 1000px) and (min-height: 700px) {
+  #sign {
+    top: calc(70px + var(--safe-top));
+    border-radius: 14px;
+  }
+  #sign::before,
+  #sign::after {
+    display: block;
+  }
+  #sign h2 {
+    max-width: none;
+  }
+}
+/* narrow phones */
+@media (max-width: 430px) {
+  .points {
+    font-size: 22px;
+    gap: 6px;
+  }
+  #mult {
+    font-size: 18px;
+    padding: 3px 6px;
+  }
+  #planks {
+    gap: 2px;
+  }
+  #planks i {
+    width: 12px;
+    height: 27px;
+  }
+  #bar {
+    gap: 8px;
+  }
+}
+/* small phones: Ra is smaller, so that the road is long enough */
+@media (max-height: 660px) and (max-width: 699px) {
+  #prove {
+    width: 100px;
+  }
+  #prove svg {
+    width: 74px;
+  }
+  #stamps {
+    grid-template-columns: repeat(5, 13px);
+    gap: 5px 0;
+    padding: 8px 10px;
+  }
+  #stamps i {
+    width: 13px;
+    height: 6px;
+  }
+  #prove b {
+    font-size: 19px;
+    padding: 10px 11px 11px;
+  }
+  #say {
+    font-size: 16px;
+    padding: 8px 12px 9px;
+    margin-bottom: 6px;
+    align-self: flex-end;
+  }
+}
+/* ---------- a phone on its side: the road is on the right, with the sign, Ra and the title left of it ----------
+   The road stays where it is in all languages, and so does everything around it. So left and right are meant here,
+   and only the words run from right to left. */
+.low :is(#bar, #ra) {
+  direction: ltr;
+}
+.low[dir="rtl"] :is(#say, #prove b) {
+  direction: rtl;
+}
+.low #sign {
+  left: calc(10px + var(--safe-left));
+  translate: none;
+  top: calc(60px + var(--safe-top));
+  max-width: 40%;
+  padding: 7px 8px 8px;
+}
+.low #sign h2 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.low #sign .code {
+  font-size: 11.5px;
+  padding: 6px 10px 6px 4px;
+}
+.low .way {
+  height: 7px;
+  margin-top: 6px;
+}
+.low .boxes {
+  margin-top: 5px;
+}
+.low .boxes b {
+  height: 20px;
+}
+.low #ra {
+  left: calc(8px + var(--safe-left));
+  right: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(36%, 270px);
+  gap: 8px;
+}
+.low #prove {
+  width: 92px;
+}
+.low #prove svg {
+  width: 74px;
+}
+.low #prove b {
+  font-size: 19px;
+  padding: 9px 11px 10px;
+}
+.low #say {
+  font-size: 15px;
+  margin: 0;
+  padding: 6px 10px 7px;
+  border-radius: 12px;
+  align-self: flex-start;
+  flex: none;
+  max-width: 100%;
+}
+.low #say::after {
+  left: 40px;
+  right: auto;
+  bottom: auto;
+  top: calc(100% - 3px);
+  border: 7px solid #0000;
+  border-top: 10px solid #fff;
+  border-bottom: 0;
+}
+.low #title {
+  left: var(--safe-left);
+  translate: none;
+  width: 44%;
+  top: calc(5px + var(--safe-top));
+}
+.low #title h1 {
+  font-size: clamp(34px, 6.4vw, 64px);
+  margin: 6px 0 0 44px;
+}
+.low.back #title h1 + p {
+  display: none;
+}
+.low #title p {
+  font-size: 17px;
+  margin: 10px 0 12px;
+}
+.low #title :is(p:not(:empty), .plain) {
+  background: #2b1038e0;
+  color: #fff;
+  border-radius: 12px;
+  padding: 7px 12px;
+}
+.low #title p span {
+  white-space: normal;
+  display: inline;
+}
+.low #title .row {
+  gap: 8px;
+  margin-top: 10px;
+}
+.low.back #title .big {
+  margin-top: 12px;
+}
+.low.back #title .row {
+  flex-direction: column;
+}
+.low #title .big {
+  font-size: 26px;
+  padding: 9px 40px 12px;
+}
+.low #foot {
+  justify-content: left;
+  gap: 8px;
+  font-size: 15px;
+}
+/* with long words the title needs more height, so the links go to the right of it */
+@media (min-width: 481px) {
+  .low.crowded #foot {
+    left: 44%;
+  }
+}
+.low .sheet {
+  width: min(700px, 100%);
+  gap: 6px;
+  padding: 10px 22px 12px;
+  font-size: 17px;
+}
+.low .sheet .over {
+  display: none;
+}
+.low .sheet .button {
+  padding-block: 10px 11px;
+}
+.low .sheet h2 {
+  font-size: 30px;
+}
+.low .sheet .boxes {
+  font-size: 16px;
+}
+.low .sheet .boxes b {
+  height: 19px;
+}
+.low .signs {
+  grid-template-columns: 1fr 1fr;
+}
+.low .stamped {
+  font-size: 26px;
+}
+@media (max-height: 400px) {
+  .low #prove {
+    width: auto;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+  }
+  .low #prove svg {
+    width: 62px;
+  }
+  .low #stamps {
+    margin: 0;
+  }
+  .low #prove b {
+    margin: 0;
+  }
+  .low #sign {
+    top: calc(56px + var(--safe-top));
+  }
+  .low #title p {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+}
+@media (max-height: 345px) {
+  .low #say {
+    font-size: 14px;
+    line-height: 1.2;
+    padding: 5px 9px 6px;
+  }
+  html.low:not(:lang(en)) #ra {
+    width: 40%;
+    gap: 4px;
+  }
+  html.low:not(:lang(en)) #say {
+    text-wrap: wrap;
+  }
+  .low #title #best,
+  .low #sign code:first-child,
+  .low .sheet .boxes {
+    display: none;
+  }
+  .low #sign h2:has(~ .boxes) {
+    display: none;
+  }
+  .low #sign .code {
+    counter-reset: l 1;
+  }
+}
+@media (max-width: 480px) and (max-height: 345px) {
+  .low #title p {
+    display: none;
+  }
+  #foot {
+    left: auto;
+    flex-direction: column;
+    width: 50%;
+  }
+}
+
+/* ---------- very large screens ---------- */
+@media (min-width: 1700px) and (min-height: 900px) {
+  body {
+    font-size: 21px;
+  }
+  .sheet {
+    width: 680px;
+    font-size: 23px;
+  }
+  .sheet .code {
+    font-size: 21px;
+  }
+  .sheet h2 {
+    font-size: 56px;
+  }
+  .side #say {
+    font-size: 24px;
+    max-width: 440px;
+  }
+  #sign h2 {
+    font-size: 48px;
+  }
+  .code {
+    font-size: 21px;
+  }
+  .bib {
+    font-size: 32px;
+  }
+  .button {
+    font-size: 24px;
+  }
+}
+
+/* ---------- movement, except for people who asked their computer for less of it ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  #prove.full svg {
+    animation: jump 0.5s ease-in-out infinite alternate;
+  }
+  #prove.full b {
+    animation: beat 0.5s ease-in-out infinite alternate;
+  }
+  :root[data-ask] #prove b {
+    animation: beat 0.3s ease-in-out infinite alternate;
+  }
+  .sheet {
+    animation: drop 0.38s cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+  .stamped {
+    animation: stamp 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) 0.15s backwards;
+  }
+  #sign.jolt {
+    animation: jolt 0.5s;
+  }
+  .ra .tail {
+    transform-origin: -14px -15px;
+  }
+  #prove.done .tail,
+  #prove.full .tail {
+    animation: rattle 0.09s linear infinite alternate;
+  }
+  #mult.up {
+    animation: up 0.5s cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+  .clouds {
+    animation: drift 90s linear infinite alternate;
+  }
+  #title .big {
+    animation: beat 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes up {
+  30% {
+    transform: scale(1.8) rotate(-8deg);
+  }
+}
+@keyframes jump {
+  to {
+    transform: translateY(-12px);
+  }
+}
+@keyframes beat {
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-60px) rotate(-2deg);
+    opacity: 0;
+  }
+}
+@keyframes stamp {
+  from {
+    transform: rotate(-12deg) scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes jolt {
+  20% {
+    transform: rotate(3deg);
+  }
+  50% {
+    transform: rotate(-2.5deg);
+  }
+  80% {
+    transform: rotate(1deg);
+  }
+}
+@keyframes rattle {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(80px);
+  }
+}
+
+/* ---------- high contrast, no JavaScript, on paper ---------- */
+@media (forced-colors: active) {
+  #title h1 {
+    -webkit-text-stroke: 0;
+    color: CanvasText;
+  }
+  .switch::before,
+  .way i {
+    forced-color-adjust: none;
+  }
+  .button,
+  .round,
+  #prove b,
+  #stamps,
+  #sign,
+  .sheet,
+  .bib,
+  .signs button,
+  #say {
+    border: 2px solid;
+  }
+  #planks i,
+  #stamps i {
+    forced-color-adjust: none;
+  }
+}
+noscript {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 40px 24px;
+  display: block;
+}
+noscript h1 {
+  direction: ltr;
+  width: fit-content;
+}
+:root:not(.js) :is(#bar, #title, #ra, #sign) {
+  display: none !important;
+}
+@media print {
+  body {
+    position: static;
+  }
+  canvas,
+  #bar,
+  #ra {
+    display: none;
+  }
+}

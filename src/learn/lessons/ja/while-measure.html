@@ -1,0 +1,64 @@
+<p class="goal">だんだん小さくなる数を示して、ループが終わることを証明する。</p>
+
+<p>リストに対する <code>for</code> ループは、リストが終われば終了します。一方、<code>while</code> ループは永遠に続いてしまうかもしれません。関数が <code>#[total]</code> の場合は、そうならないことを示す必要があります。</p>
+
+<p>そのために<strong>測度</strong>を使います。測度とは、ループの1周ごとに小さくなる自然数のことです。自然数は永遠に小さくなり続けることはできないので、ループは必ず止まります。</p>
+
+<p><a href="#weak-contracts">「弱い契約」</a>で見た検索関数に、本体を付けたものがこちらです：</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>次の2つを問いかけてみましょう：</p>
+
+<ol>
+<li><strong>毎周、何が成り立っているか？</strong>位置 <code>i</code> より前には探しているキーはありません。もしあったなら、すでに関数から返っているはずです。</li>
+<li><strong>何が小さくなっていくか？</strong>まだ見ていない要素の数、つまり長さから <code>i</code> を引いた値です。</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>このループは、条件の最初の変数にちなんで <code>loop-i</code> という名前になります。その測度は、同じ名前に <code>-measure</code> を付けた名前です。<code>get_elem?</code> は <code>item_at</code> に対するライブラリ側の名前で、指定した位置の要素か <code>None</code> を返します。<code>?</code> は名前の一部であって、ホールではありません。</p>
+
+<aside class="note">
+<p class="lead">ちょっとした落とし穴</p>
+<p>不変条件では、リストは <code>now.items.now</code> と書きます。測度では、ただ <code>now.items</code> と書きます。測度は参照の中身を直接見るからです。</p>
+</aside>
+
+<h2>ループに自分の名前を付ける</h2>
+
+<p>ループがいくつもある関数では、ラベルが役に立ちます。<code>'scan: while …</code> と書けば、フィールド名は <code>scan</code> と <code>scan-measure</code> になります。</p>
+
+<quiz>
+<question><code>while low &lt; high</code> というループで、1周ごとに <code>low</code> が大きくなるか <code>high</code> が小さくなります。どの測度が使えますか？</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>2つの差は毎周小さくなります。<code>low</code> は増えることも変わらないこともあり、合計は増えたり減ったりします。</why>
+
+<question>関数が <code>#[total]</code> ではなく、<code>while</code> ループを持っています。測度は必要ですか？</question>
+<wrong>はい、すべての <code>while</code> ループに必要だから</wrong>
+<wrong>関数に <code>ensures</code> がある場合だけ必要</wrong>
+<right>いいえ、終了することを何も約束していないから</right>
+<why><code>#[total]</code> がなければ、関数は永遠に動き続けてもかまいません。ただし結果について何かを証明したいなら、不変条件はやはり必要です。</why>
+</quiz>

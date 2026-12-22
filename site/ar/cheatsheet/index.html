@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملخص Rattle السريع</title>
+<meta name="description" content="لغة Rattle في مكان واحد: الوعود، العلامات، المنطق، التكتيكات، الحلقات، الأوامر، الأخطاء الشائعة والرموز الجاهزة للنسخ. معدّ للطباعة.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&family=Baloo+Bhaijaan+2:wght@800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&family=Baloo+Bhaijaan+2:wght@800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap"></noscript>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&text=%CE%BB%E2%84%93%E2%86%92%E2%86%A6%E2%88%99%E2%88%B7%E2%89%A1%E2%89%A2%E2%89%A4%E2%8A%8E%E2%8A%A4%E2%8A%A5%E2%97%8C%E2%A6%83%E2%A6%84%F0%9D%93%81&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&text=%CE%BB%E2%84%93%E2%86%92%E2%86%A6%E2%88%99%E2%88%B7%E2%89%A1%E2%89%A2%E2%89%A4%E2%8A%8E%E2%8A%A4%E2%8A%A5%E2%97%8C%E2%A6%83%E2%A6%84%F0%9D%93%81&display=swap"></noscript>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&text=%CE%BB%E2%84%93%E2%84%95%E2%84%A4%E2%86%92%E2%86%A6%E2%88%99%E2%88%B7%E2%89%A1%E2%89%A2%E2%89%A4%E2%8A%8E%E2%8A%A4%E2%8A%A5%E2%97%8C%E2%A6%83%E2%A6%84%F0%9D%93%81&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&text=%CE%BB%E2%84%93%E2%84%95%E2%84%A4%E2%86%92%E2%86%A6%E2%88%99%E2%88%B7%E2%89%A1%E2%89%A2%E2%89%A4%E2%8A%8E%E2%8A%A4%E2%8A%A5%E2%97%8C%E2%A6%83%E2%A6%84%F0%9D%93%81&display=swap"></noscript>
+<style>
+/*
+  The cheat sheet on a screen. What it looks like on paper is in print.css.
+  The look is that of the start page at the golden hour. Code has the colours of the course.
+
+  Contents: colours and fonts, basics, the picture at the top, the search bar and the list of parts, groups and
+  columns, what a search finds, tables, code, signs to copy, the checklist, the foot of the page, special cases
+*/
+
+/* ---------- Colours and fonts ---------- */
+
+:root {
+  color-scheme: light dark;
+  --head: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", "STIX Two Math", system-ui, sans-serif;
+
+  /* these change in the dark, see below */
+  --bg: #fff;
+  --ink: #2b1038;
+  --soft: #5c4568;
+  --card: #f3e9f7;
+  --rule: #dccbe4;
+  --mark: #eccbe2;
+  --code: #1d0b29;
+
+  --plum: #2b1038;
+  --gold: #ffc633;
+  --pink: #c4145f;
+
+  /* the canyon: the sky from top to bottom, the mountains, and text on the sky */
+  --sky: #ffc21f;
+  --horizon: #fff0ad;
+  --far: #f7cb69;
+  --mid: #e59c2c;
+  --near: #b1600c;
+  --on-sky: #46230a;
+  --turn: 1; /* see .wash */
+}
+/* Older browsers don't know light-dark(). build.mjs writes rules for them from these lines. */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#fff, #1d0b29);
+    --ink: light-dark(#2b1038, #fff3f7);
+    --soft: light-dark(#5c4568, #d5bfe0);
+    --card: light-dark(#f3e9f7, #33193f);
+    --rule: light-dark(#dccbe4, #4f3260);
+    --mark: light-dark(#eccbe2, #6d174c);
+    --code: light-dark(#1d0b29, #100518);
+  }
+}
+/* chosen in the course, see theme.js */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ---------- Basics ---------- */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  --side: max(16px, 2.6vw); /* the margin on the left and right of everything */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.4 var(--text);
+  overflow-wrap: break-word;
+}
+@media (min-width: 1900px) {
+  body {
+    font-size: 18px;
+  }
+}
+h1,
+h2,
+.name {
+  margin: 0;
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.08;
+}
+h1,
+h2 {
+  text-wrap: balance;
+}
+p,
+dl,
+dd,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+/* only for people who listen to the page */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- The picture at the top ---------- */
+
+.top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  min-height: clamp(230px, 17vw, 330px);
+  background: linear-gradient(var(--sky), var(--horizon));
+  color: var(--on-sky);
+}
+@media screen {
+  .top {
+    grid-template-areas:
+      "home papers"
+      "title papers"
+      "intro papers"
+      ". papers";
+    grid-template-rows: minmax(76px, 1fr) auto auto minmax(26px, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 560px);
+    column-gap: 3vw;
+    padding-inline: var(--side) clamp(176px, 16.5vw, 300px); /* the figure stands there */
+  }
+  .home {
+    grid-area: home;
+    margin-top: 14px;
+  }
+  .top h1 {
+    grid-area: title;
+    font-size: clamp(36px, 4.4vw, 84px);
+  }
+  .top p {
+    grid-area: intro;
+  }
+  .wash {
+    grid-area: papers;
+  }
+}
+.top p {
+  max-width: 25em;
+  margin-top: 8px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+}
+
+/* The button to the start page */
+.home {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--plum);
+  box-shadow: 0 0 0 2.5px var(--plum);
+}
+.home svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.home:focus-visible {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* The canyon and the figure. Only these eyes and this mouth of it are shown (see shared/canyon.mjs) */
+.scene {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(212px, 18vw, 330px);
+  overflow: visible;
+}
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w .e-open,
+.w .m1 {
+  display: inline;
+}
+@media screen {
+  .scene > circle {
+    transform: translate(34px, -30px);
+  }
+  .cloud {
+    transform: translate(-185px, 4px);
+  }
+}
+
+/* .wash is a washing line. Two papers hang on it: the sheet and the poster. They follow the line, so they are a little
+   askew. --turn is -1 on a page from right to left. */
+.wash {
+  position: relative;
+  align-self: end;
+  aspect-ratio: 480/260;
+  margin-top: 10px;
+}
+.wash > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.get {
+  position: absolute;
+  top: 20.8%;
+  inset-inline-start: 19%;
+  width: 26%;
+  border-radius: 4px;
+  color: #fff;
+  text-decoration: none;
+  rotate: calc(var(--turn) * 4.5deg);
+  transform-origin: 50% 0;
+  transition: rotate 0.5s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.get.more {
+  inset-inline-start: 55%;
+  rotate: calc(var(--turn) * -4.5deg);
+}
+.paper {
+  display: block;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 5px 0 #46230a38;
+}
+.paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the pegs */
+.get::before,
+.get::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 14%;
+  width: 8px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(#e0a15a 45%, #a9651f 45% 55%, #e0a15a 55%);
+  box-shadow: 1px 1px 0 #6b3b14;
+}
+.get::after {
+  left: auto;
+  right: 14%;
+}
+.tag {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% -58%;
+  width: max-content;
+  max-width: 120%;
+  padding: 8px 14px 10px;
+  border-radius: 12px;
+  background: var(--pink);
+  box-shadow: 0 4px 0 #0007;
+  font-size: clamp(15px, 1.2vw, 17px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.more .tag {
+  background: var(--plum);
+}
+.tag:lang(ko) {
+  word-break: keep-all;
+}
+@media (min-width: 861px) {
+  .get:not(.more) .tag {
+    max-width: none;
+  }
+}
+.get:hover {
+  rotate: calc(var(--turn) * 1deg);
+}
+.get.more:hover {
+  rotate: calc(var(--turn) * -1deg);
+}
+.get:active .tag {
+  translate: -50% calc(-58% + 3px);
+  box-shadow: 0 1px 0 #0007;
+}
+@media (prefers-reduced-motion: reduce) {
+  .get {
+    transition: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .cloud {
+    display: none;
+  }
+}
+/* Small screens: the line runs from edge to edge under the title, and the figure stands beside the papers */
+@media screen and (max-width: 860px) {
+  .top {
+    grid-template-areas:
+      "home title"
+      "intro intro"
+      "papers papers";
+    grid-template-rows: auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-content: start;
+    min-height: 0;
+    padding: 14px var(--side) 0;
+  }
+  .home {
+    margin-top: 3px;
+    margin-inline-start: 3px;
+  }
+  .top h1 {
+    align-self: center;
+    font-size: clamp(26px, 8vw, 50px);
+  }
+  .scene {
+    height: 150px;
+  }
+  .wash {
+    --paper: clamp(84px, 27vw, 150px);
+    --first: calc(var(--side) + max(0px, 7vw - 24px));
+    align-self: start;
+    aspect-ratio: auto;
+    width: auto;
+    height: calc(var(--paper) * 1.414 + 42px);
+    margin: 26px calc(-1 * var(--side)) 0;
+  }
+  .wash > svg {
+    top: -21px;
+    left: -4%;
+    width: 108%;
+    height: 130px;
+  }
+  .posts {
+    display: none;
+  }
+  .get {
+    top: 10px;
+    inset-inline-start: var(--first);
+    width: var(--paper);
+    rotate: calc(var(--turn) * 3deg);
+  }
+  .get.more {
+    top: 17px;
+    inset-inline-start: calc(var(--first) + var(--paper) + max(12px, 11vw - 24px));
+    rotate: calc(var(--turn) * -1deg);
+  }
+  .tag {
+    translate: -50% -62%;
+    max-width: 114%;
+    padding: 6px 10px 8px;
+    font-size: clamp(14px, 4vw, 17px);
+  }
+}
+
+/* ---------- The search bar and the list of parts ---------- */
+
+/* .desk is everything below the picture: .side with the bar and the list, and .sheet with the parts */
+@media screen {
+  .desk {
+    --gap: clamp(20px, 2.2vw, 40px);
+    flex: 1;
+  }
+  .side {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    border-bottom: 2px solid var(--rule);
+    background: var(--card);
+  }
+  .bar {
+    display: flex;
+    gap: 10px;
+    padding: 9px var(--side);
+  }
+}
+
+/* The field, with its name in front of it. The name makes room as soon as you type. */
+.bar label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 16px 10px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-weight: 800;
+}
+.bar label:focus-within {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+}
+.bar label:has(input:not(:placeholder-shown)) {
+  padding-inline: 12px 6px;
+}
+.bar input {
+  flex: 1;
+  width: 100%;
+  height: 50px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 18px/1.3 var(--text);
+  outline: none;
+  box-shadow: none;
+  text-overflow: ellipsis;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.bar input::placeholder {
+  color: var(--soft);
+  font-size: 16px;
+  opacity: 1;
+}
+.word {
+  order: -1;
+}
+.bar input:not(:placeholder-shown) + .word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 480px) {
+  .bar input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .bar label,
+  .bar label:has(input:not(:placeholder-shown)) {
+    gap: 8px;
+    padding-inline: 8px 2px;
+  }
+}
+
+@media screen {
+  #open,
+  #none button {
+    min-height: 50px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--pink);
+    color: #fff;
+    font: 800 18px/1.3 var(--text);
+    cursor: pointer;
+  }
+  #parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 6px 18px;
+    padding: 6px var(--side) 18px;
+  }
+  #parts ul {
+    display: grid;
+    gap: 2px;
+  }
+  /* a link to a part, or to a group */
+  .to {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-inline: -10px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .big-to {
+    font: 900 21px/1.08 var(--head);
+    font-synthesis: none;
+  }
+  .to:hover {
+    text-decoration: underline;
+  }
+  .to.in {
+    background: var(--mark);
+  }
+}
+@media screen and (max-width: 359px) {
+  #open {
+    padding-inline: 8px;
+  }
+}
+
+/* Up to here the list is behind a button, and opens over the page */
+@media screen and (max-width: 1239.98px) {
+  .js #parts {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100vh - 72px);
+    max-height: calc(100svh - 72px);
+    overflow: auto;
+    border-bottom: 2px solid var(--rule);
+    background: var(--card);
+    box-shadow: 0 12px 0 #0003;
+  }
+  .js #parts:not(.shown) {
+    display: none;
+  }
+  :root:not(.js) .side {
+    position: static;
+  }
+}
+/* From here it stands beside the parts and shows all of them at once: its rows are as high as the window allows */
+@media screen and (min-width: 1240px) {
+  .desk {
+    display: grid;
+    grid-template-columns: clamp(248px, 20vw, 330px) minmax(0, 1fr);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    height: 100vh;
+    max-height: 100%;
+    border: 0;
+  }
+  .bar {
+    padding: 18px 18px 8px;
+  }
+  .bar input {
+    font-size: 15px;
+  }
+  #open {
+    display: none;
+  }
+  #parts {
+    --row: clamp(25px, calc((100vh - 120px) / 21), 38px);
+    flex: 1;
+    display: block;
+    min-height: 0;
+    overflow: auto;
+    padding: 2px 18px 12px;
+  }
+  #parts > div + div {
+    margin-top: calc(var(--row) * 0.2);
+  }
+  #parts ul {
+    gap: 0;
+  }
+  .to {
+    min-height: var(--row);
+    margin: 0;
+    padding-block: 2px;
+    padding-inline: 16px 6px;
+    font-size: 16px;
+  }
+  .big-to {
+    min-height: calc(var(--row) + 3px);
+    font-size: 20px;
+  }
+}
+/* A finger needs higher rows */
+@media screen and (min-width: 1240px) and (pointer: coarse) {
+  .to,
+  .big-to {
+    min-height: 44px;
+  }
+}
+/* If they don't all fit, only the group you are in is unfolded */
+@media screen and (min-width: 1240px) and (pointer: coarse) and (max-height: 989.98px),
+  screen and (min-width: 1240px) and (max-height: 619.98px) {
+  .js:not(.finding) #parts > div:not(.now) ul {
+    display: none;
+  }
+}
+
+/* ---------- Groups and columns ---------- */
+
+.block {
+  break-inside: avoid;
+  padding-bottom: clamp(26px, 2.4vw, 38px);
+}
+.block > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+h2 {
+  font-size: 26px;
+}
+/* the link to the lesson */
+.block > header a {
+  flex: none;
+  margin-block: -11px;
+  padding-block: 11px;
+  padding-inline-start: 12px;
+  font-weight: 800;
+}
+.note {
+  margin-top: 10px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+@media screen {
+  main {
+    padding: clamp(24px, 2.6vw, 42px) var(--side) 6px;
+  }
+  .group {
+    padding-bottom: clamp(20px, 2vw, 34px);
+  }
+  .name {
+    margin-bottom: 18px;
+    font-size: clamp(34px, 3.2vw, 48px);
+  }
+  /* a link to a part leaves a little room above it */
+  .block,
+  .group {
+    scroll-margin-top: 12px;
+  }
+  /* words that paper leaves out */
+  .scr[hidden] {
+    display: inline !important;
+  }
+}
+/* the bar sticks to the top */
+@media screen and (max-width: 1239.98px) {
+  html.js {
+    scroll-padding-top: 84px;
+  }
+  .block,
+  .group {
+    scroll-margin-top: 0;
+  }
+}
+@media screen and (min-width: 1240px) {
+  .sheet {
+    --side: clamp(28px, 2.6vw, 60px);
+  }
+  main {
+    max-width: 1760px;
+  }
+}
+
+/* Two columns. What stands side by side is as long as its neighbour, so the tables grow. While you search, html has the
+   class finding, and the parts follow each other in plain columns. */
+@media screen and (min-width: 980px) {
+  :root:not(.finding) .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  :root:not(.finding) .block {
+    display: flex;
+    flex-direction: column;
+  }
+  :root:not(.finding) .rows {
+    flex: 1 0 auto;
+  }
+  :root:not(.finding) .tall,
+  :root:not(.finding) .tall > div {
+    display: flex;
+    flex-direction: column;
+  }
+  :root:not(.finding) .tall > div {
+    flex: 1 0 auto;
+  }
+  :root:not(.finding) .tall dd {
+    flex: 1;
+    align-content: center;
+  }
+  .finding main {
+    columns: 2;
+    column-gap: var(--gap);
+  }
+
+  /* These take both columns */
+  :root:not(.finding)
+    :is(
+      #one-function-three-files,
+      #a-loop-and-its-invariant,
+      #when-it-doesnt-work,
+      #before-you-call-it-done,
+      #signs-to-copy
+    ) {
+    grid-column: 1/-1;
+  }
+  /* and what is in these stands in two columns too, under a title over both */
+  :root:not(.finding) :is(#one-function-three-files, #a-loop-and-its-invariant, #when-it-doesnt-work) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px var(--gap);
+  }
+  :root:not(.finding) :is(#one-function-three-files, #a-loop-and-its-invariant, #when-it-doesnt-work) > * {
+    margin: 0;
+  }
+  :root:not(.finding) :is(#one-function-three-files, #a-loop-and-its-invariant, #when-it-doesnt-work) > header {
+    grid-column: 1/-1;
+    margin-bottom: -2px;
+  }
+  /* This one is as long as the two beside it */
+  :root:not(.finding) #antt-the-language-of-specs {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  /* The invariant and the text about it go to the second column, the rest to the first */
+  :root:not(.finding) #a-loop-and-its-invariant > :nth-child(4) {
+    grid-column: 2;
+    grid-row: 2/4;
+  }
+  :root:not(.finding) #a-loop-and-its-invariant > :nth-child(5) {
+    grid-column: 2;
+    grid-row: 4/6;
+  }
+  :root:not(.finding) #a-loop-and-its-invariant > :nth-child(n + 6) {
+    grid-column: 1;
+  }
+  /* Messages in the first column, what to do in the second */
+  :root:not(.finding) #when-it-doesnt-work .rows {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: fit-content(54%) minmax(0, 1fr);
+  }
+  :root:not(.finding) #when-it-doesnt-work .rows > div {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  :root:not(.finding) #when-it-doesnt-work .rows > div ~ div dt {
+    border-top: 2px solid #ffffff1f;
+  }
+  :root:not(.finding) #when-it-doesnt-work .rows > div ~ div dd {
+    border-top: 2px solid var(--rule);
+  }
+  :root:not(.finding) .signs {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  :root:not(.finding) .check {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+}
+/* Very wide: four columns */
+@media screen and (min-width: 2200px) {
+  main {
+    max-width: 2500px;
+  }
+  :root:not(.finding) :is(.cols, #one-function-three-files) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :root:not(.finding) :is(#antt-the-language-of-specs, #a-loop-and-its-invariant, #when-it-doesnt-work) {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+  :root:not(.finding) #when-it-doesnt-work {
+    grid-template-rows: auto 1fr auto;
+  }
+  :root:not(.finding) .check {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :root:not(.finding) .signs {
+    grid-template-columns: repeat(19, minmax(0, 1fr));
+  }
+  .finding main {
+    columns: 4 400px;
+  }
+}
+
+/* ---------- What a search finds ---------- */
+
+/* The groups vanish, and the best part comes first (see sortParts in search.js) */
+.finding :is(.group, .cols) {
+  display: contents;
+}
+.finding .name {
+  display: none;
+}
+@media screen {
+  .finding .desk {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  /* how many parts */
+  .found {
+    margin: clamp(14px, 1.5vw, 22px) var(--side) -12px;
+    color: var(--soft);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .found:empty {
+    display: none;
+  }
+  /* only something close */
+  #near {
+    margin: clamp(18px, 2vw, 30px) var(--side) -8px;
+    font-weight: 600;
+  }
+  /* nothing */
+  #none button {
+    display: block;
+    margin-top: 16px;
+  }
+}
+#none {
+  max-width: 36em;
+  padding: 30px var(--side) 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* ---------- Tables ---------- */
+
+/* Code on the left (dt), what it means on the right (dd). All rows of a table share the width of the code. */
+.rows {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--card);
+}
+.rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+@supports (grid-template-columns: subgrid) {
+  .rows:not(.tall) {
+    display: grid;
+    grid-template-columns: fit-content(54%) minmax(0, 1fr);
+  }
+  .rows:not(.tall) > div {
+    grid-column: 1/-1;
+    grid-template-columns: subgrid;
+  }
+}
+dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0 11px;
+  padding: 9px 10px 9px 14px;
+  background: var(--code);
+  color: #fff;
+  font-size: 15.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+dt code + code {
+  padding-left: 11px;
+  border-left: 2px solid #ffffff45;
+}
+.path dt {
+  overflow-wrap: normal;
+}
+.rows > div > dd {
+  display: flow-root;
+  padding: 9px 14px;
+}
+/* lines between the rows that are shown */
+.rows > div:not([hidden]) ~ div dt {
+  border-top: 2px solid #ffffff1f;
+}
+.rows > div:not([hidden]) ~ div dd {
+  border-top: 2px solid var(--rule);
+}
+@media screen {
+  dd {
+    text-wrap: pretty;
+  }
+}
+@media screen and (min-width: 980px) {
+  .rows:not(.tall) dd {
+    align-content: center;
+  }
+}
+
+/* Long code: what it means stands below */
+.tall > div {
+  display: block;
+}
+.tall dt {
+  padding-block: 9px 8px;
+}
+.rows.tall > div:not([hidden]) ~ div :is(dt, dd) {
+  border: 0;
+}
+/* the same for single rows of a table, but paper has no room for that */
+@media screen {
+  .rows > .wide {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+  }
+  .wide dt {
+    padding-block: 9px 8px;
+  }
+  .wide dd {
+    flex: 1;
+    align-content: center;
+  }
+  .rows > .wide:not([hidden]) ~ .wide :is(dt, dd),
+  .rows > div:not([hidden]) ~ .wide dd {
+    border: 0;
+  }
+}
+
+@media (max-width: 430px) {
+  dt:has(code + code) {
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  dt code + code {
+    padding: 0;
+    border: 0;
+  }
+}
+@media (max-width: 400px) {
+  dt {
+    padding-left: 12px;
+    font-size: 15px;
+  }
+  .rows > div > dd {
+    padding: 9px 11px;
+  }
+}
+@media (max-width: 350px) {
+  .rows:not(.tall),
+  .rows:not(.tall) > div {
+    display: block;
+  }
+  .rows > div:not([hidden]) ~ div :is(dt, dd) {
+    border: 0;
+  }
+}
+
+/* ---------- Code ---------- */
+
+code,
+pre,
+.signs b {
+  font-family:
+    "Fira Code", "STIX Two Math", ui-monospace, Menlo, Consolas, "Cambria Math", "Segoe UI Symbol", monospace;
+  font-variant-ligatures: none;
+  font-weight: 500;
+}
+.nb,
+.cp,
+.ca {
+  white-space: nowrap;
+}
+/* signs that are too small in the font: 𝓁, × and ¬ */
+.el {
+  font-size: 1.25em;
+  line-height: 0;
+}
+.big {
+  font-size: 1.4em;
+  line-height: 0;
+  vertical-align: -0.06em;
+}
+
+/* The colours on a dark panel. What the classes stand for is in highlight.mjs */
+.ck {
+  color: #ff8db0;
+  font-weight: 700;
+}
+.ct {
+  color: #7cc8ff;
+}
+.ca,
+.cs {
+  color: #ff9a5c;
+}
+.cp,
+.cm {
+  color: #c9b3d6;
+}
+.cn {
+  color: #c3a9d1;
+}
+.plain code > span {
+  color: inherit;
+  font-weight: 500;
+}
+/* Paper doesn't have these */
+@media screen {
+  .cf {
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .cg {
+    color: #6fe3a8;
+  }
+  .cd,
+  .cd .cp {
+    color: #ff9a5c;
+  }
+  .cl {
+    padding-block: 2px;
+    border-radius: 6px;
+    background: #12805a80;
+    color: #c6f9dc;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .cl span {
+    color: inherit;
+    font-weight: 500;
+  }
+  .plain code span {
+    color: inherit;
+  }
+}
+
+/* Code in a sentence */
+dd code,
+.note code,
+.check code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 400px) {
+  dd code {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 359px) {
+  dd .nb {
+    white-space: normal;
+  }
+}
+
+/* Longer code, with its title and a button to copy it */
+figure {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--code);
+  color: #fff;
+}
+figure + figure,
+.rows + figure,
+.note + figure {
+  margin-top: 10px;
+}
+figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-block: 4px 0;
+  padding-inline: 14px 6px;
+  color: #ffe3ec;
+  font-size: 16px;
+  font-weight: 800;
+}
+.copy {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: 800 15px/1 var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.copy:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+  box-shadow: none;
+}
+pre {
+  counter-reset: line;
+  margin: 0;
+  padding: 2px 12px 14px 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* A line and its number. The number isn't read aloud and can't be copied. */
+.l {
+  counter-increment: line;
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr);
+}
+.l::before {
+  content: counter(line);
+  content: counter(line) / "";
+  padding-right: 1em;
+  color: #a893b6;
+  text-align: right;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* If a line has to break, it goes on a bit further to the right than it starts (--i, see highlight.mjs) */
+.l > span {
+  padding-left: calc(var(--i) * 1ch);
+  text-indent: calc(var(--i) * -1ch);
+  text-wrap: pretty;
+}
+/* The long line of the invariant breaks before its signs, if there is room */
+@media screen {
+  figure {
+    container-type: inline-size;
+  }
+  @container (min-width: 480px) {
+    pre .w {
+      white-space: nowrap;
+    }
+  }
+}
+@media (max-width: 400px) {
+  pre {
+    font-size: 15px;
+  }
+}
+@media (max-width: 374px) {
+  pre {
+    font-size: 14px;
+  }
+}
+
+/* ---------- Signs to copy ---------- */
+
+.signs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  gap: 8px;
+}
+.signs button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 74px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--code);
+  color: #e9d9f0;
+  font: 600 15px/1.2 var(--text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.signs b {
+  color: #fff;
+  font-size: 25px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+/* just copied */
+.signs button.did {
+  background: var(--gold);
+  color: var(--plum);
+}
+.signs button.did b {
+  color: var(--plum);
+}
+
+/* ---------- The checklist ---------- */
+
+.check {
+  display: grid;
+  gap: 9px;
+}
+.check li {
+  position: relative;
+  padding-inline-start: 38px;
+  font-weight: 600;
+}
+.check li::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 3px dashed #8f7a9c;
+  border-radius: 6px;
+}
+
+/* ---------- The foot of the page ---------- */
+
+.end {
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+  padding: 18px var(--side) 22px;
+  background: var(--plum);
+  color: #fff;
+  font-size: 17px;
+}
+.end p {
+  max-width: 90ch;
+}
+.end a {
+  font-weight: 800;
+}
+.end .start a {
+  display: inline-block;
+  padding-block: 10px;
+  font-size: 19px;
+}
+.end :focus-visible {
+  outline-color: #fff;
+  box-shadow: none;
+}
+/* only on paper */
+.credit {
+  display: none;
+}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.languages > * {
+  padding-block: 10px;
+}
+
+/* ---------- Special cases ---------- */
+
+/* Right to left: the page turns round, and the picture at the top with it. Code is always written from left to right. */
+[dir="rtl"] {
+  --turn: -1;
+}
+[dir="rtl"] .scene {
+  transform: scaleX(-1);
+}
+[dir="rtl"] :is(dt, pre) {
+  direction: ltr;
+}
+[dir="rtl"] :is(code, .signs b) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Without JavaScript the list is open, and there is nothing to search or to copy with */
+:root:not(.js) :is(.bar, .copy) {
+  display: none;
+}
+:root:not(.js) figcaption {
+  padding-block: 12px 4px;
+}
+:root:not(.js) .signs button {
+  cursor: text;
+  user-select: text;
+}
+
+/* High contrast: backgrounds are gone, so things get an edge */
+@media (forced-colors: active) {
+  .rows,
+  figure,
+  .signs button,
+  .paper,
+  .tag,
+  #open,
+  .bar label {
+    border: 1px solid;
+  }
+  .signs button.did {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .signs button.did b {
+    color: HighlightText;
+  }
+}
+
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--bg:#1d0b29;--ink:#fff3f7;--soft:#d5bfe0;--card:#33193f;--rule:#4f3260;--mark:#6d174c;--code:#100518}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#1d0b29;--ink:#fff3f7;--soft:#d5bfe0;--card:#33193f;--rule:#4f3260;--mark:#6d174c;--code:#100518}}}
+/*
+  The cheat sheet on paper: dark ink on white, in two columns, on both sides of one A4 sheet.
+  It is tight. If you change something here or in the text, print the page and count the pages.
+  paper.js moves one part and splits a table before the page is printed. The PDF to download starts from these rules
+  too and adds colours, see pdf/.
+*/
+@page {
+  size: A4;
+  margin: 8mm;
+}
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --bg: #fff;
+    --ink: #000;
+    --soft: #222;
+    --card: #fff;
+    --rule: #bbb;
+    --code: #fff;
+  }
+
+  /* What paper doesn't need. The groups vanish, so that all parts stand in the two columns of main. */
+  .side,
+  .name,
+  .home,
+  .scr,
+  #near,
+  .found,
+  .scene,
+  .tools,
+  .block > header a,
+  .copy,
+  .end,
+  .sr,
+  #none,
+  #signs-to-copy {
+    display: none !important;
+  }
+  .group,
+  .cols,
+  .desk,
+  .sheet {
+    display: contents;
+  }
+
+  body {
+    display: block;
+    min-height: 0;
+    font-size: 7.5pt;
+    line-height: 1.21;
+  }
+  .top {
+    display: block;
+    min-height: 0;
+    padding: 0 0 2mm;
+    background: none;
+    color: #000;
+  }
+  h1 {
+    font-size: 19pt;
+  }
+  .top p {
+    max-width: none;
+    margin-top: 0.6mm;
+    font-size: 9pt;
+  }
+  main {
+    columns: 2;
+    column-gap: 6mm;
+    max-width: none;
+    padding: 0;
+    padding-inline-end: 0.4mm;
+  }
+  a {
+    text-decoration: none;
+  }
+  .credit {
+    display: block;
+    break-inside: avoid;
+    color: #222;
+    font-size: 6.6pt;
+  }
+
+  /* Parts. They may break between two rows, but not below a title and not inside a row. */
+  .block {
+    break-inside: auto;
+    padding-bottom: 2mm;
+  }
+  .block > header {
+    break-after: avoid;
+    margin-bottom: 0.7mm;
+  }
+  h2 {
+    break-after: avoid;
+    font-size: 12pt;
+  }
+  .rows > div,
+  .l,
+  figure,
+  .note {
+    break-inside: avoid;
+  }
+  .note {
+    break-before: avoid;
+    margin-top: 1mm;
+  }
+  figcaption {
+    break-after: avoid;
+  }
+  #what-a-contract-sees,
+  #tactics {
+    break-inside: avoid;
+  }
+
+  /* Tables and code */
+  .rows,
+  figure {
+    border: 0.3mm solid #888;
+    border-radius: 1.5mm;
+  }
+  .rows {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  figure + figure,
+  .rows + figure,
+  .note + figure {
+    margin-top: 1.5mm;
+  }
+  dt,
+  pre,
+  figcaption {
+    color: #000;
+    font-size: 6.9pt;
+    line-height: 1.27;
+  }
+  .rows.rows {
+    display: block;
+  }
+  /* --dt is the width of the code, and the explanation has 64fr. Some parts have longer code than others. */
+  .rows:not(.tall) > div {
+    display: grid;
+    grid-template-columns: var(--dt, 36fr) 64fr;
+  }
+  #names-in-a-contract,
+  #tactics {
+    --dt: 22fr;
+  }
+  #saying-it-in-logic {
+    --dt: 26fr;
+  }
+  #antt-the-language-of-specs {
+    --dt: 44fr;
+  }
+  #what-a-contract-sees,
+  #rattle-asks-for-a-proof-here {
+    --dt: 48fr;
+  }
+  dt {
+    padding: 0.45mm 1.5mm 0.45mm 2mm;
+    border-inline-end: 0.2mm solid #bbb;
+  }
+  dt code + code {
+    border-left: 0.2mm solid #999;
+  }
+  dd {
+    align-content: center;
+    text-wrap: pretty;
+  }
+  .rows > div > dd {
+    padding: 0.45mm 2mm;
+  }
+  .rows:not(.tall) > div:not([hidden]) ~ div :is(dt, dd) {
+    border-top: 0.2mm solid #bbb;
+  }
+  .tall dt {
+    padding-block: 0.45mm 0;
+    border-inline-end: 0;
+  }
+  .tall > div + div {
+    border-top: 0.2mm solid #bbb;
+  }
+  figcaption {
+    padding: 1mm 2mm 0;
+  }
+  pre {
+    padding: 0.5mm 2mm 1mm 0;
+  }
+  .l {
+    grid-template-columns: 2.2em minmax(0, 1fr);
+  }
+  .l::before {
+    padding-right: 0.8em;
+    color: #666;
+  }
+  dd code,
+  .note code,
+  .check code {
+    padding: 0;
+    background: none;
+  }
+
+  /* The table of files goes on in a second one (.half), at the top of the next column */
+  .half,
+  .block:has(+ .half) {
+    --dt: 42fr;
+  }
+  .block:has(+ .half) {
+    padding: 0;
+  }
+  .half,
+  .half ~ .block {
+    padding-bottom: 1.5mm;
+  }
+  .half .rows {
+    break-inside: avoid;
+  }
+
+  /* Dark inks */
+  .ck {
+    color: #8a0f45;
+  }
+  .ct {
+    color: #0d4f8b;
+  }
+  .ca,
+  .cs {
+    color: #8a3d00;
+  }
+  .cp,
+  .cn {
+    color: #444;
+  }
+  .cm {
+    color: #000;
+  }
+
+  .check {
+    gap: 1mm;
+  }
+  .check li {
+    padding-inline-start: 6mm;
+  }
+  .check li::before {
+    width: 3.2mm;
+    height: 3.2mm;
+    border: 0.3mm solid #000;
+    border-radius: 0.6mm;
+  }
+}
+</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+:root{--head:"Bagel Fat One","Baloo Bhaijaan 2",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Noto Sans Arabic",system-ui,sans-serif}</style>
+<script>
+// Runs in the head, before anything is drawn.
+// The stylesheet hides the tools if the browser has no JavaScript.
+document.documentElement.classList.add('js');
+
+// The course has a button for light and dark. What people choose there counts here too.
+function useTheme() {
+  const root = document.documentElement;
+  let theme;
+  try {
+    theme = JSON.parse(localStorage.getItem('learn-rattle.theme'));
+  } catch {} // the browser doesn't let us look, or something else is in there
+  if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+  else delete root.dataset.theme;
+}
+useTheme();
+addEventListener('storage', useTheme); // chosen in another tab
+addEventListener('pageshow', (event) => {
+  if (event.persisted) useTheme(); // chosen on the page that you come back from
+});
+</script>
+</head>
+<body>
+<header class="top">
+<a class="home" href="../index.html" aria-label="صفحة البداية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500"/></svg></a>
+<h1>ملخص Rattle السريع</h1>
+<p>كل ما ترجع إليه مراراً في مكان واحد. أبقِه مفتوحاً أثناء العمل أو خذه معك.</p>
+<div class="tools wash"><svg viewBox="0 0 480 260" preserveAspectRatio="none" aria-hidden="true"><g class="posts" stroke-linecap="round"><path d="M14 256V16M466 256V16" stroke="#8a5220" stroke-width="13"/><path d="M17.500 256V20M469.500 256V20" stroke="#6b3b14" stroke-width="4"/></g><path class="rope" d="M14 36Q240 88 466 36" fill="none" stroke="#7a4a1e" stroke-width="3" vector-effect="non-scaling-stroke"/><g class="posts" stroke="#ffe9b0" stroke-width="6" stroke-linecap="round"><path d="M6 36h16M458 36h16"/></g></svg>
+<a class="get" href="../../cheatsheet/rattle-cheat-sheet.pdf" download><span class="paper"><img src="../../prints/sheet-bright-1.webp" width="620" height="877" alt=""></span><span class="tag">نزّل PDF</span></a>
+<a class="get more" href="../prints/index.html"><span class="paper"><img src="../../prints/poster-bright.webp" width="760" height="1075" alt=""></span><span class="tag">ملصق أو لوحة فأرة</span></a></div>
+<svg class="scene" viewBox="-300 -150 340 160" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="-128" cy="-84" r="24" fill="#fffbe0"/><circle cx="-128" cy="-84" r="34.08" fill="#fffbe0" opacity=".38"/><g class="cloud"><path transform="translate(-262 -112) scale(1)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/></g><path d="M-250 4C-233 -19.4 -216 -28.75 -210.9 -36.56L-205.8 -74Q-165 -78 -124.2 -74L-119.1 -36.56C-114 -28.75 -97 -19.4 -80 4z" fill="var(--far)"/><path d="M-154.8 -76Q-139.5 -75.5 -124.2 -74L-119.1 -36.56C-114 -28.75 -97 -19.4 -80 4H-165C-144.6 -27.20 -161.6 -42.8 -154.8 -76z" fill="var(--mid)" opacity=".45"/><path d="M-60 4C-40 -27.2 -20 -39.68 -14 -50.08L-8 -100Q40 -104 88 -100L94 -50.08C100 -39.68 120 -27.2 140 4z" fill="var(--far)"/><path d="M52.00 -102Q70 -101.5 88 -100L94 -50.08C100 -39.68 120 -27.2 140 4H40C64 -37.6 44 -58.4 52.00 -102z" fill="var(--mid)" opacity=".45"/><path d="M-470 4C-451 -14 -432 -21.2 -426.3 -27.20L-420.6 -56Q-375 -60 -329.4 -56L-323.7 -27.20C-318 -21.2 -299 -14 -280 4z" fill="var(--far)"/><path d="M-363.6 -58Q-346.5 -57.5 -329.4 -56L-323.7 -27.20C-318 -21.2 -299 -14 -280 4H-375C-352.2 -20 -371.2 -32 -363.6 -58z" fill="var(--mid)" opacity=".45"/><path d="M-150 4C-141.6 -5 -133.2 -8.6 -130.68 -11.60L-128.16 -26Q-108 -30 -87.84 -26L-85.32 -11.60C-82.8 -8.6 -74.39 -5 -66 4z" fill="var(--mid)"/><path d="M-102.96 -28Q-95.4 -27.5 -87.84 -26L-85.32 -11.60C-82.8 -8.6 -74.39 -5 -66 4H-108C-97.92 -8 -106.32 -14 -102.96 -28z" fill="var(--near)" opacity=".45"/><path d="M-3000 0H400V40H-3000z" fill="var(--near)"/><g transform="translate(-30 6) scale(1.75)"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.50"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.50" rx="3.70"/><rect x="-32" y="-47" width="8.50" height="7" rx="3.50"/><rect x="-31" y="-52" width="6.50" height="6" rx="3"/></g></g></g><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin1"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin1)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.50h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.50"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></g></svg>
+</header>
+<div class="desk">
+<div class="side">
+<div class="tools bar" role="search"><label><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="مثلاً: حلقة"><span class="word">ابحث</span></label><button type="button" id="open" aria-expanded="false" aria-controls="parts">الأجزاء</button></div>
+<nav id="parts" aria-label="الأجزاء"><div><a class="to big-to" href="#write-it">اكتبه</a><ul><li><a class="to" href="#one-function-three-files">دالة واحدة، ثلاثة ملفات</a></li><li><a class="to" href="#promises">الوعود</a></li><li><a class="to" href="#marks-above-a-function">علامات فوق الدالة</a></li><li><a class="to" href="#names-in-a-contract">الأسماء في العقد</a></li><li><a class="to" href="#a-type-with-a-rule">نوع له قاعدة</a></li></ul></div><div><a class="to big-to" href="#say-it">صِفه</a><ul><li><a class="to" href="#what-a-contract-sees">ما يراه العقد</a></li><li><a class="to" href="#saying-it-in-logic">التعبير بالمنطق</a></li><li><a class="to" href="#antt-the-language-of-specs">AnTT، لغة المواصفات</a></li><li><a class="to" href="#signs-to-copy">رموز للنسخ</a></li></ul></div><div><a class="to big-to" href="#prove-it">برهنه</a><ul><li><a class="to" href="#rattle-asks-for-a-proof-here">هنا تطلب Rattle برهاناً</a></li><li><a class="to" href="#tactics">التكتيكات</a></li><li><a class="to" href="#a-loop-and-its-invariant">حلقة وثابتها</a></li></ul></div><div><a class="to big-to" href="#build-it">ابنِه</a><ul><li><a class="to" href="#files-of-a-project">ملفات المشروع</a></li><li><a class="to" href="#commands">الأوامر</a></li><li><a class="to" href="#when-it-doesnt-work">عندما لا ينجح الأمر</a></li><li><a class="to" href="#before-you-call-it-done">قبل أن تعدّه منتهياً</a></li></ul></div></nav>
+</div>
+<div class="sheet">
+<div id="none" hidden><p></p><button type="button">اعرض الكل</button></div>
+<p id="near" hidden>لا شيء هنا يضم كل هذه الكلمات. إليك الأقرب:</p>
+<p class="found" aria-hidden="true"></p>
+<main>
+<section class="group" id="write-it" aria-labelledby="g-write-it"><p class="name" id="g-write-it">اكتبه</p><div class="cols"><section class="block" id="one-function-three-files"><header><h2>دالة واحدة، ثلاثة ملفات</h2><a href="../learn/index.html#first-spec" aria-label="الدرس: دالة واحدة، ثلاثة ملفات">الدرس</a></header><figure><figcaption><span id="file1">src/lib.rt</span><button type="button" class="copy" aria-describedby="file1">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ca">#[total]</span>
+</span></span><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">max</span><span class="cp">(</span>x<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> y<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp">-&gt;</span> <span class="ct">u8</span>
+</span></span><span class="l"><span style="--i:6">    <span class="ck cg">ensures</span> <span class="cl"><span class="cp">{</span> result <span class="cm">≡</span> specs<span class="cp">.</span>larger x y <span class="cp">}</span></span>
+</span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
+</span></span><span class="l"><span style="--i:6">    <span class="ck">if</span> x <span class="cp">&lt;</span> y <span class="cp">{</span> y <span class="cp">}</span> <span class="ck">else</span> <span class="cp">{</span> x <span class="cp">}</span>
+</span></span><span class="l"><span style="--i:2"><span class="cp">}</span>
+</span></span></code></pre></figure><figure><figcaption><span id="file2">specs/Lib.antt</span><button type="button" class="copy" aria-describedby="file2">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Prim</span><span class="cp">.</span><span class="ct">Native</span><span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> <span class="ct">ℕ</span>
+</span></span><span class="l"><span style="--i:2"><span class="ck">from</span> native<span class="cp">.</span><span class="ct">Bool</span> <span class="ck">use</span> ltb
+</span></span><span class="l"><span style="--i:2"><span class="ck">from</span> std<span class="cp">.</span><span class="ct">Bool</span> <span class="ck">use</span> cond
+</span></span><span class="l"><span style="--i:2">
+</span></span><span class="l"><span style="--i:2"><span class="ck">abbrev</span> <span class="ck">pub</span> <span class="cf">larger</span> <span class="cp">:</span> <span class="ct">ℕ</span> <span class="cm">→</span> <span class="ct">ℕ</span> <span class="cm">→</span> <span class="ct">ℕ</span>
+</span></span><span class="l"><span style="--i:2"><span class="cf">larger</span> x y <span class="cp">=</span> cond <span class="cp">(</span>ltb x y<span class="cp">)</span> y x
+</span></span></code></pre></figure><figure><figcaption><span id="file3">proofs/Lib.antt</span><button type="button" class="copy" aria-describedby="file3">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">from</span> <span class="ct">Rattle</span><span class="cp">.</span>core<span class="cp">.</span>specs<span class="cp">.</span><span class="ct">Lemmas</span><span class="cp">.</span><span class="ct">Auto</span> <span class="ck">use</span> auto <span class="ck">as</span> default_tactic
+</span></span></code></pre></figure><p class="note">الكود، وما تعد به، والبرهان. يتيح هذا السطر الواحد لتكتيك أن يحاول حل كل هدف. وإن بقي هدف مفتوحاً، تبرهنه يدوياً. يفعل المثال الرسمي ذلك مع <code class="nb">max</code> دون هذا السطر.</p></section>
+<section class="block" id="promises"><header><h2>الوعود</h2><a href="../learn/index.html#more-clauses" aria-label="الدرس: الوعود">الدرس</a></header><dl class="rows"><div><dt><code><span class="ck cg">requires</span> <span class="nb"><span class="cl"><span class="cp">{</span> P <span class="cp">}</span></span></span></code></dt><dd>من يستدعي الدالة يبرهن P.</dd></div><div><dt><code><span class="ck cg">ensures</span> <span class="nb"><span class="cl"><span class="cp">{</span> Q <span class="cp">}</span></span></span></code></dt><dd>تكون Q صحيحة عند عودة الدالة.</dd></div><div><dt><code><span class="ck cg">ensures</span> sum <span class="nb"><span class="cl"><span class="cp">{</span> Q <span class="cp">}</span></span></span></code></dt><dd>نفس الأمر، مع اسم خاص.</dd></div><div><dt><code><span class="ck cg">panics_only_if</span> <span class="nb"><span class="cl"><span class="cp">{</span> P <span class="cp">}</span></span></span></code></dt><dd>لا يمكن أن تذعر إلا إذا كانت P صحيحة.</dd></div><div><dt><code><span class="ck cg">total_if</span> <span class="nb"><span class="cl"><span class="cp">{</span> P <span class="cp">}</span></span></span></code></dt><dd>تنتهي حتماً إذا كانت P صحيحة.</dd></div><div><dt><code><span class="ck cg">ghost</span> limit<span class="cp">:</span> <span class="nb"><span class="cl"><span class="cp">{</span> <span class="ct">ℕ</span> <span class="cp">}</span></span></span></code></dt><dd>قيمة لا تراها إلا العقود. يختارها المستدعي.</dd></div><div><dt><code><span class="ck cg">prove!</span> <span class="nb"><span class="cl"><span class="cp">{</span> P <span class="cp">}</span></span><span class="cp">;</span></span></code></dt><dd>داخل جسم الدالة: برهن P هنا، ثم استخدمه لاحقاً.</dd></div></dl><p class="note">يأتي كل شيء عدا <code class="nb">prove!</code> بين التوقيع وجسم الدالة بأي ترتيب. يمكنك كتابة عدة <code class="nb">requires</code> و<code class="nb">ensures</code>. وإذا امتد البند لأكثر من سطر، فإنه يبدأ أسفل <code class="nb">{</code>.</p></section>
+<section class="block" id="marks-above-a-function"><header><h2>علامات فوق الدالة</h2><a href="../learn/index.html#marks" aria-label="الدرس: علامات فوق الدالة">الدرس</a></header><dl class="rows"><div><dt><code><span class="cn">// بدون</span></code></dt><dd>قد تذعر أو تدور للأبد، لكن الذاكرة آمنة. لا يمكنها الطباعة إلا إذا حوت الحزمة <code class="nb">#![dialect(Rust)]</code>.</dd></div><div><dt><code><span class="ca">#[never_panics]</span></code></dt><dd>لا تذعر أبداً.</dd></div><div><dt><code><span class="ca">#[total]</span></code></dt><dd>لا تذعر، وتنتهي حتماً.</dd></div><div><dt><code><span class="ca">#[unconfined]</span></code></dt><dd>يمكنها الطباعة بـ <code class="nb">println!</code> وقراءة الملفات والخروج.</dd></div><div><dt><code><span class="ca">#![total]</span></code></dt><dd>أعلى الملف الرئيسي: جميع الدوال منتهية وآمنة.</dd></div><div><dt><code><span class="ca">#[partial]</span></code></dt><dd>لا يلزم أن تكون هذه الدالة total حتى تحت <code class="nb">#![total]</code>.</dd></div><div><dt><code><span class="ca">#[derive(Drop)]</span></code></dt><dd>على نوع: يجوز التخلص من قيمه. دونها يجب استهلاك كل قيمة.</dd></div></dl></section>
+<section class="block" id="names-in-a-contract"><header><h2>الأسماء في العقد</h2><a href="../learn/index.html#old-new-now" aria-label="الدرس: الأسماء في العقد">الدرس</a></header><dl class="rows"><div><dt><code>result</code></dt><dd>ما تعيده الدالة. جزآ الزوج هما <code class="nb">result.0</code> و<code class="nb">result.1</code>.</dd></div><div><dt><code>x</code></dt><dd>القيمة نفسها، إذا لم تكن <code class="nb">&amp;</code>.</dd></div><div><dt><code>x<span class="cp">.</span>now</code></dt><dd>ما يشير إليه <code class="nb">&amp;</code>.</dd></div><div><dt><code>x<span class="cp">.</span>old</code></dt><dd>ما كان يشير إليه <code class="nb">&amp;mut</code> عند الاستدعاء.</dd></div><div><dt><code>x<span class="cp">.</span>new</code></dt><dd>ما يوجد هناك عند انتهاء الاستعارة.</dd></div><div><dt><code>length xs</code></dt><dd>طول القائمة، وليس <code class="nb">xs.len()</code> أبداً. ومع <code class="nb">&amp;</code> اكتب <code class="nb">length xs.now</code>.</dd></div><div><dt><code>specs<span class="cp">.</span>f</code></dt><dd>دالتك <code class="nb">f</code> من <code class="nb">specs/Lib.antt</code>.</dd></div><div><dt><code>types<span class="cp">.</span>LIMIT</code></dt><dd>الثابت <code class="nb">LIMIT</code> في كودك.</dd></div><div><dt><code><span class="cp">«</span>data<span class="cp">»</span></code></dt><dd>معامل يحمل اسم كلمة من AnTT مثل data أو open أو record.</dd></div></dl></section>
+<section class="block" id="a-type-with-a-rule"><header><h2>نوع له قاعدة</h2><a href="../learn/index.html#invariants-models" aria-label="الدرس: نوع له قاعدة">الدرس</a></header><figure><figcaption><span id="file8">src/lib.rt</span><button type="button" class="copy" aria-describedby="file8">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">use</span> std<span class="cp">::</span>marker<span class="cp">::</span><span class="ct">Model</span><span class="cp">;</span>
+</span></span><span class="l"><span style="--i:2">
+</span></span><span class="l"><span style="--i:2"><span class="ca">#[derive(Drop)]</span>
+</span></span><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">struct</span> <span class="ct">Even</span> <span class="cp">{</span>
+</span></span><span class="l"><span style="--i:6">    n<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span>
+</span></span><span class="l"><span style="--i:6">    <span class="ck cg">ghost</span> even<span class="cp">:</span> <span class="cl"><span class="cp">{</span> n <span class="cp">%</span> <span class="cp"><span class="cd">2</span></span> <span class="cm">≡</span> <span class="cp"><span class="cd">0</span></span> <span class="cp">}</span></span><span class="cp">,</span>
+</span></span><span class="l"><span style="--i:2"><span class="cp">}</span>
+</span></span><span class="l"><span style="--i:2">
+</span></span><span class="l"><span style="--i:2"><span class="ck">impl</span> <span class="ct">Model</span> <span class="ck">for</span> <span class="ct">Even</span> <span class="cp">{</span>
+</span></span><span class="l"><span style="--i:6">    <span class="ck cg">ghost</span> <span class="ct">Value</span> <span class="cp">=</span> <span class="cl"><span class="cp">{</span> <span class="ct">ℕ</span> <span class="cp">}</span></span><span class="cp">;</span>
+</span></span><span class="l"><span style="--i:6">    <span class="ck cg">ghost</span> <span class="ct">Even</span> <span class="cp">=</span> <span class="cl"><span class="cp">{</span> <span class="ck">λ</span> n<span class="cp">.</span> n <span class="cp">}</span></span><span class="cp">;</span>
+</span></span><span class="l"><span style="--i:2"><span class="cp">}</span>
+</span></span></code></pre></figure><p class="note">من ينشئ <code class="nb">Even</code> أو يغيّره يبرهن القاعدة، والجميع يعتمد عليها. يوضح النموذج أن العقود لا ترى إلا عدداً.</p></section></div></section>
+<section class="group" id="say-it" aria-labelledby="g-say-it"><p class="name" id="g-say-it">صِفه</p><div class="cols"><section class="block" id="what-a-contract-sees"><header><h2>ما يراه العقد</h2><a href="../learn/index.html#values-in-clauses" aria-label="الدرس: ما يراه العقد">الدرس</a></header><dl class="rows"><div><dt><code><span class="ct">u8</span></code> <code><span class="ct">u32</span></code> <code><span class="ct">usize</span></code></dt><dd>ℕ، الأعداد من 0 فصاعداً. انتبه: <code class="nb">3 - 5</code> يساوي 0.</dd></div><div><dt><code><span class="ct">i32</span></code> <code><span class="ct">i64</span></code></dt><dd>ℤ، برموزها الخاصة: <code class="nb">x &lt;ℤ pos 100</code> و<code class="nb">x +ℤ pos 1</code>.</dd></div><div><dt><code><span class="ct">bool</span></code></dt><dd>Bool، وهي قيمة. اكتب <code class="nb">result ≡ true</code>.</dd></div><div><dt><code><span class="ct">Vec</span><span class="cp">&lt;</span><span class="ct">T</span><span class="cp">&gt;</span></code> <code><span class="cp">[</span><span class="ct">T</span><span class="cp">;</span> <span class="cp"><span class="cd">4</span>]</span></code> <code><span class="cp">&amp;[</span><span class="ct">T</span><span class="cp">]</span></code></dt><dd>قائمة. ومع <code class="nb">&amp;</code> أضف <code class="nb">.now</code>.</dd></div><div><dt><code><span class="ct">String</span></code> <code><span class="cp">&amp;</span><span class="ct">str</span></code></dt><dd>قائمة من بايتاتها. ومع <code class="nb">&amp;</code> أضف <code class="nb">.now</code>.</dd></div><div><dt><code><span class="nb"><span class="cp">(</span>A<span class="cp">,</span> B<span class="cp">)</span></span></code></dt><dd>زوج، له <code class="nb">.0</code> و<code class="nb">.1</code>.</dd></div><div><dt><code><span class="ct">Box</span><span class="cp">&lt;</span><span class="ct">T</span><span class="cp">&gt;</span></code></dt><dd>مجرد T.</dd></div></dl></section>
+<section class="block" id="saying-it-in-logic"><header><h2>التعبير بالمنطق</h2><a href="../learn/index.html#propositions" aria-label="الدرس: التعبير بالمنطق">الدرس</a></header><dl class="rows"><div><dt><code>a <span class="cm">≡</span> b</code></dt><dd>متساويان.</dd></div><div><dt><code>a <span class="cm">≢</span> b</code></dt><dd>غير متساويين.</dd></div><div><dt><code>a <span class="cp">&lt;</span> b</code> <code>a <span class="cm">≤</span> b</code></dt><dd>أصغر من. على الأكثر. ولـ «على الأقل» اعكسها: <code class="nb">b ≤ a</code>.</dd></div><div><dt><code>A <span class="cm big">×</span> B</code></dt><dd>A وB.</dd></div><div><dt><code>A <span class="cm">⊎</span> B</code></dt><dd>A أو B.</dd></div><div><dt><code>A <span class="cm">→</span> B</code></dt><dd>إذا كان A، فإن B.</dd></div><div><dt><code><span class="cm big">¬</span> A</code></dt><dd>A خاطئة.</dd></div><div><dt><code><span class="nb"><span class="cp">(</span>i <span class="cp">:</span> <span class="ct">ℕ</span><span class="cp">)</span></span> <span class="cm">→</span> P</code></dt><dd>P صحيحة لكل عدد i.</dd></div><div><dt><code><span class="nb"><span class="cp">(</span>i <span class="cp">:</span> <span class="ct">ℕ</span><span class="cp">)</span></span> <span class="cm big">×</span> P</code></dt><dd>يوجد عدد i تكون له P صحيحة.</dd></div><div><dt><code><span class="cm">⊤</span></code> <code><span class="cm">⊥</span></code></dt><dd>صحيحة دائماً. خاطئة دائماً.</dd></div></dl></section>
+<section class="block" id="antt-the-language-of-specs"><header><h2>AnTT، لغة المواصفات</h2><a href="../learn/index.html#antt-basics" aria-label="الدرس: AnTT، لغة المواصفات">الدرس</a></header><dl class="rows"><div><dt><code>f x y</code></dt><dd>يستدعي f مع x وy دون فواصل.</dd></div><div><dt><code>max <span class="nb"><span class="cp">(</span>a <span class="cp">+</span> <span class="cp"><span class="cd">1</span>)</span></span> b</code></dt><dd>المدخلات الأطول توضع بين قوسين.</dd></div><div><dt><code>a <span class="cp">+</span> b</code></dt><dd>المسافات مهمة. <code class="nb">a+b</code> اسم واحد.</dd></div><div><dt><code><span class="ck">λ</span> n<span class="cp">.</span> n <span class="cp">+</span> <span class="cp"><span class="cd">1</span></span></code></dt><dd>دالة صغيرة بلا اسم.</dd></div><div><dt><code>cond test a b</code></dt><dd>a إذا صح الشرط، وإلا b.</dd></div><div><dt><code>ltb a b</code> <code>leb</code> <code>eqb</code></dt><dd>أصغر من، وعلى الأكثر، ويساوي، بقيمة Bool.</dd></div><div><dt><code>x <span class="cm">∷</span> rest</code></dt><dd>قائمة تبدأ بـ x.</dd></div><div><dt><code>xs <span class="cp">++</span> <span class="cp">[</span> x <span class="cp">]</span></code></dt><dd>تضم قائمتين. انتبه للمسافات في <code class="nb">[ x ]</code>.</dd></div><div class="wide"><dt><code><span class="ck">elim</span> c <span class="cp">[</span> true <span class="cm">↦</span> a <span class="nb"><span class="cp">|</span> false <span class="cm">↦</span> b <span class="cp">]</span></span></code></dt><dd>تفحص كل حالة، مثل <code class="nb">match</code>.</dd></div><div class="wide"><dt><code><span class="ck">abbrev</span> <span class="ck">pub</span> <span class="cf">f</span> <span class="cp">:</span> <span class="ct">ℕ</span> <span class="cm">→</span> <span class="ct">ℕ</span></code></dt><dd>تبدأ تعريفاً تستخدمه العقود ويمكن للبراهين النظر داخله.</dd></div><div class="wide"><dt><code><span class="ck">from</span> A <span class="ck">use</span> b<span class="cp">,</span> c</code></dt><dd>الاستيراد. في ملف <code class="nb">.antt</code> تحتاج حتى ℕ إلى استيراد.</dd></div><div class="wide"><dt><code><span class="ck cg">ghost</span> <span class="nb"><span class="cp">{</span> <span class="ck">from</span> A <span class="ck">use</span> b <span class="cp">};</span></span></code></dt><dd>الاستيراد في ملف <code class="nb">.rt</code>.</dd></div><div class="wide"><dt><code><span class="ck">from</span> <span class="ct">Prim</span><span class="cp">.</span><span class="ct">Native</span><span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> <span class="ct">ℕ</span><span class="cp">,</span> <span class="cp">◌+◌,</span> <span class="cm">◌≤◌</span></code></dt><dd>الأعداد وعلاماتها. تشير <code class="nb">◌</code> إلى موضع المدخل.</dd></div><div class="wide"><dt><code><span class="ck">from</span> native<span class="cp">.</span><span class="ct">List</span> <span class="ck">use</span> length</code></dt><dd>ليس من <code class="nb">std.List</code>، لأن تلك لا تناسب العقود.</dd></div></dl></section>
+<section class="block" id="signs-to-copy"><header><h2>رموز للنسخ</h2><a href="../learn/index.html#antt-basics" aria-label="الدرس: رموز للنسخ">الدرس</a></header><ul class="signs"><li><button type="button"><b>≡</b>يساوي</button></li><li><button type="button"><b>≢</b>لا يساوي</button></li><li><button type="button"><b>≤</b>على الأكثر</button></li><li><button type="button"><b>→</b>إذا، إلى</button></li><li><button type="button"><b>×</b>و</button></li><li><button type="button"><b>⊎</b>أو</button></li><li><button type="button"><b>¬</b>ليس</button></li><li><button type="button"><b>λ</b>لامدا</button></li><li><button type="button"><b>∷</b>في الأول</button></li><li><button type="button"><b>↦</b>يعطي</button></li><li><button type="button"><b>⊤</b>دائماً</button></li><li><button type="button"><b>⊥</b>أبداً</button></li><li><button type="button"><b>ℕ</b>طبيعي</button></li><li><button type="button"><b>ℤ</b>صحيح</button></li><li><button type="button"><b>◌</b>مدخل</button></li><li><button type="button"><b>⦃ ⦄</b>نسخة</button></li><li><button type="button"><b>« »</b>اسم</button></li><li><button type="button"><b><span class="el">𝓁</span></b>مستوى</button></li><li><button type="button"><b>∙</b>سلسلة</button></li></ul></section></div></section>
+<section class="group" id="prove-it" aria-labelledby="g-prove-it"><p class="name" id="g-prove-it">برهنه</p><div class="cols"><section class="block" id="rattle-asks-for-a-proof-here"><header><h2>هنا تطلب Rattle برهاناً</h2><a href="../learn/index.html#every-plus" aria-label="الدرس: هنا تطلب Rattle برهاناً">الدرس</a></header><dl class="rows"><div><dt><code>a <span class="cp">+</span> b</code> <code>a <span class="cp">-</span> b</code> <code>a <span class="cp">*</span> b</code></dt><dd>يتسع الناتج في النوع بلا فيضان. والأمر نفسه مع <code class="nb">-a</code>.</dd></div><div><dt><code>a <span class="cp">/</span> b</code> <code>a <span class="cp">%</span> b</code></dt><dd>b ليس صفراً، وناتج <code class="nb">a / b</code> يتسع في النوع.</dd></div><div><dt><code>a <span class="cp">&lt;&lt;</span> n</code> <code>a <span class="cp">&gt;&gt;</span> n</code></dt><dd>n لا يقل عن 0 وأصغر من عدد البتات في a.</dd></div><div><dt><code>a<span class="cp">[</span>i<span class="cp">]</span></code></dt><dd>i داخل حدود القائمة.</dd></div><div><dt><code><span class="cp">&amp;</span>a<span class="cp">[</span>i<span class="cp">..</span>j<span class="cp">]</span></code></dt><dd>النطاق كله بالداخل. وفي النص لا يقطع حرفاً من منتصفه.</dd></div><div><dt><code>n <span class="ck">as</span> <span class="ct">u8</span></code></dt><dd>يتسع n في النوع الجديد.</dd></div><div><dt><code>x <span class="cp">+</span> y</code></dt><dd>مع <code class="nb">f64</code> أو <code class="nb">f32</code>: الناتج ليس NaN أي «ليس عدداً».</dd></div></dl><p class="note">قد لا يتسع؟ اطلبه من المستدعي عبر <code class="nb">requires</code>، أو اختبر بـ <code class="nb">a.checked_add(b)</code>، أو التفّ عند 0 بـ <code class="nb">a.wrapping_add(b)</code>، أو اختر نوعاً أكبر. مع <code class="nb">#![dialect(Rust)]</code> لا يوجد برهان هنا: الجمع الزائد أو الفهرس الخاطئ يوقف البرنامج.</p></section>
+<section class="block" id="tactics"><header><h2>التكتيكات</h2><a href="../learn/index.html#which-tactic" aria-label="الدرس: التكتيكات">الدرس</a></header><dl class="rows"><div><dt><code>refl</code></dt><dd>الطرفان متماثلان بعد تبسيطهما.</dd></div><div><dt><code>omega</code></dt><dd>الجمع والطرح والمقارنات. جرّبه أولاً.</dd></div><div><dt><code>grind</code></dt><dd>حساب ممزوج بمعادلات وحالات. جرّبه تالياً.</dd></div><div><dt><code>grind_qf</code></dt><dd>كود فيه تفرّعات. أسرع من <code class="nb">grind</code>، لكن أعطِ التمهيدية مدخلاتها: <code class="nb">grind_qf (lemma x)</code>.</dd></div><div><dt><code>rw lemma</code></dt><dd>يستبدل أحد طرفي معادلة بالطرف الآخر.</dd></div><div><dt><code>simp <span class="nb"><span class="cp">(</span>a<span class="cp">,</span> b<span class="cp">)</span></span></code></dt><dd>يستبدل بـ a وb مراراً حتى لا يتغير شيء.</dd></div><div><dt><code>omega <span class="nb"><span class="cp">(</span>a<span class="cp">,</span> b<span class="cp">)</span></span></code></dt><dd>نفس <code class="nb">omega</code> مع a وb كحقيقتين إضافيتين.</dd></div><div><dt><code><span class="cp">?</span></code></dt><dd>فجوة. يطبع البناء ما ينقص في هذا الموضع.</dd></div></dl></section>
+<section class="block" id="a-loop-and-its-invariant"><header><h2>حلقة وثابتها</h2><a href="../learn/index.html#count-loop" aria-label="الدرس: حلقة وثابتها">الدرس</a></header><figure><figcaption><span id="file4">specs/Lib.antt، بعد عبارات الاستيراد</span><button type="button" class="copy" aria-describedby="file4">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">abbrev</span> <span class="ck">pub</span> <span class="cf">above</span> <span class="cp">:</span> <span class="ct">ℕ</span> <span class="cm">→</span> <span class="ct">List</span> <span class="ct">ℕ</span> <span class="cm">→</span> <span class="ct">ℕ</span>
+</span></span><span class="l"><span style="--i:2"><span class="cf">above</span> _ <span class="cp">[]</span> <span class="cp">=</span> <span class="cp"><span class="cd">0</span></span>
+</span></span><span class="l"><span style="--i:2"><span class="cf">above</span> limit <span class="cp">(</span>x <span class="cm">∷</span> rest<span class="cp">)</span> <span class="cp">=</span> cond <span class="cp">(</span>ltb limit x<span class="cp">)</span> <span class="cp"><span class="cd">1</span></span> <span class="cp"><span class="cd">0</span></span> <span class="cp">+</span> above limit rest
+</span></span></code></pre></figure><figure><figcaption><span id="file5">src/lib.rt</span><button type="button" class="copy" aria-describedby="file5">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ca">#[total]</span>
+</span></span><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">count_above</span><span class="cp">(</span>readings<span class="cp">:</span> <span class="cp">&amp;[</span><span class="ct">u32</span><span class="cp">],</span> limit<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="nb"><span class="cp">-&gt;</span> <span class="ct">usize</span></span>
+</span></span><span class="l"><span style="--i:6">    <span class="ck cg">ensures</span> <span class="cl"><span class="cp">{</span> result <span class="cm">≡</span> specs<span class="cp">.</span>above limit readings<span class="cp">.</span>now <span class="cp">}</span></span>
+</span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
+</span></span><span class="l"><span style="--i:6">    <span class="ck">let</span> <span class="ck">mut</span> count <span class="cp">=</span> <span class="cp"><span class="cd">0</span>;</span>
+</span></span><span class="l"><span style="--i:6">    <span class="ck">for</span> <span class="cp">&amp;</span>x <span class="ck">in</span> readings <span class="cp">{</span>
+</span></span><span class="l"><span style="--i:10">        <span class="ck">if</span> x <span class="cp">&gt;</span> limit <span class="cp">{</span>
+</span></span><span class="l"><span style="--i:14">            count <span class="cp">+=</span> <span class="cp"><span class="cd">1</span>;</span>
+</span></span><span class="l"><span style="--i:10">        <span class="cp">}</span>
+</span></span><span class="l"><span style="--i:6">    <span class="cp">}</span>
+</span></span><span class="l"><span style="--i:6">    count
+</span></span><span class="l"><span style="--i:2"><span class="cp">}</span>
+</span></span></code></pre></figure><figure><figcaption><span id="file6">proofs/Invariants.antt</span><button type="button" class="copy" aria-describedby="file6">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">RattleGenerated</span><span class="cp">.</span><span class="ct">Prelude</span> <span class="ck">use</span> <span class="ct">ThisTarget</span>
+</span></span><span class="l"><span style="--i:2"><span class="ck">mod</span> invariants <span class="cp">⦃</span>this_target <span class="cp">:</span> <span class="ct">ThisTarget</span><span class="cp">⦄</span> <span class="ck">where</span>
+</span></span><span class="l"><span style="--i:2">
+</span></span><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Rattle</span><span class="cp">.</span>spikes<span class="cp">.</span>crate<span class="cp">.</span>given <span class="ck">use</span> <span class="nb">count_above-given</span>
+</span></span><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Rattle</span><span class="cp">.</span>spikes<span class="cp">.</span>specs <span class="ck">use</span> above
+</span></span><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Prim</span><span class="cp">.</span><span class="ct">Native</span><span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> <span class="ct">ℕ</span><span class="cp">,</span> <span class="cp">◌+◌,</span> <span class="cp">◌-◌,</span> <span class="cm">◌≤◌</span>
+</span></span><span class="l"><span style="--i:2"><span class="ck">from</span> native<span class="cp">.</span><span class="ct">List</span> <span class="ck">use</span> length<span class="cp">,</span> take
+</span></span><span class="l"><span style="--i:2"><span class="ck">from</span> std<span class="cp">.</span><span class="ct">Path</span> <span class="ck">use</span> <span class="cm">◌≡◌</span>
+</span></span><span class="l"><span style="--i:2">
+</span></span><span class="l"><span style="--i:2"><span class="ck">abbrev</span> <span class="ck">pub</span> <span class="cf">count_above</span> <span class="cp">{</span><span class="el">𝓁</span><span class="cp">}</span> <span class="cp">:</span> <span class="nb">count_above-given</span> <span class="nb"><span class="cp">{</span><span class="el">𝓁</span><span class="cp">,</span> _<span class="cp">}</span></span>
+</span></span><span class="l"><span style="--i:2"><span class="cf">count_above</span> <span class="cp">=</span> <span class="ck">record</span> <span class="cp">{</span>
+</span></span><span class="l"><span style="--i:4">  <span class="nb">loop-x</span> <span class="cp">=</span> <span class="ck">λ</span> now<span class="cp">.</span> <span class="w"><span class="cp">(</span>now<span class="cp">.</span>count <span class="cp">+</span> above now<span class="cp">.</span>limit now<span class="cp">.</span><span class="nb">x-iterator</span></span> <span class="w"><span class="cm">≡</span> above now<span class="cp">.</span>limit now<span class="cp">.</span>readings<span class="cp">.</span>now<span class="cp">)</span></span> <span class="w"><span class="cm big">×</span> <span class="cp">(</span>now<span class="cp">.</span>count <span class="cp">+</span> length now<span class="cp">.</span><span class="nb">x-iterator</span></span> <span class="w"><span class="cm">≤</span> length now<span class="cp">.</span>readings<span class="cp">.</span>now<span class="cp">);</span></span>
+</span></span><span class="l"><span style="--i:2"><span class="cp">}</span>
+</span></span></code></pre></figure><p class="note"><span class="scr" hidden>بالكلمات: العدد حتى الآن، زائد العدد في بقية القائمة، يساوي العدد الكلي، ولا يتجاوز <code class="nb">count</code> طول القائمة أبداً. </span>ضع اسم حزمتك مكان <code class="nb">spikes</code>. تُسمّى حلقة <code class="nb">for</code> باسم متغيرها، فـ <code class="nb">x</code> تعطي <code class="nb">loop-x</code>، و<code class="nb">x-iterator</code> هو ما بقي من القائمة.</p><figure><figcaption><span id="file7">حلقة while يجب أن تنتهي</span><button type="button" class="copy" aria-describedby="file7">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="nb">loop-i-measure</span> <span class="cp">=</span> <span class="ck">λ</span> now<span class="cp">.</span> length now<span class="cp">.</span>items <span class="cp">-</span> now<span class="cp">.</span>i<span class="cp">;</span>
+</span></span></code></pre></figure><p class="note">يوضع هذا داخل نفس <code class="nb">record { … }</code> بعد ثابت الحلقة. وهو عدد يتناقص. تُسمّى الحلقة باسم أول متغير في شرطها. في هذا السطر يُكتب <code class="nb">&amp;</code> ببساطة <code class="nb">now.items</code> لا <code class="nb">now.items.now</code>.</p></section></div></section>
+<section class="group" id="build-it" aria-labelledby="g-build-it"><p class="name" id="g-build-it">ابنِه</p><div class="cols"><section class="block" id="files-of-a-project"><header><h2>ملفات المشروع</h2><a href="../learn/index.html#new-project" aria-label="الدرس: ملفات المشروع">الدرس</a></header><dl class="rows path"><div><dt><code>src/<wbr>main.rt</code></dt><dd>البرنامج وعقوده. والمكتبة تستخدم <code class="nb">src/lib.rt</code>.</dd></div><div><dt><code>specs/<wbr>Lib.antt</code></dt><dd>التعريفات التي تستخدمها العقود.</dd></div><div><dt><code>proofs/<wbr>Lib.antt</code></dt><dd>البراهين.</dd></div><div><dt><code>proofs/<wbr>Invariants.antt</code></dt><dd>ما يبقى صحيحاً في كل حلقة.</dd></div><div><dt><code>BUILD.bazel</code></dt><dd>اسم الحزمة وما تحتاج إليه. وتستخدم المكتبة <code class="nb">rattle_library</code>.</dd></div><div><dt><code>MODULE.bazel</code></dt><dd>أين توجد Rattle. ملف واحد للمشروع كله في مجلده الرئيسي.</dd></div><div><dt><code>.bazelversion</code></dt><dd>إصدار Bazel الصحيح. انسخه من مجلد Rattle.</dd></div></dl><figure><figcaption><span id="file9">BUILD.bazel</span><button type="button" class="copy" aria-describedby="file9">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck cf">load</span><span class="cp">(</span><span class="cs">"@rattle//bazel:rules.bzl"</span><span class="cp">,</span> <span class="cs">"rattle_binary"</span><span class="cp">)</span>
+</span></span><span class="l"><span style="--i:2">
+</span></span><span class="l"><span style="--i:2"><span class="cf">rattle_binary</span><span class="cp">(</span>
+</span></span><span class="l"><span style="--i:6">    name <span class="cp">=</span> <span class="cs">"program"</span><span class="cp">,</span>
+</span></span><span class="l"><span style="--i:6">    deps <span class="cp">=</span> <span class="cp">[</span><span class="cs">"@rattle//library/std"</span><span class="cp">],</span>
+</span></span><span class="l"><span style="--i:2"><span class="cp">)</span>
+</span></span></code></pre></figure></section>
+<section class="block" id="commands"><header><h2>الأوامر</h2><a href="../learn/index.html#daily-commands" aria-label="الدرس: الأوامر">الدرس</a></header><dl class="rows tall"><div><dt><code><span class="cf">bazel</span> run <span class="cp">//</span>PACKAGE<span class="cp">:</span>NAME<span class="cp">.</span>dev</code></dt><dd>أثناء العمل. يعرض الأهداف التي لا تزال مفتوحة.</dd></div><div><dt><code><span class="cf">bazel</span> run <span class="cp">//</span>PACKAGE<span class="cp">:</span>NAME<span class="cp">.</span>dev <span class="cp">--</span> <span class="nb cd"><span class="cp">--</span>only</span> PREFIX</code></dt><dd>الدوال التي تبدأ أسماؤها بـ PREFIX فقط.</dd></div><div><dt><code><span class="cf">bazel</span> run <span class="cp">//</span>PACKAGE<span class="cp">:</span>NAME<span class="cp">.</span>tests<span class="cp">.</span>dev</code></dt><dd>نظرة سريعة على دوال <code class="nb">#[test]</code>. ليس الفحص الحقيقي.</dd></div><div><dt><code><span class="cf">bazel</span> build <span class="cp">//</span>PACKAGE<span class="cp">:</span>NAME</code></dt><dd>الفحص الحقيقي. أوامر <code class="nb">.dev</code> لا تُحتسب.</dd></div><div><dt><code><span class="cf">bazel</span> run <span class="cp">//</span>PACKAGE<span class="cp">:</span>NAME</code></dt><dd>الفحص الحقيقي، ثم تشغيل البرنامج.</dd></div><div><dt><code><span class="cf">bazel</span> test <span class="cp">//</span>PACKAGE<span class="cp">:</span>TEST</code></dt><dd>يشغّل دوال <code class="nb">#[test]</code>. TEST هو اسم قاعدة <code class="nb">rattle_test</code> في BUILD.bazel.</dd></div><div><dt><code><span class="cf">rattle</span> build <span class="nb cd"><span class="cp">--</span>unproved</span> <span class="cp">…</span></code></dt><dd>يتخطّى كل البراهين، فلا ضمانات إطلاقاً. يتطلب خيارات إضافية في ملف README الخاص بـ Rattle.</dd></div></dl></section>
+<section class="block" id="when-it-doesnt-work"><header><h2>عندما لا ينجح الأمر</h2><a href="../learn/index.html#error-table" aria-label="الدرس: عندما لا ينجح الأمر">الدرس</a></header><dl class="rows tall plain"><div><dt><code>result <span class="cm">≡</span> specs<span class="cp">.</span>f a</code></dt><dd>يبدو الهدف سهلاً لكنه يبقى مفتوحاً: اكتب <code class="nb">abbrev pub f</code> لتتمكن البراهين من النظر داخله.</dd></div><div><dt><code><span class="nb">loop-i</span> is not a field</code></dt><dd>للحلقة اسم آخر. تُظهره الأهداف المطبوعة.</dd></div><div><dt><code>expected type <span class="ct">ℕ</span><span class="cp">,</span> but this has type <span class="ct">ℤ</span></code></dt><dd>خُلطت أعداد موقعة بغير موقعة. استخدم <code class="nb">&lt;ℤ</code> و<code class="nb">+ℤ</code> و<code class="nb">pos 5</code>.</dd></div><div><dt><code>expected type <span class="ct">Type</span> <span class="cp">?</span>ℓ0<span class="cp">,</span> but this has type <span class="ct">Bool</span></code></dt><dd>اكتب <code class="nb">b ≡ true</code> وليس <code class="nb">b</code> وحدها.</dd></div><div><dt><code>a value that can<span class="cp">'</span>t be dropped is lost here</code></dt><dd>أضف <code class="nb">#[derive(Drop)]</code> إلى النوع، أو <code class="nb">T: Drop</code>.</dd></div><div><dt><code>mark the function <span class="ca">#[unconfined]</span></code></dt><dd>أنت تطبع شيئاً. أضف العلامة وأبقِ الوعود في دالة أخرى.</dd></div><div><dt><code>omega<span class="cp">:</span> the goal does not follow <span class="ck">from</span> what it read</code></dt><dd>تنقص حقيقة، أو الأمر يتجاوز الحساب. اقرأ القيم المطبوعة أو جرّب <code class="nb">grind</code>.</dd></div></dl><p class="note">لم يُعثر على اسم؟ غالباً ينقص الاستيراد. هل بقي هدف حول قائمة مفتوحاً بعد push؟ اكتب هذه الأسطر بدلاً من سطر <code class="nb">default_tactic</code>:</p><figure><figcaption><span id="file10">proofs/Lib.antt</span><button type="button" class="copy" aria-describedby="file10">نسخ</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Rattle</span><span class="cp">.</span>core<span class="cp">.</span>specs<span class="cp">.</span><span class="ct">Lemmas</span><span class="cp">.</span><span class="ct">Auto</span> <span class="ck">use</span> auto
+</span></span><span class="l"><span style="--i:2"><span class="ck">from</span> std<span class="cp">.</span><span class="ct">List</span> <span class="ck">use</span> <span class="nb">append-nil</span><span class="cp">,</span> append_assoc
+</span></span><span class="l"><span style="--i:2">
+</span></span><span class="l"><span style="--i:2"><span class="ck">pub</span> ruleset <span class="cf">default_tactic</span> <span class="cp">=</span> <span class="cp">(</span>auto<span class="cp">,</span> <span class="nb">append-nil</span><span class="cp">,</span> append_assoc<span class="cp">)</span>
+</span></span></code></pre></figure></section>
+<section class="block" id="before-you-call-it-done"><header><h2>قبل أن تعدّه منتهياً</h2><a href="../learn/index.html#weak-contracts" aria-label="الدرس: قبل أن تعدّه منتهياً">الدرس</a></header><ul class="check"><li>لكل نوع من النتائج وعد.</li><li>كل ما يتغير موصوف، وكذلك ما يبقى كما هو.</li><li>لا يوجد شرط <code class="nb">requires</code> مستحيل.</li><li>توجد علامة <code class="nb">#[total]</code> إن كان يجب أن ينتهي.</li><li>إذا أفسدت الكود عمداً، يفشل البناء.</li><li>ينتهي <code class="nb">bazel build</code> برمز خروج 0.</li></ul></section></div></section>
+<p class="credit">المقاطع البرمجية الأطول مأخوذة من <a href="https://github.com/anthropics/rattle">المستودع الرسمي</a>. Copyright 2026 Anthropic PBC, <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/LICENSE">Apache License 2.0</a>. غير رسمي: لم تصنع Anthropic هذه الورقة ولم تراجعها.</p>
+</main>
+</div>
+</div>
+<footer class="end">
+<p>هذا الموقع غير رسمي. لم تصنعه Anthropic ولم تراجعه. Rattle جديدة تماماً، ولا يزال نحو عقودها يتغير.</p>
+<p>المقاطع البرمجية الأطول مأخوذة من <a href="https://github.com/anthropics/rattle">المستودع الرسمي</a>. Copyright 2026 Anthropic PBC, <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/LICENSE">Apache License 2.0</a>.</p>
+<p class="start"><a href="../index.html">العودة إلى صفحة البداية</a></p><nav class="languages" aria-label="اللغات"><a lang="en" hreflang="en" dir="ltr" href="../../cheatsheet/index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../../nl/cheatsheet/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/cheatsheet/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/cheatsheet/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/cheatsheet/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../../ru/cheatsheet/index.html">Русский</a> <span lang="ar" dir="rtl" aria-current="true">العربية</span> <a lang="fa" hreflang="fa" dir="rtl" href="../../fa/cheatsheet/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/cheatsheet/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/cheatsheet/index.html">日本語</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/cheatsheet/index.html">简体中文</a></nav>
+</footer>
+<p class="sr" role="status" id="say"></p>
+<script>
+'use strict';
+{
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+found: ((n) =>
+      plural('ar', n, {
+        zero: `${n} أجزاء`,
+        one: 'جزء واحد',
+        two: 'جزءان، الأقرب أولاً',
+        few: `${n} أجزاء، الأقرب أولاً`,
+        many: `${n} جزءاً، الأقرب أولاً`,
+        other: `${n} جزء، الأقرب أولاً`,
+      })),
+foundAloud: ((n) =>
+      plural('ar', n, {
+        zero: `وُجد في ${n} أجزاء.`,
+        one: 'وُجد في جزء واحد.',
+        two: 'وُجد في جزءين.',
+        few: `وُجد في ${n} أجزاء.`,
+        many: `وُجد في ${n} جزءاً.`,
+        other: `وُجد في ${n} جزء.`,
+      })),
+closestAloud: ((n) =>
+      plural('ar', n, {
+        zero: `لا شيء هنا يضم كل هذه الكلمات. الأقرب: ${n} أجزاء.`,
+        one: 'لا شيء هنا يضم كل هذه الكلمات. الأقرب: جزء واحد.',
+        two: 'لا شيء هنا يضم كل هذه الكلمات. الأقرب: جزءان.',
+        few: `لا شيء هنا يضم كل هذه الكلمات. الأقرب: ${n} أجزاء.`,
+        many: `لا شيء هنا يضم كل هذه الكلمات. الأقرب: ${n} جزءاً.`,
+        other: `لا شيء هنا يضم كل هذه الكلمات. الأقرب: ${n} جزء.`,
+      })),
+nothing: ((asked) => `لا شيء هنا حول «${asked}». جرّب كلمة واحدة مثل حلقة، أو اختر جزءاً من القائمة.`),
+copied: "نُسخ",
+selectIt: "حدّده للنسخ",
+copiedSign: ((sign) => `تم نسخ ${sign}`),
+cannotCopy: "لا يسمح هذا المتصفح للصفحة بالنسخ. حدّد النص بنفسك.",
+copy: "نسخ",
+moreFiles: "ملفات أخرى للمشروع",
+search: {
+small: "ال في من إلى على عن مع هو هي هم أنا نحن أنت أنتم كيف ما ماذا أين متى لماذا هل من الذي التي هذا هذه ذلك تلك هناك فضلك لو سمحت",
+soft: "؟ ? لـ إذا أو و بـ استخدام أستخدم أحتاج أريد أجعل أكتب أنشئ أقل أعرض لدي أضع كم كثير شيء أشياء أعرف أتعلم يعني يعمل مثال rattle طريقة",
+optional: "لا ليس لم لن",
+failing: {
+lists: [["لا", "لم", "لن", "ليس", "ليست", "غير", "ما", "عجز", "توقف", "تعذّر", "يرفض", "ترفض", "مشكلة في", "فشل في"], ["يعمل", "تعمل", "يشتغل", "تشتغل", "يُصرّف", "تُصرّف", "يبني", "تبني", "ينجح", "تنجح", "يمر", "تمر", "يعملان", "يعملون"]],
+means: "فشل"
+},
+endings: "ات ون ين ان ها هم هن ي ه ة",
+stem: 3
+},
+hiddenWords: {
+"one-function-three-files": {
+first: "",
+also: "مثال أمثلة مرحبا بالعالم hello world أول بسيط مبتدئ أساسيات ابدأ معاً مواصفة مواصفات برهان max أكبر",
+rows: []
+},
+promises: {
+first: "",
+also: "عقد عقود وعد وعود بند بنود مواصفة مواصفات ضمان شرط مسبق شرط لاحق تحقق",
+rows: ["شرط مسبق قبل مدخل معامل", "شرط لاحق بعد مخرج إرجاع نتيجة", "", "ذعر panic انهيار توقف", "تنتهي توقف إنهاء انتهاء", "متغير معامل شبح", "تأكيد assert حقيقة خطوة"]
+},
+"marks-above-a-function": {
+first: "",
+also: "علامة علامات سمة سمات وسم تعليق توضيحي",
+rows: ["", "ذعر panic انهيار آمن", "انتهاء توقف لا نهائي للأبد", "طباعة إخراج إدخال ملفات io مرحبا", "", "", "إتلاف تحرير ذاكرة حذف غير مستخدم"]
+},
+"names-in-a-contract": {
+first: "",
+also: "اسم أسماء متغير متغيرات قيمة قيم",
+rows: ["إرجاع عودة ناتج مخرج", "", "مرجع مؤشر استعارة مستعار", "قديم قبل سابق أول متغير مرجع استعارة", "جديد بعد متغير مرجع استعارة", "طول len حجم عدد كم عناصر متجه مصفوفة شريحة", "", "ثابت const", "محجوز كلمة مفتاحية اقتباس"]
+},
+"what-a-contract-sees": {
+first: "",
+also: "نوع أنواع عدد أعداد صحيح صحيحة تحويل",
+rows: ["صحيح غير موقع طبيعي طرح سالب", "صحيح موقع سالب طرح", "منطقي صح خطأ", "مصفوفة متجه شريحة قائمة قوائم عنصر عناصر", "نص نصوص سلسلة أحرف", "زوج صف tuple", "مؤشر كومة heap"]
+},
+"saying-it-in-logic": {
+first: "",
+also: "منطق صيغة صيغ عبارة رياضيات",
+rows: ["== = === يساوي متساوي تساوي", "!= <> /= مختلف لا يساوي عدم تساوي", "<= >= > < أصغر أكبر أكثر أقل مقارنة بين عدد أعداد", "&& و كلاهما عطف", "|| أو فصل", "=> -> إذا يستلزم اقتضاء عندما", "! ليس نفي لا", "لكل جميع كل عنصر عناصر مكمم forall", "يوجد بعض عنصر عناصر مكمم exists", ""]
+},
+"antt-the-language-of-specs": {
+first: "",
+also: "مواصفة مواصفات نحو لغة",
+rows: ["استدعاء تطبيق معامل معاملات دالة", "", "", "لامدا مجهولة إغلاق", "إذا وإلا شرط if else", "مقارنة أصغر عدد أعداد", ":: رأس أول ذيل cons", "ضم دمج إضافة دفع نهاية append", "=> حالات نمط if", "تعريف دالة", "استيراد import", "استيراد import", "استيراد جمع", "استيراد طول حجم"]
+},
+"rattle-asks-for-a-proof-here": {
+first: "برهان براهين برهنة إثبات",
+also: "فيضان overflow ذعر انهيار عدد أعداد تلقائي التزام التزامات هدف أهداف",
+rows: ["فيضان overflow أكبر جمع طرح ضرب حساب مجموع", "قسمة مقسوم باقي صفر", "إزاحة shift بتات", "فهرس فهرسة خارج الحدود مصفوفة شريحة عنصر", "نطاق شريحة جزء خارج الحدود", "تحويل cast نوع", "عشري فاصلة عائمة float"]
+},
+tactics: {
+first: "برهان براهين برهنة إثبات",
+also: "تكتيك حل تلقائي هدف أهداف تمهيدية lemma",
+rows: ["انعكاسية", "برهان حساب خطي عدد أعداد متباينة", "", "", "إعادة كتابة استبدال تعويض", "تبسيط إعادة كتابة", "", "فجوة فجوات hole ناقص عالق"]
+},
+"a-loop-and-its-invariant": {
+first: "",
+also: "حلقة حلقات loop loops ثابت ثوابت for while تكرار مكرر برهان إثبات مقياس ينتهي انتهاء عداد عد",
+rows: []
+},
+"a-type-with-a-rule": {
+first: "",
+also: "بنية struct صنف كائن تعداد بيانات حقل حقول ثابت ثوابت نموذج أنواع",
+rows: []
+},
+"files-of-a-project": {
+first: "أين أضع مكان",
+also: "ملف ملفات مجلد مجلدات مشروع مشاريع تثبيت إعداد بدء إنشاء جديد تهيئة تنزيل إصدار اعتمادية مكتبة حزمة crate bazel بنية",
+rows: ["", "", "", "", "", "", ""]
+},
+commands: {
+first: "",
+also: "أمر أوامر تشغيل بناء تصريف مصرّف اختبار اختبارات فحص طرفية cargo تحقق bazel",
+rows: ["", "", "", "", "", "", ""]
+},
+"when-it-doesnt-work": {
+first: "",
+also: "خطأ أخطاء رسالة رسائل فشل يفشل إصلاح مشكلة مشكلات معطل خاطئ مساعدة عالق تنقيح bug تحذير بناء",
+rows: ["", "", "", "", "", "", ""]
+},
+"before-you-call-it-done": {
+first: "",
+also: "قائمة فحص تحقق انتهاء جاهز مراجعة ضعيف جيد جودة مكتمل",
+rows: []
+},
+"signs-to-copy": {
+first: "",
+also: "== != <= >= && || ! => -> :: رمز رموز علامة علامات حرف أحرف يونيكود كتابة لوحة مفاتيح خاص نسخ لصق سهم يوناني",
+rows: []
+}
+}
+};
+
+// The page's scripts are put together into one, in this order: helpers.js, search.js, list.js, copy.js, paper.js.
+// T has the words from text/<language>.mjs.
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+// For people who listen to the page
+const say = (message) => {
+  $('#say').textContent = message;
+};
+
+// The search. It shows the rows that have every word, and whole parts whose title or code does. Questions work too:
+// "how do I write a loop proof" looks for loop and proof. The best part comes first.
+
+const find = $('.tools input');
+const main = $('main');
+
+/* Text that can be searched */
+
+// Small letters and plain quotes. A message from Rattle that was pasted has other numbers and names than the one here.
+const clean = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/[`“”]/g, '')
+    .replace(/ℓ\d+/g, 'ℓ')
+    .replace(/loop-\S+(?= is not a field)/g, 'loop-i')
+    .replace(/\s+/g, ' ')
+    .trim();
+const textOf = (element) => clean(element.textContent);
+const textWithoutButtons = (figure) => {
+  const copy = figure.cloneNode(true);
+  for (const button of $$('.copy', copy)) button.remove();
+  return textOf(copy);
+};
+
+// words: only letters and numbers, with a space around each word. pieces: the same with all signs
+const searchable = (text) => ({ text, words: ` ${text.replace(/[^\p{L}\p{N}_]+/gu, ' ')} `, pieces: ` ${text} ` });
+// Words that aren't on the page. They are found by how they start, and never by something in the middle.
+const hidden = (text) => ({ ...searchable(text), isHidden: true });
+
+// Chinese and Japanese have no spaces between words
+const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const isSign = (word) => /^[^\p{L}\p{N}]+$/u.test(word);
+const isPlainWord = (word) => /^[\p{L}\p{N}]+$/u.test(word) && !NO_SPACES.test(word);
+
+const hasExactly = (place, word) => place.words.includes(` ${word} `) || place.pieces.includes(` ${word} `);
+const has = (place, word) => {
+  if (place.isHidden && isSign(word)) return hasExactly(place, word);
+  // "or" isn't in "for", but "loop" is in "loops"
+  if (isPlainWord(word) && (word.length < 4 || place.isHidden)) return place.words.includes(` ${word}`);
+  return place.text.includes(word);
+};
+
+/* What is on the page */
+
+const parts = $$('.block').map((element) => {
+  const { first, also, rows } = T.hiddenWords[element.id];
+  return {
+    element,
+    title: searchable(textOf($('h2', element))),
+    first: first.split(' '),
+    also: hidden(`${first} ${also}`.trim()),
+    signs: $$('.signs b', element).map(textOf),
+    notes: $$('.note, figure', element),
+    rest: searchable($$('.note, figure, .signs, .check', element).map(textWithoutButtons).join(' ')),
+    rows: $$('.rows > div', element).map((row, i) => ({
+      element: row,
+      code: searchable(textOf($('dt', row))),
+      says: searchable(textOf($('dd', row))),
+      also: hidden(rows[i]),
+    })),
+  };
+});
+const everything = searchable(
+  parts
+    .flatMap(({ title, also, rest, rows }) => [
+      title,
+      also,
+      rest,
+      ...rows.flatMap((row) => [row.code, row.says, row.also]),
+    ])
+    .map((place) => place.text)
+    .join(' '),
+);
+
+/* What was asked */
+
+const SMALL = new Set(T.search.small.split(' '));
+const SOFT = new Set(T.search.soft.split(' '));
+const OPTIONAL = new Set(T.search.optional.split(' '));
+const ENDINGS = T.search.endings.split(' ');
+
+// "it does not work" is a question about an error. Group 1 is what stands in front of it.
+const FAILING = (() => {
+  const { lists } = T.search.failing;
+  const oneOf = (list) => `(?:${list.map((words) => words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`;
+  const all = lists.map(oneOf);
+  if (NO_SPACES.test(lists.flat().join(''))) return new RegExp(`()${all.join('')}`, 'gu');
+  return new RegExp(`(^|[^\\p{L}\\p{N}_])${all.join(' ')}(?![\\p{L}\\p{N}_])`, 'gu');
+})();
+
+const splitWords = (asked) =>
+  asked.split(' ').flatMap((word) => {
+    if (!NO_SPACES.test(word) || !Intl.Segmenter) return word;
+    const segmenter = new Intl.Segmenter(document.documentElement.lang, { granularity: 'word' });
+    return [...segmenter.segment(word)].filter((piece) => piece.isWordLike).map((piece) => piece.segment);
+  });
+
+const questionWords = (asked) =>
+  splitWords(asked.replace(FAILING, `$1 ${T.search.failing.means} `))
+    .map((word) => word.replace(/^([\p{L}'-]{2,})[?.,;:؟،؛？。，、；：]+$/u, '$1'))
+    .filter((word) => word && !SMALL.has(word));
+
+// A word that isn't on the page may be there with another ending: loops, terminating
+const withoutEnding = (word) => {
+  if (has(everything, word) || !/^\p{L}+$/u.test(word)) return word;
+  const stems = ENDINGS.filter((ending) => word.endsWith(ending) && word.length - ending.length >= T.search.stem);
+  return stems.map((ending) => word.slice(0, -ending.length)).find((stem) => has(everything, stem)) ?? word;
+};
+
+const wordsToFind = (asked) => {
+  const all = questionWords(asked);
+  const important = all.filter((word) => !SOFT.has(word));
+  return [...new Set((important.length ? important : all).map(withoutEnding))];
+};
+
+// "not" and single letters may be meant as they stand. If nothing has them together with the other words, they go.
+const attempts = (words) => {
+  const firm = words.filter((word) => !OPTIONAL.has(word) && !/^[a-z]$/.test(word));
+  return firm.length && firm.length < words.length ? [words, firm] : [words];
+};
+
+/* How well something fits */
+
+const rowPoints = (row, word) => {
+  if (isSign(word) && hasExactly(row.also, word)) return 7;
+  if (hasExactly(row.code, word)) return 6;
+  if (/[^\p{L}]/u.test(word) && has(row.code, word)) return 6;
+  if (hasExactly(row.also, word)) return 5;
+  return [row.code, row.says, row.also].some((place) => has(place, word)) ? 1 : 0;
+};
+const hiddenPoints = (part, word) => {
+  if (part.first.includes(word)) return 9;
+  if (!has(part.also, word)) return 0;
+  return hasExactly(part.also, word) ? 6 : 1;
+};
+const titlePoints = (part, word) => {
+  if (!has(part.title, word)) return 0;
+  return SOFT.has(word) ? 1 : 8;
+};
+// The title counts most, then the hidden words, then code, then the rest
+const points = (part, word) =>
+  titlePoints(part, word) +
+  hiddenPoints(part, word) +
+  (part.signs.includes(word) ? 5 : 0) +
+  Math.max(has(part.rest, word) ? 1 : 0, ...part.rows.map((row) => rowPoints(row, word)));
+
+// "where do I put the proof" looks only for proof, but "where" and "put" still say which part should come first
+const extraPoints = (part, asked, words) =>
+  questionWords(asked).filter((word) => SOFT.has(word) && !words.includes(word) && part.first.includes(word)).length *
+  9;
+
+/* Showing it */
+
+// Hides the rows of a part that don't have all the words. Is anything left?
+function showWhatFits(part, words, asked) {
+  const allIn = (...places) => words.every((word) => places.some((place) => has(place, word)));
+  const wasPasted = (row) => row.code.text.length > 14 && asked.includes(row.code.text);
+
+  const wholePart = allIn(part.title, part.also, part.rest);
+  let left = wholePart;
+  for (const row of part.rows) {
+    const fits = wholePart || allIn(part.title, part.also, row.code, row.says, row.also) || wasPasted(row);
+    row.element.hidden = !fits;
+    left ||= fits;
+  }
+  for (const note of part.notes) note.hidden = !wholePart;
+  return left;
+}
+
+function showEverythingIn(part) {
+  for (const row of part.rows) row.element.hidden = false;
+  for (const note of part.notes) note.hidden = false;
+}
+
+function showWhatHasAll(words, asked) {
+  for (const some of attempts(words)) {
+    const shown = parts.filter((part) => {
+      const fits = showWhatFits(part, some, asked);
+      part.element.hidden = !fits;
+      return fits;
+    });
+    if (shown.length) return shown;
+  }
+  return [];
+}
+
+// No part has all the words: take the parts that have most of them
+function showClosest(words, asked) {
+  const found = new Map(parts.map((part) => [part, words.filter((word) => points(part, word) > 0)]));
+  const most = Math.max(...[...found.values()].map((list) => list.length));
+  if (!most) return [];
+  const shown = parts.filter((part) => found.get(part).length === most);
+  for (const part of shown) {
+    part.element.hidden = false;
+    if (!showWhatFits(part, found.get(part), asked)) showEverythingIn(part);
+  }
+  return shown;
+}
+
+// The best part comes first, and afterwards all of them go back to their places
+const places = $$('.cols').map((column) => [column, [...column.children]]);
+let isSorted = false;
+function sortParts(shown, words, asked) {
+  if (isSorted) for (const [column, children] of places) column.append(...children);
+  isSorted = words.length > 0;
+  if (!isSorted) return;
+  const total = new Map(
+    shown.map((part) => [part, words.reduce((sum, word) => sum + points(part, word), extraPoints(part, asked, words))]),
+  );
+  const best = [...shown].sort((a, b) => total.get(b) - total.get(a));
+  main.prepend(...best.map((part) => part.element));
+}
+
+function sayWhatWasFound(count, isClosest, isSearching) {
+  const nothing = count ? '' : T.nothing(find.value.trim());
+  $('.found').textContent = isSearching && count && !isClosest ? T.found(count) : '';
+  $('#none').hidden = count > 0;
+  $('#none p').textContent = nothing;
+  $('#near').hidden = !isClosest;
+  if (!isSearching) say('');
+  else if (!count) say(nothing);
+  else say(isClosest ? T.closestAloud(count) : T.foundAloud(count));
+}
+
+function search() {
+  const asked = clean(find.value);
+  const words = wordsToFind(asked);
+  const fitting = showWhatHasAll(words, asked);
+  const shown = fitting.length ? fitting : showClosest(words, asked);
+  sortParts(shown, words, asked);
+  document.documentElement.classList.toggle('finding', words.length > 0);
+  sayWhatWasFound(shown.length, shown.length > 0 && !fitting.length, words.length > 0);
+}
+
+find.addEventListener('input', search);
+$('#none button').addEventListener('click', () => {
+  find.value = '';
+  search();
+  find.focus();
+});
+// When you come back to the page, some browsers put your words into the field again
+addEventListener('pageshow', () => {
+  if (find.value) search();
+});
+
+// The list of all parts. It is always there on a wide screen, and behind a button on a small one.
+
+const desk = $('.desk');
+const side = $('.side');
+const list = $('#parts');
+const openButton = $('#open');
+const isWide = matchMedia('(min-width: 1240px)');
+
+const scrollToTop = (top) => scrollTo({ top, behavior: 'instant' });
+const goToDesk = () => scrollToTop(desk.offsetTop); // just below the picture, where the search field sticks to the top
+
+/* Opening and closing */
+
+const isOpen = () => list.classList.contains('shown');
+let comeBackTo = null; // where you were, if the page had to scroll to show the list
+
+function openList() {
+  if (isOpen()) return;
+  list.classList.add('shown');
+  openButton.setAttribute('aria-expanded', true);
+  const isBelowPicture = side.getBoundingClientRect().top > 0;
+  comeBackTo = isBelowPicture ? scrollY : null;
+  if (isBelowPicture) goToDesk();
+}
+function closeList({ stay = false } = {}) {
+  if (!isOpen()) return;
+  list.classList.remove('shown');
+  openButton.setAttribute('aria-expanded', false);
+  if (comeBackTo !== null && !stay) scrollToTop(comeBackTo);
+  comeBackTo = null;
+}
+
+openButton.addEventListener('click', () => (isOpen() ? closeList() : openList()));
+document.addEventListener('pointerdown', (event) => {
+  if (!event.target.closest('.side')) closeList({ stay: true });
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !isOpen()) return;
+  closeList();
+  openButton.focus({ preventScroll: true });
+});
+
+/* What you find starts right under the field */
+
+find.addEventListener('input', () => {
+  closeList({ stay: true });
+  if (find.value.trim() && (!isWide.matches || scrollY > desk.offsetTop)) goToDesk();
+});
+find.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || !find.value.trim()) return;
+  find.blur();
+  goToDesk();
+});
+
+/* The list marks the part that you see */
+
+const target = (link) => document.getElementById(link.hash.slice(1));
+const entries = $$('#parts li a').map((link) => ({ link, part: target(link) }));
+const groups = $$('#parts > div').map((element) => ({ element, group: target(element.firstChild) }));
+let picked = ''; // the part you chose from the list. It stays marked as long as you see it
+let sawPicked = false;
+let nextFrame = 0;
+
+function isSeen({ part }) {
+  const { top, bottom, height } = part.getBoundingClientRect();
+  const covered = isWide.matches ? 0 : 70; // the bar
+  const seen = Math.min(bottom, innerHeight) - Math.max(top, covered);
+  return height > 0 && (seen > height * 0.6 || seen > innerHeight * 0.35);
+}
+// The one you chose, or else the highest. What is less than 3 pixels higher stands side by side with it.
+function partToMark() {
+  const seen = entries.filter(isSeen);
+  const top = ({ part }) => part.getBoundingClientRect().top;
+  const highest = (best, entry) => (top(entry) < top(best) - 3 ? entry : best);
+  return seen.find(({ part }) => part.id === picked) ?? (seen.length ? seen.reduce(highest) : undefined);
+}
+
+function markList() {
+  nextFrame = 0;
+
+  // While you search, the list has only what was found, or everything if nothing was
+  const nothingFound = entries.every(({ part }) => part.hidden);
+  for (const { link, part } of entries) link.parentNode.hidden = part.hidden && !nothingFound;
+
+  const here = partToMark();
+  for (const entry of entries) {
+    entry.link.classList.toggle('in', entry === here);
+    if (entry === here) entry.link.setAttribute('aria-current', 'true');
+    else entry.link.removeAttribute('aria-current');
+  }
+
+  const seesPicked = !!here && here.part.id === picked;
+  if (sawPicked && !seesPicked) picked = '';
+  sawPicked = seesPicked;
+
+  const line = innerHeight * 0.4;
+  const current = groups.findLast(({ group }) => group.getBoundingClientRect().top < line) ?? groups[0];
+  for (const entry of groups) {
+    entry.element.classList.toggle('now', entry === current);
+    entry.element.hidden = $$('li', entry.element).every((item) => item.hidden);
+  }
+}
+const markListSoon = () => {
+  nextFrame ||= requestAnimationFrame(markList);
+};
+const pick = (hash) => {
+  picked = hash.slice(1);
+  sawPicked = false;
+  markListSoon();
+};
+
+list.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  if (find.value) {
+    find.value = '';
+    search();
+  }
+  closeList({ stay: true });
+  pick(link.hash);
+});
+addEventListener('hashchange', () => pick(location.hash));
+addEventListener('scroll', markListSoon, { passive: true });
+addEventListener('resize', markListSoon);
+find.addEventListener('input', markListSoon);
+$('#none button').addEventListener('click', markListSoon);
+pick(location.hash);
+markList();
+
+// The buttons that copy a piece of code or a sign
+
+async function copy(text, button) {
+  let worked = true;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // An older browser, or a page without https: copy it out of a field that nobody sees
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style = 'position: fixed; top: 0; opacity: 0';
+    document.body.append(field);
+    field.select();
+    worked = document.execCommand('copy');
+    field.remove();
+    button.focus({ preventScroll: true });
+  }
+  return worked;
+}
+
+// Without the line numbers, and with a line break at the end, as in a file
+const codeOf = (figure) =>
+  $$('.l > span', figure)
+    .map((line) => line.textContent.replace(/\n$/, '') + '\n')
+    .join('');
+
+async function copyCode(button) {
+  const worked = await copy(codeOf(button.closest('figure')), button);
+  say(worked ? T.copied : T.cannotCopy);
+  button.textContent = worked ? T.copied : T.selectIt;
+  setTimeout(() => {
+    button.textContent = T.copy;
+  }, 1600);
+}
+
+async function copySign(button) {
+  const sign = $('b', button).textContent;
+  const worked = await copy(sign, button);
+  say(worked ? T.copiedSign(sign) : T.cannotCopy);
+  if (!worked) return;
+  button.classList.add('did');
+  setTimeout(() => button.classList.remove('did'), 700);
+}
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.copy, .signs button');
+  if (button?.matches('.copy')) copyCode(button);
+  else if (button) copySign(button);
+});
+
+// On paper everything is there, also while you search. Three things change for it, and go back afterwards.
+
+// 1. A type with a rule follows the loop. On a screen it stands in another group.
+const typePart = $('#a-type-with-a-rule');
+const beforeTypePart = typePart.previousElementSibling;
+
+// 2. The table of files starts at the foot of a column, so its second half gets a title of its own.
+function splitFiles() {
+  if ($('#more-files')) return; // the PDF has split it already, see pdf/page.js
+  const files = $('#files-of-a-project');
+  const more = files.cloneNode(true);
+  more.id = 'more-files';
+  more.classList.add('half');
+  $('h2', more).textContent = T.moreFiles;
+  for (const element of $$('[id]', more)) element.removeAttribute('id');
+  for (const row of $$('.rows > div', more).slice(0, 2)) row.remove();
+  for (const row of $$('.rows > div', files).slice(2)) row.hidden = true;
+  for (const note of $$('figure, .note', files)) note.hidden = true;
+  files.after(more);
+  return more;
+}
+
+// 3. Code has fewer colours, so it needs fewer pieces. The PDF keeps the colours of the screen.
+const codeWithScreenColours = () =>
+  document.documentElement.dataset.colours ? [] : $$('code').filter((code) => $('.cf, .cl, .cd', code));
+function forPaper(code) {
+  const copy = code.cloneNode(true);
+  for (const piece of $$('.cf:not(.ck), .cl, .cd:not(.nb)', copy)) piece.replaceWith(...piece.childNodes);
+  for (const sign of $$('.cp + .cp', copy)) {
+    if (sign.previousSibling.nodeType !== Node.ELEMENT_NODE) continue; // there is a space between them
+    sign.previousSibling.append(...sign.childNodes);
+    sign.remove();
+  }
+  copy.normalize();
+  return copy.innerHTML;
+}
+
+addEventListener('beforeprint', () => {
+  const asked = find.value;
+  find.value = '';
+  search();
+
+  $('#a-loop-and-its-invariant').after(typePart);
+  const moreFiles = splitFiles();
+  const coloured = codeWithScreenColours().map((code) => [code, code.innerHTML]);
+  for (const [code] of coloured) code.innerHTML = forPaper(code);
+
+  const goBack = () => {
+    for (const [code, html] of coloured) code.innerHTML = html;
+    moreFiles?.remove();
+    beforeTypePart.after(typePart);
+    find.value = asked;
+    search();
+  };
+  addEventListener('afterprint', goBack, { once: true });
+});
+}
+</script>
+</body>
+</html>

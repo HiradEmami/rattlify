@@ -1,0 +1,80 @@
+<p class="goal">إعطاء النوع قاعدة تظلّ صحيحة دائماً، وقيمة بسيطة تُستخدم في العقود.</p>
+
+<p>بعض القواعد تخصّ النوع نفسه لا دالة واحدة بعينها. «بداية النطاق لا تأتي أبداً بعد نهايته.» «هذا العدد زوجي دائماً.» يمكنك تكرار القاعدة في كل عقد، لكن الأفضل أن تقولها مرة واحدة على النوع نفسه.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>الثابت</h2>
+
+<p>يبدو <code>ghost even: { … }</code> كأنه حقل، لكنه في الحقيقة <strong>ثابت نوع</strong>. وتعني <code>ghost</code> أنه موجود للبراهين فقط، لذا لا يشغل أي مساحة في الذاكرة.</p>
+
+<ul>
+<li><strong>إذا أنشأت أو غيّرت</strong> قيمة من نوع <code>Even</code>، فعليك إثبات أن <code>n</code> زوجي.</li>
+<li><strong>إذا أُعطيت</strong> قيمة من نوع <code>Even</code>، فستحصل على حقيقة أن <code>n</code> زوجي مجاناً. تتعلّم Rattle ذلك عندما يستخدم كودك الحقل <code>n</code>. أما الكود الذي لا يستطيع رؤية <code>n</code> فيحتاج إلى <code>ensures</code> تنصّ على ذلك.</li>
+</ul>
+
+<h2>النموذج</h2>
+
+<p>يقول النموذج ماذا <em>تعني</em> القيمة، ويُخفي طريقة تخزينها. فالعبارة <code>Value = { ℕ }</code> تقول: «في العقود، <code>Even</code> ما هو إلا عدد.» ويبيّن السطر التالي كيفية استخراج ذلك العدد من الحقول.</p>
+
+<p>لهذا السبب يستطيع عقد <code>new</code> أن يقول <code>result ≡ 0</code>، رغم أن الناتج في الواقع بنية (struct).</p>
+
+<p>بالنسبة إلى <code>Even</code>، هذه راحة بسيطة. أما للأنواع الأكبر فهي ما يجعل العقود مقروءة. يمكن لشجرة بحث أن يكون نموذجها «مجموعة من الأعداد». عندها يكون لعقد <code>insert</code> حديث عن المجموعات فحسب، ولا يحتاج أحد في الخارج إلى معرفة أن هناك شجرة أصلاً.</p>
+
+<h2>الثوابت تكافئك لاحقاً</h2>
+
+<p>هنا القاعدة موضوعة على حالة واحدة من تعداد (enum). انظر إلى <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>تحتاج عملية الطرح إلى برهان أنها لا تنزل تحت الصفر. ولا تحتاج هنا إلى <code>requires</code> ولا إلى فحص شرطي، لأن كل <code>Span</code> يحمل مسبقاً الحقيقة <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>من الذي يجب عليه إثبات ثابت النوع؟</question>
+<wrong>كل كود يقرأ قيمة من ذلك النوع</wrong>
+<wrong>لا أحد، لأن الثابت مجرّد افتراض</wrong>
+<right>الكود الذي يُنشئ قيمة من ذلك النوع أو يغيّرها</right>
+<why>يحصل القارئون على الحقيقة مجاناً، لأن كل كاتب اضطر إلى إثباتها.</why>
+
+<question>في الكود أعلاه، ماذا يرى المُستدعي عندما يقرأ عقداً يذكر <code>Even</code>؟</question>
+<right>عدداً طبيعياً</right>
+<wrong>بنية (struct) تحتوي على الحقل <code>n</code></wrong>
+<wrong>البايتات في الذاكرة</wrong>
+<why>هذا ما يقوله النموذج بالعبارة <code>Value = { ℕ }</code>.</why>
+</quiz>

@@ -1,0 +1,91 @@
+<p class="goal">إثبات حقيقة حول جميع القوائم باستخدام دالة تستدعي نفسها.</p>
+
+<p>أحياناً يحتاج هدف ما إلى حقيقة حول مواصفتك الخاصة لا يعرفها أي تكتيك. عندها تُثبت تلك الحقيقة مرة واحدة، بصفتها <strong>تمهيدية (lemma)</strong>، وتقدّمها إلى التكتيك.</p>
+
+<p>لنأخذ <code>below</code>، التي تُبقي الأعداد الأصغر من حدٍ معيّن. ينبغي أن تكون هذه العبارة صحيحة: تصفية قائمتين مدمجتين تعطي النتيجة نفسها التي تعطيها تصفية كل قائمة على حدة ثم دمج النتيجتين.</p>
+
+<p>لماذا تصحّ هذه الحقيقة لقوائم من <em>أي</em> طول؟ تُسمّى هذه الحجّة <strong>الاستقراء</strong>:</p>
+
+<ol>
+<li>تصحّ إذا كانت القائمة الأولى فارغة.</li>
+<li>وإذا صحّت لقائمة ما، فإنها تصحّ أيضاً عند إضافة عنصر واحد آخر في مقدّمتها.</li>
+</ol>
+
+<p>وبذلك تصحّ للطول 0، ثم 1، ثم 2، وهكذا إلى ما لا نهاية. في AnTT، يكون البرهان بالاستقراء دالة تستدعي نفسها:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>السطر الأول هو العبارة المطلوب إثباتها: «لكل حدٍ ولكل قائمتين <code>xs</code> و<code>ys</code>، …».</li>
+<li>السطر الثاني هو حالة القائمة الفارغة. كلا الطرفين يُحسَب إلى الشيء نفسه، لذا يكفي <code>refl</code>.</li>
+<li>السطر الثالث هو خطوة الاستقراء. يمنحك <code>below-append limit xs ys</code> التمهيدية نفسها للقائمة الأقصر <code>xs</code>. يحصل <code>grind</code> على تلك الحقيقة، ويتولّى الباقي.</li>
+</ul>
+
+<p><strong>النمط يكاد يكون نفسه دائماً:</strong> سطر واحد لكل حالة في مواصفتك، وفي خطوة الاستقراء استدعاء للتمهيدية نفسها على <code>rest</code>.</p>
+
+<h2>استخدمها</h2>
+
+<p>ضع التمهيدية في <code>proofs/Lib.antt</code>، فوق سطر التكتيك الافتراضي، وأضفها إلى المجموعة:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>تمرين: أثبت تمهيديتك الخاصة</h2>
+
+<p>في القسم 5 كتبت الدالة <code>sum</code>. صُغ وأثبت هذه الحقيقة: مجموع قائمتين مدمجتين يساوي مجموع الأولى مضافاً إليه مجموع الثانية.</p>
+
+<hint>
+<p>اتبع شكل <code>below-append</code>. لا يوجد حدّ هنا، وتتحوّل <code>++</code> في الطرف الأيمن إلى <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>يحتوي دليل AnTT على هذه التمهيدية بالذات، لنسخته الخاصة من <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>السطر <code>unfolding sum</code> يفتح التعريف. وتحتاج إليه هنا لأن دالة <code>sum</code> تلك ليست <code>abbrev</code>. وهو يعمل لأن <code>sum</code> موجودة في الملف نفسه. أما من ملف آخر، فلا يستطيع <code>unfolding</code> فتح تعريف <code>pub</code> عادي، لذا اكتب <code>abbrev pub</code> في مواصفاتك.</p>
+
+<p>هل كتبت <code>refl</code> في الحالة الأولى، كما في <code>below-append</code>؟ هذا لا يكفي هنا. أحد الطرفين هو <code>sum ys</code> والآخر هو <code>0 + sum ys</code>، ولا ترى AnTT من تلقاء نفسها أنهما متساويان. لذلك يستخدم البرهان حقيقة صغيرة من المكتبة هي <code>zero-add</code>، التي تقول إن <code>0 + n</code> تساوي <code>n</code>. وتقوم <code>sym</code> بعكس طرفَي المعادلة.</p>
+
+<p>قد يبدو حلّك مختلفاً، مثلاً باستخدام <code>grind</code> في كلتا الحالتين. إذا قبلته AnTT، فهو صحيح.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">جرّب ذلك من دون مصرّف Rattle</p>
+<p>كل ما تحتاج إليه هنا هو AnTT فقط. أنشئ مجلداً يحتوي على ملف <code>antt-project.json</code> بهذا الشكل، حيث يمثّل <code>ANTT</code> المسار إلى مجلد <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>ضع كودك في <code>src/Lib.antt</code>. وابدأ الملف بهذه الأسطر، التي تستورد ما تستخدمه <code>sum</code> و<code>sum-append</code>:</p>
+
+<pre class="antt" file="src/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>إذا لم يكن لديك AnTT مستقلاً بعد، فشغّل <code>cargo build --release -p antt</code> داخل مجلد <code>antt</code>. سيضع ذلك البرنامج <code>antt</code> في المجلد <code>ANTT/target/release</code>. (أما البناء الكامل لـ Rattle فيضعه في مكان آخر.) الأمر المطلوب هو <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>في خطوة البرهان بالاستقراء، ماذا يمنحك استدعاء التمهيدية لنفسها؟</question>
+<wrong>الحقيقة للقائمة نفسها، وهذا سيكون غشاً</wrong>
+<right>الحقيقة للقائمة الأقصر</right>
+<wrong>القائمة الفارغة</wrong>
+<why>يجب أن يكون الاستدعاء على شيء أصغر، وهنا هو <code>xs</code> بدلاً من <code>x ∷ xs</code>. ترفض AnTT أي برهان يستدعي نفسه على شيء ليس أصغر.</why>
+</quiz>

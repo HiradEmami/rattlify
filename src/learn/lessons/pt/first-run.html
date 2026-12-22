@@ -1,0 +1,28 @@
+<p class="goal">provar um programa, executá-lo e saber como perceber que a prova passou.</p>
+
+<p>Continue na pasta interna <code>rattle</code> e execute:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>O primeiro comando compila um programa que copia sua entrada para a saída, então você deve ver <code>hello</code>. Na primeira execução, o Bazel também confere a lógica e a biblioteca padrão, o que leva cerca de 5 minutos em 12 núcleos. As execuções seguintes são bem mais rápidas.</p>
+
+<h2>Onde está a mensagem dizendo “provado”?</h2>
+
+<p>Não existe uma, e isso costuma surpreender as pessoas. Uma compilação que passa geralmente não imprime nada sobre suas provas. O sinal de que tudo foi provado é que <strong><code>bazel build</code> terminou sem erro</strong>, o que os programadores chamam de código de saída 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Não procure o arquivo executável como sinal. Depois de uma compilação que falha, o arquivo da sua última compilação bem-sucedida ainda pode estar lá.</p>
+
+<quiz>
+<question>Como você sabe que todas as provas passaram?</question>
+<wrong>A compilação imprime a palavra “verified”.</wrong>
+<right>A compilação termina com código de saída 0.</right>
+<wrong>Existe um arquivo executável.</wrong>
+<why>Um executável antigo pode ter sobrado de uma compilação anterior, e uma compilação bem-sucedida é silenciosa. Confie no código de saída.</why>
+</quiz>

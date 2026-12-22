@@ -1,0 +1,77 @@
+<p class="goal">写出这个 crate 的前半部分。</p>
+
+<h2>crate 的描述文件</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>它依赖标准库，因为 <code>small</code> 要构建一个 <code>Vec</code>。</p>
+
+<h2>带契约的代码</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>开头有两行是新面孔：</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> 表示这个 crate 只面向 64 位 Linux。没有这一行的话，每个证明还得在 <code>usize</code> 为 32 位的电脑上也成立。</li>
+<li><code>ghost { from … use … };</code> 为本文件中的契约导入一个名字。标准库里它叫 <code>get_elem?</code>，在这里我们给它起了一个更友好的名字 <code>item_at</code>。</li>
+</ul>
+
+<h2>规约</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>在这个定义上方，文件还需要写导入语句。指南里提供了一整段通用的导入，几乎每个文件都能直接原样粘贴使用。</p>
+
+<aside class="note">
+<p class="lead">对比这两份写法</p>
+<p>代码先建一个空的 <code>Vec</code>，再遍历列表把元素推进去。规约只用两行就说清了结果<em>是什么</em>。想调用 <code>small</code> 的人，只需要读规约就够了。</p>
+</aside>
+
+<quiz>
+<question>为什么 <code>small</code> 承诺的是 <code>result ≡ specs.below …</code>，而不是只写“结果里的每个元素都小于上限”？</question>
+<wrong>更弱的那条承诺在 AnTT 里写不出来。</wrong>
+<wrong>这样写更短。</wrong>
+<right>一个空列表也能满足更弱的那条承诺。</right>
+<why>永远想想最偷懒的代码会怎么写。有了等式，结果就不能少元素、多元素，也不能打乱顺序。</why>
+</quiz>

@@ -1,0 +1,36 @@
+<p class="goal">définir une tactique par défaut afin que les objectifs faciles ne demandent aucun texte de preuve.</p>
+
+<p>Tu n’as pas envie d’écrire une preuve comme la précédente pour chaque fonction. Cette unique ligne dans <code>proofs/Lib.antt</code> demande à une tactique d’essayer de résoudre chaque objectif auquel tu n’as pas répondu :</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Pour beaucoup de crates, <strong>c’est tout le fichier de preuve.</strong> Mets-la dans chaque nouvelle crate.</p>
+
+<h2>Lui en apprendre davantage</h2>
+
+<p><code>auto</code> connaît les nombres entiers, les longueurs de listes et les bits. Mais il ne connaît pas tous les faits. S’il a besoin d’un fait supplémentaire, retire la ligne ci-dessus et écris ton propre ensemble à la place :</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Cet ensemble contient aussi <code>append-nil</code>, « une liste jointe à la liste vide reste la même liste », et <code>append_assoc</code>, « quand tu joins trois listes, peu importe quelles deux tu joins d’abord ». Chaque nom de l’ensemble doit d’abord être importé, y compris <code>auto</code>. Tu peux voir un fichier complet dans le <a href="#capstone-proof">projet final</a>, où tu auras besoin exactement de ces deux-là.</p>
+
+<p>Il existe aussi des ensembles plus grands tout prêts. Par exemple, <code>with_elements</code> aide pour les positions dans les listes, et <code>with_powers</code> pour les décalages de bits comme <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Ce qu’elle ne sait pas faire</h2>
+
+<ul>
+<li>Elle n’<strong>invente</strong> rien. Les boucles ont besoin d’un fait de ta part, ce qui est le sujet du <a href="#why-invariants">chapitre 8</a>.</li>
+<li>Elle ne fait pas de <strong>récurrence</strong>, le raisonnement utilisé pour les listes de longueur quelconque. Tu écris toi-même ces petites preuves, comme tu le verras au <a href="#induction">chapitre 8</a>. Un petit fait déjà prouvé qui aide à en prouver d’autres s’appelle un <strong>lemme</strong>.</li>
+</ul>
+
+<quiz>
+<question>Ta crate utilise la tactique par défaut, et un objectif reste ouvert. Quelle est la meilleure première étape ?</question>
+<wrong>Retirer la tactique par défaut et écrire toutes les preuves à la main pour voir laquelle est difficile.</wrong>
+<right>Lire cet objectif et te demander s’il découle des faits affichés avec lui.</right>
+<wrong>Laisser plus de temps à la tactique, car elle finira par y arriver.</wrong>
+<why>Les objectifs déjà fermés restent fermés. Travaille sur celui qui reste. Souvent, il manque un fait, ou bien le code contient vraiment un bug.</why>
+</quiz>

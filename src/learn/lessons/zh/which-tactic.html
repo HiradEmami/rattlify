@@ -1,0 +1,44 @@
+<p class="goal">在 <code>omega</code>、<code>grind</code>、<code>refl</code> 等策略之间做出选择。</p>
+
+<p>策略就是用来搜索证明的工具。下面这些是最值得记住的：</p>
+
+<table>
+<tr><th>策略</th><th>擅长什么</th><th>目标示例</th></tr>
+<tr><td><code>refl</code></td><td>计算后左右两边完全相同的东西</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>加减法、比较大小、乘以固定常数</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>算术与等式、分支情况和引理的混合</td><td>大多数关于代码的目标</td></tr>
+<tr><td><code>grind_qf</code></td><td>带分支的代码。速度更快，但需要把引理的输入填好。</td><td>上面的 <code>max</code></td></tr>
+<tr><td><code>rw lemma</code></td><td>把等式的一边替换成另一边</td><td>一个已知的替换步骤</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>反复执行这类替换</td><td>化简冗长的表达式</td></tr>
+</table>
+
+<p>按这个顺序来试：如果只有算术，先试 <code>omega</code>，再试 <code>grind</code>。如果还是不行，就自己动脑筋。</p>
+
+<h2>把事实交给策略</h2>
+
+<p>策略可以在括号里接收一组额外的事实：</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>这一行来自一个关于树的证明，用来说明一棵树和它的镜像大小相同。<code>l</code> 和 <code>r</code> 分别是树的左子树和右子树，<code>size-mirror l</code> 和 <code>size-mirror r</code> 则是针对这两棵更小的树的同一条事实。<code>omega</code> 拿到这两条事实后，就能把算术部分搞定。</p>
+
+<h2>策略本身就是项</h2>
+
+<p>在 Lean 里，关键字 <code>by</code> 用来开启一段证明脚本。而在 AnTT 里没有脚本。策略就像普通值一样，直接写在需要证明的位置上。下面这个例子同时填好了三样东西：一个数字和两份证明：</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>它的意思是：“如果 <code>b</code> 至少比 <code>a</code> 大 2，那么它们之间就存在一个数 <code>m</code>。”这份证明直接给出这个数 <code>a + 1</code>，然后让 <code>omega</code> 分别证明两边的大小关系。</p>
+
+<quiz>
+<question>对于 <code>x ≤ 10 → 2 * x ≤ 20</code>，你会先试哪个策略？</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>这里只包含大小比较和数字乘以固定常数，这正是 <code>omega</code> 的拿手好戏。</why>
+</quiz>

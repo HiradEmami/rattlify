@@ -1,0 +1,86 @@
+<p class="goal">هر تکه از نحو را در چند ثانیه پیدا کنی.</p>
+
+<p>این نسخهٔ کوتاه است. یک <a href="page:cheatsheet">برگهٔ راهنمای بزرگ‌تر</a> هم در صفحه‌ای جداگانه هست که می‌توانی در آن جستجو کنی، چاپش کنی و بارگیری‌اش کنی.</p>
+
+<h2>بندها و نشانه‌ها</h2>
+
+<table>
+<tr><th>بنویس</th><th>معنا</th></tr>
+<tr><td><code>requires { P }</code></td><td>فراخواننده‌ها باید <code>P</code> را اثبات کنند</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>اگر تابع برگردد، <code>Q</code> برقرار است</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>همان، با یک نام</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>پنیک نمی‌کند</td></tr>
+<tr><td><code>#[total]</code></td><td>پنیک نمی‌کند و تمام می‌شود</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>می‌تواند چاپ کند، هر ورودی و خروجی انجام دهد و خارج شود</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>فقط در صورت برقراری <code>P</code> می‌تواند پنیک کند</td></tr>
+<tr><td><code>total_if { P }</code></td><td>در صورت برقراری <code>P</code> حتماً تمام می‌شود</td></tr>
+<tr><td><code>#![total]</code></td><td>هر تابعی در این بسته تمام (total) است</td></tr>
+<tr><td><code>#[partial]</code></td><td>این یکی نه</td></tr>
+<tr><td><code>prove! { P };</code></td><td><code>P</code> را اینجا اثبات کن و بعداً از آن استفاده کن</td></tr>
+<tr><td><code>ghost name: { P }</code> در یک struct</td><td>ناوردای نوع</td></tr>
+</table>
+
+<h2>نام‌ها در یک قرارداد</h2>
+
+<table>
+<tr><th>بنویس</th><th>معنا</th></tr>
+<tr><td><code>result</code></td><td>چیزی که تابع برمی‌گرداند</td></tr>
+<tr><td><code>x.now</code></td><td>چیزی که یک <code>&amp;</code> به آن اشاره می‌کند</td></tr>
+<tr><td><code>x.old</code>، <code>x.new</code></td><td>چیزی که یک <code>&amp;mut</code> به آن اشاره می‌کند، پیش و پس از فراخوانی</td></tr>
+<tr><td><code>specs.f</code></td><td>تعریف <code>f</code> تو از پوشهٔ <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>ثابتِ <code>LIMIT</code> تو</td></tr>
+<tr><td><code>length xs.now</code></td><td>طول یک فهرست</td></tr>
+<tr><td><code>pos 5</code></td><td>عدد علامت‌دار ۵</td></tr>
+</table>
+
+<h2>نمادها برای کپی کردن</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>یک فایل مشخصه</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>فایل اثبات برای شروع</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>یک ناوردا</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>دستورها</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>پیش از آنکه بگویی تمام شد</h2>
+
+<ol>
+<li>هر نوع نتیجه یک بند دارد.</li>
+<li>هر چیزی که ممکن است تغییر کند توصیف شده است.</li>
+<li>اگر باید تمام شود، <code>#[total]</code> دارد.</li>
+<li>هیچ <code>requires</code> ناممکنی وجود ندارد.</li>
+<li><code>bazel build</code> با کد خروج ۰ تمام می‌شود.</li>
+<li>کدِ خراب باعث شکست خوردن ساخت می‌شود.</li>
+</ol>

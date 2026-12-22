@@ -1,0 +1,55 @@
+<p class="goal">正确用掉一个线性类型的值，并了解析构函数的作用。</p>
+
+<p>怎么用正确的方式处理掉一个线性类型的值？把它拆开。一个列出它<strong>所有</strong>字段的模式，就会把它完整用掉：</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>当 <code>main</code> 返回 <code>u8</code> 时，它会把这个数字作为退出状态码交给操作系统。<code>let Ticket(number) = …</code> 会打开这张票，取出里面的数字。这张票就这样规规矩矩地消失了。</p>
+
+<p>看看它后面那一行。<code>ring</code> 是一个可以装线性类型元素的容器。你不能直接忘掉它，因为里面可能还装着票。所以它有一个用来结束自己的方法，而且这个方法要求提供一份证明，证明它是空的：</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>析构函数</h2>
+
+<p>类型可以自带一段在值被丢弃时运行的代码。这叫做析构函数：</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>在它运行之后，编译器会逐个丢弃每个字段。所以带有线性类型字段的类型不能有析构函数。</p>
+
+<aside class="note">
+<p class="lead">线性类型并不能保证不发生泄漏</p>
+<p>安全代码依然可以把值停放在没人看的地方，比如存进一个 <code>static</code>（生命周期和整个程序一样长的变量）里。线性类型捕捉的是疏忽大意的错误，它并不证明每张票最终都会被交回。</p>
+</aside>
+
+<h2>panic 什么也不会清理</h2>
+
+<p>在 Rust 里，panic 通常会在退出途中运行析构函数。但在 Rattle 里，panic 会当场结束进程，不会运行任何析构函数。不要指望靠析构函数去完成那些必须发生的事情。</p>
+
+<quiz>
+<question>为什么 <code>destroy_empty</code> 会有一个 <code>requires</code>？</question>
+<right>还留在里面的元素会丢失，而它们可能是线性类型。</right>
+<wrong>空列表释放起来更快，而这个方法必须够快。</wrong>
+<wrong>每个按值接收 <code>self</code> 的方法都需要一个 <code>requires</code>。</wrong>
+<why>调用方必须证明里面什么都不剩，这样就不会有线性类型元素跟着容器一起凭空消失。</why>
+</quiz>

@@ -1,0 +1,79 @@
+<p class="goal">「かつ」「または」「ならば」「すべて」を使って文を組み合わせられるようになる。</p>
+
+<p>契約の節には<strong>命題</strong>、つまり証明できる文が入ります。小さな命題を組み合わせて、大きな命題を作ります。</p>
+
+<table>
+<tr><th>言いたいこと</th><th>書き方</th></tr>
+<tr><td>A かつ B</td><td><code>A × B</code></td></tr>
+<tr><td>A または B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>もし A ならば B</td><td><code>A → B</code></td></tr>
+<tr><td>A は成り立たない</td><td><code>¬ A</code></td></tr>
+<tr><td>すべての数 <code>i</code> について…</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>…を満たす数 <code>i</code> が存在する</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>「すべての」は、<code>i</code> を受け取る関数のように見えますよね。それは偶然ではありません。「すべての <code>i</code> についてこれが成り立つ」という証明は、本当に1つの関数なのです。好きな <code>i</code> を渡せば、その <code>i</code> についての証明を返してくれます。同じように、「A かつ B」の証明は2つの証明のペアです。</p>
+
+<h2>ゆっくり読んでみよう</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>部分</th><th>意味</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>もし結果が <code>None</code> ならば、</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>すべての位置 <code>i</code> について</td></tr>
+<tr><td><code>item_at items.now i</code></td><td>位置 <code>i</code> の要素は</td></tr>
+<tr><td><code>≢ Some key</code></td><td><code>key</code> ではない</td></tr>
+</table>
+
+<p>もし <code>i</code> がリストの末尾を超えていたらどうなるでしょう？そこでは <code>item_at</code> が <code>None</code> を返し、<code>None</code> は <code>Some key</code> ではないので、この文はちゃんと成り立ちます。</p>
+
+<h2>パターンの落とし穴</h2>
+
+<p>結果の形を調べたいときがあります。そんなときは Rattle の <code>match</code> のように <code>elim</code> を使います。ただ、名前には気をつけてください。</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>これは「結果が自分の定数 <code>LIMIT</code> を包んだ <code>Some</code> である」ように見えます。ところがパターンの中のふつうの名前は<strong>新しい変数</strong>になってしまうため、これだと<em>どんな</em> <code>Some</code> でも受け入れてしまいます。警告は出ません。代わりに等式を書きましょう。（<code>specs.</code> が自分で書いた定義を指すのと同じように、<code>types.</code> はコードの中の型や定数を契約から指すときに使います。）</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>演習：AnTT に訳してみよう</h2>
+
+<p>次を命題として書いてみてください。<code>xs</code> は数のリストで、<code>item_at xs i</code> は <code>Some</code> の要素か <code>None</code> を返します。</p>
+
+<ol>
+<li><code>a</code> は 10 より小さい、または <code>b</code> は 0 である。</li>
+<li>もし <code>n</code> が 5 より大きければ、<code>m</code> は <code>n</code> 以上である。</li>
+<li><code>xs</code> のすべての要素は 100 より小さい。</li>
+</ol>
+
+<hint>
+<p>3つ目は、「すべての位置 <code>i</code> とすべての値 <code>v</code> について：もし位置 <code>i</code> の要素が <code>v</code> ならば…」から始めてみてください。</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>自然数 <code>n</code> について、文 <code>n &lt; 0 → result ≡ 5</code> が成り立つのはいつですか？</question>
+<right>いつでも成り立つ（<code>n &lt; 0</code> は決して起きないから）</right>
+<wrong>関数が 5 を返すときだけ</wrong>
+<wrong>決して成り立たない（<code>n &lt; 0</code> が偽だから）</wrong>
+<why>「A ならば B」は、A が偽のときは何も言っていません。起き得ない条件ばかりの契約は何も約束しないことになるので、自分の条件が本当に満たせるか確認しましょう。</why>
+</quiz>

@@ -1,0 +1,44 @@
+<p class="goal"><code>canceled</code> 節を読めるようになる。</p>
+
+<p><code>async</code> 関数は、待機中に一時停止してほかの処理に順番を譲れます。そこで、多くの言語が見逃している疑問が生まれます。<strong>処理が終わる前にプログラムがそれを捨ててしまったらどうなるでしょうか？</strong>そのとき処理は<em>破棄</em>され、<strong>キャンセルされた</strong>と言います。</p>
+
+<p>Rattle にはそのための節があります：</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>最後まで終われば、チケットを1枚手に入れ、カウンタは1つ増える。</li>
+<li>キャンセルされたなら、カウンタは元のまま変わらない。</li>
+</ul>
+
+<p>つまり、カウンタだけ増えて誰もチケットをもらえないという第3のケースは起きません。本体を見れば理由が分かります。唯一の一時停止ポイントである <code>.await</code> が、値を変更するより前にあるからです。</p>
+
+<exercise>
+<h2>演習：わざと壊してみよう</h2>
+
+<p>誰かが <code>*next += 1;</code> の行を <code>.await</code> より上に動かしたとしましょう。どの節が証明できなくなりますか？</p>
+
+<solution>
+<p><code>canceled</code> です。一時停止中にキャンセルされると、カウンタはすでに増えているのに誰もチケットを持っていない状態になります。実際のシステムでは、この種のバグによって座席や在庫、お金が失われますが、テストではめったに見つかりません。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>canceled</code> 節が効くのはどんなときですか？</question>
+<wrong>関数が終わる前にパニックしたとき</wrong>
+<wrong>関数がエラーを返したとき</wrong>
+<right>処理が終わる前に破棄されたとき</right>
+<why>処理が終わる前に捨てられた場合（たとえ一度も開始していなかった場合でも）に何が成り立つかを表す節です。</why>
+</quiz>

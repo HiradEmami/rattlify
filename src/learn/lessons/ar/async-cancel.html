@@ -1,0 +1,44 @@
+<p class="goal">قراءة بند <code>canceled</code>.</p>
+
+<p>يمكن لدالة <code>async</code> أن تتوقف مؤقتاً أثناء الانتظار وتدع أعمالاً أخرى تعمل. يطرح ذلك سؤالاً تتجاهله لغات كثيرة: <strong>ماذا لو تخلّى البرنامج عن العمل قبل أن يكتمل؟</strong> عندئذٍ <em>يُسقَط</em> العمل، ونقول إنه قد <strong>أُلغي</strong>.</p>
+
+<p>لدى Rattle بند مخصّص لذلك:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>إذا اكتملت، تحصل على تذكرة، ويزيد العدّاد بمقدار واحد.</li>
+<li>وإذا أُلغيت، يبقى العدّاد كما كان.</li>
+</ul>
+
+<p>وهكذا لا توجد حالة ثالثة يرتفع فيها العدّاد ولا يحصل أحد على التذكرة. انظر إلى جسم الدالة لترى السبب. التوقف الوحيد، وهو <code>.await</code>، يأتي قبل التغيير.</p>
+
+<exercise>
+<h2>تمرين: اكسر البرهان</h2>
+
+<p>افترض أن أحداً نقل السطر <code>*next += 1;</code> فوق <code>.await</code>. أي بند لم يعد بالإمكان إثباته؟</p>
+
+<solution>
+<p><code>canceled</code>. إذا أُلغي العمل أثناء التوقف المؤقت، يكون العدّاد قد ارتفع بالفعل، وليس مع أحدٍ تذكرة. في الأنظمة الحقيقية، يُضيّع هذا النوع من الأخطاء المقاعد أو المخزون أو المال، ونادراً ما تكتشفه الاختبارات.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>متى ينطبق بند <code>canceled</code>؟</question>
+<wrong>عندما تقع الدالة في ذعر قبل أن تنتهي</wrong>
+<wrong>عندما ترجع الدالة خطأً</wrong>
+<right>عندما يُسقَط العمل قبل أن ينتهي</right>
+<why>إنه يبيّن ما يبقى صحيحاً إذا جرى التخلّي عن العمل قبل اكتماله، حتى لو لم يبدأ أصلاً.</why>
+</quiz>

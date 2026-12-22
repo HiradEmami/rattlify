@@ -1,0 +1,1313 @@
+/*
+  The cheat sheet on a screen. What it looks like on paper is in print.css.
+  The look is that of the start page at the golden hour. Code has the colours of the course.
+
+  Contents: colours and fonts, basics, the picture at the top, the search bar and the list of parts, groups and
+  columns, what a search finds, tables, code, signs to copy, the checklist, the foot of the page, special cases
+*/
+
+/* ---------- Colours and fonts ---------- */
+
+:root {
+  color-scheme: light dark;
+  --head: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", "STIX Two Math", system-ui, sans-serif;
+
+  /* these change in the dark, see below */
+  --bg: #fff;
+  --ink: #2b1038;
+  --soft: #5c4568;
+  --card: #f3e9f7;
+  --rule: #dccbe4;
+  --mark: #eccbe2;
+  --code: #1d0b29;
+
+  --plum: #2b1038;
+  --gold: #ffc633;
+  --pink: #c4145f;
+
+  /* the canyon: the sky from top to bottom, the mountains, and text on the sky */
+  --sky: #ffc21f;
+  --horizon: #fff0ad;
+  --far: #f7cb69;
+  --mid: #e59c2c;
+  --near: #b1600c;
+  --on-sky: #46230a;
+  --turn: 1; /* see .wash */
+}
+/* Older browsers don't know light-dark(). build.mjs writes rules for them from these lines. */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#fff, #1d0b29);
+    --ink: light-dark(#2b1038, #fff3f7);
+    --soft: light-dark(#5c4568, #d5bfe0);
+    --card: light-dark(#f3e9f7, #33193f);
+    --rule: light-dark(#dccbe4, #4f3260);
+    --mark: light-dark(#eccbe2, #6d174c);
+    --code: light-dark(#1d0b29, #100518);
+  }
+}
+/* chosen in the course, see theme.js */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ---------- Basics ---------- */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  --side: max(16px, 2.6vw); /* the margin on the left and right of everything */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.4 var(--text);
+  overflow-wrap: break-word;
+}
+@media (min-width: 1900px) {
+  body {
+    font-size: 18px;
+  }
+}
+h1,
+h2,
+.name {
+  margin: 0;
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.08;
+}
+h1,
+h2 {
+  text-wrap: balance;
+}
+p,
+dl,
+dd,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+/* only for people who listen to the page */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- The picture at the top ---------- */
+
+.top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  min-height: clamp(230px, 17vw, 330px);
+  background: linear-gradient(var(--sky), var(--horizon));
+  color: var(--on-sky);
+}
+@media screen {
+  .top {
+    grid-template-areas:
+      "home papers"
+      "title papers"
+      "intro papers"
+      ". papers";
+    grid-template-rows: minmax(76px, 1fr) auto auto minmax(26px, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 560px);
+    column-gap: 3vw;
+    padding-inline: var(--side) clamp(176px, 16.5vw, 300px); /* the figure stands there */
+  }
+  .home {
+    grid-area: home;
+    margin-top: 14px;
+  }
+  .top h1 {
+    grid-area: title;
+    font-size: clamp(36px, 4.4vw, 84px);
+  }
+  .top p {
+    grid-area: intro;
+  }
+  .wash {
+    grid-area: papers;
+  }
+}
+.top p {
+  max-width: 25em;
+  margin-top: 8px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+}
+
+/* The button to the start page */
+.home {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--plum);
+  box-shadow: 0 0 0 2.5px var(--plum);
+}
+.home svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.home:focus-visible {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* The canyon and the figure. Only these eyes and this mouth of it are shown (see shared/canyon.mjs) */
+.scene {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(212px, 18vw, 330px);
+  overflow: visible;
+}
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w .e-open,
+.w .m1 {
+  display: inline;
+}
+@media screen {
+  .scene > circle {
+    transform: translate(34px, -30px);
+  }
+  .cloud {
+    transform: translate(-185px, 4px);
+  }
+}
+
+/* .wash is a washing line. Two papers hang on it: the sheet and the poster. They follow the line, so they are a little
+   askew. --turn is -1 on a page from right to left. */
+.wash {
+  position: relative;
+  align-self: end;
+  aspect-ratio: 480/260;
+  margin-top: 10px;
+}
+.wash > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.get {
+  position: absolute;
+  top: 20.8%;
+  inset-inline-start: 19%;
+  width: 26%;
+  border-radius: 4px;
+  color: #fff;
+  text-decoration: none;
+  rotate: calc(var(--turn) * 4.5deg);
+  transform-origin: 50% 0;
+  transition: rotate 0.5s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.get.more {
+  inset-inline-start: 55%;
+  rotate: calc(var(--turn) * -4.5deg);
+}
+.paper {
+  display: block;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 5px 0 #46230a38;
+}
+.paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the pegs */
+.get::before,
+.get::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 14%;
+  width: 8px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(#e0a15a 45%, #a9651f 45% 55%, #e0a15a 55%);
+  box-shadow: 1px 1px 0 #6b3b14;
+}
+.get::after {
+  left: auto;
+  right: 14%;
+}
+.tag {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% -58%;
+  width: max-content;
+  max-width: 120%;
+  padding: 8px 14px 10px;
+  border-radius: 12px;
+  background: var(--pink);
+  box-shadow: 0 4px 0 #0007;
+  font-size: clamp(15px, 1.2vw, 17px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.more .tag {
+  background: var(--plum);
+}
+.tag:lang(ko) {
+  word-break: keep-all;
+}
+@media (min-width: 861px) {
+  .get:not(.more) .tag {
+    max-width: none;
+  }
+}
+.get:hover {
+  rotate: calc(var(--turn) * 1deg);
+}
+.get.more:hover {
+  rotate: calc(var(--turn) * -1deg);
+}
+.get:active .tag {
+  translate: -50% calc(-58% + 3px);
+  box-shadow: 0 1px 0 #0007;
+}
+@media (prefers-reduced-motion: reduce) {
+  .get {
+    transition: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .cloud {
+    display: none;
+  }
+}
+/* Small screens: the line runs from edge to edge under the title, and the figure stands beside the papers */
+@media screen and (max-width: 860px) {
+  .top {
+    grid-template-areas:
+      "home title"
+      "intro intro"
+      "papers papers";
+    grid-template-rows: auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-content: start;
+    min-height: 0;
+    padding: 14px var(--side) 0;
+  }
+  .home {
+    margin-top: 3px;
+    margin-inline-start: 3px;
+  }
+  .top h1 {
+    align-self: center;
+    font-size: clamp(26px, 8vw, 50px);
+  }
+  .scene {
+    height: 150px;
+  }
+  .wash {
+    --paper: clamp(84px, 27vw, 150px);
+    --first: calc(var(--side) + max(0px, 7vw - 24px));
+    align-self: start;
+    aspect-ratio: auto;
+    width: auto;
+    height: calc(var(--paper) * 1.414 + 42px);
+    margin: 26px calc(-1 * var(--side)) 0;
+  }
+  .wash > svg {
+    top: -21px;
+    left: -4%;
+    width: 108%;
+    height: 130px;
+  }
+  .posts {
+    display: none;
+  }
+  .get {
+    top: 10px;
+    inset-inline-start: var(--first);
+    width: var(--paper);
+    rotate: calc(var(--turn) * 3deg);
+  }
+  .get.more {
+    top: 17px;
+    inset-inline-start: calc(var(--first) + var(--paper) + max(12px, 11vw - 24px));
+    rotate: calc(var(--turn) * -1deg);
+  }
+  .tag {
+    translate: -50% -62%;
+    max-width: 114%;
+    padding: 6px 10px 8px;
+    font-size: clamp(14px, 4vw, 17px);
+  }
+}
+
+/* ---------- The search bar and the list of parts ---------- */
+
+/* .desk is everything below the picture: .side with the bar and the list, and .sheet with the parts */
+@media screen {
+  .desk {
+    --gap: clamp(20px, 2.2vw, 40px);
+    flex: 1;
+  }
+  .side {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    border-bottom: 2px solid var(--rule);
+    background: var(--card);
+  }
+  .bar {
+    display: flex;
+    gap: 10px;
+    padding: 9px var(--side);
+  }
+}
+
+/* The field, with its name in front of it. The name makes room as soon as you type. */
+.bar label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 16px 10px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-weight: 800;
+}
+.bar label:focus-within {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+}
+.bar label:has(input:not(:placeholder-shown)) {
+  padding-inline: 12px 6px;
+}
+.bar input {
+  flex: 1;
+  width: 100%;
+  height: 50px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 18px/1.3 var(--text);
+  outline: none;
+  box-shadow: none;
+  text-overflow: ellipsis;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.bar input::placeholder {
+  color: var(--soft);
+  font-size: 16px;
+  opacity: 1;
+}
+.word {
+  order: -1;
+}
+.bar input:not(:placeholder-shown) + .word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 480px) {
+  .bar input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .bar label,
+  .bar label:has(input:not(:placeholder-shown)) {
+    gap: 8px;
+    padding-inline: 8px 2px;
+  }
+}
+
+@media screen {
+  #open,
+  #none button {
+    min-height: 50px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--pink);
+    color: #fff;
+    font: 800 18px/1.3 var(--text);
+    cursor: pointer;
+  }
+  #parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 6px 18px;
+    padding: 6px var(--side) 18px;
+  }
+  #parts ul {
+    display: grid;
+    gap: 2px;
+  }
+  /* a link to a part, or to a group */
+  .to {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-inline: -10px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .big-to {
+    font: 900 21px/1.08 var(--head);
+    font-synthesis: none;
+  }
+  .to:hover {
+    text-decoration: underline;
+  }
+  .to.in {
+    background: var(--mark);
+  }
+}
+@media screen and (max-width: 359px) {
+  #open {
+    padding-inline: 8px;
+  }
+}
+
+/* Up to here the list is behind a button, and opens over the page */
+@media screen and (max-width: 1239.98px) {
+  .js #parts {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100vh - 72px);
+    max-height: calc(100svh - 72px);
+    overflow: auto;
+    border-bottom: 2px solid var(--rule);
+    background: var(--card);
+    box-shadow: 0 12px 0 #0003;
+  }
+  .js #parts:not(.shown) {
+    display: none;
+  }
+  :root:not(.js) .side {
+    position: static;
+  }
+}
+/* From here it stands beside the parts and shows all of them at once: its rows are as high as the window allows */
+@media screen and (min-width: 1240px) {
+  .desk {
+    display: grid;
+    grid-template-columns: clamp(248px, 20vw, 330px) minmax(0, 1fr);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    height: 100vh;
+    max-height: 100%;
+    border: 0;
+  }
+  .bar {
+    padding: 18px 18px 8px;
+  }
+  .bar input {
+    font-size: 15px;
+  }
+  #open {
+    display: none;
+  }
+  #parts {
+    --row: clamp(25px, calc((100vh - 120px) / 21), 38px);
+    flex: 1;
+    display: block;
+    min-height: 0;
+    overflow: auto;
+    padding: 2px 18px 12px;
+  }
+  #parts > div + div {
+    margin-top: calc(var(--row) * 0.2);
+  }
+  #parts ul {
+    gap: 0;
+  }
+  .to {
+    min-height: var(--row);
+    margin: 0;
+    padding-block: 2px;
+    padding-inline: 16px 6px;
+    font-size: 16px;
+  }
+  .big-to {
+    min-height: calc(var(--row) + 3px);
+    font-size: 20px;
+  }
+}
+/* A finger needs higher rows */
+@media screen and (min-width: 1240px) and (pointer: coarse) {
+  .to,
+  .big-to {
+    min-height: 44px;
+  }
+}
+/* If they don't all fit, only the group you are in is unfolded */
+@media screen and (min-width: 1240px) and (pointer: coarse) and (max-height: 989.98px),
+  screen and (min-width: 1240px) and (max-height: 619.98px) {
+  .js:not(.finding) #parts > div:not(.now) ul {
+    display: none;
+  }
+}
+
+/* ---------- Groups and columns ---------- */
+
+.block {
+  break-inside: avoid;
+  padding-bottom: clamp(26px, 2.4vw, 38px);
+}
+.block > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+h2 {
+  font-size: 26px;
+}
+/* the link to the lesson */
+.block > header a {
+  flex: none;
+  margin-block: -11px;
+  padding-block: 11px;
+  padding-inline-start: 12px;
+  font-weight: 800;
+}
+.note {
+  margin-top: 10px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+@media screen {
+  main {
+    padding: clamp(24px, 2.6vw, 42px) var(--side) 6px;
+  }
+  .group {
+    padding-bottom: clamp(20px, 2vw, 34px);
+  }
+  .name {
+    margin-bottom: 18px;
+    font-size: clamp(34px, 3.2vw, 48px);
+  }
+  /* a link to a part leaves a little room above it */
+  .block,
+  .group {
+    scroll-margin-top: 12px;
+  }
+  /* words that paper leaves out */
+  .scr[hidden] {
+    display: inline !important;
+  }
+}
+/* the bar sticks to the top */
+@media screen and (max-width: 1239.98px) {
+  html.js {
+    scroll-padding-top: 84px;
+  }
+  .block,
+  .group {
+    scroll-margin-top: 0;
+  }
+}
+@media screen and (min-width: 1240px) {
+  .sheet {
+    --side: clamp(28px, 2.6vw, 60px);
+  }
+  main {
+    max-width: 1760px;
+  }
+}
+
+/* Two columns. What stands side by side is as long as its neighbour, so the tables grow. While you search, html has the
+   class finding, and the parts follow each other in plain columns. */
+@media screen and (min-width: 980px) {
+  :root:not(.finding) .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+  :root:not(.finding) .block {
+    display: flex;
+    flex-direction: column;
+  }
+  :root:not(.finding) .rows {
+    flex: 1 0 auto;
+  }
+  :root:not(.finding) .tall,
+  :root:not(.finding) .tall > div {
+    display: flex;
+    flex-direction: column;
+  }
+  :root:not(.finding) .tall > div {
+    flex: 1 0 auto;
+  }
+  :root:not(.finding) .tall dd {
+    flex: 1;
+    align-content: center;
+  }
+  .finding main {
+    columns: 2;
+    column-gap: var(--gap);
+  }
+
+  /* These take both columns */
+  :root:not(.finding)
+    :is(
+      #one-function-three-files,
+      #a-loop-and-its-invariant,
+      #when-it-doesnt-work,
+      #before-you-call-it-done,
+      #signs-to-copy
+    ) {
+    grid-column: 1/-1;
+  }
+  /* and what is in these stands in two columns too, under a title over both */
+  :root:not(.finding) :is(#one-function-three-files, #a-loop-and-its-invariant, #when-it-doesnt-work) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px var(--gap);
+  }
+  :root:not(.finding) :is(#one-function-three-files, #a-loop-and-its-invariant, #when-it-doesnt-work) > * {
+    margin: 0;
+  }
+  :root:not(.finding) :is(#one-function-three-files, #a-loop-and-its-invariant, #when-it-doesnt-work) > header {
+    grid-column: 1/-1;
+    margin-bottom: -2px;
+  }
+  /* This one is as long as the two beside it */
+  :root:not(.finding) #antt-the-language-of-specs {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  /* The invariant and the text about it go to the second column, the rest to the first */
+  :root:not(.finding) #a-loop-and-its-invariant > :nth-child(4) {
+    grid-column: 2;
+    grid-row: 2/4;
+  }
+  :root:not(.finding) #a-loop-and-its-invariant > :nth-child(5) {
+    grid-column: 2;
+    grid-row: 4/6;
+  }
+  :root:not(.finding) #a-loop-and-its-invariant > :nth-child(n + 6) {
+    grid-column: 1;
+  }
+  /* Messages in the first column, what to do in the second */
+  :root:not(.finding) #when-it-doesnt-work .rows {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: fit-content(54%) minmax(0, 1fr);
+  }
+  :root:not(.finding) #when-it-doesnt-work .rows > div {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  :root:not(.finding) #when-it-doesnt-work .rows > div ~ div dt {
+    border-top: 2px solid #ffffff1f;
+  }
+  :root:not(.finding) #when-it-doesnt-work .rows > div ~ div dd {
+    border-top: 2px solid var(--rule);
+  }
+  :root:not(.finding) .signs {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  :root:not(.finding) .check {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+}
+/* Very wide: four columns */
+@media screen and (min-width: 2200px) {
+  main {
+    max-width: 2500px;
+  }
+  :root:not(.finding) :is(.cols, #one-function-three-files) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :root:not(.finding) :is(#antt-the-language-of-specs, #a-loop-and-its-invariant, #when-it-doesnt-work) {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+  :root:not(.finding) #when-it-doesnt-work {
+    grid-template-rows: auto 1fr auto;
+  }
+  :root:not(.finding) .check {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :root:not(.finding) .signs {
+    grid-template-columns: repeat(19, minmax(0, 1fr));
+  }
+  .finding main {
+    columns: 4 400px;
+  }
+}
+
+/* ---------- What a search finds ---------- */
+
+/* The groups vanish, and the best part comes first (see sortParts in search.js) */
+.finding :is(.group, .cols) {
+  display: contents;
+}
+.finding .name {
+  display: none;
+}
+@media screen {
+  .finding .desk {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  /* how many parts */
+  .found {
+    margin: clamp(14px, 1.5vw, 22px) var(--side) -12px;
+    color: var(--soft);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .found:empty {
+    display: none;
+  }
+  /* only something close */
+  #near {
+    margin: clamp(18px, 2vw, 30px) var(--side) -8px;
+    font-weight: 600;
+  }
+  /* nothing */
+  #none button {
+    display: block;
+    margin-top: 16px;
+  }
+}
+#none {
+  max-width: 36em;
+  padding: 30px var(--side) 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* ---------- Tables ---------- */
+
+/* Code on the left (dt), what it means on the right (dd). All rows of a table share the width of the code. */
+.rows {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--card);
+}
+.rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+@supports (grid-template-columns: subgrid) {
+  .rows:not(.tall) {
+    display: grid;
+    grid-template-columns: fit-content(54%) minmax(0, 1fr);
+  }
+  .rows:not(.tall) > div {
+    grid-column: 1/-1;
+    grid-template-columns: subgrid;
+  }
+}
+dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0 11px;
+  padding: 9px 10px 9px 14px;
+  background: var(--code);
+  color: #fff;
+  font-size: 15.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+dt code + code {
+  padding-left: 11px;
+  border-left: 2px solid #ffffff45;
+}
+.path dt {
+  overflow-wrap: normal;
+}
+.rows > div > dd {
+  display: flow-root;
+  padding: 9px 14px;
+}
+/* lines between the rows that are shown */
+.rows > div:not([hidden]) ~ div dt {
+  border-top: 2px solid #ffffff1f;
+}
+.rows > div:not([hidden]) ~ div dd {
+  border-top: 2px solid var(--rule);
+}
+@media screen {
+  dd {
+    text-wrap: pretty;
+  }
+}
+@media screen and (min-width: 980px) {
+  .rows:not(.tall) dd {
+    align-content: center;
+  }
+}
+
+/* Long code: what it means stands below */
+.tall > div {
+  display: block;
+}
+.tall dt {
+  padding-block: 9px 8px;
+}
+.rows.tall > div:not([hidden]) ~ div :is(dt, dd) {
+  border: 0;
+}
+/* the same for single rows of a table, but paper has no room for that */
+@media screen {
+  .rows > .wide {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+  }
+  .wide dt {
+    padding-block: 9px 8px;
+  }
+  .wide dd {
+    flex: 1;
+    align-content: center;
+  }
+  .rows > .wide:not([hidden]) ~ .wide :is(dt, dd),
+  .rows > div:not([hidden]) ~ .wide dd {
+    border: 0;
+  }
+}
+
+@media (max-width: 430px) {
+  dt:has(code + code) {
+    flex-flow: column nowrap;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  dt code + code {
+    padding: 0;
+    border: 0;
+  }
+}
+@media (max-width: 400px) {
+  dt {
+    padding-left: 12px;
+    font-size: 15px;
+  }
+  .rows > div > dd {
+    padding: 9px 11px;
+  }
+}
+@media (max-width: 350px) {
+  .rows:not(.tall),
+  .rows:not(.tall) > div {
+    display: block;
+  }
+  .rows > div:not([hidden]) ~ div :is(dt, dd) {
+    border: 0;
+  }
+}
+
+/* ---------- Code ---------- */
+
+code,
+pre,
+.signs b {
+  font-family:
+    "Fira Code", "STIX Two Math", ui-monospace, Menlo, Consolas, "Cambria Math", "Segoe UI Symbol", monospace;
+  font-variant-ligatures: none;
+  font-weight: 500;
+}
+.nb,
+.cp,
+.ca {
+  white-space: nowrap;
+}
+/* signs that are too small in the font: 𝓁, × and ¬ */
+.el {
+  font-size: 1.25em;
+  line-height: 0;
+}
+.big {
+  font-size: 1.4em;
+  line-height: 0;
+  vertical-align: -0.06em;
+}
+
+/* The colours on a dark panel. What the classes stand for is in highlight.mjs */
+.ck {
+  color: #ff8db0;
+  font-weight: 700;
+}
+.ct {
+  color: #7cc8ff;
+}
+.ca,
+.cs {
+  color: #ff9a5c;
+}
+.cp,
+.cm {
+  color: #c9b3d6;
+}
+.cn {
+  color: #c3a9d1;
+}
+.plain code > span {
+  color: inherit;
+  font-weight: 500;
+}
+/* Paper doesn't have these */
+@media screen {
+  .cf {
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .cg {
+    color: #6fe3a8;
+  }
+  .cd,
+  .cd .cp {
+    color: #ff9a5c;
+  }
+  .cl {
+    padding-block: 2px;
+    border-radius: 6px;
+    background: #12805a80;
+    color: #c6f9dc;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .cl span {
+    color: inherit;
+    font-weight: 500;
+  }
+  .plain code span {
+    color: inherit;
+  }
+}
+
+/* Code in a sentence */
+dd code,
+.note code,
+.check code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 400px) {
+  dd code {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 359px) {
+  dd .nb {
+    white-space: normal;
+  }
+}
+
+/* Longer code, with its title and a button to copy it */
+figure {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--code);
+  color: #fff;
+}
+figure + figure,
+.rows + figure,
+.note + figure {
+  margin-top: 10px;
+}
+figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-block: 4px 0;
+  padding-inline: 14px 6px;
+  color: #ffe3ec;
+  font-size: 16px;
+  font-weight: 800;
+}
+.copy {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: 800 15px/1 var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.copy:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+  box-shadow: none;
+}
+pre {
+  counter-reset: line;
+  margin: 0;
+  padding: 2px 12px 14px 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* A line and its number. The number isn't read aloud and can't be copied. */
+.l {
+  counter-increment: line;
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr);
+}
+.l::before {
+  content: counter(line);
+  content: counter(line) / "";
+  padding-right: 1em;
+  color: #a893b6;
+  text-align: right;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* If a line has to break, it goes on a bit further to the right than it starts (--i, see highlight.mjs) */
+.l > span {
+  padding-left: calc(var(--i) * 1ch);
+  text-indent: calc(var(--i) * -1ch);
+  text-wrap: pretty;
+}
+/* The long line of the invariant breaks before its signs, if there is room */
+@media screen {
+  figure {
+    container-type: inline-size;
+  }
+  @container (min-width: 480px) {
+    pre .w {
+      white-space: nowrap;
+    }
+  }
+}
+@media (max-width: 400px) {
+  pre {
+    font-size: 15px;
+  }
+}
+@media (max-width: 374px) {
+  pre {
+    font-size: 14px;
+  }
+}
+
+/* ---------- Signs to copy ---------- */
+
+.signs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  gap: 8px;
+}
+.signs button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 74px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--code);
+  color: #e9d9f0;
+  font: 600 15px/1.2 var(--text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.signs b {
+  color: #fff;
+  font-size: 25px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+/* just copied */
+.signs button.did {
+  background: var(--gold);
+  color: var(--plum);
+}
+.signs button.did b {
+  color: var(--plum);
+}
+
+/* ---------- The checklist ---------- */
+
+.check {
+  display: grid;
+  gap: 9px;
+}
+.check li {
+  position: relative;
+  padding-inline-start: 38px;
+  font-weight: 600;
+}
+.check li::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 3px dashed #8f7a9c;
+  border-radius: 6px;
+}
+
+/* ---------- The foot of the page ---------- */
+
+.end {
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+  padding: 18px var(--side) 22px;
+  background: var(--plum);
+  color: #fff;
+  font-size: 17px;
+}
+.end p {
+  max-width: 90ch;
+}
+.end a {
+  font-weight: 800;
+}
+.end .start a {
+  display: inline-block;
+  padding-block: 10px;
+  font-size: 19px;
+}
+.end :focus-visible {
+  outline-color: #fff;
+  box-shadow: none;
+}
+/* only on paper */
+.credit {
+  display: none;
+}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.languages > * {
+  padding-block: 10px;
+}
+
+/* ---------- Special cases ---------- */
+
+/* Right to left: the page turns round, and the picture at the top with it. Code is always written from left to right. */
+[dir="rtl"] {
+  --turn: -1;
+}
+[dir="rtl"] .scene {
+  transform: scaleX(-1);
+}
+[dir="rtl"] :is(dt, pre) {
+  direction: ltr;
+}
+[dir="rtl"] :is(code, .signs b) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Without JavaScript the list is open, and there is nothing to search or to copy with */
+:root:not(.js) :is(.bar, .copy) {
+  display: none;
+}
+:root:not(.js) figcaption {
+  padding-block: 12px 4px;
+}
+:root:not(.js) .signs button {
+  cursor: text;
+  user-select: text;
+}
+
+/* High contrast: backgrounds are gone, so things get an edge */
+@media (forced-colors: active) {
+  .rows,
+  figure,
+  .signs button,
+  .paper,
+  .tag,
+  #open,
+  .bar label {
+    border: 1px solid;
+  }
+  .signs button.did {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .signs button.did b {
+    color: HighlightText;
+  }
+}

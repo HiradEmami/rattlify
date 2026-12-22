@@ -1,0 +1,251 @@
+/*
+  The cheat sheet on paper: dark ink on white, in two columns, on both sides of one A4 sheet.
+  It is tight. If you change something here or in the text, print the page and count the pages.
+  paper.js moves one part and splits a table before the page is printed. The PDF to download starts from these rules
+  too and adds colours, see pdf/.
+*/
+@page {
+  size: A4;
+  margin: 8mm;
+}
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --bg: #fff;
+    --ink: #000;
+    --soft: #222;
+    --card: #fff;
+    --rule: #bbb;
+    --code: #fff;
+  }
+
+  /* What paper doesn't need. The groups vanish, so that all parts stand in the two columns of main. */
+  .side,
+  .name,
+  .home,
+  .scr,
+  #near,
+  .found,
+  .scene,
+  .tools,
+  .block > header a,
+  .copy,
+  .end,
+  .sr,
+  #none,
+  #signs-to-copy {
+    display: none !important;
+  }
+  .group,
+  .cols,
+  .desk,
+  .sheet {
+    display: contents;
+  }
+
+  body {
+    display: block;
+    min-height: 0;
+    font-size: 7.5pt;
+    line-height: 1.21;
+  }
+  .top {
+    display: block;
+    min-height: 0;
+    padding: 0 0 2mm;
+    background: none;
+    color: #000;
+  }
+  h1 {
+    font-size: 19pt;
+  }
+  .top p {
+    max-width: none;
+    margin-top: 0.6mm;
+    font-size: 9pt;
+  }
+  main {
+    columns: 2;
+    column-gap: 6mm;
+    max-width: none;
+    padding: 0;
+    padding-inline-end: 0.4mm;
+  }
+  a {
+    text-decoration: none;
+  }
+  .credit {
+    display: block;
+    break-inside: avoid;
+    color: #222;
+    font-size: 6.6pt;
+  }
+
+  /* Parts. They may break between two rows, but not below a title and not inside a row. */
+  .block {
+    break-inside: auto;
+    padding-bottom: 2mm;
+  }
+  .block > header {
+    break-after: avoid;
+    margin-bottom: 0.7mm;
+  }
+  h2 {
+    break-after: avoid;
+    font-size: 12pt;
+  }
+  .rows > div,
+  .l,
+  figure,
+  .note {
+    break-inside: avoid;
+  }
+  .note {
+    break-before: avoid;
+    margin-top: 1mm;
+  }
+  figcaption {
+    break-after: avoid;
+  }
+  #what-a-contract-sees,
+  #tactics {
+    break-inside: avoid;
+  }
+
+  /* Tables and code */
+  .rows,
+  figure {
+    border: 0.3mm solid #888;
+    border-radius: 1.5mm;
+  }
+  .rows {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  figure + figure,
+  .rows + figure,
+  .note + figure {
+    margin-top: 1.5mm;
+  }
+  dt,
+  pre,
+  figcaption {
+    color: #000;
+    font-size: 6.9pt;
+    line-height: 1.27;
+  }
+  .rows.rows {
+    display: block;
+  }
+  /* --dt is the width of the code, and the explanation has 64fr. Some parts have longer code than others. */
+  .rows:not(.tall) > div {
+    display: grid;
+    grid-template-columns: var(--dt, 36fr) 64fr;
+  }
+  #names-in-a-contract,
+  #tactics {
+    --dt: 22fr;
+  }
+  #saying-it-in-logic {
+    --dt: 26fr;
+  }
+  #antt-the-language-of-specs {
+    --dt: 44fr;
+  }
+  #what-a-contract-sees,
+  #rattle-asks-for-a-proof-here {
+    --dt: 48fr;
+  }
+  dt {
+    padding: 0.45mm 1.5mm 0.45mm 2mm;
+    border-inline-end: 0.2mm solid #bbb;
+  }
+  dt code + code {
+    border-left: 0.2mm solid #999;
+  }
+  dd {
+    align-content: center;
+    text-wrap: pretty;
+  }
+  .rows > div > dd {
+    padding: 0.45mm 2mm;
+  }
+  .rows:not(.tall) > div:not([hidden]) ~ div :is(dt, dd) {
+    border-top: 0.2mm solid #bbb;
+  }
+  .tall dt {
+    padding-block: 0.45mm 0;
+    border-inline-end: 0;
+  }
+  .tall > div + div {
+    border-top: 0.2mm solid #bbb;
+  }
+  figcaption {
+    padding: 1mm 2mm 0;
+  }
+  pre {
+    padding: 0.5mm 2mm 1mm 0;
+  }
+  .l {
+    grid-template-columns: 2.2em minmax(0, 1fr);
+  }
+  .l::before {
+    padding-right: 0.8em;
+    color: #666;
+  }
+  dd code,
+  .note code,
+  .check code {
+    padding: 0;
+    background: none;
+  }
+
+  /* The table of files goes on in a second one (.half), at the top of the next column */
+  .half,
+  .block:has(+ .half) {
+    --dt: 42fr;
+  }
+  .block:has(+ .half) {
+    padding: 0;
+  }
+  .half,
+  .half ~ .block {
+    padding-bottom: 1.5mm;
+  }
+  .half .rows {
+    break-inside: avoid;
+  }
+
+  /* Dark inks */
+  .ck {
+    color: #8a0f45;
+  }
+  .ct {
+    color: #0d4f8b;
+  }
+  .ca,
+  .cs {
+    color: #8a3d00;
+  }
+  .cp,
+  .cn {
+    color: #444;
+  }
+  .cm {
+    color: #000;
+  }
+
+  .check {
+    gap: 1mm;
+  }
+  .check li {
+    padding-inline-start: 6mm;
+  }
+  .check li::before {
+    width: 3.2mm;
+    height: 3.2mm;
+    border: 0.3mm solid #000;
+    border-radius: 0.6mm;
+  }
+}

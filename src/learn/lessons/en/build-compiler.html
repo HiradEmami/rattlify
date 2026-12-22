@@ -1,0 +1,34 @@
+<p class="goal">have a working compiler in <code>build/rattle</code>.</p>
+
+<p>Get the repository first:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Yes, <code>rattle</code> twice. The repository has three parts: <code>rattle/</code> is the language, <code>antt/</code> is the proof assistant, and <code>x86-model/</code> describes the processor.</p>
+
+<p>Now run these two lines from that inner folder:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Then leave it alone for a few hours. <strong>It can be silent for an hour and still be fine.</strong> It also prints a note that some functions aren't compiled, which is harmless.</p>
+
+<p>When it is done, the compiler is in <code>build/rattle</code>.</p>
+
+<h2>If something goes wrong</h2>
+
+<ul>
+<li><strong>It stops with an out of memory error.</strong> The build needs 32 GB. Close other programs, or use a bigger machine.</li>
+<li><strong>It can't find a tool.</strong> Check that <code>gcc</code>, <code>bazel</code> and <code>rustup</code> work in the same terminal.</li>
+<li><strong>You changed the compiler's own code.</strong> Run <code>./bootstrap.sh build/rattle</code>. It starts from the compiler you have and takes about 45 minutes.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Only want to try proofs?</p>
+<p>AnTT works without the rest. It builds in about 15 minutes with <code>cargo build --release -p antt</code> in the <code>antt</code> folder, and that needs about 9 GB of memory. Sections 5 and 8 have exercises that need only AnTT.</p>
+</aside>

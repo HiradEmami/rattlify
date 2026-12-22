@@ -1,0 +1,44 @@
+<p class="goal">choose between <code>omega</code>, <code>grind</code>, <code>refl</code> and their friends.</p>
+
+<p>A tactic is a tool that searches for a proof. These are the ones to know:</p>
+
+<table>
+<tr><th>Tactic</th><th>Good at</th><th>Example of a goal</th></tr>
+<tr><td><code>refl</code></td><td>Things that are the same once computed</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Plus, minus, comparisons, times a fixed number</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Arithmetic mixed with equations, cases and lemmas</td><td>Most goals about code</td></tr>
+<tr><td><code>grind_qf</code></td><td>Code with branches. It is quicker, and it needs lemmas with their inputs filled in.</td><td><code>max</code>, above</td></tr>
+<tr><td><code>rw lemma</code></td><td>Replacing one side of an equation by the other</td><td>One known step</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Doing that again and again</td><td>Tidying up a long expression</td></tr>
+</table>
+
+<p>Try them in this order: <code>omega</code> if it is only arithmetic, then <code>grind</code>. Think for yourself after that.</p>
+
+<h2>Giving them facts</h2>
+
+<p>A tactic can take a list of extra facts in brackets:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>This line is from a proof about trees. It shows that a tree and its mirror image have the same size. <code>l</code> and <code>r</code> are the left and the right part of the tree, and <code>size-mirror l</code> and <code>size-mirror r</code> are the same fact for these smaller parts. <code>omega</code> gets both facts and does the arithmetic with them.</p>
+
+<h2>Tactics are terms</h2>
+
+<p>In Lean, the word <code>by</code> starts a proof script. In AnTT there are no scripts. A tactic is written right where a proof is expected, like any value. This example fills in three things at once, a number and two proofs:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>It says: "If <code>b</code> is at least 2 more than <code>a</code>, then there is a number <code>m</code> between them." The proof gives that number, <code>a + 1</code>, and lets <code>omega</code> show both sides.</p>
+
+<quiz>
+<question>Which tactic would you try first for <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>It is only a comparison and a number times a fixed number, which is what <code>omega</code> is for.</why>
+</quiz>

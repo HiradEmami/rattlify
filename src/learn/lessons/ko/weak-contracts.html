@@ -1,0 +1,92 @@
+<p class="goal">계약을 여전히 만족하는 가장 게으른 함수를 상상해서 계약을 시험해 보기.</p>
+
+<p>이 강의는 Rattle 밖에서도 통하는, 이 강좌에서 가장 유용한 강의일지 몰라요.</p>
+
+<p>증명은 계약이 너무 약하다는 사실을 알려 주지 못해요. 그냥 통과해 버리죠. 그러니 무언가를 증명하기 전에 먼저 물어보세요. <strong>이 계약을 여전히 만족하는 가장 게으르거나 얄미운 코드는 무엇일까?</strong></p>
+
+<h2>예제</h2>
+
+<p><code>find</code>는 리스트에서 숫자를 찾아 그 위치를 돌려줘요. 먼저 이렇게 계약을 써 볼게요.</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>말로 풀어 쓰면 “모든 <code>i</code>에 대해, 결과가 <code>Some i</code>라면 위치 <code>i</code>에 있는 항목은 <code>key</code>이다.”라는 뜻이에요. (<code>item_at</code>은 리스트에서 특정 위치를 조회해요. 항목이 있으면 <code>Some</code> 항목을, 위치가 리스트 끝을 벗어나면 <code>None</code>을 돌려줘요. 그래서 <code>≡ Some key</code>는 “항목이 있고, 그 값이 <code>key</code>이다”라는 뜻이에요.) 그럴듯하게 들리죠. 이제 게을러져 볼까요?</p>
+
+<pre class="rattle" note="not compiled">
+{
+    None
+}
+</pre>
+
+<p>이 코드는 통과해 버려요. 절대 <code>Some</code>을 돌려주지 않으니, <code>Some</code>에 관한 약속은 한 번도 시험대에 오르지 않거든요. 다른 경우를 다루는 두 번째 절이 필요해요. 저장소에 들어 있는 실제 계약은 이래요.</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>“그리고 결과가 <code>None</code>이라면, 어느 위치에도 <code>key</code>가 없다.” 이제 게으른 코드는 실패해요.</p>
+
+<h2>점검표</h2>
+
+<ol>
+<li>결과의 <strong>모든 경우</strong>를 다루었나요? <code>Some</code>과 <code>None</code>, <code>Ok</code>와 <code>Err</code>, <code>true</code>와 <code>false</code>처럼요.</li>
+<li><strong>바뀔 수 있는 모든 것</strong>에 어떤 일이 일어나는지 적었나요?</li>
+<li>함수가 끝나야 하나요? 그렇다면 <code>#[total]</code>을 적으세요.</li>
+<li><code>requires</code>가 실제로 만족 가능한 조건인가요? 그 조건을 만족하는 실제 입력을 하나 떠올려 보세요.</li>
+<li>모든 것이 통과했다면, <strong>함수 본문을 일부러 망가뜨려</strong> 틀린 답이 나오게 한 뒤 다시 빌드해 보세요. 그래도 통과한다면 계약이 너무 약한 거예요.</li>
+</ol>
+
+<p>실제로 틀린 답이 나와야 한다는 점이 중요해요. <code>if x &lt; y { y } else { x }</code>에서는 <code>&lt;</code> 대신 <code>&lt;=</code>를 써도 매번 더 큰 수가 나와요. 좋은 계약은 이런 변경을 통과시켜요.</p>
+
+<exercise>
+<h2>연습: 게으른 프로그래머 되어 보기</h2>
+
+<p>비어 있지 않은 리스트에서 가장 큰 수를 돌려줘야 하는 함수가 있어요. 이 함수의 계약은 “리스트의 모든 항목은 최대 <code>result</code>이다.”라고 되어 있어요. 이 계약을 만족하는 게으른 본문을 생각해 보고, 무엇이 빠졌는지도 말해 보세요.</p>
+
+<solution>
+<p>게으른 본문은 <code>u32</code>에서 가장 큰 값인 <code>u32::MAX</code>를 돌려줘요. 리스트의 모든 항목은 이 값보다 작거나 같으니까요.</p>
+
+<p>빠진 약속은 “<code>result</code>는 리스트에 들어 있는 항목 중 하나이다.”예요. 두 절반이 모두 필요해요. 하나는 답이 너무 작아지지 않게 막고, 다른 하나는 답을 지어내지 못하게 막아요.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>연습: 딱 한도만큼</h2>
+
+<p>어떤 가게는 주문 합계가 한도를 넘지 않을 때만 주문을 받아요.</p>
+
+<pre class="rattle" note="not compiled">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>누군가 <code>&lt;=</code>를 <code>&lt;</code>로 바꿨어요. 그래도 통과할까요? 어떤 주문에서 실수가 드러날까요? 그리고 계약에는 무엇이 빠져 있을까요?</p>
+
+<solution>
+<p>그래도 통과해요. 한도보다 작은 합계는 한도를 넘지 않으니까, 약속은 지켜진 거예요.</p>
+
+<p>실수는 합계가 한도와 딱 같을 때 드러나요. 예를 들어 한도가 100인데 합계도 딱 100인 주문이 그래요. 가게는 이 주문을 받아야 하는데, 이제는 거절해요.</p>
+
+<p>빠진 것은 반대 방향의 약속이에요. <code>(total ≤ limit) → (result ≡ true)</code>, 말로 하면 “한도 안에 들면 받아라.”예요. 이 약속이 없으면 모든 주문을 거절하는 가게도 약속을 지킨 셈이에요.</p>
+
+<p><a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">Rattle로 한 실제 실험</a>에서도 똑같은 변경이 시도됐어요. 테스트는 알아챘지만 증명은 통과했어요. 주문을 언제 꼭 받아야 하는지 계약에 적혀 있지 않았기 때문이에요.</p>
+</solution>
+
+<p>더 연습해 보고 싶나요? <a href="page:puzzles">게으른 도우미보다 한 수 앞서기</a>의 짧은 퍼즐 여덟 개에서 여러분이 약속을 고르면 아주 게으른 누군가가 그 약속을 지켜요.</p>
+</exercise>
+
+<quiz>
+<question>어떤 정렬 함수가 “결과가 정렬되어 있다”와 “결과의 길이가 입력과 같다”를 약속해요. 이 계약을 통과하는 가장 게으른 본문은 무엇일까요?</question>
+<wrong>입력이 무엇이든 빈 리스트를 돌려준다</wrong>
+<right>입력과 길이가 같은 0으로만 채워진 리스트를 돌려준다</right>
+<wrong>없다. 계약이 완벽하기 때문이다</wrong>
+<why>0으로만 채워진 리스트도 정렬되어 있고 길이도 맞아요. 계약에는 결과에 같은 항목들이 순서만 바뀌어 들어 있다는 약속도 있어야 해요.</why>
+</quiz>

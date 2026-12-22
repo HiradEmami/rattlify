@@ -1,0 +1,54 @@
+<p class="goal">собирать вместе код, спецификацию и доказательство для целого крейта.</p>
+
+<p>У тебя уже есть все части для полностью проверенного крейта. В <a href="#first-spec">разделе 5</a> ты написал спецификацию, контракт и тело функции <code>min</code>.</p>
+
+<exercise>
+<h2>Задание: напиши недостающие файлы</h2>
+
+<p>Крейт называется <code>least</code>. Напиши его файл Bazel и файл доказательства. Сделай доказательство двумя способами: сначала с тактикой по умолчанию, а затем вручную, как доказательство <code>max</code>.</p>
+
+<hint>
+<p>Для доказательства вручную возьми за основу доказательство <code>max</code> из урока <a href="#goals-and-answers">Цели, факты и ответы</a>. Какие имена нужно поменять?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>С тактикой по умолчанию файл доказательства состоит из одной строки:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Если писать вручную, поменяй имя крейта и имя функции. Остальное остаётся таким же, как для <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>А теперь сломай его</h2>
+
+<p>Если у тебя установлен Rattle, сделай ещё вот что. Поменяй тело функции на <code>if x &lt; y { y } else { x }</code> и снова запусти <code>.dev</code>. Цель <code>returns</code> должна остаться открытой, потому что теперь код возвращает большее число.</p>
+
+<p><strong>Делай так с каждым доказательством, которое пишешь.</strong> Когда видишь, что доказательство падает на неверном коде, ты точно знаешь, что оно действительно что-то означает.</p>
+
+<quiz>
+<question>Ты меняешь местами две ветки функции <code>min</code>, а крейт всё равно собирается. О чём это говорит?</question>
+<wrong>Тактика достаточно умна, чтобы доказать обе версии.</wrong>
+<right>Контракт слишком слабый, либо он не тот, о котором ты думаешь.</right>
+<wrong>Ни о чём, потому что <code>min</code> симметрична относительно двух своих входов.</wrong>
+<why>Контракт, который принимает и правильный, и неправильный код, не выражает того, чего ты хотел.</why>
+</quiz>

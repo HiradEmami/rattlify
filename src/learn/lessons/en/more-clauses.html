@@ -1,0 +1,63 @@
+<p class="goal">read named clauses, panic conditions and ghost parameters.</p>
+
+<p>You now know the main clauses. These few make contracts easier to read and to prove. All of them are from <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">one test crate</a>.</p>
+
+<h2>Give clauses a name</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> and <code>ordered</code> are just names. You can have several clauses, and all of them must hold. In a proof you can then ask for a fact by its name. <code>result.0</code> and <code>result.1</code> are the two parts of the pair.</p>
+
+<h2>Say when it may panic, and when it finishes</h2>
+
+<p><code>#[total]</code> means "it always finishes and never panics". Sometimes that is true only for some inputs. <code>total_if</code> says when it is sure to finish. <code>panics_only_if</code> says when it may panic:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> is sure to finish if <code>forever</code> is false. The sign <code>⊥</code> means "never true", so it never panics. <code>checked</code> can panic only for 0.</p>
+
+<h2>Ghost parameters</h2>
+
+<p>A <strong>ghost</strong> is a value that exists only in proofs. The running program doesn't have it.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>"Pick any number <code>limit</code>. If your value is below it, the result is below it too." The caller chooses <code>limit</code> in its proof, and the program never pays for it.</p>
+
+<quiz>
+<question>What can you say about a call of <code>checked(5)</code>?</question>
+<right>It doesn't panic.</right>
+<wrong>It may panic, because the function has an <code>assert!</code>.</wrong>
+<wrong>It returns 5.</wrong>
+<why>It panics only if <code>n</code> is 0. But look again: there is no <code>ensures</code>, so a caller doesn't know the result either, even though the body plainly gives 4.</why>
+</quiz>

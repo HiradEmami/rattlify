@@ -1,0 +1,40 @@
+<p class="goal">expliquer ce qu’un programme vérifié ne peut toujours pas te promettre.</p>
+
+<p>Les preuves sont puissantes, et il est facile d’en attendre trop. Fixe tes attentes dès maintenant, et la suite du cours prendra tout son sens. Le <a href="#trusted-base">chapitre 13</a> va plus loin.</p>
+
+<h2>Ce que tu obtiens</h2>
+
+<p>Si les outils eux-mêmes sont corrects, alors chaque exécution d’un programme vérifié :</p>
+
+<ul>
+<li>n’a aucun comportement indéfini, ce qui signifie qu’il ne lit ni n’écrit jamais dans une zone mémoire qu’il ne devrait pas toucher, contrairement aux programmes C bogués (mais il peut toujours oublier de libérer de la mémoire) ;</li>
+<li>fait ce que dit le contrat de <code>main</code> ;</li>
+<li>ne panique jamais, si le contrat le dit ;</li>
+<li>se termine, si le contrat le dit.</li>
+</ul>
+
+<h2>Ce que tu n’obtiens pas</h2>
+
+<ul>
+<li><strong>Une protection contre un mauvais contrat.</strong> Si tu promets la mauvaise chose, Rattle prouvera volontiers la mauvaise chose.</li>
+<li><strong>Une protection contre le manque de mémoire ou de pile.</strong> Un programme vérifié peut toujours s’arrêter prématurément pour cette raison.</li>
+<li><strong>Une promesse sur la vitesse ou l’usage mémoire,</strong> ni sur la fuite de secrets par les temps d’exécution.</li>
+<li><strong>Zéro confiance à accorder.</strong> Certains outils sont tenus pour fiables sans être prouvés. La partie qui lit ton code source en fait partie, et ses auteurs précisent qu’elle compile silencieusement de travers certains programmes.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Ceci est un aperçu de recherche</p>
+<p>Le dépôt indique qu’il n’est pas maintenu et n’accepte aucune contribution. Personne n’en a fait d’audit de sécurité. Apprends avec et amuse-toi bien, mais ne l’utilise pas en production.</p>
+</aside>
+
+<h2>Alors, est-ce que ça vaut la peine d’apprendre ?</h2>
+
+<p>Oui, si tu es curieux de voir vers quoi la programmation pourrait évoluer. Les idées présentées ici sont plus anciennes et plus vastes que Rattle : contrats, invariants, mesures et preuve par récurrence. Tu les retrouveras dans des outils comme Lean, Dafny et Verus. Et écrire une promesse précise te rend meilleur en programmation ordinaire aussi.</p>
+
+<quiz>
+<question>Ta fonction de tri vérifiée a pour contrat « le résultat est trié ». Un collègue la modifie pour qu’elle renvoie toujours une liste vide. Est-elle toujours vérifiée ?</question>
+<wrong>Non. Rattle remarque que les éléments manquent.</wrong>
+<wrong>Non. Renvoyer une liste vide est un comportement indéfini.</wrong>
+<right>Oui. Une liste vide est triée.</right>
+<why>La preuve montre que le code respecte le contrat, et une liste vide respecte bien celui-ci. Le contrat a oublié de préciser que les éléments doivent être les mêmes. Choisir de bons contrats est ton travail, et tu t’y entraîneras dans <a href="#weak-contracts">Contrats faibles</a>.</why>
+</quiz>

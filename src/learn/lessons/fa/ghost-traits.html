@@ -1,0 +1,45 @@
+<p class="goal">خواندن صفتی که دربارهٔ همهٔ پیاده‌سازی‌هایش قولی می‌دهد.</p>
+
+<p><strong>صفت (trait)</strong> فهرستی از متدهاست که یک نوع می‌تواند ارائه دهد، شبیه رابط (interface) در زبان‌های دیگر. در Rattle، یک صفت می‌تواند بگوید متدهایش چه <em>معنایی</em> دارند.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>این صفت یک <strong>عضو شبح (ghost)</strong> به نام <code>value</code> دارد؛ تابعی ریاضی از آن نوع به یک عدد.</li>
+<li>متد <code>score</code> قول می‌دهد دقیقاً همان عدد را برگرداند.</li>
+<li>هر نوعی که این صفت را پیاده‌سازی می‌کند، می‌گوید <code>value</code> خودش چیست. برای یک کارت، همان رتبهٔ آن است.</li>
+</ul>
+
+<p>حالا می‌توانی کدی بنویسی که برای <em>هر چیزی</em> که امتیاز دارد کار کند، و آن را فقط یک بار اثبات کنی. نمی‌دانی خود امتیاز چقدر است، اما می‌دانی <code>score()</code> همان را برمی‌گرداند.</p>
+
+<h2>بندها کجا قرار می‌گیرند؟</h2>
+
+<p>روی خود صفت. یک <code>impl</code> برای صفت نمی‌تواند <code>requires</code> یا <code>ensures</code> اختصاصی خودش را اضافه کند. با این حال، همچنان می‌تواند نشانه‌هایی بگذارد که بگویند متد چه زمانی پایان می‌یابد و چه کارهایی مجاز است انجام دهد، مثل <code>#[total]</code> یا <code>#[unconfined]</code>. اگر دو نوع لازم باشد قول‌های متفاوتی بدهند، یک عضو شبح روی صفت بگذار تا هر نوع خودش آن را پر کند.</p>
+
+<h2>قانون‌ها</h2>
+
+<p>بعضی صفت‌ها همراه با قانون‌هایی می‌آیند. اگر مقایسهٔ خودت را با <code>Ord</code> بنویسی، باید اثبات کنی که منطقی است: اگر <code>a</code> حداکثر برابر <code>b</code> باشد و <code>b</code> حداکثر برابر <code>c</code> باشد، آنگاه <code>a</code> هم حداکثر برابر <code>c</code> است. مرتب‌سازی به چنین قانون‌هایی وابسته است و در بیشتر زبان‌ها هیچ‌کس آن‌ها را بررسی نمی‌کند.</p>
+
+<quiz>
+<question>یک نوع تازه <code>Score</code> را پیاده‌سازی می‌کند، اما متد <code>score</code> آن عدد اشتباهی برمی‌گرداند. چه اتفاقی می‌افتد؟</question>
+<wrong>ساخت بدون خطا انجام می‌شود و اشتباه فقط وقتی آشکار می‌شود که کسی متوجه آن شود.</wrong>
+<right>ساخت شکست می‌خورد، چون متد بند <code>ensures</code> صفت را برآورده نمی‌کند.</right>
+<wrong>مقدار <code>value</code> صفت تغییر می‌کند تا با آنچه <code>score</code> برمی‌گرداند همخوان شود.</wrong>
+<why>پیاده‌سازی (impl) باید قول صفت را با <code>value</code> خودش اثبات کند.</why>
+</quiz>

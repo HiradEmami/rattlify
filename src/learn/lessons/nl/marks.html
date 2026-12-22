@@ -1,0 +1,58 @@
+<p class="goal">de juiste markering kiezen voor hoe een functie mag eindigen.</p>
+
+<p><code>ensures</code> gaat over een functie die terugkeert. Maar keert ze ook echt terug? Daar zijn de markeringen boven een functie voor.</p>
+
+<table>
+<tr><th>Je schrijft</th><th>De functie…</th></tr>
+<tr><td>niets</td><td>kan in panic gaan, en kan eindeloos blijven draaien. Ze is wel nog steeds geheugenveilig.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>gaat niet in panic. Ze kan wel eindeloos blijven draaien.</td></tr>
+<tr><td><code>#[total]</code></td><td>gaat niet in panic en eindigt altijd.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>mag afdrukken, bestanden lezen of het programma afsluiten.</td></tr>
+</table>
+
+<p><code>#[total]</code> met een goede <code>ensures</code> is de sterkste belofte: <em>de functie komt terug, met het juiste antwoord.</em></p>
+
+<h2>Stel het in voor de hele crate</h2>
+
+<p>Zet <code>#![total]</code> bovenaan het hoofdcodebestand van de crate, dus <code>src/main.rt</code> voor een programma en <code>src/lib.rt</code> voor een bibliotheek. Let op het extra uitroepteken <code>!</code>. Nu moet elke functie totaal zijn. Met <code>#[partial]</code> boven één functie geef je die ene vrijstelling.</p>
+
+<h2>Waarom kan een totale functie niet afdrukken?</h2>
+
+<p>Afdrukken vraagt het besturingssysteem om iets te doen, en het systeem kan het programma laten wachten, misschien wel voor altijd. Rattle kan dus niet beloven dat het eindigt. Totale code doet geen invoer of uitvoer.</p>
+
+<p>En <code>println!</code> heeft <code>#[unconfined]</code> nodig. Een <code>main</code> met die markering mag alles doen, dus ze kan ook niets beloven. De gebruikelijke oplossing is het programma in tweeën te splitsen:</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>Het belangrijke deel heeft een contract. Het deel dat afdrukt is dun en eenvoudig genoeg om op het oog te controleren.</p>
+
+<aside class="note">
+<p class="lead">Zonder stack komen te zitten</p>
+<p>Zelfs een totale functie kan stoppen omdat de stack of het geheugen vol is. (<strong>De stack</strong> is het deel van het geheugen voor de functieaanroepen die nog lopen. Te veel aanroepen binnen aanroepen maken hem vol.) Geen enkel contract kan een volle stack uitsluiten.</p>
+</aside>
+
+<quiz>
+<question>Een functie heeft <code>#[never_panics]</code> en een sterke <code>ensures</code>, maar haar lus eindigt nooit. Kan ze slagen?</question>
+<wrong>Nee. <code>ensures</code> betekent dat ze terugkeert.</wrong>
+<wrong>Nee. Eindeloze lussen worden altijd geweigerd.</wrong>
+<right>Ja. Niets heeft beloofd dat ze eindigt.</right>
+<why><code>ensures</code> telt alleen als de functie terugkeert. Gebruik <code>#[total]</code> als je ook het bewijs wilt dat ze dat doet.</why>
+
+<question>Waarom kan een <code>#[total]</code>-functie geen bestand lezen?</question>
+<wrong>Het bestand kan verkeerde of beschadigde gegevens bevatten.</wrong>
+<right>Het besturingssysteem antwoordt misschien nooit.</right>
+<wrong>Rattle heeft geen bibliotheek om bestanden te lezen.</wrong>
+<why>Een systeemaanroep kan eindeloos wachten, dus niemand kan bewijzen dat de functie eindigt.</why>
+</quiz>

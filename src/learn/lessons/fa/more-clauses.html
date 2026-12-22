@@ -1,0 +1,63 @@
+<p class="goal">خواندن بندهای نام‌دار، شرط‌های پنیک و پارامترهای شبح.</p>
+
+<p>حالا بندهای اصلی را می‌شناسی. این چند موردِ دیگر خواندن و اثبات کردن قراردادها را آسان‌تر می‌کنند. همهٔ آن‌ها از <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">یک بستهٔ (crate) آزمونی</a> هستند.</p>
+
+<h2>به بندها نام بده</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>، <code>sum</code> و <code>ordered</code> فقط نام هستند. می‌توانی چند بند داشته باشی و همهٔ آن‌ها باید برقرار باشند. بعد در یک اثبات می‌توانی یک حقیقت را با نامش صدا بزنی. <code>result.0</code> و <code>result.1</code> دو بخش این جفت هستند.</p>
+
+<h2>بگو چه زمانی ممکن است پنیک کند و چه زمانی تمام می‌شود</h2>
+
+<p><code>#[total]</code> یعنی «همیشه تمام می‌شود و هرگز پنیک نمی‌کند». گاهی این حرف فقط برای بعضی ورودی‌ها درست است. <code>total_if</code> می‌گوید چه زمانی مطمئناً تمام می‌شود. <code>panics_only_if</code> می‌گوید چه زمانی ممکن است پنیک کند:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> اگر <code>forever</code> نادرست باشد حتماً تمام می‌شود. نماد <code>⊥</code> یعنی «هرگز درست نیست»، پس هرگز پنیک نمی‌کند. <code>checked</code> فقط برای ۰ می‌تواند پنیک کند.</p>
+
+<h2>پارامترهای شبح (ghost)</h2>
+
+<p>یک <strong>شبح (ghost)</strong> مقداری است که فقط در اثبات‌ها وجود دارد. برنامهٔ در حال اجرا آن را ندارد.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>«هر عددی به‌نام <code>limit</code> انتخاب کن. اگر مقدار تو کمتر از آن باشد، نتیجه هم کمتر از آن است.» صداکننده در اثبات خودش <code>limit</code> را انتخاب می‌کند و برنامه هیچ هزینه‌ای برایش نمی‌پردازد.</p>
+
+<quiz>
+<question>دربارهٔ صدا زدن <code>checked(5)</code> چه می‌توانی بگویی؟</question>
+<right>پنیک نمی‌کند.</right>
+<wrong>ممکن است پنیک کند، چون تابع یک <code>assert!</code> دارد.</wrong>
+<wrong>مقدار ۵ برمی‌گرداند.</wrong>
+<why>فقط وقتی پنیک می‌کند که <code>n</code> برابر با ۰ باشد. اما دوباره نگاه کن: هیچ <code>ensures</code> وجود ندارد، پس صداکننده نتیجه را هم نمی‌داند، با این‌که بدنه آشکارا ۴ می‌دهد.</why>
+</quiz>

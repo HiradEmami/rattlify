@@ -1,0 +1,43 @@
+<p class="goal">事前条件を使い、誰がそれを証明する責任を持つか知る。</p>
+
+<p>入力によっては動かない関数もあります。<code>requires</code> は受け入れられる入力を指定します。以下はリポジトリのテストからの例です：</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>言葉で言うと「<code>pick</code> を呼ぶには、リストの範囲内のインデックスを渡さなければならない」です。<code>length all.now</code> はリストの長さです。<code>.now</code> については次のレッスンで学びます。</p>
+
+<p>これで作業が2つに分かれます：</p>
+
+<ul>
+<li><strong><code>pick</code> の中では、</strong><code>index</code> が範囲内にあることを事実として使ってかまいません。だから <code>all[index]</code> は問題ありません。</li>
+<li><strong><code>pick</code> を呼ぶ側は全員、</strong>自分の渡すインデックスが範囲内にあることを証明しなければなりません。</li>
+</ul>
+
+<h2>実行時にはチェックされない</h2>
+
+<p>多くの言語では、入力がおかしいときにプログラムを止めるチェックを書きます。<code>requires</code> はそれとは違います。検証済みの呼び出し側がすでに証明を終えているため、実行時には何のチェックも行われません。</p>
+
+<aside class="warn">
+<p class="lead">検証されていない呼び出し側</p>
+<p>証明のないコードが不正なインデックスで <code>pick</code> を呼んだ場合、止めるものは何もないので、読んでいけないメモリを読んでしまう可能性があります。つまり <code>requires</code> が守ってくれるのは、その関数を呼ぶコードもすべて検証されているときだけです。検証済みクレートは未証明のクレートに依存できませんが、未証明のクレートから検証済みクレートを呼ぶことはできてしまいます。</p>
+</aside>
+
+<h2>求める条件は少なく、約束は多く</h2>
+
+<p>弱い <code>requires</code> は呼び出しやすく、強い <code>ensures</code> は呼び出し側にとって便利です。もし <code>requires</code> で求める条件がどんどん増えていくなら、その関数は抱え込みすぎているのかもしれません。</p>
+
+<p>罠もあります。もし <code>requires { 2 &lt; 1 }</code> のように<em>ありえない</em>条件を求めてしまうと、関数の中では何でも証明できてしまいます。しかし誰も呼べないので、その証明には価値がありません。難しかった証明が急に簡単になったら、<code>requires</code> を見直してみましょう。</p>
+
+<quiz>
+<question>ユーザーから受け取ったインデックスで <code>pick</code> を呼びます。チェックはどこに書くべきですか？</question>
+<wrong><code>pick</code> の中に書き、インデックスが大きすぎたらパニックさせる</wrong>
+<wrong>どこにも書かない。Rattle が実行中に毎回チェックしてくれるから</wrong>
+<right>呼び出し側で、呼び出しの前に <code>if index &lt; items.len()</code> を書く</right>
+<why><code>requires</code> を証明しなければならないのは呼び出し側です。<code>if</code> がその事実を与えてくれます。<code>if</code> の中では、インデックスが範囲内にあることを Rattle が知っています。</why>
+</quiz>

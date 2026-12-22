@@ -1,0 +1,72 @@
+<p class="goal">encontrar o invariante para os dois laços.</p>
+
+<p>Olhe os dois laços e tente primeiro por conta própria.</p>
+
+<exercise>
+<h2>Exercício: encontre-os com palavras simples</h2>
+
+<ol>
+<li>Em <code>small</code>, o que você pode dizer sobre <code>kept</code> enquanto o laço roda?</li>
+<li>Em <code>find</code>, o que você sabe sobre as posições antes de <code>i</code>?</li>
+<li>O que diminui em <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Para a primeira, pense no pote de moedas: o que você já tem até agora, junto com o que ainda falta vir.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, seguido pelos números abaixo do limite no que resta, é a resposta completa.</li>
+<li>Nenhuma delas contém a chave.</li>
+<li>O número de posições que restam: o comprimento menos <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Agora em AnTT. Compare cada linha com as suas próprias palavras:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> representa o longo bloco de importações.)</p>
+
+<h2>Confira o primeiro à mão</h2>
+
+<p>Pegue a lista 7, 2, 9, 4 com o limite 5. A resposta completa é <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Momento</th><th><code>kept</code></th><th>Abaixo de 5 no que resta</th><th>Juntos</th></tr>
+<tr><td>Início</td><td>vazia</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Depois do 7</td><td>vazia</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Depois do 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Depois do 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Depois do 4</td><td>2, 4</td><td>vazia</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>A última coluna nunca muda, então o invariante vale em toda volta. E, no final, <code>kept</code> é a resposta.</p>
+
+<quiz>
+<question>Por que <code>small</code> não tem uma medida?</question>
+<right>É um laço <code>for</code> sobre uma lista, e isso termina sozinho.</right>
+<wrong>Ela não é <code>#[total]</code>, então ninguém pergunta se termina.</wrong>
+<wrong>Ela retorna um <code>Vec</code>, e uma função que retorna um <code>Vec</code> sempre termina.</wrong>
+<why>Um <code>for</code> normalmente não precisa de medida. Um <code>while</code> em uma função total sempre precisa.</why>
+</quiz>

@@ -1,0 +1,39 @@
+<p class="goal">reconhecer quando você sai da parte fácil do Rattle.</p>
+
+<p>Às vezes, o código precisa de um <strong>ponteiro bruto</strong>, que é um endereço de memória puro. O compilador não consegue acompanhar isso, então em Rust você marca o código como <code>unsafe</code> e promete ter cuidado.</p>
+
+<p>Em Rattle, código <code>unsafe</code> também precisa ser <em>provado</em> seguro. Este pequeno programa escreve por um ponteiro e lê por outro:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>A prova é feita <strong>à mão</strong>, em um estilo chamado <em>lógica de separação</em>. Seu sinal principal é <code>∗</code>, que diz “e estes são pedaços separados de memória”. A prova percorre o código passo a passo e acompanha qual pedaço pertence a quem. Para o pequeno programa acima, isso já leva 14 passos.</p>
+
+<p>Isso dá muito mais trabalho do que tudo neste curso até agora. Por enquanto, algum código seguro também precisa de uma prova à mão, como esperar por uma thread em uma função que precisa terminar.</p>
+
+<h2>O que fazer</h2>
+
+<ul>
+<li>Evite ponteiros brutos se puder. Posições em uma lista, ou dividir uma fatia em duas, costumam bastar.</li>
+<li>Se precisar deles, coloque-os em uma pequena crate com um contrato claro e use-a em todo o resto.</li>
+<li>Quando estiver pronto, leia <a href="repo:rattle/docs/BY_HAND.md">Uma prova à mão</a>.</li>
+</ul>
+
+<quiz>
+<question>O que <code>unsafe</code> significa em um programa Rattle verificado?</question>
+<wrong>A compilação pula essa parte, então ninguém a conferiu. Você deve testá-la com cuidado.</wrong>
+<wrong>Essa parte pode falhar, e o resto do programa fica protegido dela.</wrong>
+<right>As regras comuns do compilador não bastam aqui, então ela precisa da sua própria prova de segurança.</right>
+<why>Em Rust, o compilador confia em você quanto à parte <code>unsafe</code>. Em Rattle, essa parte também precisa de uma prova. Então <code>unsafe</code> muda apenas a forma como a segurança é demonstrada.</why>
+</quiz>

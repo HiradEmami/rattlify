@@ -1,0 +1,65 @@
+<p class="goal">پیدا کردن علت یک خطا از روی سطرهای اول آن.</p>
+
+<p>خطاهای زیادی خواهی دید. همه می‌بینند. خبر خوب این است که وقتی با شکل خطاهای Rattle آشنا شوی، پیام‌هایش خیلی دوستانه‌اند.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>آن را به این ترتیب بخوان:</p>
+
+<ol>
+<li><strong>سطر اول</strong> می‌گوید چه چیزی اشتباه است.</li>
+<li><strong>پیکان</strong> می‌گوید کجا: پرونده، سطر، ستون.</li>
+<li><strong>یادداشت</strong> جای مهم دیگر را نشان می‌دهد. این تابع یکی از متغیرهای خودش را قرض می‌دهد، در حالی که با پایان تابع آن متغیر از بین می‌رود.</li>
+</ol>
+
+<h2>دو خطایی که تازه‌واردها با آن روبه‌رو می‌شوند</h2>
+
+<p>این یکی از نوشتن قرارداد در یک پروندهٔ <code>.rs</code> می‌آید:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>و این یکی از زنجیره‌ای نوشتن مقایسه‌ها، مثل ریاضی:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>هر دو تقریباً دقیقاً می‌گویند چه باید بکنی. پیش از آنکه چیزی را تغییر دهی، <strong>همیشه جملهٔ اول را تا آخر بخوان</strong>.</p>
+
+<h2>خطاهای سمت اثبات</h2>
+
+<p>خطاهای قراردادها و اثبات‌ها از AnTT می‌آیند و شکل دیگری دارند. چند نکته:</p>
+
+<ul>
+<li>اول خطای <strong><code>Parse</code></strong> را برطرف کن. این خطا همهٔ خطاهای دیگرِ آن پرونده را پنهان می‌کند.</li>
+<li><strong><code>Scope</code></strong> یعنی نامی شناخته نشده است. تقریباً در همهٔ موارد یک وارد کردن (import) جا افتاده است.</li>
+<li><strong><code>unsolved ?k</code></strong> یعنی AnTT نتوانسته چیزی را حدس بزند. خودت صریح بنویسش.</li>
+</ul>
+
+<quiz>
+<question>پرونده‌ات یک خطای <code>Parse</code> دارد و انتظار داشتی خطاهای دیگری هم ببینی. چه کار می‌کنی؟</question>
+<wrong>اول بقیه را درست می‌کنی، چون مهم‌ترند.</wrong>
+<right>خطای <code>Parse</code> را برطرف می‌کنی و دوباره می‌سازی.</right>
+<wrong>پرونده را پاک می‌کنی.</wrong>
+<why>AnTT نمی‌تواند از این خطا جلوتر را بخواند، بنابراین خطاهای دیگر فقط پس از برطرف شدن آن ظاهر می‌شوند.</why>
+</quiz>

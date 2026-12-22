@@ -1,0 +1,61 @@
+<p class="goal">usar el dialecto de Rust y decir exactamente qué demuestra.</p>
+
+<p>No tienes que empezar con demostraciones. Rattle tiene un modo llamado el <strong>dialecto de Rust</strong>. Lo activas de una de estas dos maneras:</p>
+
+<ul>
+<li>pon <code>#![dialect(Rust)]</code> al principio de un archivo <code>.rt</code>, o</li>
+<li>nombra el archivo con la extensión <code>.rs</code>.</li>
+</ul>
+
+<p>En este modo escribes Rust normal, y Rattle demuestra que es seguro respecto a la memoria, normalmente sin ninguna ayuda por tu parte. Aquí tienes una función de uno de los programas de prueba del repositorio. No tiene ni contrato ni demostración:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Toma una palabra, conserva las letras y las pasa a minúsculas.</p>
+
+<h2>¿Cómo puede funcionar sin demostraciones?</h2>
+
+<p>El dialecto añade comprobaciones que ocurren mientras el programa se ejecuta. Rattle puro no tiene ninguna.</p>
+
+<table>
+<tr><th>Qué puede salir mal</th><th>En el dialecto de Rust</th><th>En Rattle puro</th></tr>
+<tr><td>Una suma es demasiado grande para su tipo</td><td>El programa entra en pánico</td><td>Demuestras que no puede pasar</td></tr>
+<tr><td>Un índice está más allá del final</td><td>El programa entra en pánico</td><td>Demuestras que no puede pasar</td></tr>
+<tr><td>Un número entero no cabe en <code>as u8</code></td><td>Los bits sobrantes se recortan</td><td>Demuestras que cabe</td></tr>
+<tr><td>Un cálculo decimal da NaN («no es un número»)</td><td>Eso está permitido</td><td>Demuestras que no puede pasar</td></tr>
+<tr><td>Un valor sale de ámbito</td><td>Se limpia</td><td>Solo si su tipo lo permite. Consulta la <a href="#linear-types">sección 9</a>.</td></tr>
+</table>
+
+<p>Entrar en <strong>pánico</strong> consiste en detener todo el programa de golpe porque algo está mal. Es molesto, pero es <em>seguro</em>. El programa nunca lee memoria que no debe.</p>
+
+<aside class="warn">
+<p class="lead">Seguro no es lo mismo que correcto</p>
+<p>El dialecto solo demuestra seguridad. Tu programa puede seguir entrando en pánico, ejecutarse para siempre o imprimir la respuesta equivocada.</p>
+</aside>
+
+<h2>Cómo seguir a partir de aquí</h2>
+
+<p>Los dos modos pueden llamarse entre sí. Así que puedes traer un pequeño programa en Rust, a menudo con pocos cambios, y luego pasar una función importante cada vez a Rattle puro, con un contrato real. No todos los programas de Rust funcionarán. Faltan algunas características, así como partes de la biblioteca estándar y todos los paquetes de terceros.</p>
+
+<p>Una regla que conviene recordar: un archivo <code>.rs</code> no puede contener contratos. Renómbralo a <code>.rt</code> y añade <code>#![dialect(Rust)]</code> cuando quieras añadir uno.</p>
+
+<quiz>
+<question>En el dialecto de Rust, se usa <code>items[10]</code> en una lista de 3 elementos. ¿Qué pasa?</question>
+<wrong>La compilación falla con una meta abierta.</wrong>
+<right>El programa entra en pánico cuando llega ahí.</right>
+<wrong>El programa lee lo que haya en la memoria.</wrong>
+<why>El dialecto comprueba los índices mientras el programa se ejecuta. En Rattle puro la compilación fallaría, porque no podrías demostrar que 10 está dentro del rango.</why>
+
+<question>Rattle acepta tu programa en el dialecto de Rust. ¿Qué se ha demostrado?</question>
+<right>Que no tiene comportamiento indefinido.</right>
+<wrong>Que nunca entra en pánico.</wrong>
+<wrong>Que imprime la respuesta correcta.</wrong>
+<why>Solo la seguridad de memoria. Para cualquier cosa más, necesitas un contrato.</why>
+</quiz>

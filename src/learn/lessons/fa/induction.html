@@ -1,0 +1,91 @@
+<p class="goal">اثبات یک حقیقت دربارهٔ همهٔ فهرست‌ها با تابعی که خودش را صدا می‌زند.</p>
+
+<p>گاهی یک هدف به حقیقتی دربارهٔ مشخصهٔ خودت نیاز دارد که هیچ تاکتیکی آن را نمی‌داند. در این حالت آن حقیقت را یک بار به‌عنوان یک <strong>لم (lemma)</strong> اثبات می‌کنی و آن را به تاکتیک می‌دهی.</p>
+
+<p>تابع <code>below</code> را در نظر بگیر که عددهای کمتر از یک حد را نگه می‌دارد. این گزاره باید درست باشد: پالایش دو فهرستِ به‌هم‌چسبیده همان نتیجه را می‌دهد که هرکدام را جداگانه پالایش کنی و نتیجه‌ها را به هم بچسبانی.</p>
+
+<p>چرا این گزاره برای فهرست‌هایی با <em>هر</em> طولی درست است؟ به این استدلال <strong>استقرا</strong> می‌گویند:</p>
+
+<ol>
+<li>اگر فهرست اول خالی باشد، درست است.</li>
+<li>اگر برای یک فهرست درست باشد، با افزودن یک عضو دیگر به ابتدای آن هم درست است.</li>
+</ol>
+
+<p>پس برای طول ۰ درست است، بعد برای ۱، بعد ۲ و همین‌طور تا بی‌نهایت. در AnTT، اثبات با استقرا تابعی است که خودش را صدا می‌زند:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>خط اول خود گزاره است: «برای هر حد و همهٔ فهرست‌های <code>xs</code> و <code>ys</code>، …».</li>
+<li>خط دوم حالت فهرست خالی است. هر دو طرف به یک چیز محاسبه می‌شوند، پس <code>refl</code> کافی است.</li>
+<li>خط سوم گام استقرا است. <code>below-append limit xs ys</code> همان لم برای فهرست کوتاه‌تر <code>xs</code> است. <code>grind</code> آن حقیقت را می‌گیرد و بقیه‌اش را انجام می‌دهد.</li>
+</ul>
+
+<p><strong>الگو تقریباً همیشه یکسان است:</strong> یک خط برای هر حالتِ مشخصه‌ات، و در گام استقرا، صدا زدن خود لم روی <code>rest</code>.</p>
+
+<h2>استفاده از آن</h2>
+
+<p>لم را در <code>proofs/Lib.antt</code>، بالای خطِ تاکتیک پیش‌فرض بگذار و به مجموعه اضافه کن:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>تمرین: لم خودت را اثبات کن</h2>
+
+<p>در بخش ۵ تابع <code>sum</code> را نوشتی. این گزاره را بیان و اثبات کن: جمعِ دو فهرستِ به‌هم‌چسبیده برابر است با جمع اولی به علاوهٔ جمع دومی.</p>
+
+<hint>
+<p>از شکل <code>below-append</code> الگو بگیر. اینجا حدی وجود ندارد و <code>++</code> در سمت راست به <code>+</code> تبدیل می‌شود.</p>
+</hint>
+
+<solution>
+<p>راهنمای AnTT دقیقاً همین لم را برای نسخهٔ خودش از <code>sum</code> دارد:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>خط <code>unfolding sum</code> تعریف را باز می‌کند. اینجا به آن نیاز داری چون آن <code>sum</code> یک <code>abbrev</code> نیست. این کار جواب می‌دهد چون <code>sum</code> در همین پرونده است. از پروندهٔ دیگر، <code>unfolding</code> نمی‌تواند یک تعریف معمولی <code>pub</code> را باز کند؛ بنابراین در مشخصه‌هایت <code>abbrev pub</code> بنویس.</p>
+
+<p>آیا مثل <code>below-append</code> برای حالت اول <code>refl</code> نوشتی؟ اینجا کافی نیست. یک طرف <code>sum ys</code> است و طرف دیگر <code>0 + sum ys</code>، و AnTT به‌تنهایی نمی‌بیند که این دو یکی هستند. پس اثبات از یک حقیقت کوچک کتابخانه‌ای به نام <code>zero-add</code> استفاده می‌کند که می‌گوید <code>0 + n</code> برابر <code>n</code> است. <code>sym</code> جهت تساوی را برمی‌گرداند.</p>
+
+<p>پاسخ تو ممکن است فرق داشته باشد، مثلاً با <code>grind</code> در هر دو حالت. اگر AnTT آن را بپذیرد، درست است.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">بدون کامپایلر Rattle امتحانش کن</p>
+<p>برای این کار فقط به AnTT نیاز داری. یک پوشه با پرونده‌ای به نام <code>antt-project.json</code> مانند زیر بساز، که در آن <code>ANTT</code> مسیر پوشهٔ <code>antt</code> است:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>کدت را در <code>src/Lib.antt</code> بگذار. پرونده را با این خط‌ها شروع کن که چیزهایی را که <code>sum</code> و <code>sum-append</code> استفاده می‌کنند وارد می‌کند:</p>
+
+<pre class="antt" file="src/Lib.antt" note="not compiled">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>اگر هنوز AnTT را به‌صورت مستقل نداری، در پوشهٔ <code>antt</code> دستور <code>cargo build --release -p antt</code> را اجرا کن. این کار برنامهٔ <code>antt</code> را در پوشهٔ <code>ANTT/target/release</code> می‌گذارد. (ساخت بزرگ Rattle آن را جای دیگری می‌گذارد.) دستور اجرا این است: <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>در گام یک اثبات استقرایی، صدا زدن خود لم چه چیزی به تو می‌دهد؟</question>
+<wrong>حقیقت را برای همان فهرست، که تقلب محسوب می‌شود</wrong>
+<right>حقیقت را برای فهرست کوتاه‌تر</right>
+<wrong>فهرست خالی را</wrong>
+<why>فراخوانی باید روی چیزی کوچک‌تر باشد، اینجا <code>xs</code> به‌جای <code>x ∷ xs</code>. AnTT اثباتی را که خودش را روی چیزی غیرکوچک‌تر صدا بزند نمی‌پذیرد.</why>
+</quiz>

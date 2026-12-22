@@ -1,0 +1,46 @@
+<p class="goal">explain to a friend how Rattle differs from an ordinary language.</p>
+
+<p>Most programs are checked by testing. You pick some inputs, run the code, and look at what comes out. If every test passes, you know the code works <em>for those inputs</em>.</p>
+
+<p>Rattle adds a stronger check. You write down what a function promises, and the build only succeeds if there is a <strong>proof</strong> that the promise holds for every input the function accepts. If the proof is missing or wrong, the build fails.</p>
+
+<p>Rattle is a programming language from Anthropic. It was published on 17 December 2026 as a research preview. It looks and feels like Rust, so it compiles to fast native programs and has no garbage collector.</p>
+
+<h2>Two languages side by side</h2>
+
+<p>A Rattle project has two kinds of text in it:</p>
+
+<ul>
+<li><strong>Rattle code</strong>, in <code>.rt</code> files. This is what runs. If you know Rust, you can already read most of it.</li>
+<li><strong>AnTT text</strong>, in <code>.antt</code> files and inside the braces of a contract. This is the maths: what the code should do, and why it does. It is checked during the build and never runs.</li>
+</ul>
+
+<p>AnTT is a <em>proof assistant</em>, which is a program that checks proofs step by step. You say it like a word, and it comes in the same repository as Rattle.</p>
+
+<h2>From your code to a program</h2>
+
+<ol>
+<li>You write code with contracts.</li>
+<li>The compiler works out a list of facts that must be true. Each one is called a <strong>goal</strong>. It proves the routine ones by itself, such as most facts about memory.</li>
+<li>You prove the rest. Very often, one line asks a <strong>tactic</strong> to do it. That is a tool that looks for a proof by itself.</li>
+<li>AnTT checks every proof. If all of them hold, you get an executable for Linux.</li>
+</ol>
+
+<aside class="note">
+<p class="lead">Why would anyone want this?</p>
+<p>Anthropic built it with AI-written code in mind. If a machine writes thousands of lines, nobody wants to read them all. With contracts, you read the short promise and let the proof checker deal with the long code.</p>
+</aside>
+
+<quiz>
+<question>A function passes 1,000 random tests. What do you know?</question>
+<right>It gave the right answer on those 1,000 inputs.</right>
+<wrong>It will be correct for every other input too.</wrong>
+<wrong>It has no memory bugs, because 1,000 is a lot.</wrong>
+<why>A test only tells you about the input it used. A proof is an argument that covers every input at once.</why>
+
+<question>Which part of a Rattle project is never run?</question>
+<wrong>The body of a function in a <code>.rt</code> file</wrong>
+<wrong>The <code>main</code> function</wrong>
+<right>The text inside a contract's braces</right>
+<why>Contracts are AnTT text. The build checks them, and nothing of them is left in the finished program.</why>
+</quiz>

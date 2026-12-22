@@ -1,0 +1,58 @@
+<p class="goal">choisir la bonne marque pour indiquer comment une fonction peut se terminer.</p>
+
+<p><code>ensures</code> parle d’une fonction qui renvoie un résultat. Mais va-t-elle vraiment se terminer ? C’est à cela que servent les marques au-dessus d’une fonction.</p>
+
+<table>
+<tr><th>Tu écris</th><th>La fonction…</th></tr>
+<tr><td>rien</td><td>peut paniquer et peut tourner sans fin. Elle respecte tout de même la sûreté mémoire.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>ne panique pas. Elle peut tourner sans fin.</td></tr>
+<tr><td><code>#[total]</code></td><td>ne panique pas et se termine.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>peut afficher du texte, lire des fichiers ou quitter le programme.</td></tr>
+</table>
+
+<p><code>#[total]</code> accompagné d’un bon <code>ensures</code> est la promesse la plus forte : <em>la fonction revient, avec la bonne réponse.</em></p>
+
+<h2>Le définir pour toute la crate</h2>
+
+<p>Place <code>#![total]</code> en haut du fichier principal de la crate, c’est-à-dire <code>src/main.rt</code> pour un programme et <code>src/lib.rt</code> pour une bibliothèque. Remarque le <code>!</code> en plus. Désormais, chaque fonction doit être totale. Ensuite, <code>#[partial]</code> au-dessus d’une fonction fait exception pour celle-ci.</p>
+
+<h2>Pourquoi une fonction totale ne peut-elle pas afficher de texte ?</h2>
+
+<p>Afficher demande quelque chose au système d’exploitation, et le système peut faire attendre le programme, peut-être indéfiniment. Rattle ne peut donc pas promettre que la fonction se termine. Le code total ne fait aucune entrée ni sortie.</p>
+
+<p>De plus, <code>println!</code> nécessite <code>#[unconfined]</code>. Une fonction <code>main</code> portant cette marque peut tout faire, donc elle ne peut rien promettre non plus. La solution habituelle consiste à couper le programme en deux :</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>La partie importante a un contrat. La partie qui affiche est mince et assez simple pour être vérifiée à l’œil nu.</p>
+
+<aside class="note">
+<p class="lead">Manquer de pile</p>
+<p>Même une fonction totale peut s’arrêter si la pile ou la mémoire est pleine. (<strong>La pile</strong> est la zone de mémoire réservée aux appels de fonctions encore en cours. Trop d’appels imbriqués finissent par la remplir.) Aucun contrat ne peut écarter le risque d’une pile pleine.</p>
+</aside>
+
+<quiz>
+<question>Une fonction porte <code>#[never_panics]</code> et un <code>ensures</code> fort, mais sa boucle ne se termine jamais. Peut-elle passer ?</question>
+<wrong>Non. <code>ensures</code> signifie qu’elle renvoie un résultat.</wrong>
+<wrong>Non. Les boucles infinies sont toujours refusées.</wrong>
+<right>Oui. Rien n’a promis qu’elle se termine.</right>
+<why><code>ensures</code> ne compte que si la fonction se termine. Utilise <code>#[total]</code> si tu veux la preuve qu’elle le fait.</why>
+
+<question>Pourquoi une fonction <code>#[total]</code> ne peut-elle pas lire un fichier ?</question>
+<wrong>Le fichier peut contenir des données incorrectes ou endommagées.</wrong>
+<right>Le système d’exploitation peut ne jamais répondre.</right>
+<wrong>Rattle n’a pas de bibliothèque pour lire des fichiers.</wrong>
+<why>Un appel système peut attendre indéfiniment, donc personne ne peut prouver que la fonction se termine.</why>
+</quiz>

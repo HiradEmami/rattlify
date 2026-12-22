@@ -1,0 +1,77 @@
+<p class="goal">كتابة النصف الأول من الحزمة.</p>
+
+<h2>وصف الحزمة</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>تحتاج الحزمة إلى المكتبة القياسية، لأن <code>small</code> تُنشئ <code>Vec</code>.</p>
+
+<h2>الكود مع عقوده</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>السطران الأولان في الأعلى جديدان:</p>
+
+<ul>
+<li>يعني <code>#![targets(&quot;x86_64-linux&quot;)]</code> أن هذه الحزمة مخصّصة لنظام Linux ذي 64 بت فقط. من دونه، يجب أن يعمل كل برهان أيضاً على الحواسيب التي يكون فيها حجم <code>usize</code> يساوي 32 بت.</li>
+<li>يستورد <code>ghost { from … use … };</code> اسماً لاستخدامه في العقود داخل هذا الملف. تسمّيه المكتبة <code>get_elem?</code>، وهنا نمنحه الاسم الألطف <code>item_at</code>.</li>
+</ul>
+
+<h2>المواصفة</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>فوق هذا التعريف، يحتاج الملف إلى جُمل الاستيراد الخاصة به. يحتوي الدليل على كتلة واحدة طويلة تصلح لكل ملف، ويمكنك لصقها كما هي.</p>
+
+<aside class="note">
+<p class="lead">قارن بين الاثنين</p>
+<p>الكود يُنشئ <code>Vec</code> فارغاً، ويمرّ على القائمة ويدفع العناصر إليه. أما المواصفة فتقول ما <em>هي</em> النتيجة في سطرين فقط. من يريد استخدام <code>small</code> يقرأ المواصفة وحدها.</p>
+</aside>
+
+<quiz>
+<question>لماذا تعد <code>small</code> بأن <code>result ≡ specs.below …</code>، وليس فقط «كل عنصر في النتيجة أصغر من الحد»؟</question>
+<wrong>لا يمكن كتابة الوعد الأضعف بلغة AnTT.</wrong>
+<wrong>لأنه أقصر.</wrong>
+<right>القائمة الفارغة ستحقّق الوعد الأضعف.</right>
+<why>فكّر دائماً في أكسل كود ممكن. بهذه المعادلة، لا يمكن أن ينقص عنصر أو يُضاف عنصر أو يختلّ الترتيب.</why>
+</quiz>

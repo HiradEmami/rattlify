@@ -1,0 +1,59 @@
+<p class="goal">elegir entre pedirle al llamador, comprobarlo y dar la vuelta.</p>
+
+<p>Cuando una meta sobre un operador queda abierta, tienes tres opciones honestas. Toma esta función:</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Pedírselo al llamador</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Ahora cada llamador tiene que demostrar que la suma cabe. Elige esto cuando los llamadores deban saberlo mejor, como dentro de tu propio código.</p>
+
+<h2>Compruébalo</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Ahora funciona para cualquier entrada, y el llamador tiene que encargarse de <code>None</code>. Elige esto para datos que vienen de fuera, como archivos y usuarios.</p>
+
+<h2>Cambia el significado</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> vuelve a empezar en 0 después de 255. No hay nada que demostrar. Elige esto solo si dar la vuelta es lo que <em>quieres</em>, como en las sumas de verificación.</p>
+
+<aside class="warn">
+<p class="lead">No elijas dar la vuelta solo para callar una meta</p>
+<p>Con <code>wrapping_add</code>, 250 más 10 da 4. La meta desaparece y el error se queda. Una meta abierta es una pregunta sobre tu diseño, así que responde a la pregunta.</p>
+</aside>
+
+<h2>O usa un tipo más grande</h2>
+
+<p>A veces la mejor respuesta es un tipo en el que el resultado siempre cabe. <code>score as u16 + bonus as u16</code> no puede desbordarse, ya que dos valores <code>u8</code> suman como máximo 510.</p>
+
+<quiz>
+<question>Sumas los tamaños de archivos que ha elegido un usuario. ¿Qué respuesta encaja mejor?</question>
+<right><code>checked_add</code>, y un error cuando no quepa</right>
+<wrong><code>requires</code> que la suma quepa, así que el llamador tiene que saberlo</wrong>
+<wrong><code>wrapping_add</code>, porque nunca entra en pánico y nunca falla</wrong>
+<why>Los datos vienen de fuera, así que ningún llamador puede prometer nada sobre ellos. Dar la vuelta produciría un total erróneo.</why>
+</quiz>

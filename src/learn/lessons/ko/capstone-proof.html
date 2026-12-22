@@ -1,0 +1,84 @@
+<p class="goal">크레이트를 완성하고 증명이 실제로 의미가 있는지 시험해 보기.</p>
+
+<p>증명 파일 전체는 이래요.</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>왜 이 두 보조정리가 필요한가요?</h2>
+
+<p><code>small</code>의 한 차례를 떠올려 보세요. 차례 전에는 <code>kept</code>가 <code>x ∷ rest</code>의 정답과 이어져 있어요. 차례 후에는 <code>x</code>가 오른쪽 부분에서 왼쪽 부분의 끝으로 옮겨 가요. 아무것도 바뀌지 않았다는 걸 알아보려면, 전술은 괄호를 옮겨도 된다는 사실, 즉 <code>(a ++ b) ++ c</code>가 <code>a ++ (b ++ c)</code>와 같다는 걸 알아야 해요. 그것이 바로 <code>append_assoc</code>이에요. 마지막에는 오른쪽 부분이 비게 되는데, 빈 리스트를 이어 붙여도 바뀌지 않는다고 알려 주는 게 <code>append-nil</code>이에요.</p>
+
+<h2>남아 있는 목표 하나</h2>
+
+<p>전술은 딱 하나의 목표만 빼고 모두 처리해요. 바로 <code>miss</code> 절인데, <code>find</code> 함수의 것이에요. 이름인 <code>find-returns-clause-miss</code>가 어디서 나온 목표인지 알려 줘요. <code>find</code> 함수에서 값을 반환하는 지점에 있는 <code>miss</code>라는 이름의 절에 관한 목표예요. <a href="#goals-and-answers">6장</a>에서는 한 함수의 목표 전부를 <code>record</code>로 채웠어요. 여기처럼 목표 하나만 이름을 붙여 따로 답할 수도 있어요. 그 답은 함수 형태이고, 입력은 절의 왼쪽부터 순서대로 들어와요.</p>
+
+<ul>
+<li><code>known</code>은 그 지점에서 알려진 사실들이에요.</li>
+<li><code>_</code>는 결과가 <code>None</code>이라는 사실이에요. 이 답에서는 필요하지 않아요.</li>
+<li><code>i</code>는 위치예요.</li>
+<li><code>found</code>는 위치 <code>i</code>에 키가 <em>있다는</em> 가정이에요. <code>≢</code>를 증명하려면 <code>≡</code>라고 가정하고 그것이 불가능하다는 걸 보이면 돼요.</li>
+</ul>
+
+<p>그래서 이 답은 이렇게 말하는 셈이에요. “위치 <code>i</code>에 키가 있다고 가정해 보자. <code>i</code>에 대한 불변식을 가져오고 리스트 원소에 관한 라이브러리 사실들을 더하면 모순이 나와.”</p>
+
+<h2>이제 망가뜨려 보기</h2>
+
+<p>증명은 틀린 코드에서 실패할 때 비로소 가치가 있어요. 다음 변경을 하나씩 해 보고, 바꿀 때마다 <code>.dev</code>를 실행해 보세요. 마지막 경우에는 지워진 옛 증명 텍스트를 그대로 남겨 두면 사라진 이름에 관한 오류가 나요.</p>
+
+<table>
+<tr><th>변경 사항</th><th>일어나야 할 일</th></tr>
+<tr><td><code>x &lt; limit</code>를 <code>x &lt;= limit</code>로 바꾸기</td><td><code>small</code>에 열린 목표가 생겨요. 새 코드는 기준치와 같은 숫자도 남겨 버리기 때문이에요.</td></tr>
+<tr><td><code>i += 1</code>을 <code>i += 2</code>로 바꾸기</td><td><code>find</code>에 열린 목표가 생겨요. 위치의 절반을 한 번도 확인하지 않았기 때문이에요.</td></tr>
+<tr><td><code>miss</code> 절을 지우고 반복문 없이 바로 <code>None</code>을 반환하기. 그다음 증명 파일에서 <code>find</code>에 관한 내용도 지우기: 불변식, <code>miss</code>에 대한 답, 그리고 이 둘이 가져오는 두 이름인 <code>find-given</code>과 <code>find-returns-clause-miss-goal</code>. <code>small-given</code>은 <code>small</code>이 여전히 쓰므로 남겨 두세요.</td><td><strong>통과해요.</strong> 이제 그 절이 왜 필요했는지 확실히 알 수 있어요.</td></tr>
+</table>
+
+<exercise>
+<h2>연습: 크레이트 확장하기</h2>
+
+<p>기준치보다 작은 숫자가 <em>몇 개인지</em> 반환하는 세 번째 함수 <code>count_small</code>을 추가해 보세요. 새 명세 없이 계약을 먼저 작성한 다음, 불변식을 떠올려 보세요.</p>
+
+<hint>
+<p>이미 <code>below</code>가 있어요. 그 결과의 길이는 무엇일까요?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>불변식은 <a href="#count-loop">8장</a>의 <code>count_above</code>와 똑같이 두 부분으로 이루어져요. 지금까지 센 개수에 남은 부분의 <code>below</code> 길이를 더하면 최종 정답이 된다는 것과, <code>count</code>에 남은 원소 개수를 더해도 리스트 길이 이하라는 것이에요.</p>
+
+<p>새 보조정리는 필요 없을 수도 있어요. 기본 전술은 두 리스트를 이어 붙인 길이가 각 길이의 합이라는 걸 이미 알고 있거든요. 그래도 목표가 열린 채로 남는다면, 목표를 읽어 보고 어떤 사실이 빠졌는지 스스로 물어보세요.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>i += 1</code>을 <code>i += 2</code>로 바꿨더니 불변식에 관한 목표가 열린 채로 남았어요. 왜 그럴까요?</question>
+<wrong>반복문이 더 이상 끝나지 않아서 측도가 틀렸기 때문이에요.</wrong>
+<wrong>긴 리스트의 끝에서 <code>i</code>가 <code>usize</code>에 담기에 너무 커지기 때문이에요.</wrong>
+<right>한 위치를 건너뛰어서 그곳에 키가 없다는 걸 아무도 모르기 때문이에요.</right>
+<why>불변식은 “<code>i</code> 앞의 어느 위치에도 키가 없다”고 말해요. 한 번에 2씩 뛰면 한 번도 검사하지 않은 위치가 그 안에 포함돼 버려요.</why>
+</quiz>

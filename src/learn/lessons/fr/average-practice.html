@@ -1,0 +1,44 @@
+<p class="goal">réparer une fonction sûre mais fausse.</p>
+
+<p>Tu te souviens d’<code>average</code> dans <a href="#prove-macro">le chapitre précédent</a> ? Elle est sûre, mais <code>average(1, 1)</code> renvoie 0.</p>
+
+<exercise>
+<h2>Exercice : donne-lui un contrat, puis corrige le corps</h2>
+
+<ol>
+<li>Écris une clause <code>ensures</code> qui dit ce qu’est la moyenne, arrondie à l’entier inférieur.</li>
+<li>Le corps naturel <code>(a + b) / 2</code> laisse un objectif ouvert en Rattle ordinaire. Lequel ?</li>
+<li>Écris un corps qui n’utilise que des <code>u8</code> et ne provoque jamais de débordement (overflow).</li>
+</ol>
+
+<hint>
+<p>Quand tu divises d’abord les deux nombres par deux, tu perds une moitié pour chaque nombre impair. <code>a % 2</code> vaut 1 si <code>a</code> est impair. Quand deux moitiés perdues font-elles un entier ?</p>
+</hint>
+
+<solution>
+<p>Le contrat utilise des mathématiques sans limites, donc la formule simple y convient très bien :</p>
+
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>Dans le corps, <code>(a + b) / 2</code> laisse ouvert l’objectif que <code>a + b</code> ne déborde pas. Ce n’est pas vrai : 200 + 100 ne tient pas dans un <code>u8</code>.</p>
+
+<p>Le corps ci-dessus divise d’abord par deux, puis rajoute 1 si les deux nombres étaient impairs. Sa plus grande valeur est 127 + 127 + 1 = 255, donc elle tient toujours dans le type. Cette formule a été vérifiée sur les 65 536 paires lors de la rédaction de ce cours, mais pas la preuve Rattle.</p>
+</solution>
+</exercise>
+
+<p>Regarde comment le travail est réparti maintenant. Le contrat est une formule que tout le monde peut lire. Le corps est une astuce qui demande réflexion. Et la preuve relie les deux, pour qu’aucun lecteur n’ait à faire confiance à l’astuce.</p>
+
+<quiz>
+<question>Pourquoi le contrat peut-il écrire <code>(a + b) / 2</code>, alors que le corps ne le peut pas ?</question>
+<wrong>Les contrats s’exécutent avec des types plus grands.</wrong>
+<right>Le contrat utilise les entiers naturels, qui n’ont aucune limite.</right>
+<wrong>Les contrats ignorent les débordements, donc la formule pourrait y être fausse.</wrong>
+<why>Dans le contrat, <code>a + b</code> est la vraie somme mathématique. Elle n’est jamais calculée par le programme.</why>
+</quiz>

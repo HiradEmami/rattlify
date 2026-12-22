@@ -1,0 +1,51 @@
+<p class="goal">lire un fichier de preuve et dire ce que fait chaque partie.</p>
+
+<p>Quand tu compiles une crate, le compilateur dresse une liste des faits dont il a besoin. Chacun est un <strong>objectif</strong> qui porte un nom. Tu fournis à chaque objectif une <strong>réponse</strong>, c’est-à-dire une preuve.</p>
+
+<p><code>max</code> a un seul objectif, nommé <code>returns</code> : le résultat doit satisfaire la clause <code>ensures</code>. Voici son fichier de preuve, tel que le montre le guide officiel :</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Cela a l’air intimidant. Pourtant, presque tout reste identique d’un fichier à l’autre.</p>
+
+<h2>Les parties à copier</h2>
+
+<ul>
+<li>Les deux premières lignes ouvrent chaque fichier de preuve qui répond à un objectif par son nom, comme celui-ci, ainsi que le fichier qui contient les invariants. Copie-les. Le mot qui suit <code>mod</code> est <code>proofs</code> dans <code>proofs/Lib.antt</code>, et <code>invariants</code>, avec un i minuscule, dans <code>proofs/Invariants.antt</code>. Dans les autres fichiers, c’est en général le nom du fichier lui-même.</li>
+<li><code>{𝓁}</code> est une simple notation interne. Copie-le là où tu le vois.</li>
+<li><code>needs.max-needs</code> est la liste des objectifs de <code>max</code>. C’est le compilateur qui l’a créée. Le <code>a</code> dans <code>Rattle.a.crate.needs</code> est le nom de la crate.</li>
+</ul>
+
+<h2>Les parties auxquelles tu réfléchis</h2>
+
+<ul>
+<li><code>record { returns = … }</code> revient à remplir un formulaire. Il y a un champ par objectif, et <code>max</code> n’en a qu’un.</li>
+<li><code>λ known. …</code> te donne <strong>tout ce qui est connu</strong> à cet endroit du code. Tu peux lui donner n’importe quel nom, mais l’habitude est de l’appeler <code>known</code>.</li>
+<li><code>known.if-x-y.branch</code> indique quelle branche du <code>if</code> a été prise.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> traite les deux branches, comme un <code>match</code> à deux cas. <code>inl</code> désigne la première branche et <code>inr</code> la seconde. <code>way</code> est un nom que nous choisissons pour les faits propres à cette branche. <code>↦</code> sépare un cas de sa preuve, comme <code>=&gt;</code> dans un <code>match</code>.</li>
+<li><code>grind_qf</code> est une <strong>tactique</strong>. Elle cherche une preuve toute seule, à l’aide d’égalités et d’arithmétique.</li>
+</ul>
+
+<p>En français courant : <em>« Pour montrer que le résultat est bon, regarde quelle branche du <code>if</code> a été prise. Dans le premier cas, débrouille-toi. Dans le second cas, débrouille-toi. »</em></p>
+
+<aside class="note">
+<p class="lead">Pourquoi séparer les cas ?</p>
+<p>Dans une branche, le résultat vaut <code>y</code>, et dans l’autre il vaut <code>x</code>. Chaque cas est facile, et la tactique sait le résoudre. Découper un problème en cas faciles représente la moitié du travail en preuve.</p>
+</aside>
+
+<quiz>
+<question>Qu’est-ce que <code>known</code> dans une preuve ?</question>
+<wrong>Tous les théorèmes que la bibliothèque a prouvés</wrong>
+<wrong>Le contrat de la fonction que tu prouves</wrong>
+<right>Les faits qui sont vrais à cet endroit du code</right>
+<why>Par exemple, il contient ce que dit <code>requires</code>, la branche qu’un <code>if</code> a prise, et ce que les fonctions que tu as appelées ont promis.</why>
+</quiz>

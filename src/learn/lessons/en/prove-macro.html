@@ -1,0 +1,45 @@
+<p class="goal">put a helpful fact in the middle of a function.</p>
+
+<p>Sometimes several goals need the same small fact. Write it into the body with <code>prove!</code>. This is from the compiler's tests:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>It adds a goal named <code>prove</code>. Once that is proved, all later goals can use it as <code>known.prove</code>. Here the <code>+</code> needs to know that the sum fits in a <code>u8</code>, and that is just what it says:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>The goal <code>prove</code> is simple arithmetic, so <code>omega</code> does it. Half of 255 is 127, and 127 + 127 is 254.</li>
+<li>The goal <code>overflow_add-result</code>, "this plus doesn't overflow", is then exactly the fact that we have.</li>
+</ul>
+
+<p><code>prove!</code> never runs. It also isn't part of the contract, so callers don't see it. It is a note to the proof, like a line in a calculation that you want to point back to.</p>
+
+<exercise>
+<h2>Exercise: Is this function right?</h2>
+
+<p><code>average</code> is proved safe, and it never overflows. Work out <code>average(3, 5)</code> and <code>average(1, 1)</code> by hand. What do you notice?</p>
+
+<solution>
+<p><code>average(3, 5)</code> is <code>1 + 2 = 3</code>, but the average is 4. <code>average(1, 1)</code> is <code>0 + 0 = 0</code>, but the average is 1.</p>
+
+<p>Dividing first loses the halves. The proof is fine, because the function has no contract. All that was shown is that it is <em>safe</em>. You will repair it in <a href="#average-practice">Practice: a correct average</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Who can use the fact from a <code>prove!</code>?</question>
+<right>Later goals in the same function</right>
+<wrong>Everyone who calls the function</wrong>
+<wrong>Every function in the same crate</wrong>
+<why>To tell your callers something, put it in an <code>ensures</code>.</why>
+</quiz>

@@ -1,0 +1,77 @@
+<p class="goal">نیمهٔ اول بسته را بنویسی.</p>
+
+<h2>توضیح بسته</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>این بسته به کتابخانهٔ استاندارد نیاز دارد، چون <code>small</code> یک <code>Vec</code> می‌سازد.</p>
+
+<h2>کد همراه با قراردادهایش</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>دو خط اول برایت تازه‌اند:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> می‌گوید این بسته فقط برای Linux ۶۴ بیتی است. بدون این خط، هر اثبات باید برای رایانه‌هایی که <code>usize</code> در آن‌ها ۳۲ بیت است هم کار کند.</li>
+<li><code>ghost { from … use … };</code> یک نام را برای قراردادهای این فایل وارد می‌کند. کتابخانه آن را <code>get_elem?</code> می‌نامد و اینجا نامِ صمیمی‌تر <code>item_at</code> می‌گیرد.</li>
+</ul>
+
+<h2>مشخصه</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>بالای این تعریف، فایل به دستورهای import خودش نیاز دارد. در راهنما یک بلوک بلند هست که برای همهٔ فایل‌ها کار می‌کند و می‌توانی همان‌طور کپی و جای‌گذاری کنی.</p>
+
+<aside class="note">
+<p class="lead">این دو را مقایسه کن</p>
+<p>کد یک <code>Vec</code> خالی می‌سازد، در فهرست قدم می‌زند و عنصرها را اضافه می‌کند. مشخصه در دو خط می‌گوید نتیجه <em>چیست</em>. کسی که می‌خواهد از <code>small</code> استفاده کند، فقط مشخصه را می‌خواند.</p>
+</aside>
+
+<quiz>
+<question>چرا <code>small</code> قولِ <code>result ≡ specs.below …</code> را می‌دهد، نه فقط اینکه «هر عنصرِ نتیجه کمتر از حد است»؟</question>
+<wrong>قول ضعیف‌تر را نمی‌شود در AnTT نوشت.</wrong>
+<wrong>کوتاه‌تر است.</wrong>
+<right>یک فهرست خالی از پسِ آن قول ضعیف‌تر برمی‌آید.</right>
+<why>همیشه به تنبل‌ترین کد ممکن فکر کن. با این تساوی، هیچ عنصری نمی‌تواند کم باشد، اضافه شود یا به‌هم‌ریخته باشد.</why>
+</quiz>

@@ -1,0 +1,72 @@
+<p class="goal">2つのループそれぞれの不変条件を見つける。</p>
+
+<p>2つのループを見て、まずは自分で考えてみましょう。</p>
+
+<exercise>
+<h2>演習：ふつうの言葉で見つけよう</h2>
+
+<ol>
+<li><code>small</code> のループが動いている間、<code>kept</code> については何が言えますか？</li>
+<li><code>find</code> では、<code>i</code> より前の位置について何が分かっていますか？</li>
+<li><code>find</code> で少しずつ小さくなるものは何ですか？</li>
+</ol>
+
+<hint>
+<p>1つ目は貯金箱を思い出してください：今までに集めた分と、これから来る分の合計です。</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code> の後ろに、残りの部分から上限未満の数を集めたものをくっつけると、最終的な答えになる。</li>
+<li>そのどれにもキーは入っていない。</li>
+<li>まだ見ていない位置の個数：リストの長さ引く <code>i</code>。</li>
+</ol>
+</solution>
+</exercise>
+
+<p>では AnTT で書いてみましょう。各行をさっきの自分の言葉と比べてみてください：</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>（<code>-- the imports above</code> は、あの長いインポートブロックを省略したものです。）</p>
+
+<h2>1つ目を手で確かめよう</h2>
+
+<p>リスト 7, 2, 9, 4、上限 5 を例にします。最終的な答えは <code>[ 2, 4 ]</code> です。</p>
+
+<table>
+<tr><th>時点</th><th><code>kept</code></th><th>残りのうち 5 未満</th><th>連結した結果</th></tr>
+<tr><td>開始時</td><td>空</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>7 の後</td><td>空</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>2 の後</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>9 の後</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>4 の後</td><td>2, 4</td><td>空</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>一番右の列はずっと変わりません。つまり、毎回のループで不変条件が成り立っています。そして最後には <code>kept</code> がそのまま答えになります。</p>
+
+<quiz>
+<question>なぜ <code>small</code> には測度がないのでしょうか？</question>
+<right>リストを回る <code>for</code> ループなので、放っておいても終わるから。</right>
+<wrong><code>#[total]</code> が付いていないので、終わるかどうか誰も気にしないから。</wrong>
+<wrong><code>Vec</code> を返しており、<code>Vec</code> を返す関数はいつでも必ず終わるから。</wrong>
+<why><code>for</code> ループはふつう測度が要りません。一方、全域の関数の中の <code>while</code> ループには必ず測度が要ります。</why>
+</quiz>

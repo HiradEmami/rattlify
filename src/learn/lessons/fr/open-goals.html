@@ -1,0 +1,53 @@
+<p class="goal">fermer un objectif tenace en avançant calmement étape par étape.</p>
+
+<p>Un objectif ouvert n’est pas un échec. C’est l’état normal pendant que tu travailles. Voici une méthode pour t’en sortir.</p>
+
+<h2>1. Lis l’objectif et reformule-le en français simple</h2>
+
+<p>« Le résultat doit être égal au compteur. » « Cette somme doit tenir dans un <code>u32</code>. »</p>
+
+<h2>2. Demande-toi s’il est vrai</h2>
+
+<p>Lis les faits affichés avec lui. Croirais-tu cet objectif, sur papier, à partir de ces seuls faits ?</p>
+
+<h2>3a. Sinon, trouve ce qui manque</h2>
+
+<table>
+<tr><th>Le fait manquant concerne…</th><th>Mets-le dans…</th></tr>
+<tr><td>quelque chose d’avant la boucle ou d’un tour précédent</td><td>l’invariant de la boucle</td></tr>
+<tr><td>le résultat d’une fonction que tu appelles</td><td>le <code>ensures</code> de cette fonction</td></tr>
+<tr><td>une entrée</td><td>ton propre <code>requires</code></td></tr>
+<tr><td>une valeur de ton propre type</td><td>l’invariant du type</td></tr>
+</table>
+
+<p>Et parfois il ne manque aucun fait. Le code est faux, et tu viens de trouver un bug sans même exécuter le programme.</p>
+
+<h2>3b. S’il est vrai, aide la tactique</h2>
+
+<ul>
+<li>Ajoute un lemme à l’ensemble de la tactique par défaut.</li>
+<li>Sépare en plusieurs cas, si le code comporte des branches.</li>
+<li>Énonce le fait intermédiaire avec <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Lis les nombres</h2>
+
+<p>Quand <code>omega</code> ou <code>grind_qf</code> échoue, il affiche souvent des valeurs pour lesquelles l’objectif est faux. Injecte-les dans ta fonction de tête.</p>
+
+<ul>
+<li><strong>Ces valeurs pourraient-elles vraiment se produire ?</strong> Alors tu as un bug, ou ton contrat n’en demande pas assez.</li>
+<li><strong>Sont-elles impossibles ?</strong> Alors il manque un fait qui permettrait de les écarter.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Ne te mens pas à toi-même</p>
+<p>Il existe des façons de faire disparaître un objectif : une promesse plus faible, un <code>requires</code> plus strict ou <code>proved = False</code>. Chacune change <em>ce qui est prouvé à propos de ton programme</em>. Avec <code>proved = False</code>, plus rien n’est prouvé. Ne le fais que si c’est vraiment ce que tu veux.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> affiche <code>count = 900, length = 3</code> pour un objectif ouvert. Un compteur à 900 pour 3 éléments est impossible dans ta boucle. Qu’est-ce que cela signifie ?</question>
+<right>La preuve ne sait pas que <code>count</code> est au plus égal à la longueur. Ajoute-le à l’invariant.</right>
+<wrong>Le code a un bug. Quelque part, <code>count</code> monte vraiment à 900 pour une liste de 3 éléments.</wrong>
+<wrong><code>omega</code> a fait une erreur. Utilise <code>grind</code> pour cet objectif, car il en sait plus sur les listes.</wrong>
+<why>Tu sais que c’est impossible, mais personne ne l’a dit à la preuve.</why>
+</quiz>

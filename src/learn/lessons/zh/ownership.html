@@ -1,0 +1,64 @@
+<p class="goal">分辨一个值归谁所有，以及什么时候需要 <code>&amp;</code> 或 <code>&amp;mut</code>。</p>
+
+<p>这是 Rust 里最独特、大多数其他语言没有的概念。Rattle 也采用了它。</p>
+
+<p><strong>每个值都有唯一的所有者。</strong>当你把 <code>String</code> 或列表这类值传给函数时，你就把它交出去了，之后不能再使用它。数字这类小值是例外，它们会被复制，因此你可以继续使用原来的那份。</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust 会拒绝这个程序。<code>shout(name)</code> 已经把字符串交出去了，所以最后一行已经没有东西可打印了。</p>
+
+<h2>改为借出它</h2>
+
+<p>大多数时候，你只是想把值借出去。这叫做<strong>借用</strong>，共有两种：</p>
+
+<ul>
+<li><code>&amp;</code> 允许对方<strong>查看</strong>。你可以同时借给很多个查看者。</li>
+<li><code>&amp;mut</code> 允许对方<strong>修改</strong>它。同一时间只能借给一个，而且期间其他任何人都不能查看。</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>把它想象成一份纸质文档。很多人可以同时阅读它；但如果有人正在修改它，你会希望只有他一个人拿着它。</p>
+
+<h2>为什么这对证明有帮助</h2>
+
+<p>当你持有 <code>&amp;mut</code> 时，其他任何人都不能修改这个值。因此，当 Rattle 为你的函数做证明时，不用操心程序的其余部分。这就是大多数与内存有关的事实都能在不需要你动手的情况下被证明的原因。</p>
+
+<quiz>
+<question>一个函数要原地排序一个列表，它应该怎样接收这个列表？</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>，且不返回任何东西</wrong>
+<why>排序会修改列表，所以函数需要 <code>&amp;mut</code>。用 <code>&amp;</code> 只能查看。如果它拿走列表却什么都不返回，调用者就把它弄丢了。</why>
+</quiz>

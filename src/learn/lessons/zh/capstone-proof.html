@@ -1,0 +1,84 @@
+<p class="goal">完成这个 crate，并检验它的证明真的有用。</p>
+
+<p>下面是完整的证明文件：</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>为什么需要这两条引理？</h2>
+
+<p>想想 <code>small</code> 的一轮循环。这一轮之前，<code>kept</code> 后面接的是 <code>x ∷ rest</code> 的答案；这一轮之后，<code>x</code> 从右半边移到了左半边的末尾。要看出结果没变，策略必须知道拼接可以挪动括号：<code>(a ++ b) ++ c</code> 等于 <code>a ++ (b ++ c)</code>，这就是 <code>append_assoc</code>。到循环结束时，右半边是空的，而 <code>append-nil</code> 说明拼上一个空列表什么都不会改变。</p>
+
+<h2>剩下的那一个目标</h2>
+
+<p>策略解决了除一个目标之外的所有问题：<code>miss</code> 子句（属于 <code>find</code>）。它的名字 <code>find-returns-clause-miss</code> 说明了它来自哪里——关于函数 <code>find</code>，在它返回的地方，对应名为 <code>miss</code> 的子句。在<a href="#goals-and-answers">第 6 章</a>中，你在一个 <code>record</code> 里填写了一个函数的全部目标；你也可以像这里一样，按名字单独回答某一个目标。这个回答是一个函数，它的参数按子句从左到右排列：</p>
+
+<ul>
+<li><code>known</code> 是在这一点上已知的所有事实。</li>
+<li><code>_</code> 是“返回值为 <code>None</code>”这个事实，这里用不到它。</li>
+<li><code>i</code> 是位置。</li>
+<li><code>found</code> 是“key <em>就在</em>位置 <code>i</code> 上”这个假设。要证明 <code>≢</code>，做法是先假设 <code>≡</code>，然后证明这不可能。</li>
+</ul>
+
+<p>所以这个回答的意思是：“假设 key 就在位置 <code>i</code> 上。把针对 <code>i</code> 的不变式拿出来，加上标准库里关于列表元素的事实，你就会得到矛盾。”</p>
+
+<h2>现在来破坏它</h2>
+
+<p>只有当错误代码会让证明失败时，证明才真正有价值。一次只改一处，每次改完运行 <code>.dev</code> 试试。在最后一次改动里，如果留着旧的证明文本，编译器会报“找不到某个名字”的错。</p>
+
+<table>
+<tr><th>改动</th><th>应该发生什么</th></tr>
+<tr><td>把 <code>x &lt; limit</code> 改成 <code>x &lt;= limit</code></td><td><code>small</code> 会留下一个未关闭的目标。新代码把等于上限的数字也留下了。</td></tr>
+<tr><td>把 <code>i += 1</code> 改成 <code>i += 2</code></td><td><code>find</code> 会留下一个未关闭的目标。有一半的位置根本没检查过。</td></tr>
+<tr><td>删掉 <code>miss</code> 子句，删掉循环并直接返回 <code>None</code>。同时删掉证明里和 <code>find</code> 有关的内容：它的不变式、它对 <code>miss</code> 的回答，以及它们导入的两个名字 <code>find-given</code> 和 <code>find-returns-clause-miss-goal</code>。保留 <code>small-given</code>，因为 <code>small</code> 还需要它。</td><td>它居然<strong>通过了</strong>。现在你就能看出这个子句是干什么用的了。</td></tr>
+</table>
+
+<exercise>
+<h2>练习：扩展这个 crate</h2>
+
+<p>添加第三个函数 <code>count_small</code>，返回有<em>多少个</em>数字小于上限。不用新增任何规约，写出它的契约，再想想它的不变式。</p>
+
+<hint>
+<p>你已经有了 <code>below</code>。它返回结果的“长度”是什么？</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>它的不变式和 <code>count_above</code>（见<a href="#count-loop">第 8 章</a>）一样有两部分：目前的计数加上剩余部分经过 <code>below</code> 后的长度等于最终答案，并且 <code>count</code> 加上剩余元素个数不超过原列表的长度。</p>
+
+<p>你甚至可能不需要新的引理，因为默认策略已经知道两个拼接列表的长度等于各自长度之和。如果还是有目标没关闭，就读一读目标，问问自己少了哪一条事实。</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>你把 <code>i += 1</code> 改成了 <code>i += 2</code>，结果关于不变式的目标没法关闭。为什么？</question>
+<wrong>循环不会再结束了，所以度量错了。</wrong>
+<wrong>在长列表的末尾，<code>i</code> 会超出 <code>usize</code> 的范围。</wrong>
+<right>跳过了某个位置，所以没人能保证 key 不在那里。</right>
+<why>不变式说的是“<code>i</code> 之前没有任何位置装着 key”。一次跳 2 步之后，这个范围里就包含了一个从未检查过的位置。</why>
+</quiz>

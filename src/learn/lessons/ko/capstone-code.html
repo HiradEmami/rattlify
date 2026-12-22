@@ -1,0 +1,77 @@
+<p class="goal">크레이트의 전반부를 작성하기.</p>
+
+<h2>크레이트 설명 파일</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p><code>small</code>이 <code>Vec</code>을 만들기 때문에 표준 라이브러리가 필요해요.</p>
+
+<h2>계약이 포함된 코드</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>맨 위의 두 줄은 처음 보는 내용이에요.</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code>는 이 크레이트가 64비트 Linux 전용이라고 알려 줘요. 이 줄이 없으면 <code>usize</code>가 32비트인 컴퓨터에서도 모든 증명이 통과해야 해요.</li>
+<li><code>ghost { from … use … };</code>는 이 파일의 계약에서 쓸 이름을 가져와요. 라이브러리에서는 <code>get_elem?</code>이라고 부르지만, 여기서는 더 친숙한 <code>item_at</code>이라는 이름으로 불러요.</li>
+</ul>
+
+<h2>명세</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>이 정의 위에는 가져오기 구문들이 필요해요. 공식 가이드에는 모든 파일에서 그대로 쓸 수 있는 긴 블록이 하나 있으니, 통째로 복사해서 붙여 넣으면 돼요.</p>
+
+<aside class="note">
+<p class="lead">둘을 비교해 보세요</p>
+<p>코드는 빈 <code>Vec</code>을 만들고, 리스트를 훑으며 원소를 밀어 넣어요. 반면 명세는 결과가 <em>무엇인지</em>를 단 두 줄로 말해요. <code>small</code>을 쓰고 싶은 사람은 명세만 읽으면 돼요.</p>
+</aside>
+
+<quiz>
+<question><code>small</code>이 그냥 “결과의 모든 원소가 기준치 미만이다”가 아니라 <code>result ≡ specs.below …</code>를 약속하는 이유는 무엇인가요?</question>
+<wrong>더 약한 약속은 AnTT로 작성할 수 없기 때문이에요.</wrong>
+<wrong>더 짧기 때문이에요.</wrong>
+<right>빈 리스트만 반환해도 더 약한 약속을 만족해 버리기 때문이에요.</right>
+<why>항상 가장 게으른 코드를 떠올려 보세요. 등식으로 적으면 원소가 빠지거나, 더 붙거나, 순서가 바뀔 수 없어요.</why>
+</quiz>

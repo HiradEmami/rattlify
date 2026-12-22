@@ -1,0 +1,43 @@
+<p class="goal">nomear as partes do Rattle que não são provadas.</p>
+
+<p>Uma prova só é tão boa quanto aquilo que a confere. Por isso, todo sistema assim tem uma <strong>base confiável</strong>: as partes em que um bug poderia deixar uma afirmação falsa passar.</p>
+
+<table>
+<tr><th>Parte</th><th>O que faz</th><th>Provada?</th></tr>
+<tr><td>Seus contratos e especificações</td><td>Dizem o que significa “certo”</td><td>Não. <strong>Esse é o seu trabalho.</strong></td></tr>
+<tr><td>O front end</td><td>Lê seu código-fonte e o transforma em um código mais simples, chamado MIR</td><td>Não. Precisamos confiar nele, embora tenha bugs conhecidos.</td></tr>
+<tr><td>O gerador de provas e o verificador de empréstimos, que confere as regras para <code>&amp;</code> e <code>&amp;mut</code></td><td>Geram as provas</td><td>Não, mas não precisam ser. O AnTT confere o que eles produzem.</td></tr>
+<tr><td>AnTT</td><td>Confere todas as provas</td><td>Não. Precisamos confiar nele.</td></tr>
+<tr><td>O backend</td><td>Transforma MIR em código de máquina</td><td>A correção do código-fonte foi provada. Mas o compilador que você executa, o arquivo <code>rattle</code>, foi compilado sem conferir as provas. Por isso, precisamos confiar nesse arquivo.</td></tr>
+<tr><td>Bazel e o código que inicia o AnTT</td><td>Executam cada etapa e agem conforme a resposta</td><td>Não. Precisamos confiar em ambos.</td></tr>
+<tr><td>Os modelos do processador e do Linux</td><td>Dizem o que cada instrução e cada requisição fazem</td><td>Não. Eles são testados.</td></tr>
+</table>
+
+<h2>A linha mais importante dessa tabela</h2>
+
+<p>As provas são sobre <strong>MIR</strong>, e não sobre o texto que você digitou. Se o front end ler errado o seu código-fonte, o Rattle prova coisas sobre um programa um pouco diferente. Os autores dizem abertamente que ele “compila errado em silêncio alguns programas”.</p>
+
+<h2>Isso torna tudo inútil?</h2>
+
+<p>Não. Compare com a situação comum, em que você confia no compilador, nas bibliotecas, no processador <em>e em todo o seu próprio código</em>. Aqui, o corpo das suas próprias funções sai da lista, e só os seus contratos e especificações ficam nela. O resto é compartilhado por todo mundo que usa o Rattle, então um bug ali tem mais chance de ser encontrado.</p>
+
+<p>Mas isso significa que “verificado” nunca é “garantido com certeza”. Então:</p>
+
+<ul>
+<li><strong>Execute seu programa.</strong> Um programa que estoura a pilha logo de cara cumpre todo contrato.</li>
+<li><strong>Teste mesmo assim.</strong> Testes conferem as coisas que as provas assumem.</li>
+</ul>
+
+<quiz>
+<question>O verificador de empréstimos do Rattle tem um bug e gera uma prova errada. O que acontece?</question>
+<wrong>O programa errado é aceito e ninguém percebe.</wrong>
+<wrong>O programa compila, mas trava quando é executado.</wrong>
+<right>O AnTT recusa a prova e a compilação falha.</right>
+<why>Não precisamos confiar nas partes que só <em>produzem</em> provas, porque outro componente confere o trabalho delas.</why>
+
+<question>Você quer saber se pode confiar em um programa verificado. O que precisa ler?</question>
+<right>Os contratos e especificações dele, e o que eles importam</right>
+<wrong>Todas as provas dele, da primeira à última</wrong>
+<wrong>Nada, porque a compilação já conferiu tudo</wrong>
+<why>O verificador lê as provas. Só uma pessoa pode dizer se o contrato pede a coisa certa.</why>
+</quiz>

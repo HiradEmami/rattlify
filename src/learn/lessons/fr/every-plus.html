@@ -1,0 +1,66 @@
+<p class="goal">lister ce que Rattle te demandera sur une ligne d’arithmétique.</p>
+
+<p>Dans la plupart des langages, <code>a + b</code> peut mal tourner sans prévenir. Le résultat peut ne pas tenir dans le type, et alors le nombre reboucle ou le programme s’arrête.</p>
+
+<p>Rattle ordinaire prend une autre voie. Il ne vérifie rien pendant que le programme tourne, et <strong>te demande une preuve à la place</strong>.</p>
+
+<table>
+<tr><th>Tu écris</th><th>Tu dois montrer</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>Le résultat tient dans le type</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> n’est pas nul, et le résultat de <code>a / b</code> tient dans le type</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> n’est pas négatif et est inférieur au nombre de bits</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> est bien dans la liste</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>L’intervalle est dans la liste et, pour du texte, ne coupe pas un caractère en deux</td></tr>
+<tr><td><code>n as u8</code></td><td>Le nombre tient dans le type plus petit</td></tr>
+<tr><td><code>x + y</code> avec <code>f64</code></td><td>Le résultat n’est pas NaN</td></tr>
+</table>
+
+<p>Chacune de ces opérations devient un objectif portant un nom comme <code>overflow_add-sum</code> ou <code>in_bounds-items</code>. Pour l’arithmétique, la dernière partie est généralement la variable qui reçoit le résultat. Pour un indice, c’est la liste dans laquelle tu regardes.</p>
+
+<h2>Moins de travail qu’il n’y paraît</h2>
+
+<p>Souvent, la réponse découle directement du code qui l’entoure, et le compilateur ou la tactique par défaut la trouve tout seul.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Compte les questions : <code>i - 1</code> ne doit pas descendre sous zéro, et <code>i - 1</code> comme <code>i</code> doivent tous les deux être dans la liste. Toutes les trois découlent de la boucle. <code>1..bytes.len()</code> fonctionne comme <code>range(1, len(bytes))</code> en Python : <code>i</code> commence à 1 et s’arrête juste avant la longueur. Une boucle <code>for</code> sur un intervalle connaît d’elle-même les bornes de son compteur.</p>
+
+<exercise>
+<h2>Exercice : compter les objectifs</h2>
+
+<p>Quels opérateurs dans cette fonction ont besoin d’une justification, et laquelle pour chacun ?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Deux d’entre eux :</p>
+
+<ul>
+<li><code>total / people</code> exige que <code>people</code> soit différent de 0.</li>
+<li>Le <code>+</code> exige que la somme tienne dans un <code>u32</code>.</li>
+</ul>
+
+<p>Rien dans la fonction ne garantit l’un ou l’autre, donc les deux objectifs restent ouverts. La leçon suivante montre comment faire.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Pourquoi Rattle ordinaire ne vérifie-t-il pas <code>a[i]</code> pendant que le programme tourne ?</question>
+<wrong>Parce qu’un mauvais indice renvoie 0, ce qui ne cause aucun dégât</wrong>
+<wrong>Parce que la liste grandit toute seule quand <code>i</code> est trop grand</wrong>
+<right>Parce que la compilation ne réussit qu’avec une preuve que <code>i</code> est dans les bornes</right>
+<why>La vérification serait du temps perdu. La preuve montre qu’elle ne pourrait jamais échouer.</why>
+</quiz>

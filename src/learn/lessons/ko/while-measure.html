@@ -1,0 +1,64 @@
+<p class="goal">줄어드는 숫자를 제시해 반복문이 끝남을 증명하기.</p>
+
+<p>리스트를 도는 <code>for</code> 반복문은 리스트가 끝나면 함께 끝나요. 하지만 <code>while</code> 반복문은 영원히 돌 수도 있어요. 함수에 <code>#[total]</code>이 붙어 있다면, 영원히 돌지 않는다는 사실을 보여야 해요.</p>
+
+<p>이때 쓰는 것이 <strong>측도</strong>예요. 매 바퀴마다 작아지는 자연수죠. 자연수는 영원히 작아질 수 없으므로, 반복문은 반드시 멈추게 돼요.</p>
+
+<p><a href="#weak-contracts">약한 계약</a>에서 보았던 검색 함수에 본문을 채운 코드예요.</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>두 가지를 물어보세요.</p>
+
+<ol>
+<li><strong>매 바퀴마다 참인 사실은 무엇인가요?</strong> 위치 <code>i</code> 앞에는 찾는 키가 없어요. 있었다면 이미 반환하고 끝났을 테니까요.</li>
+<li><strong>무엇이 줄어드나요?</strong> 아직 살펴보지 않은 원소의 개수, 즉 전체 길이에서 <code>i</code>를 뺀 값이에요.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>반복문의 이름 <code>loop-i</code>는 조건식의 첫 번째 변수에서 따왔어요. 측도는 그 이름 뒤에 <code>-measure</code>를 붙여요. <code>get_elem?</code>은 <code>item_at</code>에 해당하는 라이브러리 원래 이름이에요. 해당 위치의 원소나 <code>None</code>을 돌려주죠. 여기서 <code>?</code>는 빈칸이 아니라 이름의 일부예요.</p>
+
+<aside class="note">
+<p class="lead">작은 함정</p>
+<p>불변식에서는 리스트를 <code>now.items.now</code>라고 쓰지만, 측도에서는 그냥 <code>now.items</code>라고 써요. 측도는 참조가 가리키는 값을 곧바로 보기 때문이에요.</p>
+</aside>
+
+<h2>반복문에 직접 이름 붙이기</h2>
+
+<p>반복문이 여러 개인 함수에서는 라벨을 붙이면 편해요. <code>'scan: while …</code>처럼 쓰면 필드 이름이 <code>scan</code>과 <code>scan-measure</code>가 돼요.</p>
+
+<quiz>
+<question><code>while low &lt; high</code> 반복문에서 매 바퀴마다 <code>low</code>가 커지거나 <code>high</code>가 작아진다면, 어떤 측도가 알맞을까요?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>두 수 사이의 거리는 매 바퀴마다 줄어들어요. <code>low</code>는 커지거나 그대로일 수 있고, 두 수의 합은 커질 수도 작아질 수도 있어요.</why>
+
+<question>함수에 <code>#[total]</code>이 붙어 있지 않고 안에 <code>while</code> 반복문이 있어요. 측도가 필요할까요?</question>
+<wrong>네, 모든 <code>while</code> 반복문에는 측도가 필요해요</wrong>
+<wrong>함수에 <code>ensures</code>가 있을 때만 필요해요</wrong>
+<right>아니요, 반복문이 끝난다는 약속이 없기 때문이에요</right>
+<why><code>#[total]</code>이 없으면 함수는 영원히 실행되어도 괜찮아요. 다만 반환값에 대해 무언가를 증명하려면 불변식은 여전히 필요해요.</why>
+</quiz>

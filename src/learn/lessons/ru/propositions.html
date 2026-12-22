@@ -1,0 +1,79 @@
+<p class="goal">объединять утверждения с помощью «и», «или», «если» и «для всех».</p>
+
+<p>В условии контракта хранится <strong>высказывание</strong> — утверждение, которое можно доказать. Большие строятся из маленьких.</p>
+
+<table>
+<tr><th>Ты хочешь сказать</th><th>Ты пишешь</th></tr>
+<tr><td>A и B</td><td><code>A × B</code></td></tr>
+<tr><td>A или B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Если A, то B</td><td><code>A → B</code></td></tr>
+<tr><td>A ложно</td><td><code>¬ A</code></td></tr>
+<tr><td>Для каждого числа <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Существует число <code>i</code>, такое что …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>«Для каждого» выглядит как функция, принимающая <code>i</code>. Это не случайно. Доказательство утверждения «для каждого <code>i</code> это верно» и правда является функцией: дай ей любое <code>i</code>, и она вернёт доказательство для этого <code>i</code>. Точно так же доказательство «A и B» — это пара доказательств.</p>
+
+<h2>Прочитай это не спеша</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Часть</th><th>Значение</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Если результат равен <code>None</code>, то</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>для каждой позиции <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>элемент на позиции <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>не равен <code>key</code></td></tr>
+</table>
+
+<p>А что если <code>i</code> вышло за конец списка? Там <code>item_at</code> возвращает <code>None</code>, а <code>None</code> — не <code>Some key</code>, так что утверждение всё равно истинно.</p>
+
+<h2>Ловушка в шаблонах</h2>
+
+<p>Иногда нужно посмотреть на форму результата. Для этого есть <code>elim</code> — как <code>match</code> в Rattle. Будь осторожен с именами:</p>
+
+<pre class="antt" note="not compiled">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Выглядит как «результат — это <code>Some</code> с моей константой <code>LIMIT</code>». Но обычное имя в шаблоне — это <strong>новая переменная</strong>, поэтому такой код принимает <em>любой</em> <code>Some</code>. Предупреждения не будет. Вместо этого напиши равенство. (Через <code>types.</code> контракт обращается к типам и константам из твоего кода — так же, как через <code>specs.</code> к твоим собственным определениям.)</p>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Упражнение: переведи в AnTT</h2>
+
+<p>Запиши это в виде высказываний. <code>xs</code> — список чисел, и <code>item_at xs i</code> возвращает <code>Some</code> с элементом или <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> меньше 10, или <code>b</code> равно 0.</li>
+<li>Если <code>n</code> больше 5, то <code>m</code> не меньше <code>n</code>.</li>
+<li>Каждый элемент в <code>xs</code> меньше 100.</li>
+</ol>
+
+<hint>
+<p>Для третьего начни так: «для каждой позиции <code>i</code> и каждого значения <code>v</code>: если элемент на позиции <code>i</code> равен <code>v</code>, то …».</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Когда утверждение <code>n &lt; 0 → result ≡ 5</code> истинно для натурального числа <code>n</code>?</question>
+<right>Всегда, потому что <code>n &lt; 0</code> никогда не выполняется</right>
+<wrong>Только если функция возвращает 5</wrong>
+<wrong>Никогда, потому что <code>n &lt; 0</code> ложно</wrong>
+<why>«Если A, то B» ничего не требует, когда A ложно. Контракт, полный невыполнимых условий, ничего не обещает — поэтому проверяй, что твои условия могут выполняться.</why>
+</quiz>

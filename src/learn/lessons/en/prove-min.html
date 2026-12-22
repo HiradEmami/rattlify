@@ -1,0 +1,54 @@
+<p class="goal">put code, spec and proof together for a whole crate.</p>
+
+<p>You have all the pieces for a complete verified crate. In <a href="#first-spec">section 5</a> you wrote a spec, a contract and a body for <code>min</code>.</p>
+
+<exercise>
+<h2>Exercise: Write the missing files</h2>
+
+<p>The crate is named <code>least</code>. Write its Bazel file and its proof file. Do the proof in two ways: once with the default tactic, and once by hand like the proof of <code>max</code>.</p>
+
+<hint>
+<p>For the proof by hand, start from the proof of <code>max</code> in <a href="#goals-and-answers">Goals, facts and answers</a>. Which names have to change?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="not compiled">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>With the default tactic, the proof file is one line:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>By hand, change the crate's name and the function's name. The rest stays as it was for <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="not compiled">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Now break it</h2>
+
+<p>If you have Rattle installed, do this too. Change the body to <code>if x &lt; y { y } else { x }</code> and run <code>.dev</code> again. The goal <code>returns</code> should stay open, because the code now gives the larger number.</p>
+
+<p><strong>Do this with every proof you write.</strong> Seeing a proof fail when the code is wrong is how you know that it means something.</p>
+
+<quiz>
+<question>You swap the two branches of <code>min</code>, and the crate still builds. What does that tell you?</question>
+<wrong>The tactic is clever enough to prove both versions.</wrong>
+<right>The contract is too weak, or it isn't the one you think.</right>
+<wrong>Nothing, because <code>min</code> is symmetric in its two inputs.</wrong>
+<why>A contract that accepts both the right and the wrong code doesn't say what you wanted.</why>
+</quiz>

@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattle 만나기</title>
+<meta name="description" content="Rattle은 약속이 증명되어야만 프로그램을 빌드하는 프로그래밍 언어예요. 다섯 언어가 다리를 건너는 모습을 보고, 숫자들의 질주를 막거나 무료 강좌로 배워 보세요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&family=Noto+Sans+KR:wght@400;600;800&display=swap"></noscript>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@700&text=%E2%89%A1&display=swap">
+<style>
+/* The colours of the page in its light and its dark mode, the hours of the day, and the figures.
+   They are the same as on the bridge and in the course. */
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --ink: #2b1038;
+  --soft: #5c4568;
+  --code: #1d0b29;
+  --plum: #2b1038;
+  --gold: #ffc633;
+  --pink: #c4145f;
+  --head: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+}
+/* For older browsers the builder makes rules without light-dark() out of these */
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#fff, #1d0b29);
+    --ink: light-dark(#2b1038, #fff3f7);
+    --soft: light-dark(#5c4568, #d5bfe0);
+    --code: light-dark(#1d0b29, #100518);
+  }
+}
+/* The mode that somebody chose in the course */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Every picture has its hour. --s1 and --s2 are the sky, from top to bottom; --far, --mid, --near and --deep the
+   mountains and the ground, from the back to the front; --on is for words on the sky. */
+.dusk {
+  --s1: #f4502a;
+  --s2: #ffcb85;
+  --far: #f0935f;
+  --mid: #cf4a24;
+  --near: #8d2113;
+  --deep: #4f0d0b;
+  --on: #3d0a08;
+}
+.night {
+  --s1: #14134a;
+  --s2: #5247ac;
+  --far: #413a9b;
+  --mid: #2f2a7d;
+  --near: #1c195a;
+  --deep: #0d0b33;
+  --on: #fff;
+}
+.dawn {
+  --s1: #ff86b0;
+  --s2: #ffe7d6;
+  --far: #f5adbd;
+  --mid: #dc6b95;
+  --near: #9c2b68;
+  --deep: #551040;
+  --on: #4a0f36;
+}
+.noon {
+  --s1: #4fb3ff;
+  --s2: #d9f2ff;
+  --far: #93bdf0;
+  --mid: #5a90df;
+  --near: #1f55b8;
+  --deep: #0e2f78;
+  --on: #14264f;
+}
+.gold {
+  --s1: #ffc21f;
+  --s2: #fff0ad;
+  --far: #f7cb69;
+  --mid: #e59c2c;
+  --near: #b1600c;
+  --deep: #6a3204;
+  --on: #46230a;
+}
+
+/* The figures: Rattle, TypeScript, Python, Rust and C++, each with its colour, a darker and a lighter one */
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+.ts {
+  --c: #2160e8;
+  --cd: #1443ae;
+  --cl: #86aeff;
+}
+.py {
+  --c: #ef8a00;
+  --cd: #bb6400;
+  --cl: #ffc46b;
+}
+.rs {
+  --c: #b3200f;
+  --cd: #7e1208;
+  --cl: #f0705c;
+}
+.cc {
+  --c: #aaa6ff;
+  --cd: #7b76dd;
+  --cl: #e0deff;
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--bg:#1d0b29;--ink:#fff3f7;--soft:#d5bfe0;--code:#100518}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#1d0b29;--ink:#fff3f7;--soft:#d5bfe0;--code:#100518}}}
+/* What holds for the whole page */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+/* A long word in an introduction must fit on a narrow phone. */
+html:not(:lang(en)) {
+  overflow-wrap: anywhere;
+}
+body {
+  --side: max(20px, 4vw);
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 19px/1.5 var(--text);
+}
+@media (min-width: 1700px) {
+  body {
+    font-size: 21px;
+  }
+}
+h1,
+h2 {
+  font-family: var(--head);
+  font-weight: 900;
+  font-synthesis: none;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+/* Words that stay together on one line */
+.nb {
+  white-space: nowrap;
+}
+footer {
+  background: var(--plum);
+  color: #fff;
+  padding: 15px var(--side);
+  font-size: 17px;
+}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 6px;
+}
+.languages :is(a, span) {
+  padding-block: 10px;
+  color: #fff;
+}
+.languages span {
+  font-weight: 800;
+}
+.languages a {
+  text-underline-offset: 4px;
+}
+.languages a:focus-visible {
+  outline: 4px solid #fff;
+  border-radius: 4px;
+}
+
+/* Every figure is drawn with all its eyes and mouths. Here it gets the ones that data-eye and data-m ask for. */
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w[data-eye="open"] .e-open,
+.w[data-eye="wide"] .e-wide,
+.w[data-eye="shut"] .e-shut,
+.w[data-m="smile"] .m1,
+.w[data-m="o"] .m2 {
+  display: inline;
+}
+/* Below the first screen: three steps, and a piece of code that you can break */
+.more {
+  padding: clamp(30px, 4.2vw, 70px) var(--side) clamp(30px, 3.6vw, 60px);
+  display: grid;
+  gap: 14px;
+}
+.more > h2 {
+  font-size: clamp(32px, 3.6vw, 64px);
+}
+.intro {
+  display: grid;
+  gap: 26px clamp(28px, 4vw, 72px);
+  margin-block: 8px 6px;
+}
+.intro ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+  align-content: center;
+}
+.intro li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  font-size: clamp(18px, 1.4vw, 23px);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.intro li strong {
+  display: block;
+  font-weight: 800;
+}
+/* The number of a step, in a round badge. The code has the same badges, so that you see what belongs together. */
+.n {
+  font-family: var(--head);
+  font-weight: 900;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--pink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+}
+/* The code, with Rattle sitting on its edge */
+.try {
+  position: relative;
+  margin: 72px 0 0;
+  background: var(--code);
+  color: #fff;
+  border-radius: 18px;
+  align-self: end;
+}
+.guide {
+  position: absolute;
+  inset-inline-end: clamp(14px, 2vw, 34px);
+  bottom: calc(100% - 3px);
+  height: 86px;
+  width: 81px;
+  overflow: visible;
+}
+.try figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  padding: 14px 20px 2px;
+  font-weight: 800;
+  font-size: 17px;
+  color: #ffe3ec;
+}
+.try small {
+  font-size: 16px;
+  font-weight: 400;
+  color: #d5bfe0;
+}
+.try pre {
+  direction: ltr;
+  margin: 0;
+  padding: 6px 0 12px;
+  font:
+    500 clamp(15px, 1.2vw, 20px)/1.6 "Fira Code",
+    ui-monospace,
+    Menlo,
+    Consolas,
+    "Cambria Math",
+    monospace;
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  counter-reset: l;
+}
+.try code {
+  font: inherit;
+}
+/* A line of code: its number, the code, and the badge of a step. --i is set on the line: it moves in what doesn’t fit. */
+.cl {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) auto;
+  counter-increment: l;
+  align-items: center;
+  padding-right: 14px;
+}
+.cl::before {
+  content: counter(l);
+  content: counter(l) / ""; /* screen readers leave the number out */
+  text-align: right;
+  padding-right: 1.1em;
+  color: #a893b6;
+  align-self: start;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cl > span {
+  padding-left: calc(var(--i) * 1ch);
+  text-indent: calc(var(--i) * -1ch);
+}
+.cl.on {
+  background: #ffffff14;
+  padding-block: 5px;
+}
+.cl .n {
+  font-size: 17px;
+  margin-block: -3px;
+}
+.n[data-n]::before {
+  content: attr(data-n);
+}
+/* keywords, types, signs, and the sign for “the same” */
+.ck {
+  color: #ff8db0;
+  font-weight: 700;
+}
+.ct {
+  color: #7cc8ff;
+}
+.cp {
+  color: #c9b3d6;
+}
+.cm {
+  color: var(--gold);
+  font-weight: 700;
+}
+/* the two letters that change places */
+.try i {
+  font-style: normal;
+}
+/* Below the code: what comes out, and the button */
+.build {
+  border-top: 2px solid #ffffff26;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding-block: 15px 17px;
+  padding-inline: 20px 14px;
+}
+.build p {
+  font-size: clamp(18px, 1.4vw, 23px);
+  line-height: 1.3;
+  font-weight: 800;
+  color: #9af0bd;
+}
+.build .n {
+  order: 2;
+  font-size: 17px;
+}
+.try button {
+  font: 800 17px/1.3 var(--text);
+  min-height: 50px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--gold);
+  color: var(--plum);
+  box-shadow: 0 4px 0 #0007;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.try button:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 #0007;
+}
+/* without JavaScript the button could do nothing */
+:root:not(.js) .try button {
+  display: none;
+}
+:root:not(.js) .build {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.try button:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}
+/* after somebody has broken the code */
+.try.broken .build p {
+  color: #ffc27a;
+}
+.try.broken i {
+  background: #ffc27a;
+  color: #1d0b29;
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px #ffc27a;
+}
+/* Where to go from here */
+.where {
+  max-width: 82ch;
+  color: var(--soft);
+  font-size: clamp(18px, 1.45vw, 23px);
+}
+.where a {
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.where a:focus-visible {
+  outline: 4px solid var(--pink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* In English the links and the short last sentence of a step stay on one line. In other languages they may be too long
+   for that. The sentence still moves to the next line as a whole if it fits there. */
+:root:not([lang="en"]) :is(.where a, .intro li .nb) {
+  white-space: normal;
+}
+:root:not([lang="en"]) .intro li .nb {
+  display: inline-block;
+}
+@media (min-width: 1000px) {
+  .intro {
+    margin-top: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  }
+  .try {
+    margin-top: 0;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1100px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  }
+}
+@media (max-width: 999px) {
+  .intro ol {
+    gap: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .try pre {
+    font-size: 14px;
+  }
+}
+@media (max-width: 520px) {
+  .cl {
+    grid-template-columns: 2.3em minmax(0, 1fr) auto;
+    padding-right: 8px;
+  }
+  .cl::before {
+    padding-right: 0.8em;
+  }
+  .cl .n {
+    font-size: 15px;
+  }
+  .try figcaption {
+    padding-inline-start: 14px;
+  }
+  .build {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 13px 16px;
+    padding-inline: 14px 8px;
+  }
+  .build p {
+    min-height: 2.6em;
+    display: grid;
+    align-content: center;
+  }
+  .build .n {
+    order: 0;
+    font-size: 15px;
+  }
+  .build button {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+}
+/* The first screen is exactly one screen high: the sky with the big letters, the ground with a few words, and below
+   them the four pages. English fits as it is. For languages with longer words fit.mjs sets the variables that stand
+   here with a value after the comma, as in var(--title, 1): that value is the one for English. It also adds the class
+   wordy. */
+.first {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+}
+.top {
+  display: grid;
+  grid-template-rows: minmax(150px, 1fr) auto;
+  color: var(--on);
+}
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(var(--s1), var(--s2) 92%);
+  padding: 22px var(--side) 0;
+}
+.sun {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+h1 {
+  --size: 104px;
+  --drop: -0.048em; /* so that the letters stand on the ground */
+  font-size: calc(var(--size) * var(--one-line, 1));
+  line-height: 1;
+  margin-bottom: var(--drop);
+  text-shadow: 0.035em 0.02em 0 var(--mid);
+  white-space: nowrap;
+}
+@supports (height: 1svh) {
+  h1 {
+    --size: min(12.4vw, 25svh);
+  }
+}
+.host {
+  position: absolute;
+  inset-inline-end: calc(var(--side) + 1vw);
+  bottom: 0;
+  height: min(88%, 19vw);
+  width: auto;
+  aspect-ratio: 66/63.6;
+  overflow: visible;
+}
+.ground {
+  background: var(--near);
+  border-top: 8px solid var(--far);
+  color: #fff;
+  padding: clamp(14px, 1.5vw, 26px) var(--side) clamp(16px, 1.7vw, 30px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px clamp(24px, 4vw, 70px);
+}
+.ground p {
+  font-size: clamp(18px, 1.42vw, 28px);
+  line-height: 1.42;
+  font-weight: 600;
+  max-width: 76ch;
+  text-wrap: balance;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  flex: none;
+  max-width: 45%;
+}
+.go .button {
+  white-space: normal;
+  text-align: center;
+}
+.go .how {
+  color: #fff;
+  font-weight: 600;
+  font-size: clamp(17px, 1.3vw, 22px);
+  text-underline-offset: 4px;
+  padding: 11px 0;
+}
+.go a:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.go .how:focus-visible {
+  border-radius: 4px;
+  outline-offset: 0;
+}
+.go .button:active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #0007;
+}
+.button {
+  display: inline-block;
+  font-weight: 800;
+  font-size: clamp(18px, 1.45vw, 26px);
+  line-height: 1.3;
+  padding: 0.6em 1.25em;
+  border-radius: 0.8em;
+  box-shadow: 0 5px 0 #0007;
+  background: var(--gold);
+  color: var(--plum);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The four pages. Each one measures its own box, so the words and the picture always fit. */
+.ways {
+  --row: calc(148px + (var(--short-lines, 1) - 1) * 20px); /* the least that a tile needs */
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: max(300px, 47vh);
+  height: max(300px, 47svh);
+}
+.way {
+  --p: clamp(14px, 1.7vw, 40px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: linear-gradient(var(--s1), var(--s2) 78%);
+  color: var(--on);
+  padding: clamp(13px, 1.6vw, 36px) var(--p) 0;
+}
+.way h2 {
+  --size: 30px;
+  font-size: max(14px, calc(var(--size) * var(--title, 1)));
+  margin-bottom: 0.22em;
+  white-space: nowrap;
+}
+@supports (container-type: size) {
+  .way h2 {
+    --size: clamp(20px, min(16cqi, 13.5cqh), 76px);
+  }
+}
+.way p {
+  font-size: 17px;
+  font-size: clamp(16px, min(5.9cqi, 5.4cqh), 29px);
+  line-height: 1.36;
+  font-weight: 600;
+  margin-bottom: 0.75em;
+  max-width: 32ch;
+  text-wrap: balance;
+}
+/* All descriptions in a row keep the same number of lines free, so that the buttons below them are level */
+.way p:not(.s) {
+  min-height: calc(var(--lines, 0) * 1lh);
+}
+/* the short description, for small tiles. It may reach almost to the edge of the tile. */
+.way .s {
+  display: none;
+  min-height: calc(var(--short-lines, 1) * 1lh);
+  margin-inline-end: calc(5px - var(--p));
+}
+.way .button {
+  font-size: 17px;
+  font-size: clamp(16px, min(6.2cqi, 6cqh), 30px);
+  box-shadow: 0 4px 0 #0007;
+}
+:is(.dusk, .gold) .button {
+  background: var(--plum);
+  color: #fff;
+}
+/* the picture takes the room that the words leave */
+.scene {
+  flex: 1 1 0;
+  min-height: 0;
+  width: calc(100% + 2 * var(--p));
+  margin: 10px calc(-1 * var(--p)) 0;
+  position: relative;
+  z-index: -1;
+  display: block;
+  overflow: visible;
+}
+@container (max-width: 240px) {
+  .way p:not(.s) {
+    min-height: calc(var(--lines-narrow, 3) * 1lh);
+  }
+}
+@container (max-width: 185px) {
+  .way p:not(.s) {
+    min-height: calc(var(--lines-slim, 4) * 1lh);
+  }
+}
+@container (max-width: 235px) and (max-height: 285px) {
+  .way p {
+    font-size: 16px;
+    line-height: 1.25;
+    margin-bottom: 0.5em;
+  }
+}
+/* longer descriptions need a higher tile */
+@container (max-height: 300px) or (max-width: 170px) {
+  .wordy .way p:not(.s) {
+    display: none;
+  }
+  .wordy .way .s {
+    display: block;
+  }
+}
+@container (max-height: 235px) {
+  .way p {
+    display: none;
+  }
+  .way .s {
+    display: block;
+    line-height: 1.2;
+    margin-bottom: 0.45em;
+  }
+  .way h2 {
+    margin-bottom: 0.12em;
+  }
+  .way .button {
+    padding-block: 0.42em;
+  }
+  .scene {
+    margin-top: 6px;
+  }
+}
+@container (max-width: 135px) {
+  .way p:not(.s) {
+    display: none;
+  }
+  .way .s {
+    display: block;
+  }
+}
+/* Browsers from before 2023 can't measure a box. They go by the window. */
+@supports not (container-type: size) {
+  @media (max-width: 1120px) {
+    .wordy .way p:not(.s) {
+      display: none;
+    }
+    .wordy .way .s {
+      display: block;
+    }
+  }
+  .way p:not(.s) {
+    min-height: calc(var(--lines, 3) * 1.36em);
+  }
+  @media (max-width: 599px), (max-height: 620px), (max-width: 900px) and (max-height: 820px) {
+    .way p:not(.s) {
+      display: none;
+    }
+    .way .s {
+      display: block;
+      font-size: 16px;
+      line-height: 1.2;
+      margin-bottom: 0.45em;
+    }
+    .way h2 {
+      --size: 20px;
+      margin-bottom: 0.12em;
+    }
+    .way .button {
+      font-size: 16px;
+      padding-block: 0.42em;
+    }
+    .scene {
+      min-height: 44px;
+      margin-top: 6px;
+    }
+  }
+}
+/* The whole picture is the link. The button only says what you do there, and only the button moves when you press. */
+.way a {
+  text-decoration: none;
+}
+.way a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.way:active .button {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 #0007;
+}
+.way a:focus-visible {
+  outline: none;
+}
+.way a:focus-visible::after {
+  outline: 4px solid transparent;
+  outline-offset: -4px;
+  box-shadow:
+    inset 0 0 0 3px var(--plum),
+    inset 0 0 0 6px #fff;
+}
+
+@media print {
+  .first {
+    min-height: 0;
+  }
+  .ways {
+    height: 300px;
+  }
+  .try,
+  .n,
+  .way,
+  .top {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+  .try button,
+  .guide {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .button,
+  .try,
+  .try button,
+  .n {
+    border: 2px solid;
+  }
+}
+
+/* Upright screens: the four pages stand two by two */
+@media (max-width: 760px), (max-aspect-ratio: 11/10) {
+  .first {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .ways {
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(var(--row), 1fr);
+  }
+  .top {
+    grid-template-rows: auto auto;
+  }
+  .sky {
+    padding-top: clamp(40px, 9vh, 110px);
+  }
+  h1 {
+    --size: 12.4vw;
+  }
+  .host {
+    height: min(92%, 19vw);
+  }
+  .ground {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .go {
+    max-width: none;
+  }
+  .way {
+    --p: var(--side);
+  }
+}
+/* Phones: the title takes two lines, with Rattle beside it, and the top of the next part shows below */
+@media (max-width: 599px) {
+  .first {
+    min-height: calc(100vh - 42px);
+    min-height: calc(100svh - 42px);
+  }
+  .sky {
+    padding-top: 16px;
+  }
+  h1 {
+    --size: min(17.6vw, 92px);
+    max-width: 4em;
+    font-size: calc(var(--size) * var(--two-lines, 1));
+    line-height: 0.9;
+    margin-bottom: calc(var(--drop) + 0.05em);
+    white-space: normal;
+  }
+  .host {
+    height: min(88%, 30vw);
+  }
+  .go {
+    display: none;
+  }
+  .ground {
+    padding-block: 12px 14px;
+  }
+  .ground p {
+    font-size: clamp(16px, 4.5vw, 18px);
+    line-height: 1.36;
+  }
+  .more {
+    padding-top: 12px;
+  }
+  .more > h2 {
+    font-size: 28px;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .wordy .go {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .way {
+    --p: 14px;
+  }
+}
+@media (min-width: 761px) and (max-width: 999px) and (min-aspect-ratio: 11/10) {
+  .go .how {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (min-height: 561px) and (max-height: 680px) {
+  .ways {
+    height: max(262px, 47vh);
+    height: max(262px, 47svh);
+  }
+  .top {
+    grid-template-rows: minmax(110px, 1fr) auto;
+  }
+  .ground {
+    padding-block: 14px 16px;
+  }
+  .ground p {
+    font-size: clamp(18px, 1.42vw, 21px);
+  }
+}
+/* On low screens a long introduction shares the available height with the tiles. */
+@media (max-height: 740px) {
+  .wordy .ground p {
+    font-size: clamp(16px, 1.4vw, 21px);
+    line-height: 1.32;
+  }
+}
+/* A phone held sideways, or a very low window: the title on the left, the pages on the right */
+@media (min-width: 560px) and (max-height: 560px), (min-width: 600px) and (max-width: 760px) and (max-height: 620px) {
+  .first {
+    min-height: 100vh;
+    min-height: 100svh;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+  .top {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .sky {
+    padding-top: 14px;
+  }
+  h1 {
+    max-width: 4em;
+    font-size: calc(var(--size) * var(--two-lines, 1));
+    line-height: 0.9;
+    margin-bottom: calc(var(--drop) + 0.05em);
+    white-space: normal;
+  }
+  @supports (height: 1svh) {
+    h1 {
+      --size: min(7.2vw, 17svh);
+    }
+  }
+  .host {
+    height: min(86%, 13.5vw);
+  }
+  .way {
+    --p: clamp(12px, 1.9vw, 24px);
+  }
+  .ways {
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(var(--row), 1fr);
+  }
+  .go {
+    display: none;
+  }
+  .ground p {
+    font-size: 17px;
+    line-height: 1.36;
+  }
+}
+
+/* Leave room beside a translated heading for the figure. */
+@media (max-width: 599px),
+  (min-width: 560px) and (max-height: 560px),
+  (min-width: 600px) and (max-width: 760px) and (max-height: 620px) {
+  html:not(:lang(en)) h1 {
+    max-width: calc(var(--size) * 3.2);
+  }
+}
+/* In Arabic and Persian the picture is a mirror of the English one: Rattle stands on the left, in front of the sun */
+[dir="rtl"] .sun {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .host {
+  inset-inline-end: var(--side);
+}
+
+/* Rattle says hello once, and the others answer when you point at them */
+@media (prefers-reduced-motion: no-preference) {
+  .host .tail {
+    animation: rattle 0.09s linear 0.5s 12 alternate;
+    transform-origin: -14px -15px;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .night:hover .bod {
+    animation: hop 0.5s ease-in-out 2;
+  }
+  .night:hover g + g .bod {
+    animation-delay: 0.07s;
+  }
+  .night:hover g + g + g .bod {
+    animation-delay: 0.14s;
+  }
+  .night:hover g + g + g + g .bod {
+    animation-delay: 0.21s;
+  }
+  .night:hover g + g + g + g + g .bod {
+    animation-delay: 0.28s;
+  }
+  .noon:hover .bod {
+    animation: hop 0.32s ease-in-out 5;
+  }
+  .noon:hover g + g .bod {
+    animation-delay: 0.09s;
+  }
+  .dusk:hover .tail {
+    animation: rattle 0.09s linear 8 alternate;
+    transform-origin: -14px -15px;
+  }
+  .gold:hover .bod {
+    animation: hop 0.5s ease-in-out 2;
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes rattle {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+/* Keep the shortcuts in the sky, with the menu free to open over the tiles. */
+.top {
+  position: relative;
+}
+.shortcuts {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 10px;
+  inset-inline-start: var(--side);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.shortcuts > a,
+.picker summary,
+.community a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 44px;
+  border: 2px solid var(--plum);
+  border-radius: 16px;
+  background: var(--plum);
+  color: white;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 4px var(--deep);
+}
+.shortcuts svg,
+.community svg {
+  flex: none;
+}
+.picker summary {
+  cursor: pointer;
+  list-style: none;
+  background: #fff3de;
+  color: var(--plum);
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.picker[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.choices {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-start: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  width: min(348px, 100vw - 2 * var(--side));
+  max-height: calc(100vh - 82px);
+  max-height: calc(100svh - 82px);
+  overflow: auto;
+  padding: 8px;
+  background: #fff9ee;
+  border: 3px solid var(--plum);
+  border-radius: 20px;
+  box-shadow:
+    0 5px var(--plum),
+    0 12px 30px #2b103842;
+}
+.choices > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--plum);
+  text-decoration: none;
+  font-weight: 600;
+}
+.choices a:is(:hover, :focus-visible) {
+  background: #ffdfeb;
+}
+.choices span {
+  background: var(--gold);
+  font-weight: 800;
+}
+.shortcuts :focus-visible,
+.community a:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
+.choices a:focus-visible {
+  outline-offset: -3px;
+}
+.shortcuts > a:hover,
+.picker summary:hover,
+.community a:hover {
+  translate: 0 -2px;
+}
+.shortcuts > a:active,
+.picker summary:active,
+.community a:active {
+  translate: 0 3px;
+  box-shadow: none;
+}
+.community {
+  --deep: #9c2b68;
+  color: var(--plum);
+  background: #ffe4ed;
+  margin-block-start: 28px;
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 36px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 30px;
+}
+.community p {
+  flex: 1 1 16em;
+  font-size: clamp(19px, 1.8vw, 25px);
+  font-weight: 800;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.community div {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.community a {
+  font-size: 17px;
+  text-align: center;
+  line-height: 1.3;
+}
+.community a + a {
+  background: white;
+  color: var(--plum);
+}
+@media (max-width: 520px), (max-height: 620px) {
+  .shortcuts {
+    font-size: 15px;
+    gap: 8px;
+    inset-block-start: 6px;
+  }
+  .shortcuts > a,
+  .picker summary {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  .shortcuts svg {
+    width: 19px;
+  }
+  .community a,
+  .community div {
+    width: 100%;
+  }
+}
+@media (max-width: 359px), (max-width: 700px) and (max-height: 620px) {
+  .shortcuts > a svg:first-child {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (min-height: 561px) and (min-aspect-ratio: 11/10) {
+  .sky {
+    container-type: size;
+    padding-top: 0;
+  }
+  @supports (height: 1cqh) {
+    h1 {
+      --size: min(12.4vw, 25svh, max(44px, 100cqh - 62px));
+    }
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 11/10) {
+  .sky {
+    padding-top: max(66px, min(9vh, 110px));
+  }
+}
+@media (max-width: 599px) {
+  .sky {
+    padding-top: 60px;
+  }
+  h1 {
+    --size: min(15vw, 84px);
+  }
+  .host {
+    height: min(100% - 58px, 30vw);
+  }
+}
+/* Leave the bottom row in reach on a short phone, even with both shortcuts visible. */
+@media (max-width: 599px) and (max-height: 680px) {
+  h1 {
+    --size: min(13.5vw, 9.5vh);
+  }
+  .ground {
+    padding-block: 10px 12px;
+  }
+  .ground p {
+    font-size: 16px;
+  }
+}
+@media (min-width: 560px) and (max-height: 560px), (min-width: 600px) and (max-width: 760px) and (max-height: 620px) {
+  .sky {
+    padding-top: 0;
+    container-type: size;
+  }
+  .host {
+    height: min(100% - 58px, 13.5vw);
+  }
+  h1 {
+    --size: min(7.2vw, 17svh, max(24px, 52cqh - 30px));
+  }
+}
+@media print {
+  .shortcuts,
+  .community {
+    display: none;
+  }
+}
+</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+:root{--head:"Bagel Fat One",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Noto Sans KR",system-ui,sans-serif}</style>
+<script>
+// Runs before the page is drawn. The course keeps what you chose and did there in this browser, and only there.
+const saved = (name) => {
+  try {
+    return JSON.parse(localStorage.getItem('learn-rattle.' + name));
+  } catch {
+    return null;
+  }
+};
+
+// The light or dark mode that was chosen in the course, if there is one
+const useSavedMode = () => {
+  const mode = saved('theme');
+  if (mode) document.documentElement.dataset.theme = mode;
+};
+
+document.documentElement.classList.add('js');
+useSavedMode();
+</script>
+</head>
+<body>
+<main>
+<div class="first">
+<header class="top dawn">
+<div class="shortcuts"><details class="picker">
+<summary aria-label="언어 · 한국어"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><bdi>한국어</bdi></summary>
+<nav class="choices" aria-label="언어"><a lang="en" hreflang="en" dir="ltr" href="../index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../nl/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../fr/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../es/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../pt/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../ru/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../ar/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../fa/index.html">فارسی</a> <span lang="ko" dir="ltr" aria-current="true">한국어</span> <a lang="ja" hreflang="ja" dir="ltr" href="../ja/index.html">日本語</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../zh/index.html">简体中文</a></nav>
+</details><a href="https://github.com/HiradEmami/rattlify" aria-label="GitHub에서 별 주기" title="GitHub에서 별 주기" dir="ltr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="3"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M6 8v8m12-8c0 6-12 2-12 8"/></svg>GitHub<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#ffc633" stroke="#ffc633" d="m12 2 3 6.6 7.1.9-5.3 5 .9 7.1-5.7-3.5-6.1 3.5 1.2-7.1-5.2-5L9 8.6Z"/></svg></a></div>
+<div class="sky"><svg class="sun" viewBox="-1000 -300 1000 303" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="rays" transform="translate(-320 0)"><path d="M175 0 -1217.33 -146.33 -1177.29 -362.34z" fill="#fff4df" opacity=".38"/><path d="M175 0 -1072.40 -635.58 -957.62 -822.89z" fill="#fff4df" opacity=".38"/><path d="M175 0 -761.78 -1040.40 -587.49 -1174.13z" fill="#fff4df" opacity=".38"/><path d="M175 0 -326.71 -1307.01 -116.07 -1369.40z" fill="#fff4df" opacity=".38"/><path d="M175 0 175.00 -1400 394.00 -1382.76z" fill="#fff4df" opacity=".38"/><path d="M175 0 676.71 -1307.01 875.00 -1212.43z" fill="#fff4df" opacity=".38"/><path d="M175 0 1111.78 -1040.40 1263.00 -881.04z" fill="#fff4df" opacity=".38"/><path d="M175 0 1422.40 -635.58 1506.47 -432.62z" fill="#fff4df" opacity=".38"/><path d="M175 0 1567.33 -146.33 1573.08 73.27z" fill="#fff4df" opacity=".38"/><circle cx="175" cy="-8" r="58" fill="#fff8d9"/></g>
+<path d="M-1110 4C-1080 -36.8 -1050 -53.12 -1041 -66.72L-1032 -132Q-960 -136 -888 -132L-879 -66.72C-870 -53.12 -840 -36.8 -810 4z" fill="var(--far)"/><path d="M-942 -134Q-915 -133.5 -888 -132L-879 -66.72C-870 -53.12 -840 -36.8 -810 4H-960C-924 -50.40 -954 -77.6 -942 -134z" fill="var(--mid)" opacity=".45"/><path d="M-730 4C-706 -26 -682 -38 -674.8 -48L-667.6 -96Q-610 -100 -552.4 -96L-545.2 -48C-538 -38 -514 -26 -490 4z" fill="var(--far)"/><path d="M-595.6 -98Q-574 -97.5 -552.4 -96L-545.2 -48C-538 -38 -514 -26 -490 4H-610C-581.2 -36 -605.2 -56 -595.6 -98z" fill="var(--mid)" opacity=".45"/><path d="M-470 4C-450 -40.4 -430 -58.16 -424 -72.96L-418 -144Q-370 -148 -322 -144L-316 -72.96C-310 -58.16 -290 -40.4 -270 4z" fill="var(--far)"/><path d="M-358 -146Q-340 -145.5 -322 -144L-316 -72.96C-310 -58.16 -290 -40.4 -270 4H-370C-346 -55.2 -366 -84.8 -358 -146z" fill="var(--mid)" opacity=".45"/><path d="M-60 4C-41 -32 -22 -46.4 -16.29 -58.40L-10.60 -116Q35 -120 80.6 -116L86.30 -58.40C92 -46.4 111 -32 130 4z" fill="var(--far)"/><path d="M46.40 -118Q63.5 -117.5 80.6 -116L86.30 -58.40C92 -46.4 111 -32 130 4H35C57.8 -44 38.8 -68 46.40 -118z" fill="var(--mid)" opacity=".45"/><path d="M-880 4C-865 -13.39 -850 -20.36 -845.5 -26.16L-841 -54Q-805 -58 -769 -54L-764.5 -26.16C-760 -20.36 -745 -13.39 -730 4z" fill="var(--mid)"/><path d="M-796 -56Q-782.5 -55.5 -769 -54L-764.5 -26.16C-760 -20.36 -745 -13.39 -730 4H-805C-787 -19.20 -802 -30.79 -796 -56z" fill="var(--near)" opacity=".45"/><path d="M-560 4C-545 -14.59 -530 -22.04 -525.5 -28.24L-521 -58Q-485 -62 -449 -58L-444.5 -28.24C-440 -22.04 -425 -14.59 -410 4z" fill="var(--mid)"/><path d="M-476 -60Q-462.5 -59.5 -449 -58L-444.5 -28.24C-440 -22.04 -425 -14.59 -410 4H-485C-467 -20.8 -482 -33.19 -476 -60z" fill="var(--near)" opacity=".45"/><path d="M-3000 0H100V60H-3000z" fill="var(--near)"/></svg><h1 style="--one-line:0.77;--two-lines:0.8;--drop:.16em">Rattle 만나기</h1><svg class="host" viewBox="-36 -62 66 63.6" aria-hidden="true"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.500"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.500" rx="3.700"/><rect x="-32" y="-47" width="8.500" height="7" rx="3.500"/><rect x="-31" y="-52" width="6.500" height="6" rx="3"/></g></g></g>
+      <path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.500" ry="3.500" fill="var(--cd)"/>
+      <path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.500" ry="3.500" fill="var(--c)"/>
+      <g class="bod"><clipPath id="skin8"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin8)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g>
+      <path d="M-12.500-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.500"/>
+      <g class="e-open"><circle cx="3" cy="-31" r="5.500" fill="#fff"/><circle cx="14" cy="-31" r="4.800" fill="#fff"/><circle cx="4.600" cy="-30.500" r="2.500" fill="#1b0a24"/><circle cx="15" cy="-30.500" r="2.400" fill="#1b0a24"/></g>
+      <g class="e-wide"><circle cx="3" cy="-32" r="7.500" fill="#fff"/><circle cx="15" cy="-32" r="6.500" fill="#fff"/><circle cx="4" cy="-29" r="2.200" fill="#1b0a24"/><circle cx="15.500" cy="-29" r="2.200" fill="#1b0a24"/></g>
+      <path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.500"/>
+      <path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.500"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.500"/>
+      <path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.500h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.500"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></svg></div>
+<div class="ground"><p>Anthropic의 새 프로그래밍 언어 Rattle을 소개하는 비공식 안내서예요. 코드의 약속을 적어 두면, 그 약속이 증명된 뒤에야 프로그램이 만들어져요.</p>
+<div class="go"><a class="button" href="bridge/index.html">다리부터 보기</a><a class="how" href="#how">어떻게 작동하나요?</a></div></div>
+</header>
+<div class="ways">
+<section class="way night">
+<h2 id="night">다리</h2>
+<p>다섯 언어가 빠진 널빤지를 만나요. 각자 어떻게 대처하는지 보세요.</p><p class="s">빠진 널빤지</p>
+<a href="bridge/index.html" aria-labelledby="night-go night"><span class="button" id="night-go">보기</span></a>
+<svg class="scene" viewBox="-192 -150 384 206" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path transform="translate(-92 35) scale(.9)" d="M250-196a34 34 0 1 0 22 58 29 29 0 1 1-22-58z" fill="#fff6cf"/>
+<circle cx="-300" cy="-96" r="1.5" fill="#fff"/><circle cx="-262" cy="-138" r="2.5" fill="#fff"/><circle cx="-214" cy="-70" r="3.4" fill="#fff"/><circle cx="-176" cy="-128" r="1.5" fill="#fff"/><circle cx="-128" cy="-100" r="2.5" fill="#fff"/><circle cx="-84" cy="-142" r="3.4" fill="#fff"/><circle cx="-38" cy="-108" r="1.5" fill="#fff"/><circle cx="8" cy="-136" r="2.5" fill="#fff"/><circle cx="52" cy="-98" r="3.4" fill="#fff"/><circle cx="84" cy="-144" r="1.5" fill="#fff"/><circle cx="214" cy="-84" r="2.5" fill="#fff"/><circle cx="246" cy="-132" r="3.4" fill="#fff"/><circle cx="300" cy="-100" r="1.5" fill="#fff"/>
+<path d="M-470 4C-447 -32 -424 -46.4 -417.1 -58.40L-410.2 -116Q-355 -120 -299.8 -116L-292.9 -58.40C-286 -46.4 -263 -32 -240 4z" fill="var(--far)"/><path d="M-341.2 -118Q-320.5 -117.5 -299.8 -116L-292.9 -58.40C-286 -46.4 -263 -32 -240 4H-355C-327.4 -44 -350.4 -68 -341.2 -118z" fill="var(--mid)" opacity=".45"/><path d="M-190 4C-171 -24.79 -152 -36.32 -146.3 -45.92L-140.6 -92Q-95 -96 -49.40 -92L-43.69 -45.92C-38 -36.32 -19 -24.79 0 4z" fill="var(--far)"/><path d="M-83.6 -94Q-66.5 -93.5 -49.40 -92L-43.69 -45.92C-38 -36.32 -19 -24.79 0 4H-95C-72.2 -34.40 -91.2 -53.59 -83.6 -94z" fill="var(--mid)" opacity=".45"/><path d="M120 4C143 -29 166 -42.19 172.9 -53.2L179.8 -106Q235 -110 290.2 -106L297.1 -53.2C304 -42.19 327 -29 350 4z" fill="var(--far)"/><path d="M248.8 -108Q269.5 -107.5 290.2 -106L297.1 -53.2C304 -42.19 327 -29 350 4H235C262.6 -40 239.60 -62 248.8 -108z" fill="var(--mid)" opacity=".45"/><path d="M330 4C352 -35 374 -50.6 380.6 -63.60L387.2 -126Q440 -130 492.8 -126L499.4 -63.60C506 -50.6 528 -35 550 4z" fill="var(--far)"/><path d="M453.20 -128Q473 -127.5 492.8 -126L499.4 -63.60C506 -50.6 528 -35 550 4H440C466.4 -48 444.4 -74 453.20 -128z" fill="var(--mid)" opacity=".45"/><path d="M-30 4C-17 -11.6 -4 -17.84 -0.09 -23.04L3.80 -48Q35 -52 66.2 -48L70.10 -23.04C74 -17.84 87 -11.6 100 4z" fill="var(--mid)"/><path d="M42.80 -50Q54.5 -49.5 66.2 -48L70.10 -23.04C74 -17.84 87 -11.6 100 4H35C50.59 -16.8 37.60 -27.2 42.80 -50z" fill="var(--near)" opacity=".45"/><path d="M-330 4C-318 -9.2 -306 -14.48 -302.4 -18.88L-298.8 -40Q-270 -44 -241.2 -40L-237.6 -18.88C-234 -14.48 -222 -9.2 -210 4z" fill="var(--mid)"/><path d="M-262.8 -42Q-252 -41.5 -241.2 -40L-237.6 -18.88C-234 -14.48 -222 -9.2 -210 4H-270C-255.6 -13.60 -267.6 -22.4 -262.8 -42z" fill="var(--near)" opacity=".45"/>
+<path d="M-3000 4H3000v500H-3000z" fill="var(--deep)"/><path d="M-174 60q90 10 180 2t190-2v60H-174z" fill="var(--far)" opacity=".25"/>
+<path d="M-3000 0H-170q8 1 5 12l-6 26q-7 20 0 44l-9 420H-3000z" fill="var(--near)"/><path d="M-3000 0H-170q8 1 5 7H-3000z" fill="var(--far)"/><g transform="translate(14 0) scale(-1 1)"><path d="M-3000 0H-170q8 1 5 12l-6 26q-7 20 0 44l-9 420H-3000z" fill="var(--near)"/><path d="M-3000 0H-170q8 1 5 7H-3000z" fill="var(--far)"/></g>
+<path d="M-168 2v-46M7 2v-46M182 2v-46" stroke="#6b3b14" stroke-width="7" stroke-linecap="round"/><path d="M-168-40Q-80.5 -8 7-40Q94.5 -8 182-40" stroke="#6b3b14" stroke-width="4.50" fill="none"/>
+<g font-family="Bagel Fat One,system-ui" font-size="26" text-anchor="middle" fill="#fff"><rect x="-162" width="53" height="13" rx="4" fill="#e8ac66"/><rect x="-162" y="8" width="53" height="6" rx="3" fill="#9a5c25"/><text x="-135.5" y="43">1</text><rect x="-105" width="53" height="13" rx="4" fill="#e8ac66"/><rect x="-105" y="8" width="53" height="6" rx="3" fill="#9a5c25"/><text x="-78.5" y="43">2</text><rect x="-48" width="53" height="13" rx="4" fill="#e8ac66"/><rect x="-48" y="8" width="53" height="6" rx="3" fill="#9a5c25"/><text x="-21.5" y="43">3</text><rect x="9" width="53" height="13" rx="4" fill="#e8ac66"/><rect x="9" y="8" width="53" height="6" rx="3" fill="#9a5c25"/><text x="35.5" y="43">4</text><rect x="66" width="53" height="13" rx="4" fill="#e8ac66"/><rect x="66" y="8" width="53" height="6" rx="3" fill="#9a5c25"/><text x="92.5" y="43">5</text><rect x="125" y="1" width="49" height="11" rx="4" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/><text x="149.5" y="43">6</text></g>
+<g transform="translate(-137.5 1) scale(1.2)"><g class="w cc" data-eye="shut" data-m="smile" stroke-linecap="round" fill="none"><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin1"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin1)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-17-38C-15-58 4-64 12-52c4 6 5 10 5 14z" fill="#f4f3ff"/><path d="M4-57C-12-68-30-58-33-38c6-8 12-10 20-9z" fill="#f4f3ff"/><path d="M-8-60-13-47M-20-57l0 11M2-58 0-42M11-53 10-42" stroke="#ff7fa5" stroke-width="3.50"/><rect x="-19" y="-42" width="38" height="7" rx="3.50" fill="#ff7fa5"/><circle cx="-33" cy="-36" r="5" fill="#ff7fa5"/><path d="M17-16 29-19" stroke="var(--cd)" stroke-width="6"/><path d="M0-11 22-15" stroke="var(--cl)" stroke-width="6.50"/></g></g></g><g transform="translate(-79.5 1) scale(1.2)"><g class="w ts" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin2"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin2)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-16-36 21-34" stroke="#101d3d" stroke-width="3"/><path d="M-4-38h13v7a6 6 0 0 1-13 0zM11-38h11v7a5.5 5.5 0 0 1-11 0z" fill="#101d3d"/><path d="m-1-36 5 0-4 6zM14-36l4 0-3 6z" fill="#9fd4ff"/><path d="M-3-21q-4 6-1 10" stroke="var(--cl)" stroke-width="6"/></g></g></g><g transform="translate(-26.5 1) scale(1.2)"><g class="w py" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin3"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin3)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-12-45v-9q0-5 5-5h15q5 0 5 5v9z" fill="#ffe08a"/><path d="M7-59h1q5 0 5 5v9h-7z" fill="#e5b84e"/><path d="M-12-50h25v5h-25z" fill="#2c5fa8"/><rect x="-23" y="-47" width="47" height="5" rx="2.5" fill="#f4cb62"/><path d="M-3-21q-4 6-1 10" stroke="var(--cl)" stroke-width="6"/></g></g></g><g transform="translate(25.5 1) scale(1.2)"><g class="w rs" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin4"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin4)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-17-41a17.50 17 0 0 1 35 0z" fill="#ffd21f"/><path d="M6-57a17.50 17 0 0 1 12 16h-9z" fill="#e0a800"/><path d="M-3-58h7v17h-7z" fill="#fff0a3"/><rect x="-19" y="-43" width="44" height="5" rx="2.50" fill="#ffdf57"/><path d="M-3-21q-4 6-1 10" stroke="var(--cl)" stroke-width="6"/></g></g></g><g transform="translate(93.5 1) scale(1.2)"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.50"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.50" rx="3.70"/><rect x="-32" y="-47" width="8.50" height="7" rx="3.50"/><rect x="-31" y="-52" width="6.50" height="6" rx="3"/></g></g></g><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin5"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin5)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.50h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.50"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></g></svg>
+</section>
+<section class="way noon">
+<h2 id="noon">게임</h2>
+<p>Stampede! 규칙을 어기는 숫자를 재빨리 눌러 막아 보세요.</p><p class="s">Stampede!</p>
+<a href="game/index.html" aria-labelledby="noon-go noon"><span class="button" id="noon-go">플레이</span></a>
+<svg class="scene" viewBox="-192 -150 384 206" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="150" cy="-118" r="18" fill="#fffbe0"/><circle cx="150" cy="-118" r="25.56" fill="#fffbe0" opacity=".38"/><path transform="translate(-190 -104) scale(1.2)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(250 -112) scale(1.4)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(-360 -80) scale(1.4)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/>
+<path d="M-470 4C-445 -35 -420 -50.6 -412.5 -63.60L-405 -126Q-345 -130 -285 -126L-277.5 -63.60C-270 -50.6 -245 -35 -220 4z" fill="var(--far)"/><path d="M-330 -128Q-307.5 -127.5 -285 -126L-277.5 -63.60C-270 -50.6 -245 -35 -220 4H-345C-315 -48 -340 -74 -330 -128z" fill="var(--mid)" opacity=".45"/><path d="M-210 4C-193 -18.2 -176 -27.08 -170.9 -34.48L-165.8 -70Q-125 -74 -84.2 -70L-79.1 -34.48C-74 -27.08 -57 -18.2 -40 4z" fill="var(--far)"/><path d="M-114.8 -72Q-99.5 -71.5 -84.2 -70L-79.1 -34.48C-74 -27.08 -57 -18.2 -40 4H-125C-104.6 -25.6 -121.6 -40.4 -114.8 -72z" fill="var(--mid)" opacity=".45"/><path d="M110 4C133 -29.6 156 -43.04 162.9 -54.24L169.8 -108Q225 -112 280.2 -108L287.1 -54.24C294 -43.04 317 -29.6 340 4z" fill="var(--far)"/><path d="M238.8 -110Q259.5 -109.5 280.2 -108L287.1 -54.24C294 -43.04 317 -29.6 340 4H225C252.6 -40.80 229.60 -63.2 238.8 -110z" fill="var(--mid)" opacity=".45"/><path d="M380 4C406 -38 432 -54.8 439.8 -68.8L447.6 -136Q510 -140 572.4 -136L580.2 -68.8C588 -54.8 614 -38 640 4z" fill="var(--far)"/><path d="M525.6 -138Q549 -137.5 572.4 -136L580.2 -68.8C588 -54.8 614 -38 640 4H510C541.2 -52 515.2 -80 525.6 -138z" fill="var(--mid)" opacity=".45"/><path d="M-310 4C-298 -9.79 -286 -15.32 -282.4 -19.92L-278.8 -42Q-250 -46 -221.2 -42L-217.6 -19.92C-214 -15.32 -202 -9.79 -190 4z" fill="var(--mid)"/><path d="M-242.8 -44Q-232 -43.5 -221.2 -42L-217.6 -19.92C-214 -15.32 -202 -9.79 -190 4H-250C-235.6 -14.40 -247.6 -23.59 -242.8 -44z" fill="var(--near)" opacity=".45"/><path d="M240 4C253 -9.2 266 -14.48 269.9 -18.88L273.8 -40Q305 -44 336.2 -40L340.1 -18.88C344 -14.48 357 -9.2 370 4z" fill="var(--mid)"/><path d="M312.8 -42Q324.5 -41.5 336.2 -40L340.1 -18.88C344 -14.48 357 -9.2 370 4H305C320.6 -13.60 307.6 -22.4 312.8 -42z" fill="var(--near)" opacity=".45"/>
+<path d="M-3000 0H3000V400H-3000z" fill="var(--near)"/><path d="M-3000 0H3000V7H-3000z" fill="var(--far)"/><path d="M-520 24h190M-250 34h120M-60 22h150M150 38h110M330 24h200" stroke="var(--mid)" stroke-width="5" opacity=".6" stroke-linecap="round"/><g transform="translate(-96 -4) scale(1.02)"><g class="bod" fill="none" stroke-linecap="round"><path d="M-8-13L-8.5 -11" stroke="#5b2a9c" stroke-width="7.50"/><ellipse cx="-9" cy="-10.5" rx="7" ry="4" fill="#5b2a9c"/><path d="M8-13L8.5 -3" stroke="#8f55dc" stroke-width="7.50"/><ellipse cx="9" cy="-2.5" rx="7" ry="4" fill="#8f55dc"/><g transform="rotate(-3)"><path d="M-20-25Q-28-20-25 -7" stroke="#d9bfff" stroke-width="6"/><path d="M20-25Q28-20 25 -17" stroke="#5b2a9c" stroke-width="6"/><path d="M-21-33a21 21 0 0 1 42 0v11a13 13 0 0 1-13 13h-16a13 13 0 0 1-13-13z" fill="#8f55dc"/><path d="M3-53.80a21 21 0 0 1 18 20.80v11a13 13 0 0 1-13 13H-12Q10-14 11-34 11-46 3-53.80z" fill="#5b2a9c" opacity=".55"/><path d="M-16-33a16 16 0 0 1 8-13.50" stroke="#d9bfff" stroke-width="3.60"/><path d="M-3-53Q-8-60-13-59M0-54v-8M3-53Q8-60 13-59" stroke="#5b2a9c" stroke-width="3.50"/><g fill="#fff"><circle cx="-7.60" cy="-37" r="6.40"/><circle cx="7.60" cy="-37" r="6.40"/></g><g fill="#1b0a24"><circle cx="-7.60" cy="-35.80" r="3.20"/><circle cx="7.60" cy="-35.80" r="3.20"/></g><path d="M-14-45-3-41M14-45 3-41M-4-28h8" stroke="#1b0a24" stroke-width="2.60"/><rect x="-18" y="-26" width="36" height="23" rx="5" fill="#fff" stroke="#2b1038" stroke-width="1.80"/><text y="-8" font-family="Atkinson Hyperlegible Next,system-ui,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="#2b1038">300</text></g></g></g><g transform="translate(62 -4) scale(1.02)"><g class="bod" fill="none" stroke-linecap="round"><path d="M-8-13L-8.5 -3" stroke="#c78700" stroke-width="7.50"/><ellipse cx="-9" cy="-2.5" rx="7" ry="4" fill="#c78700"/><path d="M8-13L8.5 -11" stroke="#ffc21f" stroke-width="7.50"/><ellipse cx="9" cy="-10.5" rx="7" ry="4" fill="#ffc21f"/><g transform="rotate(3)"><path d="M-20-25Q-28-20-25 -17" stroke="#fff0b3" stroke-width="6"/><path d="M20-25Q28-20 25 -7" stroke="#c78700" stroke-width="6"/><path d="M-21-33a21 21 0 0 1 42 0v11a13 13 0 0 1-13 13h-16a13 13 0 0 1-13-13z" fill="#ffc21f"/><path d="M3-53.80a21 21 0 0 1 18 20.80v11a13 13 0 0 1-13 13H-12Q10-14 11-34 11-46 3-53.80z" fill="#c78700" opacity=".55"/><path d="M-16-33a16 16 0 0 1 8-13.50" stroke="#fff0b3" stroke-width="3.60"/><path d="M-17-47a17 10 0 0 1 34 0z" fill="#2b1038"/><rect x="-19" y="-48.5" width="38" height="4" rx="2" fill="#2b1038"/><g fill="#fff"><circle cx="-7.60" cy="-37" r="6.40"/><circle cx="7.60" cy="-37" r="6.40"/></g><g fill="#1b0a24"><circle cx="-7.60" cy="-35.80" r="3.20"/><circle cx="7.60" cy="-35.80" r="3.20"/></g><path d="M-4.50-29.40q4.50 4 9 0" stroke="#1b0a24" stroke-width="2.60"/><rect x="-18" y="-26" width="36" height="23" rx="5" fill="#fff" stroke="#2b1038" stroke-width="1.80"/><text y="-8" font-family="Atkinson Hyperlegible Next,system-ui,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="#2b1038">9</text></g></g></g><g transform="translate(-40 2) scale(1.3)"><g class="bod" fill="none" stroke-linecap="round"><path d="M-8-13L-8.5 -3" stroke="#086258" stroke-width="7.50"/><ellipse cx="-9" cy="-2.5" rx="7" ry="4" fill="#086258"/><path d="M8-13L8.5 -11" stroke="#12a594" stroke-width="7.50"/><ellipse cx="9" cy="-10.5" rx="7" ry="4" fill="#12a594"/><g transform="rotate(3)"><path d="M-20-25Q-28-20-25 -17" stroke="#93ecdf" stroke-width="6"/><path d="M20-25Q28-20 25 -7" stroke="#086258" stroke-width="6"/><path d="M-21-33a21 21 0 0 1 42 0v11a13 13 0 0 1-13 13h-16a13 13 0 0 1-13-13z" fill="#12a594"/><path d="M3-53.80a21 21 0 0 1 18 20.80v11a13 13 0 0 1-13 13H-12Q10-14 11-34 11-46 3-53.80z" fill="#086258" opacity=".55"/><path d="M-16-33a16 16 0 0 1 8-13.50" stroke="#93ecdf" stroke-width="3.60"/><path d="M-20-45a20 13 0 0 1 40 0z" fill="#ffd21f"/><rect x="-23" y="-47" width="46" height="4.50" rx="2.20" fill="#e0a800"/><rect x="-3.50" y="-59" width="7" height="13" rx="3" fill="#fff0a3"/><g fill="#fff"><circle cx="-7.60" cy="-37" r="6.40"/><circle cx="7.60" cy="-37" r="6.40"/></g><g fill="#1b0a24"><circle cx="-7.60" cy="-35.80" r="3.20"/><circle cx="7.60" cy="-35.80" r="3.20"/></g><path d="M-4.50-29.40q4.50 4 9 0" stroke="#1b0a24" stroke-width="2.60"/><rect x="-18" y="-26" width="36" height="23" rx="5" fill="#fff" stroke="#2b1038" stroke-width="1.80"/><text y="-8" font-family="Atkinson Hyperlegible Next,system-ui,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="#2b1038">8</text></g></g></g><g transform="translate(112 3) scale(1.3)"><g class="bod" fill="none" stroke-linecap="round"><path d="M-8-13L-8.5 -11" stroke="#b52a2a" stroke-width="7.50"/><ellipse cx="-9" cy="-10.5" rx="7" ry="4" fill="#b52a2a"/><path d="M8-13L8.5 -3" stroke="#ff5f57" stroke-width="7.50"/><ellipse cx="9" cy="-2.5" rx="7" ry="4" fill="#ff5f57"/><g transform="rotate(-3)"><path d="M-20-25Q-28-20-25 -7" stroke="#ffc1b8" stroke-width="6"/><path d="M20-25Q28-20 25 -17" stroke="#b52a2a" stroke-width="6"/><path d="M-21-33a21 21 0 0 1 42 0v11a13 13 0 0 1-13 13h-16a13 13 0 0 1-13-13z" fill="#ff5f57"/><path d="M3-53.80a21 21 0 0 1 18 20.80v11a13 13 0 0 1-13 13H-12Q10-14 11-34 11-46 3-53.80z" fill="#b52a2a" opacity=".55"/><path d="M-16-33a16 16 0 0 1 8-13.50" stroke="#ffc1b8" stroke-width="3.60"/><g fill="#ffe3ec"><circle cx="-12" cy="-51" r="5"/><circle cy="-54" r="5"/><circle cx="12" cy="-51" r="5"/></g><g fill="#fff"><circle cx="-7.60" cy="-37" r="6.40"/><circle cx="7.60" cy="-37" r="6.40"/></g><g fill="#1b0a24"><circle cx="-7.60" cy="-35.80" r="3.20"/><circle cx="7.60" cy="-35.80" r="3.20"/></g><path d="M-4.50-29.40q4.50 4 9 0" stroke="#1b0a24" stroke-width="2.60"/><rect x="-18" y="-26" width="36" height="23" rx="5" fill="#fff" stroke="#2b1038" stroke-width="1.80"/><text y="-8" font-family="Atkinson Hyperlegible Next,system-ui,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="#2b1038">0</text></g></g></g><g transform="translate(34 8) scale(1.75)"><g class="bod" fill="none" stroke-linecap="round"><path d="M-8-13L-8.5 -3" stroke="#c25a04" stroke-width="7.50"/><ellipse cx="-9" cy="-2.5" rx="7" ry="4" fill="#c25a04"/><path d="M8-13L8.5 -11" stroke="#ff8a1f" stroke-width="7.50"/><ellipse cx="9" cy="-10.5" rx="7" ry="4" fill="#ff8a1f"/><g transform="rotate(3)"><path d="M-20-25Q-28-20-25 -17" stroke="#ffd0a1" stroke-width="6"/><path d="M20-25Q28-20 25 -7" stroke="#c25a04" stroke-width="6"/><path d="M-21-33a21 21 0 0 1 42 0v11a13 13 0 0 1-13 13h-16a13 13 0 0 1-13-13z" fill="#ff8a1f"/><path d="M3-53.80a21 21 0 0 1 18 20.80v11a13 13 0 0 1-13 13H-12Q10-14 11-34 11-46 3-53.80z" fill="#c25a04" opacity=".55"/><path d="M-16-33a16 16 0 0 1 8-13.50" stroke="#ffd0a1" stroke-width="3.60"/><rect x="-21.5" y="-48" width="43" height="5" rx="2.5" fill="#fff"/><path d="M-21-45.40h42" stroke="#2c5fa8" stroke-width="1.80"/><g fill="#fff"><circle cx="-7.60" cy="-37" r="6.40"/><circle cx="7.60" cy="-37" r="6.40"/></g><g fill="#1b0a24"><circle cx="-7.60" cy="-35.80" r="3.20"/><circle cx="7.60" cy="-35.80" r="3.20"/></g><path d="M-14-45-3-41M14-45 3-41M-4-28h8" stroke="#1b0a24" stroke-width="2.60"/><rect x="-18" y="-26" width="36" height="23" rx="5" fill="#fff" stroke="#2b1038" stroke-width="1.80"/><text y="-8" font-family="Atkinson Hyperlegible Next,system-ui,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="#2b1038">42</text></g></g></g></svg>
+</section>
+<section class="way dusk">
+<h2 id="dusk">강좌</h2>
+<p>코드를 조금이라도 써 본 분을 위한 65개의 짧은 강의예요.</p><p class="s">65개 짧은 강의</p>
+<a href="learn/index.html" aria-labelledby="dusk-go dusk"><span class="button" id="dusk-go">배우기</span></a>
+<svg class="scene" viewBox="-192 -150 384 206" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(-30 0)"><circle cx="150" cy="-46" r="78" fill="#ffe27a"/><circle cx="150" cy="-46" r="104" fill="#ffb84d" opacity=".4"/><path class="hi" d="M-20-150h110M120-176h150M190-128h100" stroke="#ffb36b" stroke-width="7" stroke-linecap="round" opacity=".75"/></g>
+<path d="M-500 4C-474 -35 -448 -50.6 -440.2 -63.60L-432.4 -126Q-370 -130 -307.6 -126L-299.79 -63.60C-292 -50.6 -266 -35 -240 4z" fill="var(--far)"/><path d="M-354.4 -128Q-331 -127.5 -307.6 -126L-299.79 -63.60C-292 -50.6 -266 -35 -240 4H-370C-338.8 -48 -364.79 -74 -354.4 -128z" fill="var(--mid)" opacity=".45"/><path d="M-250 4C-232 -21.2 -214 -31.28 -208.6 -39.68L-203.2 -80Q-160 -84 -116.80 -80L-111.4 -39.68C-106 -31.28 -88 -21.2 -70 4z" fill="var(--far)"/><path d="M-149.2 -82Q-133 -81.5 -116.80 -80L-111.4 -39.68C-106 -31.28 -88 -21.2 -70 4H-160C-138.4 -29.6 -156.39 -46.4 -149.2 -82z" fill="var(--mid)" opacity=".45"/><path d="M170 4C195 -32 220 -46.4 227.5 -58.40L235 -116Q295 -120 355 -116L362.5 -58.40C370 -46.4 395 -32 420 4z" fill="var(--far)"/><path d="M310 -118Q332.5 -117.5 355 -116L362.5 -58.40C370 -46.4 395 -32 420 4H295C325 -44 300 -68 310 -118z" fill="var(--mid)" opacity=".45"/><path d="M420 4C444 -26 468 -38 475.2 -48L482.4 -96Q540 -100 597.6 -96L604.8 -48C612 -38 636 -26 660 4z" fill="var(--far)"/><path d="M554.4 -98Q576 -97.5 597.6 -96L604.8 -48C612 -38 636 -26 660 4H540C568.8 -36 544.8 -56 554.4 -98z" fill="var(--mid)" opacity=".45"/><path d="M-340 4C-327 -9.79 -314 -15.32 -310.1 -19.92L-306.2 -42Q-275 -46 -243.8 -42L-239.89 -19.92C-236 -15.32 -223 -9.79 -210 4z" fill="var(--mid)"/><path d="M-267.2 -44Q-255.5 -43.5 -243.8 -42L-239.89 -19.92C-236 -15.32 -223 -9.79 -210 4H-275C-259.4 -14.40 -272.4 -23.59 -267.2 -44z" fill="var(--near)" opacity=".45"/><path d="M290 4C303 -9.2 316 -14.48 319.9 -18.88L323.8 -40Q355 -44 386.2 -40L390.1 -18.88C394 -14.48 407 -9.2 420 4z" fill="var(--mid)"/><path d="M362.8 -42Q374.5 -41.5 386.2 -40L390.1 -18.88C394 -14.48 407 -9.2 420 4H355C370.6 -13.60 357.6 -22.4 362.8 -42z" fill="var(--near)" opacity=".45"/>
+<path d="M-3000 0H3000V400H-3000z" fill="var(--near)"/><path d="M-3000 0H3000V7H-3000z" fill="var(--far)"/><path d="M-520 24h190M-250 34h120M-60 22h150M150 38h110M330 24h200" stroke="var(--mid)" stroke-width="5" opacity=".6" stroke-linecap="round"/><path d="M154 -85h60v89h-60z" fill="var(--mid)"/><rect x="151" y="-86" width="56" height="10" rx="3.50" fill="#f0b871"/><rect x="151" y="-80" width="56" height="5" rx="2.50" fill="#9a5c25"/><path d="M104 -68h60v72h-60z" fill="var(--mid)"/><rect x="101" y="-69" width="56" height="10" rx="3.50" fill="#f0b871"/><rect x="101" y="-63" width="56" height="5" rx="2.50" fill="#9a5c25"/><path d="M54 -51h60v55h-60z" fill="var(--mid)"/><rect x="51" y="-52" width="56" height="10" rx="3.50" fill="#f0b871"/><rect x="51" y="-46" width="56" height="5" rx="2.50" fill="#9a5c25"/><path d="M4 -34h60v38h-60z" fill="var(--mid)"/><rect x="1" y="-35" width="56" height="10" rx="3.50" fill="#f0b871"/><rect x="1" y="-29" width="56" height="5" rx="2.50" fill="#9a5c25"/><path d="M-46 -17h60v21h-60z" fill="var(--mid)"/><rect x="-49" y="-18" width="56" height="10" rx="3.50" fill="#f0b871"/><rect x="-49" y="-12" width="56" height="5" rx="2.50" fill="#9a5c25"/><path d="M184-84v-62" stroke="#4f0d0b" stroke-width="6" stroke-linecap="round"/><path class="flag" d="M181-146h-46l12 13-12 13h46z" fill="#fff3d0"/>
+<g transform="translate(34 -33) scale(1.45)"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.50"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.50" rx="3.70"/><rect x="-32" y="-47" width="8.50" height="7" rx="3.50"/><rect x="-31" y="-52" width="6.50" height="6" rx="3"/></g></g></g><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin6"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin6)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.50h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.50"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></g></svg>
+</section>
+<section class="way gold">
+<h2 id="gold">요약표</h2>
+<p>필요할 때 바로 찾아보거나, 포스터와 마우스 패드로 인쇄해 보세요.</p><p class="s">빠르게 찾아보기</p>
+<a href="cheatsheet/index.html" aria-labelledby="gold-go gold"><span class="button" id="gold-go">열기</span></a>
+<svg class="scene" viewBox="-192 -150 384 206" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="-150" cy="-122" r="18" fill="#fffbe0"/><circle cx="-150" cy="-122" r="25.56" fill="#fffbe0" opacity=".38"/><path transform="translate(-330 -100) scale(1.4)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(260 -110) scale(1.4)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/>
+<path d="M-460 4C-435 -29 -410 -42.19 -402.5 -53.2L-395 -106Q-335 -110 -275 -106L-267.5 -53.2C-260 -42.19 -235 -29 -210 4z" fill="var(--far)"/><path d="M-320 -108Q-297.5 -107.5 -275 -106L-267.5 -53.2C-260 -42.19 -235 -29 -210 4H-335C-305 -40 -330 -62 -320 -108z" fill="var(--mid)" opacity=".45"/><path d="M-240 4C-221 -21.2 -202 -31.28 -196.3 -39.68L-190.6 -80Q-145 -84 -99.4 -80L-93.69 -39.68C-88 -31.28 -69 -21.2 -50 4z" fill="var(--far)"/><path d="M-133.6 -82Q-116.5 -81.5 -99.4 -80L-93.69 -39.68C-88 -31.28 -69 -21.2 -50 4H-145C-122.2 -29.6 -141.2 -46.4 -133.6 -82z" fill="var(--mid)" opacity=".45"/><path d="M90 4C114 -33.19 138 -48.08 145.2 -60.48L152.4 -120Q210 -124 267.6 -120L274.8 -60.48C282 -48.08 306 -33.19 330 4z" fill="var(--far)"/><path d="M224.4 -122Q246 -121.5 267.6 -120L274.8 -60.48C282 -48.08 306 -33.19 330 4H210C238.8 -45.6 214.8 -70.39 224.4 -122z" fill="var(--mid)" opacity=".45"/><path d="M360 4C385 -26 410 -38 417.5 -48L425 -96Q485 -100 545 -96L552.5 -48C560 -38 585 -26 610 4z" fill="var(--far)"/><path d="M500 -98Q522.5 -97.5 545 -96L552.5 -48C560 -38 585 -26 610 4H485C515 -36 490 -56 500 -98z" fill="var(--mid)" opacity=".45"/><path d="M-330 4C-318 -8 -306 -12.8 -302.4 -16.8L-298.8 -36Q-270 -40 -241.2 -36L-237.6 -16.8C-234 -12.8 -222 -8 -210 4z" fill="var(--mid)"/><path d="M-262.8 -38Q-252 -37.5 -241.2 -36L-237.6 -16.8C-234 -12.8 -222 -8 -210 4H-270C-255.6 -12 -267.6 -20 -262.8 -38z" fill="var(--near)" opacity=".45"/><path d="M250 4C262 -9.2 274 -14.48 277.6 -18.88L281.2 -40Q310 -44 338.8 -40L342.4 -18.88C346 -14.48 358 -9.2 370 4z" fill="var(--mid)"/><path d="M317.2 -42Q328 -41.5 338.8 -40L342.4 -18.88C346 -14.48 358 -9.2 370 4H310C324.4 -13.60 312.4 -22.4 317.2 -42z" fill="var(--near)" opacity=".45"/>
+<path d="M-3000 0H3000V400H-3000z" fill="var(--near)"/><path d="M-3000 0H3000V7H-3000z" fill="var(--far)"/><path d="M-520 24h190M-250 34h120M-60 22h150M150 38h110M330 24h200" stroke="var(--mid)" stroke-width="5" opacity=".6" stroke-linecap="round"/><g transform="translate(50 4) scale(.97)"><path d="M-96 2v-60M76 2v-60" stroke="#8a5220" stroke-width="11" stroke-linecap="round"/><rect x="-120" y="-150" width="220" height="118" rx="10" fill="#8a5220"/><rect x="-112" y="-142" width="204" height="102" rx="5" fill="#1d0b29"/>
+<path d="M-98 -126h44" stroke="#ff9a5c" stroke-width="7" stroke-linecap="round"/><path d="M-98 -109h26" stroke="#ff8db0" stroke-width="7" stroke-linecap="round"/><path d="M-60 -109h34" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M-14 -109h22" stroke="#7cc8ff" stroke-width="7" stroke-linecap="round"/><path d="M-84 -92h40" stroke="#ff8db0" stroke-width="7" stroke-linecap="round"/><path d="M-32 -92h30" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M34 -92h42" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M-84 -75h22" stroke="#ff8db0" stroke-width="7" stroke-linecap="round"/><path d="M-50 -75h52" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M-98 -58h60" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M-26 -58h34" stroke="#7cc8ff" stroke-width="7" stroke-linecap="round"/><path d="M9-97h14M9-92h14M9-87h14" stroke="#ffc633" stroke-width="2.60" stroke-linecap="round"/></g><g transform="translate(-128 5) scale(1.5)"><g class="w ts" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin7"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin7)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-16-36 21-34" stroke="#101d3d" stroke-width="3"/><path d="M-4-38h13v7a6 6 0 0 1-13 0zM11-38h11v7a5.5 5.5 0 0 1-11 0z" fill="#101d3d"/><path d="m-1-36 5 0-4 6zM14-36l4 0-3 6z" fill="#9fd4ff"/><path d="M-3-21q-4 6-1 10" stroke="var(--cl)" stroke-width="6"/></g></g></g></svg>
+</section>
+</div>
+</div>
+<section class="more" id="how">
+<h2>어떻게 작동하나요?</h2>
+<div class="intro">
+<ol>
+<li><b class="n" aria-hidden="true">1</b><span><strong>누군가 약속을 적어요</strong> “두 숫자 중 더 큰 값을 돌려준다.” 짧기 때문에 사람이 올바른 요구인지 직접 확인할 수 있어요.</span></li>
+<li><b class="n" aria-hidden="true">2</b><span><strong>누군가 코드와 증명을 써요</strong> 직접 써도 되고 AI가 써도 돼요. 둘 다 길어질 수 있지만, 모든 줄을 다 읽을 필요는 없어요.</span></li>
+<li><b class="n" aria-hidden="true">3</b><span><strong>컴퓨터가 증명을 검사해요</strong> 증명은 코드가 모든 숫자에서 약속을 지킨다는 걸 보여 줘요. <span class="nb">테스트는 몇 가지만 시험할 뿐이에요.</span></span></li>
+</ol>
+<figure class="try"><svg class="guide" viewBox="-30 -62 60 64" aria-hidden="true"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.500"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.500" rx="3.700"/><rect x="-32" y="-47" width="8.500" height="7" rx="3.500"/><rect x="-31" y="-52" width="6.500" height="6" rx="3"/></g></g></g>
+      <path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.500" ry="3.500" fill="var(--cd)"/>
+      <path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.500" ry="3.500" fill="var(--c)"/>
+      <g class="bod"><clipPath id="skin9"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin9)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g>
+      <path d="M-12.500-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.500"/>
+      <g class="e-open"><circle cx="3" cy="-31" r="5.500" fill="#fff"/><circle cx="14" cy="-31" r="4.800" fill="#fff"/><circle cx="4.600" cy="-30.500" r="2.500" fill="#1b0a24"/><circle cx="15" cy="-30.500" r="2.400" fill="#1b0a24"/></g>
+      <g class="e-wide"><circle cx="3" cy="-32" r="7.500" fill="#fff"/><circle cx="15" cy="-32" r="6.500" fill="#fff"/><circle cx="4" cy="-29" r="2.200" fill="#1b0a24"/><circle cx="15.500" cy="-29" r="2.200" fill="#1b0a24"/></g>
+      <path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.500"/>
+      <path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.500"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.500"/>
+      <path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.500h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.500"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></svg><figcaption>src/lib.rt <small>단순 데모예요. 증명은 다른 파일에 있어요.</small></figcaption><pre><code><span class="cl"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> max<span class="cp">(</span>x<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> y<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="nb"><span class="cp">-&gt;</span> <span class="ct">u8</span></span>
+</span></span><span class="cl on"><span style="--i:6">    <span class="ck">ensures</span> <span class="cp">{</span> result <span class="cm">≡</span> specs<span class="cp">.</span>larger x <span class="nb">y <span class="cp">}</span></span>
+</span><b class="n" data-n="1" aria-hidden="true"></b></span><span class="cl"><span style="--i:2"><span class="cp">{</span>
+</span></span><span class="cl on"><span style="--i:6">    <span class="ck">if</span> x <span class="cp">&lt;</span> y <span class="nb"><span class="cp">{</span> <i>y</i> <span class="cp">}</span></span> <span class="ck">else</span> <span class="nb"><span class="cp">{</span> <i>x</i> <span class="cp">}</span></span>
+</span><b class="n" data-n="2" aria-hidden="true"></b></span><span class="cl"><span style="--i:2"><span class="cp">}</span>
+</span></span></code></pre>
+<div class="build"><p role="status">✓ 증명 완료. 프로그램이 만들어졌어요.</p><b class="n" aria-hidden="true">3</b><button type="button">코드 망가뜨리기</button></div></figure>
+</div>
+<p class="where">Rattle은 실험 단계이므로 아직 실제 제품에는 쓰지 마세요. <strong>처음이신가요?</strong> 먼저 <a href="bridge/index.html">다리</a>를 보고, <a href="game/index.html">게임</a>을 즐기거나 <a href="puzzles/index.html">여덟 개의 차분한 퍼즐</a>을 풀어 보세요. 강좌와 요약표는 직접 Rattle을 작성할 때 유용해요.</p>
+<aside class="community">
+<p>Rattlify가 마음에 드셨나요? 별을 누르면 다른 분들도 더 쉽게 찾을 수 있어요.</p>
+<div><a href="https://github.com/HiradEmami/rattlify"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#ffc633" stroke="#ffc633" d="m12 2 3 6.6 7.1.9-5.3 5 .9 7.1-5.7-3.5-6.1 3.5 1.2-7.1-5.2-5L9 8.6Z"/></svg>GitHub에서 별 주기</a><a href="https://github.com/HiradEmami"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M19 7v6m-3-3h6"/></svg><span>HiradEmami 팔로우</span></a></div>
+</aside>
+</section>
+</main>
+<footer><p>이 사이트는 비공식입니다. Anthropic이 제작하거나 검수한 것이 아닙니다.</p><nav class="languages" aria-label="언어"><a lang="en" hreflang="en" dir="ltr" href="../index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../nl/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../fr/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../es/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../pt/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../ru/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../ar/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../fa/index.html">فارسی</a> <span lang="ko" dir="ltr" aria-current="true">한국어</span> <a lang="ja" hreflang="ja" dir="ltr" href="../ja/index.html">日本語</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../zh/index.html">简体中文</a></nav></footer>
+<script>
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+learn: "배우기",
+goOn: "계속하기",
+proved: "✓ 증명 완료. 프로그램이 만들어졌어요.",
+broken: "✗ 약속이 깨졌어요. 프로그램이 만들어지지 않아요.",
+breakIt: "코드 망가뜨리기",
+repairIt: "코드 고치기"
+};
+// The words are in T, see text/. saved() and useSavedMode() are in head.js.
+
+// Back for more? Then the button of the course says so.
+const nameCourseButton = () => {
+  document.querySelector('.dusk .button').textContent = saved('closed')?.length ? T.goOn : T.learn;
+};
+nameCourseButton();
+
+// The language links still work when scripts are disabled.
+const picker = document.querySelector('.picker');
+if (picker) {
+  const dismiss = (event) => {
+    if (picker.open && !picker.contains(event.target)) picker.open = false;
+  };
+  document.addEventListener('click', dismiss);
+  document.addEventListener('focusin', dismiss);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+  });
+}
+
+// One wrong letter is enough: then the code doesn't do what the promise says. This only shows the idea, no real
+// build runs here.
+const example = document.querySelector('.try');
+const [inThen, inElse] = example.querySelectorAll('i');
+const rattle = example.querySelector('.w');
+
+example.querySelector('button').addEventListener('click', (event) => {
+  const broken = example.classList.toggle('broken');
+  inThen.textContent = broken ? 'x' : 'y';
+  inElse.textContent = broken ? 'y' : 'x';
+  rattle.dataset.eye = broken ? 'wide' : 'open';
+  rattle.dataset.m = broken ? 'o' : 'smile';
+  example.querySelector('[role=status]').textContent = broken ? T.broken : T.proved;
+  event.target.textContent = broken ? T.repairIt : T.breakIt;
+});
+
+// The Back button can bring this page back just as you left it, and you may have been in the course meanwhile
+addEventListener('pageshow', () => {
+  useSavedMode();
+  nameCourseButton();
+});
+</script>
+</body>
+</html>

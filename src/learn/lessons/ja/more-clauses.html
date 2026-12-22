@@ -1,0 +1,63 @@
+<p class="goal">名前付きの節、パニック条件、ゴースト引数を読めるようになる。</p>
+
+<p>主要な節はこれで分かりました。ここで紹介するいくつかの節を使うと、契約がさらに読みやすく、証明しやすくなります。すべて<a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">ひとつのテスト用クレート</a>からの例です。</p>
+
+<h2>節に名前を付ける</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>、<code>sum</code>、<code>ordered</code> はただの名前です。節は複数並べることができ、すべてが成り立つ必要があります。証明の中では、名前を指定して事実を取り出せます。<code>result.0</code> と <code>result.1</code> はペアの2つの要素です。</p>
+
+<h2>パニックしうる条件と、終了する条件を書く</h2>
+
+<p><code>#[total]</code> は「常に終了し、絶対にパニックしない」という意味です。しかし、一部の入力でだけそれが成り立つこともあります。<code>total_if</code> は確実に終了する条件を、<code>panics_only_if</code> はパニックしうる条件を書きます：</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> は <code>forever</code> が false なら必ず終了します。<code>⊥</code> という記号は「決して成り立たない」という意味なので、絶対にパニックしません。<code>checked</code> がパニックしうるのは 0 のときだけです。</p>
+
+<h2>ゴースト引数</h2>
+
+<p><strong>ゴースト</strong>とは、証明の中にだけ存在する値のことです。実行中のプログラムには存在しません。</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>「好きな数 <code>limit</code> を1つ選んでください。もし値がそれより小さければ、結果もそれより小さくなります。」呼び出し側は証明の中で <code>limit</code> を選びますが、実行時のプログラムには何のコストもかかりません。</p>
+
+<quiz>
+<question><code>checked(5)</code> の呼び出しについて、何が言えますか？</question>
+<right>パニックしない。</right>
+<wrong>関数の中に <code>assert!</code> があるので、パニックする可能性がある。</wrong>
+<wrong>5 を返す。</wrong>
+<why>パニックするのは <code>n</code> が 0 のときだけです。ただし、もう一度見てみましょう。<code>ensures</code> がないので、本体を見れば明らかに 4 を返すとしても、呼び出し側には結果が分かりません。</why>
+</quiz>

@@ -1,0 +1,46 @@
+<p class="goal">同じ考え方が大きなソフトウェアにもどう通用するかを見る。</p>
+
+<p>リポジトリには、大きな検証済みプログラムがいくつかあります。そのうちの2つは、この考え方がどこまで届くのかをよく示しています。今のあなたなら、その中心となる約束をもう読めます。</p>
+
+<h2>検証済みコンパイラ</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> は、小さな式を Linux の実行ファイルに変えます。<code>1 2 add 7 mul neg</code> を渡すと、<code>-21</code> と表示するプログラムを作ってくれます。約束全体はこれだけです：</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>「出来上がったファイルを Linux で実行すると、インタプリタが計算した式の値をそのまま出力する」。インタプリタは誰が見ても明らかな数行のコードです。契約の中からは Rattle の関数を呼べないため、Rattle 版と、その<strong>双子（twin）</strong>である AnTT 版の2回書かれています。証明によって、その2つが一致することが示されています。コンパイラが出すのは生の機械語ですが、この契約がそれを双子としっかり結び付けています。</p>
+
+<h2>検証済み zlib</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> は、<code>.zip</code> や <code>.png</code> ファイルのようにデータを圧縮・展開します。この契約を見てみましょう：</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>「データを圧縮してから展開すると、元のデータと寸分たがわず同じものが返ってくる」。それも<em>すべての</em>入力に対してです。</p>
+
+<p>実装は3種類あります：素直なもの、より速いもの、そして手書きの機械語を使ったものです。3つとも同じ 500 行の仕様を満たします。作者らの計測では、展開速度は非常に高速な通常のライブラリ libdeflate の約 1.5 倍とされており、これは暫定的な結果だとしています。</p>
+
+<h2>これらから学べること</h2>
+
+<ul>
+<li><strong>まずは遅くても分かりやすい版を書く。</strong>それを仕様として使ったり、必要な補題を見つけたりします。</li>
+<li><strong>コードを速くしても契約は変えない。</strong>だから思い切って工夫して大丈夫ですし、やりすぎていたら証明が教えてくれます。</li>
+<li><strong>仕事を小さな関数に分け、</strong>それぞれに契約を付ける。1つの証明が全体を一気に抱え込む必要はありません。</li>
+</ul>
+
+<quiz>
+<question>3つの zlib の実装は中身が違います。3つすべてに共通しているのは何でしょうか？</question>
+<wrong>証明</wrong>
+<right>契約</right>
+<wrong>速さ</wrong>
+<why>ライブラリを使う人は1つの契約を読むだけです。あとから別の実装に切り替えても、約束は同じままです。（機械語を使う版は AVX-512 に対応したプロセッサも必要とします。）</why>
+</quiz>

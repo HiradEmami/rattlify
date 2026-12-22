@@ -1,0 +1,82 @@
+<p class="goal">écrire une spec qui parcourt une liste.</p>
+
+<p>La plupart des specs intéressantes portent sur des listes. En AnTT, une liste est l’une de ces deux choses :</p>
+
+<ul>
+<li><code>[]</code>, la liste vide, ou</li>
+<li><code>x ∷ rest</code>, un premier élément <code>x</code> suivi du reste de la liste.</li>
+</ul>
+
+<p>Sous sa première ligne, une fonction sur les listes a donc deux lignes supplémentaires, une pour chaque cas. Cette spec compte combien de nombres dépassent une limite :</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Une liste vide contient 0 nombre de ce type. <code>_</code> signifie « peu importe cette entrée ».</li>
+<li>Sinon, compte 1 si le premier élément dépasse la limite et 0 sinon, puis ajoute le total pour le reste.</li>
+<li>AnTT donne d’abord ses entrées à une fonction, puis seulement effectue le <code>+</code>. La dernière ligne signifie donc <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. C’est pareil avec <code>++</code>.</li>
+</ul>
+
+<p>La fonction s’appelle elle-même sur une liste plus courte. C’est ce qu’on appelle la <strong>récursion</strong>. Elle s’arrête, car chaque appel a un élément de moins.</p>
+
+<h2>Suis-la à la main</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> se déroule ainsi :</p>
+
+<table>
+<tr><th>Étape</th><th>Valeur</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>En tout</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Une spec qui construit une liste</h2>
+
+<p>Celle-ci garde les nombres qui sont en dessous d’une limite. <code>++</code> assemble deux listes.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Garde celle-ci en tête. Elle revient dans le <a href="#capstone-brief">projet final</a>.</p>
+
+<exercise>
+<h2>Exercice : écris une spec pour la somme d’une liste</h2>
+
+<p>Écris <code>sum</code>, qui additionne tous les nombres d’une liste.</p>
+
+<hint>
+<p>Quelle est la somme d’une liste vide ? Et si tu connais la somme de <code>rest</code>, comment obtiens-tu la somme de <code>x ∷ rest</code> ?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="not compiled">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Tu peux vérifier cela sur un ordinateur qui ne dispose que d’AnTT. La note à la fin de <a href="#induction">Lemmes par récurrence</a> montre comment.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Simple vaut mieux que rapide</p>
+<p>Une spec ne s’exécute jamais, elle n’a donc pas besoin d’être rapide. Écris-la de la façon la plus évidente possible. Si la spec est aussi rusée que le code, personne ne peut la vérifier en la lisant, et alors à quoi bon ?</p>
+</aside>
+
+<quiz>
+<question>Que vaut <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> ?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 n’est pas inférieur à 5, il n’ajoute donc rien. 2 et 4 sont conservés dans leur ordre.</why>
+</quiz>

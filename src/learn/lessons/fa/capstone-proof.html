@@ -1,0 +1,84 @@
+<p class="goal">بسته را تمام کنی و بسنجی که اثبات‌هایش واقعاً معنا دارند.</p>
+
+<p>این کل فایل اثبات است:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>چرا این دو لم؟</h2>
+
+<p>به یک دور از حلقهٔ <code>small</code> فکر کن. پیش از آن، <code>kept</code> به پاسخِ <code>x ∷ rest</code> چسبیده است. پس از آن، <code>x</code> از بخش راست به انتهای بخش چپ منتقل شده است. برای اینکه تاکتیک ببیند چیزی عوض نشده، باید بداند که می‌شود پرانتزها را جابه‌جا کرد: <code>(a ++ b) ++ c</code> همان <code>a ++ (b ++ c)</code> است. این همان <code>append_assoc</code> است. در پایان، بخش راست خالی است و <code>append-nil</code> می‌گوید چسباندن به یک فهرست خالی چیزی را تغییر نمی‌دهد.</p>
+
+<h2>تنها هدفی که باقی مانده</h2>
+
+<p>تاکتیک همه‌چیز را انجام می‌دهد جز یک هدف: بند <code>miss</code> از تابع <code>find</code>. نامش، <code>find-returns-clause-miss</code>، به تو می‌گوید از کجا آمده است. مربوط به تابع <code>find</code> است، در نقطه‌ای که مقدار برمی‌گرداند، برای بندی به نام <code>miss</code>. در <a href="#goals-and-answers">بخش ۶</a> یک <code>record</code> را با همهٔ هدف‌های یک تابع پر کردی. مثل اینجا، می‌توانی به یک هدف به تنهایی و با نام خودش هم پاسخ بدهی. پاسخ یک تابع است و ورودی‌هایش از چپ به راست دنبالهٔ بند را دنبال می‌کنند:</p>
+
+<ul>
+<li><code>known</code> چیزهایی است که در آن نقطه دانسته شده‌اند.</li>
+<li><code>_</code> این حقیقت است که نتیجه <code>None</code> است. پاسخ به آن نیازی ندارد.</li>
+<li><code>i</code> همان جایگاه است.</li>
+<li><code>found</code> این ادعاست که کلید در جایگاه <code>i</code> <em>هست</em>. برای اثبات <code>≢</code>، فرض می‌کنی <code>≡</code> برقرار است و نشان می‌دهی این ناممکن است.</li>
+</ul>
+
+<p>پس پاسخ می‌گوید: «فرض کن کلید در جایگاه <code>i</code> باشد. ناوردا را برای <code>i</code> بردار، حقیقت‌های کتابخانه دربارهٔ عنصرهای فهرست‌ها را به آن اضافه کن، و به تناقض می‌رسی.»</p>
+
+<h2>حالا عمداً خرابش کن</h2>
+
+<p>یک اثبات فقط وقتی ارزشمند است که برای کدِ اشتباه شکست بخورد. این‌ها را یکی‌یکی امتحان کن و بعد از هر کدام <code>.dev</code> را اجرا کن. در مورد آخر، متن اثباتِ قدیمی که باقی بگذاری باعث خطاهایی دربارهٔ نام‌های حذف‌شده می‌شود.</p>
+
+<table>
+<tr><th>تغییر</th><th>چه باید رخ دهد</th></tr>
+<tr><td><code>x &lt; limit</code> بشود <code>x &lt;= limit</code></td><td><code>small</code> یک هدف باز دارد. کد تازه عددهایی را که برابر با حد هستند هم نگه می‌دارد.</td></tr>
+<tr><td><code>i += 1</code> بشود <code>i += 2</code></td><td><code>find</code> یک هدف باز دارد. نیمی از جایگاه‌ها اصلاً بررسی نشده‌اند.</td></tr>
+<tr><td>بند <code>miss</code> را پاک کن و همان اول، بدون حلقه، <code>None</code> برگردان. بعد هرچه اثبات‌ها دربارهٔ <code>find</code> می‌گویند را هم پاک کن: ناوردایش، پاسخش برای <code>miss</code>، و دو نامی که وارد می‌کنند، یعنی <code>find-given</code> و <code>find-returns-clause-miss-goal</code>. <code>small-given</code> را نگه دار، چون <code>small</code> هنوز به آن نیاز دارد.</td><td><strong>قبول می‌شود</strong>. حالا می‌بینی آن بند به چه دردی می‌خورد.</td></tr>
+</table>
+
+<exercise>
+<h2>تمرین: بسته را گسترش بده</h2>
+
+<p>تابع سومی به نام <code>count_small</code> اضافه کن که برمی‌گرداند <em>چند</em> عدد کمتر از حد هستند. قراردادش را بدون هیچ مشخصهٔ تازه‌ای بنویس. بعد به ناوردایش فکر کن.</p>
+
+<hint>
+<p>از قبل <code>below</code> را داری. طولِ نتیجه‌اش چقدر است؟</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="not compiled">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>ناوردایش همان دو بخشِ <code>count_above</code> در <a href="#count-loop">بخش ۸</a> را دارد: شمارش تا اینجا به‌علاوهٔ طول <code>below</code> برای بخش باقی‌مانده برابر با پاسخ نهایی است، و <code>count</code> به‌علاوهٔ تعداد عنصرهای باقی‌مانده حداکثر برابر با طول فهرست است.</p>
+
+<p>شاید به هیچ لمِ تازه‌ای نیاز نداشته باشی. تاکتیک پیش‌فرض از قبل می‌داند که طول دو فهرستِ به‌هم‌چسبیده برابر با مجموع طول آن‌هاست. اگر هدفی باز هم باز ماند، بخوانش و بپرس کدام حقیقت کم است.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>i += 1</code> را به <code>i += 2</code> تغییر دادی و هدف مربوط به ناوردا باز می‌ماند. چرا؟</question>
+<wrong>حلقه دیگر تمام نمی‌شود، پس معیار اشتباه است.</wrong>
+<wrong>در انتهای یک فهرست بلند، <code>i</code> برای <code>usize</code> بیش از اندازه بزرگ می‌شود.</wrong>
+<right>از روی یک جایگاه پریده شده، پس هیچ‌کس نمی‌داند کلید آنجا نیست.</right>
+<why>ناوردا می‌گوید «هیچ جایگاهی پیش از <code>i</code> کلید را ندارد». پس از یک پرش ۲تایی، این شامل جایگاهی می‌شود که هرگز بررسی نشده است.</why>
+</quiz>

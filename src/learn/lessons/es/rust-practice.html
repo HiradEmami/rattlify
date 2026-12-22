@@ -1,0 +1,61 @@
+<p class="goal">convertir una función que puede entrar en pánico en una que devuelva <code>None</code>.</p>
+
+<p>Es hora de escribir algo. Puedes hacerlo en el <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Ejercicio: Un total que nunca entra en pánico</h2>
+
+<p>Esta función suma importes en céntimos. Con importes grandes entra en pánico en el dialecto de Rust, porque la suma no cabe en un <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Cámbiala para que devuelva <code>Option&lt;u32&gt;</code>: el total si cabe, y <code>None</code> si no.</p>
+
+<hint>
+<p>Los números enteros en Rust tienen un método <code>checked_add</code>. <code>a.checked_add(b)</code> devuelve <code>Some(a + b)</code> si la suma cabe, y <code>None</code> si no. Y <code>?</code> también funciona con un <code>Option</code>.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>Ahora la cabecera dice la verdad: puede que no haya un total. Pero sigue sin decir <em>qué</em> número es. Una versión que siempre devuelve <code>None</code> tiene la misma cabecera. Decir qué significa el resultado es el trabajo de un contrato.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>¿Qué promete la cabecera <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code>?</question>
+<wrong>Que el resultado es la suma de los importes</wrong>
+<wrong>Que devuelve <code>None</code> solo cuando la suma es demasiado grande</wrong>
+<right>Solo qué tipos de valores entran y salen</right>
+<why>Un tipo dice qué <em>clase</em> de valor obtienes. Un contrato dice <em>qué</em> valor.</why>
+</quiz>

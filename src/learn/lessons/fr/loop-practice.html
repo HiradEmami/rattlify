@@ -1,0 +1,75 @@
+<p class="goal">trouver des invariants sur papier avant d’écrire la moindre ligne d’AnTT.</p>
+
+<p>Le plus difficile, c’est l’idée et non la syntaxe. Cette séance pratique se fait donc avec de simples mots.</p>
+
+<h2>Une méthode qui marche</h2>
+
+<ol>
+<li>Fais tourner la boucle sur papier avec 3 ou 4 éléments, et note les variables après chaque tour.</li>
+<li>Dis avec des mots ce qu’elles signifient : « <code>best</code> est le plus grand élément <em>jusqu’ici</em> ».</li>
+<li>Vérifie : est-ce vrai avant le premier tour ? Est-ce encore vrai après un tour ? Est-ce que cela donne le résultat à la fin ?</li>
+</ol>
+
+<exercise>
+<h2>Exercice : Le plus grand élément</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Trouve un invariant assez fort pour montrer que chaque élément est inférieur ou égal au résultat. De quels éléments doit-il parler ?</p>
+
+<solution>
+<p>« Chaque élément que nous avons <strong>déjà vu</strong> est inférieur ou égal à <code>best</code>. »</p>
+
+<ul>
+<li>Avant le premier tour, nous n’avons encore rien vu, donc c’est vrai.</li>
+<li>Un tour examine <code>x</code>. Après cela, <code>best</code> est au moins égal à <code>x</code>, et il ne diminue jamais, donc tous les éléments précédents conviennent aussi.</li>
+<li>À la fin, nous avons vu chaque élément.</li>
+</ul>
+
+<p>Une erreur courante consiste à dire « chaque élément est inférieur ou égal à <code>best</code> ». C’est ce que nous voulons à la fin, mais c’est faux en cours de route.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Exercice : Diviser par deux</h2>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Cette fonction compte combien de chiffres binaires possède un nombre (et donne 0 pour 0). Quelle est une mesure pour cette boucle ?</p>
+
+<hint>
+<p>Quelle variable diminue à chaque tour, tant que la condition de la boucle est vraie ?</p>
+</hint>
+
+<solution>
+<p><code>n</code> elle-même. Tant que <code>n</code> est supérieur à 0, sa moitié (arrondie à l’entier inférieur) est plus petite que <code>n</code>. La condition compte ici : pour 0, la moitié vaut 0, ce qui n’est pas plus petit. Mais à ce moment-là, la boucle est terminée.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>L’objectif <code>loop-i-preserved</code> est ouvert, et tu es sûr que le code est juste. Laquelle de ces raisons peut en être la cause ?</question>
+<wrong>La mesure est fausse, donc la boucle risque de tourner à l’infini.</wrong>
+<wrong>La tactique a manqué de temps, et un ordinateur plus rapide y arriverait.</wrong>
+<right>L’invariant est vrai, mais trop faible pour se prouver lui-même au tour suivant.</right>
+<why>« Preserved » signifie que l’invariant <em>avant</em> un tour doit suffire à le prouver <em>après</em> le tour. Si ce n’est pas le cas, ajoute le fait qui manque. Si c’est suffisant sur papier, la tactique a peut-être besoin d’un lemme de ta part.</why>
+</quiz>

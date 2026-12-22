@@ -1,0 +1,64 @@
+<p class="goal">겉보기보다 덜 약속하고 있는 계약 찾아내기.</p>
+
+<p>여기 나오는 예시는 모두 실제로 일어나는 일이에요. Rattle은 이 모든 경우를 <strong>경고 하나 없이</strong> 통과시켜요.</p>
+
+<h2>1. 무엇이든 다 일치해 버리는 이름</h2>
+
+<pre class="rattle" note="not compiled">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>원래 의도는 “결과가 <code>Some</code>이고 그 안의 값이 상수 <code>LIMIT</code>이다”라는 뜻이었어요. 하지만 패턴 안의 <code>LIMIT</code>은 새 변수가 되어 버려서 어떤 <code>Some</code>이든 다 통과해요. 대신 <code>result ≡ Some types.LIMIT</code>이라고 쓰세요.</p>
+
+<h2>2. 0에서 멈추는 뺄셈</h2>
+
+<p><code>result ≡ a - b</code>의 결과는 <code>0</code>으로 약속돼요(<code>b</code>가 더 클 때). <a href="#values-in-clauses">계약 속에서 Rattle 값이 보이는 모습</a>을 참고하세요.</p>
+
+<h2>3. 0으로 나누기</h2>
+
+<p>계약 안에서 <code>n / 0</code>은 <code>0</code>이에요. 그래서 빈 리스트의 평균에 관한 명제가 여러분이 의도하지 않은 방식으로 “참”이 될 수 있어요.</p>
+
+<h2>4. 대시 두 개</h2>
+
+<p>AnTT에서 <code>--</code>는 주석을 시작해요. 그 줄에서 그 뒤에 오는 내용은 전부 사라져요.</p>
+
+<h2>5. 계약이 안을 들여다볼 수 없는 값</h2>
+
+<p>Rust에는 일반 <code>&amp;</code>만 들고 있어도 안의 내용이 바뀔 수 있는 타입이 몇 가지 있어요. <code>Cell</code>과 <code>RefCell</code>이 그중 두 가지예요. 값을 잠금으로 감싸는 <code>Mutex</code>도 마찬가지예요. 계약은 이런 타입의 안쪽을 들여다볼 수 없어요. 안에 무엇이 들어 있든 두 값이 똑같아 보여요. 그래서 <code>result ≡ a</code>는 그 내용에 대해 아무것도 증명하지 못해요. (<code>Box&lt;T&gt;</code>는 괜찮아요. 계약이 그 안의 <code>T</code>를 볼 수 있거든요.)</p>
+
+<h2>6. 불가능한 요구 조건</h2>
+
+<p>아무도 <code>requires</code>를 만족할 수 없다면, 그 함수 안에서는 무엇이든 참이 돼요.</p>
+
+<h2>스스로를 지키는 방법</h2>
+
+<ul>
+<li>각 절마다 가장 게으른 코드가 무엇을 할 수 있을지 소리 내어 말해 보세요. (<a href="#weak-contracts">이건 이미 알고 계시죠.</a>)</li>
+<li>함수 본문을 일부러 망가뜨려서 빌드가 실패하는지 확인해 보세요.</li>
+<li>다른 사람에게 <code>specs</code> 폴더를 읽어 달라고 해 보세요. 짧으니까요. 애초에 짧게 만드는 이유가 바로 그거예요.</li>
+</ul>
+
+<exercise>
+<h2>연습: 문제점 찾아내기</h2>
+
+<p>사람들에게 돈을 나누어 주는 함수의 이 계약에는 어떤 문제가 있을까요?</p>
+
+<pre class="rattle" note="not compiled">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p><code>people = 0</code>일 때, AnTT에서는 0으로 나누면 0이 되므로 이 계약은 결과가 <code>0</code>이라고 말해요. 나눌 사람이 아무도 없는 상태로 함수를 호출해도 아무 문제 없는 것처럼 0을 돌려받고, 돈은 어디론가 사라져 버려요.</p>
+
+<p>또한 나머지도 아무 말 없이 사라져요. 10을 3명이 나누면 각자 3씩 받고 1이 남는데 말이죠. 더 나은 계약이라면 <code>requires { 0 &lt; people }</code>를 넣고 나머지도 함께 돌려주어야 해요.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>다음 중 Rattle이 경고를 띄워 주는 것은 무엇인가요?</question>
+<wrong>패턴 안에 쓰인 상수 이름</wrong>
+<wrong>너무 약한 계약</wrong>
+<right>이 중 아무것도 없어요. 조용히 통과시켜요</right>
+<why>Rattle은 패턴 안에 쓰인 상수 이름도, 너무 약한 계약도 경고 없이 받아들여요. 그래서 점검 목록이 중요해요.</why>
+</quiz>

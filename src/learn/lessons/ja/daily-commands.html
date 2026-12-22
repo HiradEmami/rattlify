@@ -1,0 +1,43 @@
+<p class="goal">目的に合ったコマンドを選べるようになる。</p>
+
+<p>フルビルドは、少し編集するたびにクレート全体を最初から証明し直します。作業中は時間がかかりすぎるので、もっと軽いコマンドが用意されています。</p>
+
+<p>下の表で、<code>PACKAGE</code> はクレートのフォルダ、<code>NAME</code> は Bazel ファイルに書いた名前です。前のレッスンのクレートなら、最初のコマンドは <code>bazel run //hello:hello.dev</code> になります。<code>MODULE.bazel</code> があるフォルダで実行してください。</p>
+
+<table>
+<tr><th>コマンド</th><th>すること</th><th>約束すること</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>変更した部分だけを再チェックし、開いているゴールを表示する</td><td>最終確認ではない</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>同じだが、名前が <code>PREFIX</code> で始まる関数だけを対象にする</td><td>最終確認ではない</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>すべてを証明する</td><td><strong>これが本当の答え</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td><code>#[test]</code> 関数をチェックする</td><td>最終確認ではない</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>すべての証明を飛ばす（Bazel なしでも動く）</td><td>何も約束しない</td></tr>
+</table>
+
+<p>おすすめの進め方は次のリズムです：</p>
+
+<ol>
+<li>編集して、<code>.dev</code> を実行する。開いているゴールがなくなるまで繰り返す。</li>
+<li><code>bazel build</code> を実行する。ここで初めて証明済みになる。</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">証明なしのビルドは本当に危険です</p>
+<p>ふつうの Rust では、安全なコードはどのビルドでも安全なままです。しかし Rattle は違います。素の Rattle には、実行時のオーバーフローや範囲外インデックスのチェックが<em>ありません</em>。証明によってそれらを排除する前提だからです。そのため証明を飛ばすと、<code>unsafe</code> を一切含まないコードでもメモリを破壊することがあります。</p>
+</aside>
+
+<h2>Bazel ファイルでの設定</h2>
+
+<table>
+<tr><th>書くこと</th><th>得られる効果</th></tr>
+<tr><td><code>o3 = True</code></td><td>最適化されたプログラムになる</td></tr>
+<tr><td><code>proved = False</code></td><td>このクレートと、それが使うクレートの証明をしない。検証済みクレートからは依存できない。</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>列挙した公理の使用を許可する。詳しくは後ほどの<a href="#axioms-and-ffi">公理と外部コード</a>で。</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> を実行したら、開いているゴールがゼロになりました。もう完了ですか？</question>
+<wrong>はい、クレートは検証済みです。</wrong>
+<right>いいえ、本当の答えを得るには <code>bazel build</code> を実行してください。</right>
+<wrong>いいえ、先に <code>--unproved</code> を付けてプログラムを実行する必要があります。</wrong>
+<why><code>.dev</code> はスピード優先のコマンドで、自身でも最終判定は出さないと明示されています。すべてをチェックするのは通常のビルドです。</why>
+</quiz>

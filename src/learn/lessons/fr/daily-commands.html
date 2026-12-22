@@ -1,0 +1,43 @@
+<p class="goal">choisir la bonne commande pour chaque tâche.</p>
+
+<p>Une compilation complète prouve à nouveau toute la crate après chaque modification. C’est trop lent pendant que tu travailles : il existe donc des commandes plus légères.</p>
+
+<p>Dans le tableau, <code>PACKAGE</code> est le dossier de la crate et <code>NAME</code> est le nom indiqué dans son fichier Bazel. Ainsi, pour la crate de la leçon précédente, la première commande est <code>bazel run //hello:hello.dev</code>. Lance-la dans le dossier qui contient <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>Commande</th><th>Ce qu’elle fait</th><th>Ce qu’elle promet</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Revérifie uniquement ce que tu as modifié et affiche les objectifs ouverts</td><td>Rien de définitif</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>La même chose, mais seulement pour les fonctions dont le nom commence par <code>PREFIX</code></td><td>Rien de définitif</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Prouve tout</td><td><strong>La vraie réponse</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Vérifie tes fonctions <code>#[test]</code></td><td>Rien de définitif</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Ignore toutes les preuves et fonctionne sans Bazel</td><td>Rien du tout</td></tr>
+</table>
+
+<p>Un bon rythme de travail ressemble à ceci :</p>
+
+<ol>
+<li>Modifie ton code, puis lance <code>.dev</code>. Recommence jusqu’à ce qu’il n’y ait plus aucun objectif ouvert.</li>
+<li>Lance <code>bazel build</code>. C’est seulement à ce moment-là que c’est prouvé.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Les compilations sans preuve sont vraiment dangereuses</p>
+<p>En Rust ordinaire, le code sûr reste sûr dans chaque compilation. Rattle est différent. Rattle pur n’effectue <em>aucune</em> vérification de débordement (overflow) ni d’indice hors limites à l’exécution, car les preuves sont censées écarter ces cas. Donc si tu sautes les preuves, même du code sans <code>unsafe</code> peut corrompre la mémoire.</p>
+</aside>
+
+<h2>Options dans le fichier Bazel</h2>
+
+<table>
+<tr><th>Tu écris</th><th>Tu obtiens</th></tr>
+<tr><td><code>o3 = True</code></td><td>Un programme optimisé</td></tr>
+<tr><td><code>proved = False</code></td><td>Aucune preuve pour cette crate ni pour celles qu’elle utilise. Une crate vérifiée ne peut pas en dépendre.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>L’autorisation d’utiliser les axiomes que tu listes. <a href="#axioms-and-ffi">On y reviendra plus tard</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> n’affiche aucun objectif ouvert. As-tu terminé ?</question>
+<wrong>Oui, la crate est vérifiée.</wrong>
+<right>Non, lance <code>bazel build</code> pour obtenir la vraie réponse.</right>
+<wrong>Non, tu dois d’abord exécuter le programme avec <code>--unproved</code>.</wrong>
+<why><code>.dev</code> est conçu pour aller vite. Il indique lui-même qu’il ne donne pas de verdict. La compilation normale vérifie tout.</why>
+</quiz>
