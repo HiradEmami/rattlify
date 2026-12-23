@@ -16,6 +16,7 @@ import {
   words,
   wordsForScript,
 } from '../shared/site.mjs';
+import { treeButton } from './christmas.mjs';
 import { EXAMPLE } from './example.mjs';
 import { fitHeading, fitTiles, isWordy } from './fit.mjs';
 import { bridgeAtNight, guide, host, noticeBoard, stampedeAtNoon, stepsAtDusk, sunrise } from './scenes.mjs';
@@ -49,7 +50,7 @@ function shortcuts(lang, text) {
 ${choices}
 </details>`
     : '';
-  return `<div class="shortcuts">${picker}<a href="${repository}" aria-label="${text.community.star}" title="${text.community.star}" dir="ltr">${branch}GitHub${star}</a></div>`;
+  return `<div class="shortcuts">${picker}<a href="${repository}" aria-label="${text.community.star}" title="${text.community.star}" dir="ltr">${branch}GitHub${star}</a>${treeButton(text.christmas)}</div>`;
 }
 
 // One of the four pictures. hour: its colours, and the id of its title
@@ -100,7 +101,7 @@ ${fonts(FONTS, lang)}
 ${FONT_FOR_SAME}
 <style>
 ${colours}${olderDark(colours, true)}
-${css('base')}${css('introduction')}${css('first-screen')}${css('community')}</style>${languageStyle(lang)}
+${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('christmas')}</style>${languageStyle(lang)}
 <script>
 ${read('start', 'head.js')}</script>
 </head>

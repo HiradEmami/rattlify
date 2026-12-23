@@ -1,10 +1,11 @@
-// parts: tiles first windows old introduction
+// parts: tiles first windows old introduction christmas
 // The start page. node tests/start.mjs checks everything, node tests/start.mjs first only one part of it:
 //   tiles         the four pictures and the course lead to the right pages
 //   first         nothing is cut off or covered on the first screen, on 41 screens, light and dark
 //   windows       the same in 1520 window sizes in between
 //   old           the same in a browser without container queries
 //   introduction  the example that you can break and repair
+//   christmas     the decorations: when they are there, the button that takes them off, and the first screen with them
 // The layout is checked in every language that the site speaks.
 import { languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
@@ -23,7 +24,7 @@ function textBox(element) {
   return range.getBoundingClientRect();
 }
 
-async function tiles({ is, go, size, click, run, cdp, wait, inPage }) {
+async function tiles({ is, go, until, size, click, run, cdp, inPage }) {
   await size(1360, 850);
   const PAGES = { '.night': 'bridge', '.dusk': 'learn', '.noon': 'game', '.gold': 'cheatsheet' };
   for (const [tile, page] of Object.entries(PAGES)) {
@@ -36,7 +37,7 @@ async function tiles({ is, go, size, click, run, cdp, wait, inPage }) {
     }, tile);
     for (const type of ['mousePressed', 'mouseReleased'])
       await cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
-    await wait(700);
+    await until(`location.pathname.includes('/${page}/')`);
     const path = await run('location.pathname');
     is(`the whole ${page} picture is a link`, path.includes(`/${page}/`), path);
   }
@@ -49,7 +50,7 @@ async function tiles({ is, go, size, click, run, cdp, wait, inPage }) {
       await go('index.html');
       await go(`learn/index.html#${lesson}`, 900);
       await click(`.lesson:not([hidden]) a[href="../${page}/index.html"]`);
-      await wait(500);
+      await until(`location.pathname.includes('/${page}/')`);
       const path = await run('location.pathname');
       is(`from the ${look} course to the ${page}`, path.includes(`/${page}/`), path);
     }
@@ -65,34 +66,37 @@ const SCREENS = [
   [1440, 580], [1440, 900], [1800, 600], [1920, 1080], [2560, 1300],
 ];
 
-async function first({ is, go, size, audit, inPage }) {
+async function first(browser) {
   for (const lang of LANGUAGES)
     for (const [width, height] of SCREENS)
       for (const scheme of ['light', 'dark']) {
-        const screen = `${width}x${height} ${scheme}${say(lang)}`;
-        await size(width, height, scheme);
-        await go(pageIn(lang), 300);
-        await audit(`${screen}: easy to read and to hit`);
-
-        const figures = await inPage(roomAroundFigures);
-        const free = ({ below, left, right }) => below > 1 && left > -3 && right > -3;
-        is(`${screen}: no figure touches a button or is cut off`, figures.length === 4 && figures.every(free), figures);
-
-        const seen = await inPage(whatIsOnTheScreen);
-        const standsFree = seen.besideTitle > 2 && seen.aboveHat >= 0 && Math.abs(seen.belowFeet) < 4;
-        is(
-          `${screen}: everything is on the first screen`,
-          !seen.belowTheScreen.length && !seen.outsideTheTile.length && standsFree,
-          seen,
-        );
-
-        const tiles = await inPage(measureTiles);
-        is(
-          `${screen}: one description each, level buttons, a real picture`,
-          tiles.every((tile) => tile.descriptions === 1 && tile.picture >= 38) && buttonsAreLevel(tiles),
-          tiles,
-        );
+        await browser.size(width, height, scheme);
+        await browser.go(pageIn(lang), 300);
+        await firstScreen(browser, `${width}x${height} ${scheme}${say(lang)}`);
       }
+}
+
+async function firstScreen({ is, audit, inPage }, screen) {
+  await audit(`${screen}: easy to read and to hit`);
+
+  const figures = await inPage(roomAroundFigures);
+  const free = ({ below, left, right }) => below > 1 && left > -3 && right > -3;
+  is(`${screen}: no figure touches a button or is cut off`, figures.length === 4 && figures.every(free), figures);
+
+  const seen = await inPage(whatIsOnTheScreen);
+  const standsFree = seen.besideTitle > 2 && seen.aboveHat >= 0 && Math.abs(seen.belowFeet) < 4;
+  is(
+    `${screen}: everything is on the first screen`,
+    !seen.belowTheScreen.length && !seen.outsideTheTile.length && standsFree,
+    seen,
+  );
+
+  const tiles = await inPage(measureTiles);
+  is(
+    `${screen}: one description each, level buttons, a real picture`,
+    tiles.every((tile) => tile.descriptions === 1 && tile.picture >= 38) && buttonsAreLevel(tiles),
+    tiles,
+  );
 }
 
 // For every tile: how far its figures are below the button and from the sides
@@ -331,7 +335,118 @@ function readExample() {
   };
 }
 
-const PARTS = { tiles, first, windows, old, introduction };
+async function christmas(browser) {
+  const { is, go, size, setDate, run, click, key, cdp, inPage } = browser;
+  const isOn = (seen) => seen.button && seen.snows && seen.festive > 20 && !seen.usual;
+  const isOff = (seen) => !seen.snows && !seen.festive && seen.usual > 2 && !seen.moving;
+  const isOrdinary = (seen) => isOff(seen) && !seen.button;
+  const look = () => inPage(readDecorations);
+
+  await size(1360, 850);
+  const DAYS = {
+    '2026-11-30': isOrdinary,
+    '2026-12-01': isOn,
+    '2026-12-31': isOn,
+    '2027-01-06': isOn,
+    '2027-01-07': isOrdinary,
+  };
+  for (const [day, isRight] of Object.entries(DAYS)) {
+    await setDate(day);
+    await go('index.html');
+    const seen = await look();
+    is(`Christmas on ${day}`, isRight(seen), seen);
+  }
+
+  await setDate('2026-12-24');
+  await go('index.html');
+  let seen = await look();
+  is('the snow falls and the button is pressed', seen.moving > 6 && seen.pressed === 'true', seen);
+  await click('.tree');
+  seen = await look();
+  is('the tree takes it all off', isOff(seen) && seen.button && seen.pressed === 'false', seen);
+  for (const lang of LANGUAGES) {
+    await go(pageIn(lang));
+    seen = await look();
+    is(`it stays off${say(lang)}`, isOff(seen) && seen.button && seen.pressed === 'false' && seen.name, seen);
+  }
+  await go('index.html');
+  await run(`document.querySelector('.tree').focus()`);
+  await key('Enter');
+  seen = await look();
+  is('the keyboard puts it back', isOn(seen) && seen.pressed === 'true', seen);
+  await go('index.html');
+  is('and it stays', isOn(await look()));
+  await setDate('2027-01-07');
+  await go('index.html');
+  is('but not after Christmas', isOrdinary(await look()));
+
+  await setDate('2026-12-24');
+  await run('localStorage.clear()');
+  const source = `Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })`;
+  const { identifier } = await cdp('Page.addScriptToEvaluateOnNewDocument', { source });
+  await go('index.html');
+  is('without storage it is on', isOn(await look()));
+  await click('.tree');
+  is('and the tree still works', isOff(await look()));
+  await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+
+  await size(1360, 850, 'light', [{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await go('index.html');
+  seen = await look();
+  is('nothing moves for people who asked for that', isOn(seen) && !seen.moving, seen);
+
+  await cdp('Emulation.setScriptExecutionDisabled', { value: true });
+  await go('index.html');
+  await cdp('Emulation.setScriptExecutionDisabled', { value: false });
+  is('without JavaScript it is an ordinary day', isOrdinary(await look()));
+
+  // The layout is only CSS, so one visit is enough for all screens. Without motion, because the audit takes the flakes
+  // that drift out of the sky for text that is cut off.
+  const still = [{ name: 'prefers-reduced-motion', value: 'reduce' }];
+  for (const lang of LANGUAGES) {
+    await go(pageIn(lang));
+    for (const [width, height] of SCREENS)
+      for (const scheme of ['light', 'dark']) {
+        const screen = `Christmas ${width}x${height} ${scheme}${say(lang)}`;
+        await size(width, height, scheme, still);
+        await firstScreen(browser, screen);
+        const row = await inPage(measureShortcuts);
+        is(`${screen}: three buttons in a row that touch nothing`, row.buttons === 3 && !row.problems.length, row);
+      }
+  }
+}
+
+function readDecorations() {
+  const shown = (selector) =>
+    [...document.querySelectorAll(selector)].filter((element) => element.getClientRects().length).length;
+  const tree = document.querySelector('.tree');
+  return {
+    button: shown('.tree') === 1,
+    pressed: tree.getAttribute('aria-pressed'),
+    name: tree.getAttribute('aria-label'),
+    festive: shown('.festive'),
+    usual: shown('.usual'),
+    snows: ['.sky', '.way'].every((sel) => getComputedStyle(document.querySelector(sel), '::after').content === '""'),
+    moving: document.getAnimations().filter((animation) => /^(snow|twinkle)$/.test(animation.animationName)).length,
+  };
+}
+
+function measureShortcuts() {
+  const shown = [...document.querySelectorAll('.shortcuts > *')].filter((button) => button.getClientRects().length);
+  const buttons = shown.map(box);
+  const rattle = box(document.querySelector('.host .ra'));
+  const touch = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  const problems = buttons.flatMap((button, i) => [
+    ...(button.left < 0 || button.right > innerWidth || button.top < 0 ? [`${i} is cut off`] : []),
+    ...(Math.abs(button.top - buttons[0].top) > 2 ? [`${i} is not in the row`] : []),
+    ...(buttons.some((other, j) => j > i && touch(button, other)) ? [`${i} touches the next one`] : []),
+    ...(shown[i].scrollWidth > shown[i].clientWidth + 1 ? [`${i} is too narrow for its words`] : []),
+    ...(touch(button, rattle) ? [`${i} touches Rattle`] : []),
+  ]);
+  return { buttons: buttons.length, problems };
+}
+
+const PARTS = { tiles, first, windows, old, introduction, christmas };
 const part = process.argv[2];
 if (part && !(part in PARTS)) throw new Error(`There is no part ${part}, only ${Object.keys(PARTS).join(', ')}`);
 
@@ -340,5 +455,16 @@ await test(part ? `start ${part}` : 'start', async (browser) => {
   // Runs a function of this file in the page. It may use box() and textBox(), and nothing else from here.
   const inPage = (f, ...values) =>
     browser.run(`(() => { ${box} ${textBox} return (${f})(...${JSON.stringify(values)}); })()`);
-  for (const name of part ? [part] : Object.keys(PARTS)) await PARTS[name]({ ...browser, inPage });
+  // The page looks different at Christmas, so every part starts on the same ordinary day
+  let date;
+  const setDate = async (day) => {
+    if (date) await browser.cdp('Page.removeScriptToEvaluateOnNewDocument', date);
+    const source = `Date = class extends Date { constructor(...given) { super(...(given.length ? given : ['${day}T12:00'])); } }`;
+    const { identifier } = await browser.cdp('Page.addScriptToEvaluateOnNewDocument', { source });
+    date = { identifier };
+  };
+  for (const name of part ? [part] : Object.keys(PARTS)) {
+    await setDate('2026-06-15');
+    await PARTS[name]({ ...browser, inPage, setDate });
+  }
 });

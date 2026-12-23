@@ -5,6 +5,8 @@ import { plural } from '../../shared/plural.mjs';
 export default {
   // What a screen reader calls the menu with the other languages
   language: 'Language',
+  // The button with the little tree, from 1 December to 6 January. Only a screen reader says it.
+  christmas: 'Christmas decorations',
   community: {
     invite: 'Enjoyed Rattlify? A star helps other learners find it.',
     star: 'Star on GitHub',

@@ -1,5 +1,6 @@
 // The pictures of the start page, drawn once while the site is built. All of it is SVG as text.
 import { SKY, butte, cloud, racer, sun, tidy, walker } from '../shared/figures.mjs';
+import { LETTER_SNOW, asReindeer, lights, rattle, snowOn } from './christmas.mjs';
 
 // The four tiles share one view, so that the ground, y = 0, is at the same height in all of them
 const tile = (...layers) =>
@@ -8,13 +9,16 @@ const tile = (...layers) =>
   );
 const place = (drawing, x, y, size) => `<g transform="translate(${x} ${y}) scale(${size})">${drawing}</g>`;
 
-// Table mountains: left edge, width, height
-const farMountain = (left, width, height) => butte(left, width, height, 4, 'var(--far)', 'var(--mid)');
-const nearMountain = (left, width, height) => butte(left, width, height, 4, 'var(--mid)', 'var(--near)');
+// Table mountains: left edge, width, height. At Christmas there is snow on them.
+const mountain = (left, width, height, front, side) =>
+  butte(left, width, height, 4, front, side) + snowOn(left + width * 0.25, left + width * 0.75, 2 - height);
+const farMountain = (left, width, height) => mountain(left, width, height, 'var(--far)', 'var(--mid)');
+const nearMountain = (left, width, height) => mountain(left, width, height, 'var(--mid)', 'var(--near)');
 
 const GROUND =
   '<path d="M-3000 0H3000V400H-3000z" fill="var(--near)"/>' +
   '<path d="M-3000 0H3000V7H-3000z" fill="var(--far)"/>' +
+  snowOn(-700, 700, 1) +
   '<path d="M-520 24h190M-250 34h120M-60 22h150M150 38h110M330 24h200" stroke="var(--mid)" stroke-width="5" opacity=".6" stroke-linecap="round"/>';
 
 // The tile of the bridge: five languages on a bridge at night, and plank 6 is missing
@@ -56,7 +60,8 @@ export function bridgeAtNight() {
   // The right cliff is the left one in a mirror
   const cliff =
     `<path d="M-3000 0H${left - 6}q8 1 5 12l-6 26q-7 20 0 44l-9 420H-3000z" fill="var(--near)"/>` +
-    `<path d="M-3000 0H${left - 6}q8 1 5 7H-3000z" fill="var(--far)"/>`;
+    `<path d="M-3000 0H${left - 6}q8 1 5 7H-3000z" fill="var(--far)"/>` +
+    snowOn(left - 540, left, 1);
   const cliffs = `${cliff}<g transform="translate(${left + right} 0) scale(-1 1)">${cliff}</g>`;
 
   const posts = [left - 4, left + 3 * plankWidth, right + 4];
@@ -84,7 +89,7 @@ export function bridgeAtNight() {
     ['ra', 5, 'open', 1],
   ];
   const walkers = standing.map(([who, number, eyes, aside]) =>
-    place(walker(who, eyes), left + (number - 0.5) * plankWidth + aside, 1, 1.2),
+    place(who === 'ra' ? rattle() : walker(who, eyes), left + (number - 0.5) * plankWidth + aside, 1, 1.2),
   );
 
   return tile(
@@ -93,6 +98,7 @@ export function bridgeAtNight() {
     mountains.join(''),
     canyon,
     cliffs,
+    lights(posts, -106),
     rope,
     `<g font-family="Bagel Fat One,system-ui" font-size="26" text-anchor="middle" fill="#fff">${planks}</g>`,
     walkers.join(''),
@@ -118,9 +124,10 @@ export function stampedeAtNoon() {
     ['coral', 0, 112, 3, 1.3, -1],
     ['orange', 42, 34, 8, 1.75, 1],
   ];
-  const runners = running.map(([coat, number, x, y, size, step]) =>
-    place(racer(coat, number, step, number > 9), x, y, size),
-  );
+  const runners = running.map(([coat, number, x, y, size, step]) => {
+    const runner = racer(coat, number, step, number > 9);
+    return place(number === 42 ? asReindeer(runner) : runner, x, y, size);
+  });
   return tile(sky.join(''), mountains.join(''), GROUND + runners.join(''));
 }
 
@@ -151,7 +158,7 @@ export function stepsAtDusk() {
     `<g transform="translate(-30 0)">${SKY[3]}</g>`,
     mountains.join(''),
     GROUND + steps + flag,
-    place(walker('ra'), 34, -33, 1.45),
+    place(rattle(), 34, -33, 1.45),
   );
 }
 
@@ -187,7 +194,7 @@ export function noticeBoard() {
     '<rect x="-120" y="-150" width="220" height="118" rx="10" fill="#8a5220"/>' +
     '<rect x="-112" y="-142" width="204" height="102" rx="5" fill="#1d0b29"/>';
   const sameSign = '<path d="M9-97h14M9-92h14M9-87h14" stroke="#ffc633" stroke-width="2.60" stroke-linecap="round"/>';
-  const board = `${wood}\n${codeWords.map(line).join('')}${sameSign}`;
+  const board = `${wood}\n${codeWords.map(line).join('')}${sameSign}${snowOn(-122, 102, -149)}`;
   return tile(
     sky.join(''),
     mountains.join(''),
@@ -206,11 +213,11 @@ export function sunrise() {
     nearMountain(-560, 150, 62),
   ];
   return tidy(
-    `<svg class="sun" viewBox="-1000 -300 1000 303" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="rays" transform="translate(-320 0)">${SKY[5]}</g>
-${mountains.join('')}<path d="M-3000 0H100V60H-3000z" fill="var(--near)"/></svg>`,
+    `<svg class="sun" viewBox="-1000 -300 1000 303" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${LETTER_SNOW}<g class="rays" transform="translate(-320 0)">${SKY[5]}</g>
+${mountains.join('')}<path d="M-3000 0H100V60H-3000z" fill="var(--near)"/><path class="festive" d="M-3000-3H100V60H-3000z" fill="#fff"/></svg>`,
   );
 }
 
 // Rattle, next to the big letters and on top of the code
-export const host = () => `<svg class="host" viewBox="-36 -62 66 63.6" aria-hidden="true">${walker('ra')}</svg>`;
-export const guide = () => `<svg class="guide" viewBox="-30 -62 60 64" aria-hidden="true">${walker('ra')}</svg>`;
+export const host = () => `<svg class="host" viewBox="-36 -62 66 63.6" aria-hidden="true">${rattle()}</svg>`;
+export const guide = () => `<svg class="guide" viewBox="-30 -62 60 64" aria-hidden="true">${rattle()}</svg>`;

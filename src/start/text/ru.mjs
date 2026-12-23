@@ -3,6 +3,7 @@ import { plural } from '../../shared/plural.mjs';
 
 export default {
   language: 'Язык',
+  christmas: 'Рождественские украшения',
   community: {
     invite: 'Понравился Rattlify? Поставьте звезду, чтобы о нём узнали и другие.',
     star: 'Поставить звезду на GitHub',

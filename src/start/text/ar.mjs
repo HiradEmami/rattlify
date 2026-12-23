@@ -4,6 +4,7 @@ import { plural } from '../../shared/plural.mjs';
 export default {
   // اسم قائمة اللغات لقارئ الشاشة
   language: 'اللغة',
+  christmas: 'زينة عيد الميلاد',
   community: {
     invite: 'هل أعجبك Rattlify؟ ساعد الآخرين على اكتشافه بمنحه نجمة.',
     star: 'امنح المشروع نجمة على GitHub',

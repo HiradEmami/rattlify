@@ -3,6 +3,7 @@ import { plural } from '../../shared/plural.mjs';
 
 export default {
   language: '语言',
+  christmas: '圣诞装饰',
   community: {
     invite: '喜欢 Rattlify 吗？点一颗星，让更多学习者发现它。',
     star: '在 GitHub 上点星',

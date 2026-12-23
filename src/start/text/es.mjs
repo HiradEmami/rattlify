@@ -4,6 +4,7 @@ import { plural } from '../../shared/plural.mjs';
 
 export default {
   language: 'Idioma',
+  christmas: 'Decoración navideña',
   community: {
     invite: '¿Te gustó Rattlify? Una estrella ayuda a que más personas lo descubran.',
     star: 'Dar una estrella en GitHub',

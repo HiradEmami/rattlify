@@ -5,6 +5,7 @@ import { plural } from '../../shared/plural.mjs';
 export default {
   // Hoe een schermlezer het menu met de andere talen noemt
   language: 'Taal',
+  christmas: 'Kerstversiering',
   community: {
     invite: 'Vind je Rattlify leuk? Met een ster help je anderen het te ontdekken.',
     star: 'Geef een ster op GitHub',

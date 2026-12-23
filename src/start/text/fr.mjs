@@ -4,6 +4,7 @@ import { plural } from '../../shared/plural.mjs';
 export default {
   // Nom du menu des langues pour les lecteurs d’écran
   language: 'Langue',
+  christmas: 'Décorations de Noël',
   community: {
     invite: 'Rattlify vous a plu ? Une étoile aidera d’autres personnes à le découvrir.',
     star: 'Ajouter une étoile sur GitHub',

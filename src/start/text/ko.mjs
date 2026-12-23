@@ -3,6 +3,7 @@ import { plural } from '../../shared/plural.mjs';
 
 export default {
   language: '언어',
+  christmas: '크리스마스 장식',
   community: {
     invite: 'Rattlify가 마음에 드셨나요? 별을 누르면 다른 분들도 더 쉽게 찾을 수 있어요.',
     star: 'GitHub에서 별 주기',
