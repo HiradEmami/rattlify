@@ -228,7 +228,7 @@ async function fingers({ is, go, size, tap, run, wait, inPage, state }) {
   is('the end comes on a phone too', (await state()).view === 'end');
 }
 
-async function memory({ is, go, size, click, tap, run, cdp, wait, state }) {
+async function memory({ is, go, until, size, click, tap, run, cdp, wait, state }) {
   const remember = (name, value) => run(`localStorage.setItem('learn-rattle.${name}', ${JSON.stringify(value)})`);
 
   await size(375, 667);
@@ -282,7 +282,7 @@ async function memory({ is, go, size, click, tap, run, cdp, wait, state }) {
   await go(asFile('puzzles/index.html'));
   is('it works without a server', (await state()).name === nameOf(FIRST));
   await click('.others a + a');
-  await wait(400);
+  await until(`location.href === ${JSON.stringify(asFile('index.html'))}`);
   const address = await run('location.href');
   is('without a server the links work too', address === asFile('index.html'), address);
 

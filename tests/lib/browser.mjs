@@ -39,9 +39,15 @@ const KEYS = {
 };
 
 function hands({ cdp, run, photo }, site, is) {
+  // Waits until something is true in the page, for ten seconds at most
+  const until = async (condition) => {
+    for (let i = 0; i < 100 && !(await run(condition).catch(() => false)); i++) await wait(100);
+  };
+  // A page that is still loading loses your clicks, and on a busy computer it needs longer than ms
   const go = async (url, ms = 500) => {
     await cdp('Page.navigate', { url: /^(file|http)/.test(url) ? url : site + url });
     await wait(ms);
+    await until(`document.readyState === 'complete' && document.fonts.status === 'loaded'`);
   };
   // The font stylesheet loads asynchronously. Wait for its layout before recording
   // a scroll position, measuring text or clicking a button that might still move.
@@ -107,7 +113,7 @@ function hands({ cdp, run, photo }, site, is) {
     const found = await run(AUDIT);
     is(what, !found.length, found.slice(0, 5));
   };
-  return { go, layoutReady, size, spot, click, tap, key, picture, audit };
+  return { go, until, layoutReady, size, spot, click, tap, key, picture, audit };
 }
 
 const AUDIT = fs.readFileSync(new URL('./audit.js', import.meta.url), 'utf8');
