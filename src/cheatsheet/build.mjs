@@ -95,8 +95,7 @@ ${site.htmlTag(lang)}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${text.title}</title>
-<meta name="description" content="${text.description}">
+${site.about('cheatsheet', lang, text)}
 ${site.ICON}
 ${site.fonts(
   googleFont('Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700'),

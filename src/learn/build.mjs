@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   ICON,
+  about,
   ROOT,
   fonts,
   htmlTag,
@@ -146,8 +147,7 @@ ${htmlTag(lang)}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${text.title}</title>
-<meta name="description" content="${text.description}">
+${about('learn', lang, text)}
 ${ICON}
 ${allFonts(main, lang)}
 ${styles(text, lang)}${languageStyle(lang)}

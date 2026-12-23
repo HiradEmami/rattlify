@@ -1,5 +1,5 @@
 // The markup of the page. Everything that changes while the game runs is filled in by script/page.js and script/cards.js.
-import { ICON, fonts, htmlTag, languageMenu, languageStyle } from '../shared/site.mjs';
+import { ICON, about, fonts, htmlTag, languageMenu, languageStyle } from '../shared/site.mjs';
 import { oneLine } from './scenery.mjs';
 
 const GOOGLE = 'https://fonts.googleapis.com/css2?family=';
@@ -17,8 +17,7 @@ ${htmlTag(lang)}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${text.title}</title>
-<meta name="description" content="${text.description}">
+${about('game', lang, text)}
 ${ICON}
 ${fonts(MAIN_FONTS, lang)}
 ${FEW_SIGNS.map(lateStylesheet).join('\n')}

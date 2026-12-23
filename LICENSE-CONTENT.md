@@ -7,7 +7,7 @@ Its full text is at <https://creativecommons.org/licenses/by/4.0/legalcode>.
 That is:
 
 - everything people read: `src/*/text/`, `src/learn/lessons/`, and the same words in `site/`
-- the drawings of the canyon and its figures
+- the drawings of the canyon and its figures, and the picture for shared links in `site/share.png`
 - the posters, mouse pads, desk mats and PDFs in `site/prints/` and `site/cheatsheet/`
 
 Copyright (c) 2026 HiradEmami

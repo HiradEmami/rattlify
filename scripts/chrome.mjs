@@ -1,4 +1,4 @@
-// Starts a Chrome without a window and talks to it. The tests, the PDFs and the posters use it.
+// Starts a Chrome without a window and talks to it. The tests and all scripts that draw use it.
 // It needs Chrome, Chromium or Edge on this computer. If it isn't found, name it: CHROME=/path/to/chrome npm test
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';

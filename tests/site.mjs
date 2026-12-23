@@ -8,7 +8,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 import { ROUNDS } from '../src/puzzles/rounds.js';
-import { PAGES, SITE, languages } from '../src/shared/site.mjs';
+import { ADDRESS, PAGES, SITE, languages } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
 const MEGABYTE = 1024 * 1024;
@@ -68,6 +68,7 @@ function files({ is }) {
     const found = content.match(SOMEBODYS_COMPUTER);
     is(`${file} has no address of somebody's computer`, !found, found?.[0]);
   }
+  is('the address of the site ends with a slash', ADDRESS.endsWith('/'), ADDRESS);
   for (const [page, folder] of Object.entries(PAGES)) {
     is(`the page ${page} is there in English`, HTML_FILES.includes(`${folder}index.html`));
   }
@@ -76,16 +77,29 @@ function files({ is }) {
 // ---------- what a page must have ----------
 
 // These functions run in the page
-function describePage() {
+async function describePage() {
   const shown = (element) => element.checkVisibility();
   const content = (name) => document.querySelector(`meta[name=${name}]`)?.content ?? '';
+  const share = (name) => document.querySelector(`meta[property="og:${name}"]`)?.content ?? '';
   const start = (element) => element.outerHTML.slice(0, 100);
+  // The puzzles put the name of the open puzzle into document.title. Whoever loads a shared link sees only the file.
+  const file = await (await fetch(location.pathname)).text();
   return {
     language: document.documentElement.lang,
     direction: document.documentElement.dir || 'ltr',
     title: document.title,
     description: content('description'),
     viewport: content('viewport'),
+    titleInFile: new DOMParser().parseFromString(file, 'text/html').title,
+    share: {
+      title: share('title'),
+      description: share('description'),
+      picture: share('image'),
+      size: `${share('image:width')} x ${share('image:height')}`,
+      alt: share('image:alt'),
+      address: share('url'),
+      card: content('twitter\\:card'),
+    },
     // the course has a heading for every lesson, and shows one lesson
     headings: [...document.querySelectorAll('h1')].filter(shown).length,
     smallLanguageLinks: [...document.querySelectorAll('.languages a')]
@@ -122,6 +136,25 @@ async function brokenPictures() {
       () => picture.src,
     );
   return (await Promise.all(pictures.map(loaded))).filter(Boolean);
+}
+
+// What a chat or a social network shows when somebody shares the link
+function checkShare(is, file, { titleInFile, description, share }) {
+  is(`${file}: shares its title`, share.title === titleInFile, share.title);
+  is(`${file}: shares its description`, share.description === description, share.description);
+  const address = ADDRESS + file.slice(0, -'index.html'.length);
+  is(`${file}: shares its address`, share.address === address, share.address);
+  is(`${file}: shares a large picture`, share.card === 'summary_large_image', share.card);
+  is(`${file}: the shared picture has a text`, share.alt.trim(), share.alt);
+  // others load the picture from outside, so they need its whole address
+  const picture = share.picture.startsWith(ADDRESS) ? share.picture.slice(ADDRESS.length) : '';
+  const there = FILES.includes(picture);
+  is(`${file}: the shared picture is on the site`, there, share.picture);
+  if (!there) return;
+  const png = fs.readFileSync(path.join(SITE, picture));
+  const size = `${png.readUInt32BE(16)} x ${png.readUInt32BE(20)}`;
+  is(`${file}: the size of the shared picture`, share.size === size, `${share.size}, but it is ${size}`);
+  is(`${file}: the shared picture is small enough for a chat`, png.length < 300 * 1024, png.length);
 }
 
 function checkHead(is, file, about) {
@@ -200,6 +233,7 @@ async function server(browser) {
   await openAll(browser, site, async (file) => {
     pages[file] = await run(`(${describePage})()`);
     checkHead(is, file, pages[file]);
+    checkShare(is, file, pages[file]);
   });
   for (const file of HTML_FILES) checkLinks(is, file, pages);
 }

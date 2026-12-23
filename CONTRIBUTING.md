@@ -59,6 +59,7 @@ Each row names a folder under `src/`. Begin with its `build.mjs` to see how its 
    `tests/lib/browser.mjs`. Its server and browser close automatically. Put scratch files in `.work/`.
 5. Rebuild HTML from source. Keep the existing PDFs and pictures in `site/`. The separate
    `build:pdf` and `build:prints` commands replace artwork and are only for intentional print releases.
+   `npm run build:share` draws `site/share.png`, the picture that chats and social networks show with a link.
 
 ## Check the result
 

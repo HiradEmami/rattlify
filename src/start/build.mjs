@@ -3,6 +3,7 @@ import { lessons } from '../learn/lessons.mjs';
 import { startAgain } from '../shared/figures.mjs';
 import {
   ICON,
+  about,
   fonts,
   htmlTag,
   languageMenu,
@@ -93,8 +94,7 @@ ${htmlTag(lang)}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${text.title}</title>
-<meta name="description" content="${text.description}">
+${about('start', lang, text)}
 ${ICON}
 ${fonts(FONTS, lang)}
 ${FONT_FOR_SAME}

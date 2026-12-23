@@ -69,9 +69,10 @@ how to bring the site into your language.
 ## Put it online
 
 On GitHub it costs nothing: open **Settings → Pages** in your copy of the repository and choose **GitHub Actions** as
-the source. A push to `main` that changes `site/` or the Pages workflow publishes the site with its licences and notices.
-You can also run the Publish workflow manually. On another host, upload the contents of `site/` and place `LICENSE`,
-`LICENSE-CONTENT.md`, `NOTICE` and the `LICENSES/` folder next to `index.html`.
+the source. A push to `main` that changes `site/` or the Pages workflow publishes the site with its licences and
+notices. You can also run the Publish workflow manually. Put the address of your copy, with a slash at the end, into
+`ADDRESS` in `src/shared/site.mjs` and build again, so that shared links lead to your site. On another host, upload the
+contents of `site/` and place `LICENSE`, `LICENSE-CONTENT.md`, `NOTICE` and the `LICENSES/` folder next to `index.html`.
 
 ## Licence
 

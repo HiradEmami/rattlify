@@ -10,6 +10,10 @@ export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 // BUILD_TO is for tests: they build into a folder of their own
 export const SITE = path.resolve(ROOT, process.env.BUILD_TO || 'site');
 
+// Where the site is online, with a slash at the end. Only shared links need it, because chats and social networks want
+// whole addresses. A copy of the site has an address of its own.
+export const ADDRESS = 'https://hirademami.github.io/rattlify/';
+
 // The pages, in the order they are built, and their folders on the site
 export const PAGES = {
   learn: 'learn/',
@@ -76,6 +80,29 @@ export function languageMenu(page, lang, label, className = 'languages') {
     )
     .join(' ')}</nav>`;
 }
+
+// The picture that chats and social networks show with a link. src/share/draw.mjs draws it.
+// The words in it are English on every page, and so is its description.
+export const SHARED_PICTURE = {
+  file: 'share.png',
+  width: 1280,
+  height: 640,
+  alt: 'Rattlify in big letters, with five little figures on top of them. Below it says: Learn Rattle in your browser',
+};
+
+// The name of a page and what it is about, for the browser, for search engines, and for everybody who shares the link
+export const about = (page, lang, { title, description }) => `<title>${title}</title>
+<meta name="description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rattlify">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${ADDRESS}${folderOf(page, lang)}">
+<meta property="og:image" content="${ADDRESS}${SHARED_PICTURE.file}">
+<meta property="og:image:width" content="${SHARED_PICTURE.width}">
+<meta property="og:image:height" content="${SHARED_PICTURE.height}">
+<meta property="og:image:alt" content="${SHARED_PICTURE.alt}">
+<meta name="twitter:card" content="summary_large_image">`;
 
 // What stands in the <html> tag
 export const htmlTag = (lang) => {

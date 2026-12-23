@@ -6,7 +6,7 @@ export const startAgain = () => {
   uid = 0;
 };
 // The body, and what each figure wears: TypeScript, Python, C++, Rust and Ra, the Rattle figure
-const SKIN = 'M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z';
+export const SKIN = 'M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z';
 export const HAT = {
   ts: '<path d="M-16-36 21-34" stroke="#101d3d" stroke-width="3"/><path d="M-4-38h13v7a6 6 0 0 1-13 0zM11-38h11v7a5.5 5.5 0 0 1-11 0z" fill="#101d3d"/><path d="m-1-36 5 0-4 6zM14-36l4 0-3 6z" fill="#9fd4ff"/>',
   py: '<path d="M-12-45v-9q0-5 5-5h15q5 0 5 5v9z" fill="#ffe08a"/><path d="M7-59h1q5 0 5 5v9h-7z" fill="#e5b84e"/><path d="M-12-50h25v5h-25z" fill="#2c5fa8"/><rect x="-23" y="-47" width="47" height="5" rx="2.5" fill="#f4cb62"/>',

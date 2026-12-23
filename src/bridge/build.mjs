@@ -63,8 +63,7 @@ ${site.htmlTag(lang)}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${text.title}</title>
-<meta name="description" content="${text.description}">
+${site.about('bridge', lang, text)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}?family=Fira+Code:wght@500&text=%E2%84%95%E2%89%A1%CE%BB%E2%86%92&display=swap">
