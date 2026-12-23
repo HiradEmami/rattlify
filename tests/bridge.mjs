@@ -598,13 +598,13 @@ function roomInScene(i) {
   };
 }
 
-async function sizes({ is, go, size, inPage, wait }) {
+async function sizes({ is, go, size, inPage, layoutReady, wait }) {
   for (const lang of Object.keys(languages()).filter((one) => speaks('bridge', one))) {
     for (const screen of SCREENS) {
       const [width, height] = screen.split('x').map(Number);
       await size(width, height, 'light', CALM);
       await go((lang === 'en' ? '' : `${lang}/`) + PAGE, 250);
-      await inPage(() => document.fonts.ready.then(() => true));
+      await layoutReady();
       await wait(50);
       const bad = await inPage(badPlaces, Object.values(NAMES));
       is(`${lang} ${screen}: everything has its place`, !bad.length, bad.slice(0, 6));
