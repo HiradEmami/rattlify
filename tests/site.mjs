@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
+import { CASES } from '../src/detective/cases.js';
 import { ROUNDS as CONTRACTS } from '../src/break/rounds.js';
 import { ROUNDS } from '../src/puzzles/rounds.js';
 import { ADDRESS, PAGES, SITE, languages } from '../src/shared/site.mjs';
@@ -37,6 +38,7 @@ const KNOWN_BY_SCRIPTS = {
   puzzles: ROUNDS.map(({ id }) => id),
   break: CONTRACTS.map(({ id }) => id),
   fix: CONTRACTS.map(({ id }) => id),
+  detective: CASES.map(({ id }) => id),
 };
 
 // ---------- the files ----------
@@ -245,6 +247,10 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  detective: () => {
+    document.querySelector('#run').click();
+    return document.querySelectorAll('#evidence tr').length === 2;
+  },
   fix: () => {
     document.querySelector('#share').click();
     return document.querySelector('dialog').open && document.querySelector('textarea').value.includes('fix/#');

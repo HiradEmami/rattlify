@@ -1,0 +1,81 @@
+// Keep the numbers and the three theories in their original order.
+// The evidence and predictions are computed from the models in cases.js.
+export default {
+  title: 'Rattle Detective',
+  description: 'Three theories fit the crime scene. Run tests to prove which bug caused the failure.',
+  play: 'Investigate',
+  cases: 'Case files',
+  input: 'Input',
+  expected: 'Expected',
+  observed: 'Observed',
+  choose: 'Pick a test',
+  run: 'Run test',
+  theories: 'Your theories',
+  forecast: 'Predictions for',
+  submit: 'Close the case',
+  next: 'Next case',
+  script: {
+    tests: 'Tests',
+    misses: 'False leads',
+    logged: 'Already tested',
+    open: 'More than one theory still fits. Test an input where their predictions differ.',
+    conflict: 'This test rules out your theory.',
+    predicted: 'Predicted',
+    solvedTitle: 'Case closed!',
+    finished: 'All six cases solved!',
+    unknown: 'Unknown case. Here is the first one.',
+    files: {
+      bell: {
+        name: 'The silent bell',
+        story: 'The train bell should ring for 4 or more riders. It stayed silent. A ring is 1 and silence is 0.',
+        theories: [
+          'It waits for at least 6 riders.',
+          'It needs more than 4 riders.',
+          'It rings only for exactly 5 riders.',
+        ],
+        hint: 'Try 5 riders, then a larger group.',
+        fix: 'The bell skipped the boundary. Include 4 in the check.',
+      },
+      gold: {
+        name: 'The missing nugget',
+        story: 'The scale should report the heaviest of three gold nuggets. It reported a lighter one.',
+        theories: ['It compares only the first two.', 'It always takes the first.', 'It always takes the second.'],
+        hint: 'Make the first nugget heavier, then the second.',
+        fix: 'The third nugget never reached the comparison. Compare it with the heavier of the first two.',
+      },
+      fare: {
+        name: 'A coin short',
+        story: 'Two fares should average to a whole number of coins, rounded down. A coin went missing.',
+        theories: [
+          'It rounds the average down to an even number.',
+          'It deducts one coin from the rounded average if either fare is odd.',
+          'It halves each fare separately and drops both fractions.',
+        ],
+        hint: 'Compare two odd fares with a pair that has just one odd fare.',
+        fix: 'Two discarded halves make a whole coin. Keep the remainders until the end.',
+      },
+      flood: {
+        name: 'The flood alarm',
+        story: 'The alarm counts readings strictly above 5. The count was too high.',
+        theories: ['It counts every reading.', 'It starts the count at 1.', 'It also counts readings equal to 5.'],
+        hint: 'Try two readings of 5. Then include a reading below 5.',
+        fix: 'A reading of 5 slipped into the count. Only larger readings qualify.',
+      },
+      seat: {
+        name: 'Ticket 7',
+        story:
+          'The inspector needs the first slot containing ticket 7. Slots start at 0. The scanner sent her too far.',
+        theories: ['It reports the last match.', 'It counts slots from 1.', 'It always reports the final slot.'],
+        hint: 'Look for two copies of 7 followed by a different ticket.',
+        fix: 'A later match overwrote the first. Stop as soon as the first 7 is found.',
+      },
+      swap: {
+        name: 'The twin saddlebags',
+        story: 'Two saddlebags should swap loads. Both ended up with the same weight.',
+        theories: ['Both get the heavier load.', 'Both get the original second load.', 'Both always get 7.'],
+        hint: 'Try a heavier first bag. Then try a second bag that weighs less than 7.',
+        fix: 'The first load was overwritten. Save both original values before swapping them.',
+      },
+    },
+  },
+};

@@ -24,6 +24,7 @@ export const PAGES = {
   break: 'break/',
   daily: 'daily/',
   fix: 'fix/',
+  detective: 'detective/',
   prints: 'prints/',
   bridge: 'bridge/',
 };

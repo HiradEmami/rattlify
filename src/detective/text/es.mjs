@@ -1,0 +1,92 @@
+export default {
+  title: 'Detective Rattle',
+  description: 'Tres teorías explican lo ocurrido. Haz pruebas para demostrar qué error provocó el fallo.',
+  play: 'Investigar',
+  cases: 'Expedientes',
+  input: 'Entrada',
+  expected: 'Esperado',
+  observed: 'Observado',
+  choose: 'Elige una prueba',
+  run: 'Ejecutar prueba',
+  theories: 'Tus teorías',
+  forecast: 'Predicciones para',
+  submit: 'Cerrar el caso',
+  next: 'Siguiente caso',
+  script: {
+    tests: 'Pruebas',
+    misses: 'Pistas falsas',
+    logged: 'Ya probado',
+    open: 'Varias teorías siguen encajando. Prueba una entrada para la que predigan resultados distintos.',
+    conflict: 'Esta prueba descarta tu teoría.',
+    predicted: 'Predicción',
+    solvedTitle: '¡Caso cerrado!',
+    finished: '¡Resolviste los seis casos!',
+    unknown: 'Caso desconocido. Aquí tienes el primero.',
+    files: {
+      bell: {
+        name: 'La campana muda',
+        story:
+          'La campana del tren debe sonar con 4 pasajeros o más. Se quedó en silencio. Un 1 indica que suena y un 0 que no.',
+        theories: [
+          'Espera a que haya al menos 6 pasajeros.',
+          'Necesita más de 4 pasajeros.',
+          'Solo suena con exactamente 5 pasajeros.',
+        ],
+        hint: 'Prueba con 5 pasajeros y luego con un grupo más grande.',
+        fix: 'La condición excluía el límite. Incluye el 4 en la comparación.',
+      },
+      gold: {
+        name: 'La pepita perdida',
+        story: 'La balanza debe indicar el peso de la mayor de tres pepitas de oro. Indicó un peso menor.',
+        theories: ['Solo compara las dos primeras.', 'Siempre elige la primera.', 'Siempre elige la segunda.'],
+        hint: 'Haz que pese más la primera y después la segunda.',
+        fix: 'La tercera pepita quedó fuera. Compárala con la más pesada de las dos primeras.',
+      },
+      fare: {
+        name: 'Falta una moneda',
+        story: 'La media de dos tarifas se redondea hacia abajo a monedas enteras. Desapareció una moneda.',
+        theories: [
+          'Redondea la media hacia abajo a un número par.',
+          'Resta una moneda a la media redondeada si alguna tarifa es impar.',
+          'Divide cada tarifa entre dos por separado y descarta las fracciones.',
+        ],
+        hint: 'Compara dos tarifas impares con un par que tenga solo una impar.',
+        fix: 'Dos mitades descartadas suman una moneda. Conserva los restos hasta el final.',
+      },
+      flood: {
+        name: 'La alarma de crecida',
+        story: 'La alarma cuenta las lecturas estrictamente mayores que 5. Contó demasiadas.',
+        theories: [
+          'Cuenta todas las lecturas.',
+          'Empieza a contar desde 1.',
+          'También cuenta las lecturas iguales a 5.',
+        ],
+        hint: 'Prueba dos lecturas de 5. Después incluye una menor que 5.',
+        fix: 'Se coló una lectura de 5. Solo cuentan las mayores.',
+      },
+      seat: {
+        name: 'El billete 7',
+        story:
+          'La revisora necesita la primera posición del billete 7. Las posiciones empiezan en 0. El lector la mandó demasiado lejos.',
+        theories: [
+          'Devuelve la última coincidencia.',
+          'Numera las posiciones desde 1.',
+          'Siempre devuelve la última posición.',
+        ],
+        hint: 'Busca dos billetes 7 seguidos de otro distinto.',
+        fix: 'Una coincidencia posterior sobrescribió la primera. Detén la búsqueda al encontrar el primer 7.',
+      },
+      swap: {
+        name: 'Las alforjas gemelas',
+        story: 'Dos alforjas debían intercambiar sus cargas. Acabaron con el mismo peso.',
+        theories: [
+          'Ambas reciben la carga más pesada.',
+          'Ambas reciben la carga original de la segunda.',
+          'Ambas reciben siempre 7.',
+        ],
+        hint: 'Prueba con la primera alforja más pesada. Luego haz que la segunda pese menos de 7.',
+        fix: 'Se sobrescribió la primera carga. Guarda los dos valores originales antes de intercambiarlos.',
+      },
+    },
+  },
+};
