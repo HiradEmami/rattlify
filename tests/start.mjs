@@ -1,10 +1,11 @@
-// parts: tiles first windows old introduction christmas
+// parts: tiles first windows old introduction projects christmas
 // The start page. node tests/start.mjs checks everything, node tests/start.mjs first only one part of it:
 //   tiles         the four pictures and the course lead to the right pages
 //   first         nothing is cut off or covered on the first screen, on 41 screens, light and dark
 //   windows       the same in 1520 window sizes in between
 //   old           the same in a browser without container queries
 //   introduction  the example that you can break and repair
+//   projects      links to community projects, including with JavaScript off
 //   christmas     the decorations: when they are there, the button that takes them off, and the first screen with them
 // The layout is checked in every language that the site speaks.
 import { languages, speaks } from '../src/shared/site.mjs';
@@ -335,6 +336,43 @@ function readExample() {
   };
 }
 
+async function projects({ is, size, go, run, key, inPage, audit, cdp }) {
+  const repos = [
+    'rattle-foundation/rattle',
+    'rattlebell/rattlebell',
+    'ohernandezdev/rattlekit',
+    'fkodom/rattlings',
+    'rattlelang/awesome-rattle',
+  ];
+  for (const lang of LANGUAGES) {
+    await size(1366, 768);
+    await go(pageIn(lang) + '#projects', 150);
+    const links = await inPage(() =>
+      [...document.querySelectorAll('#projects a')].filter((a) => a.innerText.trim()).map((a) => a.href),
+    );
+    is(
+      `project links in ${lang}`,
+      links.length === repos.length && repos.every((repo) => links.includes('https://github.com/' + repo)),
+      links,
+    );
+    for (const width of [1366, 768, 320]) {
+      await size(width, 768, width === 768 ? 'dark' : 'light');
+      await audit(`project links in ${lang} at ${width}px`);
+    }
+  }
+  await cdp('Emulation.setScriptExecutionDisabled', { value: true });
+  await go('index.html#projects');
+  await cdp('Emulation.setScriptExecutionDisabled', { value: false });
+  await run("document.querySelector('#projects a').focus()");
+  for (const repo of repos) {
+    is(
+      `keyboard reaches ${repo} without JavaScript`,
+      (await run('document.activeElement.href')) === 'https://github.com/' + repo,
+    );
+    await key('Tab');
+  }
+}
+
 async function christmas(browser) {
   const { is, go, size, setDate, run, click, key, cdp, inPage } = browser;
   const isOn = (seen) => seen.button && seen.snows && seen.festive > 20 && !seen.usual;
@@ -446,7 +484,7 @@ function measureShortcuts() {
   return { buttons: buttons.length, problems };
 }
 
-const PARTS = { tiles, first, windows, old, introduction, christmas };
+const PARTS = { tiles, first, windows, old, introduction, projects, christmas };
 const part = process.argv[2];
 if (part && !(part in PARTS)) throw new Error(`There is no part ${part}, only ${Object.keys(PARTS).join(', ')}`);
 

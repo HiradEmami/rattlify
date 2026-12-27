@@ -5,6 +5,14 @@ import { plural } from '../../shared/plural.mjs';
 export default {
   language: 'Idioma',
   christmas: 'Decoração de Natal',
+  projects: {
+    heading: 'Projetos de código aberto para Rattle',
+    compiler: 'Conheça o compilador da comunidade e as versões pré-compiladas.',
+    packages: 'Encontre pacotes para o seu projeto e gerencie as dependências.',
+    editor: 'Veja quais provas ainda faltam sem sair do editor.',
+    exercises: 'Corrija pequenos programas e prove que cumprem o que prometem.',
+    more: 'Mais em <bdi>Awesome Rattle</bdi>',
+  },
   community: {
     invite: 'Gostou do Rattlify? Uma estrela ajuda outras pessoas a encontrá-lo.',
     star: 'Dar uma estrela no GitHub',

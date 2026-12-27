@@ -19,6 +19,7 @@ import {
 import { treeButton } from './christmas.mjs';
 import { EXAMPLE } from './example.mjs';
 import { fitHeading, fitTiles, isWordy } from './fit.mjs';
+import { projects } from './projects.mjs';
 import { bridgeAtNight, guide, host, noticeBoard, stampedeAtNoon, stepsAtDusk, sunrise } from './scenes.mjs';
 
 const FONTS =
@@ -101,7 +102,7 @@ ${fonts(FONTS, lang)}
 ${FONT_FOR_SAME}
 <style>
 ${colours}${olderDark(colours, true)}
-${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('christmas')}</style>${languageStyle(lang)}
+${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('projects')}${css('christmas')}</style>${languageStyle(lang)}
 <script>
 ${read('start', 'head.js')}</script>
 </head>
@@ -128,6 +129,7 @@ ${introduction.steps.map(step).join('\n')}
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
+${projects(text.projects)}
 <aside class="community">
 <p>${text.community.invite}</p>
 <div><a href="${repository}">${star}${text.community.star}</a><a href="${profile}">${follow}<span>${text.community.follow}</span></a></div>

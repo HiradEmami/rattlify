@@ -4,6 +4,14 @@ import { plural } from '../../shared/plural.mjs';
 export default {
   language: '语言',
   christmas: '圣诞装饰',
+  projects: {
+    heading: 'Rattle 开源项目',
+    compiler: '了解社区开发的编译器，查找预编译版本。',
+    packages: '为项目查找软件包并管理依赖关系。',
+    editor: '直接在编辑器里查看还有哪些目标需要证明。',
+    exercises: '修正小程序，证明它们确实能兑现承诺。',
+    more: '在 <bdi>Awesome Rattle</bdi> 上查看更多',
+  },
   community: {
     invite: '喜欢 Rattlify 吗？点一颗星，让更多学习者发现它。',
     star: '在 GitHub 上点星',

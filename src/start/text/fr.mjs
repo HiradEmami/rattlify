@@ -5,6 +5,14 @@ export default {
   // Nom du menu des langues pour les lecteurs d’écran
   language: 'Langue',
   christmas: 'Décorations de Noël',
+  projects: {
+    heading: 'Projets open source pour Rattle',
+    compiler: 'Découvre les versions du compilateur préparées par la communauté.',
+    packages: 'Trouve des paquets pour ton projet et gère ses dépendances.',
+    editor: 'Repère les preuves à compléter directement dans ton éditeur.',
+    exercises: 'Corrige de petits programmes et prouve qu’ils tiennent leurs promesses.',
+    more: 'Voir aussi <bdi>Awesome Rattle</bdi>',
+  },
   community: {
     invite: 'Rattlify vous a plu ? Une étoile aidera d’autres personnes à le découvrir.',
     star: 'Ajouter une étoile sur GitHub',

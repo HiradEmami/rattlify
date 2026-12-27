@@ -6,6 +6,14 @@ export default {
   // Hoe een schermlezer het menu met de andere talen noemt
   language: 'Taal',
   christmas: 'Kerstversiering',
+  projects: {
+    heading: 'Opensourceprojecten voor Rattle',
+    compiler: 'Bekijk de compiler van de gemeenschap en de kant-en-klare versies.',
+    packages: 'Zoek pakketten voor je project en beheer afhankelijkheden.',
+    editor: 'Bekijk in je editor welke bewijzen nog niet af zijn.',
+    exercises: 'Verbeter kleine programma’s en bewijs dat ze doen wat ze beloven.',
+    more: 'Meer op <bdi>Awesome Rattle</bdi>',
+  },
   community: {
     invite: 'Vind je Rattlify leuk? Met een ster help je anderen het te ontdekken.',
     star: 'Geef een ster op GitHub',

@@ -7,6 +7,14 @@ export default {
   language: 'Language',
   // The button with the little tree, from 1 December to 6 January. Only a screen reader says it.
   christmas: 'Christmas decorations',
+  projects: {
+    heading: 'Open-source Rattle projects',
+    compiler: 'Explore the community compiler and find prebuilt versions.',
+    packages: 'Find packages for your project and manage dependencies.',
+    editor: 'See which proofs still need work without leaving your editor.',
+    exercises: 'Fix small programs and prove they do what they promise.',
+    more: 'More on <bdi>Awesome Rattle</bdi>',
+  },
   community: {
     invite: 'Enjoyed Rattlify? A star helps other learners find it.',
     star: 'Star on GitHub',
