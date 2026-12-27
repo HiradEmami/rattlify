@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
+import { ROUNDS as CONTRACTS } from '../src/break/rounds.js';
 import { ROUNDS } from '../src/puzzles/rounds.js';
 import { ADDRESS, PAGES, SITE, languages } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
@@ -32,7 +33,7 @@ function whatIs(file) {
 }
 
 // Places that only the scripts of a page know: puzzles/index.html#order opens that puzzle, but no element has this id
-const KNOWN_BY_SCRIPTS = { puzzles: ROUNDS.map(({ id }) => id) };
+const KNOWN_BY_SCRIPTS = { puzzles: ROUNDS.map(({ id }) => id), break: CONTRACTS.map(({ id }) => id) };
 
 // ---------- the files ----------
 
@@ -240,6 +241,11 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  break: () => {
+    document.querySelector('#values button').click();
+    document.querySelector('#check').click();
+    return document.body.dataset.result === 'failed';
+  },
   learn: () => document.querySelectorAll('article.lesson').length === 65,
   cheatsheet: () => {
     const search = document.querySelector('.tools input');

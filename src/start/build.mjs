@@ -67,6 +67,7 @@ const step = ({ title, text }, i) =>
 
 export default async function build(lang) {
   const text = await words('start', lang);
+  const challenge = speaks('break', lang) ? await words('break', lang) : null;
   const { first, tiles, introduction, script } = text;
   const { to } = linksFrom('start', lang);
   const numberOfLessons = (await lessons(speaks('learn', lang) ? lang : 'en')).length;
@@ -129,6 +130,7 @@ ${introduction.steps.map(step).join('\n')}
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
+${challenge ? `<a class="break-game" href="${to('break')}"><span><strong>${challenge.title}</strong>${challenge.description}</span><b>${challenge.play}</b></a>` : ''}
 ${projects(text.projects)}
 <aside class="community">
 <p>${text.community.invite}</p>

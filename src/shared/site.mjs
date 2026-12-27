@@ -21,6 +21,7 @@ export const PAGES = {
   start: '',
   game: 'game/',
   puzzles: 'puzzles/',
+  break: 'break/',
   prints: 'prints/',
   bridge: 'bridge/',
 };
