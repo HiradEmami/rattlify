@@ -1,0 +1,380 @@
+:root {
+  color-scheme: light dark;
+  --plum: #281036;
+  --gold: #ffc62f;
+  --pink: #bc1157;
+  --ink: #2b1038;
+  --bg: #fff6e8;
+  --soft: #614565;
+  --border: #d7b8ac;
+  --head: "Bagel Fat One", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --code: "Fira Code", ui-monospace, Consolas, monospace;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --ink: light-dark(#2b1038, #fff3f9);
+    --bg: light-dark(#fff6e8, #170922);
+    --soft: light-dark(#614565, #e0cbe8);
+    --border: light-dark(#d7b8ac, #735380);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.38 var(--text);
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+}
+button,
+summary,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+a {
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 0;
+  border-radius: 13px;
+}
+button {
+  background: none;
+  padding: 6px 12px;
+}
+a {
+  color: inherit;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+button:not(:disabled):hover,
+.toolbar a:hover,
+summary:hover {
+  transform: translateY(-2px);
+}
+button:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #c30e60 !important;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+}
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2 {
+  font: 900 34px/1.08 var(--head);
+  text-wrap: balance;
+  font-synthesis: none;
+}
+/* Leave room for dots and descenders in the Arabic and Persian display fonts. */
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] .hero p {
+  line-height: 1.45;
+}
+
+p {
+  text-wrap: pretty;
+}
+.wrap {
+  width: min(1060px, 92%);
+  margin-inline: auto;
+}
+.icon {
+  flex: none;
+}
+[dir="rtl"] .back {
+  transform: scaleX(-1);
+}
+/* The canyon at daybreak. */
+header {
+  background: linear-gradient(155deg, #ff9eab 3%, #ffba87 57%, #ffe499 94%);
+  color: var(--plum);
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 11px;
+  background: #712451;
+  border-top: 4px solid #e36674;
+  z-index: -1;
+}
+.toolbar,
+.hero {
+  display: flex;
+  align-items: center;
+}
+.toolbar {
+  gap: 12px;
+  padding-top: 14px;
+  position: relative;
+  flex-wrap: wrap;
+  z-index: 2;
+}
+.home {
+  margin-inline-end: auto;
+  font: 900 25px/1.1 var(--head);
+}
+.toolbar summary,
+#share {
+  border: 2px solid var(--plum);
+  font-size: 16px;
+  padding: 8px 14px;
+  background: #fff2df;
+  box-shadow: 0 4px var(--plum);
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.picker summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.picker[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.picker:not([open]) .languages {
+  display: none;
+}
+.languages {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  width: min(362px, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 9px;
+  background: #fff8ee;
+  border: 3px solid var(--plum);
+  border-radius: 20px;
+  box-shadow: 0 6px var(--plum);
+  max-height: 70vh;
+  overflow: auto;
+}
+.languages > * {
+  justify-content: center;
+  border-radius: 11px;
+  font-size: 17px;
+}
+.languages a:hover {
+  background: #ffdfeb;
+}
+.languages span {
+  background: var(--gold);
+  font-weight: 800;
+}
+#share {
+  color: white;
+  background: var(--plum);
+  box-shadow: 0 4px #a64464;
+}
+.hero {
+  gap: 18px;
+  padding-bottom: 13px;
+}
+.hero > div {
+  flex: 1;
+  padding-block: 16px 21px;
+}
+h1 {
+  font-size: clamp(44px, 6.25vw, 78px);
+  color: var(--plum);
+  text-shadow: 0 3px #ffd4be;
+}
+.hero p {
+  margin-top: 10px;
+  font-size: clamp(18px, 1.56vw, 23px);
+  max-width: 56ch;
+  font-weight: 600;
+  line-height: 1.28;
+}
+.scene {
+  align-self: flex-end;
+  width: 36%;
+  max-width: 354px;
+  display: block;
+  margin-bottom: -13px;
+}
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w[data-eye="open"] .e-open,
+.w[data-eye="wide"] .e-wide,
+.w[data-m="smile"] .m1,
+.w[data-m="o"] .m2 {
+  display: inline;
+}
+.primary {
+  padding: 10px 20px;
+  min-height: 48px;
+  border-radius: 15px;
+  line-height: 1.25;
+  font-size: 19px;
+  background: var(--gold);
+  color: var(--plum);
+  box-shadow: 0 5px #ad5c1f;
+}
+dialog {
+  background: #fffbef;
+  color-scheme: light;
+  color: var(--plum);
+  border: 3px solid var(--plum);
+  padding: 24px;
+  width: min(460px, 92%);
+  border-radius: 24px;
+  box-shadow: 0 7px var(--plum);
+}
+dialog::backdrop {
+  background: #1b092abc;
+}
+dialog h2 {
+  font-size: 28px;
+  padding-block: 6px;
+}
+dialog form {
+  float: inline-end;
+  margin-inline-start: 8px;
+}
+dialog form button {
+  background: #f6e1de;
+}
+dialog textarea {
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px;
+  width: 100%;
+  margin-block: 15px;
+  font-size: 16px;
+  border: 2px solid #cfb8c5;
+  resize: vertical;
+  max-height: 42vh;
+  display: block;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.actions button {
+  flex: auto;
+}
+[data-send] {
+  border: 2px solid var(--plum);
+}
+dialog p:not(:empty) {
+  margin-top: 12px;
+}
+@media (max-width: 800px) {
+  .wrap {
+    width: min(94%, 600px);
+  }
+  .hero p {
+    font-size: 17px;
+  }
+  .hero {
+    gap: 4px;
+  }
+  h1 {
+    font-size: clamp(35px, 6.6vw, 51px);
+  }
+  .toolbar {
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .home {
+    font-size: 21px;
+  }
+  .toolbar summary,
+  #share {
+    padding: 6px 9px;
+  }
+  .picker bdi {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  body {
+    font-size: 17px;
+  }
+  #share span {
+    display: none;
+  }
+  .hero {
+    display: block;
+  }
+  .hero > div {
+    padding-block: 18px 0;
+  }
+  .hero p {
+    margin-block: 7px 0;
+  }
+  h1 {
+    font-size: clamp(36px, 10vw, 50px);
+  }
+  .scene {
+    width: 192px;
+    margin: 0 auto -13px;
+  }
+  header::after {
+    height: 6px;
+    border-top-width: 2px;
+  }
+  .primary {
+    font-size: 18px;
+  }
+}

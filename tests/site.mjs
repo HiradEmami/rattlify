@@ -241,6 +241,10 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  daily: () => {
+    document.querySelector('#share').click();
+    return document.querySelector('dialog').open && document.querySelector('textarea').value.includes('daily/#');
+  },
   break: () => {
     document.querySelector('#values button').click();
     document.querySelector('#check').click();
