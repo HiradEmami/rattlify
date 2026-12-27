@@ -610,6 +610,12 @@ dd {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+#repair {
+  background: #2c1547;
+  color: #fff4fb;
+  padding: 8px 14px;
+  text-decoration: none;
+}
 #share-win {
   background: #ffffffa8;
   border: 2px solid #207759;
@@ -859,6 +865,7 @@ try { const mode = JSON.parse(localStorage.getItem('learn-rattle.theme')); if (m
 <div class="success" hidden>
 <p id="finished" hidden>Все шесть задач решены!</p>
 <a href="../learn/index.html#weak-contracts">О слабых контрактах</a>
+<a id="repair" href="../fix/index.html">Исправить контракт</a>
 <button id="share-win" aria-haspopup="dialog"><svg class="icon share" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/></svg>Поделиться задачей</button>
 <button id="next" class="primary"></button>
 </div>
@@ -1177,6 +1184,14 @@ function check() {
   const { kind, example, failures, count } = report;
   const won = kind === 'won';
   if (won) {
+    // Pass the example only within this tab. The public link carries the round alone.
+    if (get('#repair')) {
+      const repair = get('#repair');
+      repair.setAttribute('href', repair.getAttribute('href').split('#')[0] + '#' + round.id);
+      try {
+        sessionStorage.setItem('learn-rattle.example.' + round.id, JSON.stringify(example));
+      } catch {}
+    }
     solved.add(round.id);
     remember();
     progress();

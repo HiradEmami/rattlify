@@ -33,7 +33,11 @@ function whatIs(file) {
 }
 
 // Places that only the scripts of a page know: puzzles/index.html#order opens that puzzle, but no element has this id
-const KNOWN_BY_SCRIPTS = { puzzles: ROUNDS.map(({ id }) => id), break: CONTRACTS.map(({ id }) => id) };
+const KNOWN_BY_SCRIPTS = {
+  puzzles: ROUNDS.map(({ id }) => id),
+  break: CONTRACTS.map(({ id }) => id),
+  fix: CONTRACTS.map(({ id }) => id),
+};
 
 // ---------- the files ----------
 
@@ -241,6 +245,10 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  fix: () => {
+    document.querySelector('#share').click();
+    return document.querySelector('dialog').open && document.querySelector('textarea').value.includes('fix/#');
+  },
   daily: () => {
     document.querySelector('#share').click();
     return document.querySelector('dialog').open && document.querySelector('textarea').value.includes('daily/#');

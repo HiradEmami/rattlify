@@ -23,6 +23,7 @@ export const PAGES = {
   puzzles: 'puzzles/',
   break: 'break/',
   daily: 'daily/',
+  fix: 'fix/',
   prints: 'prints/',
   bridge: 'bridge/',
 };

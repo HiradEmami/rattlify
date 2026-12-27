@@ -102,6 +102,14 @@ function check() {
   const { kind, example, failures, count } = report;
   const won = kind === 'won';
   if (won) {
+    // Pass the example only within this tab. The public link carries the round alone.
+    if (get('#repair')) {
+      const repair = get('#repair');
+      repair.setAttribute('href', repair.getAttribute('href').split('#')[0] + '#' + round.id);
+      try {
+        sessionStorage.setItem('learn-rattle.example.' + round.id, JSON.stringify(example));
+      } catch {}
+    }
     solved.add(round.id);
     remember();
     progress();

@@ -13,6 +13,7 @@ import {
   olderDark,
   read,
   words,
+  speaks,
   wordsForScript,
 } from '../shared/site.mjs';
 import { canyon, icon } from './scene.mjs';
@@ -26,6 +27,7 @@ const rules = read('break', 'rounds.js').replace(/^export /gm, '');
 export default async function build(lang) {
   const { to } = linksFrom('break', lang);
   const text = await words('break', lang);
+  const repair = speaks('fix', lang) ? await words('fix', lang) : null;
   const t = text.script;
   const menu = languageMenu('break', lang, text.language);
   const numbers = ROUNDS.map(({ id }, i) => {
@@ -94,6 +96,7 @@ ${menu ? `<details class="picker"><summary aria-label="${text.language} · ${lan
 <div class="success" hidden>
 <p id="finished" hidden>${t.finish}</p>
 <a href="${to('learn', '#weak-contracts')}">${t.lesson}</a>
+${repair ? `<a id="repair" href="${to('fix')}">${repair.fixThis}</a>` : ''}
 <button id="share-win" aria-haspopup="dialog">${icon('share')}${t.share}</button>
 <button id="next" class="primary"></button>
 </div>
