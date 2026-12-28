@@ -24,8 +24,8 @@ import { lessonArticle, readLesson } from './lesson.mjs';
 import { sectionsOf } from './lessons.mjs';
 
 // The version of Rattle that the course is about. Lessons link to its files with href="repo:rattle/docs/GUIDE.md".
-const REPOSITORY = 'https://github.com/anthropics/rattle';
-const VERSION = '3237c1496bb7566637d2bacf51c67d8c984d4e56';
+export const REPOSITORY = 'https://github.com/anthropics/rattle';
+export const VERSION = '3237c1496bb7566637d2bacf51c67d8c984d4e56';
 
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&display=swap';
