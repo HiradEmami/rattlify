@@ -24,6 +24,11 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run check:translations
+      - run: npm run check:samples
+      - name: The samples "From the repository" still stand in Rattle's repository
+        run: |
+          npm run verify:provenance
+          git diff --exit-code -- verification/provenance.json || (echo "Commit the new verification/provenance.json"; exit 1)
       - run: npm run build
       - name: The built pages in site/ belong to the sources
         run: git diff --exit-code --stat -- site || (echo "Run npm run build and commit the changes in site/"; exit 1)

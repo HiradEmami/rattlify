@@ -1,0 +1,133 @@
+{
+  "repository": "https://github.com/anthropics/rattle",
+  "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "tools": { "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)" },
+  "cases": [
+    {
+      "case": "rust-borrowing",
+      "about": "The program that lends the string with & and &mut. Its output has to be the panel below it.",
+      "definition": "cdb0554590f8c785da52002331db53cd971267555950b927c05a3f74cc4b13bf",
+      "samples": {
+        "ownership-2": "f18f5af5a045de9e2570f75feab59a2575fb4126dbcc08ed25a2c9b382a110a4",
+        "ownership-3": "a588a9bc5d032973989d69ca6eb420e763844019a5b710a95402210806658264"
+      },
+      "establishes": { "ownership-2": "runs as Rust", "ownership-3": "printed by the program" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["ownership-2"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-grade",
+      "about": "The first program of the lesson on Rust, as rustc compiles it. Its output has to be the panel below it, to the letter.",
+      "definition": "e50310528f641f39c77c13e64a93a092db0c4220eb13a03ea4e8760aa5bd10c3",
+      "samples": {
+        "rust-basics-1": "c0409f3e68b664eb831fe0048143cc5611661da39d3ef1198bb8e4002fa44f74",
+        "rust-basics-2": "abe7d020135e86588d46325fe410aaa6968417f7ebad93c09411df62dcd05c95"
+      },
+      "establishes": { "rust-basics-1": "runs as Rust", "rust-basics-2": "printed by the program" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["rust-basics-1"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-moved-value",
+      "about": "The program that uses a string after giving it away. rustc has to refuse it for that reason: error E0382, a borrow of the moved value `name`.",
+      "definition": "b4740e99d8bbd648925de4947423f686268646c07fd828d59212f967bb56d91a",
+      "samples": { "ownership-1": "2ec101967c1e00e939211132029265ab3a7bb33b6c35c864460f56f333b1a8b0" },
+      "establishes": { "ownership-1": "refused by Rust" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["ownership-1"] }],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": ["error[E0382]: borrow of moved value: `name`", "error: aborting due to 1 previous error"],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-shapes",
+      "about": "The program with a struct, an enum and Option from the lesson on Rust. Its output has to be the panel below it.",
+      "definition": "44389b389a499f8a85257757e2ed5730ec408ed24687db184ff204c859be9603",
+      "samples": {
+        "rust-basics-3": "31e010c9c8d546b761901ac0e338b1b756585b8949ad326f9289e78e30ad2916",
+        "rust-basics-4": "0f7818c38344847d2f7e48e0717386327f8fbc665704c8f3573891b93293444e"
+      },
+      "establishes": { "rust-basics-3": "runs as Rust", "rust-basics-4": "printed by the program" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["rust-basics-3"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-total",
+      "about": "The exercise's starting program, which adds up three amounts. The lesson shows no output for it, so this case only says what it has to print: 250 + 1,000 + 5.",
+      "definition": "366104f172d67a9b7dafa58f78f2b8bd707d57ca1ef677d208dec6ec24382c57",
+      "samples": { "rust-practice-1": "e8382b2f5822a705d6d2673416b22f8c991314c2e4b5bb7f41d6b18258fd93fe" },
+      "establishes": { "rust-practice-1": "runs as Rust" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["rust-practice-1"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-total-checked",
+      "about": "The exercise's solution with checked_add, checked apart from the exercise. Its output has to be the panel below it: a total that fits, and None for one that doesn't.",
+      "definition": "20d5cc742d211d6284a2890efc0c0337d0372ef7a2a70124d5485bdfa4cdf95f",
+      "samples": {
+        "rust-practice-2": "4535a35146e9f0a34d05d1e9a07f42c2299f214a0814e2e377e16a5a35026035",
+        "rust-practice-3": "99ddc35b9b895c959adc605daefe276d8cbde910ec515aefdfaf24375ba73a36"
+      },
+      "establishes": { "rust-practice-2": "runs as Rust", "rust-practice-3": "printed by the program" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["rust-practice-2"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    }
+  ]
+}
