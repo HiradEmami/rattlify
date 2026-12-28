@@ -4596,6 +4596,7 @@ function drawRunner(runner) {
   }
 
   if (runner.kind === 'lazy') drawLazyHelper(c, body);
+  else if (runner.crowd && runner.stopped && runner.state === 'run' && !runner.bounce) drawStanding(c, runner, body);
   else drawBody(c, runner, body);
   drawNumber(c, runner, size);
   if (runner.kind === 'umbrella' && runner.cover > 0) drawUmbrella(c, runner);
@@ -4605,6 +4606,24 @@ function drawRunner(runner) {
 // Soft bodies get a little taller and shorter with every step, and when they are touched
 function squashOf(runner, running) {
   return running ? 1 + 0.05 * Math.sin(runner.phase * 2) : 1 + runner.bounce;
+}
+
+// While the crowd waits for the proof, identical coats and expressions
+// have identical outlines. Keep each number and every moving pose live.
+function drawStanding(c, runner, body) {
+  const key = 'standing-' + runner.coat + runner.mood;
+  if (!sprites.has(key)) {
+    const image = document.createElement('canvas');
+    const scale = Math.max(1, view.unit * view.pixelRatio * runner.scale);
+    image.width = Math.ceil(64 * scale);
+    image.height = Math.ceil(76 * scale);
+    const paint = image.getContext('2d');
+    paint.scale(image.width / 64, image.height / 76);
+    paint.translate(32, 68);
+    drawBody(paint, runner, body);
+    sprites.set(key, image);
+  }
+  c.drawImage(sprites.get(key), -32, -68, 64, 76);
 }
 
 function drawBody(c, runner, body) {

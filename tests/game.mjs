@@ -676,6 +676,25 @@ async function finale(t) {
   is('some can be caught by hand', caught > 1, caught);
   is('Ra stops them', await until(() => game.big.phase === 'stop'));
   is('nobody is on the bridge yet', await inPage(() => !game.runners.some((one) => one.state === 'cross')));
+  // A stopped crowd can share bodies, but a frown and a new coat must still show.
+  const standing = await inPage(() => {
+    const paper = document.createElement('canvas');
+    paper.width = 64;
+    paper.height = 76;
+    const c = paper.getContext('2d', { willReadFrequently: true });
+    c.translate(32, 68);
+    const runner = game.runners.find((one) => one.stopped && one.state === 'run');
+    const pose = { swing: 0, lift: 0, squash: 1, running: false, onFeet: true, inTheAir: false };
+    const picture = (coat, mood) => {
+      c.clearRect(-32, -68, 64, 76);
+      drawStanding(c, { ...runner, coat, mood }, pose);
+      return paper.toDataURL();
+    };
+    const first = picture(0, '');
+    const faces = COATS.flatMap((_, coat) => [picture(coat, ''), picture(coat, 'sad')]);
+    return new Set(faces).size === COATS.length * 2 && first === picture(0, '');
+  });
+  is('stopped runners keep their coats and expressions', standing);
   // A reused number plate must give way to the live green and gold states.
   const plates = await inPage(() => {
     const paper = document.createElement('canvas');
