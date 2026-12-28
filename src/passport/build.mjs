@@ -11,6 +11,7 @@ import {
   linksFrom,
   olderDark,
   read,
+  speaks,
   toScript,
   words,
   wordsForScript,
@@ -28,16 +29,16 @@ const inline = (folder, file) =>
     .replace(/^import .*$/gm, '')
     .replace(/^export /gm, '');
 
-export default async function build(lang, preview) {
+export default async function build(lang) {
   const { to } = linksFrom('passport', lang);
-  const text = preview ?? (await words('passport', lang));
+  const text = await words('passport', lang);
   const daily = await words('daily', lang);
   const { close, send, copy, copied, manual, private: privacy } = daily.script;
   const menu = languageMenu('passport', lang, daily.language);
   const online = ADDRESS + (lang === 'en' ? '' : lang + '/') + PAGES.passport;
   const pages = ['learn', 'game', 'puzzles', 'break', 'daily', 'fix', 'detective'];
   const titles = {};
-  for (const page of pages) titles[page] = (await words(page, lang)).title;
+  for (const page of pages) titles[page] = (await words(page, speaks(page, lang) ? lang : 'en')).title;
   const urls = Object.fromEntries(pages.map((page) => [page, to(page)]));
   const tile = (id) => `<button type="button" class="tile" data-stamp="${id}" aria-haspopup="dialog">
  <span class="die">${stamp(id)}<span class="tick" aria-hidden="true">✓</span></span>

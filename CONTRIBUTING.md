@@ -15,7 +15,7 @@
    Use Node.js 22 or newer. The browser tests use Chrome, Chromium or Edge. If automatic detection fails,
    set `CHROME` to the browser executable. The last three programs come with Poppler and are used for print tests.
 
-2. Install the locked development dependency and build all seven pages.
+2. Install the locked development dependency and build the site.
 
    ```sh
    npm ci
@@ -43,6 +43,11 @@ Each row names a folder under `src/`. Begin with its `build.mjs` to see how its 
 | `learn`      | `sections.mjs` sets lesson order. `lesson.mjs` reads `lessons/en/*.html`.       | `node tests/learn.mjs files`        |
 | `game`       | `script/rules.js` defines the signs. `script/difficulty.js` controls the waves. | `node tests/game-rules.mjs`         |
 | `puzzles`    | `rounds.js` lists the promises. `helper.js` chooses an answer.                  | `node tests/puzzles-rules.mjs`      |
+| `daily`      | `rounds.js` generates UTC puzzles and validates saved wins.                     | `node tests/daily-rules.mjs`        |
+| `break`      | `rounds.js` defines the six contracts and evaluates expressions.                | `node tests/contracts-rules.mjs`    |
+| `fix`        | `repairs.js` checks proposed promises against the bounded input domain.         | `node tests/repair-rules.mjs`       |
+| `detective`  | `cases.js` models the evidence for each theory.                                 | `node tests/detective-rules.mjs`    |
+| `passport`   | `progress.js` reads seven existing saves. Preserve stamp order in shared links. | `node tests/passport-rules.mjs`     |
 | `cheatsheet` | `data/parts.mjs` holds code. `search.js` handles queries.                       | `node tests/cheatsheet.mjs search`  |
 | `prints`     | `files.mjs` names the assets. `designs.mjs` lays out the artwork.               | `node tests/prints.mjs languages`   |
 | `bridge`     | `samples.mjs` holds the code examples. `script/` runs the scenes.               | `node tests/bridge.mjs keyboard`    |

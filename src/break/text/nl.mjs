@@ -24,7 +24,7 @@ export default {
     share: 'Deel uitdaging',
     copy: 'Link kopiëren',
     copied: 'Link gekopieerd',
-    manual: 'Selecteer en kopieer de link.',
+    manual: 'Kopieer de geselecteerde link handmatig.',
     shareNote: 'Wie de link opent, ziet de uitdaging zonder jouw antwoord.',
     close: 'Sluiten',
     unknown: 'Onbekende uitdaging. Hier is de eerste.',
@@ -56,7 +56,7 @@ export default {
         job: 'Geef het dubbele van de invoer terug.',
         rules: ['De uitkomst moet even zijn.', 'De invoer 2 moet 4 opleveren.'],
         hint: 'Wat als je de invoer helemaal negeert?',
-        fix: 'Eis het dubbele voor elke invoer, ook als die verschilt van 2.',
+        fix: 'Eis het dubbele voor elk getal, niet alleen voor 2.',
       },
       gap: {
         name: 'Let op de afstand',

@@ -19,6 +19,7 @@ import {
 import { treeButton } from './christmas.mjs';
 import { EXAMPLE } from './example.mjs';
 import { fitHeading, fitTiles, isWordy } from './fit.mjs';
+import { passportLink } from '../passport/card.mjs';
 import { lens } from '../detective/scene.mjs';
 import { wrench } from '../fix/scene.mjs';
 import { badge } from '../daily/scene.mjs';
@@ -70,6 +71,7 @@ const step = ({ title, text }, i) =>
 
 export default async function build(lang) {
   const text = await words('start', lang);
+  const passport = speaks('passport', lang) ? await words('passport', lang) : null;
   const detective = speaks('detective', lang) ? await words('detective', lang) : null;
   const repair = speaks('fix', lang) ? await words('fix', lang) : null;
   const daily = speaks('daily', lang) ? await words('daily', lang) : null;
@@ -142,6 +144,7 @@ ${challenge ? `<a class="break-game" href="${to('break')}"><span><strong>${chall
 ${repair ? `<a class="break-game fix-game" href="${to('fix')}"><span><strong>${wrench()} ${repair.title}</strong>${repair.description}</span><b>${repair.play}</b></a>` : ''}
 ${detective ? `<a class="break-game detective-game" href="${to('detective')}"><span><strong>${lens()} ${detective.title}</strong>${detective.description}</span><b>${detective.play}</b></a>` : ''}
 </div>
+${passport ? passportLink(to, passport) : ''}
 ${projects(text.projects)}
 <aside class="community">
 <p>${text.community.invite}</p>

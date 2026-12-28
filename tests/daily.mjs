@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { test } from './lib/browser.mjs';
-import { ADDRESS, languages, words } from '../src/shared/site.mjs';
+import { ADDRESS, languages, speaks, words } from '../src/shared/site.mjs';
 import { puzzle, values, outcome, DAY } from '../src/daily/rounds.js';
 
 await test('daily', async ({ is, go, size, click, tap, run, key, cdp, audit, until, layoutReady }) => {
@@ -91,7 +91,9 @@ await test('daily', async ({ is, go, size, click, tap, run, key, cdp, audit, unt
   await go('daily/index.html#9999-12-25/1n', 170);
   is('future links give a fresh daily puzzle', (await shown('#unknown')) && !(await shown('#target')));
   const prev = '2026-12-26';
-  for (const [index, lang] of Object.keys(languages()).entries()) {
+  for (const [index, lang] of Object.keys(languages())
+    .filter((lang) => speaks('daily', lang))
+    .entries()) {
     const t = await words('daily', lang);
     await run('localStorage.clear()');
     await size(320, 680, 'dark');

@@ -24,7 +24,7 @@ export default {
     share: 'Partager le défi',
     copy: 'Copier le lien',
     copied: 'Lien copié',
-    manual: 'Sélectionne et copie le lien.',
+    manual: 'Copie manuellement le lien sélectionné.',
     shareNote: 'La personne qui reçoit le défi ne verra pas ta réponse.',
     close: 'Fermer',
     unknown: 'Défi inconnu. Voici le premier.',
@@ -57,7 +57,7 @@ export default {
         job: 'Renvoie le double de l’entrée.',
         rules: ['Le résultat doit être pair.', 'Pour 2, il faut renvoyer 4.'],
         hint: 'Et si tu ignorais complètement l’entrée ?',
-        fix: 'Exige le double de chaque entrée, même quand elle est différente de 2.',
+        fix: 'Exige le double de chaque nombre, pas seulement pour 2.',
       },
       gap: {
         name: 'Attention à l’écart',

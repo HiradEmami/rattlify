@@ -1,6 +1,6 @@
 import { counter } from './lib/counter.mjs';
 import { CASES, experiment, investigate, evidence, caseLink } from '../src/detective/cases.js';
-import { languages, words } from '../src/shared/site.mjs';
+import { languages, speaks, words } from '../src/shared/site.mjs';
 
 const { is, end } = counter('detective rules');
 // Independent answer key. Expected and observed outputs include the opening example first.
@@ -86,7 +86,7 @@ for (const value of ['#missing', '#gold/1-0h', '#seat/4-3h', '#gold/5-0n', '#bel
   const link = caseLink(value);
   is('invalid link ' + value, link.invalid && !link.target && link.file === CASES[0]);
 }
-for (const lang of Object.keys(languages())) {
+for (const lang of Object.keys(languages()).filter((lang) => speaks('detective', lang))) {
   const t = await words('detective', lang);
   for (const { id } of CASES) {
     const f = t.script.files[id];

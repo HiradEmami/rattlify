@@ -24,7 +24,7 @@ export default {
     share: 'Compartir reto',
     copy: 'Copiar enlace',
     copied: 'Enlace copiado',
-    manual: 'Selecciona y copia el enlace.',
+    manual: 'Copia manualmente el enlace seleccionado.',
     shareNote: 'Quien abra el enlace verá el reto sin tu respuesta.',
     close: 'Cerrar',
     unknown: 'Reto desconocido. Aquí tienes el primero.',
@@ -56,7 +56,7 @@ export default {
         job: 'Devuelve el doble de la entrada.',
         rules: ['El resultado debe ser par.', 'La entrada 2 debe dar 4.'],
         hint: '¿Y si ignoras por completo la entrada?',
-        fix: 'Exige el doble para todas las entradas, incluido el 2.',
+        fix: 'Exige el doble para todos los números, no solo para el 2.',
       },
       gap: {
         name: 'Cuidado con la distancia',

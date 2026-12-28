@@ -10,7 +10,7 @@ import zlib from 'node:zlib';
 import { CASES } from '../src/detective/cases.js';
 import { ROUNDS as CONTRACTS } from '../src/break/rounds.js';
 import { ROUNDS } from '../src/puzzles/rounds.js';
-import { ADDRESS, PAGES, SITE, languages } from '../src/shared/site.mjs';
+import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
 const MEGABYTE = 1024 * 1024;
@@ -76,6 +76,16 @@ function files({ is }) {
     is(`${file} has no address of somebody's computer`, !found, found?.[0]);
   }
   is('the address of the site ends with a slash', ADDRESS.endsWith('/'), ADDRESS);
+  // Protect the complete activity collection while allowing a new language
+  // to start with a single page. Keep new standalone translations under test too.
+  const collection = ['en', 'nl', 'fr', 'es', 'pt', 'ru', 'ar', 'fa', 'ko', 'ja', 'zh'];
+  for (const lang of Object.keys(languages())) {
+    const prefix = lang === 'en' ? '' : lang + '/';
+    for (const page of ['break', 'daily', 'fix', 'detective', 'passport']) {
+      if (collection.includes(lang)) is(lang + ' supports ' + page, speaks(page, lang));
+      if (speaks(page, lang)) is(lang + ' built ' + page, FILES.includes(prefix + PAGES[page] + 'index.html'));
+    }
+  }
   for (const [page, folder] of Object.entries(PAGES)) {
     is(`the page ${page} is there in English`, HTML_FILES.includes(`${folder}index.html`));
   }
@@ -247,6 +257,10 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  passport: () => {
+    document.querySelector('#share').click();
+    return document.querySelector('#sheet').open && document.querySelector('textarea').value.includes('passport/#v1-');
+  },
   detective: () => {
     document.querySelector('#run').click();
     return document.querySelectorAll('#evidence tr').length === 2;

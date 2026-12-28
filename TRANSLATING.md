@@ -50,8 +50,15 @@ in the HTML and sets the direction for Arabic and Persian.
    | `src/cheatsheet/text/en.mjs` | `src/cheatsheet/text/fr.mjs` | Search terms a beginner would type, labels, copy buttons |
    | `src/game/text/en.mjs`       | `src/game/text/fr.mjs`       | Short signs, runner labels, speech bubbles and cards     |
    | `src/puzzles/text/en.mjs`    | `src/puzzles/text/fr.mjs`    | Promises, answers, passwords and the recap               |
+   | `src/break/text/en.mjs`      | `src/break/text/fr.mjs`      | Promises, hints and example results                      |
+   | `src/daily/text/en.mjs`      | `src/daily/text/fr.mjs`      | UTC dates, streaks and sharing controls                  |
+   | `src/fix/text/en.mjs`        | `src/fix/text/fr.mjs`        | Too weak, too strict and successful repairs              |
+   | `src/detective/text/en.mjs`  | `src/detective/text/fr.mjs`  | Keep each case’s three theories in the original order    |
+   | `src/passport/text/en.mjs`   | `src/passport/text/fr.mjs`   | Stamp names, progress and the shared view                |
    | `src/prints/text/en.mjs`     | `src/prints/text/fr.mjs`     | Captions, file sizes and image descriptions              |
    | `src/bridge/text/en.mjs`     | `src/bridge/text/fr.mjs`     | Controls, results and spoken descriptions                |
+
+   Start with Break My Contract and Daily Rattle. Fix My Contract and Rattle Detective reuse text from both. Passport uses Daily Rattle’s sharing controls. Keep the same activity names across all five pages and preserve every `{n}` placeholder. Test a shared link after switching languages.
 
 2. Follow the comments beside each value. Keep function arguments, return types and array order. In
    `plural('en', n, …)` and `toLocaleString('en')`, replace `en` with your code. Keep `other` and add the forms
@@ -79,7 +86,7 @@ in the HTML and sets the direction for Arabic and Persian.
 ## Before handing it over
 
 1. Check each page at 390 × 844 and 1366 × 768. Watch for cut-off words and labels covering drawings.
-   In Arabic and Persian, check that navigation reads from right to left while code, formulas and line numbers
+   In Arabic, Persian and Urdu, check that navigation reads from right to left while code, formulas and line numbers
    read from left to right. Check search, keyboard navigation and links to other lessons.
 2. Format only the copies you edited. For example, run
    `node node_modules/prettier/bin/prettier.cjs --write src/start/text/fr.mjs`.

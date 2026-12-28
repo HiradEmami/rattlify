@@ -24,7 +24,7 @@ export default {
     share: 'Compartilhar desafio',
     copy: 'Copiar link',
     copied: 'Link copiado',
-    manual: 'Selecione e copie o link.',
+    manual: 'Copie manualmente o link selecionado.',
     shareNote: 'Quem abrir o link verá o desafio sem a sua resposta.',
     close: 'Fechar',
     unknown: 'Desafio desconhecido. Aqui vai o primeiro.',
@@ -56,7 +56,7 @@ export default {
         job: 'Retorne o dobro da entrada.',
         rules: ['O resultado deve ser par.', 'A entrada 2 deve dar 4.'],
         hint: 'E se você ignorar completamente a entrada?',
-        fix: 'Exija o dobro de toda entrada, mesmo quando ela for diferente de 2.',
+        fix: 'Exija o dobro de cada número, não apenas para 2.',
       },
       gap: {
         name: 'De olho na distância',

@@ -1,7 +1,7 @@
 import { counter } from './lib/counter.mjs';
 import { ROUNDS } from '../src/break/rounds.js';
 import { additions, inspect, original, route } from '../src/fix/repairs.js';
-import { languages, words } from '../src/shared/site.mjs';
+import { languages, speaks, words } from '../src/shared/site.mjs';
 
 const { is, end } = counter('repair rules');
 // All subsets: each bit is one of the four buttons, starting with the first.
@@ -64,7 +64,7 @@ for (const item of ROUNDS) {
   }
   const shared = route('#' + id + '/3h');
   is(id + ' link', shared.round.id === id && shared.target?.tries === 3 && shared.target.hint);
-  for (const lang of Object.keys(languages())) {
+  for (const lang of Object.keys(languages()).filter((lang) => speaks('fix', lang))) {
     const t = (await words('fix', lang)).script;
     is(
       lang + ' ' + id + ' translated hint and labels',

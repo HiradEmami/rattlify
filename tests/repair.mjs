@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { test } from './lib/browser.mjs';
-import { ADDRESS, languages, words } from '../src/shared/site.mjs';
+import { ADDRESS, languages, speaks, words } from '../src/shared/site.mjs';
 await test('repair', async ({ is, go, until, size, click, tap, run, key, cdp, audit, layoutReady }) => {
   const shown = (sel) => run('document.querySelector(' + JSON.stringify(sel) + ').getBoundingClientRect().height>0');
   const text = (sel) => run('document.querySelector(' + JSON.stringify(sel) + ').textContent');
@@ -102,7 +102,9 @@ await test('repair', async ({ is, go, until, size, click, tap, run, key, cdp, au
   // A fresh recipient gets a new document. Changing only a hash retains the old in-memory board.
   await go('index.html', 150);
   await size(320, 680, 'dark');
-  for (const [i, lang] of Object.keys(languages()).entries()) {
+  for (const [i, lang] of Object.keys(languages())
+    .filter((lang) => speaks('fix', lang))
+    .entries()) {
     const t = await words('fix', lang);
     const prefix = lang === 'en' ? '' : lang + '/';
     await run('localStorage.clear()');

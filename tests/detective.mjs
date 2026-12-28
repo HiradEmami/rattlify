@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { test } from './lib/browser.mjs';
-import { ADDRESS, languages, words } from '../src/shared/site.mjs';
+import { ADDRESS, languages, speaks, words } from '../src/shared/site.mjs';
 
 await test('detective', async ({ is, go, until, size, click, tap, run, key, cdp, audit, layoutReady }) => {
   const text = (sel) => run('document.querySelector(' + JSON.stringify(sel) + ').textContent');
@@ -115,7 +115,9 @@ await test('detective', async ({ is, go, until, size, click, tap, run, key, cdp,
   );
   await go('index.html', 150);
   await size(320, 680, 'dark');
-  for (const [i, lang] of Object.keys(languages()).entries()) {
+  for (const [i, lang] of Object.keys(languages())
+    .filter((lang) => speaks('detective', lang))
+    .entries()) {
     const t = await words('detective', lang);
     const prefix = lang === 'en' ? '' : lang + '/';
     await run('localStorage.clear()');
