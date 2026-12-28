@@ -73,7 +73,7 @@ export default {
           'Menukar urutan masukan tidak boleh mengubah hasil.',
         ],
         hint: 'Apakah salah satu ujung rentang dilarang?',
-        fix: 'Wajibkan jumlah kedua masukan sama dengan dua kali hasil atau lebih satu dari itu.',
+        fix: 'Wajibkan jumlah kedua masukan sama dengan dua kali hasil atau dua kali hasil ditambah satu.',
       },
       square: {
         name: 'Kuadrat sempurna',

@@ -30,7 +30,7 @@ export default {
     dawn: { name: '새벽', goal: '오늘의 Rattle 문제가 나온 날에 그 문제를 해결하세요.' },
     orbit: { name: '궤도 진입', goal: '서로 다른 세 날짜에 오늘의 Rattle을 해결하세요. 연습은 제외돼요.' },
     crack: { name: '자물쇠 달인', goal: '계약의 허점 찾기에서 반례를 하나 찾으세요.' },
-    repair: { name: '수리공', goal: '내 계약을 고쳐 봐에서 계약 하나를 고치세요.' },
+    repair: { name: '수리공', goal: '내 계약 고치기에서 계약 하나를 고치세요.' },
     sleuth: { name: '탐정', goal: '명탐정 Rattle에서 첫 사건을 해결하세요.' },
     sheriff: { name: '보안관', goal: '사건 여섯 건을 모두 해결하고 계약 여섯 개의 허점을 모두 찾아서 고치세요.' },
   },

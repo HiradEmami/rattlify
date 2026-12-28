@@ -95,6 +95,18 @@ await test('daily', async ({ is, go, size, click, tap, run, key, cdp, audit, unt
     .filter((lang) => speaks('daily', lang))
     .entries()) {
     const t = await words('daily', lang);
+    // The puzzle for a given day only exercises a subset of the number templates.
+    const { rules, clue, why } = t.script;
+    for (const [label, template] of Object.entries({
+      low: rules.low,
+      high: rules.high,
+      multiple: rules.multiple,
+      skip: rules.skip,
+      clue,
+      why,
+    })) {
+      is(lang + ' keeps the number in ' + label, template.split('{n}').length === 2, template);
+    }
     await run('localStorage.clear()');
     await size(320, 680, 'dark');
     await go(prefix(lang) + 'daily/index.html#' + prev + '/2n', 160);

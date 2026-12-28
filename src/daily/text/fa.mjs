@@ -4,7 +4,7 @@ export default {
   home: 'بازگشت به Rattlify',
   language: 'زبان',
   play: 'چالش امروز',
-  noScript: 'برای بازی جاوااسکریپت را روشن کن.',
+  noScript: 'برای بازی JavaScript را روشن کن.',
   job: 'مأموریت',
   rules: 'قول‌ها',
   streak: 'روزهای پیاپی',

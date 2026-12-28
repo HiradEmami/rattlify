@@ -29,7 +29,7 @@ export default {
     piece: { name: 'Première pièce', goal: 'Résous une des huit énigmes à ton rythme.' },
     mosaic: { name: 'Joyau des énigmes', goal: 'Résous les huit énigmes.' },
     stampede: { name: 'Gardien du troupeau', goal: 'Va au bout de la grande ruée dans Stampede!' },
-    dawn: { name: 'Aurore', goal: 'Résous l’énigme de Rattle du jour le jour de sa parution.' },
+    dawn: { name: 'Aurore', goal: 'Résous le défi « Rattle du jour » à sa date de parution.' },
     orbit: {
       name: 'En orbite',
       goal: 'Résous Rattle du jour trois jours différents. Les entraînements ne comptent pas.',

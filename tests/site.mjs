@@ -13,6 +13,7 @@ import { ROUNDS } from '../src/puzzles/rounds.js';
 import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
+const ACTIVITIES = ['break', 'daily', 'fix', 'detective', 'passport'];
 const MEGABYTE = 1024 * 1024;
 const isFontServer = (url) => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
 
@@ -78,10 +79,13 @@ function files({ is }) {
   is('the address of the site ends with a slash', ADDRESS.endsWith('/'), ADDRESS);
   // Protect the complete activity collection while allowing a new language
   // to start with a single page. Keep new standalone translations under test too.
-  const collection = ['en', 'nl', 'fr', 'es', 'pt', 'ru', 'ar', 'fa', 'ko', 'ja', 'zh'];
+  const collection = 'en nl fr es pt ru ar fa ko ja zh de it id tr pl vi ur hi bn th'.split(' ');
+  if (!process.env.BUILD_LANGS) {
+    for (const lang of collection) is(lang + ' is registered', Object.hasOwn(languages(), lang));
+  }
   for (const lang of Object.keys(languages())) {
     const prefix = lang === 'en' ? '' : lang + '/';
-    for (const page of ['break', 'daily', 'fix', 'detective', 'passport']) {
+    for (const page of ACTIVITIES) {
       if (collection.includes(lang)) is(lang + ' supports ' + page, speaks(page, lang));
       if (speaks(page, lang)) is(lang + ' built ' + page, FILES.includes(prefix + PAGES[page] + 'index.html'));
     }
@@ -190,6 +194,18 @@ function checkHead(is, file, about) {
 // Every link inside the site leads to a file, and to a place that is there. That also works without a server.
 function checkLinks(is, file, pages) {
   const { links, laterLinks } = pages[file];
+  const { page, language: current } = whatIs(file);
+  if (ACTIVITIES.includes(page)) {
+    const expected = Object.entries(languages())
+      .filter(([lang]) => lang !== current && speaks(page, lang))
+      .map(([lang, entry]) => entry.tag ?? lang)
+      .sort();
+    const offered = links
+      .map((link) => link.language)
+      .filter(Boolean)
+      .sort();
+    is(file + ' offers every other translation', offered.join() === expected.join(), offered.join());
+  }
   for (const { to, language } of [...links, ...laterLinks.map((to) => ({ to }))]) {
     if (/^(https:|data:|mailto:)/.test(to)) continue;
     const link = `${file}: the link ${to}`;
@@ -204,7 +220,10 @@ function checkLinks(is, file, pages) {
       const places = [...pages[target].places, ...(KNOWN_BY_SCRIPTS[whatIs(target).page] ?? [])];
       is(`${link} leads to a place that is there`, places.includes(place));
     }
-    if (language) is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
+    if (language) {
+      is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
+      if (ACTIVITIES.includes(page)) is(link + ' stays on the same activity', whatIs(target).page === page, target);
+    }
   }
 }
 

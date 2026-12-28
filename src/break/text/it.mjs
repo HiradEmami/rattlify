@@ -47,7 +47,7 @@ export default {
       max: {
         name: 'Il numero più grande',
         job: 'Restituisci il maggiore dei due numeri.',
-        rules: ['Il risultato deve essere almeno grande quanto ciascuno dei due ingressi.'],
+        rules: ['Il risultato deve essere maggiore o uguale a ciascuno dei due ingressi.'],
         hint: 'Un numero fisso può uguagliare o superare ogni possibile ingresso?',
         fix: 'Richiedi anche che il risultato sia uno dei due ingressi.',
       },

@@ -47,7 +47,7 @@ export default {
       max: {
         name: 'Die größte Zahl',
         job: 'Gib die größere der beiden Zahlen zurück.',
-        rules: ['Das Ergebnis muss mindestens so groß sein wie beide Eingaben.'],
+        rules: ['Das Ergebnis muss mindestens so groß sein wie jede der beiden Eingaben.'],
         hint: 'Kann eine feste Zahl jede mögliche Eingabe erreichen oder übertreffen?',
         fix: 'Verlange auch, dass das Ergebnis eine der beiden Eingaben ist.',
       },
@@ -76,7 +76,7 @@ export default {
           'Ein Vertauschen der Eingaben darf das Ergebnis nicht verändern.',
         ],
         hint: 'Ist eine der beiden Grenzen verboten?',
-        fix: 'Verlange, dass die Summe der Eingaben gleich dem Doppelten des Ergebnisses oder eins mehr ist.',
+        fix: 'Verlange, dass die Summe der beiden Eingaben dem Doppelten des Ergebnisses entspricht oder genau eins darüber liegt.',
       },
       square: {
         name: 'Perfektes Quadrat',

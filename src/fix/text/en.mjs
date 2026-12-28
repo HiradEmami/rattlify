@@ -35,7 +35,7 @@ export default {
       subtract: 'First minus second, exactly',
       reverse: 'At least the second minus the first',
       exact: 'Exactly half the sum',
-      round: 'At most half a unit below the average',
+      round: 'At least the average minus 0.5',
       half: 'At most the average',
       triple: 'At most three times the input',
       odd: 'From 1 on, add successive odd numbers',
