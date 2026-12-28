@@ -4716,8 +4716,8 @@ function drawUmbrella(c, { cover }) {
 function drawNumber(c, runner, size) {
   const rows = runner.cover > 0.02 ? ['?'] : runner.label;
   const twoRows = rows.length > 1;
-  c.font = numberFont(19);
   if (runner.measured !== rows) {
+    c.font = numberFont(19);
     runner.numberWidth = Math.max(...rows.map((row) => c.measureText(row).width));
     runner.measured = rows;
   }
@@ -4732,9 +4732,35 @@ function drawNumber(c, runner, size) {
   if (runner.kind === 'lazy') middle = -17;
   c.translate(0, middle);
   c.scale(enlarge, enlarge);
-  c.fillStyle = '#fff';
-  if (runner.hasCrossed) c.fillStyle = '#c9f7dd';
-  if (runner.cheering) c.fillStyle = '#ffe08a';
+  if (runner.crowd && !runner.hasCrossed && !runner.cheering) {
+    // All 256 numbers remain legible as the crowd approaches. Cache the
+    // white plates at the full size needed near the bridge. Resize and
+    // font changes clear the sprite cache. Coloured plates stay live.
+    const key = 'plate-' + rows[0];
+    const scale = Math.ceil(Math.max(view.unit * runner.scale, smallest / 19) * view.pixelRatio);
+    if (!sprites.has(key)) {
+      const plate = document.createElement('canvas');
+      plate.width = Math.ceil((width + 4) * scale);
+      plate.height = (height + 4) * scale;
+      const paint = plate.getContext('2d');
+      paint.translate(plate.width / 2, plate.height / 2);
+      paint.scale(scale, scale);
+      paintPlate(paint, rows, width, height, squeeze, '#fff');
+      sprites.set(key, plate);
+    }
+    const plate = sprites.get(key);
+    const w = plate.width / scale,
+      h = plate.height / scale;
+    c.drawImage(plate, -w / 2, -h / 2, w, h);
+  } else {
+    paintPlate(c, rows, width, height, squeeze, runner.cheering ? '#ffe08a' : runner.hasCrossed ? '#c9f7dd' : '#fff');
+  }
+  c.restore();
+}
+
+function paintPlate(c, rows, width, height, squeeze, colour) {
+  c.font = numberFont(19);
+  c.fillStyle = colour;
   c.strokeStyle = PLUM;
   c.lineWidth = 1.8;
   c.beginPath();
@@ -4748,12 +4774,11 @@ function drawNumber(c, runner, size) {
   c.direction = 'ltr'; // “3, 8” is code, in every language
   rows.forEach((row, i) => {
     c.save();
-    c.translate(0, twoRows ? i * 17 - 8 : 1.2);
+    c.translate(0, rows.length > 1 ? i * 17 - 8 : 1.2);
     c.scale(squeeze, Math.max(squeeze, 0.86));
     c.fillText(row, 0, 0);
     c.restore();
   });
-  c.restore();
 }
 
 // Code with colours: on the sign, on the cards and on the gate.
