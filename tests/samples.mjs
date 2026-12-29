@@ -2,7 +2,7 @@
 // verification/ still about the code that the pages show? No compiler is needed here: npm run verify:samples has one.
 import fs from 'node:fs';
 import path from 'node:path';
-import { caseNames, definitionOf, fill, madeOf, mistakesIn, readCase } from '../scripts/cases.mjs';
+import { CASES, caseNames, definitionOf, fill, madeOf, mistakesIn, readCase } from '../scripts/cases.mjs';
 import {
   checkSamples,
   compareCompiler,
@@ -15,6 +15,7 @@ import { formatted } from '../scripts/formatted.mjs';
 import { reportOf } from '../scripts/report-samples.mjs';
 import { courseLanguages, samplesIn, samplesOf, samplesOnPage, sha256 } from '../scripts/samples.mjs';
 import { excerptOf } from '../scripts/verify-provenance.mjs';
+import { RATTLE } from '../src/bridge/samples.mjs';
 import { VERSION } from '../src/learn/build.mjs';
 import { ROOT, SITE } from '../src/shared/site.mjs';
 import { counter } from './lib/counter.mjs';
@@ -377,6 +378,28 @@ is(
 is(
   'every case of the results still has its definition',
   recorded.cases.every((run) => caseNames().includes(run.case) && definitionOf(run.case) === run.definition),
+);
+
+// The page "The bridge" shows Rattle's program in four parts, and its texts say what the compiler does with it. The
+// case bridge-max has those parts as one crate, and bridge-max-swapped the same program with its two answers swapped.
+const ofCase = (name, file) => fs.readFileSync(path.join(CASES, name, 'files', file), 'utf8');
+const [mark, promise] = RATTLE.promise.split('\n');
+const [head, ...body] = RATTLE.code.split('\n');
+const program = [mark, head, `    ${promise}`, ...body].join('\n') + '\n';
+is('the case bridge-max has the code and the promise of the bridge', ofCase('bridge-max', 'src/lib.rt') === program);
+is('and its meaning', ofCase('bridge-max', 'specs/Lib.antt') === RATTLE.meaning + '\n');
+is('and its proof', ofCase('bridge-max', 'proofs/Lib.antt') === RATTLE.proof + '\n');
+is(
+  'the case bridge-max-swapped has that program with the two answers swapped, and the same meaning',
+  ofCase('bridge-max-swapped', 'src/lib.rt') === program.replace('{ y } else { x }', () => '{ x } else { y }') &&
+    ofCase('bridge-max-swapped', 'src/lib.rt') !== program &&
+    ofCase('bridge-max-swapped', 'specs/Lib.antt') === RATTLE.meaning + '\n',
+);
+is(
+  'every case about the bridge is in the results',
+  caseNames()
+    .filter((name) => name.startsWith('bridge-'))
+    .every((name) => recorded.cases.some((run) => run.case === name && run.result === 'pass')),
 );
 
 end();
