@@ -4,82 +4,521 @@ This file is written by `npm run verify:samples`. Don’t edit it by hand: run t
 
 - Rattle: https://github.com/anthropics/rattle at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`
 
-| Tool  | Which one                             |
-| ----- | ------------------------------------- |
-| rustc | `rustc 1.85.1 (4eb161250 2025-03-15)` |
+| Tool   | Which one                                                                 |
+| ------ | ------------------------------------------------------------------------- |
+| antt   | `sha256 55f2587edfe34a4f843495b76ab23f3bd9d75234a68aae300c6ef269ade8918a` |
+| bazel  | `bazel 9.3.1`                                                             |
+| rattle | `sha256 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0` |
+| rustc  | `rustc 1.85.1 (4eb161250 2025-03-15)`                                     |
 
 ## In short
 
-6 cases ran, and 6 passed.
+48 cases ran, and 48 passed.
 
 | What the steps were     | Steps that passed |
 | ----------------------- | ----------------- |
 | Compilation             | 5                 |
-| Run of the program      | 5                 |
-| Refusal that was wanted | 1                 |
+| Compilation with proofs | 28                |
+| Run of the program      | 7                 |
+| Refusal that was wanted | 12                |
 
 The course has 120 code panels. 68 are excerpts of Rattle’s repository, which [provenance.json](provenance.json) compares with the files they name. 41 were written for the course and carry a label. The other 11 are terminal commands, output and pictures in text. This is what the runs showed:
 
 | What a run showed                                   | Samples |
 | --------------------------------------------------- | ------- |
+| proved in context                                   | 15      |
+| proved                                              | 14      |
 | runs as Rust                                        | 5       |
+| built                                               | 4       |
+| checked by AnTT in context                          | 4       |
 | printed by the program                              | 4       |
+| refused                                             | 3       |
 | refused by Rust                                     | 1       |
-| nothing: a sample of the course that no run checked | 35      |
+| nothing: a sample of the course that no run checked | 0       |
 
 ## Sample by sample
 
 Every sample that was written for the course, and every other panel that a run looked at.
 
-| Sample              | Kind   | Label in the lesson | What a run showed      | Case                                      |
-| ------------------- | ------ | ------------------- | ---------------------- | ----------------------------------------- |
-| new-project-2       | bazel  | not compiled        | nothing                |                                           |
-| new-project-3       | bazel  | not compiled        | nothing                |                                           |
-| rust-basics-1       | rust   | runs as Rust        | runs as Rust           | [rust-grade](#rust-grade)                 |
-| rust-basics-2       | output |                     | printed by the program | [rust-grade](#rust-grade)                 |
-| rust-basics-3       | rust   | runs as Rust        | runs as Rust           | [rust-shapes](#rust-shapes)               |
-| rust-basics-4       | output |                     | printed by the program | [rust-shapes](#rust-shapes)               |
-| ownership-1         | rust   | Rust refuses it     | refused by Rust        | [rust-moved-value](#rust-moved-value)     |
-| ownership-2         | rust   | runs as Rust        | runs as Rust           | [rust-borrowing](#rust-borrowing)         |
-| ownership-3         | output |                     | printed by the program | [rust-borrowing](#rust-borrowing)         |
-| rust-practice-1     | rust   | runs as Rust        | runs as Rust           | [rust-total](#rust-total)                 |
-| rust-practice-2     | rust   | runs as Rust        | runs as Rust           | [rust-total-checked](#rust-total-checked) |
-| rust-practice-3     | output |                     | printed by the program | [rust-total-checked](#rust-total-checked) |
-| ensures-1           | rattle | not compiled        | nothing                |                                           |
-| old-new-now-2       | rattle | not compiled        | nothing                |                                           |
-| old-new-now-3       | rattle | not compiled        | nothing                |                                           |
-| marks-1             | rattle | not compiled        | nothing                |                                           |
-| weak-contracts-1    | rattle | not compiled        | nothing                |                                           |
-| weak-contracts-2    | rattle | not compiled        | nothing                |                                           |
-| weak-contracts-4    | rattle | not compiled        | nothing                |                                           |
-| antt-basics-1       | antt   | not compiled        | nothing                |                                           |
-| values-in-clauses-1 | rattle | not compiled        | nothing                |                                           |
-| values-in-clauses-2 | rattle | not compiled        | nothing                |                                           |
-| first-spec-2        | antt   | not compiled        | nothing                |                                           |
-| first-spec-3        | rattle | not compiled        | nothing                |                                           |
-| lists-recursion-3   | antt   | not compiled        | nothing                |                                           |
-| propositions-2      | antt   | not compiled        | nothing                |                                           |
-| propositions-3      | rattle | not compiled        | nothing                |                                           |
-| propositions-4      | antt   | not compiled        | nothing                |                                           |
-| prove-min-1         | bazel  | not compiled        | nothing                |                                           |
-| prove-min-2         | antt   | not compiled        | nothing                |                                           |
-| prove-min-3         | antt   | not compiled        | nothing                |                                           |
-| every-plus-2        | rattle | not compiled        | nothing                |                                           |
-| three-answers-1     | rattle | not compiled        | nothing                |                                           |
-| three-answers-2     | rattle | not compiled        | nothing                |                                           |
-| three-answers-3     | rattle | not compiled        | nothing                |                                           |
-| three-answers-4     | rattle | not compiled        | nothing                |                                           |
-| average-practice-1  | rattle | not compiled        | nothing                |                                           |
-| induction-2         | antt   | not compiled        | nothing                |                                           |
-| induction-5         | antt   | not compiled        | nothing                |                                           |
-| loop-practice-1     | rattle | not compiled        | nothing                |                                           |
-| loop-practice-2     | rattle | not compiled        | nothing                |                                           |
-| mut-contracts-3     | rattle | not compiled        | nothing                |                                           |
-| misleading-1        | rattle | not compiled        | nothing                |                                           |
-| misleading-2        | rattle | not compiled        | nothing                |                                           |
-| capstone-proof-2    | rattle | not compiled        | nothing                |                                           |
+| Sample              | Kind   | Label in the lesson | What a run showed          | Case                                                                           |
+| ------------------- | ------ | ------------------- | -------------------------- | ------------------------------------------------------------------------------ |
+| new-project-2       | bazel  | not compiled        | built                      | [hello-project](#hello-project)                                                |
+| new-project-3       | bazel  | not compiled        | built                      | [hello-project](#hello-project)                                                |
+| new-project-4       | rattle |                     | built                      | [hello-project](#hello-project)                                                |
+| rust-basics-1       | rust   | runs as Rust        | runs as Rust               | [rust-grade](#rust-grade)                                                      |
+| rust-basics-2       | output |                     | printed by the program     | [rust-grade](#rust-grade)                                                      |
+| rust-basics-3       | rust   | runs as Rust        | runs as Rust               | [rust-shapes](#rust-shapes)                                                    |
+| rust-basics-4       | output |                     | printed by the program     | [rust-shapes](#rust-shapes)                                                    |
+| ownership-1         | rust   | Rust refuses it     | refused by Rust            | [rust-moved-value](#rust-moved-value)                                          |
+| ownership-2         | rust   | runs as Rust        | runs as Rust               | [rust-borrowing](#rust-borrowing)                                              |
+| ownership-3         | output |                     | printed by the program     | [rust-borrowing](#rust-borrowing)                                              |
+| rust-practice-1     | rust   | runs as Rust        | runs as Rust               | [rust-total](#rust-total)                                                      |
+| rust-practice-2     | rust   | runs as Rust        | runs as Rust               | [rust-total-checked](#rust-total-checked)                                      |
+| rust-practice-3     | output |                     | printed by the program     | [rust-total-checked](#rust-total-checked)                                      |
+| ensures-1           | rattle | not compiled        | proved                     | [add-ten](#add-ten)                                                            |
+| old-new-now-2       | rattle | not compiled        | proved in context          | [clear-count-only](#clear-count-only)                                          |
+| old-new-now-3       | rattle | not compiled        | proved in context          | [clear-both-clauses](#clear-both-clauses)                                      |
+| marks-1             | rattle | not compiled        | proved                     | [answer-program](#answer-program)                                              |
+| weak-contracts-1    | rattle | not compiled        | proved in context          | [find-lazy](#find-lazy)                                                        |
+| weak-contracts-2    | rattle | not compiled        | proved in context          | [find-lazy](#find-lazy)                                                        |
+| weak-contracts-4    | rattle | not compiled        | proved                     | [accept-order](#accept-order)                                                  |
+| antt-basics-1       | antt   | not compiled        | checked by AnTT in context | [antt-functions](#antt-functions)                                              |
+| values-in-clauses-1 | rattle | not compiled        | proved in context          | [withdraw-below-zero](#withdraw-below-zero)                                    |
+| values-in-clauses-2 | rattle | not compiled        | proved                     | [is-small](#is-small)                                                          |
+| first-spec-2        | antt   | not compiled        | proved, proved             | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
+| first-spec-3        | rattle | not compiled        | proved, proved             | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
+| lists-recursion-3   | antt   | not compiled        | checked by AnTT in context | [antt-sum](#antt-sum)                                                          |
+| propositions-2      | antt   | not compiled        | proved in context          | [pattern-any-some](#pattern-any-some)                                          |
+| propositions-3      | rattle | not compiled        | proved in context          | [pattern-equation](#pattern-equation)                                          |
+| propositions-4      | antt   | not compiled        | proved in context          | [three-propositions](#three-propositions)                                      |
+| prove-min-1         | bazel  | not compiled        | built, built               | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
+| prove-min-2         | antt   | not compiled        | proved                     | [least-default-tactic](#least-default-tactic)                                  |
+| prove-min-3         | antt   | not compiled        | proved                     | [least-by-hand](#least-by-hand)                                                |
+| every-plus-1        | rattle |                     | proved                     | [is-sorted](#is-sorted)                                                        |
+| every-plus-2        | rattle | not compiled        | refused                    | [share-two-goals](#share-two-goals)                                            |
+| three-answers-1     | rattle | not compiled        | refused                    | [add-bonus-plain](#add-bonus-plain)                                            |
+| three-answers-2     | rattle | not compiled        | proved                     | [add-bonus-requires](#add-bonus-requires)                                      |
+| three-answers-3     | rattle | not compiled        | proved                     | [add-bonus-checked](#add-bonus-checked)                                        |
+| three-answers-4     | rattle | not compiled        | proved                     | [add-bonus-wrapping](#add-bonus-wrapping)                                      |
+| average-practice-1  | rattle | not compiled        | proved                     | [average](#average)                                                            |
+| induction-1         | antt   |                     | proved in context          | [sift-below-append](#sift-below-append)                                        |
+| induction-2         | antt   | not compiled        | proved in context          | [sift-below-append](#sift-below-append)                                        |
+| induction-3         | antt   |                     | checked by AnTT in context | [antt-sum](#antt-sum)                                                          |
+| induction-5         | antt   | not compiled        | checked by AnTT in context | [antt-sum](#antt-sum)                                                          |
+| loop-practice-1     | rattle | not compiled        | proved                     | [largest](#largest)                                                            |
+| loop-practice-2     | rattle | not compiled        | refused                    | [digits](#digits)                                                              |
+| mut-contracts-3     | rattle | not compiled        | proved in context          | [take-first](#take-first)                                                      |
+| misleading-1        | rattle | not compiled        | proved in context          | [pattern-any-some](#pattern-any-some)                                          |
+| misleading-2        | rattle | not compiled        | proved in context          | [share-with-nobody](#share-with-nobody)                                        |
+| capstone-proof-1    | antt   |                     | proved in context          | [sift](#sift)                                                                  |
+| capstone-proof-2    | rattle | not compiled        | proved in context          | [sift-count-small](#sift-count-small)                                          |
 
 ## Case by case
+
+### accept-order
+
+The function of the exercise "Exactly at the limit", as the lesson shows it.
+
+Result: **pass**. It is about weak-contracts-4 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample weak-contracts-4, whole and unchanged
+
+| Step                    | Command                             | Should | Did  | It said |
+| ----------------------- | ----------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //accept-order:accept` | pass   | pass |         |
+
+### accept-order-strict
+
+The same function after somebody changes <= to <. The lesson says that it still passes. The file is written out here, because the lesson shows only the first form.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                    | Should | Did  | It said |
+| ----------------------- | ------------------------------------------ | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //accept-order-strict:accept` | pass   | pass |         |
+
+### add-bonus-checked
+
+The answer "Test it" of the same lesson.
+
+Result: **pass**. It is about three-answers-3 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample three-answers-3, whole and unchanged
+
+| Step                    | Command                                     | Should | Did  | It said |
+| ----------------------- | ------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //add-bonus-checked:add_bonus` | pass   | pass |         |
+
+### add-bonus-plain
+
+The first function of the lesson "Three answers": a plain + on two u8, with nothing that says that the sum fits.
+
+Result: **pass**. It is about three-answers-1 (refused).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample three-answers-1, whole and unchanged
+
+| Step                    | Command                                   | Should | Did  | It said                                                                                                                                                     |
+| ----------------------- | ----------------------------------------- | ------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //add-bonus-plain:add_bonus` | fail   | fail | `error: 'add_bonus' has goals that its tactic doesn't prove`<br>`goal overflow_add-result, line 2 : (args.score + args.bonus) < (2 ^ 8)`<br>`found 1 error` |
+
+### add-bonus-requires
+
+The answer "Ask the caller" of the same lesson.
+
+Result: **pass**. It is about three-answers-2 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample three-answers-2, whole and unchanged
+
+| Step                    | Command                                      | Should | Did  | It said |
+| ----------------------- | -------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //add-bonus-requires:add_bonus` | pass   | pass |         |
+
+### add-bonus-wider
+
+The fourth answer of the lesson "Three answers", which the lesson gives in words: add the two u8 as u16. The lesson says that this can't overflow.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                   | Should | Did  | It said |
+| ----------------------- | ----------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //add-bonus-wider:add_bonus` | pass   | pass |         |
+
+### add-bonus-wrapping
+
+The answer "Change the meaning" of the same lesson. The lesson says that there is nothing to prove, so this crate has no proof file at all.
+
+Result: **pass**. It is about three-answers-4 (proved).
+
+- `BUILD.bazel`: written for this case
+- `src/lib.rt`: the sample three-answers-4, whole and unchanged
+
+| Step                    | Command                                      | Should | Did  | It said |
+| ----------------------- | -------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //add-bonus-wrapping:add_bonus` | pass   | pass |         |
+
+### add-ten
+
+The function of the lesson "ensures", alone in a crate, with the default tactic as its proof file.
+
+Result: **pass**. It is about ensures-1 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample ensures-1, whole and unchanged
+
+| Step                    | Command                         | Should | Did  | It said |
+| ----------------------- | ------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //add-ten:add_ten` | pass   | pass |         |
+
+### answer-program
+
+The program of the lesson "Marks": a total function with a contract, and a main that prints its answer. It has to build with its proof, and print 42.
+
+Result: **pass**. It is about marks-1 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/main.rt`: the sample marks-1, whole and unchanged
+
+| Step                    | Command                               | Should | Did  | It said |
+| ----------------------- | ------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //answer-program:answer` | pass   | pass |         |
+| Run of the program      | `bazel run //answer-program:answer`   | pass   | pass |         |
+
+### antt-functions
+
+The two functions of the lesson "AnTT in ten minutes", under a line that imports the numbers and the two operators that they use.
+
+Result: **pass**. It is about antt-basics-1 (checked by AnTT in context).
+
+- `antt-project.json`: written for this case
+- `src/Lib.antt`: text of this repository around antt-basics-1
+
+| Step | Command                   | Should | Did  | It said |
+| ---- | ------------------------- | ------ | ---- | ------- |
+| AnTT | `antt check src/Lib.antt` | pass   | pass |         |
+
+### antt-sum
+
+What the note at the end of the lesson "Lemmas by induction" describes, with AnTT alone: the lines of imports, the spec sum of the lesson "Lists and recursion", and the lemma of AnTT's own guide. antt checks the file without --allow-holes, so a hole would fail it.
+
+Result: **pass**. It is about induction-5 (checked by AnTT in context), lists-recursion-3 (checked by AnTT in context), induction-3 (checked by AnTT in context).
+
+- `antt-project.json`: written for this case
+- `src/Lib.antt`: text of this repository around induction-5 and lists-recursion-3 and induction-3
+
+| Step | Command                   | Should | Did  | It said |
+| ---- | ------------------------- | ------ | ---- | ------- |
+| AnTT | `antt check src/Lib.antt` | pass   | pass |         |
+
+### average
+
+The answer of the lesson "Practice: the average".
+
+Result: **pass**. It is about average-practice-1 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample average-practice-1, whole and unchanged
+
+| Step                    | Command                         | Should | Did  | It said |
+| ----------------------- | ------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //average:average` | pass   | pass |         |
+
+### average-plain-body
+
+What the lesson "Practice: the average" says of the natural body: (a + b) / 2 leaves the goal that a + b doesn't overflow. The file is written out here, because the lesson shows only the body that works.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                    | Should | Did  | It said                                                                                                                                           |
+| ----------------------- | ------------------------------------------ | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //average-plain-body:average` | fail   | fail | `error: 'average' has goals that its tactic doesn't prove`<br>`goal overflow_add-result, line 5 : (args.a + args.b) < (2 ^ 8)`<br>`found 1 error` |
+
+### clear-both-clauses
+
+The same exercise with the second clause, and a body that does empty the list.
+
+Result: **pass**. It is about old-new-now-3 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around old-new-now-3
+
+| Step                    | Command                                  | Should | Did  | It said |
+| ----------------------- | ---------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //clear-both-clauses:clear` | pass   | pass |         |
+
+### clear-both-clauses-lazy
+
+The contract with both clauses and the body that leaves the list full. Now the build has to fail, at the clause `emptied`. The file is written out here, because no lesson shows this function.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                       | Should | Did  | It said                                                                                                                                                          |
+| ----------------------- | --------------------------------------------- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //clear-both-clauses-lazy:clear` | fail   | fail | `error: 'clear' has goals that its tactic doesn't prove`<br>`goal returns-clause-emptied, line 5 : ⟦items.new ≡ []⟧ where items = args.items`<br>`found 1 error` |
+
+### clear-count-only
+
+The exercise "Find the gap" of the lesson "old, new and now": the contract that only counts, with a body that returns the length and leaves the list full. The lesson says that such a function would pass.
+
+Result: **pass**. It is about old-new-now-2 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around old-new-now-2
+
+| Step                    | Command                                | Should | Did  | It said |
+| ----------------------- | -------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //clear-count-only:clear` | pass   | pass |         |
+
+### digits
+
+The function of the exercise "Halving", as the lesson shows it: no contract, no measure and no invariant yet. Rattle refuses it as it stands, for one reason: nothing says that count + 1 fits in a u32.
+
+Result: **pass**. It is about loop-practice-2 (refused).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample loop-practice-2, whole and unchanged
+
+| Step                    | Command                       | Should | Did  | It said                                                                                                                                           |
+| ----------------------- | ----------------------------- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //digits:digits` | fail   | fail | `error: 'digits' has goals that its tactic doesn't prove`<br>`goal overflow_add-count, line 6 : (loop-n.count + 1) < (2 ^ 32)`<br>`found 1 error` |
+
+### digits-solved
+
+A full answer to the exercise "Halving": the same function with #[total], the measure that the lesson gives (n itself), and an invariant that says why the count fits: count + n is at most start. The files are written out here, because the lesson asks for the measure in words only.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Invariants.antt`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                              | Should | Did  | It said |
+| ----------------------- | ------------------------------------ | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //digits-solved:digits` | pass   | pass |         |
+
+### find-lazy
+
+The first try at a contract for find in the lesson "Weak contracts", with the lazy body that the lesson puts under it. The lesson says: "This passes." The line above the function gives item_at its meaning, as Rattle's own example does.
+
+Result: **pass**. It is about weak-contracts-1 (proved in context), weak-contracts-2 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around weak-contracts-1 and weak-contracts-2
+
+| Step                    | Command                        | Should | Did  | It said |
+| ----------------------- | ------------------------------ | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //find-lazy:find` | pass   | pass |         |
+
+### find-lazy-both-clauses
+
+The real contract of find, with both clauses, on the lazy body of the lesson "Weak contracts". The lesson says that the second clause is what stops the lazy body, so the build has to fail at the clause `miss`. The file is written out here.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                     | Should | Did  | It said                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------- | ------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //find-lazy-both-clauses:find` | fail   | fail | `error: 'find' has goals that its tactic doesn't prove`<br>`goal returns-clause-miss, line 7 : ⟦result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key⟧ where items = args.items, key = args.key, result = option-Option-make-None ℕ`<br>`found 1 error` |
+
+### hello-project
+
+The project of the lesson "A new project", to the letter: the two lines of MODULE.bazel with the path of this machine in place of /home/you/rattle/rattle, a copy of Rattle's .bazelversion, hello/BUILD.bazel and the program of Rattle's own tests. The command of the lesson has to build it and run it, and the program has to print hello.
+
+Result: **pass**. It is about new-project-2 (built), new-project-3 (built), new-project-4 (built).
+
+- `MODULE.bazel`: the sample new-project-2, whole and unchanged
+- `hello/BUILD.bazel`: the sample new-project-3, whole and unchanged
+- `hello/src/main.rt`: the sample new-project-4, whole and unchanged
+- `.bazelversion`: a copy of `{rattle}/.bazelversion`
+
+In new-project-2, `/home/you/rattle/rattle` became `{rattle}`.
+
+| Step               | Command             | Should | Did  | It said |
+| ------------------ | ------------------- | ------ | ---- | ------- |
+| Run of the program | `bazel run //hello` | pass   | pass |         |
+
+### is-small
+
+The function of the same lesson that compares with ltb.
+
+Result: **pass**. It is about values-in-clauses-2 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample values-in-clauses-2, whole and unchanged
+
+| Step                    | Command                           | Should | Did  | It said |
+| ----------------------- | --------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //is-small:is_small` | pass   | pass |         |
+
+### is-sorted
+
+The function of the lesson "Every + is a question", which comes from Rattle's repository. The lesson counts three questions in it and says that all three follow from the loop. Here it stands alone in a crate, with the default tactic and no invariant.
+
+Result: **pass**. It is about every-plus-1 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample every-plus-1, whole and unchanged
+
+| Step                    | Command                             | Should | Did  | It said |
+| ----------------------- | ----------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //is-sorted:is_sorted` | pass   | pass |         |
+
+### largest
+
+The function of the exercise "The largest item", as the lesson shows it: no contract and no invariant yet.
+
+Result: **pass**. It is about loop-practice-1 (proved).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample loop-practice-1, whole and unchanged
+
+| Step                    | Command                         | Should | Did  | It said |
+| ----------------------- | ------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //largest:largest` | pass   | pass |         |
+
+### least-by-hand
+
+The same crate `least`, with the proof by hand of the lesson "Prove min" as the whole proof file.
+
+Result: **pass**. It is about prove-min-1 (built), first-spec-3 (proved), first-spec-2 (proved), prove-min-3 (proved).
+
+- `BUILD.bazel`: the sample prove-min-1, whole and unchanged
+- `proofs/Lib.antt`: the sample prove-min-3, whole and unchanged
+- `specs/Lib.antt`: the sample first-spec-2, whole and unchanged
+- `src/lib.rt`: the sample first-spec-3, whole and unchanged
+
+| Step                    | Command                             | Should | Did  | It said |
+| ----------------------- | ----------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //least-by-hand:least` | pass   | pass |         |
+
+### least-default-tactic
+
+The crate `least` of the lessons "Write your first spec" and "Prove min": the code, the spec and the Bazel file as the lessons show them, and the one line that asks for the default tactic as the whole proof file.
+
+Result: **pass**. It is about prove-min-1 (built), first-spec-3 (proved), first-spec-2 (proved), prove-min-2 (proved).
+
+- `BUILD.bazel`: the sample prove-min-1, whole and unchanged
+- `proofs/Lib.antt`: the sample prove-min-2, whole and unchanged
+- `specs/Lib.antt`: the sample first-spec-2, whole and unchanged
+- `src/lib.rt`: the sample first-spec-3, whole and unchanged
+
+| Step                    | Command                                    | Should | Did  | It said |
+| ----------------------- | ------------------------------------------ | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //least-default-tactic:least` | pass   | pass |         |
+
+### least-swapped
+
+What the lesson "Prove min" tells the reader to try: the crate `least` with the two branches of min swapped, so that it gives the larger number. The build has to fail, with the goal `returns` open. The files are written out here, because the body is not the lesson's.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                             | Should | Did  | It said                                                                                                                                                                                |
+| ----------------------- | ----------------------------------- | ------ | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //least-swapped:least` | fail   | fail | `error: 'min' has goals that its tactic doesn't prove`<br>`goal returns, line 5 : ⟦result ≡ specs.smaller x y⟧ where x = args.x, y = args.y, result = if-x-y.value`<br>`found 1 error` |
+
+### pattern-any-some
+
+The trap of the lessons "Propositions" and "Contracts that mislead": a plain name in a pattern. Both functions return Some(3), LIMIT is 10, and the lessons say that Rattle accepts it without a warning.
+
+Result: **pass**. It is about misleading-1 (proved in context), propositions-2 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around misleading-1 and propositions-2
+
+| Step                    | Command                               | Should | Did  | It said |
+| ----------------------- | ------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //pattern-any-some:pick` | pass   | pass |         |
+
+### pattern-equation
+
+The clause that the lesson "Propositions" gives in its place, on a function that does return the constant.
+
+Result: **pass**. It is about propositions-3 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around propositions-3
+
+| Step                    | Command                               | Should | Did  | It said |
+| ----------------------- | ------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //pattern-equation:pick` | pass   | pass |         |
+
+### pattern-equation-other
+
+The same clause on a function that returns Some(3). The build has to fail, which is what tells the equation from the pattern. The file is written out here.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                     | Should | Did  | It said                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------- | ------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //pattern-equation-other:pick` | fail   | fail | `error: 'pick' has goals that its tactic doesn't prove`<br>`goal returns, line 6 : ⟦result ≡ Some types.LIMIT⟧ where result = option-Option-make-Some ℕ 3`<br>`found 1 error` |
 
 ### rust-borrowing
 
@@ -157,3 +596,185 @@ Result: **pass**. It is about rust-practice-2 (runs as Rust), rust-practice-3 (p
 | ------------------ | ----------------------------------------- | ------ | ---- | ------- |
 | Compilation        | `rustc --edition 2021 -o program main.rs` | pass   | pass |         |
 | Run of the program | `./program`                               | pass   | pass |         |
+
+### share-two-goals
+
+The function of the exercise "Count the goals". The lesson says that two goals stay open: the division needs people to be other than 0, and the sum has to fit in a u32.
+
+Result: **pass**. It is about every-plus-2 (refused).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: the sample every-plus-2, whole and unchanged
+
+| Step                    | Command                               | Should | Did  | It said                                                                                                                                                                                                                         |
+| ----------------------- | ------------------------------------- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //share-two-goals:share` | fail   | fail | `error: 'share' has goals that its tactic doesn't prove`<br>`goal nonzero_div-result, line 2 : 0 < args.people`<br>`goal overflow_add-result, line 2 : ((args.total / args.people) + args.bonus) < (2 ^ 32)`<br>`found 1 error` |
+
+### share-with-nobody
+
+The contract of the exercise "Spot the problem", on a body that gives 0 when there is nobody to share with. The lesson says that the contract asks for exactly that.
+
+Result: **pass**. It is about misleading-2 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around misleading-2
+
+| Step                    | Command                                 | Should | Did  | It said |
+| ----------------------- | --------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //share-with-nobody:share` | pass   | pass |         |
+
+### sift
+
+The whole crate of Rattle's skills/rattle/SKILL.md, which the final project of the course is built on. The proof file is the one that the lesson shows, with the block of imports that SKILL.md says to paste where the comment stands.
+
+Result: **pass**. It is about capstone-proof-1 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Invariants.antt`: written for this case
+- `proofs/Lib.antt`: text of this repository around capstone-proof-1
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                   | Should | Did  | It said |
+| ----------------------- | ------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //sift:sift` | pass   | pass |         |
+
+### sift-below-append
+
+The same crate with the lemma of the lesson "Lemmas by induction" above the default tactic, and the line of the lesson that adds it to the set.
+
+Result: **pass**. It is about induction-1 (proved in context), induction-2 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Invariants.antt`: written for this case
+- `proofs/Lib.antt`: text of this repository around induction-1 and induction-2
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                | Should | Did  | It said |
+| ----------------------- | -------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //sift-below-append:sift` | pass   | pass |         |
+
+### sift-count-small
+
+The same crate with the third function of the exercise "Extend the crate", and an invariant for its loop as the lesson describes it: the count so far plus the length of below for what is left is the final answer, and the count plus the number of items left is at most the length of the list.
+
+Result: **pass**. It is about capstone-proof-2 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Invariants.antt`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around capstone-proof-2
+
+| Step                    | Command                               | Should | Did  | It said |
+| ----------------------- | ------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //sift-count-small:sift` | pass   | pass |         |
+
+### sift-keeps-equal
+
+The first change of "Now break it" in the lesson "The proofs": x < limit becomes x <= limit. The lesson says that small then has an open goal.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Invariants.antt`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                               | Should | Did  | It said                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------- | ------------------------------------- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Refusal that was wanted | `bazel build //sift-keeps-equal:sift` | fail   | fail | `error: 'small' has goals that its tactic doesn't prove`<br>`goal loop-x-preserved, line 10 : small.loop-x { this-call = this-call; args = args; items = args.items; limit = args.limit; kept = if-x-limit.kept; x-iterator = borrow-next.new; kept-initial = new-kept.result; x-iterator-initial = into_iter.result; target = target; }`<br>`found 1 error` |
+
+### sift-one-goal-left
+
+The crate of the final project without the answer for the clause `miss`. The lesson "The proofs" says that the default tactic does everything but that one goal.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Invariants.antt`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                 | Should | Did  | It said                                                                                                                                                                                                                                                     |
+| ----------------------- | --------------------------------------- | ------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //sift-one-goal-left:sift` | fail   | fail | `error: 'find' has goals that its tactic doesn't prove`<br>`goal returns-clause-miss, line 30 : ⟦result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key⟧ where items = args.items, key = args.key, result = option-Option-make-None ℕ`<br>`found 1 error` |
+
+### sift-skips-positions
+
+The second change of "Now break it": i += 1 becomes i += 2. The lesson says that find then has an open goal, the one about the invariant.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Invariants.antt`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                   | Should | Did  | It said                                                                                                                                                                                                                                                |
+| ----------------------- | ----------------------------------------- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Refusal that was wanted | `bazel build //sift-skips-positions:sift` | fail   | fail | `error: 'find' has goals that its tactic doesn't prove`<br>`goal loop-i-preserved, line 24 : find.loop-i { this-call = this-call; args = args; items = args.items; key = args.key; i = i.result; i-initial = 0; target = target; }`<br>`found 1 error` |
+
+### sift-without-miss
+
+The third change of "Now break it": find loses its clause `miss` and returns None at once, and the proofs lose what they say about find. The lesson says that it passes.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Invariants.antt`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                | Should | Did  | It said |
+| ----------------------- | -------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //sift-without-miss:sift` | pass   | pass |         |
+
+### take-first
+
+The contract of the exercise "Take from the front", on a body that removes the first item with Vec::remove.
+
+Result: **pass**. It is about mut-contracts-3 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around mut-contracts-3
+
+| Step                    | Command                               | Should | Did  | It said |
+| ----------------------- | ------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //take-first:take_first` | pass   | pass |         |
+
+### three-propositions
+
+The three answers of the exercise "Translate to AnTT", each as the requires of a function that has what it names. It shows that Rattle reads each as a statement.
+
+Result: **pass**. It is about propositions-4 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around propositions-4
+
+| Step                    | Command                                       | Should | Did  | It said |
+| ----------------------- | --------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //three-propositions:statements` | pass   | pass |         |
+
+### withdraw-below-zero
+
+The contract of the lesson "How Rattle values look in a contract" that subtracts, with a body that gives 0 when the amount is larger than the balance. The lesson says that the contract promises 0 then.
+
+Result: **pass**. It is about values-in-clauses-1 (proved in context).
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: text of this repository around values-in-clauses-1
+
+| Step                    | Command                                      | Should | Did  | It said |
+| ----------------------- | -------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //withdraw-below-zero:withdraw` | pass   | pass |         |

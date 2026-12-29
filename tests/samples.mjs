@@ -323,12 +323,13 @@ for (const lang of courseLanguages()) {
   );
 }
 
-// The records name no person and no machine, and the report is the one that belongs to the results
+// The records name no person and no machine, and the report is the one that belongs to the results.
+// /home/you/ is the folder that the lesson "A new project" itself uses as its example, so it may stand there.
 const folder = path.join(ROOT, 'verification');
 const read = (name) => fs.readFileSync(path.join(folder, name), 'utf8');
 const recorded = JSON.parse(read('results.json'));
 for (const name of ['results.json', 'provenance.json', 'REPORT.md']) {
-  const own = read(name).match(/\/home\/|\/Users\/|\/mnt\/|(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)|@[\w-]+\.[a-z]/);
+  const own = read(name).match(/\/home\/(?!you\/)|\/Users\/|\/mnt\/|(?<![A-Za-z])[A-Za-z]:[\\/](?!\/)|@[\w-]+\.[a-z]/);
   is(`${name} has no path or address of somebody's machine`, !own, own?.[0]);
 }
 is(
