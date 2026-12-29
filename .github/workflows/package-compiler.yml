@@ -1,0 +1,158 @@
+# Packs the compiler that "Build the compiler" built, so that people can download it: the two programs, the record of
+# their build, and the licence and notice of every part of Rattle's source. Then it uses the pack as a reader would:
+# it unpacks it in an empty folder, follows the pack's own README.txt and runs the first command of Rattle's README.
+#
+# It saves the pack as the artifact compiler-release. It publishes nothing: a release is made by hand, from that
+# artifact, with the words of .github/compiler-release/NOTES.md.
+name: Pack the compiler
+
+on:
+  push:
+    branches: [ci/verify-samples]
+    paths:
+      - .github/workflows/package-compiler.yml
+      - .github/compiler-release/**
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: pack
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The number of the run of "Build the compiler" that built the compiler.
+  COMPILER_RUN: '52426530934'
+  # Rattle asks for 16 GiB of memory, which is all that a runner has. So it gets swap: this many GB, if the disk has the room.
+  SWAP: 16
+
+jobs:
+  pack:
+    name: Pack the compiler and try the pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: rattlify
+
+      - name: Which commit of Rattle is the course about?
+        id: rattle
+        working-directory: rattlify
+        run: |
+          revision=$(sed -n "s/^export const VERSION = '\([0-9a-f]\{40\}\)';$/\1/p" src/learn/build.mjs)
+          [ "$revision" ] || { echo "src/learn/build.mjs names no commit."; exit 1; }
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "NAME=rattle-${revision:0:7}-x86_64-linux" >> "$GITHUB_ENV"
+
+      - name: Rattle's source
+        uses: actions/checkout@v7
+        with:
+          repository: anthropics/rattle
+          ref: ${{ steps.rattle.outputs.revision }}
+          path: source
+          persist-credentials: false
+
+      - name: Fetch the compiler that was built from that source
+        uses: actions/download-artifact@v8
+        with:
+          name: rattle-compiler
+          run-id: ${{ env.COMPILER_RUN }}
+          github-token: ${{ github.token }}
+          path: compiler
+
+      - name: It is the compiler whose build the repository has on record
+        run: |
+          diff compiler/RECORD.txt rattlify/verification/compiler/RECORD.txt
+          grep -q "^source: .* at ${{ steps.rattle.outputs.revision }}$" compiler/RECORD.txt ||
+            { echo "That compiler was built from another commit."; exit 1; }
+          echo "$(sed -n 's/^sha256 of rattle: *//p' compiler/RECORD.txt)  compiler/rattle" | sha256sum --check
+          echo "$(sed -n 's/^sha256 of antt: *//p' compiler/RECORD.txt)  compiler/antt" | sha256sum --check
+
+      - name: Pack it
+        run: |
+          mkdir -p "pack/$NAME"
+          install -m 755 compiler/rattle compiler/antt "pack/$NAME/"
+          install -m 644 compiler/RECORD.txt source/LICENSE source/NOTICE "pack/$NAME/"
+          sed "s/@REVISION@/${{ steps.rattle.outputs.revision }}/g" rattlify/.github/compiler-release/README.txt > "pack/$NAME/README.txt"
+          # The licence and the notice of every part of Rattle's source, each under the path that it has there
+          git -C source ls-files -z | grep -z -E '(^|/)(NOTICE|LICENSE|LICENCE|COPYING|COPYRIGHT)[^/]*$' |
+            while IFS= read -r -d '' file; do install -D -m 644 "source/$file" "pack/$NAME/licenses/$file"; done
+          echo "$(find "pack/$NAME/licenses" -type f | wc -l) licences and notices"
+          (cd "pack/$NAME" && sha256sum rattle antt > SHA256SUMS && cat SHA256SUMS)
+          # The same files give the same pack: the names in order, one time for all, nobody's name on them
+          finished=$(sed -n 's/^finished: *//p' compiler/RECORD.txt)
+          tar --directory pack --sort=name --mtime="$finished" --owner=0 --group=0 --numeric-owner \
+            --create --file "$NAME.tar" "$NAME"
+          xz -9 --threads=1 "$NAME.tar"
+          sha256sum "$NAME.tar.xz" | tee SHA256SUMS
+          ls -l "$NAME.tar.xz"
+
+      - name: Bazelisk, under the name bazel
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/bin/bazel" \
+            https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-amd64
+          echo "37c6c243a5a0d2cb6a16a74012c108c47ae9eb5c0455251881e66e7f393a4ce1  $RUNNER_TEMP/bin/bazel" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bin/bazel"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Room on the disk, and swap
+        run: |
+          # Tools that come with the runner and that this check doesn't use.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /opt/ghc /usr/local/.ghcup \
+            /opt/microsoft /opt/google /opt/az /usr/local/share/powershell /usr/local/share/chromium
+          room() { df --output=avail --block-size=1G "$1" 2> /dev/null | tail -n 1 | tr -d ' G' || true; }
+          place=/
+          if [ -d /mnt ] && [ "$(room /mnt)" -gt "$(room /)" ]; then place=/mnt; fi
+          swap=$(($(room $place) - 30))
+          [ $swap -le "$SWAP" ] || swap=$SWAP
+          [ $swap -ge 4 ] || { echo "There are only $(room $place) GB on $place, too few for the swap."; df -h; exit 1; }
+          sudo fallocate --length "${swap}G" "$place/pack.swap"
+          sudo chmod 600 "$place/pack.swap"
+          sudo mkswap "$place/pack.swap" > /dev/null
+          sudo swapon "$place/pack.swap"
+          free -g
+
+      # An empty folder, the pack, and the commands of the pack's README.txt, to the letter. Nothing of the steps above
+      # is used but the file that a reader downloads, and no cache of Bazel: this is the first build of a new machine.
+      - name: Use the pack as a reader would
+        run: |
+          mkdir try
+          cp "$NAME.tar.xz" try/
+          cd try
+          tar -xJf "$NAME.tar.xz"
+          cd "$NAME"
+          cat README.txt
+
+          git clone --quiet https://github.com/anthropics/rattle ../rattle
+          git -C ../rattle checkout --quiet ${{ steps.rattle.outputs.revision }}
+          sha256sum --check SHA256SUMS
+          install -D rattle ../rattle/rattle/build/rattle
+          install -D antt ../rattle/rattle/build/cargo/release/antt
+
+          cd ../rattle/rattle
+          status=0
+          began=$(date +%s)
+          said=$(echo hello | timeout 100m bazel run //tests/programs/cat 2> "$GITHUB_WORKSPACE/cat.log") || status=$?
+          tail -n 25 "$GITHUB_WORKSPACE/cat.log"
+          echo "It printed \"$said\" with status $status after $((($(date +%s) - began) / 60)) minutes."
+          [ "$said" = hello ] && [ $status = 0 ]
+
+      - name: Save the pack
+        uses: actions/upload-artifact@v7
+        with:
+          name: compiler-release
+          path: |
+            ${{ env.NAME }}.tar.xz
+            SHA256SUMS
+            cat.log
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
