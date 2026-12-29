@@ -251,8 +251,10 @@ const results = {
   cases,
 };
 
-// Nothing of this machine belongs in a file that is published
-const text = JSON.stringify(results);
+// Nothing of this machine belongs in a file that is published. A machine can only get in through what a tool said.
+// The rest of the results is the text of the cases, which this repository has already: a case may well name a
+// folder such as tests/runner/ of Rattle, on a machine whose user is called runner.
+const text = JSON.stringify([results.tools, cases.map((run) => run.steps.map((step) => [step.said, step.wrong]))]);
 const { username } = os.userInfo();
 for (const own of [os.homedir(), WORK, HOME, username.length > 2 ? username : undefined])
   if (own && text.includes(own))
