@@ -7,7 +7,13 @@
       "tool": "bazel",
       "args": ["build", "//share-two-goals:share"],
       "expect": "fail",
-      "says": ["goal"]
+      "says": [
+        "^error: `share` has goals that its tactic doesn't prove$",
+        "^    goal nonzero_div-result, line 2 : 0 < args\\.people$",
+        "^    goal overflow_add-result, line 2 : \\(\\(args\\.total / args\\.people\\) \\+ args\\.bonus\\) < \\(2 \\^ 32\\)$",
+        "^found 1 error$"
+      ],
+      "never": ["^    goal (?!(?:nonzero_div-result,|overflow_add-result,))"]
     }
   ]
 }

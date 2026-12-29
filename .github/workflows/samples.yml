@@ -178,23 +178,14 @@ jobs:
             echo "There is no compiler yet. These cases need none: $cases"
             npm run verify:samples -- $cases
           elif [ -n "$DRAFT" ]; then
-            others=$(node --input-type=module -e "
-              import { caseNames } from './scripts/cases.mjs';
-              console.log(caseNames().filter((name) => name !== 'hello-project').join(' '));
-            ")
-            # First as packages of Rattle's own module, which is how Rattle's tests are built.
-            RATTLIFY_VERIFY_INSIDE=1 npm run verify:samples -- $others || echo "::warning::Cases failed inside Rattle's module."
-            # Then the project of the lesson "A new project", which is a module of its own, and one crate with a proof
-            # in such a module.
-            timeout 120m npm run verify:samples -- hello-project || echo "::warning::The project of the lesson failed."
-            timeout 90m npm run verify:samples -- least-default-tactic || echo "::warning::A proof failed in a module outside Rattle."
+            npm run verify:samples || echo "::warning::Some cases failed."
           else
             npm run verify:samples
           fi
 
       - name: What .dev says about the cases that failed
         if: env.COMPILER_RUN != '' && env.DRAFT != ''
-        working-directory: rattle/rattle
+        working-directory: ${{ runner.temp }}/verify
         run: |
           mkdir -p "$GITHUB_WORKSPACE/results/logs"
           failed=$(node -e "
@@ -202,12 +193,11 @@ jobs:
             console.log(results.cases.filter((run) => run.result !== 'pass').map((run) => run.case).join(' '));
           ")
           for name in $failed; do
-            build=rattlify-verify/$name/BUILD.bazel
-            [ -e "$build" ] || continue
-            target=$(sed -n 's/.*name = "\([a-z_]*\)".*/\1/p' "$build" | head -n 1)
+            [ -e "$name/BUILD.bazel" ] || continue
+            target=$(sed -n 's/.*name = "\([a-z_]*\)".*/\1/p' "$name/BUILD.bazel" | head -n 1)
             log="$GITHUB_WORKSPACE/results/logs/dev-$name.log"
             echo "== $name: $target.dev"
-            timeout 15m "$BAZEL" run "//rattlify-verify/$name:$target.dev" > "$log" 2>&1 || echo "status $?" >> "$log"
+            timeout 15m "$BAZEL" run "//$name:$target.dev" > "$log" 2>&1 || echo "status $?" >> "$log"
             grep -E '^error|^    goal' "$log" | head -n 30 || true
           done
 
@@ -221,12 +211,9 @@ jobs:
         run: |
           mkdir -p results/logs
           cp rattlify/verification/results.json rattlify/verification/REPORT.md results/
-          for log in rattle/rattle/rattlify-verify/*/steps.log "$RUNNER_TEMP"/verify/*/steps.log; do
+          for log in "$RUNNER_TEMP"/verify/*/steps.log; do
             [ -e "$log" ] || continue
-            place=$(dirname "$log")
-            kind=inside
-            [ "${place#"$RUNNER_TEMP"}" = "$place" ] || kind=outside
-            cp "$log" "results/logs/$kind-$(basename "$place").log"
+            cp "$log" "results/logs/$(basename "$(dirname "$log")").log"
           done
           cat rattlify/verification/REPORT.md >> "$GITHUB_STEP_SUMMARY"
 

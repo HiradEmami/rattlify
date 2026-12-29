@@ -27,14 +27,8 @@ import { samplesOf } from './samples.mjs';
 const FOLDER = path.join(ROOT, 'verification');
 const RESULTS = path.join(FOLDER, 'results.json');
 const REPORT = path.join(FOLDER, 'REPORT.md');
+const WORK = path.resolve(process.env.RATTLIFY_VERIFY_WORK || path.join(os.tmpdir(), 'rattlify-verify'));
 const HOME = process.env.RATTLE_HOME && path.resolve(process.env.RATTLE_HOME);
-// With RATTLIFY_VERIFY_INSIDE the cases are packages of Rattle's own module, in a folder there that Git doesn't
-// track. Then Bazel builds them with Rattle's own settings, as it builds Rattle's tests.
-const INSIDE = process.env.RATTLIFY_VERIFY_INSIDE ? 'rattlify-verify' : '';
-if (INSIDE && !HOME) throw new Error('RATTLIFY_VERIFY_INSIDE needs RATTLE_HOME.');
-const WORK = INSIDE
-  ? path.join(HOME, 'rattle', INSIDE)
-  : path.resolve(process.env.RATTLIFY_VERIFY_WORK || path.join(os.tmpdir(), 'rattlify-verify'));
 
 const fail = (message) => {
   console.error(message);
@@ -64,7 +58,6 @@ function rattleHome() {
 // with a BUILD.bazel are packages of one such project, so that the logic and the library are checked once for all.
 function bazelProject() {
   const rattle = path.join(rattleHome(), 'rattle');
-  if (INSIDE) return;
   fs.writeFileSync(
     path.join(WORK, 'MODULE.bazel'),
     `bazel_dep(name = "rattle")\nlocal_path_override(module_name = "rattle", path = ${JSON.stringify(rattle)})\n`,
@@ -131,11 +124,7 @@ function tidy(text, folder) {
 function runStep(step, folder, samples, replace) {
   const own = step.tool.startsWith('./');
   const program = own ? path.join(folder, step.tool) : tool(step.tool).program;
-  // A case names its targets from the top of its project. Inside Rattle's module that top is one folder further down.
-  const below = (arg) =>
-    INSIDE && step.tool === 'bazel' && arg.startsWith('//') ? `//${INSIDE}/${arg.slice(2)}` : arg;
-  const ownProject = fs.existsSync(path.join(folder, 'MODULE.bazel'));
-  const args = (step.args ?? []).map(placed).map((arg) => (ownProject ? arg : below(arg)));
+  const args = (step.args ?? []).map(placed);
   const run = spawnSync(program, args, { cwd: folder, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   if (run.error) fail(`${step.tool} could not be started: ${run.error.message}`);
   const output = tidy(`${run.stdout}\n${run.stderr}`, folder);
