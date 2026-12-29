@@ -13,26 +13,31 @@ This file is written by `npm run verify:samples`. Don’t edit it by hand: run t
 
 ## In short
 
-54 cases ran, and 54 passed.
+73 cases ran, and 73 passed.
 
 | What the steps were     | Steps that passed |
 | ----------------------- | ----------------- |
 | Compilation             | 5                 |
-| Compilation with proofs | 31                |
+| Compilation with proofs | 48                |
 | Run of the program      | 7                 |
 | Refusal that was wanted | 15                |
+| Test of Rattle’s own    | 10                |
 
-The course has 120 code panels. 68 are excerpts of Rattle’s repository, which [provenance.json](provenance.json) compares with the files they name. 41 were written for the course and carry a label. The other 11 are terminal commands, output and pictures in text. This is what the runs showed:
+The course has 120 code panels. 68 are excerpts of Rattle’s repository, which [provenance.json](provenance.json) compares with the files they name. 34 of those are cut from crates and tests of Rattle’s own, and a run built or ran each of those where it stands in the repository. 41 were written for the course and carry a label. The other 11 are terminal commands, output and pictures in text. This is what the runs showed:
 
 | What a run showed                                   | Samples |
 | --------------------------------------------------- | ------- |
+| proved in its own crate                             | 17      |
 | proved in context                                   | 15      |
 | proved                                              | 14      |
+| proved and run in its own program                   | 12      |
 | runs as Rust                                        | 5       |
 | built                                               | 4       |
 | checked by AnTT in context                          | 4       |
+| printed by the compiler in its own test             | 4       |
 | printed by the program                              | 4       |
 | refused                                             | 3       |
+| printed by its own program                          | 1       |
 | refused by Rust                                     | 1       |
 | nothing: a sample of the course that no run checked | 0       |
 
@@ -40,58 +45,90 @@ The course has 120 code panels. 68 are excerpts of Rattle’s repository, which 
 
 Every sample that was written for the course, and every other panel that a run looked at.
 
-| Sample              | Kind   | Label in the lesson | What a run showed          | Case                                                                           |
-| ------------------- | ------ | ------------------- | -------------------------- | ------------------------------------------------------------------------------ |
-| new-project-2       | bazel  | not compiled        | built                      | [hello-project](#hello-project)                                                |
-| new-project-3       | bazel  | not compiled        | built                      | [hello-project](#hello-project)                                                |
-| new-project-4       | rattle |                     | built                      | [hello-project](#hello-project)                                                |
-| rust-basics-1       | rust   | runs as Rust        | runs as Rust               | [rust-grade](#rust-grade)                                                      |
-| rust-basics-2       | output |                     | printed by the program     | [rust-grade](#rust-grade)                                                      |
-| rust-basics-3       | rust   | runs as Rust        | runs as Rust               | [rust-shapes](#rust-shapes)                                                    |
-| rust-basics-4       | output |                     | printed by the program     | [rust-shapes](#rust-shapes)                                                    |
-| ownership-1         | rust   | Rust refuses it     | refused by Rust            | [rust-moved-value](#rust-moved-value)                                          |
-| ownership-2         | rust   | runs as Rust        | runs as Rust               | [rust-borrowing](#rust-borrowing)                                              |
-| ownership-3         | output |                     | printed by the program     | [rust-borrowing](#rust-borrowing)                                              |
-| rust-practice-1     | rust   | runs as Rust        | runs as Rust               | [rust-total](#rust-total)                                                      |
-| rust-practice-2     | rust   | runs as Rust        | runs as Rust               | [rust-total-checked](#rust-total-checked)                                      |
-| rust-practice-3     | output |                     | printed by the program     | [rust-total-checked](#rust-total-checked)                                      |
-| ensures-1           | rattle | not compiled        | proved                     | [add-ten](#add-ten)                                                            |
-| old-new-now-2       | rattle | not compiled        | proved in context          | [clear-count-only](#clear-count-only)                                          |
-| old-new-now-3       | rattle | not compiled        | proved in context          | [clear-both-clauses](#clear-both-clauses)                                      |
-| marks-1             | rattle | not compiled        | proved                     | [answer-program](#answer-program)                                              |
-| weak-contracts-1    | rattle | not compiled        | proved in context          | [find-lazy](#find-lazy)                                                        |
-| weak-contracts-2    | rattle | not compiled        | proved in context          | [find-lazy](#find-lazy)                                                        |
-| weak-contracts-4    | rattle | not compiled        | proved                     | [accept-order](#accept-order)                                                  |
-| antt-basics-1       | antt   | not compiled        | checked by AnTT in context | [antt-functions](#antt-functions)                                              |
-| values-in-clauses-1 | rattle | not compiled        | proved in context          | [withdraw-below-zero](#withdraw-below-zero)                                    |
-| values-in-clauses-2 | rattle | not compiled        | proved                     | [is-small](#is-small)                                                          |
-| first-spec-2        | antt   | not compiled        | proved, proved             | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
-| first-spec-3        | rattle | not compiled        | proved, proved             | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
-| lists-recursion-3   | antt   | not compiled        | checked by AnTT in context | [antt-sum](#antt-sum)                                                          |
-| propositions-2      | antt   | not compiled        | proved in context          | [pattern-any-some](#pattern-any-some)                                          |
-| propositions-3      | rattle | not compiled        | proved in context          | [pattern-equation](#pattern-equation)                                          |
-| propositions-4      | antt   | not compiled        | proved in context          | [three-propositions](#three-propositions)                                      |
-| prove-min-1         | bazel  | not compiled        | built, built               | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
-| prove-min-2         | antt   | not compiled        | proved                     | [least-default-tactic](#least-default-tactic)                                  |
-| prove-min-3         | antt   | not compiled        | proved                     | [least-by-hand](#least-by-hand)                                                |
-| every-plus-1        | rattle |                     | proved                     | [is-sorted](#is-sorted)                                                        |
-| every-plus-2        | rattle | not compiled        | refused                    | [share-two-goals](#share-two-goals)                                            |
-| three-answers-1     | rattle | not compiled        | refused                    | [add-bonus-plain](#add-bonus-plain)                                            |
-| three-answers-2     | rattle | not compiled        | proved                     | [add-bonus-requires](#add-bonus-requires)                                      |
-| three-answers-3     | rattle | not compiled        | proved                     | [add-bonus-checked](#add-bonus-checked)                                        |
-| three-answers-4     | rattle | not compiled        | proved                     | [add-bonus-wrapping](#add-bonus-wrapping)                                      |
-| average-practice-1  | rattle | not compiled        | proved                     | [average](#average)                                                            |
-| induction-1         | antt   |                     | proved in context          | [sift-below-append](#sift-below-append)                                        |
-| induction-2         | antt   | not compiled        | proved in context          | [sift-below-append](#sift-below-append)                                        |
-| induction-3         | antt   |                     | checked by AnTT in context | [antt-sum](#antt-sum)                                                          |
-| induction-5         | antt   | not compiled        | checked by AnTT in context | [antt-sum](#antt-sum)                                                          |
-| loop-practice-1     | rattle | not compiled        | proved                     | [largest](#largest)                                                            |
-| loop-practice-2     | rattle | not compiled        | refused                    | [digits](#digits)                                                              |
-| mut-contracts-3     | rattle | not compiled        | proved in context          | [take-first](#take-first)                                                      |
-| misleading-1        | rattle | not compiled        | proved in context          | [pattern-any-some](#pattern-any-some)                                          |
-| misleading-2        | rattle | not compiled        | proved in context          | [share-with-nobody](#share-with-nobody)                                        |
-| capstone-proof-1    | antt   |                     | proved in context          | [sift](#sift)                                                                  |
-| capstone-proof-2    | rattle | not compiled        | proved in context          | [sift-count-small](#sift-count-small)                                          |
+| Sample              | Kind   | Label in the lesson | What a run showed                        | Case                                                                           |
+| ------------------- | ------ | ------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
+| first-contract-1    | rattle |                     | proved in its own crate                  | [rattle-separate-a](#rattle-separate-a)                                        |
+| first-contract-2    | antt   |                     | proved in its own crate                  | [rattle-separate-a](#rattle-separate-a)                                        |
+| new-project-2       | bazel  | not compiled        | built                                    | [hello-project](#hello-project)                                                |
+| new-project-3       | bazel  | not compiled        | built                                    | [hello-project](#hello-project)                                                |
+| new-project-4       | rattle |                     | built, proved and run in its own program | [hello-project](#hello-project), [rattle-hello](#rattle-hello)                 |
+| rust-basics-1       | rust   | runs as Rust        | runs as Rust                             | [rust-grade](#rust-grade)                                                      |
+| rust-basics-2       | output |                     | printed by the program                   | [rust-grade](#rust-grade)                                                      |
+| rust-basics-3       | rust   | runs as Rust        | runs as Rust                             | [rust-shapes](#rust-shapes)                                                    |
+| rust-basics-4       | output |                     | printed by the program                   | [rust-shapes](#rust-shapes)                                                    |
+| ownership-1         | rust   | Rust refuses it     | refused by Rust                          | [rust-moved-value](#rust-moved-value)                                          |
+| ownership-2         | rust   | runs as Rust        | runs as Rust                             | [rust-borrowing](#rust-borrowing)                                              |
+| ownership-3         | output |                     | printed by the program                   | [rust-borrowing](#rust-borrowing)                                              |
+| rust-dialect-1      | rattle |                     | proved and run in its own program        | [rattle-word-frequency](#rattle-word-frequency)                                |
+| bank-program-1      | rattle |                     | proved and run in its own program        | [rattle-bank](#rattle-bank)                                                    |
+| bank-program-2      | rattle |                     | proved and run in its own program        | [rattle-bank](#rattle-bank)                                                    |
+| bank-program-3      | output |                     | printed by its own program               | [rattle-bank](#rattle-bank)                                                    |
+| rust-practice-1     | rust   | runs as Rust        | runs as Rust                             | [rust-total](#rust-total)                                                      |
+| rust-practice-2     | rust   | runs as Rust        | runs as Rust                             | [rust-total-checked](#rust-total-checked)                                      |
+| rust-practice-3     | output |                     | printed by the program                   | [rust-total-checked](#rust-total-checked)                                      |
+| ensures-1           | rattle | not compiled        | proved                                   | [add-ten](#add-ten)                                                            |
+| requires-1          | rattle |                     | proved in its own crate                  | [rattle-elements](#rattle-elements)                                            |
+| old-new-now-1       | rattle |                     | proved in its own crate                  | [rattle-elements](#rattle-elements)                                            |
+| old-new-now-2       | rattle | not compiled        | proved in context                        | [clear-count-only](#clear-count-only)                                          |
+| old-new-now-3       | rattle | not compiled        | proved in context                        | [clear-both-clauses](#clear-both-clauses)                                      |
+| marks-1             | rattle | not compiled        | proved                                   | [answer-program](#answer-program)                                              |
+| more-clauses-1      | rattle |                     | proved in its own crate                  | [rattle-clauses](#rattle-clauses)                                              |
+| more-clauses-2      | rattle |                     | proved in its own crate                  | [rattle-clauses](#rattle-clauses)                                              |
+| more-clauses-3      | rattle |                     | proved in its own crate                  | [rattle-clauses](#rattle-clauses)                                              |
+| weak-contracts-1    | rattle | not compiled        | proved in context                        | [find-lazy](#find-lazy)                                                        |
+| weak-contracts-2    | rattle | not compiled        | proved in context                        | [find-lazy](#find-lazy)                                                        |
+| weak-contracts-4    | rattle | not compiled        | proved                                   | [accept-order](#accept-order)                                                  |
+| antt-basics-1       | antt   | not compiled        | checked by AnTT in context               | [antt-functions](#antt-functions)                                              |
+| values-in-clauses-1 | rattle | not compiled        | proved in context                        | [withdraw-below-zero](#withdraw-below-zero)                                    |
+| values-in-clauses-2 | rattle | not compiled        | proved                                   | [is-small](#is-small)                                                          |
+| first-spec-1        | antt   |                     | proved in its own crate                  | [rattle-separate-a](#rattle-separate-a)                                        |
+| first-spec-2        | antt   | not compiled        | proved, proved                           | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
+| first-spec-3        | rattle | not compiled        | proved, proved                           | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
+| lists-recursion-3   | antt   | not compiled        | checked by AnTT in context               | [antt-sum](#antt-sum)                                                          |
+| propositions-2      | antt   | not compiled        | proved in context                        | [pattern-any-some](#pattern-any-some)                                          |
+| propositions-3      | rattle | not compiled        | proved in context                        | [pattern-equation](#pattern-equation)                                          |
+| propositions-4      | antt   | not compiled        | proved in context                        | [three-propositions](#three-propositions)                                      |
+| prove-macro-1       | rattle |                     | proved in its own crate                  | [rattle-claims](#rattle-claims)                                                |
+| prove-macro-2       | antt   |                     | proved in its own crate                  | [rattle-claims](#rattle-claims)                                                |
+| prove-min-1         | bazel  | not compiled        | built, built                             | [least-by-hand](#least-by-hand), [least-default-tactic](#least-default-tactic) |
+| prove-min-2         | antt   | not compiled        | proved                                   | [least-default-tactic](#least-default-tactic)                                  |
+| prove-min-3         | antt   | not compiled        | proved                                   | [least-by-hand](#least-by-hand)                                                |
+| every-plus-1        | rattle |                     | proved, proved in its own crate          | [is-sorted](#is-sorted), [rattle-counters](#rattle-counters)                   |
+| every-plus-2        | rattle | not compiled        | refused                                  | [share-two-goals](#share-two-goals)                                            |
+| three-answers-1     | rattle | not compiled        | refused                                  | [add-bonus-plain](#add-bonus-plain)                                            |
+| three-answers-2     | rattle | not compiled        | proved                                   | [add-bonus-requires](#add-bonus-requires)                                      |
+| three-answers-3     | rattle | not compiled        | proved                                   | [add-bonus-checked](#add-bonus-checked)                                        |
+| three-answers-4     | rattle | not compiled        | proved                                   | [add-bonus-wrapping](#add-bonus-wrapping)                                      |
+| average-practice-1  | rattle | not compiled        | proved                                   | [average](#average)                                                            |
+| induction-1         | antt   |                     | proved in context                        | [sift-below-append](#sift-below-append)                                        |
+| induction-2         | antt   | not compiled        | proved in context                        | [sift-below-append](#sift-below-append)                                        |
+| induction-3         | antt   |                     | checked by AnTT in context               | [antt-sum](#antt-sum)                                                          |
+| induction-5         | antt   | not compiled        | checked by AnTT in context               | [antt-sum](#antt-sum)                                                          |
+| loop-practice-1     | rattle | not compiled        | proved                                   | [largest](#largest)                                                            |
+| loop-practice-2     | rattle | not compiled        | refused                                  | [digits](#digits)                                                              |
+| linear-types-1      | error  |                     | printed by the compiler in its own test  | [rattle-errors-bodies](#rattle-errors-bodies)                                  |
+| consuming-1         | rattle |                     | proved and run in its own program        | [rattle-linear](#rattle-linear)                                                |
+| consuming-2         | rattle |                     | proved and run in its own program        | [rattle-linear](#rattle-linear)                                                |
+| consuming-3         | rattle |                     | proved and run in its own program        | [rattle-linear](#rattle-linear)                                                |
+| mut-contracts-2     | rattle |                     | proved in its own crate                  | [rattle-slots](#rattle-slots)                                                  |
+| mut-contracts-3     | rattle | not compiled        | proved in context                        | [take-first](#take-first)                                                      |
+| invariants-models-2 | rattle |                     | proved in its own crate                  | [rattle-invariants](#rattle-invariants)                                        |
+| ghost-traits-1      | rattle |                     | proved in its own crate                  | [rattle-cards](#rattle-cards)                                                  |
+| generics-closures-1 | rattle |                     | proved in its own crate                  | [rattle-clauses](#rattle-clauses)                                              |
+| generics-closures-2 | rattle |                     | proved in its own crate                  | [rattle-stack](#rattle-stack)                                                  |
+| io-contracts-1      | rattle |                     | proved and run in its own program        | [rattle-cat](#rattle-cat)                                                      |
+| threads-locks-1     | rattle |                     | proved and run in its own program        | [rattle-counter](#rattle-counter)                                              |
+| threads-locks-2     | rattle |                     | proved and run in its own program        | [rattle-counter](#rattle-counter)                                              |
+| async-cancel-1      | rattle |                     | proved and run in its own program        | [rattle-cancel](#rattle-cancel)                                                |
+| unsafe-code-1       | rattle |                     | proved and run in its own program        | [rattle-operations](#rattle-operations)                                        |
+| read-errors-1       | error  |                     | printed by the compiler in its own test  | [rattle-errors-bodies](#rattle-errors-bodies)                                  |
+| read-errors-2       | error  |                     | printed by the compiler in its own test  | [rattle-errors-rs-contracts](#rattle-errors-rs-contracts)                      |
+| read-errors-3       | error  |                     | printed by the compiler in its own test  | [rattle-errors-bodies](#rattle-errors-bodies)                                  |
+| misleading-1        | rattle | not compiled        | proved in context                        | [pattern-any-some](#pattern-any-some)                                          |
+| misleading-2        | rattle | not compiled        | proved in context                        | [share-with-nobody](#share-with-nobody)                                        |
+| capstone-proof-1    | antt   |                     | proved in context                        | [sift](#sift)                                                                  |
+| capstone-proof-2    | rattle | not compiled        | proved in context                        | [sift-count-small](#sift-count-small)                                          |
+| cheat-sheet-2       | antt   |                     | proved in its own crate                  | [rattle-separate-a](#rattle-separate-a)                                        |
 
 ## Case by case
 
@@ -113,7 +150,7 @@ Result: **pass**. It is about weak-contracts-4 (proved).
 
 The same function after somebody changes <= to <. The lesson says that it still passes. The file is written out here, because the lesson shows only the first form.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -169,7 +206,7 @@ Result: **pass**. It is about three-answers-2 (proved).
 
 The fourth answer of the lesson "Three answers", which the lesson gives in words: add the two u8 as u16. The lesson says that this can't overflow.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -265,7 +302,7 @@ Result: **pass**. It is about average-practice-1 (proved).
 
 What the lesson "Practice: the average" says of the natural body: (a + b) / 2 leaves the goal that a + b doesn't overflow. The file is written out here, because the lesson shows only the body that works.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -279,7 +316,7 @@ Result: **pass**. It is about .
 
 The page "The bridge" says that Rattle counts on correctly with a bigger counter, after proving that the sum fits. Here the counter is a u64, and the function asks its caller for the fact that one more fits.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -293,7 +330,7 @@ Result: **pass**. It is about .
 
 The second mistake of the page "The bridge", for which the page shows no code of Rattle: a counter in a u8 gets one more, and nothing says that it is below 255. The page says that Rattle refuses.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -307,7 +344,7 @@ Result: **pass**. It is about .
 
 The Rattle program of the page "The bridge": the example of Rattle's guide, in the four parts that the page shows (code, promise, meaning, proof), put together as the guide has them. The page says that the program gets made when the code keeps the promise.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -322,7 +359,7 @@ Result: **pass**. It is about .
 
 The third mistake of the page "The bridge": the two answers of max are swapped, so the code picks the smaller number and breaks the promise. The page says that Rattle refuses. The proof is left to the default tactic here, so that the compiler names the goal that stays open.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -337,7 +374,7 @@ Result: **pass**. It is about .
 
 The first mistake of the page "The bridge", for which the page shows no code of Rattle: a function reads the plank with a number that comes from outside, and nothing says that the bridge has that many planks. The page says that Rattle won't build it. The lesson "Every + is a question" says that the goal is named after the list.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -351,7 +388,7 @@ Result: **pass**. It is about .
 
 The same function with the fact that the page asks for: the number is inside the bridge. The page says that Rattle has to prove this before a walker goes to a plank that is there. The clause is the one of the lesson "requires".
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -379,7 +416,7 @@ Result: **pass**. It is about old-new-now-3 (proved in context).
 
 The contract with both clauses and the body that leaves the list full. Now the build has to fail, at the clause `emptied`. The file is written out here, because no lesson shows this function.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -421,7 +458,7 @@ Result: **pass**. It is about loop-practice-2 (refused).
 
 A full answer to the exercise "Halving": the same function with #[total], the measure that the lesson gives (n itself), and an invariant that says why the count fits: count + n is at most start. The files are written out here, because the lesson asks for the measure in words only.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Invariants.antt`: written for this case
@@ -450,7 +487,7 @@ Result: **pass**. It is about weak-contracts-1 (proved in context), weak-contrac
 
 The real contract of find, with both clauses, on the lazy body of the lesson "Weak contracts". The lesson says that the second clause is what stops the lazy body, so the build has to fail at the clause `miss`. The file is written out here.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -553,7 +590,7 @@ Result: **pass**. It is about prove-min-1 (built), first-spec-3 (proved), first-
 
 What the lesson "Prove min" tells the reader to try: the crate `least` with the two branches of min swapped, so that it gives the larger number. The build has to fail, with the goal `returns` open. The files are written out here, because the body is not the lesson's.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -596,7 +633,7 @@ Result: **pass**. It is about propositions-3 (proved in context).
 
 The same clause on a function that returns Some(3). The build has to fail, which is what tells the equation from the pattern. The file is written out here.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Lib.antt`: written for this case
@@ -605,6 +642,242 @@ Result: **pass**. It is about .
 | Step                    | Command                                     | Should | Did  | It said                                                                                                                                                                       |
 | ----------------------- | ------------------------------------------- | ------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Refusal that was wanted | `bazel build //pattern-equation-other:pick` | fail   | fail | `error: 'pick' has goals that its tactic doesn't prove`<br>`goal returns, line 6 : ⟦result ≡ Some types.LIMIT⟧ where result = option-Option-make-Some ℕ 3`<br>`found 1 error` |
+
+### rattle-bank
+
+The program tests/first_programs/bank of Rattle's own, as it stands in Rattle's repository. The course shows three excerpts of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.
+
+Result: **pass**. It is about bank-program-1 (proved and run in its own program), bank-program-2 (proved and run in its own program), bank-program-3 (printed by its own program).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/first_programs/bank/`. No file of this repository is part of it.
+
+| Step                    | Command                                            | Should | Did  | It said |
+| ----------------------- | -------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/first_programs/bank:bank`     | pass   | pass |         |
+| Test of Rattle’s own    | `bazel test //tests/first_programs/bank:bank_test` | pass   | pass |         |
+
+### rattle-cancel
+
+The program tests/programs/cancel of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.
+
+Result: **pass**. It is about async-cancel-1 (proved and run in its own program).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/cancel/`. No file of this repository is part of it.
+
+| Step                    | Command                                          | Should | Did  | It said |
+| ----------------------- | ------------------------------------------------ | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/cancel:cancel`     | pass   | pass |         |
+| Test of Rattle’s own    | `bazel test //tests/programs/cancel:cancel_test` | pass   | pass |         |
+
+### rattle-cards
+
+The crate tests/programs/impl_trait/cards of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about ghost-traits-1 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/impl_trait/cards/`. No file of this repository is part of it.
+
+| Step                    | Command                                               | Should | Did  | It said |
+| ----------------------- | ----------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/impl_trait/cards:cards` | pass   | pass |         |
+
+### rattle-cat
+
+The program tests/programs/cat of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.
+
+Result: **pass**. It is about io-contracts-1 (proved and run in its own program).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/cat/`. No file of this repository is part of it.
+
+| Step                    | Command                                    | Should | Did  | It said |
+| ----------------------- | ------------------------------------------ | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/cat:cat`     | pass   | pass |         |
+| Test of Rattle’s own    | `bazel test //tests/programs/cat:cat_test` | pass   | pass |         |
+
+### rattle-claims
+
+The crate compiler/proving/proof-terms/tests/examples/claims of Rattle's own, as it stands in Rattle's repository. The course shows two excerpts of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about prove-macro-1 (proved in its own crate), prove-macro-2 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/compiler/proving/proof-terms/tests/examples/claims/`. No file of this repository is part of it.
+
+| Step                    | Command                                                                   | Should | Did  | It said |
+| ----------------------- | ------------------------------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //compiler/proving/proof-terms/tests/examples/claims:claims` | pass   | pass |         |
+
+### rattle-clauses
+
+The crate tests/programs/by_hand/clauses of Rattle's own, as it stands in Rattle's repository. The course shows four excerpts of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about more-clauses-1 (proved in its own crate), more-clauses-2 (proved in its own crate), more-clauses-3 (proved in its own crate), generics-closures-1 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/by_hand/clauses/`. No file of this repository is part of it.
+
+| Step                    | Command                                                | Should | Did  | It said |
+| ----------------------- | ------------------------------------------------------ | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/by_hand/clauses:clauses` | pass   | pass |         |
+
+### rattle-counter
+
+The program tests/programs/counter of Rattle's own, as it stands in Rattle's repository. The course shows two excerpts of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.
+
+Result: **pass**. It is about threads-locks-1 (proved and run in its own program), threads-locks-2 (proved and run in its own program).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/counter/`. No file of this repository is part of it.
+
+| Step                    | Command                                            | Should | Did  | It said |
+| ----------------------- | -------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/counter:counter`     | pass   | pass |         |
+| Test of Rattle’s own    | `bazel test //tests/programs/counter:counter_test` | pass   | pass |         |
+
+### rattle-counters
+
+The crate compiler/proving/proof-terms/tests/examples/scalars/counters of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about every-plus-1 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/`. No file of this repository is part of it.
+
+| Step                    | Command                                                                               | Should | Did  | It said |
+| ----------------------- | ------------------------------------------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //compiler/proving/proof-terms/tests/examples/scalars/counters:counters` | pass   | pass |         |
+
+### rattle-elements
+
+The crate compiler/proving/proof-terms/tests/examples/elements of Rattle's own, as it stands in Rattle's repository. The course shows two excerpts of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about requires-1 (proved in its own crate), old-new-now-1 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/compiler/proving/proof-terms/tests/examples/elements/`. No file of this repository is part of it.
+
+| Step                    | Command                                                                       | Should | Did  | It said |
+| ----------------------- | ----------------------------------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //compiler/proving/proof-terms/tests/examples/elements:elements` | pass   | pass |         |
+
+### rattle-errors-bodies
+
+Rattle's own test of the errors in tests/errors/bodies.rt, as it stands in Rattle's repository. The test passes only if the compiler refuses that file and prints exactly the text of tests/errors/bodies.stderr. The course shows three excerpts of that text.
+
+Result: **pass**. It is about linear-types-1 (printed by the compiler in its own test), read-errors-1 (printed by the compiler in its own test), read-errors-3 (printed by the compiler in its own test).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/errors/bodies.rt` and `rattle/tests/errors/bodies.stderr`. No file of this repository is part of it.
+
+| Step                 | Command                                 | Should | Did  | It said |
+| -------------------- | --------------------------------------- | ------ | ---- | ------- |
+| Test of Rattle’s own | `bazel test //tests/errors:bodies_test` | pass   | pass |         |
+
+### rattle-errors-rs-contracts
+
+Rattle's own test of the errors in tests/errors/dialect/rs_contracts.rs, as it stands in Rattle's repository. The test passes only if the compiler refuses that file and prints exactly the text of tests/errors/dialect/rs_contracts.stderr. The course shows one excerpt of that text.
+
+Result: **pass**. It is about read-errors-2 (printed by the compiler in its own test).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/errors/dialect/rs_contracts.rs` and `rattle/tests/errors/dialect/rs_contracts.stderr`. No file of this repository is part of it.
+
+| Step                 | Command                                               | Should | Did  | It said |
+| -------------------- | ----------------------------------------------------- | ------ | ---- | ------- |
+| Test of Rattle’s own | `bazel test //tests/errors:dialect/rs_contracts_test` | pass   | pass |         |
+
+### rattle-hello
+
+The program tests/programs/hello of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.
+
+Result: **pass**. It is about new-project-4 (proved and run in its own program).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/hello/`. No file of this repository is part of it.
+
+| Step                    | Command                                        | Should | Did  | It said |
+| ----------------------- | ---------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/hello:hello`     | pass   | pass |         |
+| Test of Rattle’s own    | `bazel test //tests/programs/hello:hello_test` | pass   | pass |         |
+
+### rattle-invariants
+
+The crate compiler/proving/proof-terms/tests/examples/invariants of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about invariants-models-2 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/compiler/proving/proof-terms/tests/examples/invariants/`. No file of this repository is part of it.
+
+| Step                    | Command                                                                           | Should | Did  | It said |
+| ----------------------- | --------------------------------------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //compiler/proving/proof-terms/tests/examples/invariants:invariants` | pass   | pass |         |
+
+### rattle-linear
+
+The program tests/programs/linear of Rattle's own, as it stands in Rattle's repository. The course shows three excerpts of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.
+
+Result: **pass**. It is about consuming-1 (proved and run in its own program), consuming-2 (proved and run in its own program), consuming-3 (proved and run in its own program).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/linear/`. No file of this repository is part of it.
+
+| Step                    | Command                                          | Should | Did  | It said |
+| ----------------------- | ------------------------------------------------ | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/linear:linear`     | pass   | pass |         |
+| Test of Rattle’s own    | `bazel test //tests/programs/linear:linear_test` | pass   | pass |         |
+
+### rattle-operations
+
+The program tests/programs/operations of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.
+
+Result: **pass**. It is about unsafe-code-1 (proved and run in its own program).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/operations/`. No file of this repository is part of it.
+
+| Step                    | Command                                                  | Should | Did  | It said |
+| ----------------------- | -------------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/operations:operations`     | pass   | pass |         |
+| Test of Rattle’s own    | `bazel test //tests/programs/operations:operations_test` | pass   | pass |         |
+
+### rattle-separate-a
+
+The crate tests/programs/separate/a of Rattle's own, as it stands in Rattle's repository. The course shows four excerpts of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about first-contract-1 (proved in its own crate), first-contract-2 (proved in its own crate), first-spec-1 (proved in its own crate), cheat-sheet-2 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/separate/a/`. No file of this repository is part of it.
+
+| Step                    | Command                                     | Should | Did  | It said |
+| ----------------------- | ------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/separate/a:a` | pass   | pass |         |
+
+### rattle-slots
+
+The crate tests/programs/by_hand/slots of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about mut-contracts-2 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/programs/by_hand/slots/`. No file of this repository is part of it.
+
+| Step                    | Command                                            | Should | Did  | It said |
+| ----------------------- | -------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/programs/by_hand/slots:slots` | pass   | pass |         |
+
+### rattle-stack
+
+The crate tests/runner/stack of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.
+
+Result: **pass**. It is about generics-closures-2 (proved in its own crate).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/runner/stack/`. No file of this repository is part of it.
+
+| Step                    | Command                                  | Should | Did  | It said |
+| ----------------------- | ---------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/runner/stack:stack` | pass   | pass |         |
+
+### rattle-word-frequency
+
+The program tests/first_programs/word_frequency of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.
+
+Result: **pass**. It is about rust-dialect-1 (proved and run in its own program).
+
+It runs in Rattle’s repository as it stands at that commit, on `rattle/tests/first_programs/word_frequency/`. No file of this repository is part of it.
+
+| Step                    | Command                                                                | Should | Did  | It said |
+| ----------------------- | ---------------------------------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //tests/first_programs/word_frequency:word_frequency`     | pass   | pass |         |
+| Test of Rattle’s own    | `bazel test //tests/first_programs/word_frequency:word_frequency_test` | pass   | pass |         |
 
 ### rust-borrowing
 
@@ -763,7 +1036,7 @@ Result: **pass**. It is about capstone-proof-2 (proved in context).
 
 The first change of "Now break it" in the lesson "The proofs": x < limit becomes x <= limit. The lesson says that small then has an open goal.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Invariants.antt`: written for this case
@@ -779,7 +1052,7 @@ Result: **pass**. It is about .
 
 The crate of the final project without the answer for the clause `miss`. The lesson "The proofs" says that the default tactic does everything but that one goal.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Invariants.antt`: written for this case
@@ -795,7 +1068,7 @@ Result: **pass**. It is about .
 
 The second change of "Now break it": i += 1 becomes i += 2. The lesson says that find then has an open goal, the one about the invariant.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Invariants.antt`: written for this case
@@ -811,7 +1084,7 @@ Result: **pass**. It is about .
 
 The third change of "Now break it": find loses its clause `miss` and returns None at once, and the proofs lose what they say about find. The lesson says that it passes.
 
-Result: **pass**. It is about .
+Result: **pass**. It is about no sample: it checks something that the site says in words.
 
 - `BUILD.bazel`: written for this case
 - `proofs/Invariants.antt`: written for this case
