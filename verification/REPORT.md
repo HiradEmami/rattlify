@@ -13,14 +13,14 @@ This file is written by `npm run verify:samples`. Don’t edit it by hand: run t
 
 ## In short
 
-48 cases ran, and 48 passed.
+54 cases ran, and 54 passed.
 
 | What the steps were     | Steps that passed |
 | ----------------------- | ----------------- |
 | Compilation             | 5                 |
-| Compilation with proofs | 28                |
+| Compilation with proofs | 31                |
 | Run of the program      | 7                 |
-| Refusal that was wanted | 12                |
+| Refusal that was wanted | 15                |
 
 The course has 120 code panels. 68 are excerpts of Rattle’s repository, which [provenance.json](provenance.json) compares with the files they name. 41 were written for the course and carry a label. The other 11 are terminal commands, output and pictures in text. This is what the runs showed:
 
@@ -274,6 +274,92 @@ Result: **pass**. It is about .
 | Step                    | Command                                    | Should | Did  | It said                                                                                                                                           |
 | ----------------------- | ------------------------------------------ | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Refusal that was wanted | `bazel build //average-plain-body:average` | fail   | fail | `error: 'average' has goals that its tactic doesn't prove`<br>`goal overflow_add-result, line 5 : (args.a + args.b) < (2 ^ 8)`<br>`found 1 error` |
+
+### bridge-big-counter
+
+The page "The bridge" says that Rattle counts on correctly with a bigger counter, after proving that the sum fits. Here the counter is a u64, and the function asks its caller for the fact that one more fits.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                   | Should | Did  | It said |
+| ----------------------- | ----------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //bridge-big-counter:bridge` | pass   | pass |         |
+
+### bridge-full-counter
+
+The second mistake of the page "The bridge", for which the page shows no code of Rattle: a counter in a u8 gets one more, and nothing says that it is below 255. The page says that Rattle refuses.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                    | Should | Did  | It said                                                                                                                                           |
+| ----------------------- | ------------------------------------------ | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //bridge-full-counter:bridge` | fail   | fail | `error: 'one_more' has goals that its tactic doesn't prove`<br>`goal overflow_add-result, line 2 : (args.count + 1) < (2 ^ 8)`<br>`found 1 error` |
+
+### bridge-max
+
+The Rattle program of the page "The bridge": the example of Rattle's guide, in the four parts that the page shows (code, promise, meaning, proof), put together as the guide has them. The page says that the program gets made when the code keeps the promise.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                      | Should | Did  | It said |
+| ----------------------- | ---------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //bridge-max:a` | pass   | pass |         |
+
+### bridge-max-swapped
+
+The third mistake of the page "The bridge": the two answers of max are swapped, so the code picks the smaller number and breaks the promise. The page says that Rattle refuses. The proof is left to the default tactic here, so that the compiler names the goal that stays open.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `specs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                              | Should | Did  | It said                                                                                                                                                                               |
+| ----------------------- | ------------------------------------ | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //bridge-max-swapped:a` | fail   | fail | `error: 'max' has goals that its tactic doesn't prove`<br>`goal returns, line 5 : ⟦result ≡ specs.larger x y⟧ where x = args.x, y = args.y, result = if-x-y.value`<br>`found 1 error` |
+
+### bridge-missing-plank
+
+The first mistake of the page "The bridge", for which the page shows no code of Rattle: a function reads the plank with a number that comes from outside, and nothing says that the bridge has that many planks. The page says that Rattle won't build it. The lesson "Every + is a question" says that the goal is named after the list.
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                     | Should | Did  | It said                                                                                                                                                 |
+| ----------------------- | ------------------------------------------- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Refusal that was wanted | `bazel build //bridge-missing-plank:bridge` | fail   | fail | `error: 'plank' has goals that its tactic doesn't prove`<br>`goal in_bounds-planks, line 2 : args.number < (length args.planks.now)`<br>`found 1 error` |
+
+### bridge-plank-in-range
+
+The same function with the fact that the page asks for: the number is inside the bridge. The page says that Rattle has to prove this before a walker goes to a plank that is there. The clause is the one of the lesson "requires".
+
+Result: **pass**. It is about .
+
+- `BUILD.bazel`: written for this case
+- `proofs/Lib.antt`: written for this case
+- `src/lib.rt`: written for this case
+
+| Step                    | Command                                      | Should | Did  | It said |
+| ----------------------- | -------------------------------------------- | ------ | ---- | ------- |
+| Compilation with proofs | `bazel build //bridge-plank-in-range:bridge` | pass   | pass |         |
 
 ### clear-both-clauses
 

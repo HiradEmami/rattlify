@@ -317,6 +317,155 @@
       "result": "pass"
     },
     {
+      "case": "bridge-big-counter",
+      "about": "The page \"The bridge\" says that Rattle counts on correctly with a bigger counter, after proving that the sum fits. Here the counter is a u64, and the function asks its caller for the fact that one more fits.",
+      "definition": "f9b950547ec6a0f6bb7efedaeb0a89599c5544d2903fcaa127ce393c33f1b394",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //bridge-big-counter:bridge",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-full-counter",
+      "about": "The second mistake of the page \"The bridge\", for which the page shows no code of Rattle: a counter in a u8 gets one more, and nothing says that it is below 255. The page says that Rattle refuses.",
+      "definition": "0af9402b5dee2ee8ab196c9d8fde3b0f413d3ff8ca5060f8290671b75165366e",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //bridge-full-counter:bridge",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `one_more` has goals that its tactic doesn't prove",
+            "goal overflow_add-result, line 2 : (args.count + 1) < (2 ^ 8)",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-max",
+      "about": "The Rattle program of the page \"The bridge\": the example of Rattle's guide, in the four parts that the page shows (code, promise, meaning, proof), put together as the guide has them. The page says that the program gets made when the code keeps the promise.",
+      "definition": "8f97884a56963fc4fd6bf13830efa6045e6bbb749f221c7cfa9d47e834dd2330",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //bridge-max:a",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-max-swapped",
+      "about": "The third mistake of the page \"The bridge\": the two answers of max are swapped, so the code picks the smaller number and breaks the promise. The page says that Rattle refuses. The proof is left to the default tactic here, so that the compiler names the goal that stays open.",
+      "definition": "601b101e03e05caee75e3c027ecb4a6e286278819549dacbffd92830be20763c",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //bridge-max-swapped:a",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `max` has goals that its tactic doesn't prove",
+            "goal returns, line 5 : ⟦result ≡ specs.larger x y⟧ where x = args.x, y = args.y, result = if-x-y.value",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-missing-plank",
+      "about": "The first mistake of the page \"The bridge\", for which the page shows no code of Rattle: a function reads the plank with a number that comes from outside, and nothing says that the bridge has that many planks. The page says that Rattle won't build it. The lesson \"Every + is a question\" says that the goal is named after the list.",
+      "definition": "4864f92e3ba53ea180a5c8cd5e4b3f66466103485b1c75f8341713470777eb48",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //bridge-missing-plank:bridge",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `plank` has goals that its tactic doesn't prove",
+            "goal in_bounds-planks, line 2 : args.number < (length args.planks.now)",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-plank-in-range",
+      "about": "The same function with the fact that the page asks for: the number is inside the bridge. The page says that Rattle has to prove this before a walker goes to a plank that is there. The clause is the one of the lesson \"requires\".",
+      "definition": "fbc3590152b29d9134497ac41bbe91419a2a44bf896b24c5be7ae11827eb8db7",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //bridge-plank-in-range:bridge",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
       "case": "clear-both-clauses",
       "about": "The same exercise with the second clause, and a body that does empty the list.",
       "definition": "5182e4e088871d501ec865121188cb57d23e405140167d2540b9be21229ea078",
