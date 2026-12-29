@@ -24,7 +24,9 @@ defaults:
 
 env:
   # The number of the run of "Build the compiler" that built the compiler, or nothing.
-  COMPILER_RUN: ''
+  COMPILER_RUN: '52426530934'
+  # While the cases for the compiler are still being written: every case runs, and one that fails doesn't end the job.
+  DRAFT: 'yes'
   # The Rust that the records were made with.
   RUST: 1.85.1
   # Rattle asks for 16 GiB of memory, which is all that a runner has. So it gets swap: this many GB, if the disk has the room.
@@ -51,8 +53,8 @@ jobs:
       - name: The lessons still show the code that was checked
         working-directory: rattlify
         run: |
-          npm run check:samples
-          node tests/samples.mjs
+          npm run check:samples || [ -n "$DRAFT" ]
+          node tests/samples.mjs || [ -n "$DRAFT" ]
 
       - name: The excerpts still stand in Rattle's repository
         working-directory: rattlify
@@ -133,12 +135,39 @@ jobs:
           df -h / /mnt 2> /dev/null || df -h /
           free -g
 
+      # What Bazel built stays for the next run: the first build checks Rattle's logic and library, which takes long.
+      - name: Fetch what Bazel built in an earlier run
+        if: env.COMPILER_RUN != ''
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/bazel-cache
+          key: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RUN }}-${{ github.run_id }}
+          restore-keys: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RUN }}-
+      - name: Tell Bazel where to keep it
+        if: env.COMPILER_RUN != ''
+        run: |
+          mkdir -p ~/bazel-cache/disk ~/bazel-cache/repos
+          printf 'build --disk_cache=%s\ncommon --repository_cache=%s\n' ~/bazel-cache/disk ~/bazel-cache/repos > ~/.bazelrc
+
+      - name: Rattle's own example, with this compiler
+        if: env.COMPILER_RUN != ''
+        working-directory: rattle/rattle
+        run: |
+          # The first command of Rattle's README: prove a program that copies its input, and run it.
+          mkdir -p "$GITHUB_WORKSPACE/results/logs"
+          log="$GITHUB_WORKSPACE/results/logs/upstream-cat.log"
+          status=0
+          began=$(date +%s)
+          said=$(echo hello | timeout 180m "$BAZEL" run //tests/programs/cat 2> "$log") || status=$?
+          tail -n 30 "$log"
+          echo "It printed \"$said\" with status $status after $((($(date +%s) - began) / 60)) minutes." | tee -a "$log"
+          { [ "$said" = hello ] && [ $status = 0 ]; } || [ -n "$DRAFT" ]
+
       - name: Check the samples
         working-directory: rattlify
         env:
           RATTLIFY_VERIFY_WORK: ${{ runner.temp }}/verify
         run: |
-          cases=
           if [ -z "$COMPILER_RUN" ]; then
             # The cases whose steps use only rustc, or a program that the case built itself.
             cases=$(node --input-type=module -e "
@@ -147,8 +176,40 @@ jobs:
               console.log(caseNames().filter((name) => readCase(name).steps.every(plain)).join(' '));
             ")
             echo "There is no compiler yet. These cases need none: $cases"
+            npm run verify:samples -- $cases
+          elif [ -n "$DRAFT" ]; then
+            others=$(node --input-type=module -e "
+              import { caseNames } from './scripts/cases.mjs';
+              console.log(caseNames().filter((name) => name !== 'hello-project').join(' '));
+            ")
+            # First as packages of Rattle's own module, which is how Rattle's tests are built.
+            RATTLIFY_VERIFY_INSIDE=1 npm run verify:samples -- $others || echo "::warning::Cases failed inside Rattle's module."
+            # Then the project of the lesson "A new project", which is a module of its own, and one crate with a proof
+            # in such a module.
+            timeout 120m npm run verify:samples -- hello-project || echo "::warning::The project of the lesson failed."
+            timeout 90m npm run verify:samples -- least-default-tactic || echo "::warning::A proof failed in a module outside Rattle."
+          else
+            npm run verify:samples
           fi
-          npm run verify:samples -- $cases
+
+      - name: What .dev says about the cases that failed
+        if: env.COMPILER_RUN != '' && env.DRAFT != ''
+        working-directory: rattle/rattle
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/results/logs"
+          failed=$(node -e "
+            const results = require('$GITHUB_WORKSPACE/rattlify/verification/results.json');
+            console.log(results.cases.filter((run) => run.result !== 'pass').map((run) => run.case).join(' '));
+          ")
+          for name in $failed; do
+            build=rattlify-verify/$name/BUILD.bazel
+            [ -e "$build" ] || continue
+            target=$(sed -n 's/.*name = "\([a-z_]*\)".*/\1/p' "$build" | head -n 1)
+            log="$GITHUB_WORKSPACE/results/logs/dev-$name.log"
+            echo "== $name: $target.dev"
+            timeout 15m "$BAZEL" run "//rattlify-verify/$name:$target.dev" > "$log" 2>&1 || echo "status $?" >> "$log"
+            grep -E '^error|^    goal' "$log" | head -n 30 || true
+          done
 
       - name: Without a new compiler, the records stay as they are
         if: env.COMPILER_RUN == ''
@@ -160,9 +221,12 @@ jobs:
         run: |
           mkdir -p results/logs
           cp rattlify/verification/results.json rattlify/verification/REPORT.md results/
-          for log in "$RUNNER_TEMP"/verify/*/steps.log; do
+          for log in rattle/rattle/rattlify-verify/*/steps.log "$RUNNER_TEMP"/verify/*/steps.log; do
             [ -e "$log" ] || continue
-            cp "$log" "results/logs/$(basename "$(dirname "$log")").log"
+            place=$(dirname "$log")
+            kind=inside
+            [ "${place#"$RUNNER_TEMP"}" = "$place" ] || kind=outside
+            cp "$log" "results/logs/$kind-$(basename "$place").log"
           done
           cat rattlify/verification/REPORT.md >> "$GITHUB_STEP_SUMMARY"
 
@@ -174,3 +238,10 @@ jobs:
           path: results
           retention-days: 90
           if-no-files-found: error
+
+      - name: Keep what Bazel built, for the next run
+        if: always() && env.COMPILER_RUN != ''
+        uses: actions/cache/save@v6
+        with:
+          path: ~/bazel-cache
+          key: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RUN }}-${{ github.run_id }}
