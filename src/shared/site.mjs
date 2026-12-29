@@ -21,6 +21,11 @@ export const PAGES = {
   start: '',
   game: 'game/',
   puzzles: 'puzzles/',
+  break: 'break/',
+  daily: 'daily/',
+  fix: 'fix/',
+  detective: 'detective/',
+  passport: 'passport/',
   prints: 'prints/',
   bridge: 'bridge/',
 };

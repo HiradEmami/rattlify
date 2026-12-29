@@ -1,0 +1,92 @@
+export default {
+  title: 'Rattle-detective',
+  description: 'Drie verklaringen passen bij de sporen. Voer tests uit om te bewijzen welke fout de oorzaak is.',
+  play: 'Onderzoek starten',
+  cases: 'Dossiers',
+  input: 'Invoer',
+  expected: 'Verwacht',
+  observed: 'Gemeten',
+  choose: 'Kies een test',
+  run: 'Test uitvoeren',
+  theories: 'Je hypotheses',
+  forecast: 'Voorspellingen voor',
+  submit: 'Zaak sluiten',
+  next: 'Volgende zaak',
+  script: {
+    tests: 'Tests',
+    misses: 'Dwaalsporen',
+    logged: 'Al getest',
+    open: 'Er past nog meer dan één verklaring bij het bewijs. Kies invoer waarvoor de voorspellingen verschillen.',
+    conflict: 'Deze test sluit je hypothese uit.',
+    predicted: 'Voorspeld',
+    solvedTitle: 'Zaak opgelost!',
+    finished: 'Alle zes de zaken zijn opgelost!',
+    unknown: 'Onbekende zaak. Hier is de eerste.',
+    files: {
+      bell: {
+        name: 'De stille bel',
+        story: 'De treinbel moet rinkelen bij 4 of meer reizigers. Het bleef stil. Een belsignaal is 1 en stilte is 0.',
+        theories: [
+          'De bel wacht op minstens 6 reizigers.',
+          'Er moeten meer dan 4 reizigers zijn.',
+          'De bel rinkelt alleen bij precies 5 reizigers.',
+        ],
+        hint: 'Probeer het met 5 reizigers en daarna met een grotere groep.',
+        fix: 'De bel sloeg de grenswaarde over. Laat 4 ook meetellen.',
+      },
+      gold: {
+        name: 'Het verdwenen goudklompje',
+        story: 'De weegschaal moest het zwaarste van drie goudklompjes aanwijzen. Ze wees een lichter klompje aan.',
+        theories: [
+          'Ze vergelijkt alleen de eerste twee.',
+          'Ze kiest altijd het eerste.',
+          'Ze kiest altijd het tweede.',
+        ],
+        hint: 'Maak eerst het eerste klompje zwaarder en daarna het tweede.',
+        fix: 'Het derde klompje deed niet mee. Vergelijk het met het zwaarste van de eerste twee.',
+      },
+      fare: {
+        name: 'Een munt te weinig',
+        story:
+          'Het gemiddelde van twee ritprijzen moet naar beneden worden afgerond op hele munten. Er ontbreekt een munt.',
+        theories: [
+          'De berekening rondt het gemiddelde naar beneden af op een even getal.',
+          'Bij minstens één oneven ritprijs gaat er een munt van het afgeronde gemiddelde af.',
+          'De berekening halveert elke prijs apart en laat beide breukdelen weg.',
+        ],
+        hint: 'Vergelijk twee oneven prijzen met een paar waarvan er maar één oneven is.',
+        fix: 'Twee weggegooide helften zijn samen een hele munt. Bewaar de resten tot het einde.',
+      },
+      flood: {
+        name: 'Hoogwateralarm',
+        story: 'Het alarm telt metingen die hoger zijn dan 5. De teller gaf te veel aan.',
+        theories: ['Het telt alle metingen.', 'De teller begint bij 1.', 'Het telt metingen van precies 5 ook mee.'],
+        hint: 'Probeer twee metingen van 5. Neem daarna een meting onder de 5 op.',
+        fix: 'Een meting van 5 telde mee. Alleen hogere waarden mogen meetellen.',
+      },
+      seat: {
+        name: 'Kaartje 7',
+        story:
+          'De conducteur zoekt de eerste plek met kaartje 7. De nummering begint bij 0. De scanner stuurde haar te ver door.',
+        theories: [
+          'Hij geeft de laatste treffer terug.',
+          'Hij nummert de plekken vanaf 1.',
+          'Hij geeft altijd de laatste plek terug.',
+        ],
+        hint: 'Zoek twee kaartjes met 7 gevolgd door een ander kaartje.',
+        fix: 'Een latere treffer overschreef de eerste. Stop zodra je de eerste 7 vindt.',
+      },
+      swap: {
+        name: 'De gelijke zadeltassen',
+        story: 'Twee zadeltassen moesten van inhoud wisselen. Ze eindigden allebei met hetzelfde gewicht.',
+        theories: [
+          'Beide krijgen de zwaarste lading.',
+          'Beide krijgen de oorspronkelijke lading van de tweede tas.',
+          'Beide krijgen altijd 7.',
+        ],
+        hint: 'Maak de eerste tas zwaarder. Probeer daarna een tweede tas die minder dan 7 weegt.',
+        fix: 'De eerste lading werd overschreven. Bewaar beide oorspronkelijke waarden voordat je ze verwisselt.',
+      },
+    },
+  },
+};

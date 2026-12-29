@@ -7,10 +7,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
+import { CASES } from '../src/detective/cases.js';
+import { ROUNDS as CONTRACTS } from '../src/break/rounds.js';
 import { ROUNDS } from '../src/puzzles/rounds.js';
-import { ADDRESS, PAGES, SITE, languages } from '../src/shared/site.mjs';
+import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
+const ACTIVITIES = ['break', 'daily', 'fix', 'detective', 'passport'];
 const MEGABYTE = 1024 * 1024;
 const isFontServer = (url) => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
 
@@ -32,7 +35,12 @@ function whatIs(file) {
 }
 
 // Places that only the scripts of a page know: puzzles/index.html#order opens that puzzle, but no element has this id
-const KNOWN_BY_SCRIPTS = { puzzles: ROUNDS.map(({ id }) => id) };
+const KNOWN_BY_SCRIPTS = {
+  puzzles: ROUNDS.map(({ id }) => id),
+  break: CONTRACTS.map(({ id }) => id),
+  fix: CONTRACTS.map(({ id }) => id),
+  detective: CASES.map(({ id }) => id),
+};
 
 // ---------- the files ----------
 
@@ -69,6 +77,21 @@ function files({ is }) {
     is(`${file} has no address of somebody's computer`, !found, found?.[0]);
   }
   is('the address of the site ends with a slash', ADDRESS.endsWith('/'), ADDRESS);
+  // Protect the complete activity collection while allowing a new language
+  // to start with a single page. Keep new standalone translations under test too.
+  const collection = 'en nl fr es pt ru ar fa ko ja zh de it id tr pl vi ur hi bn th uk el he ms fil sw mr ta te'.split(
+    ' ',
+  );
+  if (!process.env.BUILD_LANGS) {
+    for (const lang of collection) is(lang + ' is registered', Object.hasOwn(languages(), lang));
+  }
+  for (const lang of Object.keys(languages())) {
+    const prefix = lang === 'en' ? '' : lang + '/';
+    for (const page of ACTIVITIES) {
+      if (collection.includes(lang)) is(lang + ' supports ' + page, speaks(page, lang));
+      if (speaks(page, lang)) is(lang + ' built ' + page, FILES.includes(prefix + PAGES[page] + 'index.html'));
+    }
+  }
   for (const [page, folder] of Object.entries(PAGES)) {
     is(`the page ${page} is there in English`, HTML_FILES.includes(`${folder}index.html`));
   }
@@ -173,6 +196,18 @@ function checkHead(is, file, about) {
 // Every link inside the site leads to a file, and to a place that is there. That also works without a server.
 function checkLinks(is, file, pages) {
   const { links, laterLinks } = pages[file];
+  const { page, language: current } = whatIs(file);
+  if (ACTIVITIES.includes(page)) {
+    const expected = Object.entries(languages())
+      .filter(([lang]) => lang !== current && speaks(page, lang))
+      .map(([lang, entry]) => entry.tag ?? lang)
+      .sort();
+    const offered = links
+      .map((link) => link.language)
+      .filter(Boolean)
+      .sort();
+    is(file + ' offers every other translation', offered.join() === expected.join(), offered.join());
+  }
   for (const { to, language } of [...links, ...laterLinks.map((to) => ({ to }))]) {
     if (/^(https:|data:|mailto:)/.test(to)) continue;
     const link = `${file}: the link ${to}`;
@@ -187,7 +222,10 @@ function checkLinks(is, file, pages) {
       const places = [...pages[target].places, ...(KNOWN_BY_SCRIPTS[whatIs(target).page] ?? [])];
       is(`${link} leads to a place that is there`, places.includes(place));
     }
-    if (language) is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
+    if (language) {
+      is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
+      if (ACTIVITIES.includes(page)) is(link + ' stays on the same activity', whatIs(target).page === page, target);
+    }
   }
 }
 
@@ -240,6 +278,27 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  passport: () => {
+    document.querySelector('#share').click();
+    return document.querySelector('#sheet').open && document.querySelector('textarea').value.includes('passport/#v1-');
+  },
+  detective: () => {
+    document.querySelector('#run').click();
+    return document.querySelectorAll('#evidence tr').length === 2;
+  },
+  fix: () => {
+    document.querySelector('#share').click();
+    return document.querySelector('dialog').open && document.querySelector('textarea').value.includes('fix/#');
+  },
+  daily: () => {
+    document.querySelector('#share').click();
+    return document.querySelector('dialog').open && document.querySelector('textarea').value.includes('daily/#');
+  },
+  break: () => {
+    document.querySelector('#values button').click();
+    document.querySelector('#check').click();
+    return document.body.dataset.result === 'failed';
+  },
   learn: () => document.querySelectorAll('article.lesson').length === 65,
   cheatsheet: () => {
     const search = document.querySelector('.tools input');

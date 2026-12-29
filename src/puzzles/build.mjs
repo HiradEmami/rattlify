@@ -45,6 +45,7 @@ async function lessonLinks(lang) {
 
 export default async function build(lang) {
   const text = await words('puzzles', lang);
+  const challenge = speaks('break', lang) ? await words('break', lang) : null;
   const { end, footer } = text;
   const { to } = linksFrom('puzzles', lang);
   const colours = css('colours');
@@ -85,7 +86,7 @@ ${drawScene()}
 </form>
 <section class="over"><h2 id="end-name" tabindex="-1">${text.script.end.title}</h2><p>${end.text}</p>
 <div class="row"><a class="button first" href="${to('learn')}">${end.course}</a><a class="button" href="${to('bridge')}">${end.bridge}</a><button type="button" class="again">${end.again}</button></div><ol class="recap"></ol></section>
-<footer><p class="fair">${footer.fair}</p><p class="others"><a href="${to('game')}">${footer.game}</a> <a href="${to('start')}">${footer.start}</a></p>${languageMenu('puzzles', lang, text.language)}</footer>
+<footer><p class="fair">${footer.fair}</p><p class="others"><a href="${to('game')}">${footer.game}</a> <a href="${to('start')}">${footer.start}</a>${challenge ? ` <a href="${to('break')}">${challenge.title}</a>` : ''}</p>${languageMenu('puzzles', lang, text.language)}</footer>
 </main>
 <p class="sr" role="status" id="say"></p>
 <script>

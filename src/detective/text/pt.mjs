@@ -1,0 +1,96 @@
+export default {
+  title: 'Detetive Rattle',
+  description: 'Três hipóteses explicam a cena do crime. Faça testes para provar qual erro causou a falha.',
+  play: 'Investigar',
+  cases: 'Dossiês',
+  input: 'Entrada',
+  expected: 'Esperado',
+  observed: 'Observado',
+  choose: 'Escolha um teste',
+  run: 'Executar teste',
+  theories: 'Suas hipóteses',
+  forecast: 'Previsões para',
+  submit: 'Encerrar o caso',
+  next: 'Próximo caso',
+  script: {
+    tests: 'Testes',
+    misses: 'Pistas falsas',
+    logged: 'Já testado',
+    open: 'Mais de uma hipótese ainda faz sentido. Teste uma entrada com previsões diferentes.',
+    conflict: 'Este teste descarta sua hipótese.',
+    predicted: 'Previsão',
+    solvedTitle: 'Caso encerrado!',
+    finished: 'Você resolveu os seis casos!',
+    unknown: 'Caso desconhecido. Vamos começar pelo primeiro.',
+    files: {
+      bell: {
+        name: 'O sino silencioso',
+        story:
+          'O sino do trem deveria tocar com 4 ou mais passageiros, mas ficou em silêncio. O toque vale 1 e o silêncio vale 0.',
+        theories: [
+          'Ele espera até haver pelo menos 6 passageiros.',
+          'Ele exige mais de 4 passageiros.',
+          'Ele só toca com exatamente 5 passageiros.',
+        ],
+        hint: 'Tente com 5 passageiros e depois com um grupo maior.',
+        fix: 'O sino ignorou o valor limite. Inclua o 4 na verificação.',
+      },
+      gold: {
+        name: 'A pepita perdida',
+        story: 'A balança deveria indicar a mais pesada de três pepitas de ouro. Indicou uma mais leve.',
+        theories: [
+          'Ela só compara as duas primeiras.',
+          'Ela sempre escolhe a primeira.',
+          'Ela sempre escolhe a segunda.',
+        ],
+        hint: 'Faça a primeira pepita pesar mais e depois a segunda.',
+        fix: 'A terceira pepita ficou de fora. Compare seu peso com o da mais pesada entre as duas primeiras.',
+      },
+      fare: {
+        name: 'Faltou uma moeda',
+        story: 'A média de duas tarifas deve ser arredondada para baixo, em moedas inteiras. Sumiu uma moeda.',
+        theories: [
+          'O cálculo arredonda a média para baixo até um número par.',
+          'Se alguma tarifa for ímpar, o cálculo tira uma moeda da média arredondada.',
+          'O cálculo divide cada tarifa por dois e descarta as duas partes fracionárias.',
+        ],
+        hint: 'Compare duas tarifas ímpares com um par em que só uma é ímpar.',
+        fix: 'As duas metades descartadas valem uma moeda inteira. Guarde os restos até o fim.',
+      },
+      flood: {
+        name: 'Alerta de enchente',
+        story: 'O alarme conta as leituras acima de 5. A contagem foi alta demais.',
+        theories: [
+          'Ele conta todas as leituras.',
+          'Ele começa a contar em 1.',
+          'Ele também conta as leituras iguais a 5.',
+        ],
+        hint: 'Teste duas leituras de 5. Depois inclua uma abaixo de 5.',
+        fix: 'Uma leitura de 5 entrou na contagem. Só valem as leituras acima de 5.',
+      },
+      seat: {
+        name: 'Bilhete 7',
+        story:
+          'A fiscal precisa da primeira posição com o bilhete 7. As posições começam em 0. O leitor a mandou longe demais.',
+        theories: [
+          'Ele indica a última ocorrência.',
+          'Ele numera as posições a partir de 1.',
+          'Ele sempre indica a última posição.',
+        ],
+        hint: 'Procure dois bilhetes 7 seguidos de um bilhete diferente.',
+        fix: 'Uma ocorrência posterior apagou a primeira. Pare assim que encontrar o primeiro 7.',
+      },
+      swap: {
+        name: 'Alforjes gêmeos',
+        story: 'Dois alforjes deveriam trocar de carga. Os dois acabaram com o mesmo peso.',
+        theories: [
+          'Ambos recebem a carga mais pesada.',
+          'Ambos recebem a carga original do segundo.',
+          'Ambos sempre recebem 7.',
+        ],
+        hint: 'Tente com o primeiro alforje mais pesado. Depois teste um segundo alforje que pese menos de 7.',
+        fix: 'A primeira carga foi sobrescrita. Guarde os dois valores originais antes de fazer a troca.',
+      },
+    },
+  },
+};

@@ -676,6 +676,52 @@ async function finale(t) {
   is('some can be caught by hand', caught > 1, caught);
   is('Ra stops them', await until(() => game.big.phase === 'stop'));
   is('nobody is on the bridge yet', await inPage(() => !game.runners.some((one) => one.state === 'cross')));
+  // A stopped crowd can share bodies, but a frown and a new coat must still show.
+  const standing = await inPage(() => {
+    const paper = document.createElement('canvas');
+    paper.width = 64;
+    paper.height = 76;
+    const c = paper.getContext('2d', { willReadFrequently: true });
+    c.translate(32, 68);
+    const runner = game.runners.find((one) => one.stopped && one.state === 'run');
+    const pose = { swing: 0, lift: 0, squash: 1, running: false, onFeet: true, inTheAir: false };
+    const picture = (coat, mood) => {
+      c.clearRect(-32, -68, 64, 76);
+      drawStanding(c, { ...runner, coat, mood }, pose);
+      return paper.toDataURL();
+    };
+    const first = picture(0, '');
+    const faces = COATS.flatMap((_, coat) => [picture(coat, ''), picture(coat, 'sad')]);
+    return new Set(faces).size === COATS.length * 2 && first === picture(0, '');
+  });
+  is('stopped runners keep their coats and expressions', standing);
+  // A reused number plate must give way to the live green and gold states.
+  const plates = await inPage(() => {
+    const paper = document.createElement('canvas');
+    const c = paper.getContext('2d', { willReadFrequently: true });
+    c.translate(100, 70);
+    const runner = { ...game.runners[0], label: ['42'], measured: null };
+    const colour = () => {
+      c.clearRect(-100, -70, 200, 140);
+      drawNumber(c, runner, 1 / view.unit);
+      return Array.from(c.getImageData(86, 55, 1, 1).data).join();
+    };
+    const normal = colour();
+    const reused = colour();
+    runner.hasCrossed = true;
+    const crossed = colour();
+    runner.cheering = true;
+    const cheered = colour();
+    return { normal, reused, crossed, cheered };
+  });
+  is(
+    'crowd numbers change colour after crossing and cheering',
+    plates.normal === '255,255,255,255' &&
+      plates.reused === plates.normal &&
+      plates.crossed === '201,247,221,255' &&
+      plates.cheered === '255,224,138,255',
+    plates,
+  );
 
   await press('#pause');
   is('a pause in the middle of it', (await mode()) === 'pause');

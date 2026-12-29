@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thám tử Rattle</title>
+<meta name="description" content="Ba giả thuyết đều khớp với hiện trường. Hãy chạy các phép thử để chứng minh lỗi nào gây ra sự cố.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rattlify">
+<meta property="og:title" content="Thám tử Rattle">
+<meta property="og:description" content="Ba giả thuyết đều khớp với hiện trường. Hãy chạy các phép thử để chứng minh lỗi nào gây ra sự cố.">
+<meta property="og:url" content="https://hirademami.github.io/rattlify/vi/detective/">
+<meta property="og:image" content="https://hirademami.github.io/rattlify/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Rattlify in big letters, with five little figures on top of them. Below it says: Learn Rattle in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&family=Baloo+2:wght@800&family=Noto+Sans:wght@400;600;800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&family=Baloo+2:wght@800&family=Noto+Sans:wght@400;600;800&display=swap"></noscript>
+<style>:root {
+  color-scheme: light dark;
+  --plum: #281036;
+  --gold: #ffc62f;
+  --pink: #bc1157;
+  --ink: #2b1038;
+  --bg: #fff6e8;
+  --soft: #614565;
+  --border: #d7b8ac;
+  --head: "Bagel Fat One", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --code: "Fira Code", ui-monospace, Consolas, monospace;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --ink: light-dark(#2b1038, #fff3f9);
+    --bg: light-dark(#fff6e8, #170922);
+    --soft: light-dark(#614565, #e0cbe8);
+    --border: light-dark(#d7b8ac, #735380);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.38 var(--text);
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+}
+button,
+summary,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+a {
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 0;
+  border-radius: 13px;
+}
+button {
+  background: none;
+  padding: 6px 12px;
+}
+a {
+  color: inherit;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+button:not(:disabled):hover,
+.toolbar a:hover,
+summary:hover {
+  transform: translateY(-2px);
+}
+button:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #c30e60 !important;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+}
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2 {
+  font: 900 34px/1.08 var(--head);
+  text-wrap: balance;
+  font-synthesis: none;
+}
+/* Leave room for dots and descenders in the Arabic and Persian display fonts. */
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] .hero p {
+  line-height: 1.45;
+}
+
+p {
+  text-wrap: pretty;
+}
+.wrap {
+  width: min(1060px, 92%);
+  margin-inline: auto;
+}
+.icon {
+  flex: none;
+}
+[dir="rtl"] .back {
+  transform: scaleX(-1);
+}
+/* The canyon at daybreak. */
+header {
+  background: linear-gradient(155deg, #ff9eab 3%, #ffba87 57%, #ffe499 94%);
+  color: var(--plum);
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 11px;
+  background: #712451;
+  border-top: 4px solid #e36674;
+  z-index: -1;
+}
+.toolbar,
+.hero {
+  display: flex;
+  align-items: center;
+}
+.toolbar {
+  gap: 12px;
+  padding-top: 14px;
+  position: relative;
+  flex-wrap: wrap;
+  z-index: 2;
+}
+.home {
+  margin-inline-end: auto;
+  font: 900 25px/1.1 var(--head);
+}
+.toolbar summary,
+#share {
+  border: 2px solid var(--plum);
+  font-size: 16px;
+  padding: 8px 14px;
+  background: #fff2df;
+  box-shadow: 0 4px var(--plum);
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.picker summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.picker[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.picker:not([open]) .languages {
+  display: none;
+}
+.languages {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  width: min(362px, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 9px;
+  background: #fff8ee;
+  border: 3px solid var(--plum);
+  border-radius: 20px;
+  box-shadow: 0 6px var(--plum);
+  max-height: 70vh;
+  overflow: auto;
+}
+.languages > * {
+  justify-content: center;
+  border-radius: 11px;
+  font-size: 17px;
+}
+.languages a:hover {
+  background: #ffdfeb;
+}
+.languages span {
+  background: var(--gold);
+  font-weight: 800;
+}
+#share {
+  color: white;
+  background: var(--plum);
+  box-shadow: 0 4px #a64464;
+}
+.hero {
+  gap: 18px;
+  padding-bottom: 13px;
+}
+.hero > div {
+  flex: 1;
+  padding-block: 16px 21px;
+}
+h1 {
+  font-size: clamp(44px, 6.25vw, 78px);
+  color: var(--plum);
+  text-shadow: 0 3px #ffd4be;
+}
+.hero p {
+  margin-top: 10px;
+  font-size: clamp(18px, 1.56vw, 23px);
+  max-width: 56ch;
+  font-weight: 600;
+  line-height: 1.28;
+}
+.scene {
+  align-self: flex-end;
+  width: 36%;
+  max-width: 354px;
+  display: block;
+  margin-bottom: -13px;
+}
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w[data-eye="open"] .e-open,
+.w[data-eye="wide"] .e-wide,
+.w[data-m="smile"] .m1,
+.w[data-m="o"] .m2 {
+  display: inline;
+}
+.primary {
+  padding: 10px 20px;
+  min-height: 48px;
+  border-radius: 15px;
+  line-height: 1.25;
+  font-size: 19px;
+  background: var(--gold);
+  color: var(--plum);
+  box-shadow: 0 5px #ad5c1f;
+}
+dialog {
+  background: #fffbef;
+  color-scheme: light;
+  color: var(--plum);
+  border: 3px solid var(--plum);
+  padding: 24px;
+  width: min(460px, 92%);
+  border-radius: 24px;
+  box-shadow: 0 7px var(--plum);
+}
+dialog::backdrop {
+  background: #1b092abc;
+}
+dialog h2 {
+  font-size: 28px;
+  padding-block: 6px;
+}
+dialog form {
+  float: inline-end;
+  margin-inline-start: 8px;
+}
+dialog form button {
+  background: #f6e1de;
+}
+dialog textarea {
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px;
+  width: 100%;
+  margin-block: 15px;
+  font-size: 16px;
+  border: 2px solid #cfb8c5;
+  resize: vertical;
+  max-height: 42vh;
+  display: block;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.actions button {
+  flex: auto;
+}
+[data-send] {
+  border: 2px solid var(--plum);
+}
+dialog p:not(:empty) {
+  margin-top: 12px;
+}
+@media (max-width: 800px) {
+  .wrap {
+    width: min(94%, 600px);
+  }
+  .hero p {
+    font-size: 17px;
+  }
+  .hero {
+    gap: 4px;
+  }
+  h1 {
+    font-size: clamp(35px, 6.6vw, 51px);
+  }
+  .toolbar {
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .home {
+    font-size: 21px;
+  }
+  .toolbar summary,
+  #share {
+    padding: 6px 9px;
+  }
+  .picker bdi {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  body {
+    font-size: 17px;
+  }
+  #share span {
+    display: none;
+  }
+  .hero {
+    display: block;
+  }
+  .hero > div {
+    padding-block: 18px 0;
+  }
+  .hero p {
+    margin-block: 7px 0;
+  }
+  h1 {
+    font-size: clamp(36px, 10vw, 50px);
+  }
+  .scene {
+    width: 192px;
+    margin: 0 auto -13px;
+  }
+  header::after {
+    height: 6px;
+    border-top-width: 2px;
+  }
+  .primary {
+    font-size: 18px;
+  }
+}
+/* The canyon after dark */
+header {
+  background: linear-gradient(154deg, #261344, #3e306f 62%, #694f98);
+  color: #fff3dd;
+}
+header::after {
+  background: #21153f;
+  border-color: #997ac8;
+  height: 17px;
+}
+.wrap {
+  width: min(1120px, 93%);
+}
+h1 {
+  color: #ffdc76;
+  text-shadow: 0 4px #a63a65;
+  font-size: clamp(43px, 5.25vw, 72px);
+}
+.hero p {
+  color: #fff8e7;
+}
+html[dir="rtl"] .hero p {
+  margin-block-start: 17px;
+}
+.picker {
+  color: var(--plum);
+}
+#share {
+  color: var(--plum);
+  background: var(--gold);
+  box-shadow: 0 4px #af5920;
+}
+.scene {
+  max-width: 375px;
+}
+.check,
+[data-state="solved"] .mark {
+  display: none;
+}
+[data-state="solved"] .check {
+  display: inline;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .search {
+    animation: search 5s ease-in-out infinite alternate;
+  }
+  @keyframes search {
+    from {
+      transform: translate(-5px, 4px);
+    }
+    to {
+      transform: translate(6px, -4px);
+    }
+  }
+  [data-state="solved"] .search {
+    animation: none;
+  }
+}
+.trail,
+.score,
+.heading,
+.trail nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.trail {
+  margin: 22px 0;
+  justify-content: space-between;
+  scroll-margin-block: 14px;
+}
+.trail nav {
+  gap: 10px;
+}
+.trail a {
+  background: #ffe5ab;
+  color: #482140;
+  border-radius: 4px 10px 10px 10px;
+  border: 2px solid #ae6b39;
+  box-shadow: 0 3px #ae6b39;
+  width: 50px;
+  height: 44px;
+  position: relative;
+  font-size: 19px;
+}
+.trail a::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  inset-inline-start: -2px;
+  border-radius: 6px 6px 0 0;
+  background: inherit;
+  border: inherit;
+  border-bottom: none;
+  width: 24px;
+  height: 6px;
+}
+[dir="rtl"] .trail a {
+  border-radius: 10px 4px 10px 10px;
+}
+.trail a.done {
+  background: #b4f2dc;
+  border-color: #146754;
+  box-shadow: 0 3px #146754;
+}
+.trail a.done::after {
+  content: "✓";
+  position: absolute;
+  top: -9px;
+  inset-inline-end: -6px;
+  background: #075846;
+  color: white;
+  font: 800 13px/18px var(--text);
+  border-radius: 50%;
+  width: 18px;
+  text-align: center;
+}
+.trail a[aria-current] {
+  background: var(--gold);
+  border-color: #3e1a49;
+  box-shadow: 0 4px #3e1a49;
+}
+.trail a:hover {
+  transform: translateY(-2px);
+}
+.score {
+  font-weight: 800;
+  gap: 8px;
+}
+.star {
+  color: #874611;
+}
+.notice {
+  color: var(--plum);
+  background: #d7edf9;
+  padding: 10px 16px;
+  border-radius: 13px;
+  margin: 12px 0;
+}
+#beat {
+  margin-inline-start: 10px;
+}
+.desk {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 24px;
+  padding-bottom: 38px;
+}
+.file,
+.board {
+  padding: clamp(20px, 2.1vw, 30px);
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+}
+.file {
+  background: #fffcf1;
+  color: var(--plum);
+  border: 2px solid #e8c89f;
+  box-shadow: 0 6px #e8c89f;
+  position: relative;
+}
+.file::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  inset-inline-end: 25px;
+  width: 13px;
+  height: 37px;
+  border: 4px solid #875e73;
+  border-radius: 13px;
+  transform: rotate(8deg);
+  box-shadow: 1px 2px #48214035;
+}
+.desk h2 {
+  font-size: clamp(26px, 2.5vw, 34px);
+}
+#name {
+  padding-inline-end: 28px;
+}
+#story {
+  margin-top: 11px;
+  font-size: 19px;
+  line-height: 1.34;
+}
+table {
+  width: 100%;
+  margin: 16px 0 20px;
+  table-layout: fixed;
+  border-spacing: 0;
+  border: 2px solid #eed9b6;
+  border-radius: 14px;
+  overflow: hidden;
+}
+th {
+  padding: 8px 4px;
+  font-size: 16px;
+  line-height: 1.25;
+  color: #653d2f;
+  background: #ffeac4;
+}
+td {
+  font: 600 17px/1.35 var(--code);
+  text-align: center;
+  padding: 11px 3px;
+  background: #fff;
+}
+tbody tr + tr td {
+  border-top: 1px dashed #d2b292;
+}
+td:last-child {
+  color: #096450;
+}
+.different td:last-child {
+  color: #a01342;
+}
+tr.current td {
+  background: #dcf4fb;
+}
+tr.current td:first-child {
+  box-shadow: inset 4px 0 #107584;
+}
+#lab {
+  margin-top: auto;
+}
+h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+.heading {
+  justify-content: space-between;
+  gap: 5px 16px;
+}
+.heading span {
+  font-size: 16px;
+  color: #684164;
+  font-weight: 600;
+}
+#probes {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 13px 0 18px;
+}
+#probes button {
+  position: relative;
+  color: #421848;
+  font: 600 16px/1.25 var(--code);
+  background: #f2e6f4;
+  border: 2px solid #c8adc9;
+  padding: 8px 5px;
+  box-shadow: 0 3px #c8adc9;
+}
+#probes button[aria-pressed="true"] {
+  color: white;
+  background: #4d2a66;
+  box-shadow: 0 3px #291234;
+  border-color: #291234;
+}
+#probes button.tested::after {
+  content: "✓";
+  position: absolute;
+  inset: -8px -5px auto auto;
+  background: #0d6958;
+  color: white;
+  border-radius: 50%;
+  font: 800 13px/18px var(--text);
+  width: 18px;
+}
+#run {
+  width: 100%;
+  border-radius: 14px;
+  background: #106357;
+  box-shadow: 0 5px #0b443d;
+  color: white;
+  min-height: 48px;
+}
+#run:disabled {
+  opacity: 1;
+  color: #124a44;
+  background: #caf2dc;
+  box-shadow: 0 4px #92d3b1;
+}
+#run:disabled svg {
+  display: none;
+}
+.board {
+  background: #2b1746;
+  color: #fffbf6;
+  border: 3px solid #49315c;
+  box-shadow: 0 6px #170e2f;
+}
+.forecast {
+  color: #efe4ff;
+  font-size: 17px;
+  margin-top: 8px;
+}
+code,
+.forecast code,
+#mismatch bdi {
+  font: 600 17px/1.3 var(--code);
+}
+.forecast code,
+#code {
+  color: #ffdc81;
+}
+#suspects {
+  display: grid;
+  gap: 12px;
+  margin: 17px 0;
+  flex: 1;
+}
+#suspects button {
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: start;
+  padding: 13px 14px;
+  line-height: 1.28;
+  color: white;
+  background: #472e61;
+  box-shadow: 0 3px #170c22;
+  border: 2px solid #765895;
+  font-size: 17px;
+  font-weight: 600;
+}
+#suspects b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 33px;
+  height: 33px;
+  background: #ffe4a3;
+  color: #421848;
+  border-radius: 50%;
+  font-size: 18px;
+}
+#suspects code {
+  color: #ffebbe;
+  margin-inline-start: auto;
+  white-space: nowrap;
+  flex: none;
+  font-size: 16px;
+}
+#suspects button[aria-pressed="true"] {
+  color: #102d38;
+  background: #bdeff0;
+  border-color: #66c6d0;
+}
+#suspects button[aria-pressed="true"] code {
+  color: #15494b;
+}
+#suspects button[aria-pressed="true"] b {
+  color: #fff;
+  background: #11595d;
+}
+#suspects .ruled-out b {
+  background: #ffc1ba;
+  color: #961b39;
+  text-decoration: line-through;
+}
+#suspects button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#suspects button:disabled::after {
+  content: "✓";
+  margin-inline-start: auto;
+  font-size: 22px;
+  font-weight: 800;
+}
+#suspects button.ruled-out:disabled::after {
+  content: "×";
+  color: #ffc1ba;
+}
+#suspects button.ruled-out:disabled {
+  background: #37264d;
+  color: #ede0f8;
+}
+#suspects button.ruled-out:disabled b {
+  text-decoration: none;
+}
+@media (max-width: 980px) {
+  #suspects button:disabled {
+    display: flex;
+  }
+}
+#hint summary {
+  color: #ffdc81;
+  justify-content: start;
+  padding: 4px 6px;
+}
+#hint p {
+  margin: 3px 0 8px;
+  font-size: 17px;
+}
+#submit {
+  margin: 12px 0 0;
+  width: 100%;
+}
+#submit:disabled {
+  opacity: 1;
+  background: #dac1e7;
+  box-shadow: 0 4px #9673a1;
+}
+#feedback {
+  margin-top: 20px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: #ffedbd;
+  color: #321642;
+  font-size: 17px;
+  scroll-margin-block: 18px;
+}
+#verdict {
+  font-weight: 800;
+}
+[data-state="conflict"] #feedback {
+  background: #ffdcd6;
+}
+#mismatch {
+  margin-top: 8px;
+}
+#repair {
+  padding: 16px;
+  border-radius: 14px;
+  background: #daf7e6;
+  display: grid;
+  gap: 9px;
+}
+#code {
+  background: #163749;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.lesson a {
+  color: #114c48;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  justify-content: flex-start;
+}
+.lesson .back {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .lesson .back {
+  transform: none;
+}
+#win {
+  display: grid;
+  gap: 14px;
+  scroll-margin-block: 18px;
+}
+#won,
+#finished {
+  color: #a5f8ca;
+}
+#score,
+#finished {
+  font-weight: 800;
+}
+#next,
+#replay {
+  background: #503565;
+}
+@media (max-width: 980px) {
+  #probes {
+    grid-template-columns: 1fr 1fr;
+  }
+  #suspects button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+  }
+  #suspects b {
+    grid-row: 1/3;
+  }
+  #suspects code {
+    margin-inline-start: 0;
+  }
+}
+@media (max-width: 800px) {
+  .wrap {
+    width: min(94%, 600px);
+  }
+  .desk {
+    grid-template-columns: 1fr;
+    gap: 19px;
+  }
+  .board,
+  .file {
+    padding: 19px;
+  }
+  h1 {
+    font-size: clamp(35px, 6.6vw, 51px);
+  }
+  .trail {
+    margin-block: 20px 14px;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+@media (max-width: 560px) {
+  header::after {
+    height: 9px;
+    border-top-width: 2px;
+  }
+  .trail nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .trail a {
+    width: clamp(44px, 12vw, 50px);
+  }
+  .score {
+    font-size: 16px;
+  }
+  #story {
+    font-size: 17px;
+  }
+  #suspects button {
+    padding: 10px;
+    font-size: 16px;
+  }
+  table {
+    margin-block: 12px 15px;
+  }
+  td,
+  th {
+    font-size: 15px;
+  }
+  #probes {
+    margin: 10px 0 14px;
+  }
+}
+@media (max-width: 380px) {
+  .desk h2 {
+    font-size: 24px;
+  }
+  .file,
+  .board {
+    padding: 15px;
+  }
+  td,
+  th {
+    font-size: 14px;
+  }
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--ink:#fff3f9;--bg:#170922;--soft:#e0cbe8;--border:#735380}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--ink:#fff3f9;--bg:#170922;--soft:#e0cbe8;--border:#735380}}}</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+:root{--head:"Bagel Fat One","Baloo 2",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Noto Sans",system-ui,sans-serif}</style>
+<script>
+try { const mode = JSON.parse(localStorage.getItem('learn-rattle.theme')); if (mode) document.documentElement.dataset.theme = mode; } catch {}
+</script>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="toolbar">
+<a class="home" href="../../index.html" aria-label="Về Rattlify" title="Về Rattlify"><svg class="icon back" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Rattlify</a>
+<details class="picker"><summary aria-label="Ngôn ngữ · Tiếng Việt"><svg class="icon globe" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><bdi>Tiếng Việt</bdi></summary><nav class="languages" aria-label="Ngôn ngữ"><a lang="en" hreflang="en" dir="ltr" href="../../detective/index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../../nl/detective/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/detective/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/detective/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/detective/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../../ru/detective/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../../ar/detective/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../../fa/detective/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/detective/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/detective/index.html">日本語</a> <a lang="de" hreflang="de" dir="ltr" href="../../de/detective/index.html">Deutsch</a> <a lang="it" hreflang="it" dir="ltr" href="../../it/detective/index.html">Italiano</a> <a lang="id" hreflang="id" dir="ltr" href="../../id/detective/index.html">Bahasa Indonesia</a> <a lang="tr" hreflang="tr" dir="ltr" href="../../tr/detective/index.html">Türkçe</a> <a lang="pl" hreflang="pl" dir="ltr" href="../../pl/detective/index.html">Polski</a> <span lang="vi" dir="ltr" aria-current="true">Tiếng Việt</span> <a lang="ur" hreflang="ur" dir="rtl" href="../../ur/detective/index.html">اردو</a> <a lang="hi" hreflang="hi" dir="ltr" href="../../hi/detective/index.html">हिन्दी</a> <a lang="bn" hreflang="bn" dir="ltr" href="../../bn/detective/index.html">বাংলা</a> <a lang="th" hreflang="th" dir="ltr" href="../../th/detective/index.html">ไทย</a> <a lang="uk" hreflang="uk" dir="ltr" href="../../uk/detective/index.html">Українська</a> <a lang="el" hreflang="el" dir="ltr" href="../../el/detective/index.html">Ελληνικά</a> <a lang="he" hreflang="he" dir="rtl" href="../../he/detective/index.html">עברית</a> <a lang="ms" hreflang="ms" dir="ltr" href="../../ms/detective/index.html">Bahasa Melayu</a> <a lang="fil" hreflang="fil" dir="ltr" href="../../fil/detective/index.html">Filipino</a> <a lang="sw" hreflang="sw" dir="ltr" href="../../sw/detective/index.html">Kiswahili</a> <a lang="mr" hreflang="mr" dir="ltr" href="../../mr/detective/index.html">मराठी</a> <a lang="ta" hreflang="ta" dir="ltr" href="../../ta/detective/index.html">தமிழ்</a> <a lang="te" hreflang="te" dir="ltr" href="../../te/detective/index.html">తెలుగు</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/detective/index.html">简体中文</a></nav></details>
+<button id="share" aria-haspopup="dialog" hidden><svg class="icon share" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/></svg><span></span></button>
+</div>
+<div class="hero"><div><h1>Thám tử Rattle</h1><p>Ba giả thuyết đều khớp với hiện trường. Hãy chạy các phép thử để chứng minh lỗi nào gây ra sự cố.</p></div><svg class="scene" viewBox="0 -225 500 248" aria-hidden="true"><defs><radialGradient id="halo"><stop stop-color="#ffe2a5" stop-opacity=".6"/><stop offset="1" stop-color="#fabb6c" stop-opacity="0"/></radialGradient><linearGradient id="glass" x2="0.9" y2="1"><stop stop-color="#c5f9fa"/><stop offset="1" stop-color="#4db7ce"/></linearGradient></defs><circle cx="117" cy="-152" r="77" fill="url(#halo)"/><path d="M135-196a46 46 0 1 0 27 66 44 44 0 0 1-27-66" fill="#ffeaaa"/><path transform="translate(45 -107) scale(0.8)" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#ffefb3"/><path transform="translate(206 -172) scale(0.73)" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#ffefb3"/><path transform="translate(268 -205) scale(0.49)" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#ffefb3"/><path transform="translate(404 -159) scale(0.92)" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#ffefb3"/><path transform="translate(462 -111) scale(0.5)" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#ffefb3"/><g fill="#e1d3fd"><circle cx="44" cy="-185" r="2"/><circle cx="249" cy="-133" r="2"/><circle cx="369" cy="-200" r="3"/><circle cx="282" cy="-158" r="3"/></g><path d="M-96 2C-73.4 -21.7 -50.8 -31.18 -44.01 -39.08L-37.23 -77Q17 -81 71.24 -77L78.02 -39.08C84.80 -31.18 107.4 -21.7 130 2z" fill="#645395"/><path d="M30.56 -79Q50.90 -78.5 71.24 -77L78.02 -39.08C84.80 -31.18 107.4 -21.7 130 2H17C44.12 -29.6 21.52 -45.4 30.56 -79z" fill="#453681" opacity=".45"/><path d="M88 2C102.6 -28.29 117.2 -40.42 121.58 -50.52L125.96 -99Q161 -103 196.04 -99L200.42 -50.52C204.8 -40.42 219.4 -28.29 234 2z" fill="#635193"/><path d="M169.76 -101Q182.9 -100.5 196.04 -99L200.42 -50.52C204.8 -40.42 219.4 -28.29 234 2H161C178.51 -38.40 163.92 -58.59 169.76 -101z" fill="#413475" opacity=".45"/><path d="M336 2C359.6 -30.1 383.2 -42.94 390.28 -53.64L397.36 -105Q454 -109 510.64 -105L517.72 -53.64C524.8 -42.94 548.4 -30.1 572 2z" fill="#7164b1"/><path d="M468.16 -107Q489.4 -106.5 510.64 -105L517.72 -53.64C524.8 -42.94 548.4 -30.1 572 2H454C482.32 -40.80 458.72 -62.2 468.16 -107z" fill="#544795" opacity=".45"/><path d="M0 0h500v26H0" fill="#21153f"/><path d="M-2-2H502" stroke="#997ac8" stroke-width="6"/><path d="M60 1v-54m0 22q-14 0-14-12v-6m14 36q14 0 14-14v-5M425 0v-80m0 43q19 0 19-16v-8m-19 41q-20 0-20-17v-6" fill="none" stroke="#282150" stroke-width="12" stroke-linecap="round"/><ellipse fill="#100c2b" cx="327" cy="7" rx="107" ry="7"/><g transform="translate(321 3) rotate(-5) scale(-2.58 2.58)"><g class="w ra" data-eye="wide" data-m="o" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.50"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.50" rx="3.70"/><rect x="-32" y="-47" width="8.50" height="7" rx="3.50"/><rect x="-31" y="-52" width="6.50" height="6" rx="3"/></g></g></g><path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.50" ry="3.50" fill="var(--cd)"/><path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.50" ry="3.50" fill="var(--c)"/><g class="bod"><clipPath id="skin1"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin1)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g><path d="M-12.50-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.50"/><g class="e-open"><circle cx="3" cy="-31" r="5.50" fill="#fff"/><circle cx="14" cy="-31" r="4.80" fill="#fff"/><circle cx="4.60" cy="-30.50" r="2.50" fill="#1b0a24"/><circle cx="15" cy="-30.50" r="2.40" fill="#1b0a24"/></g><g class="e-wide"><circle cx="3" cy="-32" r="7.50" fill="#fff"/><circle cx="15" cy="-32" r="6.50" fill="#fff"/><circle cx="4" cy="-29" r="2.20" fill="#1b0a24"/><circle cx="15.50" cy="-29" r="2.20" fill="#1b0a24"/></g><path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.50"/><path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.50"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.50"/><path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.50h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.50"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></g><g class="search"><g transform="translate(204 -75)"><path d="M30 25 76 60" fill="none" stroke="#25133b" stroke-width="24" stroke-linecap="round"/><path d="M39 32 76 60" fill="none" stroke="#ffc353" stroke-width="13" stroke-linecap="round"/><circle r="49" fill="#20143a"/><circle r="43" fill="url(#glass)" stroke="#ffca57" stroke-width="8"/><path d="M-31-5Q-27-29-6-30" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/><g class="mark" fill="#263466" transform="rotate(23)"><path d="M-13 12Q-10-4 0-4T13 12Q13 19 0 17T-13 12"/><ellipse cx="-17" cy="-4" rx="4" ry="7"/><ellipse cx="-6" cy="-13" rx="5" ry="7"/><ellipse cx="7" cy="-13" rx="5" ry="7"/><ellipse cx="17" cy="-4" rx="4" ry="7"/></g><path class="check" d="m-20 1 14 14 26-31" fill="none" stroke="#084c56" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/></g></g><g transform="translate(95 12) rotate(65)" fill="#ffca55"><path d="M-5-7q-1-6 4-6h2q5 0 4 6l-1 6h-8z"/><rect x="-4" y="1" width="8" height="5" rx="2"/></g><g transform="translate(124 5) rotate(72)" fill="#ffca55"><path d="M-5-7q-1-6 4-6h2q5 0 4 6l-1 6h-8z"/><rect x="-4" y="1" width="8" height="5" rx="2"/></g><g transform="translate(155 12) rotate(58)" fill="#ffca55"><path d="M-5-7q-1-6 4-6h2q5 0 4 6l-1 6h-8z"/><rect x="-4" y="1" width="8" height="5" rx="2"/></g><g transform="translate(183 5) rotate(66)" fill="#ffca55"><path d="M-5-7q-1-6 4-6h2q5 0 4 6l-1 6h-8z"/><rect x="-4" y="1" width="8" height="5" rx="2"/></g></svg></div>
+</div>
+</header>
+<noscript><p class="wrap">Hãy bật JavaScript để chơi.</p></noscript>
+<main class="wrap" hidden>
+<div class="trail">
+<nav aria-label="Hồ sơ vụ án"><a href="#bell" data-case="bell">1</a><a href="#gold" data-case="gold">2</a><a href="#fare" data-case="fare">3</a><a href="#flood" data-case="flood">4</a><a href="#seat" data-case="seat">5</a><a href="#swap" data-case="swap">6</a></nav>
+<div class="score"><svg class="icon star" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3 6.6 7 .9-5 5.2 1 7-6-3.4-6 3.4 1-7-5-5.2 7-.9Z" fill="#ffc633"/></svg>Đã giải <bdi id="progress"></bdi></div>
+</div>
+<p class="notice" id="target" hidden><strong>Điểm cần vượt qua</strong> <bdi id="beat"></bdi></p>
+<p class="notice" id="unknown" hidden>Không rõ vụ án này. Đây là vụ án đầu tiên.</p>
+<p class="notice" id="temporary" hidden>Tiến độ chỉ lưu trên trang này cho đến khi bạn rời đi.</p>
+<div class="desk">
+<section class="file" aria-labelledby="name">
+<h2 id="name" tabindex="-1"></h2>
+<p id="story"></p>
+<table aria-labelledby="name"><thead><tr><th scope="col">Đầu vào</th><th scope="col">Kỳ vọng</th><th scope="col">Quan sát</th></tr></thead><tbody id="evidence"></tbody></table>
+<div id="lab">
+<div class="heading"><h3 id="pick">Chọn phép thử</h3><span>Phép thử <bdi id="tests"></bdi></span></div>
+<div id="probes" dir="ltr" role="group" aria-labelledby="pick"></div>
+<button id="run"><svg class="icon run" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg><span aria-live="polite" aria-atomic="true"></span></button>
+</div>
+<div id="repair" hidden><code dir="ltr" id="code"></code><p id="fix"></p><div class="lesson"><a data-lesson="bell" href="../../learn/index.html#ensures" hidden>What a function promises: ensures <svg class="icon back" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><a data-lesson="gold" href="../../learn/index.html#prove-min" hidden>Practice: verify min <svg class="icon back" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><a data-lesson="fare" href="../../learn/index.html#average-practice" hidden>Practice: a correct average <svg class="icon back" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><a data-lesson="flood" href="../../learn/index.html#count-loop" hidden>A for loop, step by step <svg class="icon back" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><a data-lesson="seat" href="../../learn/index.html#weak-contracts" hidden>Weak contracts <svg class="icon back" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><a data-lesson="swap" href="../../learn/index.html#old-new-now" hidden>Before and after: now, old and new <svg class="icon back" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a></div></div>
+</section>
+<section class="board" aria-labelledby="theories">
+<h2 id="theories">Giả thuyết của bạn</h2>
+<p class="forecast">Dự đoán cho <code id="preview" dir="ltr"></code></p>
+<div id="suspects" role="group" aria-labelledby="theories"></div>
+<div id="investigate">
+<details id="hint"><summary><svg class="icon hint" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21h6m-6-4c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Z"/></svg>Gợi ý</summary><p></p></details>
+<button class="primary" id="submit"><svg class="icon lens" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10q0-3 3-3"/></svg>Khép lại vụ án</button>
+<div id="feedback" role="status" tabindex="-1" hidden>
+<p id="verdict"></p>
+<p id="mismatch"><bdi id="example" dir="ltr"></bdi> · Dự đoán <bdi id="guess" dir="ltr"></bdi> · Quan sát <bdi id="actual" dir="ltr"></bdi></p>
+</div>
+</div>
+<div id="win" tabindex="-1" aria-labelledby="won" hidden>
+<h2 id="won">Đã phá án!</h2>
+<p id="score"></p>
+<p id="finished" hidden>Đã giải xong cả sáu vụ án!</p>
+<div class="actions">
+<button class="primary" id="share-win" aria-haspopup="dialog"><svg class="icon share" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/></svg>Chia sẻ kết quả</button>
+<button id="next">Vụ án tiếp theo</button>
+<button id="replay">Chơi lại</button>
+</div>
+</div>
+</section>
+</div>
+</main>
+<dialog aria-labelledby="sheet-title">
+<form method="dialog"><button aria-label="Đóng"><svg class="icon close" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+<h2 id="sheet-title"></h2>
+<p>Không chia sẻ đáp án hay thông tin cá nhân.</p>
+<textarea dir="auto" rows="5" readonly aria-labelledby="sheet-title" spellcheck="false"></textarea>
+<div class="actions"><button class="primary" data-copy>Sao chép</button><button data-send hidden><svg class="icon share" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/></svg>Chia sẻ</button></div>
+<p role="status"></p>
+</dialog>
+<script>
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+tests: "Phép thử",
+misses: "Manh mối sai",
+logged: "Đã thử",
+open: "Vẫn còn hơn một giả thuyết phù hợp. Hãy thử đầu vào mà các dự đoán khác nhau.",
+conflict: "Phép thử này loại bỏ giả thuyết của bạn.",
+predicted: "Dự đoán",
+solvedTitle: "Đã phá án!",
+finished: "Đã giải xong cả sáu vụ án!",
+unknown: "Không rõ vụ án này. Đây là vụ án đầu tiên.",
+files: {
+bell: {
+name: "Chiếc chuông im lặng",
+story: "Chuông tàu phải reo khi có từ 4 hành khách trở lên. Nó đã im bặt. Reo là 1 và im lặng là 0.",
+theories: ["Nó chờ ít nhất 6 hành khách.", "Nó cần nhiều hơn 4 hành khách.", "Nó chỉ reo khi có đúng 5 hành khách."],
+hint: "Thử 5 hành khách, rồi thử một nhóm đông hơn.",
+fix: "Chuông đã bỏ qua giá trị biên. Hãy đưa cả 4 vào điều kiện kiểm tra."
+},
+gold: {
+name: "Cục vàng biến mất",
+story: "Chiếc cân phải báo cục vàng nặng nhất trong ba cục. Nó lại báo một cục nhẹ hơn.",
+theories: ["Nó chỉ so sánh hai cục đầu tiên.", "Nó luôn chọn cục thứ nhất.", "Nó luôn chọn cục thứ hai."],
+hint: "Cho cục thứ nhất nặng hơn trước, rồi đến cục thứ hai.",
+fix: "Cục vàng thứ ba chưa bao giờ được so sánh. Hãy so sánh nó với cục nặng hơn trong hai cục đầu."
+},
+fare: {
+name: "Thiếu một đồng xu",
+story: "Trung bình của hai giá vé phải làm tròn xuống thành số nguyên đồng xu. Một đồng xu đã biến mất.",
+theories: ["Nó làm tròn trung bình xuống một số chẵn.", "Nếu ít nhất một giá vé là số lẻ, nó trừ một đồng xu khỏi giá trị trung bình đã làm tròn xuống.", "Nó chia đôi từng giá vé riêng lẻ rồi bỏ cả hai phần lẻ."],
+hint: "So sánh hai giá vé cùng lẻ với một cặp chỉ có một giá vé lẻ.",
+fix: "Hai nửa bị bỏ đi gộp lại thành một đồng xu nguyên. Hãy giữ phần dư cho đến cuối."
+},
+flood: {
+name: "Còi báo lũ",
+story: "Còi báo chỉ được đếm những số đo lớn hơn 5, nhưng nó đã đếm thừa.",
+theories: ["Nó đếm mọi chỉ số.", "Nó bắt đầu đếm từ 1.", "Nó đếm cả những chỉ số bằng 5."],
+hint: "Thử hai chỉ số bằng 5. Sau đó thêm một chỉ số nhỏ hơn 5.",
+fix: "Chỉ số bằng 5 đã lọt vào bộ đếm. Chỉ những giá trị lớn hơn mới được tính."
+},
+seat: {
+name: "Tấm vé số 7",
+story: "Người soát vé cần vị trí đầu tiên chứa vé số 7. Vị trí bắt đầu từ 0. Máy quét đã đưa cô ấy đi quá xa.",
+theories: ["Nó báo vị trí khớp cuối cùng.", "Nó đếm vị trí từ 1.", "Nó luôn báo vị trí cuối cùng."],
+hint: "Tìm hai tấm vé số 7 đứng liền nhau, theo sau là một tấm vé khác.",
+fix: "Vị trí khớp sau đã ghi đè lên vị trí đầu. Hãy dừng lại ngay khi thấy số 7 đầu tiên."
+},
+swap: {
+name: "Cặp túi yên sinh đôi",
+story: "Hai chiếc túi yên phải hoán đổi hành lý cho nhau. Cuối cùng cả hai lại nặng bằng nhau.",
+theories: ["Cả hai đều nhận phần nặng hơn.", "Cả hai đều nhận hành lý ban đầu của túi thứ hai.", "Cả hai luôn nhận giá trị 7."],
+hint: "Thử túi thứ nhất nặng hơn. Sau đó thử túi thứ hai nặng dưới 7.",
+fix: "Hành lý đầu tiên đã bị ghi đè. Hãy lưu cả hai giá trị ban đầu trước khi hoán đổi."
+}
+},
+used: "Đã dùng gợi ý",
+clean: "Không gợi ý",
+copy: "Sao chép",
+copied: "Đã sao chép!",
+manual: "Hãy tự sao chép đoạn văn bản đã chọn.",
+result: "Chia sẻ kết quả",
+target: "Điểm cần vượt qua",
+share: "Chia sẻ thử thách",
+solved: "Đã giải",
+run: "Chạy thử",
+observed: "Quan sát"
+};
+const ONLINE="https://hirademami.github.io/rattlify/vi/detective/";
+const TITLE="Thám tử Rattle";
+// Games supply their own spoiler-free text and canonical URL. Never inspect a browser's
+// current URL here: it can contain a local filename or private query parameters.
+function resultSheet(dialog, labels) {
+  const field = dialog.querySelector('textarea');
+  const notice = dialog.querySelector('[role=status]');
+  const copy = dialog.querySelector('[data-copy]');
+  const send = dialog.querySelector('[data-send]');
+  const select = () => {
+    field.focus();
+    field.select();
+  };
+  field.addEventListener('click', select);
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      notice.textContent = labels.copied;
+    } catch {
+      select();
+      notice.textContent = labels.manual;
+    }
+  });
+  send.hidden = typeof navigator.share !== 'function';
+  send.addEventListener('click', async () => {
+    try {
+      await navigator.share({ text: field.value });
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        select();
+        notice.textContent = labels.manual;
+      }
+    }
+  });
+  return (title, lines, url) => {
+    dialog.querySelector('h2').textContent = title;
+    field.value = [...lines, url].join('\n');
+    notice.textContent = '';
+    dialog.showModal();
+    // Give the full link room on narrow screens, including when a translation wraps.
+    field.style.height = 'auto';
+    field.style.height = field.scrollHeight + 6 + 'px';
+    copy.focus();
+  };
+}
+
+// Each entry is a small executable model. The first run is public evidence.
+// The three theories agree on that run. Only the player's experiments can distinguish them.
+const mean = (a, b) => Math.floor((a + b) / 2);
+const count = (readings, limit) => readings.filter((x) => x > limit).length;
+const CASES = [
+  {
+    id: 'bell',
+    lesson: 'ensures',
+    first: [4],
+    tests: [[2], [5], [6], [9]],
+    job: (n) => Number(n >= 4),
+    fault: 1,
+    theories: [(n) => Number(n >= 6), (n) => Number(n > 4), (n) => Number(n === 5)],
+    fix: 'ring = (n ≥ 4)',
+  },
+  {
+    id: 'gold',
+    lesson: 'prove-min',
+    first: [2, 2, 7],
+    tests: [
+      [3, 8, 2],
+      [5, 5, 8],
+      [9, 4, 1],
+      [1, 3, 7],
+    ],
+    job: Math.max,
+    fault: 0,
+    theories: [(a, b) => Math.max(a, b), (a) => a, (_, b) => b],
+    fix: 'max(max(a, b), c)',
+  },
+  {
+    id: 'fare',
+    lesson: 'average-practice',
+    first: [3, 3],
+    tests: [
+      [2, 2],
+      [1, 3],
+      [4, 5],
+      [5, 5],
+    ],
+    job: mean,
+    fault: 2,
+    theories: [
+      (a, b) => 2 * Math.floor(mean(a, b) / 2),
+      (a, b) => mean(a, b) - Number(a % 2 === 1 || b % 2 === 1),
+      (a, b) => Math.floor(a / 2) + Math.floor(b / 2),
+    ],
+    fix: '⌊(a + b) / 2⌋',
+  },
+  {
+    id: 'flood',
+    lesson: 'count-loop',
+    first: [5, 6, 9],
+    tests: [
+      [5, 5, 8],
+      [4, 5, 8],
+      [7, 8, 9],
+      [1, 5, 9],
+    ],
+    job: (...xs) => count(xs, 5),
+    fault: 2,
+    theories: [(...xs) => xs.length, (...xs) => count(xs, 5) + 1, (...xs) => count(xs, 4)],
+    fix: 'if x > 5 { count += 1 }',
+  },
+  {
+    id: 'seat',
+    lesson: 'weak-contracts',
+    first: [2, 7, 7],
+    tests: [
+      [1, 2, 7],
+      [7, 1, 7],
+      [7, 7, 3],
+      [7, 7, 7],
+    ],
+    job: (...xs) => xs.indexOf(7),
+    fault: 0,
+    theories: [(...xs) => xs.lastIndexOf(7), (...xs) => xs.indexOf(7) + 1, (...xs) => xs.length - 1],
+    fix: '[7, 7, 3] → 0',
+  },
+  {
+    id: 'swap',
+    lesson: 'old-new-now',
+    first: [2, 7],
+    tests: [
+      [7, 7],
+      [1, 4],
+      [9, 7],
+      [0, 9],
+    ],
+    job: (a, b) => [b, a],
+    fault: 1,
+    theories: [(a, b) => [Math.max(a, b), Math.max(a, b)], (_, b) => [b, b], () => [7, 7]],
+    fix: '(a, b) → (b, a)',
+  },
+];
+
+const display = (value) => (Array.isArray(value) ? '(' + value.join(', ') + ')' : String(value));
+function experiment(file, index) {
+  const args = index === -1 ? file.first : file.tests[index];
+  const forecasts = file.theories.map((fn) => display(fn(...args)));
+  return {
+    index,
+    input: args.join(', '),
+    expected: display(file.job(...args)),
+    observed: forecasts[file.fault],
+    forecasts,
+  };
+}
+
+// Reject even a lucky guess until the evidence rules out every alternative.
+function investigate(file, seen, choice) {
+  const log = seen.map((index) => experiment(file, index));
+  const conflicts = file.theories.map((_, i) => log.find((row) => row.forecasts[i] !== row.observed));
+  if (conflicts[choice]) return { kind: 'conflict', row: conflicts[choice] };
+  if (conflicts.filter((row) => !row).length !== 1) return { kind: 'open' };
+  return { kind: 'solved' };
+}
+
+function evidence(raw, file) {
+  const unique = (list, n) =>
+    Array.isArray(list) ? [...new Set(list.filter((i) => Number.isInteger(i) && i >= 0 && i < n))] : [];
+  const seen = unique(raw?.seen, file.tests.length);
+  const misses = unique(raw?.misses, file.theories.length).filter(
+    (i) => investigate(file, seen, i).kind === 'conflict',
+  );
+  const solved = raw?.solved === true && investigate(file, seen, file.fault).kind === 'solved';
+  return { seen, misses, hint: raw?.hint === true, solved, completed: solved || raw?.completed === true };
+}
+
+function caseLink(hash) {
+  const match = /^#([a-z]+)(?:\/([2-4])-([0-2])([hn]))?$/.exec(hash);
+  const found = CASES.find((file) => file.id === match?.[1]);
+  return {
+    file: found ?? CASES[0],
+    invalid: !!hash && !found,
+    target: found && match[2] ? { tests: Number(match[2]), misses: Number(match[3]), hint: match[4] === 'h' } : null,
+  };
+}
+
+const $ = (sel) => document.querySelector(sel);
+const all = (sel) => [...document.querySelectorAll(sel)];
+const put = (sel, value) => {
+  $(sel).textContent = value;
+};
+const numeral = (n) => n.toLocaleString(document.documentElement.lang);
+const sheet = resultSheet($('dialog'), T);
+const picker = $('.picker');
+const storageKey = 'learn-rattle.detective.v1';
+const records = {};
+let file, record, probe, choice;
+const score = (tests, misses, hint) =>
+  [T.tests + ' ' + numeral(tests), T.misses + ' ' + numeral(misses), hint ? T.used : T.clean].join(' · ');
+const total = () => CASES.filter((item) => records[item.id].completed).length;
+
+function load() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(storageKey));
+  } catch {
+    $('#temporary').hidden = false;
+  }
+  for (const item of CASES) records[item.id] = evidence(saved?.[item.id], item);
+}
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(records));
+  } catch {
+    $('#temporary').hidden = false;
+  }
+}
+function openCase(move) {
+  $('dialog').close();
+  const address = caseLink(location.hash);
+  file = address.file;
+  record = records[file.id];
+  probe = record.seen.at(-1) ?? 0;
+  choice = record.solved ? file.fault : null;
+  const words = T.files[file.id];
+  put('#name', words.name);
+  put('#story', words.story);
+  put('#code', file.fix);
+  put('#fix', words.fix);
+  put('#hint p', words.hint);
+  $('#hint').open = record.hint;
+  $('#unknown').hidden = !address.invalid;
+  const target = address.target;
+  $('#target').hidden = !target;
+  if (target) put('#beat', score(target.tests, target.misses, target.hint));
+  for (const link of all('.languages a')) {
+    const [page] = link.getAttribute('href').split('#');
+    link.setAttribute('href', page + (address.invalid ? '' : location.hash));
+  }
+  for (const link of all('[data-lesson]')) link.hidden = link.dataset.lesson !== file.id;
+  $('#probes').replaceChildren(
+    ...file.tests.map((args, index) => {
+      const button = document.createElement('button');
+      button.textContent = args.join(', ');
+      button.addEventListener('click', () => {
+        probe = index;
+        render();
+      });
+      return button;
+    }),
+  );
+  $('#suspects').replaceChildren(
+    ...words.theories.map((name, index) => {
+      const button = document.createElement('button');
+      const letter = document.createElement('b');
+      letter.textContent = String.fromCharCode(65 + index);
+      const label = document.createElement('span');
+      label.textContent = name;
+      const value = document.createElement('code');
+      value.dir = 'ltr';
+      button.append(letter, label, value);
+      button.addEventListener('click', () => {
+        choice = index;
+        render();
+      });
+      return button;
+    }),
+  );
+  render();
+  $('main').hidden = $('#share').hidden = false;
+  if (move) {
+    $('#name').focus({ preventScroll: true });
+    $('.trail').scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function log(focus) {
+  $('#evidence').replaceChildren(
+    ...[-1, ...record.seen].map((index) => {
+      const row = experiment(file, index);
+      const tr = document.createElement('tr');
+      if (index === focus) tr.classList.add('current');
+      for (const text of [row.input, row.expected, row.observed]) {
+        const cell = document.createElement('td');
+        cell.dir = 'ltr';
+        cell.textContent = text;
+        tr.append(cell);
+      }
+      tr.classList.toggle('different', row.observed !== row.expected);
+      return tr;
+    }),
+  );
+}
+function render() {
+  const { seen, misses, hint, solved } = record;
+  document.body.dataset.state = solved ? 'solved' : 'investigating';
+  put('#progress', numeral(total()) + ' / ' + numeral(CASES.length));
+  for (const link of all('[data-case]')) {
+    const id = link.dataset.case;
+    const done = records[id].completed;
+    link.classList.toggle('done', done);
+    link.setAttribute('aria-label', link.textContent + ' · ' + T.files[id].name + (done ? ' · ' + T.solved : ''));
+    if (id === file.id) link.setAttribute('aria-current', 'step');
+    else link.removeAttribute('aria-current');
+  }
+  const label = solved ? T.result : T.share;
+  put('#share span', label);
+  $('#share').setAttribute('aria-label', label);
+  $('#win').hidden = $('#repair').hidden = !solved;
+  $('#lab').hidden = $('#investigate').hidden = $('.forecast').hidden = solved;
+  $('#feedback').hidden = true;
+  const row = experiment(file, probe);
+  log(probe);
+  put('#tests', numeral(seen.length) + ' / ' + numeral(file.tests.length));
+  put('#preview', row.input);
+  for (const [i, button] of all('#probes button').entries()) {
+    button.classList.toggle('tested', seen.includes(i));
+    button.setAttribute('aria-pressed', String(i === probe));
+    button.setAttribute('aria-label', button.textContent + (seen.includes(i) ? ' · ' + T.logged : ''));
+  }
+  $('#run').disabled = seen.includes(probe);
+  put('#run span', seen.includes(probe) ? T.observed + ' ' + row.observed : T.run);
+  for (const [i, button] of all('#suspects button').entries()) {
+    button.disabled = solved;
+    button.setAttribute('aria-pressed', String(choice === i));
+    button.classList.toggle('ruled-out', solved ? i !== file.fault : misses.includes(i));
+    const value = button.querySelector('code');
+    value.hidden = solved;
+    value.textContent = '→ ' + row.forecasts[i];
+    value.setAttribute('aria-label', T.predicted + ' ' + row.forecasts[i]);
+  }
+  $('#submit').disabled = choice === null;
+  if (solved) {
+    put('#score', score(seen.length, misses.length, hint));
+    $('#finished').hidden = total() !== CASES.length;
+    $('#next').hidden = total() === CASES.length;
+  }
+}
+$('#run').addEventListener('click', () => {
+  if (record.solved || record.seen.includes(probe)) return;
+  record.seen.push(probe);
+  save();
+  render();
+});
+$('#submit').addEventListener('click', () => {
+  if (choice === null || record.solved) return;
+  const { kind, row } = investigate(file, record.seen, choice);
+  if (kind === 'solved') {
+    record.completed = record.solved = true;
+    save();
+    render();
+    $('#win').focus({ preventScroll: true });
+    $('#win').scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  if (row) {
+    if (!record.misses.includes(choice)) record.misses.push(choice);
+    probe = row.index;
+    put('#example', row.input);
+    put('#guess', row.forecasts[choice]);
+    put('#actual', row.observed);
+    save();
+    render();
+  }
+  document.body.dataset.state = kind;
+  $('#mismatch').hidden = !row;
+  put('#verdict', T[kind]);
+  $('#feedback').hidden = false;
+  $('#feedback').focus({ preventScroll: true });
+  $('#feedback').scrollIntoView({ block: 'nearest' });
+});
+$('#hint').addEventListener('toggle', () => {
+  if ($('#hint').open && !record.hint) {
+    record.hint = true;
+    save();
+  }
+});
+$('#next').addEventListener('click', () => {
+  const after = CASES.indexOf(file) + 1;
+  const next = CASES.slice(after)
+    .concat(CASES.slice(0, after))
+    .find((item) => !records[item.id].completed);
+  if (next) location.hash = next.id;
+});
+$('#replay').addEventListener('click', () => {
+  records[file.id] = evidence({ completed: true }, file);
+  save();
+  openCase(true);
+});
+function share() {
+  const lines = ['Rattlify · ' + TITLE + ' · ' + T.files[file.id].name];
+  let url = ONLINE + '#' + file.id;
+  const { seen, misses, hint, solved } = record;
+  if (solved) {
+    lines.push(score(seen.length, misses.length, hint));
+    url += '/' + seen.length + '-' + misses.length + (hint ? 'h' : 'n');
+  }
+  sheet(solved ? T.result : T.share, lines, url);
+}
+$('#share').addEventListener('click', share);
+$('#share-win').addEventListener('click', share);
+if (picker) {
+  const outside = (e) => {
+    if (!picker.contains(e.target)) picker.open = false;
+  };
+  document.addEventListener('click', outside);
+  document.addEventListener('focusin', outside);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+  });
+}
+window.addEventListener('hashchange', () => openCase(true));
+window.addEventListener('storage', (event) => {
+  if (event.key === storageKey || event.key === null) {
+    load();
+    openCase(false);
+  }
+});
+load();
+openCase(false);
+
+</script>
+</body>
+</html>

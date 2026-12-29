@@ -19,6 +19,10 @@ import {
 import { treeButton } from './christmas.mjs';
 import { EXAMPLE } from './example.mjs';
 import { fitHeading, fitTiles, isWordy } from './fit.mjs';
+import { passportLink } from '../passport/card.mjs';
+import { lens } from '../detective/scene.mjs';
+import { wrench } from '../fix/scene.mjs';
+import { badge } from '../daily/scene.mjs';
 import { projects } from './projects.mjs';
 import { bridgeAtNight, guide, host, noticeBoard, stampedeAtNoon, stepsAtDusk, sunrise } from './scenes.mjs';
 
@@ -67,6 +71,11 @@ const step = ({ title, text }, i) =>
 
 export default async function build(lang) {
   const text = await words('start', lang);
+  const passport = speaks('passport', lang) ? await words('passport', lang) : null;
+  const detective = speaks('detective', lang) ? await words('detective', lang) : null;
+  const repair = speaks('fix', lang) ? await words('fix', lang) : null;
+  const daily = speaks('daily', lang) ? await words('daily', lang) : null;
+  const challenge = speaks('break', lang) ? await words('break', lang) : null;
   const { first, tiles, introduction, script } = text;
   const { to } = linksFrom('start', lang);
   const numberOfLessons = (await lessons(speaks('learn', lang) ? lang : 'en')).length;
@@ -129,6 +138,13 @@ ${introduction.steps.map(step).join('\n')}
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
+<div class="activities">
+${daily ? `<a class="break-game daily-game" href="${to('daily')}"><span><strong>${badge('calendar')} ${daily.title}</strong>${daily.description}</span><b>${daily.play}</b></a>` : ''}
+${challenge ? `<a class="break-game" href="${to('break')}"><span><strong>${challenge.title}</strong>${challenge.description}</span><b>${challenge.play}</b></a>` : ''}
+${repair ? `<a class="break-game fix-game" href="${to('fix')}"><span><strong>${wrench()} ${repair.title}</strong>${repair.description}</span><b>${repair.play}</b></a>` : ''}
+${detective ? `<a class="break-game detective-game" href="${to('detective')}"><span><strong>${lens()} ${detective.title}</strong>${detective.description}</span><b>${detective.play}</b></a>` : ''}
+</div>
+${passport ? passportLink(to, passport) : ''}
 ${projects(text.projects)}
 <aside class="community">
 <p>${text.community.invite}</p>

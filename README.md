@@ -29,11 +29,27 @@ course stays in your browser. Only the fonts come from elsewhere, from Google Fo
 > documentation and source code in December 2026. Samples marked "not compiled" have never met the compiler, and
 > Rattle's syntax is still changing. If you find a mistake, please [open an issue](../../issues/new/choose).
 
+## Try a contract challenge
+
+- [Daily Rattle](https://hirademami.github.io/rattlify/daily/) gives everyone the same puzzle each day at midnight UTC. Find the wrong answer that still keeps every promise.
+- [Break My Contract](https://hirademami.github.io/rattlify/break/#max) lets you build a counterexample. Then [Fix My Contract](https://hirademami.github.io/rattlify/fix/#max) lets you tighten the promises until only the correct results remain.
+- [Rattle Detective](https://hirademami.github.io/rattlify/detective/#bell) gives you three theories and a failing example. Choose tests that rule out two of the theories.
+- [Rattlify Passport](https://hirademami.github.io/rattlify/passport/) collects 12 stamps from the course, puzzles and games. Pick a stamp to open the next unfinished activity.
+
+Share a challenge or copy your result. Result links include a score or a snapshot of earned stamps. Opening one leaves your own progress alone. The challenges use small examples with bounded inputs and run entirely in your browser.
+
 ## Learn in your language
 
 [English](https://hirademami.github.io/rattlify/) · [Nederlands](https://hirademami.github.io/rattlify/nl/) · [Français](https://hirademami.github.io/rattlify/fr/) · [Español](https://hirademami.github.io/rattlify/es/) · [Português](https://hirademami.github.io/rattlify/pt/) · [Русский](https://hirademami.github.io/rattlify/ru/) · [العربية](https://hirademami.github.io/rattlify/ar/) · [فارسی](https://hirademami.github.io/rattlify/fa/) · [한국어](https://hirademami.github.io/rattlify/ko/) · [日本語](https://hirademami.github.io/rattlify/ja/) · [简体中文](https://hirademami.github.io/rattlify/zh/)
 
+The full course is available in 11 languages. All five activities above are available in 30. For the 19 additional languages below, open Passport and choose a challenge stamp. Course lessons, Stampede! and the quiet puzzles open in English for these languages.
+
+[Deutsch](https://hirademami.github.io/rattlify/de/passport/) · [Italiano](https://hirademami.github.io/rattlify/it/passport/) · [Bahasa Indonesia](https://hirademami.github.io/rattlify/id/passport/) · [Türkçe](https://hirademami.github.io/rattlify/tr/passport/) · [Polski](https://hirademami.github.io/rattlify/pl/passport/) · [Tiếng Việt](https://hirademami.github.io/rattlify/vi/passport/) · [اردو](https://hirademami.github.io/rattlify/ur/passport/) · [हिन्दी](https://hirademami.github.io/rattlify/hi/passport/) · [বাংলা](https://hirademami.github.io/rattlify/bn/passport/) · [ไทย](https://hirademami.github.io/rattlify/th/passport/)
+
+[Українська](https://hirademami.github.io/rattlify/uk/passport/) · [Ελληνικά](https://hirademami.github.io/rattlify/el/passport/) · [עברית](https://hirademami.github.io/rattlify/he/passport/) · [Bahasa Melayu](https://hirademami.github.io/rattlify/ms/passport/) · [Filipino](https://hirademami.github.io/rattlify/fil/passport/) · [Kiswahili](https://hirademami.github.io/rattlify/sw/passport/) · [मराठी](https://hirademami.github.io/rattlify/mr/passport/) · [தமிழ்](https://hirademami.github.io/rattlify/ta/passport/) · [తెలుగు](https://hirademami.github.io/rattlify/te/passport/)
+
 To use Rattlify offline, extract the download and open [`site/index.html`](site/index.html) in a browser.
+Browsers can keep local files in separate storage. For Passport to see progress across activities, use the same site address and browser profile, or run `npm start` locally.
 
 ## Help others find Rattlify
 

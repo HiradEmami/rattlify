@@ -1,8 +1,10 @@
 # Translating Rattlify
 
 You can start with one page. This example uses `fr`. Replace it with your code everywhere, including file names,
-commands and the browser address. Use the folder name `zh` for Simplified Chinese. The build supplies `zh-Hans`
-in the HTML and sets the direction for Arabic and Persian.
+commands and the browser address. Use the folder name `zh` for Simplified Chinese and `fil` for Filipino. The build supplies `zh-Hans`
+in the HTML and sets the direction for Arabic, Persian, Urdu and Hebrew.
+
+The full course is available in English and the ten languages below.
 
 | Language           | Code | Language   | Code |
 | ------------------ | ---- | ---------- | ---- |
@@ -11,6 +13,10 @@ in the HTML and sets the direction for Arabic and Persian.
 | Korean             | `ko` | Japanese   | `ja` |
 | Simplified Chinese | `zh` | Russian    | `ru` |
 | Spanish            | `es` | Portuguese | `pt` |
+
+The five activities also support 19 more languages. Their codes are
+`de`, `it`, `id`, `tr`, `pl`, `vi`, `ur`, `hi`, `bn`, `th`, `uk`, `el`, `he`, `ms`, `fil`, `sw`, `mr`, `ta` and `te`.
+For any of these languages, start with the existing activity translations for terminology. Pages without a translation open in English.
 
 ## Translate the start page
 
@@ -50,8 +56,15 @@ in the HTML and sets the direction for Arabic and Persian.
    | `src/cheatsheet/text/en.mjs` | `src/cheatsheet/text/fr.mjs` | Search terms a beginner would type, labels, copy buttons |
    | `src/game/text/en.mjs`       | `src/game/text/fr.mjs`       | Short signs, runner labels, speech bubbles and cards     |
    | `src/puzzles/text/en.mjs`    | `src/puzzles/text/fr.mjs`    | Promises, answers, passwords and the recap               |
+   | `src/break/text/en.mjs`      | `src/break/text/fr.mjs`      | Promises, hints and example results                      |
+   | `src/daily/text/en.mjs`      | `src/daily/text/fr.mjs`      | UTC dates, streaks and sharing controls                  |
+   | `src/fix/text/en.mjs`        | `src/fix/text/fr.mjs`        | Too weak, too strict and successful repairs              |
+   | `src/detective/text/en.mjs`  | `src/detective/text/fr.mjs`  | Keep each case’s three theories in the original order    |
+   | `src/passport/text/en.mjs`   | `src/passport/text/fr.mjs`   | Stamp names, progress and the shared view                |
    | `src/prints/text/en.mjs`     | `src/prints/text/fr.mjs`     | Captions, file sizes and image descriptions              |
    | `src/bridge/text/en.mjs`     | `src/bridge/text/fr.mjs`     | Controls, results and spoken descriptions                |
+
+   Start with Break My Contract and Daily Rattle. Fix My Contract and Rattle Detective reuse text from both. Passport uses Daily Rattle’s sharing controls. Keep the same activity names across all five pages and preserve every `{n}` placeholder. Test a shared link after switching languages.
 
 2. Follow the comments beside each value. Keep function arguments, return types and array order. In
    `plural('en', n, …)` and `toLocaleString('en')`, replace `en` with your code. Keep `other` and add the forms
@@ -79,7 +92,7 @@ in the HTML and sets the direction for Arabic and Persian.
 ## Before handing it over
 
 1. Check each page at 390 × 844 and 1366 × 768. Watch for cut-off words and labels covering drawings.
-   In Arabic and Persian, check that navigation reads from right to left while code, formulas and line numbers
+   In Arabic, Persian and Urdu, check that navigation reads from right to left while code, formulas and line numbers
    read from left to right. Check search, keyboard navigation and links to other lessons.
 2. Format only the copies you edited. For example, run
    `node node_modules/prettier/bin/prettier.cjs --write src/start/text/fr.mjs`.
