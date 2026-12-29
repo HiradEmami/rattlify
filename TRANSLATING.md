@@ -1,8 +1,10 @@
 # Translating Rattlify
 
 You can start with one page. This example uses `fr`. Replace it with your code everywhere, including file names,
-commands and the browser address. Use the folder name `zh` for Simplified Chinese. The build supplies `zh-Hans`
-in the HTML and sets the direction for Arabic and Persian.
+commands and the browser address. Use the folder name `zh` for Simplified Chinese and `fil` for Filipino. The build supplies `zh-Hans`
+in the HTML and sets the direction for Arabic, Persian, Urdu and Hebrew.
+
+The full course is available in English and the ten languages below.
 
 | Language           | Code | Language   | Code |
 | ------------------ | ---- | ---------- | ---- |
@@ -11,6 +13,10 @@ in the HTML and sets the direction for Arabic and Persian.
 | Korean             | `ko` | Japanese   | `ja` |
 | Simplified Chinese | `zh` | Russian    | `ru` |
 | Spanish            | `es` | Portuguese | `pt` |
+
+The five activities also support 19 more languages. Their codes are
+`de`, `it`, `id`, `tr`, `pl`, `vi`, `ur`, `hi`, `bn`, `th`, `uk`, `el`, `he`, `ms`, `fil`, `sw`, `mr`, `ta` and `te`.
+For any of these languages, start with the existing activity translations for terminology. Pages without a translation open in English.
 
 ## Translate the start page
 
