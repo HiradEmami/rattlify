@@ -1,0 +1,176 @@
+# Puts the course's code samples in front of the real tools, on a runner: npm run verify:samples.
+#
+# The Rust samples need only rustc. The Rattle, AnTT and Bazel samples need Rattle's compiler. The workflow "Build
+# the compiler" of the branch ci/compiler-bootstrap builds it from Rattle's source, and COMPILER_RUN names the run
+# that did. While COMPILER_RUN is empty, only the cases that need no Rattle run, and they have to give the records
+# that are in verification/ again, to the letter.
+name: Check the samples
+
+on:
+  push:
+    branches: [ci/verify-samples]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: samples
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The number of the run of "Build the compiler" that built the compiler, or nothing.
+  COMPILER_RUN: ''
+  # The Rust that the records were made with.
+  RUST: 1.85.1
+  # Rattle asks for 16 GiB of memory, which is all that a runner has. So it gets swap: this many GB, if the disk has the room.
+  SWAP: 16
+
+jobs:
+  samples:
+    name: The samples and the real tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: rattlify
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: rattlify/package-lock.json
+      - run: npm ci
+        working-directory: rattlify
+
+      - name: The lessons still show the code that was checked
+        working-directory: rattlify
+        run: |
+          npm run check:samples
+          node tests/samples.mjs
+
+      - name: The excerpts still stand in Rattle's repository
+        working-directory: rattlify
+        run: |
+          npm run verify:provenance
+          git diff --exit-code -- verification/provenance.json
+
+      - name: The Rust of the records
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --no-self-update
+          echo "RUSTC=$(rustup which rustc --toolchain "$RUST")" >> "$GITHUB_ENV"
+
+      - name: Which commit of Rattle is the course about?
+        id: rattle
+        if: env.COMPILER_RUN != ''
+        working-directory: rattlify
+        run: |
+          revision=$(sed -n "s/^export const VERSION = '\([0-9a-f]\{40\}\)';$/\1/p" src/learn/build.mjs)
+          [ "$revision" ] || { echo "src/learn/build.mjs names no commit."; exit 1; }
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Rattle's source
+        if: env.COMPILER_RUN != ''
+        uses: actions/checkout@v7
+        with:
+          repository: anthropics/rattle
+          ref: ${{ steps.rattle.outputs.revision }}
+          path: rattle
+          persist-credentials: false
+
+      - name: Fetch the compiler that was built from that source
+        if: env.COMPILER_RUN != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: rattle-compiler
+          run-id: ${{ env.COMPILER_RUN }}
+          github-token: ${{ github.token }}
+          path: compiler
+
+      - name: Put the compiler where Rattle's rules look for it
+        if: env.COMPILER_RUN != ''
+        run: |
+          cat compiler/RECORD.txt
+          grep -q "^source: .* at ${{ steps.rattle.outputs.revision }}$" compiler/RECORD.txt ||
+            { echo "That compiler was built from another commit."; exit 1; }
+          echo "$(sed -n 's/^sha256 of rattle: *//p' compiler/RECORD.txt)  compiler/rattle" | sha256sum --check
+          echo "$(sed -n 's/^sha256 of antt: *//p' compiler/RECORD.txt)  compiler/antt" | sha256sum --check
+          install -D compiler/rattle rattle/rattle/build/rattle
+          install -D compiler/antt rattle/rattle/build/cargo/release/antt
+          echo "RATTLE_HOME=$GITHUB_WORKSPACE/rattle" >> "$GITHUB_ENV"
+
+      - name: Bazelisk, under the name bazel
+        if: env.COMPILER_RUN != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/bin/bazel" \
+            https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-amd64
+          echo "37c6c243a5a0d2cb6a16a74012c108c47ae9eb5c0455251881e66e7f393a4ce1  $RUNNER_TEMP/bin/bazel" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bin/bazel"
+          echo "BAZEL=$RUNNER_TEMP/bin/bazel" >> "$GITHUB_ENV"
+
+      - name: Room on the disk, and swap
+        if: env.COMPILER_RUN != ''
+        run: |
+          # Tools that come with the runner and that these checks don't use.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /opt/ghc /usr/local/.ghcup \
+            /opt/microsoft /opt/google /opt/az /usr/local/share/powershell /usr/local/share/chromium
+          room() { df --output=avail --block-size=1G "$1" 2> /dev/null | tail -n 1 | tr -d ' G' || true; }
+          place=/
+          if [ -d /mnt ] && [ "$(room /mnt)" -gt "$(room /)" ]; then place=/mnt; fi
+          swap=$(($(room $place) - 30))
+          [ $swap -le "$SWAP" ] || swap=$SWAP
+          [ $swap -ge 4 ] || { echo "There are only $(room $place) GB on $place, too few for the swap."; df -h; exit 1; }
+          sudo fallocate --length "${swap}G" "$place/samples.swap"
+          sudo chmod 600 "$place/samples.swap"
+          sudo mkswap "$place/samples.swap" > /dev/null
+          sudo swapon "$place/samples.swap"
+          df -h / /mnt 2> /dev/null || df -h /
+          free -g
+
+      - name: Check the samples
+        working-directory: rattlify
+        env:
+          RATTLIFY_VERIFY_WORK: ${{ runner.temp }}/verify
+        run: |
+          cases=
+          if [ -z "$COMPILER_RUN" ]; then
+            # The cases whose steps use only rustc, or a program that the case built itself.
+            cases=$(node --input-type=module -e "
+              import { caseNames, readCase } from './scripts/cases.mjs';
+              const plain = (step) => step.tool === 'rustc' || step.tool.startsWith('./');
+              console.log(caseNames().filter((name) => readCase(name).steps.every(plain)).join(' '));
+            ")
+            echo "There is no compiler yet. These cases need none: $cases"
+          fi
+          npm run verify:samples -- $cases
+
+      - name: Without a new compiler, the records stay as they are
+        if: env.COMPILER_RUN == ''
+        working-directory: rattlify
+        run: git diff --exit-code -- verification/
+
+      - name: Gather the results and the tools' own words
+        if: always()
+        run: |
+          mkdir -p results/logs
+          cp rattlify/verification/results.json rattlify/verification/REPORT.md results/
+          for log in "$RUNNER_TEMP"/verify/*/steps.log; do
+            [ -e "$log" ] || continue
+            cp "$log" "results/logs/$(basename "$(dirname "$log")").log"
+          done
+          cat rattlify/verification/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save them
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: samples-results
+          path: results
+          retention-days: 90
+          if-no-files-found: error
