@@ -114,6 +114,24 @@ export function compareResults(samples, results, definitions, version = VERSION)
   return wrong;
 }
 
+// record: the text of verification/compiler/RECORD.txt, which says how Rattle's compiler was built from its source.
+// Results that name a compiler or AnTT have to name the ones of that record, built from the commit of the course.
+export function compareCompiler(results, record, version = VERSION) {
+  const tools = results?.tools ?? {};
+  if (!tools.rattle && !tools.antt) return [];
+  if (!record) return ['results.json names a compiler, and verification/compiler/RECORD.txt is not there'];
+  const line = (name) => record.match(new RegExp(`^${name}: +(.+)$`, 'm'))?.[1];
+  const wrong = [];
+  if (!line('source')?.endsWith(` at ${version}`))
+    wrong.push(`the compiler of RECORD.txt was not built from ${short(version)}`);
+  if (line('stages 4 and 5') !== 'equal, byte for byte')
+    wrong.push('RECORD.txt does not say that stages 4 and 5 of the build are equal');
+  for (const tool of ['rattle', 'antt'])
+    if (tools[tool] && tools[tool] !== `sha256 ${line(`sha256 of ${tool}`)}`)
+      wrong.push(`results.json was made with another ${tool} than the one of RECORD.txt`);
+  return wrong;
+}
+
 const readJson = (name) => {
   const file = path.join(FOLDER, name);
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined;
@@ -125,10 +143,13 @@ export function checkSamples() {
   const english = byLanguage.en;
   const provenance = readJson('provenance.json') ?? { revision: '', excerpts: [] };
   const definitions = Object.fromEntries(caseNames().map((name) => [name, definitionOf(name)]));
+  const record = path.join(FOLDER, 'compiler', 'RECORD.txt');
+  const results = readJson('results.json');
   const wrong = [
     ...compareLanguages(byLanguage),
     ...compareProvenance(english, provenance),
-    ...compareResults(english, readJson('results.json'), definitions),
+    ...compareResults(english, results, definitions),
+    ...compareCompiler(results, fs.existsSync(record) ? fs.readFileSync(record, 'utf8') : undefined),
   ];
   const count = (origin) => english.filter((sample) => originOf(sample) === origin).length;
   return {

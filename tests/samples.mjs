@@ -3,7 +3,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { caseNames, definitionOf, fill, madeOf, mistakesIn, readCase } from '../scripts/cases.mjs';
-import { checkSamples, compareLanguages, compareProvenance, compareResults, NOTES } from '../scripts/check-samples.mjs';
+import {
+  checkSamples,
+  compareCompiler,
+  compareLanguages,
+  compareProvenance,
+  compareResults,
+  NOTES,
+} from '../scripts/check-samples.mjs';
 import { formatted } from '../scripts/formatted.mjs';
 import { reportOf } from '../scripts/report-samples.mjs';
 import { courseLanguages, samplesIn, samplesOf, samplesOnPage, sha256 } from '../scripts/samples.mjs';
@@ -322,6 +329,37 @@ for (const lang of courseLanguages()) {
     `${shown.length} on the page, ${source.length} in the lessons`,
   );
 }
+
+// The results name the compiler whose build is on record
+const record = (changes = {}) =>
+  Object.entries({
+    source: `https://github.com/anthropics/rattle at ${VERSION}`,
+    'sha256 of rattle': 'aa11',
+    'stages 4 and 5': 'equal, byte for byte',
+    'sha256 of antt': 'bb22',
+    ...changes,
+  })
+    .map(([name, value]) => `${name}:   ${value}`)
+    .join('\n');
+const made = { tools: { rattle: 'sha256 aa11', antt: 'sha256 bb22', rustc: 'rustc 1.85.1' } };
+fine('results made with the compiler of the record', compareCompiler(made, record()));
+fine('results that name no compiler need no record', compareCompiler({ tools: { rustc: 'rustc 1.85.1' } }, undefined));
+finds('results with a compiler and no record', compareCompiler(made, undefined), 'RECORD.txt is not there');
+finds(
+  'results made with another compiler',
+  compareCompiler(made, record({ 'sha256 of rattle': 'cc33' })),
+  'another rattle than the one of RECORD.txt',
+);
+finds(
+  'a compiler that was built from another commit',
+  compareCompiler(made, record({ source: 'https://github.com/anthropics/rattle at 0000000' })),
+  'was not built from',
+);
+finds(
+  'a build whose last two stages differ',
+  compareCompiler(made, record({ 'stages 4 and 5': 'different' })),
+  'stages 4 and 5 of the build are equal',
+);
 
 // The records name no person and no machine, and the report is the one that belongs to the results.
 // /home/you/ is the folder that the lesson "A new project" itself uses as its example, so it may stand there.

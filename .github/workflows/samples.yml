@@ -78,6 +78,7 @@ jobs:
           persist-credentials: false
 
       - name: Fetch the compiler that was built from that source
+        id: compiler
         if: env.COMPILER_RUN != ''
         uses: actions/download-artifact@v8
         with:
@@ -86,10 +87,17 @@ jobs:
           github-token: ${{ github.token }}
           path: compiler
 
+      - name: That compiler is gone
+        if: failure() && steps.compiler.outcome == 'failure'
+        run: |
+          echo "::error::GitHub keeps the compiler of run $COMPILER_RUN for 90 days. Build it again with the workflow \"Build the compiler\", put the number of that run in COMPILER_RUN and commit its RECORD.txt as verification/compiler/RECORD.txt."
+
       - name: Put the compiler where Rattle's rules look for it
         if: env.COMPILER_RUN != ''
         run: |
           cat compiler/RECORD.txt
+          # It is the compiler whose build the repository has on record
+          diff compiler/RECORD.txt rattlify/verification/compiler/RECORD.txt
           grep -q "^source: .* at ${{ steps.rattle.outputs.revision }}$" compiler/RECORD.txt ||
             { echo "That compiler was built from another commit."; exit 1; }
           echo "$(sed -n 's/^sha256 of rattle: *//p' compiler/RECORD.txt)  compiler/rattle" | sha256sum --check
