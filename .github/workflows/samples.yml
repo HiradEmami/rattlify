@@ -1,9 +1,10 @@
 # Puts the course's code samples in front of the real tools, on a runner: npm run verify:samples.
 #
 # The Rust samples need only rustc. The Rattle, AnTT and Bazel samples need Rattle's compiler. The workflow "Build
-# the compiler" of the branch ci/compiler-bootstrap builds it from Rattle's source, and COMPILER_RUN names the run
-# that did. While COMPILER_RUN is empty, only the cases that need no Rattle run. Either way the run has to give
-# the records that are in verification/ again, to the letter.
+# the compiler" of the branch ci/compiler-bootstrap built it from Rattle's source, "Pack the compiler" packed it, and
+# COMPILER_RELEASE names the release of this repository that has the pack. A release stays, and the artifact of a
+# build is gone after 90 days. While COMPILER_RELEASE is empty, only the cases that need no Rattle run. Either way
+# the run has to give the records that are in verification/ again, to the letter.
 name: Check the samples
 
 on:
@@ -12,7 +13,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: samples
@@ -23,8 +23,10 @@ defaults:
     shell: bash
 
 env:
-  # The number of the run of "Build the compiler" that built the compiler, or nothing.
-  COMPILER_RUN: '52426530934'
+  # The release that has the compiler, or nothing. verification/compiler/RECORD.txt is the record of its build.
+  COMPILER_RELEASE: rattle-compiler-3237c14
+  # The repository of that release. A fork takes the compiler from here too.
+  COMPILER_HOME: https://github.com/HiradEmami/rattlify
   # The Rust that the records were made with.
   RUST: 1.85.1
   # Rattle asks for 16 GiB of memory, which is all that a runner has. So it gets swap: this many GB, if the disk has the room.
@@ -61,7 +63,7 @@ jobs:
 
       - name: Which commit of Rattle is the course about?
         id: rattle
-        if: env.COMPILER_RUN != ''
+        if: env.COMPILER_RELEASE != ''
         working-directory: rattlify
         run: |
           revision=$(sed -n "s/^export const VERSION = '\([0-9a-f]\{40\}\)';$/\1/p" src/learn/build.mjs)
@@ -69,7 +71,7 @@ jobs:
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
 
       - name: Rattle's source
-        if: env.COMPILER_RUN != ''
+        if: env.COMPILER_RELEASE != ''
         uses: actions/checkout@v7
         with:
           repository: anthropics/rattle
@@ -79,21 +81,31 @@ jobs:
 
       - name: Fetch the compiler that was built from that source
         id: compiler
-        if: env.COMPILER_RUN != ''
-        uses: actions/download-artifact@v8
-        with:
-          name: rattle-compiler
-          run-id: ${{ env.COMPILER_RUN }}
-          github-token: ${{ github.token }}
-          path: compiler
+        if: env.COMPILER_RELEASE != ''
+        env:
+          REVISION: ${{ steps.rattle.outputs.revision }}
+        run: |
+          # The pack is named after the commit of Rattle, as "Pack the compiler" names it.
+          pack=rattle-${REVISION:0:7}-x86_64-linux
+          mkdir fetched
+          for file in "$pack.tar.xz" SHA256SUMS; do
+            curl --fail --silent --show-error --location --retry 3 --output "fetched/$file" \
+              "$COMPILER_HOME/releases/download/$COMPILER_RELEASE/$file"
+          done
+          # These two sums only show that the files arrived whole. The next step compares the compiler with the
+          # record that this repository has committed.
+          (cd fetched && sha256sum --check SHA256SUMS)
+          tar -xJf "fetched/$pack.tar.xz" -C fetched
+          mv "fetched/$pack" compiler
+          (cd compiler && sha256sum --check SHA256SUMS)
 
-      - name: That compiler is gone
+      - name: That compiler did not come
         if: failure() && steps.compiler.outcome == 'failure'
         run: |
-          echo "::error::GitHub keeps the compiler of run $COMPILER_RUN for 90 days. Build it again with the workflow \"Build the compiler\", put the number of that run in COMPILER_RUN and commit its RECORD.txt as verification/compiler/RECORD.txt."
+          echo "::error::The release $COMPILER_RELEASE of $COMPILER_HOME did not give the compiler of this commit of Rattle. For another commit, or if the release is gone: build the compiler with the workflow \"Build the compiler\", pack it with \"Pack the compiler\", publish the pack as a release, name that release in COMPILER_RELEASE and commit the build's RECORD.txt as verification/compiler/RECORD.txt."
 
       - name: Put the compiler where Rattle's rules look for it
-        if: env.COMPILER_RUN != ''
+        if: env.COMPILER_RELEASE != ''
         run: |
           cat compiler/RECORD.txt
           # It is the compiler whose build the repository has on record
@@ -107,7 +119,7 @@ jobs:
           echo "RATTLE_HOME=$GITHUB_WORKSPACE/rattle" >> "$GITHUB_ENV"
 
       - name: Bazelisk, under the name bazel
-        if: env.COMPILER_RUN != ''
+        if: env.COMPILER_RELEASE != ''
         run: |
           mkdir -p "$RUNNER_TEMP/bin"
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/bin/bazel" \
@@ -117,7 +129,7 @@ jobs:
           echo "BAZEL=$RUNNER_TEMP/bin/bazel" >> "$GITHUB_ENV"
 
       - name: Room on the disk, and swap
-        if: env.COMPILER_RUN != ''
+        if: env.COMPILER_RELEASE != ''
         run: |
           # Tools that come with the runner and that these checks don't use.
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /opt/ghc /usr/local/.ghcup \
@@ -137,20 +149,20 @@ jobs:
 
       # What Bazel built stays for the next run: the first build checks Rattle's logic and library, which takes long.
       - name: Fetch what Bazel built in an earlier run
-        if: env.COMPILER_RUN != ''
+        if: env.COMPILER_RELEASE != ''
         uses: actions/cache/restore@v6
         with:
           path: ~/bazel-cache
-          key: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RUN }}-${{ github.run_id }}
-          restore-keys: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RUN }}-
+          key: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RELEASE }}-${{ github.run_id }}
+          restore-keys: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RELEASE }}-
       - name: Tell Bazel where to keep it
-        if: env.COMPILER_RUN != ''
+        if: env.COMPILER_RELEASE != ''
         run: |
           mkdir -p ~/bazel-cache/disk ~/bazel-cache/repos
           printf 'build --disk_cache=%s\ncommon --repository_cache=%s\n' ~/bazel-cache/disk ~/bazel-cache/repos > ~/.bazelrc
 
       - name: Rattle's own example, with this compiler
-        if: env.COMPILER_RUN != ''
+        if: env.COMPILER_RELEASE != ''
         working-directory: rattle/rattle
         run: |
           # The first command of Rattle's README: prove a program that copies its input, and run it.
@@ -168,7 +180,7 @@ jobs:
         env:
           RATTLIFY_VERIFY_WORK: ${{ runner.temp }}/verify
         run: |
-          if [ -z "$COMPILER_RUN" ]; then
+          if [ -z "$COMPILER_RELEASE" ]; then
             # The cases whose steps use only rustc, or a program that the case built itself.
             cases=$(node --input-type=module -e "
               import { caseNames, readCase } from './scripts/cases.mjs';
@@ -213,8 +225,8 @@ jobs:
           if-no-files-found: error
 
       - name: Keep what Bazel built, for the next run
-        if: always() && env.COMPILER_RUN != ''
+        if: always() && env.COMPILER_RELEASE != ''
         uses: actions/cache/save@v6
         with:
           path: ~/bazel-cache
-          key: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RUN }}-${{ github.run_id }}
+          key: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RELEASE }}-${{ github.run_id }}
