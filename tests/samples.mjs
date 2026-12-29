@@ -2,7 +2,7 @@
 // verification/ still about the code that the pages show? No compiler is needed here: npm run verify:samples has one.
 import fs from 'node:fs';
 import path from 'node:path';
-import { CASES, caseNames, definitionOf, fill, madeOf, mistakesIn, readCase } from '../scripts/cases.mjs';
+import { CASES, caseNames, definitionOf, fill, madeOf, mistakesIn, OWN, readCase } from '../scripts/cases.mjs';
 import {
   checkSamples,
   compareCompiler,
@@ -305,6 +305,49 @@ fine(
     byId,
   ),
 );
+
+// A case about a crate of Rattle's own: tiny-2 is an excerpt of rattle/docs/GUIDE.md
+const ownCase = (changes = {}) => ({
+  name: 'own-case',
+  about: 'What it shows.',
+  establishes: { 'tiny-2': 'proved in its own crate' },
+  steps: [{ check: 'proof', tool: 'bazel', args: ['build', '//docs'], expect: 'pass' }],
+  source: ['rattle/docs/'],
+  files: [],
+  ...changes,
+});
+fine("a case about a crate of Rattle's own", mistakesIn(ownCase(), byId));
+finds(
+  'an excerpt that is cut from another file than the case is about',
+  mistakesIn(ownCase({ source: ['rattle/tests/'] }), byId),
+  'tiny-2, which is not cut from rattle/tests/',
+);
+finds(
+  'a sample of the course in such a case',
+  mistakesIn(ownCase({ establishes: { 'tiny-1': 'proved in its own crate' } }), byId),
+  'tiny-1, which is not cut from',
+);
+finds(
+  'such a case with files of its own',
+  mistakesIn(ownCase({ files: [{ path: 'src/lib.rt', template: 'fn more() {}\n' }] }), byId),
+  'so it has none of its own',
+);
+finds(
+  'such a case that says what only a file of the case could show',
+  mistakesIn(ownCase({ establishes: { 'tiny-2': 'proved' } }), byId),
+  'Of an excerpt, a case can say',
+);
+finds(
+  'such a case with another tool than bazel',
+  mistakesIn(ownCase({ steps: [{ check: 'run', tool: './tiny', expect: 'pass' }] }), byId),
+  'has steps of bazel only',
+);
+finds(
+  'a case with files that speaks as if it were about a crate of Rattle',
+  mistakesIn(tinyCase({ establishes: { 'tiny-1': OWN[0] } }), byId),
+  "names no source in Rattle's repository",
+);
+finds('a source that is no list of paths', mistakesIn(ownCase({ source: '../elsewhere' }), byId), 'is a list of files');
 
 // ---------- the course as it is ----------
 

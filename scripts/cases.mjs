@@ -41,7 +41,7 @@ function filesBelow(folder, prefix = '') {
 
 const readText = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 
-// { name, about, establishes, steps, replace, copy, files: [{ path, template }] }
+// { name, about, establishes, steps, replace, copy, source, files: [{ path, template }] }
 export function readCase(name) {
   const folder = path.join(CASES, name);
   const description = JSON.parse(readText(path.join(folder, 'case.json')));
@@ -98,9 +98,24 @@ export const madeOf = (template) =>
 // stands inside text of this repository can only be "… in context".
 const WHOLE = ['runs as Rust', 'refused by Rust', 'proved', 'refused', 'checked by AnTT', 'built'];
 
+// What a case may say about an excerpt of Rattle's repository. Such a case has no files. It names as its source the
+// crate or the test that the excerpt is cut from, and its steps run there, in Rattle's repository as it stands at
+// the commit of the course. verify:provenance is what ties the excerpt to that file.
+export const OWN = [
+  'proved in its own crate',
+  'proved and run in its own program',
+  'printed by its own program',
+  'printed by the compiler in its own test',
+];
+
 // What is wrong with a case before it is run: a sample that it claims and doesn't show in full, and the like
-export function mistakesIn({ name, about, establishes = {}, steps = [], files }, samples) {
+export function mistakesIn({ name, about, establishes = {}, steps = [], files, source }, samples) {
   const wrong = [];
+  if (source)
+    return [
+      ...mistakesInOwn({ name, establishes, steps, files, source }, samples),
+      ...mistakesInSteps(name, about, steps),
+    ];
   const shown = new Map(); // sample → the numbers of its lines that the case takes
   const whole = new Set(); // the samples that are a file of their own
   const texts = [
@@ -141,6 +156,35 @@ export function mistakesIn({ name, about, establishes = {}, steps = [], files },
   }
   for (const id of shown.keys())
     if (!(id in establishes)) wrong.push(`${name}: uses ${id} and doesn't say what the case shows about it`);
+  for (const [id, what] of Object.entries(establishes))
+    if (OWN.includes(what))
+      wrong.push(`${name}: says "${what}" about ${id}, and names no source in Rattle's repository`);
+  return [...wrong, ...mistakesInSteps(name, about, steps)];
+}
+
+// A case about a crate or a test of Rattle's own: what it says, it says about excerpts of those very files
+function mistakesInOwn({ name, establishes, steps, files, source }, samples) {
+  const wrong = [];
+  if (!Array.isArray(source) || !source.length || source.some((it) => !/^[\w.-]+(\/[\w.-]+)*\/?$/.test(it)))
+    wrong.push(`${name}: its source is a list of files or folders of Rattle's repository`);
+  if (files.length)
+    wrong.push(`${name}: is about files of Rattle's repository as they stand, so it has none of its own`);
+  if (!Object.keys(establishes).length) wrong.push(`${name}: names a source and says nothing about an excerpt of it`);
+  for (const [id, what] of Object.entries(establishes)) {
+    const sample = samples.get(id);
+    if (!sample) wrong.push(`${name}: says something about ${id}, and no lesson has that sample`);
+    else if (![source].flat().some((it) => sample.from?.startsWith(it)))
+      wrong.push(`${name}: says something about ${id}, which is not cut from ${[source].flat().join(' or ')}`);
+    if (!OWN.includes(what))
+      wrong.push(`${name}: says "${what}" about ${id}. Of an excerpt, a case can say: ${OWN.join(', ')}`);
+  }
+  if (steps.some((step) => step.tool !== 'bazel'))
+    wrong.push(`${name}: a case in Rattle's repository has steps of bazel only`);
+  return wrong;
+}
+
+function mistakesInSteps(name, about, steps) {
+  const wrong = [];
   if (!about) wrong.push(`${name}: doesn't say what it is about`);
   if (!steps.length) wrong.push(`${name}: has no steps`);
   for (const step of steps) {

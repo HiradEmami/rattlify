@@ -1,5 +1,6 @@
 // Turns the results of npm run verify:samples into verification/REPORT.md, for people to read.
 // It only reads the results. It adds no judgement of its own, so the report can't say more than the runs did.
+import { OWN } from './cases.mjs';
 import { originOf } from './samples.mjs';
 
 // What a step looked at. A build of a Rattle crate with proofs on is both a compilation and a proof check, and the
@@ -11,6 +12,7 @@ const CHECKS = {
   build: 'Build of the project',
   run: 'Run of the program',
   refusal: 'Refusal that was wanted',
+  test: 'Test of Rattle’s own',
 };
 
 const code = (text) => `\`${String(text).replaceAll('`', "'")}\``;
@@ -54,6 +56,8 @@ export function reportOf(results, samples) {
   const course = from('course');
   const listed = samples.filter((sample) => originOf(sample) === 'course' || shown.has(sample.id));
   const steps = results.cases.flatMap((run) => run.steps);
+  // The excerpts that are cut from a crate or a test of Rattle's own that a run built or ran where it stands
+  const inPlace = from('repository').filter((sample) => shown.get(sample.id)?.some(({ what }) => OWN.includes(what)));
   const stepCounts = Object.keys(CHECKS)
     .map((check) => [check, steps.filter((step) => step.check === check && step.result === 'pass').length])
     .filter(([, count]) => count);
@@ -74,7 +78,7 @@ export function reportOf(results, samples) {
       ['What the steps were', 'Steps that passed'],
       stepCounts.map(([check, count]) => [CHECKS[check], count]),
     ),
-    `The course has ${samples.length} code panels. ${from('repository').length} are excerpts of Rattle’s repository, which [provenance.json](provenance.json) compares with the files they name. ${course.length} were written for the course and carry a label. The other ${from('plain').length} are terminal commands, output and pictures in text. This is what the runs showed:`,
+    `The course has ${samples.length} code panels. ${from('repository').length} are excerpts of Rattle’s repository, which [provenance.json](provenance.json) compares with the files they name.${inPlace.length ? ` ${inPlace.length} of those are cut from crates and tests of Rattle’s own, and a run built or ran each of those where it stands in the repository.` : ''} ${course.length} were written for the course and carry a label. The other ${from('plain').length} are terminal commands, output and pictures in text. This is what the runs showed:`,
     table(
       ['What a run showed', 'Samples'],
       [
@@ -106,10 +110,15 @@ export function reportOf(results, samples) {
     ...results.cases.flatMap((run) => [
       `### ${run.case}`,
       run.about,
-      `Result: **${run.result}**. It is about ${Object.entries(run.establishes)
-        .map(([id, what]) => `${id} (${what})`)
-        .join(', ')}.`,
-      run.files.map((file) => `- ${code(file.path)}: ${FILES[file.madeOf](file)}`).join('\n'),
+      `Result: **${run.result}**. ` +
+        (Object.keys(run.establishes).length
+          ? `It is about ${Object.entries(run.establishes)
+              .map(([id, what]) => `${id} (${what})`)
+              .join(', ')}.`
+          : 'It is about no sample: it checks something that the site says in words.'),
+      run.source
+        ? `It runs in Rattle’s repository as it stands at that commit, on ${run.source.map(code).join(' and ')}. No file of this repository is part of it.`
+        : run.files.map((file) => `- ${code(file.path)}: ${FILES[file.madeOf](file)}`).join('\n'),
       ...Object.entries(run.replace ?? {}).flatMap(([id, changes]) =>
         Object.entries(changes).map(([before, after]) => `In ${id}, ${code(before)} became ${code(after)}.`),
       ),

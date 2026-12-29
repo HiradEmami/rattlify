@@ -121,11 +121,11 @@ function tidy(text, folder) {
   return tidied.replace(/[^\s"'=:]*\/_bazel_[^/\s]+\/[0-9a-f]{32}/g, '$BAZEL').replaceAll(os.homedir(), '~');
 }
 
-function runStep(step, folder, samples, replace) {
+function runStep(step, folder, samples, replace, where = folder) {
   const own = step.tool.startsWith('./');
   const program = own ? path.join(folder, step.tool) : tool(step.tool).program;
   const args = (step.args ?? []).map(placed);
-  const run = spawnSync(program, args, { cwd: folder, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const run = spawnSync(program, args, { cwd: where, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   if (run.error) fail(`${step.tool} could not be started: ${run.error.message}`);
   const output = tidy(`${run.stdout}\n${run.stderr}`, folder);
   fs.appendFileSync(
@@ -180,9 +180,11 @@ function runCase(name, samples) {
   // A file that the reader is told to copy, such as Rattle's .bazelversion
   for (const [to, from] of Object.entries(definition.copy ?? {})) fs.copyFileSync(placed(from), path.join(folder, to));
 
+  // A case about a crate or a test of Rattle's own runs where that stands: in Rattle's repository, with nothing added
+  const where = definition.source ? path.join(rattleHome(), 'rattle') : folder;
   const steps = [];
   for (const step of definition.steps) {
-    const done = runStep(step, folder, samples, definition.replace);
+    const done = runStep(step, folder, samples, definition.replace, where);
     steps.push(done);
     if (done.result !== 'pass') break; // what comes after it would say nothing
   }
@@ -191,15 +193,18 @@ function runCase(name, samples) {
   console.log(`${result === 'pass' ? 'ok  ' : 'FAIL'}  ${name}`);
   for (const step of steps) for (const line of step.wrong ?? []) console.log(`      ${step.command}: ${line}`);
 
-  const used = [...definition.files.map((file) => file.template), ...definition.steps.map((step) => step.stdout ?? '')]
-    .flatMap(marksIn)
-    .map(({ id }) => id);
+  const used = definition.source
+    ? Object.keys(definition.establishes)
+    : [...definition.files.map((file) => file.template), ...definition.steps.map((step) => step.stdout ?? '')]
+        .flatMap(marksIn)
+        .map(({ id }) => id);
   return {
     case: name,
     about: definition.about,
     definition: definitionOf(name),
     samples: Object.fromEntries([...new Set(used)].sort().map((id) => [id, samples.get(id).sha256])),
     establishes: definition.establishes,
+    ...(definition.source ? { source: definition.source } : {}),
     files: [
       ...definition.files.map((file) => ({
         path: file.path,
