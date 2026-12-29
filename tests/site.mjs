@@ -79,7 +79,9 @@ function files({ is }) {
   is('the address of the site ends with a slash', ADDRESS.endsWith('/'), ADDRESS);
   // Protect the complete activity collection while allowing a new language
   // to start with a single page. Keep new standalone translations under test too.
-  const collection = 'en nl fr es pt ru ar fa ko ja zh de it id tr pl vi ur hi bn th'.split(' ');
+  const collection = 'en nl fr es pt ru ar fa ko ja zh de it id tr pl vi ur hi bn th uk el he ms fil sw mr ta te'.split(
+    ' ',
+  );
   if (!process.env.BUILD_LANGS) {
     for (const lang of collection) is(lang + ' is registered', Object.hasOwn(languages(), lang));
   }

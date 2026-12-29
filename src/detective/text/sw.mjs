@@ -1,0 +1,92 @@
+export default {
+  title: 'Mpelelezi Rattle',
+  description: 'Nadharia tatu zinafaa eneo la tukio. Fanya majaribio kuthibitisha ni hitilafu ipi ilisababisha kosa.',
+  play: 'Chunguza',
+  cases: 'Majalada ya kesi',
+  input: 'Ingizo',
+  expected: 'Tarajio',
+  observed: 'Matokeo',
+  choose: 'Chagua jaribio',
+  run: 'Endesha jaribio',
+  theories: 'Nadharia zako',
+  forecast: 'Utabiri kwa',
+  submit: 'Funga kesi',
+  next: 'Kesi inayofuata',
+  script: {
+    tests: 'Majaribio',
+    misses: 'Dalili potofu',
+    logged: 'Imeshajaribiwa',
+    open: 'Zaidi ya nadharia moja bado inafaa. Jaribu ingizo ambalo utabiri wao unatofautiana.',
+    conflict: 'Jaribio hili linapinga nadharia yako.',
+    predicted: 'Ilitabiriwa',
+    solvedTitle: 'Kesi imefungwa!',
+    finished: 'Kesi zote sita zimetatuliwa!',
+    unknown: 'Kesi haijulikani. Hii ndiyo ya kwanza.',
+    files: {
+      bell: {
+        name: 'Kengele iliyonyamaza',
+        story: 'Kengele ya treni inapaswa kulia kwa abiria 4 au zaidi. Ilikaa kimya. Mlio ni 1 na ukimya ni 0.',
+        theories: [
+          'Inasubiri angalau abiria 6.',
+          'Inahitaji zaidi ya abiria 4.',
+          'Inalia tu ikiwa kuna abiria 5 kamili.',
+        ],
+        hint: 'Jaribu abiria 5, kisha kundi kubwa zaidi.',
+        fix: 'Kengele iliruka mpaka. Jumuisha 4 kwenye ukaguzi.',
+      },
+      gold: {
+        name: 'Kipande cha dhahabu kilichopotea',
+        story:
+          'Mizani ilipaswa kuripoti kipande kizito zaidi kati ya vipande vitatu vya dhahabu. Iliripoti chepesi zaidi.',
+        theories: [
+          'Inalinganisha viwili vya kwanza pekee.',
+          'Daima inachukua cha kwanza.',
+          'Daima inachukua cha pili.',
+        ],
+        hint: 'Fanya kipande cha kwanza kiwe kizito zaidi kwanza, kisha cha pili.',
+        fix: 'Kipande cha tatu hakikufikia ulinganisho. Kilinganishe na kizito zaidi kati ya viwili vya kwanza.',
+      },
+      fare: {
+        name: 'Sarafu moja imepungua',
+        story: 'Wastani wa nauli mbili unapaswa kukadiriwa chini kuwa idadi kamili ya sarafu. Sarafu moja ilipotea.',
+        theories: [
+          'Inakadiria wastani chini hadi nambari shufwa.',
+          'Ikiwa angalau nauli moja ni nambari witiri, huondoa sehemu ya desimali ya wastani kisha hutoa sarafu moja.',
+          'Inagawa kila nauli kwa mbili kando na kutupa sehemu zote mbili za desimali.',
+        ],
+        hint: 'Linganisha nauli mbili witiri na jozi yenye nauli moja tu ya witiri.',
+        fix: 'Nusu mbili zilizotupwa hufanya sarafu moja kamili. Hifadhi mabaki hadi mwisho.',
+      },
+      flood: {
+        name: 'Kengele ya mafuriko',
+        story: 'Kengele ilipaswa kuhesabu vipimo vinavyozidi 5 pekee. Ilihesabu vingi kupita kiasi.',
+        theories: ['Inahesabu kila kipimo.', 'Inaanza kuhesabu kutoka 1.', 'Inahesabu pia vipimo vilivyo sawa na 5.'],
+        hint: 'Jaribu vipimo viwili vya 5. Kisha jumuisha kipimo kilicho chini ya 5.',
+        fix: 'Kipimo cha 5 kiliingia kwenye hesabu. Vipimo vikubwa zaidi pekee ndivyo vinavyostahili.',
+      },
+      seat: {
+        name: 'Tiketi 7',
+        story:
+          'Mkaguzi anahitaji nafasi ya kwanza yenye tiketi 7. Nafasi huanza na 0. Kichanganuzi kilimtuma mbali mno.',
+        theories: [
+          'Inaripoti ulinganifu wa mwisho.',
+          'Inahesabu nafasi kuanzia 1.',
+          'Daima inaripoti nafasi ya mwisho.',
+        ],
+        hint: 'Tafuta nakala mbili za 7 zinazofuatwa na tiketi tofauti.',
+        fix: 'Ulinganifu wa baadaye ulifuta wa kwanza. Acha mara tu 7 ya kwanza inapopatikana.',
+      },
+      swap: {
+        name: 'Mifuko pacha ya tandiko',
+        story: 'Mifuko miwili ya tandiko ilipaswa kubadilishana mizigo. Yote miwili iliishia na uzito sawa.',
+        theories: [
+          'Yote miwili inapata mzigo mzito zaidi.',
+          'Yote miwili inapata mzigo wa awali wa mfuko wa pili.',
+          'Yote miwili daima inapata 7.',
+        ],
+        hint: 'Jaribu mfuko wa kwanza mzito zaidi. Kisha jaribu mfuko wa pili wenye uzito chini ya 7.',
+        fix: 'Mzigo wa kwanza ulifutwa. Hifadhi thamani zote mbili za awali kabla ya kuzibadilisha.',
+      },
+    },
+  },
+};
