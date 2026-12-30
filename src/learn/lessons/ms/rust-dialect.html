@@ -1,0 +1,63 @@
+<p class="goal">menggunakan dialek Rust, dan menyatakan dengan tepat apa yang dibuktikannya.</p>
+
+<p>Anda tidak perlu bermula dengan bukti. Rattle mempunyai mod yang dipanggil <strong>dialek Rust</strong>. Anda mengaktifkannya melalui salah satu daripada dua cara:</p>
+
+<ul>
+<li>letakkan <code>#![dialect(Rust)]</code> di bahagian atas fail <code>.rt</code>, atau</li>
+<li>namakan fail itu <code>.rs</code>.</li>
+</ul>
+
+<p>Dalam mod ini anda menulis Rust biasa, dan Rattle membuktikan bahawa ia selamat memori, biasanya tanpa bantuan daripada anda. Ini ialah fungsi daripada salah satu program ujian repositori. Ia tiada kontrak dan tiada bukti:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Ia menerima satu perkataan, mengekalkan huruf-hurufnya, dan menukarkannya kepada huruf kecil.</p>
+
+<h2>Bagaimana ia boleh berfungsi tanpa bukti?</h2>
+
+<p>Dialek ini menambah semakan yang berlaku semasa program dijalankan. Rattle biasa tiada semakan tersebut.</p>
+
+<table>
+<tr><th>Apa yang boleh rosak</th><th>Dalam dialek Rust</th><th>Dalam Rattle biasa</th></tr>
+<tr><td>Hasil tambah terlalu besar untuk jenisnya</td><td>Program panik</td><td>Anda buktikan ia tidak boleh berlaku</td></tr>
+<tr><td>Indeks melepasi hujung senarai</td><td>Program panik</td><td>Anda buktikan ia tidak boleh berlaku</td></tr>
+<tr><td>Nombor bulat tidak muat dalam <code>as u8</code></td><td>Bit lebihan dipotong</td><td>Anda buktikan ia muat</td></tr>
+<tr><td>Pengiraan perpuluhan menghasilkan NaN (“bukan nombor”)</td><td>Itu dibenarkan</td><td>Anda buktikan ia tidak boleh berlaku</td></tr>
+<tr><td>Nilai keluar dari skop</td><td>Ia dibersihkan</td><td>Hanya jika jenisnya membenarkannya. Lihat <a href="#linear-types">bahagian 9</a>.</td></tr>
+</table>
+
+<p><strong>Panik</strong> bermaksud menghentikan keseluruhan program serta-merta kerana sesuatu tidak kena. Itu menjengkelkan, tetapi ia <em>selamat</em>. Program tidak pernah membaca memori yang tidak sepatutnya.</p>
+
+<aside class="warn">
+<p class="lead">Selamat tidak sama dengan betul</p>
+<p>Dialek ini hanya membuktikan keselamatan. Program anda masih boleh panik, berjalan tanpa henti, atau mencetak jawapan yang salah.</p>
+</aside>
+
+<h2>Melangkah ke hadapan dari sini</h2>
+
+<p>Kedua-dua mod ini boleh saling memanggil. Jadi anda boleh membawa masuk program Rust yang kecil, selalunya dengan sedikit perubahan, kemudian memindahkan satu fungsi penting demi satu fungsi ke dalam Rattle biasa bersama kontrak sebenar. Tidak semua program Rust akan berfungsi. Sesetengah ciri tiada, begitu juga sebahagian pustaka piawai dan semua pakej daripada pihak lain.</p>
+
+<p>Satu peraturan yang perlu diingat: fail <code>.rs</code> tidak boleh mengandungi kontrak. Namakannya semula kepada <code>.rt</code> dan tambah <code>#![dialect(Rust)]</code> apabila anda mahu menambah kontrak.</p>
+
+<p>Dan satu peraturan kedua: fail yang dibawa masuk dengan <code>mod</code> oleh fail <code>.rt</code> yang mempunyai <code>#![dialect(Rust)]</code> juga berada dalam dialek tersebut. Fail sebegitu menjadi Rattle biasa semula apabila ia dimulakan dengan <code>#![dialect(Rattle)]</code>.</p>
+
+<quiz>
+<question>Dalam dialek Rust, <code>items[10]</code> digunakan pada senarai dengan 3 unsur. Apa yang berlaku?</question>
+<wrong>Binaan gagal dengan matlamat terbuka.</wrong>
+<right>Program panik apabila sampai di situ.</right>
+<wrong>Program membaca apa sahaja yang ada dalam memori.</wrong>
+<why>Dialek ini menyemak indeks semasa program dijalankan. Dalam Rattle biasa binaan akan gagal, kerana anda tidak dapat membuktikan bahawa 10 berada dalam julat.</why>
+
+<question>Rattle menerima program anda dalam dialek Rust. Apakah yang telah dibuktikan?</question>
+<right>Ia tiada kelakuan tak tertakrif.</right>
+<wrong>Ia tidak pernah panik.</wrong>
+<wrong>Ia mencetak jawapan yang betul.</wrong>
+<why>Hanya keselamatan memori. Untuk apa-apa yang lebih daripada itu, anda perlukan kontrak.</why>
+</quiz>

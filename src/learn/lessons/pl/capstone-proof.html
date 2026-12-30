@@ -1,0 +1,84 @@
+<p class="goal">ukończyć crate i sprawdzić, czy jego dowody naprawdę coś znaczą.</p>
+
+<p>Oto cały plik dowodów:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Dlaczego akurat te dwa lematy?</h2>
+
+<p>Pomyśl o jednym obrocie pętli w <code>small</code>. Przed nim <code>kept</code> jest połączone z odpowiedzią dla <code>x ∷ rest</code>. Po nim element <code>x</code> przesunął się z prawej części na koniec lewej. Żeby zobaczyć, że nic się nie zmieniło, taktyka musi wiedzieć, że można przesuwać nawiasy: <code>(a ++ b) ++ c</code> to <code>a ++ (b ++ c)</code>. Tym zajmuje się <code>append_assoc</code>. Na końcu prawa część jest pusta, a <code>append-nil</code> mówi, że połączenie z pustą listą niczego nie zmienia.</p>
+
+<h2>Ten jeden cel, który został</h2>
+
+<p>Taktyka radzi sobie ze wszystkim oprócz jednego celu: klauzuli <code>miss</code> w funkcji <code>find</code>. Jego nazwa, <code>find-returns-clause-miss</code>, mówi, skąd pochodzi. Dotyczy funkcji <code>find</code>, miejsca, w którym wraca, i klauzuli o nazwie <code>miss</code>. W <a href="#goals-and-answers">rozdziale 6</a> wypełniasz <code>record</code> ze wszystkimi celami funkcji. Możesz jednak odpowiedzieć także na jeden cel osobno, po jego nazwie — tak jak tutaj. Odpowiedź jest funkcją, a jej wejścia odpowiadają klauzuli od lewej do prawej:</p>
+
+<ul>
+<li><code>known</code> to wszystko, co wiadomo w tym punkcie.</li>
+<li><code>_</code> to fakt, że wynikiem jest <code>None</code>. Odpowiedź go nie potrzebuje.</li>
+<li><code>i</code> to pozycja.</li>
+<li><code>found</code> to twierdzenie, że klucz jednak <em>jest</em> na pozycji <code>i</code>. Aby udowodnić <code>≢</code>, zakładasz <code>≡</code> i pokazujesz, że to niemożliwe.</li>
+</ul>
+
+<p>Odpowiedź mówi więc: „Załóżmy, że klucz jest na pozycji <code>i</code>. Weź niezmiennik dla <code>i</code>, dołóż biblioteczne fakty o elementach list i dostajesz sprzeczność.”</p>
+
+<h2>A teraz go zepsuj</h2>
+
+<p>Dowód jest coś wart tylko wtedy, gdy zawodzi dla błędnego kodu. Wypróbuj poniższe zmiany po jednej naraz i po każdej uruchamiaj <code>.dev</code>. W ostatniej zmianie pozostawiony stary tekst dowodu wywoła błędy o nazwach, których już nie ma.</p>
+
+<table>
+<tr><th>Zmiana</th><th>Co powinno się stać</th></tr>
+<tr><td><code>x &lt; limit</code> zamienia się na <code>x &lt;= limit</code></td><td><code>small</code> ma otwarty cel. Nowy kod zachowuje również liczby równe limitowi.</td></tr>
+<tr><td><code>i += 1</code> zamienia się na <code>i += 2</code></td><td><code>find</code> ma otwarty cel. Połowa pozycji w ogóle nie została sprawdzona.</td></tr>
+<tr><td>Usuń klauzulę <code>miss</code> i zwróć <code>None</code> od razu, bez pętli. Następnie usuń także to, co dowody mówią o <code>find</code>: jego niezmiennik, odpowiedź dla <code>miss</code> oraz dwie importowane przez nie nazwy — <code>find-given</code> i <code>find-returns-clause-miss-goal</code>. Zostaw <code>small-given</code>, bo <code>small</code> wciąż go potrzebuje.</td><td>Kompilacja <strong>przechodzi</strong>. Teraz widzisz, po co była ta klauzula.</td></tr>
+</table>
+
+<exercise>
+<h2>Ćwiczenie: Rozbuduj crate</h2>
+
+<p>Dodaj trzecią funkcję, <code>count_small</code>, która zwraca, <em>ile</em> liczb jest mniejszych od limitu. Napisz jej kontrakt bez żadnej nowej specyfikacji. Potem wymyśl jej niezmiennik.</p>
+
+<hint>
+<p>Masz już <code>below</code>. Jaka jest długość jego wyniku?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Jej niezmiennik ma takie same dwie części jak <code>count_above</code> w <a href="#count-loop">rozdziale 8</a>: dotychczasowa liczba plus długość <code>below</code> z tego, co zostało, daje ostateczną odpowiedź, a <code>count</code> plus liczba pozostałych elementów jest co najwyżej równe długości listy.</p>
+
+<p>Nowy lemat może nie być potrzebny. Domyślna taktyka już wie, że długość dwóch połączonych list to suma ich długości. Jeśli mimo to jakiś cel pozostanie otwarty, przeczytaj go i zapytaj, jakiego faktu brakuje.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Zmieniasz <code>i += 1</code> na <code>i += 2</code> i cel dotyczący niezmiennika pozostaje otwarty. Dlaczego?</question>
+<wrong>Pętla już się nie kończy, więc miara jest błędna.</wrong>
+<wrong><code>i</code> staje się za duże dla <code>usize</code> na końcu długiej listy.</wrong>
+<right>Jedna pozycja została pominięta, więc nic nie gwarantuje, że nie ma tam klucza.</right>
+<why>Niezmiennik mówi: „żadna pozycja przed <code>i</code> nie zawiera klucza”. Po skoku o 2 obejmuje to pozycję, która nigdy nie została sprawdzona.</why>
+</quiz>

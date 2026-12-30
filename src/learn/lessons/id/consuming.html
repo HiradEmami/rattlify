@@ -1,0 +1,55 @@
+<p class="goal">menghabiskan nilai linear, dan mengetahui apa yang dilakukan destruktor.</p>
+
+<p>Bagaimana cara membuang nilai linear dengan benar? Bongkar isinya. Pola yang menyebutkan <strong>semua</strong> bidangnya akan menghabiskan nilai tersebut:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Fungsi <code>main</code> yang mengembalikan <code>u8</code> menyerahkan angka itu ke sistem operasi sebagai kode keluar (exit status). <code>let Ticket(number) = …</code> membuka tiketnya dan mengambil angkanya. Tiket itu pun habis secara teratur.</p>
+
+<p>Lihat baris setelahnya. <code>ring</code> adalah wadah yang bisa menyimpan item linear. Kamu tidak bisa begitu saja melupakannya, karena mungkin masih ada tiket di dalamnya. Jadi ia punya metode untuk mengakhirinya, dan metode itu meminta bukti bahwa wadahnya sudah kosong:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destruktor</h2>
+
+<p>Sebuah tipe dapat memiliki kode yang berjalan ketika nilainya di-drop. Itu disebut destruktor:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Setelah itu berjalan, kompiler men-drop setiap bidang. Karena itu, tipe yang memiliki bidang linear tidak boleh memiliki destruktor.</p>
+
+<aside class="note">
+<p class="lead">Linear bukan jaminan anti-kebocoran</p>
+<p>Kode yang aman tetap bisa memarkir sebuah nilai di tempat yang tidak dilihat siapa pun, seperti di dalam <code>static</code>, yaitu variabel yang hidup selama program berjalan. Tipe linear menangkap kelalaian. Tipe ini tidak membuktikan bahwa setiap tiket pasti diserahkan.</p>
+</aside>
+
+<h2>Panic tidak membersihkan apa pun</h2>
+
+<p>Di Rust, panic biasanya menjalankan destruktor saat keluar. Di Rattle, panic langsung menghentikan proses seketika, dan tidak ada destruktor yang berjalan. Jangan mengandalkan destruktor untuk sesuatu yang wajib terjadi.</p>
+
+<quiz>
+<question>Mengapa <code>destroy_empty</code> memiliki <code>requires</code>?</question>
+<right>Item yang masih ada di dalam akan hilang, padahal item itu mungkin bersifat linear.</right>
+<wrong>Daftar kosong lebih cepat dibebaskan, dan metode ini harus cepat.</wrong>
+<wrong>Setiap metode yang menerima <code>self</code> secara langsung membutuhkan <code>requires</code>.</wrong>
+<why>Pemanggil harus menunjukkan bahwa tidak ada yang tersisa, sehingga tidak ada item linear yang ikut lenyap bersama wadahnya.</why>
+</quiz>

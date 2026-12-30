@@ -1,0 +1,80 @@
+<p class="goal">memberi sebuah tipe aturan yang selalu berlaku, dan nilai sederhana untuk kontrak.</p>
+
+<p>Beberapa aturan milik sebuah tipe, bukan satu fungsi saja. “Awal suatu rentang tidak pernah sesudah akhirnya.” “Angka ini selalu genap.” Kamu bisa mengulang aturan itu di setiap kontrak. Namun lebih baik menyatakannya sekali saja, langsung pada tipenya.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Invariannya</h2>
+
+<p><code>ghost even: { … }</code> tampak seperti bidang biasa, padahal ia adalah <strong>invarian tipe</strong>. <code>ghost</code> berarti ia hanya ada untuk bukti, sehingga tidak memakan memori sama sekali.</p>
+
+<ul>
+<li><strong>Jika kamu membuat atau mengubah</strong> sebuah <code>Even</code>, kamu harus membuktikan bahwa <code>n</code> genap.</li>
+<li><strong>Jika kamu diberi</strong> sebuah <code>Even</code>, kamu otomatis mendapat fakta bahwa <code>n</code> genap secara gratis. Rattle mempelajarinya saat kodemu memakai bidang <code>n</code>. Kode yang tidak bisa melihat <code>n</code> memerlukan <code>ensures</code> yang menyatakannya.</li>
+</ul>
+
+<h2>Modelnya</h2>
+
+<p>Sebuah model menyatakan apa <em>arti</em> sebuah nilai, dan menyembunyikan cara penyimpanannya. <code>Value = { ℕ }</code> berarti: “di dalam kontrak, sebuah <code>Even</code> hanyalah sebuah angka.” Baris berikutnya menjelaskan cara mendapatkan angka itu dari bidang-bidangnya.</p>
+
+<p>Itulah mengapa kontrak <code>new</code> bisa menulis <code>result ≡ 0</code>, meskipun hasilnya sebenarnya berupa struct.</p>
+
+<p>Untuk <code>Even</code>, ini sekadar kemudahan kecil. Untuk tipe yang lebih besar, inilah yang membuat kontrak tetap terbaca. Sebuah pohon pencarian bisa memiliki model “himpunan angka”. Lalu metode <code>insert</code>-nya cukup memakai kontrak tentang himpunan, dan pihak luar tidak perlu tahu bahwa di dalamnya ada pohon.</p>
+
+<h2>Invarian memberi hasil balik</h2>
+
+<p>Di sini aturannya dipasang pada satu kasus dari sebuah enum. Perhatikan <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Pengurangan membutuhkan bukti bahwa hasilnya tidak kurang dari nol. Di sini tidak perlu <code>requires</code> dan tidak perlu pemeriksaan, karena setiap <code>Span</code> sudah pasti memenuhi <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Siapa yang harus membuktikan invarian sebuah tipe?</question>
+<wrong>Semua kode yang membaca nilai dari tipe tersebut</wrong>
+<wrong>Tidak seorang pun, karena invarian adalah asumsi</wrong>
+<right>Kode yang membuat atau mengubah nilai dari tipe tersebut</right>
+<why>Pembaca mendapatkan faktanya secara gratis, karena setiap penulis sudah wajib membuktikannya.</why>
+
+<question>Pada kode di atas, apa yang dilihat pemanggil saat membaca kontrak yang menyebut <code>Even</code>?</question>
+<right>Sebuah bilangan asli</right>
+<wrong>Sebuah struct dengan bidang <code>n</code></wrong>
+<wrong>Byte-byte di dalam memori</wrong>
+<why>Itulah yang dinyatakan modelnya melalui <code>Value = { ℕ }</code>.</why>
+</quiz>

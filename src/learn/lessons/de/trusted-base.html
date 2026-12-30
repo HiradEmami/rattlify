@@ -1,0 +1,43 @@
+<p class="goal">die Teile von Rattle nennen, die nicht bewiesen sind.</p>
+
+<p>Ein Beweis ist nur so gut wie das, was ihn prüft. Deshalb hat jedes System dieser Art eine <strong>Vertrauensbasis</strong>: die Teile, in denen ein Fehler dazu führen könnte, dass eine falsche Aussage durchgeht.</p>
+
+<table>
+<tr><th>Teil</th><th>Was er tut</th><th>Bewiesen?</th></tr>
+<tr><td>Deine Verträge und Spezifikationen</td><td>Sagen, was „richtig“ bedeutet</td><td>Nein. <strong>Das ist deine Aufgabe.</strong></td></tr>
+<tr><td>Das Frontend</td><td>Liest deinen Quellcode und übersetzt ihn in einfacheren Code namens MIR</td><td>Nein. Es gehört zur Vertrauensbasis und hat bekannte Fehler.</td></tr>
+<tr><td>Der Beweisgenerator und der Borrow-Checker, der die Regeln für <code>&amp;</code> und <code>&amp;mut</code> prüft</td><td>Erzeugen die Beweise</td><td>Nein, müssen sie aber auch nicht. AnTT prüft, was sie erzeugen.</td></tr>
+<tr><td>AnTT</td><td>Prüft alle Beweise</td><td>Nein. Es gehört zur Vertrauensbasis.</td></tr>
+<tr><td>Das Backend</td><td>Übersetzt MIR in Maschinencode</td><td>Sein Quellcode ist bewiesen. Aber der Compiler, den du ausführst, die Datei <code>rattle</code>, wurde ohne Beweisprüfung gebaut. Diese Datei gehört also zur Vertrauensbasis.</td></tr>
+<tr><td>Bazel und der Code, der AnTT startet</td><td>Führen jeden Schritt aus und handeln nach der Antwort</td><td>Nein. Sie gehören zur Vertrauensbasis.</td></tr>
+<tr><td>Die Modelle des Prozessors und von Linux</td><td>Sagen, was jeder Befehl und jede Anfrage tut</td><td>Nein. Sie sind getestet.</td></tr>
+</table>
+
+<h2>Die wichtigste Zeile in dieser Tabelle</h2>
+
+<p>Beweise gelten für <strong>MIR</strong> und nicht für den Text, den du eingetippt hast. Wenn das Frontend deinen Quellcode falsch versteht, beweist Rattle Dinge über ein leicht anderes Programm. Die Autoren sagen offen, dass es „manche Programme stillschweigend falsch kompiliert“.</p>
+
+<h2>Macht es das sinnlos?</h2>
+
+<p>Nein. Vergleich es mit der üblichen Lage, in der du dem Compiler, den Bibliotheken, dem Prozessor <em>und deinem gesamten eigenen Code</em> vertraust. Hier fallen die Rümpfe deiner eigenen Funktionen von der Liste, und nur deine Verträge und Spezifikationen bleiben darauf. Den Rest teilen sich alle, die Rattle nutzen, sodass ein Fehler dort viel eher gefunden wird.</p>
+
+<p>Es bedeutet aber, dass „verifiziert“ niemals „sicher im absoluten Sinn“ heißt. Deshalb:</p>
+
+<ul>
+<li><strong>Führe dein Programm aus.</strong> Ein Programm, dem sofort der Stack ausgeht, erfüllt jeden Vertrag.</li>
+<li><strong>Teste es trotzdem.</strong> Tests prüfen die Dinge, die Beweise voraussetzen.</li>
+</ul>
+
+<quiz>
+<question>Der Borrow-Checker in Rattle hat einen Fehler und erzeugt einen falschen Beweis. Was passiert?</question>
+<wrong>Das falsche Programm wird akzeptiert, und niemand merkt es.</wrong>
+<wrong>Das Programm lässt sich bauen, stürzt aber beim Ausführen ab.</wrong>
+<right>AnTT lehnt den Beweis ab, und der Build schlägt fehl.</right>
+<why>Teile, die Beweise nur <em>erzeugen</em>, müssen nicht vertrauenswürdig sein, weil etwas anderes ihre Arbeit prüft.</why>
+
+<question>Du willst wissen, ob du dich auf ein verifiziertes Programm verlassen kannst. Was musst du lesen?</question>
+<right>Seine Verträge und Spezifikationen sowie das, was sie importieren</right>
+<wrong>Alle seine Beweise vom ersten bis zum letzten</wrong>
+<wrong>Nichts, weil der Build schon alles geprüft hat</wrong>
+<why>Der Prüfer liest die Beweise. Nur ein Mensch kann sagen, ob der Vertrag das Richtige verlangt.</why>
+</quiz>

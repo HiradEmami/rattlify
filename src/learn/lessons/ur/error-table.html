@@ -1,0 +1,34 @@
+<p class="goal">کسی علامت کو دیکھ کر اس کی عام وجہ تلاش کرنا۔</p>
+
+<p>یہ صفحہ بعد کے لیے سنبھال کر رکھیں۔ ریپوزٹری میں <a href="repo:skills/rattle/references/errors.md">ایک طویل فہرست</a> بھی موجود ہے۔</p>
+
+<table>
+<tr><th>آپ کو کیا نظر آتا ہے</th><th>عام وجہ</th><th>کیا کریں</th></tr>
+<tr><td>ایک کھلا ہدف <code>result ≡ specs.f a</code> جو بالکل واضح لگتا ہے</td><td><code>f</code> ثبوتوں کے لیے بند ہے</td><td><code>specs/Lib.antt</code> میں <code>abbrev pub f</code> لکھیں</td></tr>
+<tr><td>کوئی نام نہیں ملتا، حتیٰ کہ <code>ℕ</code> یا <code>≡</code> بھی نہیں</td><td>یہ امپورٹ نہیں کیا گیا</td><td><code>from … use …</code> کی سطر شامل کریں</td></tr>
+<tr><td><code>a+b</code> نہیں ملتا</td><td>خالی جگہیں (spaces) غائب ہیں</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> کوئی فیلڈ نہیں ہے</td><td>لوپ کا کوئی اور نام ہے</td><td>چھپے ہوئے اہداف دیکھیں، یا لوپ کو لیبل دیں</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>نشان والے (signed) اور بغیر نشان والے اعداد مل گئے ہیں</td><td>نشان والے اعداد کے لیے <code>&lt;ℤ</code>، <code>+ℤ</code> اور <code>pos 5</code> استعمال کریں</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td><code>Bool</code> کو بطور بیان استعمال کیا گیا ہے</td><td><code>b ≡ true</code> لکھیں</td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>قدر خطی ہے</td><td><code>#[derive(Drop)]</code>، یا <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>آپ نے <code>println!</code> استعمال کیا ہے</td><td>نشان شامل کریں۔ اگر یہ <code>main</code> ہے تو اس کا معاہدہ کسی ایسے فنکشن میں منتقل کریں جسے یہ کال کرتا ہے</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>کوئی حقیقت غائب ہے، یا یہ سادہ حساب کتاب نہیں ہے</td><td>اس کی چھاپی ہوئی قدریں پڑھیں، یا <code>grind</code> آزمائیں</td></tr>
+<tr><td>push کے بعد فہرستوں کے اہداف کھلے رہتے ہیں</td><td><code>auto</code> صرف لمبائیاں جانتا ہے</td><td><code>append-nil</code> اور <code>append_assoc</code> شامل کریں</td></tr>
+<tr><td>غلط کوڈ کے باوجود بلڈ پاس ہو جاتی ہے</td><td>معاہدہ بہت کمزور ہے</td><td>دیکھیں <a href="#misleading">گمراہ کن معاہدے</a></td></tr>
+</table>
+
+<h2>Rust کی چند عادتیں جو چھوڑنی ہوں گی</h2>
+
+<ul>
+<li>معاہدے میں <code>max(a, b)</code> کے بجائے <code>max a b</code> لکھیں، اور <code>xs.len()</code> کے بجائے <code>length xs.now</code>۔</li>
+<li>لوپس میں اعداد کی اقسام بتائیں: اگر کچھ اور نہ کہا جائے تو <code>let mut i = 0</code> ایک <code>i32</code> بن سکتا ہے۔</li>
+<li>کسی خصوصیت کے <code>impl</code> میں آپ <code>requires</code> یا <code>ensures</code> نہیں جوڑ سکتے۔ انہیں خصوصیت پر رکھیں۔ کسی قسم کے اپنے <code>impl</code> میں آپ ایسا کر سکتے ہیں۔</li>
+</ul>
+
+<quiz>
+<question>تخصیص کے ایک فنکشن کے بارے میں ثبوت اٹک گیا ہے۔ <code>f</code> کو <code>pub f : ℕ → ℕ</code> کے طور پر بیان کیا گیا ہے۔ آپ سب سے پہلے کیا آزمائیں گے؟</question>
+<wrong><code>pub</code> ہٹانا</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>ثبوت کی فائل میں <code>f</code> دوبارہ لکھنا</wrong>
+<why><code>abbrev</code> کے بغیر فائل سے باہر کے ثبوت <code>f</code> کے اندر جھانک نہیں سکتے۔</why>
+</quiz>

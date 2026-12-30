@@ -1,0 +1,86 @@
+<p class="goal">znaleźć dowolny element składni w kilka sekund.</p>
+
+<p>To skrócona wersja. Jest też <a href="page:cheatsheet">większa ściągawka</a> na osobnej stronie, którą możesz przeszukiwać, wydrukować i pobrać.</p>
+
+<h2>Klauzule i znaczniki</h2>
+
+<table>
+<tr><th>Zapis</th><th>Znaczenie</th></tr>
+<tr><td><code>requires { P }</code></td><td>Wywołujący muszą udowodnić <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> zachodzi, jeśli funkcja wróci</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>To samo, z nazwą</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Nie panikuje</td></tr>
+<tr><td><code>#[total]</code></td><td>Nie panikuje i kończy się</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Może wypisywać, wykonywać dowolne operacje wejścia/wyjścia i kończyć proces</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Może spanikować tylko wtedy, gdy <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Na pewno się kończy, jeśli <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Każda funkcja w crate’cie jest totalna</td></tr>
+<tr><td><code>#[partial]</code></td><td>Z wyjątkiem tej</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Udowodnij <code>P</code> tutaj i wykorzystaj później</td></tr>
+<tr><td><code>ghost name: { P }</code> w strukturze</td><td>Niezmiennik typu</td></tr>
+</table>
+
+<h2>Nazwy w kontrakcie</h2>
+
+<table>
+<tr><th>Zapis</th><th>Znaczenie</th></tr>
+<tr><td><code>result</code></td><td>To, co zwraca funkcja</td></tr>
+<tr><td><code>x.now</code></td><td>To, na co wskazuje <code>&amp;</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>To, na co wskazuje <code>&amp;mut</code> — przed i po</td></tr>
+<tr><td><code>specs.f</code></td><td>Twoja definicja <code>f</code> z katalogu <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Twoja stała <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>Długość listy</td></tr>
+<tr><td><code>pos 5</code></td><td>Liczba ze znakiem 5</td></tr>
+</table>
+
+<h2>Znaki do skopiowania</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Plik specyfikacji</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Plik dowodów na start</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Niezmiennik</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Polecenia</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Zanim uznasz pracę za skończoną</h2>
+
+<ol>
+<li>Każdy rodzaj wyniku ma swoją klauzulę.</li>
+<li>Wszystko, co może się zmienić, zostało opisane.</li>
+<li>Jest <code>#[total]</code>, jeśli funkcja musi się zakończyć.</li>
+<li>Żadne <code>requires</code> nie jest niemożliwe do spełnienia.</li>
+<li><code>bazel build</code> kończy się kodem wyjścia 0.</li>
+<li>Zepsuty kod powoduje błąd kompilacji.</li>
+</ol>

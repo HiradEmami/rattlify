@@ -1,0 +1,95 @@
+<p class="goal">odpowiedzieć na co najmniej 12 z 15 pytań bez zaglądania wstecz.</p>
+
+<p>Nie spiesz się. Sprawdzaj każdą odpowiedź na bieżąco. Twój wynik pojawi się na końcu.</p>
+
+<quiz final>
+<question>Co mówi ci dowód w Rattle, czego nie potrafi powiedzieć test?</question>
+<wrong>Że program jest szybki</wrong>
+<wrong>Że kontrakt jest właściwy</wrong>
+<right>Że obietnica obowiązuje dla każdego wejścia</right>
+<why>Test obejmuje tylko te wejścia, które sprawdzono. Ani dowód, ani test nie powiedzą, czy prosisz o właściwą rzecz.</why>
+
+<question>Co dzieje się z <code>requires { n &lt; 100 }</code> w gotowym programie?</question>
+<wrong>Zamienia się w <code>if</code>, który zatrzymuje program, gdy <code>n</code> jest za duże.</wrong>
+<right>Nic. Zostało udowodnione w każdym miejscu wywołania podczas kompilacji.</right>
+<wrong>Zamienia się w ostrzeżenie w pliku dziennika, a program działa dalej.</wrong>
+<why>Kontrakty nie istnieją w czasie działania programu.</why>
+
+<question>W kontrakcie <code>items</code> ma typ <code>&amp;mut Vec&lt;u32&gt;</code>. Jak zapisać jego długość po wywołaniu?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> oznacza przed, a <code>new</code> po — dla referencji <code>&amp;mut</code>. <code>now</code> służy do zwykłej referencji <code>&amp;</code>.</why>
+
+<question>Ile w kontrakcie wynosi <code>4 - 9</code> dla liczb naturalnych?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>Błąd</wrong>
+<why>Odejmowanie zatrzymuje się na 0. To klasyczna pułapka.</why>
+
+<question>Którego znacznika potrzebujesz, aby mieć pewność, że funkcja wróci?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Tylko <code>#[total]</code> mówi, że funkcja się kończy. <code>#[never_panics]</code> wciąż dopuszcza nieskończoną pętlę.</why>
+
+<question>Jak zapisać <code>f(a + 1, b)</code> w AnTT?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>Argumenty następują po funkcji oddzielone spacjami, a operatory wymagają spacji po obu stronach.</why>
+
+<question>W specyfikacji jest zapis <code>pub larger : …</code> i dowody nie potrafią zajrzeć do jej wnętrza. Czego brakuje?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> tworzy definicję, którą dowody mogą otworzyć w każdym miejscu.</why>
+
+<question>Co znajduje się w <code>known</code>?</question>
+<right>Fakty obowiązujące w tym punkcie kodu</right>
+<wrong>Wszystkie lematy udowodnione przez bibliotekę</wrong>
+<wrong>Wyłącznie twoje własne niezmienniki i nic więcej</wrong>
+<why>Zawiera ono klauzule <code>requires</code>, wybrane gałęzie oraz obietnice wywołanych funkcji.</why>
+
+<question>Pętla mnoży <code>result</code> przez <code>base</code> i odlicza <code>n</code> w dół do 0. Który niezmiennik jest dobry, jeśli celem jest <code>base</code> do potęgi <code>start</code>?</question>
+<wrong><code>result</code> jest równe <code>base</code> do potęgi <code>start</code> w każdym obrocie pętli</wrong>
+<wrong><code>n</code> maleje w każdym obrocie, a <code>result</code> rośnie albo pozostaje bez zmian</wrong>
+<right><code>result</code> razy <code>base</code> do potęgi <code>n</code> jest równe <code>base</code> do potęgi <code>start</code></right>
+<why>To, co już mamy, połączone z tym, co jeszcze zostało do zrobienia, daje ostateczną odpowiedź. To znów słoik z monetami.</why>
+
+<question>Czym jest miara?</question>
+<right>Liczbą naturalną, która maleje w każdym obrocie pętli</right>
+<wrong>Najdłuższym czasem, jaki pętla może potrzebować na zakończenie</wrong>
+<wrong>Liczbą celów, jakie pętla dodaje do dowodu</wrong>
+<why>Pokazuje ona, że pętla musi się zakończyć.</why>
+
+<question>Twoja struktura wychodzi z zakresu w zwykłym Rattle i kompilacja kończy się błędem. Jakie jest zwykłe rozwiązanie?</question>
+<wrong>Dodać <code>#[total]</code></wrong>
+<wrong>Dodać <code>unsafe</code></wrong>
+<right>Dodać <code>#[derive(Drop)]</code></right>
+<why>Twoje własne typy są domyślnie liniowe, więc nie mogą po prostu zniknąć.</why>
+
+<question>Kto musi udowodnić niezmiennik typu?</question>
+<wrong>Kod, który odczytuje lub wypisuje wartość</wrong>
+<right>Kod, który tworzy lub zmienia wartość</right>
+<wrong>Kod, który otrzymuje wartość od wywołującego</wrong>
+<why>Dzięki temu kod odczytujący może na nim polegać.</why>
+
+<question>Co robi zwykłe Rattle w przypadku <code>a[i]</code> ze złym indeksem <code>i</code> w czasie działania programu?</question>
+<wrong>Panikuje i podaje wiersz, w którym to się stało.</wrong>
+<wrong>Zwraca 0 albo pustą wartość odpowiedniego typu.</wrong>
+<right>Nie wykonuje żadnego sprawdzenia, ponieważ dowód pokazał, że taka sytuacja nie może zajść.</right>
+<why>To również powód, dla którego nieudowodnione kompilacje są niebezpieczne.</why>
+
+<question>Który z poniższych elementów <em>nie</em> jest udowodniony, lecz zaufany?</question>
+<wrong>Ciało każdej funkcji, którą piszesz</wrong>
+<right>Frontend, który czyta twój kod źródłowy</right>
+<wrong>To, co borrow checker mówi o twoim kodzie</wrong>
+<why>Frontend jest zaufany i ma znane błędy. Wyniki pracy borrow checkera sprawdza AnTT.</why>
+
+<question>Twój crate przechodzi kompilację. Jaki jest najlepszy ostatni krok?</question>
+<right>Celowo zepsuć kod i sprawdzić, czy kompilacja zakończy się błędem.</right>
+<wrong>Usunąć dowody, ponieważ program ich już nie potrzebuje.</wrong>
+<wrong>Dodać trudne cele jako aksjomaty, żeby kompilacja była szybsza.</wrong>
+<why>Jeśli zepsuty kod nadal przechodzi, kontrakt nie mówi wystarczająco dużo.</why>
+</quiz>

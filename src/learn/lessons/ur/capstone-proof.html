@@ -1,0 +1,84 @@
+<p class="goal">کریٹ کو مکمل کرنا اور جانچنا کہ اس کے ثبوت واقعی معنی رکھتے ہیں۔</p>
+
+<p>یہ رہی ثبوت کی پوری فائل:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>یہ دو ذیلی قضیے کیوں؟</h2>
+
+<p><code>small</code> کی ایک باری کے بارے میں سوچیں۔ اس سے پہلے <code>kept</code> جڑا ہوتا ہے <code>x ∷ rest</code> کے جواب کے ساتھ۔ اس کے بعد <code>x</code> دائیں حصے سے نکل کر بائیں حصے کے آخر میں چلا گیا ہے۔ یہ دیکھنے کے لیے کہ کچھ نہیں بدلا، حکمتِ عملی کو یہ جاننا پڑتا ہے کہ آپ قوسین کی جگہ بدل سکتے ہیں: <code>(a ++ b) ++ c</code> برابر ہے <code>a ++ (b ++ c)</code> کے۔ یہی <code>append_assoc</code> ہے۔ آخر میں دایاں حصہ خالی ہوتا ہے، اور <code>append-nil</code> بتاتا ہے کہ خالی فہرست جوڑنے سے کچھ نہیں بدلتا۔</p>
+
+<h2>وہ واحد ہدف جو باقی رہ جاتا ہے</h2>
+
+<p>حکمتِ عملی ایک ہدف کے سوا سب کچھ کر لیتی ہے: <code>find</code> کی شق <code>miss</code>۔ اس کا نام <code>find-returns-clause-miss</code> آپ کو بتاتا ہے کہ یہ کہاں سے آیا ہے۔ یہ فنکشن <code>find</code> کے بارے میں ہے، اس مقام پر جہاں وہ واپس لوٹتا ہے، شق <code>miss</code> کے لیے۔ <a href="#goals-and-answers">حصہ 6</a> میں آپ نے ایک فنکشن کے تمام اہداف ایک <code>record</code> میں بھرے تھے۔ آپ کسی ایک ہدف کا جواب الگ سے اس کے نام سے بھی دے سکتے ہیں، جیسا یہاں کیا گیا ہے۔ جواب ایک فنکشن ہے، اور اس کے اِن پُٹس شق کی ترتیب سے بائیں سے دائیں آتے ہیں:</p>
+
+<ul>
+<li><code>known</code> وہ سب ہے جو اس مقام پر معلوم ہے۔</li>
+<li><code>_</code> یہ حقیقت ہے کہ نتیجہ <code>None</code> ہے۔ جواب کو اس کی ضرورت نہیں۔</li>
+<li><code>i</code> مقام ہے۔</li>
+<li><code>found</code> یہ دعویٰ ہے کہ کلید مقام <code>i</code> پر <em>موجود ہے</em>۔ <code>≢</code> ثابت کرنے کے لیے آپ <code>≡</code> فرض کرتے ہیں اور دکھاتے ہیں کہ یہ ناممکن ہے۔</li>
+</ul>
+
+<p>چنانچہ جواب کہتا ہے: «فرض کریں کہ کلید مقام <code>i</code> پر ہے۔ <code>i</code> کے لیے غیر متغیر لیں، فہرستوں کے عناصر کے بارے میں لائبریری کے حقائق شامل کریں، اور آپ کو تضاد مل جائے گا۔»</p>
+
+<h2>اب اسے توڑ کر دیکھیں</h2>
+
+<p>ثبوت کی قدر تبھی ہے جب وہ غلط کوڈ کے لیے ناکام ہو۔ ایک ایک کر کے یہ تبدیلیاں آزمائیں، اور ہر ایک کے بعد <code>.dev</code> چلائیں۔ آخری تبدیلی میں اگر آپ پرانا ثبوتی متن چھوڑ دیں تو غائب ہو چکے ناموں کے بارے میں خرابیاں آئیں گی۔</p>
+
+<table>
+<tr><th>تبدیلی</th><th>کیا ہونا چاہیے</th></tr>
+<tr><td><code>x &lt; limit</code> کو <code>x &lt;= limit</code> بنا دیں</td><td><code>small</code> میں ایک ہدف کھلا رہ جاتا ہے۔ نیا کوڈ حد کے برابر اعداد بھی رکھ لیتا ہے۔</td></tr>
+<tr><td><code>i += 1</code> کو <code>i += 2</code> بنا دیں</td><td><code>find</code> میں ایک ہدف کھلا رہ جاتا ہے۔ آدھے مقامات کو کبھی دیکھا ہی نہیں گیا۔</td></tr>
+<tr><td>شق <code>miss</code> حذف کر دیں، اور بغیر کسی لوپ کے فوراً <code>None</code> واپس کر دیں۔ پھر ثبوتوں میں <code>find</code> کے بارے میں جو کچھ ہے وہ بھی ہٹا دیں: اس کا غیر متغیر، <code>miss</code> کے لیے اس کا جواب، اور وہ دو نام جو وہ امپورٹ کرتے ہیں یعنی <code>find-given</code> اور <code>find-returns-clause-miss-goal</code>۔ <code>small-given</code> کو رہنے دیں، کیونکہ <code>small</code> کو اب بھی اس کی ضرورت ہے۔</td><td>یہ <strong>پاس</strong> ہو جاتا ہے۔ اب آپ دیکھ سکتے ہیں کہ وہ شق کس کام کی تھی۔</td></tr>
+</table>
+
+<exercise>
+<h2>مشق: کریٹ کو وسعت دیں</h2>
+
+<p>ایک تیسرا فنکشن <code>count_small</code> شامل کریں، جو بتائے کہ <em>کتنے</em> اعداد حد سے کم ہیں۔ بغیر کسی نئی تخصیص کے اس کا معاہدہ لکھیں۔ پھر اس کے غیر متغیر کے بارے میں سوچیں۔</p>
+
+<hint>
+<p>آپ کے پاس <code>below</code> پہلے سے موجود ہے۔ اس کے نتیجے کی لمبائی کیا ہے؟</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>اس کے غیر متغیر کے وہی دو حصے ہیں جو <a href="#count-loop">حصہ 8</a> کے <code>count_above</code> میں تھے: اب تک کی گنتی جمع باقی حصے پر <code>below</code> کی لمبائی آخری جواب کے برابر ہے، اور <code>count</code> جمع باقی عناصر کی تعداد فہرست کی لمبائی سے زیادہ نہیں۔</p>
+
+<p>شاید آپ کو کسی نئے ذیلی قضیے کی ضرورت نہ پڑے۔ طے شدہ حکمتِ عملی پہلے ہی جانتی ہے کہ دو جڑی ہوئی فہرستوں کی لمبائی ان کی لمبائیوں کا مجموعہ ہوتی ہے۔ اگر پھر بھی کوئی ہدف کھلا رہے، تو اسے پڑھیں اور پوچھیں کہ کون سی حقیقت غائب ہے۔</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>آپ نے <code>i += 1</code> کو <code>i += 2</code> میں بدلا، اور غیر متغیر والا ہدف کھلا رہ گیا۔ کیوں؟</question>
+<wrong>لوپ اب ختم نہیں ہوتا، اس لیے پیمانہ غلط ہے۔</wrong>
+<wrong>لمبی فہرست کے آخر میں <code>i</code> کی قدر <code>usize</code> کے لیے بہت بڑی ہو جاتی ہے۔</wrong>
+<right>ایک مقام چھوٹ گیا، اس لیے کسی کو معلوم نہیں کہ کلید وہاں نہیں ہے۔</right>
+<why>غیر متغیر کہتا ہے «<code>i</code> سے پہلے کسی مقام پر کلید نہیں ہے»۔ 2 کی چھلانگ کے بعد اس میں ایک ایسا مقام بھی آ جاتا ہے جسے کبھی جانچا ہی نہیں گیا۔</why>
+</quiz>

@@ -1,0 +1,75 @@
+<p class="goal">eine Definition in <code>specs/</code> anlegen und in einem Vertrag verwenden.</p>
+
+<p>Zurück zu <code>max</code>. Hier ist seine Spezifikation noch einmal, diesmal mit den Importzeilen, die wir vorher weggelassen haben:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Imports</h2>
+
+<p>Eine <code>.antt</code>-Datei startet mit nichts. <strong>Selbst <code>ℕ</code> muss importiert werden.</strong> Eine Zeile <code>from A use b, c</code> holt <code>b</code> und <code>c</code> aus der Bibliothek <code>A</code>.</p>
+
+<p>Ein Vertrag in einer <code>.rt</code>-Datei ist anders. Er bekommt die häufigsten Namen von selbst, wie <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> und <code>cond</code>. Andere Namen, wie <code>item_at</code>, brauchen eine Zeile <code>ghost { from … use … };</code> am Anfang der <code>.rt</code>-Datei. Eine solche siehst du im <a href="#capstone-code">Abschlussprojekt</a>.</p>
+
+<p>Ein vergessener Import ist der häufigste Fehler, und ein überzähliger Import schadet nicht. Deshalb behalten viele einen großen Importblock bereit und fügen ihn in jede Datei ein. Das Repository enthält <a href="repo:skills/rattle/SKILL.md">einen solchen Block</a>.</p>
+
+<p>Operatoren werden ebenfalls über ihren Namen importiert. Dabei markiert <code>◌</code>, wo die Eingaben stehen, sodass Plus als <code>◌+◌</code> geschrieben wird.</p>
+
+<h2>Auswählen mit cond</h2>
+
+<p><code>cond test a b</code> liefert <code>a</code>, wenn der Test wahr ist, und sonst <code>b</code>. Es ist das „if“ von AnTT. Achte auf die Reihenfolge: <strong>Test, Dann, Sonst</strong>.</p>
+
+<h2>Die Wörter abbrev und pub</h2>
+
+<ul>
+<li><code>pub</code> macht den Namen außerhalb der Datei sichtbar. Ohne es kann dein Vertrag ihn nicht verwenden.</li>
+<li><code>abbrev</code> lässt Beweise in die Definition hineinschauen. Ohne es wäre <code>larger</code> eine geschlossene Kiste: Beweise wüssten, dass es existiert, aber nichts weiter.</li>
+</ul>
+
+<p>Für Spezifikationen, die Verträge nutzen, beginne mit <code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>Übung: Schreibe das Gegenteil</h2>
+
+<p>Schreibe die Spezifikation <code>smaller</code> sowie Vertrag und Rumpf einer Funktion <code>min</code>, die den kleineren von zwei <code>u8</code>-Werten zurückgibt.</p>
+
+<hint>
+<p>Kopiere <code>larger</code> und überlege, welchen der beiden Werte du willst, wenn <code>x</code> kleiner als <code>y</code> ist.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>Diese Funktion wirst du in <a href="#prove-min">Abschnitt 6</a> beweisen.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ein Beweis über deine Funktion steckt fest, und das offene Ziel sagt noch immer <code>specs.larger x y</code>. Deine Definition beginnt mit <code>pub larger : …</code>. Was ist die wahrscheinliche Lösung?</question>
+<right>Schreibe <code>abbrev pub larger</code>, damit Beweise hineinschauen können.</right>
+<wrong>Importiere <code>larger</code> namentlich am Anfang der Beweisdatei.</wrong>
+<wrong>Entferne <code>pub</code>, damit nur dieses Crate es nutzen kann.</wrong>
+<why>Eine einfache Definition ist verschlossen. Mit <code>abbrev</code> können die Werkzeuge <code>larger x y</code> durch seine Bedeutung ersetzen.</why>
+</quiz>

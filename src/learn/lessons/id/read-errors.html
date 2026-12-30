@@ -1,0 +1,65 @@
+<p class="goal">menemukan penyebab pesan galat dari baris-baris pertamanya.</p>
+
+<p>Kamu akan melihat banyak pesan galat. Semua orang mengalaminya. Kabar baiknya, pesan galat Rattle cukup ramah begitu kamu mengenali bentuknya.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Bacalah dengan urutan ini:</p>
+
+<ol>
+<li><strong>Baris pertama</strong> menyatakan apa yang salah.</li>
+<li><strong>Tanda panah</strong> menyatakan di mana: berkas, baris, kolom.</li>
+<li><strong>Catatan (note)</strong> menunjukkan tempat lain yang ikut berperan. Fungsi ini meminjamkan variabel miliknya sendiri, yang lenyap saat fungsi berakhir.</li>
+</ol>
+
+<h2>Dua galat yang sering ditemui pengguna baru</h2>
+
+<p>Yang ini muncul saat menulis kontrak di dalam berkas <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>Dan yang ini karena merangkai perbandingan, seperti dalam matematika:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Keduanya langsung memberi tahu apa yang harus dilakukan, atau hampir langsung. <strong>Selalu baca kalimat pertama sampai tuntas</strong> sebelum mengubah apa pun.</p>
+
+<h2>Galat dari sisi bukti</h2>
+
+<p>Galat pada kontrak dan bukti berasal dari AnTT, dan tampilannya berbeda. Beberapa petunjuk:</p>
+
+<ul>
+<li>Perbaiki galat <strong><code>Parse</code></strong> terlebih dahulu. Galat ini menyembunyikan semua galat lain di berkas tersebut.</li>
+<li><strong><code>Scope</code></strong> berarti sebuah nama tidak dikenal. Di hampir semua kasus, ada impor yang kurang.</li>
+<li><strong><code>unsolved ?k</code></strong> berarti AnTT tidak bisa menebak sesuatu. Tuliskan secara eksplisit.</li>
+</ul>
+
+<quiz>
+<question>Berkasmu memiliki satu galat <code>Parse</code> dan kamu memperkirakan masih ada galat lain. Apa yang kamu lakukan?</question>
+<wrong>Perbaiki yang lain dulu, karena itu lebih penting.</wrong>
+<right>Perbaiki galat <code>Parse</code> lalu bangun ulang.</right>
+<wrong>Hapus berkasnya.</wrong>
+<why>AnTT tidak bisa membaca melewati galat itu, jadi galat lainnya baru muncul sesudahnya.</why>
+</quiz>

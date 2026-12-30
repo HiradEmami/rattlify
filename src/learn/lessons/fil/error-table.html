@@ -1,0 +1,34 @@
+<p class="goal">makapaghanap ng sintomas at malaman ang karaniwang sanhi nito.</p>
+
+<p>Itabi ang pahinang ito para sa susunod. May <a href="repo:skills/rattle/references/errors.md">mas mahabang listahan</a> sa repository.</p>
+
+<table>
+<tr><th>Ang nakikita mo</th><th>Ang karaniwang sanhi</th><th>Ang dapat gawin</th></tr>
+<tr><td>Isang bukas na layuning <code>result ≡ specs.f a</code> na mukhang halata</td><td>Nakasarado ang <code>f</code> sa mga patunay</td><td>Isulat ang <code>abbrev pub f</code> sa <code>specs/Lib.antt</code></td></tr>
+<tr><td>Isang pangalang hindi mahanap, kahit ang <code>ℕ</code> o <code>≡</code></td><td>Hindi ito na-import</td><td>Magdagdag ng linyang <code>from … use …</code></td></tr>
+<tr><td>Hindi mahanap ang <code>a+b</code></td><td>Kulang ng puwang</td><td><code>a + b</code></td></tr>
+<tr><td>Hindi field ang <code>loop-i</code></td><td>Iba ang pangalan ng loop</td><td>Tingnan ang mga naka-print na layunin, o bigyan ng label ang loop</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Nagkahalo ang mga signed at unsigned na numero</td><td>Gamitin ang <code>&lt;ℤ</code>, <code>+ℤ</code> at <code>pos 5</code> para sa mga signed</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>Ginagamit bilang pahayag ang isang <code>Bool</code></td><td>Isulat ang <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>Linear ang value</td><td><code>#[derive(Drop)]</code>, o <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Gumamit ka ng <code>println!</code></td><td>Idagdag ang marka. Kung <code>main</code> ito, ilipat ang kontrata nito sa isang function na tinatawag nito</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>May nawawalang katotohanan, o hindi ito simpleng aritmetika</td><td>Basahin ang mga value na pini-print nito, o subukan ang <code>grind</code></td></tr>
+<tr><td>Nananatiling bukas ang mga layunin tungkol sa mga listahan pagkatapos ng push</td><td>Mga haba lang ang alam ng <code>auto</code></td><td>Idagdag ang <code>append-nil</code> at <code>append_assoc</code></td></tr>
+<tr><td>Build na pumapasa kahit mali ang code</td><td>Masyadong mahina ang kontrata</td><td>Tingnan ang <a href="#misleading">Mga kontratang nakalilinlang</a></td></tr>
+</table>
+
+<h2>Ilang nakasanayan sa Rust na dapat bitawan</h2>
+
+<ul>
+<li>Sa isang kontrata, isulat ang <code>max a b</code> at hindi <code>max(a, b)</code>, at <code>length xs.now</code> at hindi <code>xs.len()</code>.</li>
+<li>Maglagay ng type ng numero sa mga loop: maaaring maging <code>i32</code> ang <code>let mut i = 0</code> kung walang ibang nagsasabi.</li>
+<li>Sa isang <code>impl</code> ng trait, hindi ka makakapagdagdag ng <code>requires</code> o <code>ensures</code>. Ilagay ang mga ito sa trait. Sa sariling <code>impl</code> ng isang type, puwede.</li>
+</ul>
+
+<quiz>
+<question>Natigil ang isang patunay tungkol sa isang spec function. Nakadeklara ang <code>f</code> bilang <code>pub f : ℕ → ℕ</code>. Ano ang una mong susubukan?</question>
+<wrong>Alisin ang <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Isulat ulit ang <code>f</code> sa file ng patunay</wrong>
+<why>Kung walang <code>abbrev</code>, hindi makakasilip sa loob ng <code>f</code> ang mga patunay sa labas ng file.</why>
+</quiz>

@@ -1,0 +1,72 @@
+<p class="goal">למצוא את השמורה עבור שתי הלולאות.</p>
+
+<p>הסתכל על שתי הלולאות ונסה בעצמך קודם.</p>
+
+<exercise>
+<h2>תרגיל: מצא אותן במילים פשוטות</h2>
+
+<ol>
+<li>ב-<code>small</code>, מה אפשר לומר על <code>kept</code> בזמן שהלולאה רצה?</li>
+<li>ב-<code>find</code>, מה אתה יודע על המיקומים שלפני <code>i</code>?</li>
+<li>מה קטן בכל סיבוב ב-<code>find</code>?</li>
+</ol>
+
+<hint>
+<p>עבור הראשונה, חשוב על צנצנת המטבעות: מה שיש לך עד עכשיו, יחד עם מה שעוד נשאר.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, ואחריה המספרים שקטנים מהגבול מתוך מה שנשאר, נותנים את התשובה המלאה.</li>
+<li>אף אחד מהם לא מחזיק את המפתח.</li>
+<li>מספר המיקומים שנשארו: האורך פחות <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>עכשיו ב-AnTT. השווה כל שורה למילים שלך:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> מייצג את בלוק הייבואים הארוך.)</p>
+
+<h2>בדוק את הראשונה ידנית</h2>
+
+<p>קח את הרשימה 7, 2, 9, 4 עם הגבול 5. התשובה המלאה היא <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>רגע</th><th><code>kept</code></th><th>מתחת ל-5 במה שנשאר</th><th>מחובר</th></tr>
+<tr><td>התחלה</td><td>ריק</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>אחרי 7</td><td>ריק</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>אחרי 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>אחרי 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>אחרי 4</td><td>2, 4</td><td>ריק</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>העמודה האחרונה אף פעם לא משתנה, ולכן השמורה מתקיימת בכל סיבוב. ובסוף, <code>kept</code> היא התשובה.</p>
+
+<quiz>
+<question>למה ל-<code>small</code> אין מדד?</question>
+<right>זו לולאת <code>for</code> על רשימה, והיא מסתיימת מעצמה.</right>
+<wrong>היא אינה <code>#[total]</code>, ולכן אף אחד לא שואל אם היא מסתיימת.</wrong>
+<wrong>היא מחזירה <code>Vec</code>, ופונקציה שמחזירה <code>Vec</code> תמיד מסתיימת.</wrong>
+<why>לולאת <code>for</code> בדרך כלל לא צריכה מדד. לולאת <code>while</code> בפונקציה שמסומנת total תמיד צריכה.</why>
+</quiz>

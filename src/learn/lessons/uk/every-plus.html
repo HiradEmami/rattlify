@@ -1,0 +1,66 @@
+<p class="goal">перелічити, про що Rattle запитає в рядку з арифметикою.</p>
+
+<p>У більшості мов <code>a + b</code> може непомітно піти не так. Результат може не вміститися — і тоді число «обгортається» по колу або програма зупиняється.</p>
+
+<p>Звичайний Rattle іде іншим шляхом. Він нічого не перевіряє під час виконання програми, а <strong>натомість вимагає від тебе доведення</strong>.</p>
+
+<table>
+<tr><th>Ти пишеш</th><th>Ти маєш показати</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>Результат вміщається в тип</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> не дорівнює нулю, і результат <code>a / b</code> вміщається</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> не від’ємне і менше за кількість бітів</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> перебуває в межах списку</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>Діапазон у межах списку, а для тексту він не розрізає символ навпіл</td></tr>
+<tr><td><code>n as u8</code></td><td>Число вміщається в менший тип</td></tr>
+<tr><td><code>x + y</code> для <code>f64</code></td><td>Результат не є NaN</td></tr>
+</table>
+
+<p>Кожна з цих вимог стає ціллю з ім’ям на кшталт <code>overflow_add-sum</code> або <code>in_bounds-items</code>. В арифметиці остання частина — це зазвичай змінна, яка отримує результат. Для індексації — список, до якого ти звертаєшся.</p>
+
+<h2>Менше роботи, ніж здається</h2>
+
+<p>Часто відповідь очевидна з навколишнього коду, і тоді її знаходить сам компілятор або типова тактика.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Порахуй запитання: <code>i - 1</code> не має опуститися нижче нуля, а <code>i - 1</code> і <code>i</code> обидва мають бути в межах списку. Усі три випливають із циклу. <code>1..bytes.len()</code> — це як <code>range(1, len(bytes))</code> у Python: <code>i</code> починається з 1 і зупиняється перед довжиною. Цикл <code>for</code> по діапазону сам знає межі свого лічильника.</p>
+
+<exercise>
+<h2>Вправа: порахуй цілі</h2>
+
+<p>Які оператори в цій функції потребують обґрунтування і яке саме обґрунтування потрібне для кожного?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Два з них:</p>
+
+<ul>
+<li><code>total / people</code> вимагає, щоб <code>people</code> не дорівнювало 0.</li>
+<li>Оператор <code>+</code> вимагає, щоб сума вміщалася в <code>u32</code>.</li>
+</ul>
+
+<p>Ніщо у функції не гарантує жодного з цього, тому обидві цілі залишаються відкритими. Наступний урок показує, що з цим робити.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Чому звичайний Rattle не перевіряє <code>a[i]</code> під час роботи програми?</question>
+<wrong>Бо хибний індекс повертає 0, і це не завдає шкоди</wrong>
+<wrong>Бо список сам збільшується, коли <code>i</code> завеликий</wrong>
+<right>Бо збірка проходить лише за наявності доведення, що <code>i</code> в межах</right>
+<why>Перевірка була б марною витратою часу. Доведення показує, що вона ніколи не змогла б спрацювати.</why>
+</quiz>

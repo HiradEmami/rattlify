@@ -1,0 +1,63 @@
+<p class="goal">नाम वाले खंड, पैनिक शर्तें और घोस्ट पैरामीटर पढ़ सकें।</p>
+
+<p>अब आप मुख्य खंड जानते हैं। ये कुछ अतिरिक्त खंड अनुबंधों को पढ़ने और साबित करने में आसान बनाते हैं। ये सभी <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">एक ही परीक्षण क्रेट</a> से हैं।</p>
+
+<h2>खंडों को नाम दें</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> और <code>ordered</code> केवल नाम हैं। आपके पास कई खंड हो सकते हैं, और उन सभी का सच होना आवश्यक है। प्रमाण में आप फिर किसी तथ्य को उसके नाम से माँग सकते हैं। <code>result.0</code> और <code>result.1</code> जोड़े के दो भाग हैं।</p>
+
+<h2>बताएँ कि कब पैनिक हो सकता है, और कब यह समाप्त होता है</h2>
+
+<p><code>#[total]</code> का अर्थ है «यह हमेशा समाप्त होता है और कभी पैनिक नहीं करता»। कभी-कभी यह केवल कुछ इनपुट के लिए सच होता है। <code>total_if</code> बताता है कि यह कब निश्चित रूप से समाप्त होता है। <code>panics_only_if</code> बताता है कि यह कब पैनिक कर सकता है:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p>यदि <code>forever</code> असत्य है, तो <code>wait</code> का समाप्त होना निश्चित है। चिह्न <code>⊥</code> का अर्थ है «कभी सत्य नहीं», इसलिए यह कभी पैनिक नहीं करता। <code>checked</code> केवल 0 के लिए पैनिक कर सकता है।</p>
+
+<h2>घोस्ट (ghost) पैरामीटर</h2>
+
+<p><strong>घोस्ट</strong> (ghost) एक ऐसा मान है जो केवल प्रमाणों में मौजूद होता है। चलते हुए प्रोग्राम में यह नहीं होता।</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>«कोई भी संख्या <code>limit</code> चुनें। यदि आपका मान उससे कम है, तो परिणाम भी उससे कम है।» कॉलर अपने प्रमाण में <code>limit</code> चुनता है, और प्रोग्राम को इसकी कोई कीमत नहीं चुकानी पड़ती।</p>
+
+<quiz>
+<question><code>checked(5)</code> के कॉल के बारे में आप क्या कह सकते हैं?</question>
+<right>यह पैनिक नहीं करता।</right>
+<wrong>यह पैनिक कर सकता है, क्योंकि फ़ंक्शन में एक <code>assert!</code> है।</wrong>
+<wrong>यह 5 लौटाता है।</wrong>
+<why>यह केवल तभी पैनिक करता है जब <code>n</code>, 0 हो। पर फिर से देखें: यहाँ कोई <code>ensures</code> नहीं है, इसलिए कॉलर को परिणाम भी नहीं पता, भले ही बॉडी साफ़-साफ़ 4 दे रही हो।</why>
+</quiz>

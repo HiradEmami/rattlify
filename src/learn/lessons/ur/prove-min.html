@@ -1,0 +1,54 @@
+<p class="goal">ایک پورے کریٹ کے لیے کوڈ، تخصیص اور ثبوت کو یکجا کر سکیں۔</p>
+
+<p>آپ کے پاس ایک مکمل تصدیق شدہ کریٹ کے تمام حصے موجود ہیں۔ <a href="#first-spec">حصہ 5</a> میں آپ نے <code>min</code> کے لیے تخصیص، معاہدہ اور جسم لکھا تھا۔</p>
+
+<exercise>
+<h2>مشق: باقی فائلیں لکھیں</h2>
+
+<p>کریٹ کا نام <code>least</code> ہے۔ اس کی Bazel فائل اور ثبوت کی فائل لکھیں۔ ثبوت دو طریقوں سے کریں: ایک بار طے شدہ حکمتِ عملی کے ساتھ، اور ایک بار ہاتھ سے جیسے <code>max</code> کا ثبوت تھا۔</p>
+
+<hint>
+<p>ہاتھ سے ثبوت کے لیے <a href="#goals-and-answers">اہداف، حقائق اور جوابات</a> میں موجود <code>max</code> کے ثبوت سے آغاز کریں۔ کون سے نام بدلنے ہوں گے؟</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>طے شدہ حکمتِ عملی کے ساتھ ثبوت کی فائل ایک ہی سطر کی ہے:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>ہاتھ سے لکھنے میں کریٹ کا نام اور فنکشن کا نام بدل دیں۔ باقی سب ویسا ہی رہتا ہے جیسا <code>max</code> کے لیے تھا:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>اب اسے توڑ کر دیکھیں</h2>
+
+<p>اگر آپ کے پاس Rattle انسٹال ہے تو یہ بھی کریں۔ جسم کو بدل کر <code>if x &lt; y { y } else { x }</code> کر دیں اور دوبارہ <code>.dev</code> چلائیں۔ ہدف <code>returns</code> کو کھلا رہنا چاہیے، کیونکہ کوڈ اب بڑا عدد دے رہا ہے۔</p>
+
+<p><strong>اپنے لکھے ہوئے ہر ثبوت کے ساتھ ایسا کریں۔</strong> غلط کوڈ پر ثبوت کو ناکام ہوتے دیکھنا ہی وہ طریقہ ہے جس سے آپ کو پتا چلتا ہے کہ اس ثبوت کے کچھ معنی ہیں۔</p>
+
+<quiz>
+<question>آپ <code>min</code> کی دونوں شاخیں آپس میں بدل دیتے ہیں، اور کریٹ پھر بھی بن جاتا ہے۔ اس سے آپ کو کیا پتا چلتا ہے؟</question>
+<wrong>حکمتِ عملی اتنی ذہین ہے کہ دونوں ورژن ثابت کر سکتی ہے۔</wrong>
+<right>معاہدہ بہت کمزور ہے، یا یہ وہ نہیں ہے جو آپ سمجھ رہے ہیں۔</right>
+<wrong>کچھ نہیں، کیونکہ <code>min</code> اپنے دونوں اِن پُٹس میں متشاکل (symmetric) ہے۔</wrong>
+<why>جو معاہدہ درست اور غلط دونوں کوڈ قبول کر لے وہ وہ نہیں کہہ رہا جو آپ چاہتے تھے۔</why>
+</quiz>

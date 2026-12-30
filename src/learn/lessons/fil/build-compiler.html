@@ -1,0 +1,39 @@
+<p class="goal">magkaroon ng gumaganang compiler sa <code>build/rattle</code>.</p>
+
+<p>Kunin muna ang repository:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Oo, dalawang beses na <code>rattle</code>. May tatlong bahagi ang repository: ang <code>rattle/</code> ang wika, ang <code>antt/</code> ang proof assistant, at ang <code>x86-model/</code> ang naglalarawan sa processor.</p>
+
+<aside class="note">
+<p class="lead">Walang oras para sa build?</p>
+<p>Nariyan para i-download ang compiler na sumuri sa code ng kursong ito: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">Rattle compiler para sa x86-64 Linux</a>. Ito ang source ng Anthropic na walang binago, na binuo ng Rattlify at hindi ng Anthropic. Nakatali ito sa isang commit ng Rattle, at nasa pahina nito ang mga utos na kukuha sa commit na iyon at maglalagay ng compiler sa <code>build/rattle</code>. Pagkatapos ng mga iyon, laktawan ang natitirang bahagi ng araling ito.</p>
+</aside>
+
+<p>Ngayon, patakbuhin ang dalawang linyang ito mula sa panloob na folder na iyon:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Pagkatapos ay iwanan ito nang ilang oras. <strong>Puwede itong manahimik nang isang oras at ayos pa rin.</strong> Nagpi-print din ito ng tala na hindi na-compile ang ilang function, na hindi naman nakakasama.</p>
+
+<p>Kapag tapos na ito, nasa <code>build/rattle</code> ang compiler.</p>
+
+<h2>Kung may magkaproblema</h2>
+
+<ul>
+<li><strong>Humihinto ito na may out of memory error.</strong> Nangangailangan ng 32 GB ang build. Isara ang ibang program, o gumamit ng mas malaking makina.</li>
+<li><strong>Hindi nito mahanap ang isang tool.</strong> Suriin kung gumagana ang <code>gcc</code>, <code>bazel</code> at <code>rustup</code> sa parehong terminal.</li>
+<li><strong>Binago mo ang sariling code ng compiler.</strong> Patakbuhin ang <code>./bootstrap.sh build/rattle</code>. Nagsisimula ito mula sa compiler na mayroon ka at inaabot ng humigit-kumulang 45 minuto.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Mga patunay lang ba ang gusto mong subukan?</p>
+<p>Gumagana ang AnTT nang wala ang iba pa. Nabubuo ito sa humigit-kumulang 15 minuto gamit ang <code>cargo build --release -p antt</code> sa folder na <code>antt</code>, at nangangailangan iyon ng humigit-kumulang 9 GB na memory. May mga pagsasanay sa mga seksyon 5 at 8 na AnTT lang ang kailangan.</p>
+</aside>

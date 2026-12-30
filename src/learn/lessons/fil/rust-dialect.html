@@ -1,0 +1,63 @@
+<p class="goal">magamit ang diyalektong Rust, at masabi nang eksakto kung ano ang pinapatunayan nito.</p>
+
+<p>Hindi mo kailangang magsimula sa mga patunay. May mode ang Rattle na tinatawag na <strong>diyalektong Rust</strong>. Makukuha mo ito sa isa sa dalawang paraan:</p>
+
+<ul>
+<li>ilagay ang <code>#![dialect(Rust)]</code> sa itaas ng isang <code>.rt</code> file, o</li>
+<li>pangalanan ang file nang may <code>.rs</code>.</li>
+</ul>
+
+<p>Sa mode na ito, nagsusulat ka ng karaniwang Rust, at pinapatunayan ng Rattle na ligtas ito sa memory, kadalasang walang tulong mula sa iyo. Heto ang isang function mula sa isa sa mga test program ng repository. Wala itong kontrata at walang patunay:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Tumatanggap ito ng salita, pinapanatili ang mga titik, at ginagawa itong maliliit na titik.</p>
+
+<h2>Paano ito gumagana nang walang patunay?</h2>
+
+<p>Nagdaragdag ang diyalekto ng mga pagsusuri na nangyayari habang tumatakbo ang program. Walang ganoon ang payak na Rattle.</p>
+
+<table>
+<tr><th>Ano ang puwedeng magkamali</th><th>Sa diyalektong Rust</th><th>Sa payak na Rattle</th></tr>
+<tr><td>Masyadong malaki ang kabuuan para sa type nito</td><td>Nagpa-panic ang program</td><td>Pinapatunayan mong hindi ito mangyayari</td></tr>
+<tr><td>Lampas sa dulo ang isang index</td><td>Nagpa-panic ang program</td><td>Pinapatunayan mong hindi ito mangyayari</td></tr>
+<tr><td>Hindi kasya ang isang buong numero sa <code>as u8</code></td><td>Pinupuputol ang sobrang bit</td><td>Pinapatunayan mong kasya ito</td></tr>
+<tr><td>Nagbibigay ng NaN ("hindi isang numero") ang isang kalkulasyong decimal</td><td>Pinapayagan iyon</td><td>Pinapatunayan mong hindi ito mangyayari</td></tr>
+<tr><td>Lumabas sa scope ang isang value</td><td>Nililinis ito</td><td>Tanging kung pinapayagan iyon ng type nito. Tingnan ang <a href="#linear-types">seksyon 9</a>.</td></tr>
+</table>
+
+<p>Ang mag-<strong>panic</strong> ay ang paghinto agad sa buong program dahil may mali. Nakakainis iyon, pero <em>ligtas</em> ito. Hindi kailanman nagbabasa ang program ng memory na hindi dapat nitong basahin.</p>
+
+<aside class="warn">
+<p class="lead">Hindi pareho ang ligtas sa tama</p>
+<p>Kaligtasan lang ang pinapatunayan ng diyalekto. Puwede pa ring mag-panic, tumakbo nang walang katapusan, o mag-print ng maling sagot ang program mo.</p>
+</aside>
+
+<h2>Pagpapatuloy mula rito</h2>
+
+<p>Puwedeng magtawagan ang dalawang mode. Kaya puwede kang magdala ng maliit na program ng Rust, kadalasang may kaunting pagbabago lang, at pagkatapos ay ilipat nang paisa-isa ang mahahalagang function sa payak na Rattle, na may totoong kontrata. Hindi lahat ng program ng Rust ay gagana. May ilang feature na kulang, pati ang ilang bahagi ng standard library at lahat ng package mula sa ibang tao.</p>
+
+<p>Isang tuntuning dapat tandaan: hindi puwedeng maglaman ng kontrata ang isang <code>.rs</code> file. Palitan ang pangalan nito sa <code>.rt</code> at idagdag ang <code>#![dialect(Rust)]</code> kapag gusto mong magdagdag ng kontrata.</p>
+
+<p>At pangalawa: nasa diyalekto rin ang mga file na kinukuha gamit ang <code>mod</code> ng isang <code>.rt</code> file na may <code>#![dialect(Rust)]</code>. Nagiging payak na Rattle ulit ang ganoong file kapag nagsisimula ito sa <code>#![dialect(Rattle)]</code>.</p>
+
+<quiz>
+<question>Sa diyalektong Rust, ginamit ang <code>items[10]</code> sa isang listahan ng 3 bagay. Ano ang mangyayari?</question>
+<wrong>Mabibigo ang build na may bukas na layunin.</wrong>
+<right>Magpa-panic ang program pagdating doon.</right>
+<wrong>Babasahin ng program kung ano man ang nasa memory.</wrong>
+<why>Sinusuri ng diyalekto ang mga index habang tumatakbo ang program. Sa payak na Rattle, mabibigo ang build dahil hindi mo mapapatunayan na nasa saklaw ang 10.</why>
+
+<question>Tinatanggap ng Rattle ang program mo sa diyalektong Rust. Ano ang napatunayan?</question>
+<right>Wala itong undefined behavior.</right>
+<wrong>Hindi ito kailanman nagpa-panic.</wrong>
+<wrong>Tamang sagot ang ipini-print nito.</wrong>
+<why>Kaligtasan sa memory lang. Para sa anumang higit pa rito, kailangan mo ng kontrata.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">ایک ایسا عدد دے کر جو گھٹتا جائے، ثابت کرنا کہ لوپ ختم ہوتا ہے۔</p>
+
+<p>فہرست پر چلنے والا <code>for</code> لوپ فہرست ختم ہونے پر رک جاتا ہے۔ لیکن <code>while</code> لوپ ہمیشہ چلتا رہ سکتا ہے۔ اگر فنکشن <code>#[total]</code> ہو، تو آپ کو دکھانا پڑتا ہے کہ ایسا نہیں ہوگا۔</p>
+
+<p>آپ یہ ایک <strong>پیمانہ</strong> دے کر کرتے ہیں: ایک قدرتی عدد جو ہر باری پر چھوٹا ہوتا جائے۔ قدرتی عدد ہمیشہ گھٹتا نہیں رہ سکتا، اس لیے لوپ کو رکنا ہی پڑتا ہے۔</p>
+
+<p>یہ رہا <a href="#weak-contracts">کمزور معاہدے</a> والا تلاش کا فنکشن، اپنے مکمل کوڈ کے ساتھ:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>دو سوال پوچھیں:</p>
+
+<ol>
+<li><strong>ہر باری پر کیا درست رہتا ہے؟</strong> مقام <code>i</code> سے پہلے کوئی چیز مطلوبہ کلید نہیں ہے۔ ورنہ ہم پہلے ہی واپس لوٹ چکے ہوتے۔</li>
+<li><strong>کیا چیز گھٹتی ہے؟</strong> ان عناصر کی تعداد جنہیں ہم نے ابھی نہیں دیکھا: لمبائی منفی <code>i</code>۔</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>لوپ کا نام اس کی شرط کے پہلے متغیر پر <code>loop-i</code> رکھا گیا ہے۔ اس کے پیمانے کا نام وہی ہوتا ہے بس آخر میں <code>-measure</code> جڑ جاتا ہے۔ <code>get_elem?</code> لائبریری کا اپنا نام ہے جو <code>item_at</code> کا کام کرتا ہے: یہ کسی مقام پر موجود عنصر دیتا ہے، یا <code>None</code>۔ یہاں <code>?</code> نام کا حصہ ہے، کوئی خالی جگہ نہیں۔</p>
+
+<aside class="note">
+<p class="lead">ایک چھوٹا سا جال</p>
+<p>غیر متغیر میں فہرست <code>now.items.now</code> ہے۔ پیمانے میں یہ صرف <code>now.items</code> ہے۔ پیمانہ براہِ راست وہ چیز دیکھتا ہے جس کی طرف حوالہ اشارہ کرتا ہے۔</p>
+</aside>
+
+<h2>لوپ کو اپنا نام دیں</h2>
+
+<p>جس فنکشن میں کئی لوپس ہوں، وہاں لیبل کام آتے ہیں۔ اگر آپ <code>'scan: while …</code> لکھیں، تو فیلڈز کے نام <code>scan</code> اور <code>scan-measure</code> بن جاتے ہیں۔</p>
+
+<quiz>
+<question><code>while low &lt; high</code> کے لیے کون سا پیمانہ کام کرے گا، جہاں ہر باری پر یا تو <code>low</code> بڑا ہوتا ہے یا <code>high</code> چھوٹا؟</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>دونوں کے درمیان فاصلہ ہر باری پر گھٹتا ہے۔ <code>low</code> بڑھ بھی سکتا ہے یا وہی رہ سکتا ہے، اور مجموعہ کسی بھی طرف جا سکتا ہے۔</why>
+
+<question>آپ کا فنکشن <code>#[total]</code> نہیں ہے اور اس میں <code>while</code> لوپ ہے۔ کیا آپ کو پیمانے کی ضرورت ہے؟</question>
+<wrong>ہاں، کیونکہ ہر <code>while</code> لوپ کو پیمانہ چاہیے</wrong>
+<wrong>صرف تب جب فنکشن میں <code>ensures</code> ہو</wrong>
+<right>نہیں، کیونکہ کوئی چیز اس کے ختم ہونے کا وعدہ نہیں کرتی</right>
+<why><code>#[total]</code> کے بغیر فنکشن ہمیشہ چلتا رہ سکتا ہے۔ البتہ اگر آپ اس کے نتیجے کے بارے میں کچھ ثابت کرنا چاہتے ہیں تو اسے غیر متغیر اب بھی چاہیے ہوگا۔</why>
+</quiz>

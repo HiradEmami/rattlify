@@ -1,0 +1,44 @@
+<p class="goal">leggere la clausola <code>canceled</code>.</p>
+
+<p>Una funzione <code>async</code> può mettersi in pausa mentre aspetta e lasciare che vada avanti altro lavoro. Questo porta una domanda che molti linguaggi ignorano: <strong>e se il programma butta via il lavoro prima che finisca?</strong> Il lavoro viene allora <em>scartato</em>, e diciamo che è stato <strong>annullato</strong>.</p>
+
+<p>Rattle ha una clausola apposta per questo:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Se termina, hai un biglietto e il contatore è cresciuto di uno.</li>
+<li>Se viene annullata, il contatore rimane com’era.</li>
+</ul>
+
+<p>Quindi non c’è un terzo caso in cui il contatore è salito e nessuno ha ottenuto il biglietto. Guarda il corpo per capire perché. L’unica pausa, <code>.await</code>, arriva prima della modifica.</p>
+
+<exercise>
+<h2>Esercizio: Rompila</h2>
+
+<p>Supponi che qualcuno sposti la riga <code>*next += 1;</code> sopra <code>.await</code>. Quale clausola non si può più dimostrare?</p>
+
+<solution>
+<p><code>canceled</code>. Se il lavoro viene annullato durante la pausa, il contatore è già salito e nessuno ha il biglietto. Nei sistemi reali, questo tipo di bug fa perdere posti, scorte o denaro, e i test non lo trovano quasi mai.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Quando conta la clausola <code>canceled</code>?</question>
+<wrong>Quando la funzione va in panic prima di finire</wrong>
+<wrong>Quando la funzione restituisce un errore</wrong>
+<right>Quando il lavoro viene scartato prima di finire</right>
+<why>Dice cosa è vero se il lavoro viene buttato via prima che termini, anche se non è mai iniziato.</why>
+</quiz>

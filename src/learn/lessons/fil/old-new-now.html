@@ -1,0 +1,61 @@
+<p class="goal">mailarawan sa isang kontrata ang pagbabago sa hiniram na datos.</p>
+
+<p>Tumuturo ang isang reference sa isang bagay, at puwedeng magbago ang bagay na iyon. Kaya kailangang sabihin ng kontrata kung <em>kailan</em> ito tumitingin.</p>
+
+<table>
+<tr><th>Ang parameter</th><th>Sa kontrata</th><th>Kahulugan</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Ang value mismo</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Ang tinuturo nito</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Ang tinuturo nito nang tawagin ang function</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Ang naroon kapag natapos na ang paghiram</td></tr>
+</table>
+
+<p>Heto ang isang function na nagbabago ng isang puwesto sa isang array:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>"Dapat kang magbigay ng index na nasa saklaw ng listahan sa kasalukuyan nitong lagay. Pagkatapos, ang listahan ay ang lumang listahan na nilagyan ng <code>value</code> sa <code>index</code>."</p>
+
+<h2>Sabihin kung ano ang nananatiling pareho</h2>
+
+<p>Tingnan kung ano ang <em>hindi</em> sinasabi ng <code>ensures</code>. Hindi nito sinasabing "ang item sa <code>index</code> ay <code>value</code>". Totoo iyon, pero mahina. Papayagan nito ang function na burahin ang lahat ng ibang item.</p>
+
+<p>Sa pagsasabing katumbas ng isang bagay ang <strong>buong</strong> bagong listahan, itinatali rin ng kontrata ang lahat ng hindi nagbago. Magandang ugali ito. Kapag may binabago ang isang function, ilarawan ang kabuuan ng bagong estado at hindi lang ang bahaging iniisip mo.</p>
+
+<exercise>
+<h2>Pagsasanay: Hanapin ang puwang</h2>
+
+<p>Nagsulat ang isang tao ng kontrata para sa isang function na nagpapawalang-laman sa listahan at nagbabalik kung ilang item ang laman nito dati.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Ano ang nakalimutan niya?</p>
+
+<solution>
+<p>Wala siyang sinabi tungkol sa <code>items.new</code>. Papasa ang isang function na nagbabalik ng haba at iniiwang puno ang listahan. Aayusin ito ng pangalawang clause:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Sa <code>requires</code>, alin ang puwede mong gamitin para sa isang <code>&amp;mut</code> parameter na tinatawag na <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why>Tungkol sa sandali ng pagtawag ang <code>requires</code>, kaya <code>old</code> lang ang may saysay. Hindi pa alam ang <code>new</code>, at para sa payak na <code>&amp;</code> ang <code>now</code>.</why>
+</quiz>

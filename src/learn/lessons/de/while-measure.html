@@ -1,0 +1,64 @@
+<p class="goal">beweisen, dass eine Schleife endet, indem du eine Zahl angibst, die kleiner wird.</p>
+
+<p>Eine <code>for</code>-Schleife über eine Liste endet, wenn die Liste zu Ende ist. Eine <code>while</code>-Schleife könnte ewig weiterlaufen. Wenn die Funktion <code>#[total]</code> ist, musst du zeigen, dass sie das nicht tut.</p>
+
+<p>Das machst du mit einem <strong>Maß</strong>: einer natürlichen Zahl, die in jedem Durchlauf kleiner wird. Eine natürliche Zahl kann nicht ewig schrumpfen, also muss die Schleife anhalten.</p>
+
+<p>Hier ist die Suchfunktion aus <a href="#weak-contracts">Schwache Verträge</a>, diesmal mit ihrem Rumpf:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Stell dir zwei Fragen:</p>
+
+<ol>
+<li><strong>Was ist in jedem Durchlauf wahr?</strong> Nichts vor Position <code>i</code> ist der gesuchte Wert. Sonst hätten wir ihn schon zurückgegeben.</li>
+<li><strong>Was schrumpft?</strong> Die Anzahl der Elemente, die wir uns noch nicht angeschaut haben: die Länge minus <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Die Schleife heißt <code>loop-i</code> nach der ersten Variablen in ihrer Bedingung. Ihr Maß trägt denselben Namen mit angehängtem <code>-measure</code>. <code>get_elem?</code> ist der eigene Name der Bibliothek für <code>item_at</code>: Es liefert das Element an einer Position oder <code>None</code>. Das <code>?</code> gehört zum Namen und ist kein Loch.</p>
+
+<aside class="note">
+<p class="lead">Eine kleine Falle</p>
+<p>In der Invariante heißt die Liste <code>now.items.now</code>. Im Maß heißt sie einfach <code>now.items</code>. Das Maß sieht direkt das, worauf eine Referenz zeigt.</p>
+</aside>
+
+<h2>Gib einer Schleife deinen eigenen Namen</h2>
+
+<p>In einer Funktion mit mehreren Schleifen helfen Labels. Wenn du <code>'scan: while …</code> schreibst, heißen die Felder <code>scan</code> und <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Welches Maß funktioniert für <code>while low &lt; high</code>, wenn jeder Durchlauf <code>low</code> größer oder <code>high</code> kleiner macht?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Der Abstand zwischen beiden schrumpft in jedem Durchlauf. <code>low</code> kann wachsen oder gleich bleiben, und die Summe kann in beide Richtungen gehen.</why>
+
+<question>Deine Funktion ist nicht <code>#[total]</code> und hat eine <code>while</code>-Schleife. Brauchst du ein Maß?</question>
+<wrong>Ja, weil jede <code>while</code>-Schleife eines braucht</wrong>
+<wrong>Nur wenn die Funktion ein <code>ensures</code> hat</wrong>
+<right>Nein, weil nichts verspricht, dass sie endet</right>
+<why>Ohne <code>#[total]</code> darf eine Funktion ewig laufen. Eine Invariante braucht sie trotzdem, wenn du etwas über ihr Ergebnis beweisen willst.</why>
+</quiz>

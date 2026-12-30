@@ -1,0 +1,44 @@
+<p class="goal">đọc hiểu mệnh đề <code>canceled</code>.</p>
+
+<p>Một hàm <code>async</code> có thể tạm dừng trong khi chờ đợi và nhường cho việc khác chạy. Điều đó dẫn tới một câu hỏi mà nhiều ngôn ngữ bỏ qua: <strong>điều gì xảy ra nếu chương trình bỏ ngang tác vụ đó trước khi nó hoàn thành?</strong> Khi đó tác vụ bị <em>loại bỏ (drop)</em>, và ta nói nó đã bị <strong>hủy</strong>.</p>
+
+<p>Rattle có một mệnh đề dành cho trường hợp đó:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Nếu nó hoàn thành, bạn nhận được một tấm vé, và bộ đếm tăng thêm một.</li>
+<li>Nếu nó bị hủy, bộ đếm giữ nguyên như cũ.</li>
+</ul>
+
+<p>Vì vậy không có trường hợp thứ ba nơi bộ đếm tăng lên mà chẳng ai nhận được vé. Hãy xem thân hàm để biết tại sao. Điểm tạm dừng duy nhất, <code>.await</code>, nằm trước khi thay đổi xảy ra.</p>
+
+<exercise>
+<h2>Bài tập: Làm hỏng nó</h2>
+
+<p>Giả sử ai đó chuyển dòng <code>*next += 1;</code> lên phía trên <code>.await</code>. Mệnh đề nào sẽ không thể chứng minh được nữa?</p>
+
+<solution>
+<p><code>canceled</code>. Nếu tác vụ bị hủy trong lúc tạm dừng, bộ đếm đã tăng lên rồi, mà không ai có được vé. Trong các hệ thống thực tế, kiểu lỗi này làm mất chỗ ngồi, hàng tồn kho hoặc tiền bạc, và các phép thử hầu như chẳng bao giờ tìm ra nó.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Mệnh đề <code>canceled</code> có hiệu lực khi nào?</question>
+<wrong>Khi hàm bị panic trước khi kết thúc</wrong>
+<wrong>Khi hàm trả về một lỗi</wrong>
+<right>Khi tác vụ bị loại bỏ trước khi hoàn thành</right>
+<why>Nó nói điều gì là đúng nếu tác vụ bị bỏ đi trước khi xong, ngay cả khi nó chưa từng bắt đầu chạy.</why>
+</quiz>

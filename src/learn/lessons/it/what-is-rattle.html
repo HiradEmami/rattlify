@@ -1,0 +1,46 @@
+<p class="goal">spiegare a un amico in cosa Rattle si differenzia da un linguaggio ordinario.</p>
+
+<p>La maggior parte dei programmi viene verificata con i test. Scegli alcuni ingressi, esegui il codice e guardi cosa esce. Se tutti i test passano, sai che il codice funziona <em>per quegli ingressi</em>.</p>
+
+<p>Rattle aggiunge un controllo più forte. Scrivi ciò che una funzione promette, e la compilazione riesce solo se esiste una <strong>dimostrazione</strong> che la promessa vale per ogni ingresso accettato dalla funzione. Se la dimostrazione manca o è sbagliata, la compilazione fallisce.</p>
+
+<p>Rattle è un linguaggio di programmazione di Anthropic. È stato pubblicato il 17 dicembre 2026 come anteprima di ricerca. Assomiglia a Rust nell’aspetto e nell’uso, quindi si compila in programmi nativi veloci e non ha un garbage collector.</p>
+
+<h2>Due linguaggi affiancati</h2>
+
+<p>Un progetto Rattle contiene due tipi di testo:</p>
+
+<ul>
+<li><strong>Codice Rattle</strong>, nei file <code>.rt</code>. È ciò che viene eseguito. Se conosci Rust, riesci già a leggerne gran parte.</li>
+<li><strong>Testo AnTT</strong>, nei file <code>.antt</code> e dentro le parentesi graffe di un contratto. Questa è la matematica: cosa dovrebbe fare il codice e perché lo fa. Viene verificata durante la compilazione e non viene mai eseguita.</li>
+</ul>
+
+<p>AnTT è un <em>assistente alla dimostrazione</em>, cioè un programma che controlla le dimostrazioni passo dopo passo. Si pronuncia come una parola, e si trova nello stesso repository di Rattle.</p>
+
+<h2>Dal tuo codice a un programma</h2>
+
+<ol>
+<li>Scrivi codice con contratti.</li>
+<li>Il compilatore ricava una lista di fatti che devono essere veri. Ciascuno si chiama <strong>obiettivo</strong>. Quelli di routine li dimostra da solo, come gran parte dei fatti sulla memoria.</li>
+<li>Tu dimostri il resto. Molto spesso basta una riga per chiedere a una <strong>tattica</strong> di farlo: uno strumento che cerca una dimostrazione da solo.</li>
+<li>AnTT controlla ogni dimostrazione. Se tutte reggono, ottieni un eseguibile per Linux.</li>
+</ol>
+
+<aside class="note">
+<p class="lead">Perché qualcuno dovrebbe volerlo?</p>
+<p>Anthropic lo ha progettato pensando al codice scritto dall’IA. Se una macchina scrive migliaia di righe, nessuno ha voglia di leggerle tutte. Con i contratti leggi la breve promessa e lasci al verificatore di dimostrazioni il compito di occuparsi del codice lungo.</p>
+</aside>
+
+<quiz>
+<question>Una funzione passa 1.000 test casuali. Cosa sai per certo?</question>
+<right>Ha dato la risposta giusta per quei 1.000 ingressi.</right>
+<wrong>Sarà corretta anche per ogni altro ingresso.</wrong>
+<wrong>Non ha bug di memoria, perché 1.000 sono tanti.</wrong>
+<why>Un test ti dice qualcosa solo sull’ingresso che ha usato. Una dimostrazione è un ragionamento che copre tutti gli ingressi in una volta sola.</why>
+
+<question>Quale parte di un progetto Rattle non viene mai eseguita?</question>
+<wrong>Il corpo di una funzione in un file <code>.rt</code></wrong>
+<wrong>La funzione <code>main</code></wrong>
+<right>Il testo dentro le parentesi graffe di un contratto</right>
+<why>I contratti sono testo AnTT. La compilazione li verifica, e nel programma finale non ne resta traccia.</why>
+</quiz>

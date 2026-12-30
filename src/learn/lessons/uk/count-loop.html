@@ -1,0 +1,92 @@
+<p class="goal">написати інваріант для циклу підрахунку.</p>
+
+<p>Ця функція підраховує покази, що перевищують межу. Її специфікація <code>above</code> — та сама, що й у <a href="#lists-recursion">розділі 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Поспостерігай за виконанням</h2>
+
+<p>Візьми покази 5, 12, 9 і 20 із межею 10. <code>count</code> — це те, що ми вже нарахували. Специфікація підкаже, скільки ще попереду.</p>
+
+<table>
+<tr><th>Момент</th><th><code>count</code></th><th>Що залишилося</th><th><code>above 10</code> від решти</th><th>Разом</th></tr>
+<tr><td>Початок</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Після 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Після 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Після 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Після 20</td><td>2</td><td>нічого</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Останній стовпець ніколи не змінюється. <strong>Це і є інваріант:</strong> кількість, порахована дотепер, плюс кількість серед решти елементів дорівнює кількості для всього списку.</p>
+
+<h2>Запиши його</h2>
+
+<p>Інваріанти розміщуються в окремому файлі:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Крейт називається <code>spikes</code>, тому його назва є в імпортах.</li>
+<li><code>count_above-given</code> — це форма, яку створив компілятор, як <code>max-needs</code> у <a href="#goals-and-answers">розділі 6</a>. <code>needs</code> — це те, що ти маєш довести. <code>given</code> — те, що ти маєш надати, тут це інваріант для циклу. Скопіюй <code>{𝓁, _}</code> без змін.</li>
+<li><code>loop-x</code> — назва циклу. Цикл <code>for</code> отримує назву за своєю змінною, тут це <code>x</code>.</li>
+<li><code>λ now. …</code> дає тобі змінні в тому стані, у якому вони є в цю мить: <code>now.count</code>, <code>now.limit</code> тощо.</li>
+<li>У <code>now.readings.now</code> слово <code>now</code> зустрічається двічі, у двох різних значеннях. Перше — це поточний момент у циклі. Друге — це <code>.now</code> із <a href="#old-new-now">розділу 4</a>: <code>readings</code> — це посилання, а <code>.now</code> — список, на який воно вказує.</li>
+<li><code>now.x-iterator</code> — список елементів, що залишилися.</li>
+</ul>
+
+<p>Після <code>×</code> іде друга частина: лічильник плюс <em>кількість</em> елементів, що залишилися, не перевищує довжини списку. Навіщо це потрібно? Через <code>count += 1</code>. Це плюс, тому Rattle запитує, чи вміститься сума. Довжина списку завжди вміщується в <code>usize</code>, а ця умова каже, що <code>count</code> ніколи не перевищує довжину.</p>
+
+<p>Із цими двома частинами типова тактика доводить кожну ціль.</p>
+
+<exercise>
+<h2>Вправа: що буде, якщо прибрати одну з частин?</h2>
+
+<ol>
+<li>Яка ціль залишиться відкритою без другої частини?</li>
+<li>Яка ціль залишиться відкритою без першої частини?</li>
+</ol>
+
+<solution>
+<ol>
+<li>Ціль, пов’язана з <code>count += 1</code>. Тактика більше не знає, що <code>count</code> не перевищує довжину списку.</li>
+<li>Ціль <code>returns</code>, оскільки після циклу ніхто не знає, як <code>count</code> пов’язане зі списком.</li>
+</ol>
+
+<p>Отже, кожна частина інваріанта виконує свою роботу. Коли ціль залишається відкритою, запитай себе, яка частина мала їй допомогти.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Наприкінці циклу <code>now.x-iterator</code> — порожній список. Що тоді стверджує перша частина інваріанта?</question>
+<wrong><code>count</code> дорівнює 0</wrong>
+<wrong>Нічого. Інваріант стосується лише середини циклу.</wrong>
+<right><code>count + 0</code> дорівнює кількості для всього списку</right>
+<why><code>above limit []</code> дорівнює 0 за першим рядком специфікації. Тож <code>count</code> дорівнює саме тому, що обіцяє контракт.</why>
+</quiz>

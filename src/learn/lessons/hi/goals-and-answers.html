@@ -1,0 +1,51 @@
+<p class="goal">एक प्रमाण फ़ाइल पढ़ सकें और बता सकें कि हर हिस्सा क्या करता है।</p>
+
+<p>जब आप कोई क्रेट बनाते हैं, तो कंपाइलर उन तथ्यों की सूची बनाता है जिनकी उसे ज़रूरत है। हर तथ्य नाम वाला एक <strong>लक्ष्य</strong> होता है। आप हर लक्ष्य को एक <strong>उत्तर</strong> देते हैं, जो एक प्रमाण होता है।</p>
+
+<p><code>max</code> का एक लक्ष्य है, जिसका नाम <code>returns</code> है: परिणाम को <code>ensures</code> को पूरा करना होगा। यहाँ इसकी प्रमाण फ़ाइल है, जैसा कि आधिकारिक गाइड में दिखाई गई है:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>यह डरावनी लगती है। इसका ज़्यादातर हिस्सा हर फ़ाइल में एक जैसा ही होता है।</p>
+
+<h2>वे हिस्से जिन्हें आप कॉपी करते हैं</h2>
+
+<ul>
+<li>पहली दो पंक्तियाँ हर उस प्रमाण फ़ाइल को खोलती हैं जो नाम से किसी लक्ष्य का उत्तर देती है, जैसा यह फ़ाइल करती है, और अपरिवर्ती वाली फ़ाइल को भी। इन्हें कॉपी करें। <code>mod</code> के बाद का शब्द <code>proofs/Lib.antt</code> में <code>proofs</code> होता है, और <code>proofs/Invariants.antt</code> में छोटे i के साथ <code>invariants</code> होता है। अन्य फ़ाइलों में यह आमतौर पर फ़ाइल का अपना नाम होता है।</li>
+<li><code>{𝓁}</code> बहीखाते जैसा औपचारिक हिस्सा है। जहाँ दिखे, वहाँ इसे कॉपी करें।</li>
+<li><code>needs.max-needs</code>, <code>max</code> के लक्ष्यों की सूची है। इसे कंपाइलर ने बनाया है। <code>Rattle.a.crate.needs</code> में <code>a</code> क्रेट का नाम है।</li>
+</ul>
+
+<h2>वे हिस्से जिनके बारे में आप सोचते हैं</h2>
+
+<ul>
+<li><code>record { returns = … }</code> एक फ़ॉर्म भरने जैसा है। हर लक्ष्य के लिए एक फ़ील्ड होता है, और <code>max</code> में एक फ़ील्ड है।</li>
+<li><code>λ known. …</code> आपको कोड के उस बिंदु पर <strong>जो कुछ ज्ञात है</strong> वह सब देता है। आप इसे कोई भी नाम दे सकते हैं, लेकिन <code>known</code> एक प्रचलित आदत है।</li>
+<li><code>known.if-x-y.branch</code> बताता है कि <code>if</code> किस दिशा में गया।</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> दोनों रास्तों को संभालता है, जैसे दो शाखाओं वाला <code>match</code>। <code>inl</code> पहले रास्ते के लिए है और <code>inr</code> दूसरे के लिए। <code>way</code> वह नाम है जो हम उस रास्ते के तथ्यों के लिए चुनते हैं। <code>↦</code> किसी मामले और उसके प्रमाण के बीच आता है, जैसे <code>match</code> में <code>=&gt;</code>।</li>
+<li><code>grind_qf</code> एक <strong>युक्ति</strong> है। यह समानताओं और अंकगणित का उपयोग करके अपने आप प्रमाण खोजती है।</li>
+</ul>
+
+<p>सरल शब्दों में: <em>«यह दिखाने के लिए कि परिणाम सही है, देखें कि <code>if</code> किस रास्ते गया। पहले मामले में, इसे हल करें। दूसरे मामले में, इसे हल करें।»</em></p>
+
+<aside class="note">
+<p class="lead">विभाजन करने की ज़रूरत ही क्यों है?</p>
+<p>एक शाखा में परिणाम <code>y</code> है, और दूसरी में <code>x</code>। हर मामला आसान है, और युक्ति उसे हल कर सकती है। किसी समस्या को आसान मामलों में बाँट देना ही आधा प्रमाण है।</p>
+</aside>
+
+<quiz>
+<question>प्रमाण में <code>known</code> क्या होता है?</question>
+<wrong>लाइब्रेरी द्वारा साबित किए गए सभी प्रमेय</wrong>
+<wrong>जिस फ़ंक्शन को आप साबित कर रहे हैं, उसका अनुबंध</wrong>
+<right>वे तथ्य जो कोड के उस बिंदु पर सच होते हैं</right>
+<why>उदाहरण के लिए, इसमें वह सब शामिल है जो <code>requires</code> कहता है, <code>if</code> किस रास्ते गया, और आपके द्वारा कॉल किए गए फ़ंक्शनों ने क्या वादा किया।</why>
+</quiz>

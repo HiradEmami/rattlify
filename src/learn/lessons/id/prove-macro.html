@@ -1,0 +1,45 @@
+<p class="goal">menaruh fakta berguna di tengah-tengah sebuah fungsi.</p>
+
+<p>Kadang beberapa target membutuhkan fakta kecil yang sama. Tulis fakta itu di dalam isi fungsi dengan <code>prove!</code>. Ini dari pengujian kompiler:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Baris ini menambahkan target bernama <code>prove</code>. Begitu target itu terbukti, semua target berikutnya bisa memakainya sebagai <code>known.prove</code>. Di sini tanda <code>+</code> perlu tahu bahwa hasil jumlahnya muat dalam <code>u8</code>, dan tepat itulah yang dinyatakannya:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Target <code>prove</code> adalah aritmetika sederhana, jadi <code>omega</code> menyelesaikannya. Separuh dari 255 adalah 127, dan 127 + 127 adalah 254.</li>
+<li>Target <code>overflow_add-result</code>, “tanda tambah ini tidak overflow”, lalu persis sama dengan fakta yang kita miliki.</li>
+</ul>
+
+<p><code>prove!</code> tidak pernah dijalankan. Ia juga bukan bagian dari kontrak, sehingga pemanggil tidak melihatnya. Ia adalah catatan untuk bukti, seperti satu baris dalam perhitungan yang ingin kamu rujuk kembali.</p>
+
+<exercise>
+<h2>Latihan: Apakah fungsi ini benar?</h2>
+
+<p><code>average</code> terbukti aman, dan tidak pernah overflow. Hitung <code>average(3, 5)</code> dan <code>average(1, 1)</code> secara manual. Apa yang kamu perhatikan?</p>
+
+<solution>
+<p><code>average(3, 5)</code> hasilnya <code>1 + 2 = 3</code>, padahal rata-ratanya 4. <code>average(1, 1)</code> hasilnya <code>0 + 0 = 0</code>, padahal rata-ratanya 1.</p>
+
+<p>Membagi lebih dulu menghilangkan angka setengahnya. Buktinya lolos karena fungsi ini tidak punya kontrak. Yang dibuktikan hanyalah bahwa ia <em>aman</em>. Kamu akan memperbaikinya di <a href="#average-practice">Latihan: rata-rata yang benar</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Siapa yang bisa memakai fakta dari sebuah <code>prove!</code>?</question>
+<right>Target-target berikutnya di dalam fungsi yang sama</right>
+<wrong>Semua pihak yang memanggil fungsi tersebut</wrong>
+<wrong>Setiap fungsi di dalam crate yang sama</wrong>
+<why>Untuk memberi tahu pemanggilmu sesuatu, taruh faktanya di dalam <code>ensures</code>.</why>
+</quiz>

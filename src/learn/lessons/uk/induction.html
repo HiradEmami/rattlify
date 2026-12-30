@@ -1,0 +1,91 @@
+<p class="goal">довести факт про всі списки за допомогою функції, що викликає саму себе.</p>
+
+<p>Іноді для цілі потрібен факт про твою власну специфікацію, якого не знає жодна тактика. Тоді ти доводиш цей факт один раз — як <strong>лему</strong> — і передаєш його тактиці.</p>
+
+<p>Візьмемо <code>below</code>, яка залишає числа, менші за межу. Має бути істинним таке: відфільтрувати два з’єднані списки — те саме, що відфільтрувати кожен окремо й з’єднати результати.</p>
+
+<p>Чому це істинно для списків <em>будь-якої</em> довжини? Таке міркування називається <strong>індукцією</strong>:</p>
+
+<ol>
+<li>Це істинно, якщо перший список порожній.</li>
+<li>Якщо це істинно для якогось списку, то істинно й тоді, коли спереду додати ще один елемент.</li>
+</ol>
+
+<p>Тоді це істинно для довжини 0, потім 1, потім 2 — і так до нескінченності. В AnTT доведення за індукцією — це функція, яка викликає сама себе:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>Перший рядок — саме твердження: «для кожної межі та всіх списків <code>xs</code> і <code>ys</code>…».</li>
+<li>Другий рядок — випадок порожнього списку. Обидві сторони обчислюються в одне й те саме, тож вистачає <code>refl</code>.</li>
+<li>Третій рядок — крок індукції. <code>below-append limit xs ys</code> — це та сама лема для коротшого списку <code>xs</code>. <code>grind</code> отримує цей факт і робить решту.</li>
+</ul>
+
+<p><strong>Схема майже завжди однакова:</strong> один рядок на кожен випадок твоєї специфікації, а в кроці — виклик самої леми на <code>rest</code>.</p>
+
+<h2>Як нею скористатися</h2>
+
+<p>Додай лему до <code>proofs/Lib.antt</code>, вище за рядок із типовою тактикою, і включи її до набору:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Вправа: доведи власну лему</h2>
+
+<p>У розділі 5 ти написав <code>sum</code>. Сформулюй і доведи таке: сума двох з’єднаних списків дорівнює сумі першого плюс сума другого.</p>
+
+<hint>
+<p>Скопіюй форму <code>below-append</code>. Межі тут немає, а <code>++</code> праворуч стає <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>У посібнику з AnTT є саме ця лема для його власної версії <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>Рядок <code>unfolding sum</code> розкриває означення. Він потрібен тут тому, що та <code>sum</code> не є <code>abbrev</code>. Це працює, бо <code>sum</code> міститься в тому самому файлі. З іншого файлу <code>unfolding</code> не може розкрити звичайне <code>pub</code>-означення, тому у своїх специфікаціях пиши <code>abbrev pub</code>.</p>
+
+<p>Чи написав ти <code>refl</code> для першого випадку, як у <code>below-append</code>? Тут цього замало. З одного боку маємо <code>sum ys</code>, а з іншого — <code>0 + sum ys</code>, і AnTT сам по собі не бачить, що це одне й те саме. Тому доведення використовує невеликий бібліотечний факт <code>zero-add</code>, який каже, що <code>0 + n</code> дорівнює <code>n</code>. <code>sym</code> перевертає рівність.</p>
+
+<p>Твій варіант може виглядати інакше, наприклад із <code>grind</code> в обох випадках. Якщо AnTT його приймає — він правильний.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Спробуй без компілятора Rattle</p>
+<p>Для цього потрібен лише AnTT. Створи теку з таким файлом <code>antt-project.json</code>, де <code>ANTT</code> — шлях до теки <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Помісти свій код у <code>src/Lib.antt</code>. Почни файл із цих рядків — вони імпортують усе, що використовують <code>sum</code> і <code>sum-append</code>:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Якщо в тебе ще немає AnTT окремо, виконай <code>cargo build --release -p antt</code> у теці <code>antt</code>. Це створить програму <code>antt</code> у теці <code>ANTT/target/release</code>. (Велика збірка Rattle кладе її в інше місце.) Команда для запуску: <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Що дає тобі виклик самої леми на кроці доведення за індукцією?</question>
+<wrong>Факт для того самого списку — це було б шахрайством</wrong>
+<right>Факт для коротшого списку</right>
+<wrong>Порожній список</wrong>
+<why>Виклик має відбуватися на чомусь меншому — тут на <code>xs</code> замість <code>x ∷ xs</code>. AnTT відхиляє доведення, яке викликає себе на аргументі, що не менший за початковий.</why>
+</quiz>

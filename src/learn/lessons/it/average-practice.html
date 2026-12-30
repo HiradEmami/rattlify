@@ -1,0 +1,44 @@
+<p class="goal">riparare una funzione che è sicura ma sbagliata.</p>
+
+<p>Ricordi <code>average</code> dalla <a href="#prove-macro">sezione precedente</a>? È sicura, ma <code>average(1, 1)</code> restituisce 0.</p>
+
+<exercise>
+<h2>Esercizio: Dalle un contratto, poi sistema il corpo</h2>
+
+<ol>
+<li>Scrivi un <code>ensures</code> che dica qual è la media, arrotondata per difetto.</li>
+<li>Il corpo naturale <code>(a + b) / 2</code> lascia un obiettivo aperto nel Rattle normale. Quale?</li>
+<li>Scrivi un corpo che usi solo <code>u8</code> e non vada mai in overflow.</li>
+</ol>
+
+<hint>
+<p>Quando dimezzi prima entrambi i numeri, perdi una metà per ciascun numero dispari. <code>a % 2</code> vale 1 se <code>a</code> è dispari. Quando due metà perse formano un intero?</p>
+</hint>
+
+<solution>
+<p>Il contratto usa matematica senza limiti, quindi lì la formula semplice va bene:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>In un corpo, <code>(a + b) / 2</code> lascia aperto l’obiettivo che <code>a + b</code> non vada in overflow. Non è vero: 200 + 100 non entra in un <code>u8</code>.</p>
+
+<p>Il corpo qui sopra prima dimezza e poi aggiunge di nuovo 1 se entrambi i numeri erano dispari. Il suo valore massimo è 127 + 127 + 1 = 255, quindi ci sta sempre. E Rattle è d’accordo: la sua tattica predefinita dimostra questo corpo rispetto al contratto, senza alcuna dimostrazione a mano.</p>
+</solution>
+</exercise>
+
+<p>Guarda come è diviso il lavoro adesso. Il contratto è una formula che chiunque può leggere. Il corpo è un trucco su cui bisogna riflettere. E la dimostrazione lega i due insieme, così nessun lettore deve fidarsi del trucco.</p>
+
+<quiz>
+<question>Perché il contratto può dire <code>(a + b) / 2</code>, mentre il corpo non può?</question>
+<wrong>I contratti vengono eseguiti con tipi più grandi.</wrong>
+<right>Il contratto usa i numeri naturali, che non hanno limiti.</right>
+<wrong>I contratti ignorano l’overflow, quindi lì può essere sbagliato.</wrong>
+<why>Nel contratto, <code>a + b</code> è la somma reale. Non viene mai calcolata dal programma.</why>
+</quiz>

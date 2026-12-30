@@ -1,0 +1,61 @@
+<p class="goal">mô tả một sự thay đổi trên dữ liệu được mượn trong một hợp đồng.</p>
+
+<p>Một tham chiếu trỏ tới một thứ gì đó, và thứ đó có thể thay đổi. Vì vậy hợp đồng cần nói rõ nó đang nhìn vào <em>thời điểm nào</em>.</p>
+
+<table>
+<tr><th>Tham số</th><th>Trong hợp đồng</th><th>Ý nghĩa</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Bản thân giá trị</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Thứ mà nó trỏ tới</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Thứ mà nó trỏ tới khi hàm được gọi</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Thứ ở đó khi lượt mượn kết thúc</td></tr>
+</table>
+
+<p>Đây là một hàm thay đổi một vị trí trong mảng:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>"Bạn phải đưa một chỉ mục nằm trong phạm vi của danh sách hiện tại. Sau đó, danh sách là danh sách cũ được đặt <code>value</code> vào vị trí <code>index</code>."</p>
+
+<h2>Nói rõ những gì giữ nguyên</h2>
+
+<p>Hãy xem mệnh đề <code>ensures</code> này <em>không</em> viết theo kiểu nào. Nó không viết "phần tử tại <code>index</code> là <code>value</code>". Nói thế tuy đúng nhưng rất yếu. Nó sẽ cho phép hàm xóa sạch mọi phần tử khác.</p>
+
+<p>Bằng cách nói rằng <strong>toàn bộ</strong> danh sách mới bằng một thứ gì đó, hợp đồng đồng thời cố định mọi thứ không thay đổi. Đây là một thói quen tốt. Khi một hàm thay đổi thứ gì đó, hãy mô tả toàn bộ trạng thái mới chứ không chỉ phần bạn đang nghĩ tới.</p>
+
+<exercise>
+<h2>Bài tập: Tìm lỗ hổng</h2>
+
+<p>Ai đó viết một hợp đồng cho hàm làm rỗng danh sách và trả về số phần tử nó từng có.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Họ đã quên điều gì?</p>
+
+<solution>
+<p>Họ chẳng nói gì về <code>items.new</code>. Một hàm chỉ trả về độ dài mà vẫn để nguyên danh sách đầy ắp cũng sẽ qua được. Một mệnh đề thứ hai sẽ khắc phục điều này:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Trong <code>requires</code>, bạn có thể dùng cách viết nào cho tham số <code>&amp;mut</code> tên là <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> nói về thời điểm gọi hàm, nên chỉ có <code>old</code> mới hợp lý. <code>new</code> chưa được biết lúc đó, còn <code>now</code> dành cho <code>&amp;</code> thông thường.</why>
+</quiz>

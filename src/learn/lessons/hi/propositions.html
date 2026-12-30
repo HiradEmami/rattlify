@@ -1,0 +1,79 @@
+<p class="goal">«और», «या», «यदि» और «सभी के लिए» के साथ कथनों को जोड़ सकें।</p>
+
+<p>अनुबंध के खंड में एक <strong>तार्किक कथन</strong> (proposition) होता है, यानी ऐसा कथन जिसे साबित किया जा सके। आप छोटे कथनों से बड़े कथन बनाते हैं।</p>
+
+<table>
+<tr><th>आप कहना चाहते हैं</th><th>आप लिखते हैं</th></tr>
+<tr><td>A और B</td><td><code>A × B</code></td></tr>
+<tr><td>A या B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>यदि A, तो B</td><td><code>A → B</code></td></tr>
+<tr><td>A असत्य है</td><td><code>¬ A</code></td></tr>
+<tr><td>हर संख्या <code>i</code> के लिए, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>एक ऐसी संख्या <code>i</code> है जिसके लिए …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>«हर संख्या के लिए» एक ऐसे फ़ंक्शन जैसा दिखता है जो <code>i</code> लेता है। यह संयोग नहीं है। «हर <code>i</code> के लिए यह सच है» का प्रमाण वास्तव में एक फ़ंक्शन ही होता है: उसे कोई भी <code>i</code> दें, और वह आपको उस <code>i</code> के लिए प्रमाण दे देता है। उसी तरह «A और B» का प्रमाण, दो प्रमाणों का एक जोड़ा होता है।</p>
+
+<h2>इसे धीरे-धीरे पढ़ें</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>हिस्सा</th><th>अर्थ</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>यदि परिणाम <code>None</code> है, तो</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>हर स्थान <code>i</code> के लिए</td></tr>
+<tr><td><code>item_at items.now i</code></td><td>स्थान <code>i</code> पर स्थित आइटम</td></tr>
+<tr><td><code>≢ Some key</code></td><td><code>key</code> नहीं है</td></tr>
+</table>
+
+<p>यदि <code>i</code> सूची के अंत से आगे हो तो क्या होगा? वहाँ <code>item_at</code> देता है <code>None</code>, और <code>None</code>, <code>Some key</code> नहीं है, इसलिए कथन तब भी सच रहता है।</p>
+
+<h2>पैटर्न में एक जाल</h2>
+
+<p>कभी-कभी आप किसी परिणाम का रूप देखना चाहते हैं। <code>elim</code> यही करता है, जैसे Rattle में <code>match</code>। नामों के साथ सावधानी बरतें:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>यह ऐसा दिखता है मानो कह रहा हो «परिणाम मेरे स्थिरांक <code>LIMIT</code> का <code>Some</code> है»। लेकिन पैटर्न में एक सादा नाम एक <strong>नया वेरिएबल</strong> होता है, इसलिए यह <em>किसी भी</em> <code>Some</code> को स्वीकार कर लेता है। कोई चेतावनी भी नहीं आती। इसके बजाय समीकरण लिखें। (<code>types.</code> वह तरीका है जिससे अनुबंध आपके कोड के प्रकारों और स्थिरांकों को नाम देता है, जैसे <code>specs.</code> आपकी अपनी परिभाषाओं के लिए है।)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>अभ्यास: AnTT में अनुवाद करें</h2>
+
+<p>इन्हें तार्किक कथनों के रूप में लिखें। <code>xs</code> संख्याओं की एक सूची है, और <code>item_at xs i</code> देता है <code>Some</code> आइटम या <code>None</code>।</p>
+
+<ol>
+<li><code>a</code>, 10 से कम है, या <code>b</code>, 0 है।</li>
+<li>यदि <code>n</code>, 5 से बड़ा है, तो <code>m</code> कम से कम <code>n</code> है।</li>
+<li><code>xs</code> का हर आइटम 100 से कम है।</li>
+</ol>
+
+<hint>
+<p>तीसरे के लिए इस तरह शुरू करें: «हर स्थान <code>i</code> और हर मान <code>v</code> के लिए: यदि <code>i</code> पर आइटम <code>v</code> है, तो …»।</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>किसी प्राकृत संख्या <code>n</code> के लिए कथन <code>n &lt; 0 → result ≡ 5</code> कब सत्य होता है?</question>
+<right>हमेशा, क्योंकि <code>n &lt; 0</code> कभी होता ही नहीं</right>
+<wrong>केवल तभी जब फ़ंक्शन 5 लौटाए</wrong>
+<wrong>कभी नहीं, क्योंकि <code>n &lt; 0</code> असत्य है</wrong>
+<why>जब A असत्य हो, तब «यदि A तो B» कुछ नहीं कहता। ऐसी शर्तों से भरा अनुबंध जो कभी घटित नहीं हो सकतीं, कुछ भी वादा नहीं करता, इसलिए जाँचें कि आपकी शर्तें संभव हैं या नहीं।</why>
+</quiz>

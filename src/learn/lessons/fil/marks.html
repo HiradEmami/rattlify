@@ -1,0 +1,58 @@
+<p class="goal">mapili ang tamang marka para sa kung paano maaaring magtapos ang isang function.</p>
+
+<p>Nagsasalita ang <code>ensures</code> tungkol sa isang function na nagbabalik. Pero magbabalik nga ba ito? Para doon ang mga marka sa itaas ng isang function.</p>
+
+<table>
+<tr><th>Ang isinusulat mo</th><th>Ang function ay…</th></tr>
+<tr><td>wala</td><td>puwedeng mag-panic, at puwedeng tumakbo nang walang katapusan. Ligtas pa rin ito sa memory.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>hindi nagpa-panic. Puwede itong tumakbo nang walang katapusan.</td></tr>
+<tr><td><code>#[total]</code></td><td>hindi nagpa-panic, at natatapos ito.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>puwedeng mag-print, magbasa ng file, o lumabas sa program.</td></tr>
+</table>
+
+<p>Ang <code>#[total]</code> na may magandang <code>ensures</code> ang pinakamatibay na pangako: <em>bumabalik ang function, dala ang tamang sagot.</em></p>
+
+<h2>Itakda ito para sa buong crate</h2>
+
+<p>Ilagay ang <code>#![total]</code> sa itaas ng pangunahing code file ng crate, na <code>src/main.rt</code> para sa isang program at <code>src/lib.rt</code> para sa isang library. Pansinin ang sobrang <code>!</code>. Ngayon ay kailangang maging total ang bawat function. Pagkatapos, pinapayagan ng <code>#[partial]</code> sa itaas ng isang function na malibre ang isang iyon.</p>
+
+<h2>Bakit hindi puwedeng mag-print ang isang total na function?</h2>
+
+<p>Humihiling ang pagpi-print sa operating system na gumawa ng isang bagay, at maaaring paghintayin ng sistema ang program, baka magpakailanman. Kaya hindi maipapangako ng Rattle na matatapos ito. Walang ginagawang input o output ang total na code.</p>
+
+<p>At kailangan ng <code>println!</code> ng <code>#[unconfined]</code>. Puwedeng gawin ng isang <code>main</code> na may ganoong marka ang kahit ano, kaya wala rin itong maipapangako. Ang karaniwang sagot ay hatiin ang program sa dalawa:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>May kontrata ang mahalagang bahagi. Manipis at sapat na simple ang bahaging nagpi-print para masuri ng mata.</p>
+
+<aside class="note">
+<p class="lead">Pagkaubos ng stack</p>
+<p>Kahit ang isang total na function ay puwedeng huminto dahil puno na ang stack o ang memory. (Ang <strong>stack</strong> ay ang bahagi ng memory para sa mga tawag sa function na tumatakbo pa. Mapupuno ito ng sobrang daming tawag sa loob ng tawag.) Walang kontrata ang makapag-aalis ng punong stack.</p>
+</aside>
+
+<quiz>
+<question>May <code>#[never_panics]</code> at matibay na <code>ensures</code> ang isang function, pero hindi kailanman nagtatapos ang loop nito. Papasa ba ito?</question>
+<wrong>Hindi. Ang ibig sabihin ng <code>ensures</code> ay nagbabalik ito.</wrong>
+<wrong>Hindi. Laging tinatanggihan ang mga walang katapusang loop.</wrong>
+<right>Oo. Walang nangakong matatapos ito.</right>
+<why>May bisa lang ang <code>ensures</code> kung magbabalik ang function. Gamitin ang <code>#[total]</code> kung gusto mo ng patunay na gagawin nga nito iyon.</why>
+
+<question>Bakit hindi puwedeng magbasa ng file ang isang <code>#[total]</code> na function?</question>
+<wrong>Maaaring maglaman ang file ng masama o sirang datos.</wrong>
+<right>Maaaring hindi kailanman sumagot ang operating system.</right>
+<wrong>Walang library ang Rattle para sa pagbabasa ng mga file.</wrong>
+<why>Puwedeng maghintay nang walang katapusan ang isang system call, kaya walang makapagpapatunay na matatapos ang function.</why>
+</quiz>

@@ -1,0 +1,54 @@
+<p class="goal">Rattle-Typen in ihre AnTT-Entsprechungen übersetzen.</p>
+
+<p>Ein Vertrag sieht keine Bytes und Zeiger. Er sieht den mathematischen Wert dahinter.</p>
+
+<table>
+<tr><th>Im Code</th><th>Im Vertrag</th><th>Achtung</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Eine natürliche Zahl, <code>ℕ</code></td><td><code>-</code> stoppt bei 0, also ist <code>3 - 5</code> gleich <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Eine ganze Zahl, <code>ℤ</code></td><td>Hat eigene Zeichen: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Allein keine Aussage. Schreibe <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Eine Liste</td><td><code>xs.len()</code> wird als <code>length xs</code> geschrieben. Wenn <code>xs</code> ein <code>&amp;</code> ist, schreibe <code>length xs.now</code>. Wenn es ein <code>&amp;mut</code> ist, schreibe <code>length xs.old</code> oder <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Einfach <code>T</code></td><td>Die Box ist unsichtbar</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Eine Liste seiner Bytes</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Ein Paar mit <code>.0</code> und <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Hier helfen nur wenige Werkzeuge. Siehe <a href="#floats-simd">Kommazahlen</a>.</td></tr>
+</table>
+
+<h2>Subtraktion stoppt bei null</h2>
+
+<p>Darüber stolpert jeder. Natürliche Zahlen können nicht negativ sein, daher definiert AnTT <code>3 - 5</code> als <code>0</code>. Auch die Division durch null ergibt <code>0</code>. Schau dir diesen Vertrag an:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Das wirkt in Ordnung. Aber wenn <code>amount</code> größer als <code>balance</code> ist, verspricht er <code>0</code>, und der Kunde bekommt kostenlos Geld. Wenn du das nicht willst, sag es – mit <code>requires { amount ≤ balance }</code> oder einem Ergebnis, das ein Fehler sein kann.</p>
+
+<h2>Ein <code>bool</code> ist keine Aussage</h2>
+
+<p><code>a &lt; 3</code> in einem Vertrag ist eine <strong>Aussage</strong>, also etwas, das bewiesen werden kann. <code>true</code> im Code ist ein <strong>Wert</strong>. Um beides zu verbinden, nutzt du einen Vergleich, der ein <code>Bool</code> liefert:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> ist „kleiner als“ als Funktion, die ein <code>Bool</code> zurückgibt. Seine Verwandten sind <code>leb</code> für „höchstens“ und <code>eqb</code> für „gleich“.</p>
+
+<quiz>
+<question>Ein Vertrag sagt <code>result ≡ a - b</code>, und die Funktion wird mit <code>a = 2</code> und <code>b = 7</code> aufgerufen. Welches Ergebnis verspricht er?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Keines. Die Subtraktion ist ein Fehler.</wrong>
+<why>Für vorzeichenlose Zahlen nutzt der Vertrag natürliche Zahlen, bei denen die Subtraktion bei 0 stoppt.</why>
+
+<question>Wie schreibst du „die Liste, auf die <code>items: &amp;[u32]</code> zeigt, hat 4 Elemente“?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> ist eine Referenz, du brauchst also <code>.now</code>, um an die Liste zu kommen. Methoden wie <code>.len()</code> gibt es in einem Vertrag nicht.</why>
+</quiz>

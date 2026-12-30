@@ -1,0 +1,63 @@
+<p class="goal">kusoma vifungu vyenye majina, masharti ya mshtuko (panic) na vigezo vya ghost.</p>
+
+<p>Sasa unajua vifungu vikuu. Hivi vichache hufanya mikataba iwe rahisi kusoma na kuthibitisha. Vyote vinatoka katika <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">kreti moja ya majaribio</a>.</p>
+
+<h2>Vipe vifungu jina</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> na <code>ordered</code> ni majina tu. Unaweza kuwa na vifungu kadhaa, na vyote lazima vitimie. Katika uthibitisho unaweza kisha kuomba ukweli kwa jina lake. <code>result.0</code> na <code>result.1</code> ni sehemu mbili za jozi.</p>
+
+<h2>Sema lini kinaweza kupata mshtuko (panic), na lini kinamaliza</h2>
+
+<p><code>#[total]</code> inamaanisha "kinamaliza daima na hakipati mshtuko (panic) kamwe". Wakati mwingine hilo ni kweli kwa baadhi ya maingizo pekee. <code>total_if</code> husema lini kuna uhakika kitamaliza. <code>panics_only_if</code> husema lini kinaweza kupata mshtuko (panic):</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> ina uhakika wa kumaliza ikiwa <code>forever</code> ni si kweli (false). Ishara <code>⊥</code> inamaanisha "si kweli kamwe", kwa hivyo haipati mshtuko (panic) kamwe. <code>checked</code> inaweza kupata mshtuko (panic) kwa 0 pekee.</p>
+
+<h2>Vigezo vya ghost</h2>
+
+<p><strong>Ghost</strong> ni thamani inayokuwepo katika uthibitisho pekee. Programu inayoendeshwa haina hiyo.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>"Chagua nambari yoyote <code>limit</code>. Ikiwa thamani yako iko chini yake, matokeo yako chini yake pia." Mwitaji huchagua <code>limit</code> katika uthibitisho wake, na programu hailipi gharama yoyote kwa hilo.</p>
+
+<quiz>
+<question>Unaweza kusema nini kuhusu wito wa <code>checked(5)</code>?</question>
+<right>Haupati mshtuko (panic).</right>
+<wrong>Unaweza kupata mshtuko (panic), kwa sababu kitendakazi kina <code>assert!</code>.</wrong>
+<wrong>Unarudisha 5.</wrong>
+<why>Kinapata mshtuko (panic) tu ikiwa <code>n</code> ni 0. Lakini angalia tena: hakuna <code>ensures</code>, kwa hivyo mwitaji hajui matokeo pia, ingawa mwili unatoa 4 waziwazi.</why>
+</quiz>

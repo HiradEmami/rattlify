@@ -1,0 +1,64 @@
+<p class="goal">mapatunayan na nagtatapos ang isang loop sa pamamagitan ng pagbibigay ng numerong lumiliit.</p>
+
+<p>Nagtatapos ang isang <code>for</code> loop sa isang listahan kapag naubos na ang listahan. Ang isang <code>while</code> loop ay puwedeng tumakbo magpakailanman. Kung ang function ay <code>#[total]</code>, kailangan mong ipakita na hindi ito ganito.</p>
+
+<p>Magagawa mo iyon gamit ang isang <strong>panukat</strong>: isang natural na numero na lumiliit sa bawat ikot. Hindi maaaring lumiit magpakailanman ang isang natural na numero, kaya kailangang huminto ang loop.</p>
+
+<p>Narito ang search function mula sa <a href="#weak-contracts">Mahihinang kontrata</a>, kasama ang katawan nito:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Magtanong ng dalawang bagay:</p>
+
+<ol>
+<li><strong>Ano ang totoo sa bawat ikot?</strong> Wala sa mga nauna sa posisyong <code>i</code> ang key. Kung meron man, nag-return na sana tayo noon pa.</li>
+<li><strong>Ano ang lumiliit?</strong> Ang dami ng mga item na hindi pa natin tinitingnan: ang haba bawas <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Pinangalanang <code>loop-i</code> ang loop ayon sa unang variable sa kondisyon nito. Ang panukat nito ay may parehong pangalan na may dinagdag na <code>-measure</code>. Ang <code>get_elem?</code> ay sariling pangalan ng library para sa <code>item_at</code>: ibinibigay nito ang item sa isang posisyon, o <code>None</code>. Bahagi ng pangalan ang <code>?</code>, at hindi ito isang hole.</p>
+
+<aside class="note">
+<p class="lead">Isang maliit na patibong</p>
+<p>Sa invariant, <code>now.items.now</code> ang listahan. Sa panukat, <code>now.items</code> lang ito. Direktang nakikita ng panukat kung ano ang tinuturo ng isang reference.</p>
+</aside>
+
+<h2>Bigyan ng sariling pangalan ang isang loop</h2>
+
+<p>Sa isang function na may ilang loop, nakakatulong ang mga label. Kung isusulat mo ang <code>'scan: while …</code>, magiging <code>scan</code> at <code>scan-measure</code> ang pangalan ng mga field.</p>
+
+<quiz>
+<question>Aling panukat ang gagana para sa <code>while low &lt; high</code>, kung saan pinapalaki ng bawat ikot ang <code>low</code> o pinapaliit ang <code>high</code>?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Lumiliit ang agwat sa pagitan nila sa bawat ikot. Puwedeng lumaki o manatiling pareho ang <code>low</code>, at puwedeng tumaas o bumaba ang kabuuan.</why>
+
+<question>Hindi <code>#[total]</code> ang function mo at mayroon itong <code>while</code> loop. Kailangan mo ba ng panukat?</question>
+<wrong>Oo, dahil kailangan ng bawat <code>while</code> loop ng isa</wrong>
+<wrong>Kung may <code>ensures</code> lang ang function</wrong>
+<right>Hindi, dahil walang nangangakong magtatapos ito</right>
+<why>Kung walang <code>#[total]</code>, maaaring tumakbo magpakailanman ang isang function. Kailangan pa rin nito ng invariant kung gusto mong patunayan ang isang bagay tungkol sa resulta nito.</why>
+</quiz>

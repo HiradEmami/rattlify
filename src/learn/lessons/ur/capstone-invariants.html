@@ -1,0 +1,72 @@
+<p class="goal">دونوں لوپس کے لیے غیر متغیر تلاش کرنا۔</p>
+
+<p>دونوں لوپس کو دیکھیں اور پہلے خود کوشش کریں۔</p>
+
+<exercise>
+<h2>مشق: انہیں سادہ الفاظ میں تلاش کریں</h2>
+
+<ol>
+<li><code>small</code> میں، لوپ چلتے وقت آپ <code>kept</code> کے بارے میں کیا کہہ سکتے ہیں؟</li>
+<li><code>find</code> میں، آپ مقام <code>i</code> سے پہلے کے مقامات کے بارے میں کیا جانتے ہیں؟</li>
+<li><code>find</code> میں کیا چیز گھٹتی ہے؟</li>
+</ol>
+
+<hint>
+<p>پہلے سوال کے لیے سکوں کے مرتبان کے بارے میں سوچیں: جو آپ کے پاس اب تک ہے، اور جو ابھی باقی ہے۔</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>، اور اس کے بعد باقی حصے میں سے حد سے کم اعداد، مل کر مکمل جواب بنتے ہیں۔</li>
+<li>ان میں سے کسی میں مطلوبہ کلید نہیں ہے۔</li>
+<li>باقی رہ جانے والے مقامات کی تعداد: لمبائی منفی <code>i</code>۔</li>
+</ol>
+</solution>
+</exercise>
+
+<p>اب AnTT میں۔ ہر سطر کا اپنے الفاظ سے موازنہ کریں:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> امپورٹس کے اس طویل بلاک کی جگہ لکھا ہے۔)</p>
+
+<h2>پہلے کو ہاتھ سے جانچیں</h2>
+
+<p>حد 5 کے ساتھ فہرست 7، 2، 9، 4 لیں۔ مکمل جواب <code>[ 2, 4 ]</code> ہے۔</p>
+
+<table>
+<tr><th>لمحہ</th><th><code>kept</code></th><th>باقی حصے میں 5 سے کم</th><th>جوڑنے پر</th></tr>
+<tr><td>آغاز</td><td>خالی</td><td>2، 4</td><td><strong>2، 4</strong></td></tr>
+<tr><td>7 کے بعد</td><td>خالی</td><td>2، 4</td><td><strong>2، 4</strong></td></tr>
+<tr><td>2 کے بعد</td><td>2</td><td>4</td><td><strong>2، 4</strong></td></tr>
+<tr><td>9 کے بعد</td><td>2</td><td>4</td><td><strong>2، 4</strong></td></tr>
+<tr><td>4 کے بعد</td><td>2، 4</td><td>خالی</td><td><strong>2، 4</strong></td></tr>
+</table>
+
+<p>آخری کالم کبھی نہیں بدلتا، اس لیے غیر متغیر ہر باری پر درست رہتا ہے۔ اور آخر میں <code>kept</code> ہی جواب ہوتا ہے۔</p>
+
+<quiz>
+<question><code>small</code> کا کوئی پیمانہ کیوں نہیں ہے؟</question>
+<right>یہ فہرست پر ایک <code>for</code> لوپ ہے، اور وہ خود ہی ختم ہو جاتا ہے۔</right>
+<wrong>یہ <code>#[total]</code> نہیں ہے، اس لیے کوئی نہیں پوچھتا کہ یہ ختم ہوتا ہے یا نہیں۔</wrong>
+<wrong>یہ <code>Vec</code> واپس کرتا ہے، اور جو فنکشن <code>Vec</code> واپس کرے وہ ہمیشہ ختم ہوتا ہے۔</wrong>
+<why><code>for</code> لوپ کو عموماً پیمانہ نہیں چاہیے ہوتا۔ کلّی (total) فنکشن میں <code>while</code> لوپ کو ہمیشہ چاہیے۔</why>
+</quiz>

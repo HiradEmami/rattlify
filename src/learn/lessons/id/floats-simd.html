@@ -1,0 +1,26 @@
+<p class="goal">mengetahui apa yang harus diantisipasi saat membuktikan hal tentang <code>f64</code>.</p>
+
+<h2>Desimal (float)</h2>
+
+<p>Angka desimal, seperti <code>f64</code>, sering kali hanya mendekati nilai sebenarnya. Misalnya, 2,0 disimpan secara persis, tetapi 0,1 tidak. Tipe ini juga punya tamu aneh bernama <strong>NaN</strong>, “bukan angka”, yang muncul dari operasi seperti nol dibagi nol.</p>
+
+<p>Di Rattle murni, setiap <code>+</code>, <code>-</code>, <code>*</code>, dan <code>/</code> pada angka desimal memintamu menunjukkan bahwa hasilnya bukan NaN. Dan masukannya sendiri bisa saja sudah <em>berupa</em> NaN, sehingga <code>a * 2.0</code> pun awalnya menjadi target terbuka. Kamu punya dua jalan keluar:</p>
+
+<ul>
+<li>Nyatakan di dalam <code>requires</code> apa yang kamu ketahui tentang masukannya.</li>
+<li>Gunakan tipe <code>MaybeNan&lt;f64&gt;</code>, yang mengizinkan NaN dan tidak menanyakan apa pun.</li>
+</ul>
+
+<p>Taktik bawaan tidak tahu apa-apa tentang angka desimal, sehingga bukti tentangnya sulit dibuat. Jika memungkinkan, hitunglah dengan bilangan bulat, seperti bank yang menyimpan uangnya dalam satuan sen.</p>
+
+<h2>Vektor</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> menyimpan <code>N</code> angka, dan kamu mengolah semuanya dengan satu operasi. Prosesor sering kali bisa menangani banyak angka sekaligus dalam satu instruksi. Itu membuat kode berjalan cepat. Operator-operatornya tidak mengajukan pertanyaan apa pun: bilangan bulat berputar (wrap), desimal bisa menjadi NaN, dan membagi bilangan bulat dengan nol memicu panic. Di dalam kontrak, vektor semacam ini berupa daftar dari bagian-bagiannya.</p>
+
+<quiz>
+<question>Mengapa <code>a * 2.0</code> menjadi target terbuka untuk <code>a: f64</code>?</question>
+<wrong>Hasilnya mungkin terlalu besar.</wrong>
+<right><code>a</code> mungkin sudah berupa NaN.</right>
+<wrong>2,0 tidak bisa disimpan secara persis.</wrong>
+<why>Tidak ada yang menyatakan bahwa masukannya adalah angka yang valid. Terlalu besar bukan masalah di sini, karena angka desimal menjadi “tak terhingga” dan itu bukan NaN.</why>
+</quiz>

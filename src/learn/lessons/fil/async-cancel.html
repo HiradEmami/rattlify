@@ -1,0 +1,44 @@
+<p class="goal">mabasa ang clause na <code>canceled</code>.</p>
+
+<p>Puwedeng huminto sandali ang isang <code>async</code> na function habang naghihintay ito at hayaang tumakbo ang ibang gawain. Nagdadala ito ng isang tanong na binabalewala ng maraming wika: <strong>paano kung itapon ng program ang gawain bago pa ito matapos?</strong> Sa puntong iyon ay <em>na-drop</em> ang gawain, at sinasabi nating <strong>nakansela</strong> ito.</p>
+
+<p>May clause ang Rattle para riyan:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Kung matatapos ito, may tiket ka, at tumaas nang isa ang bilang.</li>
+<li>Kung makakansela ito, mananatili ang bilang tulad ng dati.</li>
+</ul>
+
+<p>Kaya walang ikatlong kaso kung saan tumaas ang bilang at walang nakakuha ng tiket. Tingnan ang katawan para makita kung bakit. Ang nag-iisang paghinto, ang <code>.await</code>, ay nauuna bago ang pagbabago.</p>
+
+<exercise>
+<h2>Pagsasanay: Sirain ito</h2>
+
+<p>Ipagpalagay na may maglilipat ng linyang <code>*next += 1;</code> sa itaas ng <code>.await</code>. Aling clause ang hindi na mapapatunayan?</p>
+
+<solution>
+<p>Ang <code>canceled</code>. Kung makakansela ang gawain habang nakahinto, tumaas na ang bilang, at walang may hawak ng tiket. Sa mga totoong sistema, nakakawala ng mga upuan, stock, o pera ang ganitong uri ng bug, at halos hindi ito kailanman nahahanap ng mga test.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kailan umiiral ang clause na <code>canceled</code>?</question>
+<wrong>Kapag nag-panic ang function bago ito matapos</wrong>
+<wrong>Kapag nagbalik ng error ang function</wrong>
+<right>Kapag na-drop ang gawain bago ito matapos</right>
+<why>Sinasabi nito kung ano ang totoo kapag itinapon ang gawain bago ito matapos, kahit na hindi pa ito kailanman nagsimula.</why>
+</quiz>

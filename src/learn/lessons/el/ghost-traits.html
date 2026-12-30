@@ -1,0 +1,45 @@
+<p class="goal">να διαβάζεις ένα trait που υπόσχεται κάτι για όλες τις υλοποιήσεις του.</p>
+
+<p>Ένα <strong>trait</strong> είναι μια λίστα από μεθόδους που μπορεί να προσφέρει ένας τύπος, όπως ένα interface σε άλλες γλώσσες. Στη Rattle, ένα trait μπορεί επίσης να λέει τι <em>σημαίνουν</em> οι μέθοδοί του.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Το trait έχει ένα <strong>ghost μέλος</strong>, το <code>value</code>. Είναι μια μαθηματική συνάρτηση από τον τύπο σε έναν αριθμό.</li>
+<li>Η μέθοδος <code>score</code> υπόσχεται να επιστρέφει ακριβώς αυτόν τον αριθμό.</li>
+<li>Κάθε τύπος που υλοποιεί το trait λέει ποιο είναι το δικό του <code>value</code>. Για ένα τραπουλόχαρτο, είναι η αξία του.</li>
+</ul>
+
+<p>Τώρα μπορείς να γράψεις κώδικα που δουλεύει για <em>οτιδήποτε</em> έχει βαθμολογία, και να τον αποδείξεις μία φορά. Δεν ξέρεις ποια είναι η βαθμολογία, αλλά ξέρεις ότι η <code>score()</code> την επιστρέφει.</p>
+
+<h2>Πού μπαίνουν οι ρήτρες;</h2>
+
+<p>Πάνω στο trait. Ένα <code>impl</code> ενός trait δεν μπορεί να προσθέσει δικά του <code>requires</code> ή <code>ensures</code>. Μπορεί όμως να προσθέσει σημάνσεις που λένε πότε τελειώνει η μέθοδος και τι επιτρέπεται να κάνει, όπως <code>#[total]</code> ή <code>#[unconfined]</code>. Αν δύο τύποι χρειάζεται να υπόσχονται διαφορετικά πράγματα, βάλε ένα ghost μέλος στο trait και άσε κάθε τύπο να το συμπληρώσει.</p>
+
+<h2>Νόμοι</h2>
+
+<p>Κάποια traits συνοδεύονται από κανόνες. Αν γράψεις τη δική σου σύγκριση με <code>Ord</code>, πρέπει να αποδείξεις ότι βγάζει νόημα: αν το <code>a</code> είναι το πολύ όσο το <code>b</code>, και το <code>b</code> είναι το πολύ όσο το <code>c</code>, τότε το <code>a</code> είναι το πολύ όσο το <code>c</code>. Η ταξινόμηση βασίζεται σε τέτοιους κανόνες, και στις περισσότερες γλώσσες κανείς δεν τους ελέγχει.</p>
+
+<quiz>
+<question>Ένας νέος τύπος υλοποιεί το <code>Score</code>, αλλά η μέθοδος <code>score</code> του επιστρέφει λάθος αριθμό. Τι συμβαίνει;</question>
+<wrong>Το χτίσιμο περνάει, και το λάθος φαίνεται μόνο όταν το προσέξει κάποιος.</wrong>
+<right>Το χτίσιμο αποτυγχάνει, γιατί η μέθοδος δεν ικανοποιεί το <code>ensures</code> του trait.</right>
+<wrong>Το <code>value</code> του trait αλλάζει, ώστε να ταιριάζει με ό,τι επιστρέφει η <code>score</code>.</wrong>
+<why>Το impl πρέπει να αποδείξει την υπόσχεση του trait με το δικό του <code>value</code>.</why>
+</quiz>

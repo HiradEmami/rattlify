@@ -1,0 +1,52 @@
+<p class="goal"><code>&amp;mut self</code> والے میتھڈ کے لیے معاہدہ لکھنا۔</p>
+
+<p>زیادہ تر حقیقی اقسام کے ایسے میتھڈز ہوتے ہیں جو انہیں بدلتے ہیں۔ ان کے معاہدے ایک خاص انداز پر چلتے ہیں، اور آپ اس کی بہترین مثال دیکھ چکے ہیں:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>اور یہ دوسری سمت ہے، ریپوزٹری کے ٹیسٹس میں ایک اسٹیک سے (اس قسم کا اسٹیک ایک فہرست ہے جہاں آپ صرف آخر میں اشیاء ڈالتے اور نکالتے ہیں)۔ <code>pop</code> آخری عنصر نکال لیتا ہے:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>آخری سطر دو بار پڑھیں۔ یہ نہیں بتاتی کہ نئی فہرست کیسے نکالنی ہے۔ یہ کہتی ہے کہ <strong>پرانی</strong> فہرست نئی فہرست کے برابر ہے جس کے آخر میں نتیجہ لگا ہو۔ یہی ایک مساوات آپ کو نئی فہرست اور نتیجہ دونوں دے دیتی ہے۔</p>
+
+<h2>آپ مساواتوں کو پلٹ سکتے ہیں</h2>
+
+<p>معاہدہ ایک بیان ہے، کوئی ترکیب نہیں۔ وہ شکل چنیں جو پڑھنے میں سب سے آسان ہو۔ اگر یہ بتانا مشکل ہو کہ نتیجہ <em>کیا ہے</em>، تو بتا دیں کہ نتیجہ اور اِن پُٹ <em>آپس میں کیسے جڑتے ہیں</em>۔</p>
+
+<p>تقسیم کی مثال بھی ایسی ہی ہے۔ یہ سمجھانے کے بجائے کہ تقسیم کیسے کرنی ہے، آپ کہہ سکتے ہیں: حاصلِ قسمت ضرب مقسوم علیہ، جمع باقی، اس عدد کے برابر ہے جس سے آپ نے آغاز کیا تھا، اور باقی مقسوم علیہ سے چھوٹا ہے۔</p>
+
+<exercise>
+<h2>مشق: آگے سے نکالنا</h2>
+
+<p><code>take_first</code> کے لیے معاہدہ لکھیں، جو کسی غیر خالی فہرست کا پہلا عنصر ہٹا کر واپس کرتا ہے۔ اسے وہ سب کچھ بیان کرنا چاہیے جو کال کرنے والا جاننا چاہے۔</p>
+
+<hint>
+<p><code>x ∷ rest</code> وہ فہرست ہے جس کے آگے <code>x</code> ہے۔</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>«پرانی فہرست نتیجہ ہے، اور اس کے بعد نئی فہرست۔»</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> وعدہ کرتا ہے <code>self.old ≡ self.new ++ [ result ]</code>۔ آپ 5 push کرتے ہیں اور پھر pop کرتے ہیں۔ آپ نکالی گئی قدر کے بارے میں کیا ثابت کر سکتے ہیں؟</question>
+<wrong>صرف یہ کہ یہ اسٹیک کا کوئی عنصر ہے</wrong>
+<right>یہ 5 ہے، اور اسٹیک ویسا ہی ہے جیسا پہلے تھا۔</right>
+<wrong>کچھ نہیں، کیونکہ معاہدے میں 5 کا ذکر نہیں</wrong>
+<why>شروع کے اسٹیک کو <code>s</code> کہیں۔ push کے بعد اسٹیک <code>s ++ [ 5 ]</code> ہو جاتا ہے۔ <code>pop</code> کا وعدہ کہتا ہے کہ یہی فہرست نئے اسٹیک کے آخر میں <code>result</code> لگانے کے برابر ہے۔ اگر دو فہرستیں برابر ہوں، تو ان کے آخری عناصر برابر ہوتے ہیں، اور باقی حصہ بھی۔ چنانچہ <code>result</code> 5 ہے، اور نیا اسٹیک <code>s</code> ہے۔</why>
+</quiz>

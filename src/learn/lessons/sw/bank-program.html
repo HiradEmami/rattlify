@@ -1,0 +1,74 @@
+<p class="goal">kufuatilia programu ya mistari 90 na kusema kile kilichothibitishwa kuihusu.</p>
+
+<p>Hii ni programu ya benki kutoka kwenye majaribio ya hazina. Imo katika lahaja ya Rust. Tutatazama kiini chake, na unaweza <a href="repo:rattle/tests/first_programs/bank/src/main.rt">kuisoma yote hapa</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>Pesa zinahifadhiwa kwa senti, kama nambari kamili. Hilo huepuka matatizo ya kukadiria (rounding) ya desimali.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> inamaanisha kuwa mbinu hiyo inaweza kuibadilisha benki.</li>
+<li><code>self.account_mut(id)</code> ni mbinu nyingine ya benki. Inatafuta akaunti yenye nambari hiyo na kuiazima kwa mabadiliko. Kama hakuna akaunti kama hiyo, inatoa kosa.</li>
+<li><code>?</code> inamaanisha "ikiwa hili limeshindwa, simama hapa na urudishe kosa".</li>
+<li><code>if</code> inahakikisha kuwa kuna pesa za kutosha kabla yoyote haijatolewa.</li>
+</ul>
+
+<p>Mfululizo wa majaribio unaiendesha na kutarajia matokeo haya:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>Kwa hivyo ni nini kimethibitishwa?</h2>
+
+<p>Kwamba programu ina usalama wa kumbukumbu pekee. Hakuna kinachosema kuwa pesa haziwezi kuibuka au kutoweka. Mtu akifuta mstari wenye <code>+= cents</code>, programu ingepoteza pesa, na Rattle bado ingeikubali.</p>
+
+<p>Ili kuondoa uwezekano huo, ungeandika mkataba kama "jumla ya akaunti zote ni sawa kabla na baada". Sehemu inayofuata inaanza na hilo.</p>
+
+<exercise>
+<h2>Zoezi: Tafuta kinachoweza bado kwenda vibaya</h2>
+
+<p>Tazama <code>transfer</code> tena. Kuna mstari mmoja ambao bado unaweza kupata mshtuko (panic) baada ya pesa kuondoka kwenye akaunti chanzo. Ni upi, na lini?</p>
+
+<hint>
+<p>Ni operesheni ipi inayoweza kutoa nambari isiyotoshea katika <code>u64</code>?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>Ikiwa akaunti lengwa ina karibu nambari kubwa zaidi ya <code>u64</code>, jumla haitoshei. Lahaja basi hupata mshtuko (panic), na programu husimama kati ya kuchukua pesa na kuziongeza. Kwa kiasi halisi hilo halitokei kamwe, lakini hakuna kitu kwenye msimbo kinachosema hivyo. Katika Rattle ya kawaida, alama hii ya <code>+</code> ingekuwa lengo lililo wazi, na ungelazimika kulishughulikia.</p>
+
+<p>Kutoa kilicho juu yake hakuwezi kwenda vibaya, kwa sababu ya <code>if</code>.</p>
+</solution>
+</exercise>

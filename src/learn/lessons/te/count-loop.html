@@ -1,0 +1,92 @@
+<p class="goal">లెక్కించే లూప్ యొక్క ఇన్వేరియంట్‌ను రాయి.</p>
+
+<p>ఈ ఫంక్షన్ ఒక పరిమితి కంటే ఎక్కువ ఉన్న రీడింగ్‌లను లెక్కిస్తుంది. దీని స్పెక్ అయిన <code>above</code>, <a href="#lists-recursion">విభాగం 5</a> లోనిదే.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>అది ఎలా నడుస్తుందో చూడు</h2>
+
+<p>పరిమితి 10 తో 5, 12, 9 మరియు 20 అనే రీడింగ్‌లను తీసుకో. ఇప్పటివరకు మన దగ్గర ఉన్నది <code>count</code>. ఇంకా ఎన్ని రావాల్సి ఉన్నాయో స్పెక్ మనకు చెప్పగలదు.</p>
+
+<table>
+<tr><th>క్షణం</th><th><code>count</code></th><th>మిగిలినవి</th><th>మిగిలిన వాటికి <code>above 10</code></th><th>మొత్తం</th></tr>
+<tr><td>ప్రారంభం</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>5 తర్వాత</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>12 తర్వాత</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>9 తర్వాత</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>20 తర్వాత</td><td>2</td><td>ఏమీ లేదు</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>చివరి నిలువు వరుస ఎప్పుడూ మారదు. <strong>అదే ఇన్వేరియంట్:</strong> ఇప్పటివరకు లెక్కించిన సంఖ్య, దానికి మిగిలిన వాటి లెక్క కలిపితే, మొత్తం జాబితా లెక్కకు సమానం.</p>
+
+<h2>దాన్ని రాసి పెట్టు</h2>
+
+<p>ఇన్వేరియంట్‌లు వాటి స్వంత ఫైల్‌లో ఉంటాయి:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>ఆ క్రేట్ పేరు <code>spikes</code>, కాబట్టి దాని పేరు ఇంపోర్ట్‌లలో ఉంది.</li>
+<li><code>count_above-given</code> అనేది కంపైలర్ తయారు చేసిన ఒక ఫారమ్, <a href="#goals-and-answers">విభాగం 6</a> లోని <code>max-needs</code> లాంటిది. <code>needs</code> అనేది నువ్వు నిరూపించాల్సినది. <code>given</code> అనేది నువ్వు ఇవ్వాల్సినది, ఇక్కడ లూప్ కోసం ఒక ఇన్వేరియంట్. <code>{𝓁, _}</code> ను ఉన్నది ఉన్నట్లుగా కాపీ చేయి.</li>
+<li><code>loop-x</code> అనేది లూప్ పేరు. ఒక <code>for</code> లూప్‌కు దాని వేరియబుల్ పేరు మీద పేరు పెడతారు, ఇక్కడ <code>x</code>.</li>
+<li><code>λ now. …</code> ఆ క్షణంలో వేరియబుల్స్ ఎలా ఉన్నాయో నీకు ఇస్తుంది: <code>now.count</code>, <code>now.limit</code> మొదలైనవి.</li>
+<li><code>now.readings.now</code> లో <code>now</code> అనే పదం రెండుసార్లు ఉంది, రెండు అర్థాలతో. మొదటిది లూప్‌లోని క్షణం. రెండవది <a href="#old-new-now">విభాగం 4</a> లోని <code>.now</code>: <code>readings</code> ఒక రిఫరెన్స్, మరియు <code>.now</code> అది సూచించే జాబితా.</li>
+<li><code>now.x-iterator</code> అనేది మిగిలిన వాటి జాబితా.</li>
+</ul>
+
+<p><code>×</code> తర్వాత రెండవ భాగం ఉంది: లెక్కకు మిగిలిన అంశాల <em>సంఖ్య</em> కలిపితే, అది జాబితా పొడవుకు మించదు. అది ఎందుకు కావాలి? <code>count += 1</code> వల్ల. అది ఒక కూడిక, కాబట్టి అది పడుతుందా అని Rattle అడుగుతుంది. ఒక జాబితా పొడవు ఎప్పుడూ <code>usize</code> లో పడుతుంది, మరియు <code>count</code> ఎప్పుడూ ఆ పొడవును దాటదని ఇది చెబుతుంది.</p>
+
+<p>ఈ రెండు భాగాలతో, డిఫాల్ట్ వ్యూహం ప్రతి లక్ష్యాన్నీ నిరూపిస్తుంది.</p>
+
+<exercise>
+<h2>అభ్యాసం: ఒకదాన్ని వదిలేస్తే ఏమవుతుంది?</h2>
+
+<ol>
+<li>రెండవ భాగం లేకపోతే, ఏ లక్ష్యం తెరిచి ఉంటుంది?</li>
+<li>మొదటి భాగం లేకపోతే, ఏ లక్ష్యం తెరిచి ఉంటుంది?</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code> గురించిన లక్ష్యం. <code>count</code> జాబితా పొడవుకు మించదని వ్యూహానికి ఇక తెలియదు.</li>
+<li><code>returns</code> అనే లక్ష్యం, ఎందుకంటే లూప్ తర్వాత <code>count</code> కు ఆ జాబితాతో ఏం సంబంధమో ఎవరికీ తెలియదు.</li>
+</ol>
+
+<p>కాబట్టి ఇన్వేరియంట్‌లోని ప్రతి భాగానికీ ఒక పని ఉంటుంది. ఒక లక్ష్యం తెరిచి ఉన్నప్పుడు, ఏ భాగం దానికి సహాయం చేసి ఉండాలో అడుగు.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>లూప్ చివరిలో, <code>now.x-iterator</code> ఖాళీ జాబితా అవుతుంది. అప్పుడు ఇన్వేరియంట్ యొక్క మొదటి భాగం ఏం చెబుతుంది?</question>
+<wrong><code>count</code> అనేది 0</wrong>
+<wrong>ఏమీ లేదు. ఇన్వేరియంట్ మధ్యలో మాత్రమే పనిచేస్తుంది.</wrong>
+<right><code>count + 0</code> మొత్తం జాబితా లెక్కకు సమానం</right>
+<why>స్పెక్ యొక్క మొదటి లైన్ ప్రకారం <code>above limit []</code> అనేది 0. కాబట్టి <code>count</code> సరిగ్గా ఒప్పందం వాగ్దానం చేసినదే అవుతుంది.</why>
+</quiz>

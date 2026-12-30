@@ -1,0 +1,79 @@
+<p class="goal">mapagsama-sama ang mga pahayag gamit ang at, o, kung at para sa lahat.</p>
+
+<p>Naglalaman ang clause ng isang kontrata ng isang <strong>proposisyon</strong>, na isang pahayag na mapapatunayan. Bumubuo ka ng malalaki mula sa maliliit.</p>
+
+<table>
+<tr><th>Ang gusto mong sabihin</th><th>Ang isinusulat mo</th></tr>
+<tr><td>A at B</td><td><code>A × B</code></td></tr>
+<tr><td>A o B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Kung A, kung gayon B</td><td><code>A → B</code></td></tr>
+<tr><td>Mali ang A</td><td><code>¬ A</code></td></tr>
+<tr><td>Para sa bawat numerong <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>May isang numerong <code>i</code> na may …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>Kamukha ng isang function na tumatanggap ng <code>i</code> ang "para sa bawat". Hindi iyon nagkataon. Ang patunay ng "para sa bawat <code>i</code>, totoo ito" ay talagang isang function: bigyan ito ng kahit anong <code>i</code>, at ibibigay nito sa iyo ang patunay para sa <code>i</code> na iyon. Sa parehong paraan, ang patunay ng "A at B" ay isang pares ng mga patunay.</p>
+
+<h2>Basahin nang dahan-dahan ang isang ito</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Bahagi</th><th>Kahulugan</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Kung <code>None</code> ang resulta, kung gayon</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>para sa bawat posisyong <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>ang item sa posisyong <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>ay hindi <code>key</code></td></tr>
+</table>
+
+<p>Paano kung lampas sa dulo ng listahan ang <code>i</code>? Nagbibigay ang <code>item_at</code> ng <code>None</code> doon, at hindi <code>Some key</code> ang <code>None</code>, kaya totoo pa rin ang pahayag.</p>
+
+<h2>Isang bitag sa mga pattern</h2>
+
+<p>Minsan gusto mong tingnan ang hugis ng isang resulta. Ginagawa iyon ng <code>elim</code>, tulad ng <code>match</code> sa Rattle. Mag-ingat sa mga pangalan:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Mukha itong "ang resulta ay <code>Some</code> ng constant kong <code>LIMIT</code>". Pero ang payak na pangalan sa isang pattern ay isang <strong>bagong variable</strong>, kaya tinatanggap nito ang <em>anumang</em> <code>Some</code>. Walang babala. Isulat ang equation sa halip. (<code>types.</code> ang paraan ng kontrata para pangalanan ang mga type at constant mula sa code mo, gaya ng <code>specs.</code> para sa sarili mong mga depinisyon.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Pagsasanay: Isalin sa AnTT</h2>
+
+<p>Isulat ang mga ito bilang mga proposisyon. Listahan ng mga numero ang <code>xs</code>, at nagbibigay ang <code>item_at xs i</code> ng <code>Some</code> item o <code>None</code>.</p>
+
+<ol>
+<li>Mas maliit sa 10 ang <code>a</code>, o 0 ang <code>b</code>.</li>
+<li>Kung lampas sa 5 ang <code>n</code>, kung gayon hindi bababa sa <code>n</code> ang <code>m</code>.</li>
+<li>Mas maliit sa 100 ang bawat item sa <code>xs</code>.</li>
+</ol>
+
+<hint>
+<p>Para sa pangatlo, magsimula sa "para sa bawat posisyong <code>i</code> at bawat value na <code>v</code>: kung <code>v</code> ang item sa <code>i</code>, kung gayon …".</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kailan totoo ang pahayag na <code>n &lt; 0 → result ≡ 5</code> para sa isang natural na numerong <code>n</code>?</question>
+<right>Palagi, dahil hindi kailanman nangyayari ang <code>n &lt; 0</code></right>
+<wrong>Tanging kung nagbabalik ng 5 ang function</wrong>
+<wrong>Hindi kailanman, dahil mali ang <code>n &lt; 0</code></wrong>
+<why>Walang sinasabi ang "Kung A kung gayon B" kapag mali ang A. Walang ipinapangako ang kontratang puno ng mga kondisyong hindi puwedeng mangyari, kaya suriin na posible ang mga sa iyo.</why>
+</quiz>

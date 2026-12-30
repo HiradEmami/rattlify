@@ -1,0 +1,76 @@
+<p class="goal">merumuskan invarian di atas kertas sebelum menulis kode AnTT.</p>
+
+<p>Bagian yang sulit adalah gagasannya, bukan sintaksisnya. Jadi latihan ini menggunakan bahasa sehari-hari.</p>
+
+<h2>Metode yang manjur</h2>
+
+<ol>
+<li>Jalankan perulangan di atas kertas dengan 3 atau 4 item, lalu catat nilai variabel setelah setiap putaran.</li>
+<li>Nyatakan artinya dengan kata-kata: “<code>best</code> adalah item terbesar <em>sejauh ini</em>”.</li>
+<li>Periksa: apakah benar sebelum putaran pertama? Apakah tetap benar setelah satu putaran? Apakah menghasilkan jawaban yang diinginkan di akhir?</li>
+</ol>
+
+<exercise>
+<h2>Latihan: Item terbesar</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Temukan invarian yang cukup kuat untuk menunjukkan bahwa setiap item paling besar sama dengan hasilnya. Item mana saja yang harus dibicarakan invarian itu?</p>
+
+<solution>
+<p>“Setiap item yang <strong>sudah kita lihat</strong> paling besar sama dengan <code>best</code>.”</p>
+
+<ul>
+<li>Sebelum putaran pertama, kita belum melihat apa pun, jadi pernyataan itu benar.</li>
+<li>Satu putaran memeriksa <code>x</code>. Sesudahnya <code>best</code> minimal sebesar <code>x</code>, dan nilainya tidak pernah mengecil, sehingga semua item sebelumnya juga aman.</li>
+<li>Di akhir, kita sudah melihat setiap item.</li>
+</ul>
+
+<p>Kesalahan yang umum adalah mengatakan “setiap item paling besar sama dengan <code>best</code>”. Itu memang yang kita inginkan di akhir, tetapi salah saat di tengah perulangan.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Latihan: Membagi dua</h2>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Fungsi ini menghitung berapa banyak digit biner yang dimiliki suatu angka (dan menghasilkan 0 untuk 0). Apa ukuran untuk perulangan ini?</p>
+
+<hint>
+<p>Variabel mana yang mengecil di setiap putaran, selama kondisi perulangannya terpenuhi?</p>
+</hint>
+
+<solution>
+<p><code>n</code> itu sendiri. Selama <code>n</code> lebih besar dari 0, setengahnya (dibulatkan ke bawah) selalu lebih kecil dari <code>n</code>. Kondisinya penting di sini: untuk 0, setengahnya adalah 0, dan itu tidak lebih kecil. Namun saat itu perulangan sudah selesai.</p>
+<p>Dengan kode apa adanya, Rattle menolaknya karena alasan yang tidak ada hubungannya dengan ukuran. Setiap putaran menambah 1 ke <code>count</code>, dan tidak ada yang menjamin jumlahnya muat dalam <code>u32</code>, sehingga target <code>overflow_add-count</code> tetap terbuka. Dengan <code>#[total]</code>, ukuran ini, dan invarian bahwa <code>count + n</code> paling besar sama dengan <code>start</code>, build-nya lolos.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Target <code>loop-i-preserved</code> terbuka, dan kamu yakin kodemu benar. Mana di antara pilihan berikut yang bisa jadi penyebabnya?</question>
+<wrong>Ukurannya salah, sehingga perulangan bisa berjalan selamanya.</wrong>
+<wrong>Taktik kehabisan waktu, dan komputer yang lebih cepat akan menyelesaikannya.</wrong>
+<right>Invariannya benar, tetapi terlalu lemah untuk membuktikan dirinya sendiri pada putaran berikutnya.</right>
+<why>“Preserved” berarti invarian <em>sebelum</em> satu putaran harus cukup untuk membuktikannya <em>setelah</em> putaran itu. Jika tidak cukup, tambahkan fakta yang kurang. Jika di atas kertas sudah cukup, taktik mungkin memerlukan lema darimu.</why>
+</quiz>

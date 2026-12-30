@@ -1,0 +1,86 @@
+<p class="goal">ค้นหาไวยากรณ์ส่วนไหนก็ได้ในไม่กี่วินาที</p>
+
+<p>นี่คือฉบับย่อ นอกจากนี้ยังมี<a href="page:cheatsheet">แผ่นสรุปย่อฉบับเต็ม</a>แยกอีกหน้าหนึ่ง ซึ่งคุณสามารถค้นหา พิมพ์ และดาวน์โหลดได้</p>
+
+<h2>ข้อสัญญาและเครื่องหมายกำกับ</h2>
+
+<table>
+<tr><th>สิ่งที่เขียน</th><th>ความหมาย</th></tr>
+<tr><td><code>requires { P }</code></td><td>ผู้เรียกต้องพิสูจน์ <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> เป็นจริงเมื่อฟังก์ชันคืนค่า</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>เหมือนเดิม แต่มีชื่อกำกับ</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>ไม่แพนิก</td></tr>
+<tr><td><code>#[total]</code></td><td>ไม่แพนิก และทำงานจบ</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>พิมพ์ข้อความ ทำอินพุต/เอาต์พุตใดๆ และจบโปรแกรมได้</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>จะแพนิกได้ก็ต่อเมื่อ <code>P</code> เป็นจริง</td></tr>
+<tr><td><code>total_if { P }</code></td><td>ทำงานจบแน่นอนถ้า <code>P</code> เป็นจริง</td></tr>
+<tr><td><code>#![total]</code></td><td>ทุกฟังก์ชันในเครตนี้เป็น total</td></tr>
+<tr><td><code>#[partial]</code></td><td>ยกเว้นฟังก์ชันนี้</td></tr>
+<tr><td><code>prove! { P };</code></td><td>พิสูจน์ <code>P</code> ตรงนี้ แล้วนำไปใช้ต่อภายหลัง</td></tr>
+<tr><td><code>ghost name: { P }</code> ในสตรักต์</td><td>เงื่อนไขคงตัวของชนิดข้อมูล</td></tr>
+</table>
+
+<h2>ชื่อต่างๆ ในสัญญา</h2>
+
+<table>
+<tr><th>สิ่งที่เขียน</th><th>ความหมาย</th></tr>
+<tr><td><code>result</code></td><td>ค่าที่ฟังก์ชันคืนกลับมา</td></tr>
+<tr><td><code>x.now</code></td><td>สิ่งที่ <code>&amp;</code> ชี้ไป</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>สิ่งที่ <code>&amp;mut</code> ชี้ไป ก่อนและหลังเรียกใช้</td></tr>
+<tr><td><code>specs.f</code></td><td>นิยาม <code>f</code> ของคุณจากโฟลเดอร์ <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>ค่าคงที่ <code>LIMIT</code> ของคุณ</td></tr>
+<tr><td><code>length xs.now</code></td><td>ความยาวของลิสต์</td></tr>
+<tr><td><code>pos 5</code></td><td>เลขมีเครื่องหมาย 5</td></tr>
+</table>
+
+<h2>สัญลักษณ์สำหรับคัดลอก</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>ไฟล์สเปก</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>ไฟล์บทพิสูจน์สำหรับเริ่มต้น</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>เงื่อนไขคงตัว</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>คำสั่ง</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>ก่อนจะถือว่าเสร็จ</h2>
+
+<ol>
+<li>ผลลัพธ์ทุกแบบมีข้อสัญญาครอบคลุมแล้ว</li>
+<li>ทุกสิ่งที่เปลี่ยนแปลงได้ถูกอธิบายไว้แล้ว</li>
+<li>ใส่ <code>#[total]</code> แล้ว ถ้าฟังก์ชันจำเป็นต้องทำงานจบ</li>
+<li>ไม่มี <code>requires</code> ไหนที่เป็นไปไม่ได้</li>
+<li><code>bazel build</code> จบลงด้วยสถานะ 0</li>
+<li>โค้ดที่พังทำให้การบิลด์ไม่ผ่าน</li>
+</ol>

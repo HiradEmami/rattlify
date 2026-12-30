@@ -1,0 +1,92 @@
+<p class="goal">bir sayma döngüsünün değişmezini yaz.</p>
+
+<p>Bu fonksiyon bir sınırın üzerindeki ölçümleri sayar. Belirtimi olan <code>above</code>, <a href="#lists-recursion">5. bölümdekinden</a> alınmadır.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Çalışışını izle</h2>
+
+<p>10 sınırıyla birlikte 5, 12, 9 ve 20 ölçümlerini ele al. <code>count</code> şimdiye kadar bulduklarımızdır. Belirtim ise daha kaç tane geleceğini söyleyebilir.</p>
+
+<table>
+<tr><th>An</th><th><code>count</code></th><th>Geriye kalan</th><th>Geriye kalanın <code>above 10</code> değeri</th><th>Toplam</th></tr>
+<tr><td>Başlangıç</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>5’ten sonra</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>12’den sonra</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>9’dan sonra</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>20’den sonra</td><td>2</td><td>hiçbir şey</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Son sütun hiç değişmez. <strong>Değişmez budur:</strong> şimdiye kadarki sayı artı geriye kalanların sayısı, tüm listenin sayısıdır.</p>
+
+<h2>Bunu yazıya dök</h2>
+
+<p>Değişmezler kendi dosyalarına yazılır:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Sandığın adı <code>spikes</code> olduğundan içe aktarmalarda bu ad geçer.</li>
+<li><code>count_above-given</code>, <a href="#goals-and-answers">6. bölümdeki</a> <code>max-needs</code> gibi derleyicinin oluşturduğu bir formdur. <code>needs</code> kanıtlaman gereken şeylerdir. <code>given</code> ise senin vermen gereken şeylerdir; burada döngü için bir değişmez. <code>{𝓁, _}</code> kısmını olduğu gibi kopyala.</li>
+<li><code>loop-x</code> döngünün adıdır. Bir <code>for</code> döngüsü adını kendi değişkeninden alır; burada <code>x</code>.</li>
+<li><code>λ now. …</code> sana değişkenlerin o andaki değerlerini verir: <code>now.count</code>, <code>now.limit</code> vb.</li>
+<li><code>now.readings.now</code> ifadesinde <code>now</code> sözcüğü iki farklı anlamla iki kez geçer. İlki döngüdeki o andır. İkincisi <a href="#old-new-now">4. bölümdeki</a> <code>.now</code> bilgisidir: <code>readings</code> bir referanstır ve <code>.now</code> onun işaret ettiği listedir.</li>
+<li><code>now.x-iterator</code> geriye kalanların listesidir.</li>
+</ul>
+
+<p><code>×</code> işaretinden sonra ikinci bir parça vardır: sayı artı geriye kalan öğelerin <em>adedi</em>, listenin uzunluğunu geçmez. Buna neden ihtiyaç duyulur? <code>count += 1</code> yüzünden. Bu bir artıdır; dolayısıyla Rattle sığıp sığmadığını sorar. Bir listenin uzunluğu her zaman bir <code>usize</code> içine sığar ve bu ifade <code>count</code> değerinin hiçbir zaman uzunluğu aşmadığını söyler.</p>
+
+<p>Bu iki parçayla varsayılan taktik her hedefi kanıtlar.</p>
+
+<exercise>
+<h2>Alıştırma: Birini çıkarırsan ne olur?</h2>
+
+<ol>
+<li>İkinci parça olmadan hangi hedef açık kalır?</li>
+<li>İlk parça olmadan hangi hedef açık kalır?</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code> ile ilgili hedef. Taktik artık <code>count</code> değerinin listenin uzunluğundan büyük olmadığını bilmez.</li>
+<li><code>returns</code> hedefi; çünkü döngüden sonra kimse <code>count</code> ile liste arasında nasıl bir bağ olduğunu bilmez.</li>
+</ol>
+
+<p>Yani bir değişmezin her parçasının bir görevi vardır. Bir hedef açık kaldığında, ona hangi parçanın yardım etmesi gerektiğini sor.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Döngünün sonunda <code>now.x-iterator</code> boş listedir. Değişmezin ilk parçası o zaman ne söyler?</question>
+<wrong><code>count</code> 0’dır</wrong>
+<wrong>Hiçbir şey. Değişmez yalnızca orta kısım içindir.</wrong>
+<right><code>count + 0</code> tüm listenin sayısına eşittir</right>
+<why>Belirtimin ilk satırına göre <code>above limit []</code> değeri 0’dır. Dolayısıyla <code>count</code> tam olarak sözleşmenin söz verdiği şeydir.</why>
+</quiz>

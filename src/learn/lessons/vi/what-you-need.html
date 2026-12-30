@@ -1,0 +1,43 @@
+<p class="goal">quyết định xem bạn sẽ cài Rattle hay chỉ học theo bằng cách đọc.</p>
+
+<p>Khóa học này dùng phiên bản Rattle của Anthropic. Việc dựng nó từ mã nguồn tốn khá nhiều thời gian. Hãy xem bảng này trước khi bắt đầu.</p>
+
+<table>
+<tr><th></th><th>Để dùng Rattle</th><th>Để dựng nó trước</th></tr>
+<tr><td>Hệ thống</td><td>x86-64 Linux, với bộ xử lý có AVX2</td><td>Như trên</td></tr>
+<tr><td>Bộ nhớ</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Ổ đĩa</td><td>Khoảng 10 GB</td><td>README không nêu con số riêng, nên hãy chừa thêm dung lượng</td></tr>
+<tr><td>Chương trình</td><td>gcc, và <a href="https://bazel.build/install/bazelisk">Bazelisk</a> cài đặt dưới tên <code>bazel</code></td><td>Thêm <a href="https://rustup.rs">rustup</a>, Bash 4.4 trở lên và các công cụ dòng lệnh GNU</td></tr>
+<tr><td>Thời gian</td><td>Khoảng 5 phút cho lần kiểm tra đầu tiên, trên 12 nhân</td><td>Bốn đến sáu giờ, trên 12 nhân</td></tr>
+</table>
+
+<p><strong>Bazel</strong> là một công cụ dựng dự án. Bạn cho nó biết dự án của mình gồm những gì trong các tệp nhỏ tên <code>BUILD.bazel</code>, và nó sẽ chạy trình biên dịch cùng trình kiểm tra chứng minh thay cho bạn. Bazelisk là một chương trình nhỏ tự tải đúng phiên bản Bazel.</p>
+
+<p>Không chắc máy có AVX2 không? Trên Linux, lệnh này in ra <code>avx2</code> nếu bạn có:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows và Mac</p>
+<p>Tài liệu chỉ nói về x86-64 Linux. Một máy chủ đám mây hoặc máy tính Linux là lựa chọn an toàn. Windows có WSL để chạy chương trình Linux, nhưng tài liệu không nhắc đến nó, nên hãy coi là chưa được thử nghiệm. Máy Mac dùng chip Apple có loại bộ xử lý khác nên không dùng được.</p>
+</aside>
+
+<aside class="note">
+<p class="lead">Một lối tắt không chính thức</p>
+<p>Từ tháng 12 năm 2026, một dự án cộng đồng là <a href="https://github.com/rattle-foundation/rattle">Rattle Foundation</a> cung cấp các trình biên dịch dựng sẵn cho Linux và Windows, giúp bạn bỏ qua bước dựng kéo dài. Dự án này không phải của Anthropic, còn ở giai đoạn thử nghiệm sớm và chưa có ai kiểm toán. Chúng tôi đã xem qua nhưng chưa tự thử nghiệm đầy đủ. Khóa học này bám theo bản phát hành của Anthropic, nên một số thứ có thể hành xử khác đi.</p>
+<p>Dự án đó là mã nguồn mở, giống khóa học này. Nếu nó giúp ích cho bạn, hãy nghĩ đến việc đóng góp lại: một báo cáo lỗi hay một ngôi sao cũng rất có ích cho một dự án non trẻ.</p>
+</aside>
+
+<h2>Vì sao lại mất lâu đến vậy?</h2>
+
+<p>Trình biên dịch Rattle được viết bằng chính Rattle. Vì thế cần một thứ khác biên dịch nó lần đầu tiên. AnTT làm việc đó bằng cách <em>chạy</em> một trình biên dịch Rattle nhỏ được viết bằng AnTT. Bước đầu tiên này rất chậm. Sau đó, trình biên dịch mới tự biên dịch chính nó nhiều lần, và hai kết quả cuối cùng phải khớp nhau từng byte một.</p>
+
+<quiz>
+<question>Bạn có một chiếc laptop chạy Linux, có AVX2 và 16 GB bộ nhớ. Bạn có thể làm gì?</question>
+<wrong>Không làm được gì. Rattle từ chối khởi chạy nếu có ít hơn 64 GB bộ nhớ.</wrong>
+<wrong>Dựng trình biên dịch từ mã nguồn qua đêm rồi dùng nó.</wrong>
+<right>Dùng Rattle, nếu bạn lấy một trình biên dịch đã được dựng sẵn trên máy lớn hơn.</right>
+<why>Dùng Rattle cần 16 GB. Dựng trình biên dịch cần 32 GB. Bạn có thể thuê một máy chủ đám mây để thực hiện bước dựng nặng đó.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">thibitisha kwamba kitanzi kinaisha kwa kutoa nambari inayopungua.</p>
+
+<p>Kitanzi cha <code>for</code> kwenye orodha kinaisha orodha inapomalizika. Kitanzi cha <code>while</code> kinaweza kuendelea milele. Ikiwa kitendakazi kina alama <code>#[total]</code>, lazima uonyeshe kwamba hakiendelei milele.</p>
+
+<p>Unafanya hivyo kwa <strong>kipimo</strong>: nambari asilia inayokuwa ndogo zaidi katika kila zamu. Nambari asilia haiwezi kupungua milele, kwa hivyo kitanzi lazima kisimame.</p>
+
+<p>Hiki hapa kitendakazi cha kutafuta kutoka <a href="#weak-contracts">Mikataba dhaifu</a>, kikiwa na mwili wake:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Uliza maswali mawili:</p>
+
+<ol>
+<li><strong>Ni nini kilicho kweli katika kila zamu?</strong> Hakuna kitu kabla ya nafasi <code>i</code> ambacho ni ufunguo unaotafutwa. Vinginevyo tungekuwa tumesharudi tayari.</li>
+<li><strong>Ni nini kinachopungua?</strong> Idadi ya vipengee ambavyo bado hatujaviangalia: urefu ukitoa <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Kitanzi kinaitwa <code>loop-i</code> kutokana na kibadilishaji cha kwanza katika sharti lake. Kipimo chake kina jina hilohilo likiwa limeongezewa <code>-measure</code>. <code>get_elem?</code> ni jina la maktaba yenyewe kwa <code>item_at</code>: hutoa kipengee kilicho kwenye nafasi fulani, au <code>None</code>. Alama <code>?</code> ni sehemu ya jina, na si pengo.</p>
+
+<aside class="note">
+<p class="lead">Mtego mdogo</p>
+<p>Katika kisichobadilika, orodha ni <code>now.items.now</code>. Katika kipimo, ni <code>now.items</code> pekee. Kipimo huona moja kwa moja kile ambacho rejea inaelekeza kwake.</p>
+</aside>
+
+<h2>Kipe kitanzi jina lako mwenyewe</h2>
+
+<p>Katika kitendakazi chenye vitanzi kadhaa, lebo husaidia. Ukiandika <code>'scan: while …</code>, basi sehemu zitaitwa <code>scan</code> na <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Ni kipimo kipi kinachofanya kazi kwa <code>while low &lt; high</code>, ambapo kila zamu hufanya <code>low</code> iwe kubwa zaidi au <code>high</code> iwe ndogo zaidi?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Umbali kati yao hupungua kila zamu. <code>low</code> inaweza kuongezeka au kubaki sawa, na jumla yao inaweza kwenda upande wowote.</why>
+
+<question>Kitendakazi chako hakina <code>#[total]</code> na kina kitanzi cha <code>while</code>. Je, unahitaji kipimo?</question>
+<wrong>Ndiyo, kwa sababu kila kitanzi cha <code>while</code> kinahitaji kimoja</wrong>
+<wrong>Tu ikiwa kitendakazi kina <code>ensures</code></wrong>
+<right>Hapana, kwa sababu hakuna kinachoahidi kwamba kinaisha</right>
+<why>Bila <code>#[total]</code>, kitendakazi kinaweza kuendeshwa milele. Bado kinahitaji kisichobadilika ikiwa unataka kuthibitisha jambo kuhusu matokeo yake.</why>
+</quiz>

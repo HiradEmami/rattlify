@@ -1,0 +1,75 @@
+<p class="goal">สร้างนิยามในโฟลเดอร์ <code>specs/</code> และนำไปใช้ในสัญญาได้</p>
+
+<p>กลับมาที่ <code>max</code> นี่คือสเปกของมันอีกครั้ง พร้อมบรรทัดอิมพอร์ตที่เราข้ามไปก่อนหน้านี้:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>การอิมพอร์ต</h2>
+
+<p>ไฟล์ <code>.antt</code> เริ่มต้นจากความว่างเปล่า <strong>แม้แต่ <code>ℕ</code> ก็ต้องอิมพอร์ตเข้ามา</strong> บรรทัด <code>from A use b, c</code> คือการดึง <code>b</code> และ <code>c</code> มาจากไลบรารี <code>A</code></p>
+
+<p>แต่สัญญาในไฟล์ <code>.rt</code> ต่างออกไป เพราะมันมีชื่อที่ใช้บ่อยให้เองโดยอัตโนมัติ เช่น <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> และ <code>cond</code> ส่วนชื่ออื่นๆ อย่าง <code>item_at</code> ต้องใส่บรรทัด <code>ghost { from … use … };</code> ไว้ด้านบนของไฟล์ <code>.rt</code> คุณจะได้เห็นตัวอย่างใน<a href="#capstone-code">โปรเจกต์สุดท้าย</a></p>
+
+<p>การลืมอิมพอร์ตคือข้อผิดพลาดที่เจอบ่อยที่สุด ส่วนการอิมพอร์ตเกินมาไม่ได้สร้างปัญหาอะไร หลายคนจึงเก็บชุดอิมพอร์ตชุดใหญ่ไว้แล้วคัดลอกไปแปะในทุกไฟล์ ในคลังซอร์สโค้ดก็มี<a href="repo:skills/rattle/SKILL.md">ชุดอิมพอร์ตแบบนั้น</a>อยู่</p>
+
+<p>ตัวดำเนินการต่างๆ ก็อิมพอร์ตด้วยชื่อของมันเช่นกัน โดย <code>◌</code> ใช้แทนตำแหน่งของอินพุต ดังนั้นเครื่องหมายบวกจึงเขียนเป็น <code>◌+◌</code></p>
+
+<h2>การเลือกค่าด้วย cond</h2>
+
+<p><code>cond test a b</code> คืนค่า <code>a</code> ถ้าเงื่อนไขทดสอบเป็นจริง และคืน <code>b</code> ถ้าเป็นเท็จ นี่คือ “if” ของ AnTT ระวังลำดับให้ดี: <strong>เงื่อนไข, กรณีจริง, กรณีเท็จ</strong></p>
+
+<h2>คำว่า abbrev และ pub</h2>
+
+<ul>
+<li><code>pub</code> ทำให้ชื่อนี้มองเห็นได้จากภายนอกไฟล์ ถ้าไม่มี สัญญาของคุณจะเรียกใช้มันไม่ได้</li>
+<li><code>abbrev</code> ยอมให้บทพิสูจน์เปิดเข้าไปดูข้างในนิยามได้ ถ้าไม่มี <code>larger</code> จะกลายเป็นกล่องปิดที่บทพิสูจน์รู้แค่ว่ามีอยู่จริงแต่ไม่รู้รายละเอียดข้างใน</li>
+</ul>
+
+<p>สำหรับสเปกที่สัญญาจะนำไปใช้ ให้เริ่มต้นด้วย <code>abbrev pub</code> เสมอ</p>
+
+<exercise>
+<h2>แบบฝึกหัด: เขียนแบบตรงกันข้าม</h2>
+
+<p>เขียนสเปก <code>smaller</code> พร้อมทั้งสัญญาและเนื้อหาของฟังก์ชัน <code>min</code> ที่คืนค่าตัวเลขที่น้อยกว่าจาก <code>u8</code> สองจำนวน</p>
+
+<hint>
+<p>คัดลอก <code>larger</code> มาแล้วลองคิดว่าคุณอยากได้ตัวไหนเมื่อ <code>x</code> น้อยกว่า <code>y</code></p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>คุณจะได้พิสูจน์ฟังก์ชันนี้ใน<a href="#prove-min">ส่วนที่ 6</a></p>
+</solution>
+</exercise>
+
+<quiz>
+<question>บทพิสูจน์ของฟังก์ชันคุณติดอยู่ และเป้าหมายที่ยังเปิดอยู่ยังคงแสดง <code>specs.larger x y</code> นิยามของคุณขึ้นต้นด้วย <code>pub larger : …</code> วิธีแก้ที่น่าจะใช่คืออะไร?</question>
+<right>เขียนเป็น <code>abbrev pub larger</code> เพื่อให้บทพิสูจน์มองเห็นข้างในได้</right>
+<wrong>อิมพอร์ต <code>larger</code> ด้วยชื่อไว้ด้านบนของไฟล์บทพิสูจน์</wrong>
+<wrong>ลบ <code>pub</code> ออก เพื่อให้ใช้ได้เฉพาะในเครตนี้</wrong>
+<why>นิยามธรรมดาจะถูกปิดไว้ เมื่อใส่ <code>abbrev</code> เครื่องมือจึงจะแทนที่ <code>larger x y</code> ด้วยความหมายจริงของมันได้</why>
+</quiz>

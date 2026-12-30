@@ -1,0 +1,65 @@
+<p class="goal">znaleźć przyczynę błędu na podstawie jego pierwszych wierszy.</p>
+
+<p>Zobaczysz wiele błędów. Zdarza się to każdemu. Dobra wiadomość jest taka, że komunikaty Rattle są przyjazne, gdy tylko poznasz ich układ.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Czytaj je w tej kolejności:</p>
+
+<ol>
+<li><strong>Pierwszy wiersz</strong> mówi, co jest nie tak.</li>
+<li><strong>Strzałka</strong> mówi gdzie: plik, wiersz, kolumna.</li>
+<li><strong>Uwaga (note)</strong> wskazuje drugie istotne miejsce. Ta funkcja pożycza na zewnątrz własną zmienną, która znika po zakończeniu funkcji.</li>
+</ol>
+
+<h2>Dwa błędy, na które trafiają początkujący</h2>
+
+<p>Ten pojawia się, gdy zapiszesz kontrakt w pliku <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>A ten przy łączeniu porównań w łańcuch, jak w matematyce:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Oba mówią, co trzeba zrobić — albo są tego bardzo bliskie. <strong>Zawsze przeczytaj pierwsze zdanie do końca,</strong> zanim cokolwiek zmienisz.</p>
+
+<h2>Błędy po stronie dowodów</h2>
+
+<p>Błędy w kontraktach i dowodach pochodzą z AnTT i wyglądają inaczej. Kilka wskazówek:</p>
+
+<ul>
+<li>Najpierw napraw błąd <strong><code>Parse</code></strong>. Zasłania on wszystkie pozostałe błędy w tym pliku.</li>
+<li><strong><code>Scope</code></strong> oznacza, że nazwa nie jest znana. W niemal każdym przypadku brakuje importu.</li>
+<li><strong><code>unsolved ?k</code></strong> oznacza, że AnTT nie potrafiło czegoś odgadnąć. Zapisz to wprost.</li>
+</ul>
+
+<quiz>
+<question>Twój plik ma jeden błąd <code>Parse</code>, a spodziewasz się również innych. Co robisz?</question>
+<wrong>Najpierw naprawiasz pozostałe, bo są ważniejsze.</wrong>
+<right>Naprawiasz błąd <code>Parse</code> i kompilujesz ponownie.</right>
+<wrong>Usuwasz plik.</wrong>
+<why>AnTT nie potrafi czytać dalej po takim błędzie, więc pozostałe błędy pojawią się dopiero po jego naprawieniu.</why>
+</quiz>

@@ -1,0 +1,58 @@
+<p class="goal">chọn đúng nhãn cho cách một hàm có thể kết thúc.</p>
+
+<p><code>ensures</code> nói về một hàm khi nó trả về. Nhưng liệu nó có trả về không? Đó là lý do có các nhãn phía trên một hàm.</p>
+
+<table>
+<tr><th>Bạn viết</th><th>Hàm đó…</th></tr>
+<tr><td>không viết gì</td><td>có thể panic và có thể chạy mãi mãi. Nó vẫn an toàn bộ nhớ.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>không panic. Nó có thể chạy mãi mãi.</td></tr>
+<tr><td><code>#[total]</code></td><td>không panic và chắc chắn kết thúc.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>có thể in ra màn hình, đọc tệp hoặc thoát chương trình.</td></tr>
+</table>
+
+<p><code>#[total]</code> đi cùng một mệnh đề <code>ensures</code> tốt là lời hứa mạnh nhất: <em>hàm sẽ quay về, với đúng đáp án.</em></p>
+
+<h2>Đặt cho toàn bộ crate</h2>
+
+<p>Đặt <code>#![total]</code> ở đầu tệp mã chính của crate, tức <code>src/main.rt</code> cho một chương trình và <code>src/lib.rt</code> cho một thư viện. Hãy chú ý dấu <code>!</code> thêm vào. Từ giờ mọi hàm đều phải là total. Khi đó, đặt <code>#[partial]</code> ở trên một hàm cụ thể sẽ miễn cho hàm đó.</p>
+
+<h2>Vì sao một hàm total không thể in ra màn hình?</h2>
+
+<p>Việc in yêu cầu hệ điều hành làm một việc gì đó, và hệ điều hành có thể bắt chương trình phải chờ, thậm chí mãi mãi. Vì vậy Rattle không thể hứa rằng nó sẽ kết thúc. Mã total không thực hiện đầu vào hay đầu ra.</p>
+
+<p>Và <code>println!</code> cần có <code>#[unconfined]</code>. Một hàm <code>main</code> mang nhãn đó có thể làm bất cứ điều gì, nên nó cũng không thể hứa gì cả. Cách giải quyết thông thường là tách chương trình làm hai phần:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>Phần quan trọng có hợp đồng. Phần in ra màn hình thì mỏng và đủ đơn giản để kiểm tra bằng mắt thường.</p>
+
+<aside class="note">
+<p class="lead">Tràn ngăn xếp</p>
+<p>Ngay cả một hàm total cũng có thể dừng lại vì ngăn xếp hoặc bộ nhớ đã đầy. (<strong>Ngăn xếp</strong> là vùng nhớ dành cho các lời gọi hàm đang còn chạy. Quá nhiều lời gọi lồng vào nhau sẽ làm đầy nó.) Không hợp đồng nào có thể loại trừ việc đầy ngăn xếp.</p>
+</aside>
+
+<quiz>
+<question>Một hàm có nhãn <code>#[never_panics]</code> và một <code>ensures</code> mạnh, nhưng vòng lặp của nó không bao giờ kết thúc. Nó có vượt qua được không?</question>
+<wrong>Không. <code>ensures</code> có nghĩa là hàm phải trả về.</wrong>
+<wrong>Không. Vòng lặp vô tận luôn bị từ chối.</wrong>
+<right>Có. Chẳng có gì hứa rằng nó sẽ kết thúc.</right>
+<why><code>ensures</code> chỉ có hiệu lực nếu hàm trả về. Hãy dùng <code>#[total]</code> nếu bạn muốn chứng minh rằng nó sẽ kết thúc.</why>
+
+<question>Vì sao một hàm <code>#[total]</code> không thể đọc tệp?</question>
+<wrong>Tệp có thể chứa dữ liệu xấu hoặc bị hỏng.</wrong>
+<right>Hệ điều hành có thể không bao giờ phản hồi.</right>
+<wrong>Rattle không có thư viện để đọc tệp.</wrong>
+<why>Một lời gọi hệ thống có thể chờ mãi mãi, nên không ai có thể chứng minh được hàm sẽ kết thúc.</why>
+</quiz>

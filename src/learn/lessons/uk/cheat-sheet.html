@@ -1,0 +1,86 @@
+<p class="goal">знайти будь-який фрагмент синтаксису за кілька секунд.</p>
+
+<p>Це коротка версія. Є також <a href="page:cheatsheet">більша шпаргалка</a> на окремій сторінці, де можна шукати, друкувати й завантажувати.</p>
+
+<h2>Умови й позначки</h2>
+
+<table>
+<tr><th>Запис</th><th>Значення</th></tr>
+<tr><td><code>requires { P }</code></td><td>Ті, хто викликає функцію, мають довести <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> виконується, якщо функція повертається</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>Те саме, але з назвою</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Не панікує</td></tr>
+<tr><td><code>#[total]</code></td><td>Не панікує й завершується</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Може друкувати, виконувати будь-яке введення й виведення та завершувати процес</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Може панікувати, лише якщо <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Гарантовано завершується, якщо <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Кожна функція в крейті є тотальною</td></tr>
+<tr><td><code>#[partial]</code></td><td>Окрім цієї</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Довести <code>P</code> тут і використати далі</td></tr>
+<tr><td><code>ghost name: { P }</code> у структурі</td><td>Інваріант типу</td></tr>
+</table>
+
+<h2>Імена в контракті</h2>
+
+<table>
+<tr><th>Запис</th><th>Значення</th></tr>
+<tr><td><code>result</code></td><td>Те, що повертає функція</td></tr>
+<tr><td><code>x.now</code></td><td>Те, на що вказує <code>&amp;</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Те, на що вказує <code>&amp;mut</code>, до і після</td></tr>
+<tr><td><code>specs.f</code></td><td>Твоє означення <code>f</code> із <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Твоя константа <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>Довжина списку</td></tr>
+<tr><td><code>pos 5</code></td><td>Знакове число 5</td></tr>
+</table>
+
+<h2>Символи для копіювання</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Файл специфікації</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Файл доведень для початку</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Інваріант</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Команди</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Перш ніж вважати роботу завершеною</h2>
+
+<ol>
+<li>Кожен вид результату має умову.</li>
+<li>Усе, що може змінитися, описано.</li>
+<li><code>#[total]</code>, якщо функція має завершитися.</li>
+<li>Жодне <code>requires</code> не є нездійсненним.</li>
+<li><code>bazel build</code> завершується з кодом 0.</li>
+<li>Зламаний код спричиняє помилку збірки.</li>
+</ol>

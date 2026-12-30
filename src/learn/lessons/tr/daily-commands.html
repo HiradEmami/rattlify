@@ -1,0 +1,43 @@
+<p class="goal">Yapacağın iş için doğru komutu seç.</p>
+
+<p>Tam bir derleme her düzenlemeden sonra tüm sandığı baştan kanıtlar. Çalışırken bu çok yavaştır, bu yüzden daha hafif komutlar vardır.</p>
+
+<p>Tabloda <code>PACKAGE</code> sandığın klasörü, <code>NAME</code> ise Bazel dosyasındaki adıdır. Yani geçen dersteki sandık için ilk komut <code>bazel run //hello:hello.dev</code> olur. Bunu <code>MODULE.bazel</code> dosyasının bulunduğu klasörde çalıştır.</p>
+
+<table>
+<tr><th>Komut</th><th>Ne yapar</th><th>Neye söz verir</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Yalnızca değiştirdiğin kısmı yeniden denetler ve açık hedefleri gösterir</td><td>Kesin bir şey değil</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>Aynısı, ama yalnızca adı <code>PREFIX</code> ile başlayan fonksiyonlar için</td><td>Kesin bir şey değil</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Her şeyi kanıtlar</td><td><strong>Gerçek cevap</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td><code>#[test]</code> fonksiyonlarını denetler</td><td>Kesin bir şey değil</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Tüm kanıtları atlar ve Bazel olmadan çalışır</td><td>Hiçbir şeye</td></tr>
+</table>
+
+<p>İyi bir çalışma ritmi şöyledir:</p>
+
+<ol>
+<li>Düzenle, sonra <code>.dev</code> çalıştır. Hiç açık hedef göstermeyene kadar tekrarla.</li>
+<li><code>bazel build</code> çalıştır. Ancak şimdi kanıtlanmıştır.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Kanıtsız derlemeler gerçekten güvensizdir</p>
+<p>Sıradan Rust’ta güvenli kod her derlemede güvenli kalır. Rattle farklıdır. Düz Rattle’da çalışma zamanında taşma veya hatalı indeks denetimi <em>yoktur</em>, çünkü bunları kanıtların dışlaması beklenir. Bu yüzden kanıtları atlarsan içinde <code>unsafe</code> olmayan kod bile belleği bozabilir.</p>
+</aside>
+
+<h2>Bazel dosyasındaki ayarlar</h2>
+
+<table>
+<tr><th>Şunu yazarsın</th><th>Şunu alırsın</th></tr>
+<tr><td><code>o3 = True</code></td><td>Eniyilenmiş bir program</td></tr>
+<tr><td><code>proved = False</code></td><td>Bu sandık ve kullandığı sandıklar için kanıt yok. Doğrulanmış bir sandık buna bağımlı olamaz.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Listelediğin aksiyomları kullanma izni. <a href="#axioms-and-ffi">Ayrıntılar ileride</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> hiç açık hedef göstermiyor. İşin bitti mi?</question>
+<wrong>Evet, sandık doğrulandı.</wrong>
+<right>Hayır, gerçek cevabı almak için <code>bazel build</code> çalıştır.</right>
+<wrong>Hayır, önce programı <code>--unproved</code> ile çalıştırman gerekir.</wrong>
+<why><code>.dev</code> hız içindir. Kesin hüküm vermediğini kendisi de söyler. Normal derleme her şeyi denetler.</why>
+</quiz>

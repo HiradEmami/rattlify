@@ -1,0 +1,72 @@
+<p class="goal">die Invariante für beide Schleifen finden.</p>
+
+<p>Schau dir die beiden Schleifen an und probier es zuerst selbst.</p>
+
+<exercise>
+<h2>Übung: Finde sie in eigenen Worten</h2>
+
+<ol>
+<li>Was kannst du in <code>small</code> über <code>kept</code> sagen, während die Schleife läuft?</li>
+<li>Was weißt du in <code>find</code> über die Positionen vor <code>i</code>?</li>
+<li>Was schrumpft in <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Denk bei der ersten Frage an das Münzglas: das, was du bisher hast, zusammen mit dem, was noch kommt.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, gefolgt von den Zahlen unter der Grenze im Rest der Liste, ergibt die vollständige Antwort.</li>
+<li>Keine davon enthält den gesuchten Wert.</li>
+<li>Die Anzahl der übrigen Positionen: die Länge minus <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Jetzt in AnTT. Vergleiche jede Zeile mit deinen eigenen Worten:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> steht für den langen Importblock.)</p>
+
+<h2>Prüfe die erste von Hand</h2>
+
+<p>Nimm die Liste 7, 2, 9, 4 mit der Grenze 5. Die vollständige Antwort ist <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Moment</th><th><code>kept</code></th><th>Unter 5 im Rest</th><th>Zusammen</th></tr>
+<tr><td>Start</td><td>leer</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Nach 7</td><td>leer</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Nach 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Nach 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Nach 4</td><td>2, 4</td><td>leer</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Die letzte Spalte ändert sich nie, also gilt die Invariante in jedem Durchlauf. Und am Ende ist <code>kept</code> die Antwort.</p>
+
+<quiz>
+<question>Warum hat <code>small</code> kein Maß?</question>
+<right>Es ist eine <code>for</code>-Schleife über eine Liste, und die endet von selbst.</right>
+<wrong>Es ist nicht <code>#[total]</code>, also fragt niemand, ob sie endet.</wrong>
+<wrong>Es gibt ein <code>Vec</code> zurück, und eine Funktion, die ein <code>Vec</code> zurückgibt, endet immer.</wrong>
+<why>Eine <code>for</code>-Schleife braucht meistens kein Maß. Eine <code>while</code>-Schleife in einer totalen Funktion braucht immer eines.</why>
+</quiz>

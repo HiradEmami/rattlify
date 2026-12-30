@@ -1,0 +1,63 @@
+<p class="goal">نام والی شقیں، پینک کی شرائط اور گھوسٹ پیرامیٹرز پڑھ سکیں۔</p>
+
+<p>اب آپ بنیادی شقیں جانتے ہیں۔ یہ چند مزید شقیں معاہدوں کو پڑھنا اور ثابت کرنا آسان بناتی ہیں۔ یہ سب <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">ایک ہی ٹیسٹ کریٹ</a> سے لی گئی ہیں۔</p>
+
+<h2>شقوں کو نام دیں</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>، <code>sum</code> اور <code>ordered</code> محض نام ہیں۔ آپ کئی شقیں رکھ سکتے ہیں، اور ان سب کا درست ہونا ضروری ہے۔ ثبوت میں پھر آپ کسی حقیقت کو اس کے نام سے مانگ سکتے ہیں۔ <code>result.0</code> اور <code>result.1</code> جوڑے کے دو حصے ہیں۔</p>
+
+<h2>بتائیں کہ یہ کب پینک کر سکتا ہے، اور کب ختم ہوتا ہے</h2>
+
+<p><code>#[total]</code> کا مطلب ہے «یہ ہمیشہ ختم ہوتا ہے اور کبھی پینک نہیں کرتا»۔ بعض اوقات یہ بات صرف کچھ اِن پُٹس کے لیے درست ہوتی ہے۔ <code>total_if</code> بتاتا ہے کہ اس کا ختم ہونا کب یقینی ہے۔ <code>panics_only_if</code> بتاتا ہے کہ یہ کب پینک کر سکتا ہے:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p>اگر <code>forever</code> غلط (false) ہو تو <code>wait</code> کا ختم ہونا یقینی ہے۔ علامت <code>⊥</code> کا مطلب «کبھی درست نہیں» ہے، اس لیے یہ کبھی پینک نہیں کرتا۔ <code>checked</code> صرف 0 پر پینک کر سکتا ہے۔</p>
+
+<h2>گھوسٹ پیرامیٹرز</h2>
+
+<p><strong>گھوسٹ</strong> (ghost) ایک ایسی قدر ہے جو صرف ثبوتوں میں موجود ہوتی ہے۔ چلتے ہوئے پروگرام میں یہ نہیں ہوتی۔</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>«کوئی بھی عدد <code>limit</code> چن لیں۔ اگر آپ کی قدر اس سے کم ہے تو نتیجہ بھی اس سے کم ہوگا۔» بلانے والا اپنے ثبوت میں <code>limit</code> چنتا ہے، اور پروگرام کو اس کی کوئی قیمت نہیں چکانی پڑتی۔</p>
+
+<quiz>
+<question><code>checked(5)</code> کی کال کے بارے میں آپ کیا کہہ سکتے ہیں؟</question>
+<right>یہ پینک نہیں کرتا۔</right>
+<wrong>یہ پینک کر سکتا ہے، کیونکہ فنکشن میں <code>assert!</code> ہے۔</wrong>
+<wrong>یہ 5 واپس کرتا ہے۔</wrong>
+<why>یہ صرف تب پینک کرتا ہے جب <code>n</code> صفر ہو۔ مگر دوبارہ دیکھیں: یہاں کوئی <code>ensures</code> نہیں ہے، اس لیے بلانے والے کو نتیجے کا بھی پتا نہیں چلتا، اگرچہ جسم صاف طور پر 4 دیتا ہے۔</why>
+</quiz>

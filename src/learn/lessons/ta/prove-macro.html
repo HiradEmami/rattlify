@@ -1,0 +1,45 @@
+<p class="goal">ஒரு செயற்கூறின் நடுவில் பயனுள்ள ஓர் உண்மையைச் சேர்.</p>
+
+<p>சில நேரங்களில் பல இலக்குகளுக்கு அதே சிறிய உண்மை தேவைப்படும். அதை <code>prove!</code> கொண்டு உடலுக்குள் எழுது. இது தொகுப்பியின் சோதனைகளிலிருந்து எடுக்கப்பட்டது:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>இது <code>prove</code> என்ற இலக்கைச் சேர்க்கிறது. அது நிரூபிக்கப்பட்டதும், பிந்தைய எல்லா இலக்குகளும் அதை <code>known.prove</code> எனப் பயன்படுத்தலாம். இங்கே கூட்டுத்தொகை <code>u8</code>-இல் பொருந்தும் என்பதை <code>+</code> அறிய வேண்டும்; இது துல்லியமாக அதையே சொல்கிறது:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li><code>prove</code> இலக்கு எளிய எண்கணிதம், எனவே <code>omega</code> அதைச் செய்துவிடும். 255-இன் பாதி 127, மற்றும் 127 + 127 என்பது 254.</li>
+<li>அப்போது «இந்தக் கூட்டல் மிகைவழியாது» என்ற <code>overflow_add-result</code> இலக்கு, நம்மிடம் உள்ள அதே உண்மையே.</li>
+</ul>
+
+<p><code>prove!</code> ஒருபோதும் இயங்காது. இது ஒப்பந்தத்தின் பகுதியும் அல்ல, எனவே அழைப்பாளர்கள் இதைப் பார்க்க மாட்டார்கள். மீண்டும் சுட்டிக்காட்ட விரும்பும் ஒரு கணக்கீட்டு வரி போல, இது நிரூபணத்திற்கான குறிப்பு.</p>
+
+<exercise>
+<h2>பயிற்சி: இந்தச் செயற்கூறு சரியானதா?</h2>
+
+<p><code>average</code> பாதுகாப்பானது என நிரூபிக்கப்பட்டுள்ளது, அது ஒருபோதும் மிகைவழியாது. <code>average(3, 5)</code> மற்றும் <code>average(1, 1)</code> ஆகியவற்றைக் கையால் கணக்கிடு. நீ என்ன கவனிக்கிறாய்?</p>
+
+<solution>
+<p><code>average(3, 5)</code> என்பது <code>1 + 2 = 3</code>, ஆனால் சராசரி 4. <code>average(1, 1)</code> என்பது <code>0 + 0 = 0</code>, ஆனால் சராசரி 1.</p>
+
+<p>முதலில் வகுப்பது அரைகளைத் தொலைத்துவிடுகிறது. செயற்கூறுக்கு ஒப்பந்தம் இல்லாததால் நிரூபணம் தேறிவிட்டது. அது <em>பாதுகாப்பானது</em> என்பது மட்டுமே காட்டப்பட்டது. <a href="#average-practice">பயிற்சி: சரியான சராசரி</a> பாடத்தில் இதை நீ சரிசெய்வாய்.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>ஒரு <code>prove!</code>-இலிருந்து வரும் உண்மையை யார் பயன்படுத்தலாம்?</question>
+<right>அதே செயற்கூறில் உள்ள பிந்தைய இலக்குகள்</right>
+<wrong>செயற்கூறை அழைக்கும் ஒவ்வொருவரும்</wrong>
+<wrong>அதே கிரேட்டில் உள்ள ஒவ்வொரு செயற்கூறும்</wrong>
+<why>உன் அழைப்பாளர்களுக்கு ஏதாவது சொல்ல வேண்டுமென்றால், அதை <code>ensures</code>-இல் போடு.</why>
+</quiz>

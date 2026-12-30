@@ -1,0 +1,46 @@
+<p class="goal"><code>omega</code>، <code>grind</code>، <code>refl</code> اور ان کے ساتھیوں میں سے انتخاب کر سکیں۔</p>
+
+<p>حکمتِ عملی ایک ایسا اوزار ہے جو ثبوت تلاش کرتا ہے۔ ان حکمتِ عملیوں کو جاننا ضروری ہے:</p>
+
+<table>
+<tr><th>حکمتِ عملی</th><th>کس کام میں ماہر</th><th>ہدف کی مثال</th></tr>
+<tr><td><code>refl</code></td><td>وہ چیزیں جو حساب لگانے پر ایک جیسی بن جائیں</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>جمع، تفریق، موازنے، کسی مقرر عدد سے ضرب</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>حساب کتاب کے ساتھ مساواتیں، صورتیں اور ذیلی قضیے</td><td>کوڈ کے بارے میں زیادہ تر اہداف</td></tr>
+<tr><td><code>grind_qf</code></td><td>شاخوں والا کوڈ۔ یہ خود کوئی ذیلی قضیہ نہیں ڈھونڈتا، اس لیے اسے ذیلی قضیے ان کے اِن پُٹس بھر کر دیں۔</td><td>اوپر والا <code>max</code></td></tr>
+<tr><td><code>rw lemma</code></td><td>مساوات کی ایک طرف کو دوسری طرف سے بدلنا</td><td>ایک معلوم قدم</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>یہی کام بار بار کرنا</td><td>لمبے جملے کو صاف ستھرا کرنا</td></tr>
+</table>
+
+<p><code>refl</code> ان میں مختلف ہے: یہ کوئی حکمتِ عملی نہیں، اور کچھ تلاش نہیں کرتا۔ یہ AnTT کی لائبریری کا ایک تیار ثبوت ہے جو کہتا ہے «دونوں اطراف ایک ہی چیز ہیں»۔ ثبوت کی فائل اسے <code>from std.Path use refl</code> کے ذریعے امپورٹ کرتی ہے۔</p>
+
+<p>انہیں اس ترتیب سے آزمائیں: اگر صرف حساب کتاب ہو تو <code>omega</code>، پھر <code>grind</code>۔ اس کے بعد خود سوچیں۔</p>
+
+<h2>انہیں حقائق دینا</h2>
+
+<p>حکمتِ عملی قوسین میں اضافی حقائق کی فہرست لے سکتی ہے:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>یہ سطر درختوں (trees) کے بارے میں ایک ثبوت سے لی گئی ہے۔ یہ دکھاتی ہے کہ ایک درخت اور اس کے آئینے کے عکس کا حجم یکساں ہوتا ہے۔ <code>l</code> اور <code>r</code> درخت کا بایاں اور دایاں حصہ ہیں، اور <code>size-mirror l</code> و <code>size-mirror r</code> انہی چھوٹے حصوں کے لیے وہی حقیقت ہیں۔ <code>omega</code> دونوں حقائق لیتا ہے اور ان کے ساتھ حساب کتاب کر لیتا ہے۔</p>
+
+<h2>حکمتِ عملیاں خود عبارات ہیں</h2>
+
+<p>Lean میں لفظ <code>by</code> ثبوت کی اسکرپٹ شروع کرتا ہے۔ AnTT میں کوئی اسکرپٹ نہیں ہوتی۔ حکمتِ عملی عین وہیں لکھی جاتی ہے جہاں ثبوت درکار ہو، کسی بھی قدر کی طرح۔ یہ مثال ایک ساتھ تین چیزیں بھرتی ہے، ایک عدد اور دو ثبوت:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>یہ کہتی ہے: «اگر <code>b</code>، <code>a</code> سے کم از کم 2 زیادہ ہو تو ان کے درمیان ایک عدد <code>m</code> موجود ہے۔» ثبوت وہ عدد <code>a + 1</code> دے دیتا ہے، اور دونوں اطراف دکھانے کا کام <code>omega</code> پر چھوڑ دیتا ہے۔</p>
+
+<quiz>
+<question>آپ <code>x ≤ 10 → 2 * x ≤ 20</code> کے لیے سب سے پہلے کون سی حکمتِ عملی آزمائیں گے؟</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>یہ صرف ایک موازنہ اور کسی عدد کو مقرر عدد سے ضرب دینا ہے، اور <code>omega</code> بالکل اسی کے لیے ہے۔</why>
+</quiz>

@@ -1,0 +1,39 @@
+<p class="goal">avere un compilatore funzionante in <code>build/rattle</code>.</p>
+
+<p>Per prima cosa scarica il repository:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Sì, <code>rattle</code> due volte. Il repository ha tre parti: <code>rattle/</code> è il linguaggio, <code>antt/</code> è l’assistente alla dimostrazione e <code>x86-model/</code> descrive il processore.</p>
+
+<aside class="note">
+<p class="lead">Non hai tempo per la compilazione?</p>
+<p>Il compilatore che ha verificato il codice di questo corso è pronto da scaricare: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">il compilatore Rattle per x86-64 Linux</a>. È il codice sorgente invariato di Anthropic, compilato da Rattlify e non da Anthropic. Appartiene a un singolo commit di Rattle, e la sua pagina riporta i comandi per ottenere quel commit e mettere il compilatore in <code>build/rattle</code>. Dopo quelli, puoi saltare il resto di questa lezione.</p>
+</aside>
+
+<p>Ora esegui queste due righe da quella cartella interna:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Poi lascialo lavorare per qualche ora. <strong>Può restare silenzioso per un’ora ed essere comunque tutto a posto.</strong> Stampa anche una nota secondo cui alcune funzioni non vengono compilate, che è innocua.</p>
+
+<p>Quando ha finito, il compilatore si trova in <code>build/rattle</code>.</p>
+
+<h2>Se qualcosa va storto</h2>
+
+<ul>
+<li><strong>Si ferma con un errore di memoria esaurita.</strong> La compilazione richiede 32 GB. Chiudi gli altri programmi oppure usa una macchina più grande.</li>
+<li><strong>Non trova uno strumento.</strong> Verifica che <code>gcc</code>, <code>bazel</code> e <code>rustup</code> funzionino nello stesso terminale.</li>
+<li><strong>Hai modificato il codice del compilatore stesso.</strong> Esegui <code>./bootstrap.sh build/rattle</code>. Parte dal compilatore che hai già e impiega circa 45 minuti.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Vuoi provare solo le dimostrazioni?</p>
+<p>AnTT funziona anche senza il resto. Si compila in circa 15 minuti con <code>cargo build --release -p antt</code> nella cartella <code>antt</code>, e richiede circa 9 GB di memoria. Le sezioni 5 e 8 hanno esercizi che richiedono solo AnTT.</p>
+</aside>

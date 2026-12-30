@@ -1,0 +1,54 @@
+<p class="goal">นำโค้ด สเปก และบทพิสูจน์มารวมกันเป็นเครตที่สมบูรณ์ได้</p>
+
+<p>คุณมีองค์ประกอบครบทั้งหมดสำหรับเครตที่ผ่านการยืนยันแล้ว ใน<a href="#first-spec">ส่วนที่ 5</a> คุณเขียนสเปก สัญญา และเนื้อหาของฟังก์ชัน <code>min</code> ไปแล้ว</p>
+
+<exercise>
+<h2>แบบฝึกหัด: เขียนไฟล์ที่ยังขาดอยู่</h2>
+
+<p>เครตนี้ชื่อ <code>least</code> ให้เขียนไฟล์ Bazel และไฟล์บทพิสูจน์ของมัน โดยเขียนบทพิสูจน์สองแบบ: แบบแรกใช้กลยุทธ์พิสูจน์เริ่มต้น และแบบที่สองเขียนด้วยมือเหมือนบทพิสูจน์ของ <code>max</code></p>
+
+<hint>
+<p>สำหรับการพิสูจน์ด้วยมือ ให้เริ่มจากบทพิสูจน์ของ <code>max</code> ในบท <a href="#goals-and-answers">เป้าหมาย ข้อเท็จจริง และคำตอบ</a> มีชื่อไหนบ้างที่ต้องเปลี่ยน?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>หากใช้กลยุทธ์พิสูจน์เริ่มต้น ไฟล์บทพิสูจน์จะมีแค่บรรทัดเดียว:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>หากเขียนด้วยมือ ให้เปลี่ยนชื่อเครตและชื่อฟังก์ชัน ส่วนที่เหลือคงเดิมเหมือนของ <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>ทีนี้ลองทำให้มันพังดู</h2>
+
+<p>ถ้าคุณติดตั้ง Rattle ไว้แล้ว ให้ลองทำขั้นตอนนี้ด้วย เปลี่ยนเนื้อหาฟังก์ชันเป็น <code>if x &lt; y { y } else { x }</code> แล้วรัน <code>.dev</code> อีกรอบ เป้าหมาย <code>returns</code> ควรจะยังคงเปิดอยู่ เพราะตอนนี้โค้ดคืนตัวเลขที่มากกว่าออกมาแทน</p>
+
+<p><strong>ทำแบบนี้กับทุกบทพิสูจน์ที่คุณเขียน</strong> การได้เห็นบทพิสูจน์ไม่ผ่านเมื่อโค้ดผิดคือวิธีที่ทำให้คุณมั่นใจว่าบทพิสูจน์นั้นมีความหมายจริง</p>
+
+<quiz>
+<question>คุณสลับแขนงทั้งสองของ <code>min</code> แล้ว แต่เครตก็ยังบิลด์ผ่าน นั่นบอกอะไรคุณ?</question>
+<wrong>กลยุทธ์พิสูจน์ฉลาดพอที่จะพิสูจน์ได้ทั้งสองเวอร์ชัน</wrong>
+<right>สัญญาอ่อนเกินไป หรือไม่ได้พูดอย่างที่คุณคิด</right>
+<wrong>ไม่บอกอะไรเลย เพราะ <code>min</code> สมมาตรกับอินพุตทั้งสองตัว</wrong>
+<why>สัญญาที่ยอมรับทั้งโค้ดที่ถูกและโค้ดที่ผิดไม่ได้ระบุสิ่งที่คุณต้องการจริง</why>
+</quiz>

@@ -1,0 +1,39 @@
+<p class="goal">tambua wakati unapoacha sehemu rahisi ya Rattle.</p>
+
+<p>Wakati mwingine msimbo unahitaji <strong>kiashiria ghafi (raw pointer)</strong>, ambacho ni anwani tupu ya kumbukumbu. Kikusanyaji hakiwezi kufuatilia hivyo, kwa hivyo katika Rust unaweka alama <code>unsafe</code> kwenye msimbo na kuahidi kuwa mwangalifu.</p>
+
+<p>Katika Rattle, msimbo wa <code>unsafe</code> lazima <em>uthibitishwe</em> kuwa salama pia. Programu hii ndogo inaandika kupitia kiashiria kimoja na kusoma kupitia kingine:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Uthibitisho unafanywa <strong>kwa mkono</strong>, katika mtindo unaoitwa <em>mantiki ya utenganishaji (separation logic)</em>. Ishara yake kuu ni <code>∗</code>, inayosema "na hivi ni vipande tofauti vya kumbukumbu". Uthibitisho hupitia msimbo hatua kwa hatua na kufuatilia ni kipande kipi ni cha nani. Kwa programu ndogo iliyo hapo juu, tayari inachukua hatua 14.</p>
+
+<p>Hiyo ni kazi nyingi zaidi kuliko kila kitu katika kozi hii kufikia sasa. Kwa sasa, baadhi ya msimbo salama unahitaji uthibitisho wa mkono pia, kama vile kusubiri uzi katika kitendakazi kinachopaswa kumalizika.</p>
+
+<h2>Cha kufanya</h2>
+
+<ul>
+<li>Epuka viashiria ghafi ikiwa unaweza. Nafasi katika orodha, au kugawanya kipande (slice) katika sehemu mbili, mara nyingi zinatosha.</li>
+<li>Ikiwa unavihitaji, viweke katika kreti moja ndogo yenye mkataba ulio wazi, na uitumie hiyo kutoka kwingineko kote.</li>
+<li>Utakapokuwa tayari, soma <a href="repo:rattle/docs/BY_HAND.md">Uthibitisho wa mkono</a>.</li>
+</ul>
+
+<quiz>
+<question><code>unsafe</code> inamaanisha nini katika programu ya Rattle iliyothibitishwa?</question>
+<wrong>Ujenzi unaruka sehemu hii, kwa hivyo hakuna aliyeikagua. Unapaswa kuijaribu kwa makini.</wrong>
+<wrong>Sehemu hii inaweza kuanguka, na sehemu iliyobaki ya programu imelindwa dhidi yake.</wrong>
+<right>Kanuni za kawaida za kikusanyaji hazitoshi hapa, kwa hivyo inahitaji uthibitisho wake yenyewe wa usalama.</right>
+<why>Katika Rust, kikusanyaji kinakuamini kuhusu sehemu ya <code>unsafe</code>. Katika Rattle, sehemu hiyo inahitaji uthibitisho pia. Kwa hivyo <code>unsafe</code> inabadilisha tu jinsi usalama unavyoonyeshwa.</why>
+</quiz>

@@ -1,0 +1,55 @@
+<p class="goal">zużyć wartość liniową i zrozumieć, co robi destruktor.</p>
+
+<p>Jak w poprawny sposób pozbyć się wartości liniowej? Rozłożyć ją na części. Wzorzec wymieniający <strong>wszystkie</strong> jej pola zużywa ją do końca:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Funkcja <code>main</code> zwracająca <code>u8</code> przekazuje tę liczbę systemowi operacyjnemu jako kod zakończenia. Wiersz <code>let Ticket(number) = …</code> otwiera bilet i wyjmuje z niego numer. Bilet znika w uporządkowany sposób.</p>
+
+<p>Spójrz na następny wiersz. <code>ring</code> to kontener, który może przechowywać elementy liniowe. Nie możesz o nim po prostu zapomnieć, ponieważ w środku wciąż mogą być bilety. Ma więc metodę kończącą jego życie, a ta metoda wymaga dowodu, że kontener jest pusty:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destruktory</h2>
+
+<p>Typ może mieć kod wykonywany w chwili usuwania wartości. Nazywa się go destruktorem:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Po jego wykonaniu kompilator usuwa każde pole. Dlatego typ z polem liniowym nie może mieć destruktora.</p>
+
+<aside class="note">
+<p class="lead">Liniowość nie gwarantuje braku wycieków</p>
+<p>Bezpieczny kod wciąż może zaparkować wartość tam, gdzie nikt nie zagląda — na przykład w zmiennej <code>static</code>, która żyje tak długo jak program. Typy liniowe wyłapują pomyłki, ale nie dowodzą, że każdy bilet zostanie oddany.</p>
+</aside>
+
+<h2>Panika niczego nie sprząta</h2>
+
+<p>W Ruście panika zazwyczaj uruchamia po drodze destruktory. W Rattle panika natychmiast kończy proces i żaden destruktor się nie uruchamia. Nie polegaj na destruktorze w przypadku czegoś, co musi się wydarzyć.</p>
+
+<quiz>
+<question>Dlaczego <code>destroy_empty</code> ma klauzulę <code>requires</code>?</question>
+<right>Elementy, które wciąż są w środku, zostałyby utracone, a mogą być liniowe.</right>
+<wrong>Pustą listę zwalnia się szybciej, a metoda musi być szybka.</wrong>
+<wrong>Każda metoda przyjmująca <code>self</code> przez wartość potrzebuje <code>requires</code>.</wrong>
+<why>Wywołujący musi pokazać, że nic nie zostało, dzięki czemu żaden element liniowy nie zniknie razem z kontenerem.</why>
+</quiz>

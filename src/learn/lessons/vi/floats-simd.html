@@ -1,0 +1,26 @@
+<p class="goal">biết cần kỳ vọng điều gì khi chứng minh về <code>f64</code>.</p>
+
+<h2>Số thực dấu phẩy động</h2>
+
+<p>Các số có phần thập phân, chẳng hạn <code>f64</code>, thường chỉ xấp xỉ giá trị thật. Ví dụ, 2,0 được lưu trữ chính xác, nhưng 0,1 thì không. Chúng cũng có một vị khách kỳ lạ tên là <strong>NaN</strong>, “không phải là số”, thứ bạn nhận được từ những phép tính như không chia cho không.</p>
+
+<p>Trong Rattle thuần, mỗi phép <code>+</code>, <code>-</code>, <code>*</code> và <code>/</code> trên số thực đều yêu cầu bạn chứng tỏ kết quả không phải NaN. Và bản thân đầu vào có thể <em>vốn đã là</em> NaN, nên ngay cả <code>a * 2.0</code> ban đầu cũng là một mục tiêu mở. Bạn có hai lối thoát:</p>
+
+<ul>
+<li>Nói trong một mệnh đề <code>requires</code> những gì bạn biết về các đầu vào.</li>
+<li>Dùng kiểu <code>MaybeNan&lt;f64&gt;</code>, kiểu cho phép NaN và không đòi hỏi gì.</li>
+</ul>
+
+<p>Chiến thuật mặc định không biết gì về số thực, nên chứng minh liên quan đến chúng khá khó. Ở bất cứ đâu có thể, hãy đếm bằng số nguyên, giống như ngân hàng giữ tiền theo đơn vị xu.</p>
+
+<h2>Vector</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> chứa <code>N</code> con số, và bạn xử lý tất cả chúng chỉ bằng một thao tác. Bộ xử lý thường có thể xử lý nhiều số trong số đó chỉ với một lệnh duy nhất. Điều đó giúp mã chạy nhanh. Các toán tử của nó không đặt câu hỏi nào: số nguyên sẽ cuộn vòng, số thực có thể thành NaN, và chia số nguyên cho không sẽ gây panic. Trong một hợp đồng, một vector như vậy chính là danh sách các thành phần của nó.</p>
+
+<quiz>
+<question>Vì sao <code>a * 2.0</code> là một mục tiêu mở đối với <code>a: f64</code>?</question>
+<wrong>Kết quả có thể quá lớn.</wrong>
+<right><code>a</code> có thể vốn đã là NaN.</right>
+<wrong>2,0 không thể được lưu trữ chính xác.</wrong>
+<why>Không có gì nói rằng đầu vào là một con số hợp lệ. Quá lớn không phải vấn đề ở đây, vì số thực sẽ trở thành “vô cực” và đó không phải là NaN.</why>
+</quiz>

@@ -1,0 +1,52 @@
+<p class="goal">לכתוב חוזה למתודה עם <code>&amp;mut self</code>.</p>
+
+<p>לרוב הטיפוסים האמיתיים יש מתודות שמשנות אותם. החוזים שלהן עוקבים אחרי תבנית קבועה, וכבר ראית את הדוגמה הטובה ביותר לה:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>והנה הכיוון ההפוך, מתוך מחסנית בבדיקות המאגר (מחסנית כזו היא רשימה שבה מוסיפים ומוציאים איברים רק מהסוף). <code>pop</code> מוציאה את האיבר האחרון:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>קרא את השורה האחרונה פעמיים. היא לא אומרת איך לחשב את הרשימה החדשה. היא אומרת שהרשימה <strong>הישנה</strong> היא החדשה עם התוצאה בסופה. המשוואה הבודדת הזו נותנת לך גם את הרשימה החדשה וגם את התוצאה.</p>
+
+<h2>אפשר להפוך משוואות</h2>
+
+<p>חוזה הוא טענה, לא מתכון. בחר את הצורה שהכי קל לקרוא. אם קשה לומר מה התוצאה <em>היא</em>, אמור איך התוצאה והקלט <em>מתחברים יחד</em>.</p>
+
+<p>חילוק הוא בדיוק כזה. במקום להסביר איך מחלקים, אתה יכול לומר: המנה כפול המחלק, ועוד השארית, שווה למספר שהתחלת איתו, והשארית קטנה מהמחלק.</p>
+
+<exercise>
+<h2>תרגיל: להוציא מההתחלה</h2>
+
+<p>כתוב חוזה עבור <code>take_first</code>, שמסירה ומחזירה את האיבר הראשון מרשימה שאינה ריקה. החוזה צריך לומר את כל מה שקורא עשוי לרצות לדעת.</p>
+
+<hint>
+<p><code>x ∷ rest</code> היא רשימה עם <code>x</code> בתחילתה.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>״הרשימה הישנה היא התוצאה, ואחריה הרשימה החדשה.״</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> מבטיחה <code>self.old ≡ self.new ++ [ result ]</code>. אתה דוחף 5 ואז שולף עם pop. מה תוכל להוכיח על הערך שנשלף?</question>
+<wrong>רק שהוא איבר כלשהו מהמחסנית</wrong>
+<right>הוא 5, והמחסנית נשארת כפי שהייתה לפני כן.</right>
+<wrong>כלום, כי החוזה לא מזכיר את 5</wrong>
+<why>קרא למחסנית בהתחלה <code>s</code>. אחרי הדחיפה, המחסנית היא <code>s ++ [ 5 ]</code>. ההבטחה של <code>pop</code> אומרת שאותה רשימה בדיוק היא המחסנית החדשה עם <code>result</code> בסופה. אם שתי רשימות שוות, האיברים האחרונים שלהן שווים, וכך גם השאר. לכן <code>result</code> הוא 5, והמחסנית החדשה היא <code>s</code>.</why>
+</quiz>

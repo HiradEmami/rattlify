@@ -1,0 +1,44 @@
+<p class="goal">читати умову <code>canceled</code>.</p>
+
+<p>Функція <code>async</code> може призупинятися під час очікування, щоб дати змогу виконуватися іншій роботі. Це ставить запитання, яке багато мов ігнорують: <strong>що, як програма відкине цю роботу до того, як вона завершиться?</strong> Тоді роботу <em>скидають</em> (drop), і ми кажемо, що її <strong>скасовано</strong>.</p>
+
+<p>Для цього в Rattle є окрема умова:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Якщо вона завершується, ти маєш квиток, а лічильник збільшився на одиницю.</li>
+<li>Якщо її скасовано, лічильник залишився таким, як був.</li>
+</ul>
+
+<p>Тож не існує третього випадку, коли лічильник виріс, а квитка ніхто не отримав. Поглянь на тіло функції, щоб зрозуміти чому. Єдина пауза, <code>.await</code>, стоїть перед зміною.</p>
+
+<exercise>
+<h2>Вправа: Зламай це</h2>
+
+<p>Припустімо, хтось переніс рядок <code>*next += 1;</code> вище за <code>.await</code>. Яку умову більше не вдасться довести?</p>
+
+<solution>
+<p><code>canceled</code>. Якщо роботу скасують під час паузи, лічильник уже встигне збільшитися, а квитка ніхто не матиме. У реальних системах такі помилки призводять до втрати місць, товарів чи грошей, і тести майже ніколи їх не знаходять.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Коли діє умова <code>canceled</code>?</question>
+<wrong>Коли функція панікує до завершення</wrong>
+<wrong>Коли функція повертає помилку</wrong>
+<right>Коли роботу скидають до того, як вона завершиться</right>
+<why>Вона каже, що залишається істинним, якщо роботу відкинули до завершення, навіть якщо вона так і не почалася.</why>
+</quiz>

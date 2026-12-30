@@ -1,0 +1,54 @@
+<p class="goal">ஒரு முழு கிரேட்டிற்காகக் குறிமுறை, விவரக்குறிப்பு மற்றும் நிரூபணத்தை ஒன்றிணை.</p>
+
+<p>முழுமையான சரிபார்க்கப்பட்ட கிரேட்டிற்கான எல்லாப் பகுதிகளும் இப்போது உன்னிடம் உள்ளன. <a href="#first-spec">பிரிவு 5</a>-இல் <code>min</code>-க்கான விவரக்குறிப்பு, ஒப்பந்தம் மற்றும் உடலை நீ எழுதினாய்.</p>
+
+<exercise>
+<h2>பயிற்சி: விடுபட்ட கோப்புகளை எழுது</h2>
+
+<p>கிரேட்டின் பெயர் <code>least</code>. அதன் Bazel கோப்பையும் நிரூபணக் கோப்பையும் எழுது. நிரூபணத்தை இரு வழிகளில் செய்: ஒருமுறை இயல்புநிலை உத்தியுடன், ஒருமுறை <code>max</code> நிரூபணம் போலக் கையால்.</p>
+
+<hint>
+<p>கையால் செய்யும் நிரூபணத்திற்கு, <a href="#goals-and-answers">இலக்குகள், உண்மைகள் மற்றும் விடைகள்</a> பாடத்தில் உள்ள <code>max</code> நிரூபணத்திலிருந்து தொடங்கு. எந்தப் பெயர்கள் மாற வேண்டும்?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>இயல்புநிலை உத்தியுடன், நிரூபணக் கோப்பு ஒரே வரி:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>கையால் செய்யும்போது, கிரேட்டின் பெயரையும் செயற்கூறின் பெயரையும் மாற்று. மீதமுள்ளவை <code>max</code>-க்கு இருந்தது போலவே இருக்கும்:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>இப்போது அதை உடை</h2>
+
+<p>உன்னிடம் Rattle நிறுவப்பட்டிருந்தால், இதையும் செய். உடலை <code>if x &lt; y { y } else { x }</code> என மாற்றி மீண்டும் <code>.dev</code>-ஐ இயக்கு. குறிமுறை இப்போது பெரிய எண்ணைத் தருவதால், <code>returns</code> இலக்கு திறந்தே இருக்க வேண்டும்.</p>
+
+<p><strong>நீ எழுதும் ஒவ்வொரு நிரூபணத்திலும் இதைச் செய்.</strong> குறிமுறை தவறாக இருக்கும்போது நிரூபணம் தோல்வியடைவதைப் பார்ப்பதுதான் அதற்குப் பொருள் உள்ளது என்பதை அறியும் வழி.</p>
+
+<quiz>
+<question><code>min</code>-இன் இரு கிளைகளையும் நீ இடமாற்றுகிறாய், ஆனாலும் கிரேட் இன்னும் உருவாகிறது. அது உனக்கு என்ன சொல்கிறது?</question>
+<wrong>இரு பதிப்புகளையும் நிரூபிக்கும் அளவு உத்தி புத்திசாலியானது.</wrong>
+<right>ஒப்பந்தம் மிகப் பலவீனமானது, அல்லது நீ நினைத்த ஒப்பந்தம் அதுவல்ல.</right>
+<wrong>ஒன்றுமில்லை, ஏனெனில் <code>min</code> தன் இரு உள்ளீடுகளிலும் சமச்சீரானது.</wrong>
+<why>சரியான மற்றும் தவறான இரு குறிமுறைகளையும் ஏற்கும் ஒப்பந்தம் நீ விரும்பியதைச் சொல்லவில்லை.</why>
+</quiz>

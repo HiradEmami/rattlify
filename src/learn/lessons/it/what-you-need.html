@@ -1,0 +1,43 @@
+<p class="goal">decidere se installare Rattle o seguire il corso solo leggendo.</p>
+
+<p>Questo corso usa la versione di Rattle pubblicata da Anthropic. Compilarla dal codice sorgente richiede tempo. Controlla questa tabella prima di iniziare.</p>
+
+<table>
+<tr><th></th><th>Per usare Rattle</th><th>Per compilarlo prima</th></tr>
+<tr><td>Sistema</td><td>x86-64 Linux, con un processore dotato di AVX2</td><td>Lo stesso</td></tr>
+<tr><td>Memoria</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Disco</td><td>Circa 10 GB</td><td>Il README non indica una cifra separata, quindi lascia un po’ di spazio in più</td></tr>
+<tr><td>Programmi</td><td>gcc e <a href="https://bazel.build/install/bazelisk">Bazelisk</a> installato come <code>bazel</code></td><td>Inoltre <a href="https://rustup.rs">rustup</a>, Bash 4.4 o successivo e gli strumenti da riga di comando GNU</td></tr>
+<tr><td>Tempo</td><td>Circa 5 minuti per la prima verifica, su 12 core</td><td>Dalle quattro alle sei ore, su 12 core</td></tr>
+</table>
+
+<p><strong>Bazel</strong> è uno strumento di compilazione. Gli indichi com’è composto il tuo progetto, in piccoli file chiamati <code>BUILD.bazel</code>, e lui esegue per te il compilatore e il verificatore di dimostrazioni. Bazelisk è un piccolo programma che scarica la versione giusta di Bazel.</p>
+
+<p>Non sei sicuro di avere AVX2? Su Linux, questo comando stampa <code>avx2</code> se ce l’hai:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows e Mac</p>
+<p>La documentazione parla solo di x86-64 Linux. Una macchina nel cloud o un computer Linux è la scelta più sicura. Windows ha WSL, che esegue programmi Linux, ma la documentazione non lo nomina, quindi consideralo non testato. I Mac con chip Apple hanno un tipo diverso di processore, quindi sono esclusi.</p>
+</aside>
+
+<aside class="note">
+<p class="lead">Una scorciatoia non ufficiale</p>
+<p>Dal dicembre 2026 un progetto della comunità, la <a href="https://github.com/rattle-foundation/rattle">Rattle Foundation</a>, offre compilatori già pronti per Linux e Windows, così puoi saltare la lunga compilazione. Non proviene da Anthropic, è un’anteprima iniziale e nessuno ne ha svolto un audit. Ci abbiamo dato un’occhiata, ma non lo abbiamo testato a fondo di persona. Questo corso segue la versione di Anthropic, quindi alcune cose potrebbero comportarsi diversamente.</p>
+<p>È open source, come questo corso. Se ti è utile, pensa a ricambiare: una segnalazione di bug o una stella aiuta un progetto giovane.</p>
+</aside>
+
+<h2>Perché ci vuole così tanto?</h2>
+
+<p>Il compilatore Rattle è scritto in Rattle. Quindi la prima volta deve compilarlo qualcos’altro. Quel lavoro lo fa AnTT, <em>eseguendo</em> un piccolo compilatore Rattle scritto in AnTT. Quel primo passo è molto lento. Dopo, il nuovo compilatore compila se stesso più volte, e gli ultimi due risultati devono coincidere byte per byte.</p>
+
+<quiz>
+<question>Hai un portatile con Linux, AVX2 e 16 GB di memoria. Cosa puoi fare?</question>
+<wrong>Niente. Rattle si rifiuta di avviarsi con meno di 64 GB di memoria.</wrong>
+<wrong>Compilare il compilatore dal sorgente durante la notte e poi usarlo.</wrong>
+<right>Usare Rattle, se recuperi un compilatore compilato su una macchina più grande.</right>
+<why>Usare Rattle richiede 16 GB. Compilare il compilatore richiede 32 GB. Una macchina cloud noleggiata può fare la compilazione grande.</why>
+</quiz>

@@ -1,0 +1,49 @@
+<p class="goal">masabi kung ano ang libreng pinapatunayan ng Rattle tungkol sa mga thread, at kung ano ang nangangailangan ng dagdag na trabaho.</p>
+
+<p>Hinahayaan ng mga thread ang isang program na gumawa ng ilang bagay nang sabay-sabay. May dalawang klasikong bug na kaakibat ng mga ito:</p>
+
+<ul>
+<li>Isang <strong>data race</strong>: dalawang thread ang sabay na humahawak sa parehong memory, at kahit isa man lang ay nagsusulat. Sa Rattle, hindi maaaring magkaroon nito ang isang beripikadong program. Libre mo itong makukuha.</li>
+<li>Isang <strong>deadlock</strong>: dalawang thread ang naghihintayan magpakailanman. Nangangailangan iyan ng dagdag na trabaho.</li>
+</ul>
+
+<h2>Pag-aalis ng mga deadlock</h2>
+
+<p>Ang simpleng <code>Mutex</code>, na isang lock sa paligid ng isang value, ay hindi nangangailangan ng patunay pero maaaring mag-deadlock. Puwedeng magkaroon ng numero ang isang <code>Mutex&lt;T, Leveled&gt;</code>, na tinatawag na <strong>level</strong> nito. Papatunayan mo pagkatapos na laging kumukuha ang code mo ng mga lock mula sa mas mataas na level papunta sa mas mababa. Kung pababa ang lakad ng lahat, walang makakapaghintay nang paikot.</p>
+
+<p>Narito ang bahagi ng isang test program kung saan sabay na nagbibilang ang dalawang thread:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>At ipinapangako ng <code>main</code> nito ang resulta:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Pag-isipan ang sinasabi nito. Paano man magkahalo ang dalawang thread, walang bilang na mawawala, walang maghihintay magpakailanman, at magtatapos ang program sa 200. Walang dami ng pagte-test ang makakapagpakita niyan, dahil hindi mo masusubukan ang bawat pagkakasunod-sunod kung paano puwedeng tumakbo ang mga thread.</p>
+
+<p>Ang kapalit nito ay nangangailangan ang mga patunay nito ng mas malalalim na tool kaysa sa saklaw ng kursong ito.</p>
+
+<h2>Mga pagkakaiba sa Rust</h2>
+
+<p>Hindi kailangan ng <code>lock()</code> at <code>join()</code> ng <code>unwrap()</code>. Sa Rust, puwede silang mabigo dahil nag-panic ang ibang thread. Sa Rattle, pinapahinto ng panic ang buong program, kaya wala nang natitirang pagsasabihan.</p>
+
+<quiz>
+<question>Parehong kailangan ng dalawang thread ang mga lock na A at B. Kinukuha ng isa ang A pagkatapos B, at kinukuha ng kabila ang B pagkatapos A. Ano ang maaaring mangyari?</question>
+<right>Isang deadlock. Hawak ng bawat isa ang isang lock at naghihintay sa kabila.</right>
+<wrong>Isang data race. Sabay na nagsusulat ang dalawang thread sa parehong lugar.</wrong>
+<wrong>Walang masama. Laging nagpapasa ang mga lock sa tamang pagkakasunod-sunod.</wrong>
+<why>Sa paggamit ng mga level, isa lang sa dalawang pagkakasunod-sunod ang mula mataas pababa. Hindi mapapatunayan ang kabila, kaya tinatanggihan ito ng build.</why>
+</quiz>

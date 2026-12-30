@@ -1,0 +1,36 @@
+<p class="goal">menetapkan taktik lalai, supaya matlamat mudah tidak memerlukan teks bukti.</p>
+
+<p>Anda tidak mahu menulis bukti seperti pelajaran lalu untuk setiap fungsi. Satu baris ini dalam <code>proofs/Lib.antt</code> meminta satu taktik mencuba setiap matlamat yang belum anda jawab:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Bagi banyak crate, <strong>itulah keseluruhan fail buktinya.</strong> Letakkannya dalam setiap crate baharu.</p>
+
+<h2>Ajarkannya lebih banyak</h2>
+
+<p><code>auto</code> mengetahui tentang nombor bulat, panjang senarai dan bit. Ia tidak mengetahui setiap fakta. Apabila ia memerlukan fakta lain, buang baris di atas, dan tulis himpunan anda sendiri sebagai gantinya:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Himpunan ini juga mempunyai <code>append-nil</code>, “senarai yang disambungkan dengan senarai kosong ialah senarai yang sama”, dan <code>append_assoc</code>, “apabila anda menyambungkan tiga senarai, tidak kira dua mana yang anda sambungkan dahulu”. Setiap nama dalam himpunan itu mesti diimport dahulu, termasuk <code>auto</code>. Anda boleh melihat keseluruhan failnya dalam <a href="#capstone-proof">projek akhir</a>, di mana anda akan memerlukan kedua-dua fakta ini.</p>
+
+<p>Terdapat himpunan siap pakai yang lebih besar. Contohnya, <code>with_elements</code> membantu dengan kedudukan dalam senarai, dan <code>with_powers</code> dengan anjakan seperti <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Apa yang ia tidak boleh lakukan</h2>
+
+<ul>
+<li>Ia tidak <strong>mencipta</strong> apa-apa. Gelung memerlukan satu fakta daripada anda, yang menjadi topik <a href="#why-invariants">bahagian 8</a>.</li>
+<li>Ia tidak melakukan <strong>aruhan</strong>, iaitu hujah bagi senarai sebarang panjang. Anda menulis bukti-bukti kecil itu sendiri, seperti yang akan anda lihat dalam <a href="#induction">bahagian 8</a>. Fakta kecil yang telah dibuktikan untuk membantu membuktikan perkara lain dipanggil <strong>lema</strong>.</li>
+</ul>
+
+<quiz>
+<question>Crate anda mempunyai taktik lalai, dan satu matlamat masih terbuka. Apakah langkah pertama yang terbaik?</question>
+<wrong>Buang taktik lalai, dan tulis semua bukti secara manual untuk melihat mana yang sukar.</wrong>
+<right>Baca matlamat itu dan tanyakan sama ada ia terhasil daripada fakta-fakta yang dicetak bersamanya.</right>
+<wrong>Berikan taktik lebih masa, kerana akhirnya ia akan menemuinya juga.</wrong>
+<why>Matlamat yang sudah ditutup kekal tertutup. Tumpukan pada satu yang tinggal. Sering kali ada fakta yang tertinggal, atau kod sememangnya mempunyai pepijat.</why>
+</quiz>

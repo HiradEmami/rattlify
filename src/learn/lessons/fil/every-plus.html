@@ -1,0 +1,66 @@
+<p class="goal">mailista ang itatanong ng Rattle tungkol sa isang linya ng aritmetika.</p>
+
+<p>Sa karamihan ng wika, puwedeng tahimik na magkamali ang <code>a + b</code>. Maaaring hindi kasya ang resulta, at pagkatapos ay iikot pabalik ang numero o hihinto ang program.</p>
+
+<p>Ibang landas ang tinatahak ng payak na Rattle. Wala itong sinusuri habang tumatakbo ang program, at <strong>humihingi ng patunay mula sa iyo sa halip</strong>.</p>
+
+<table>
+<tr><th>Ang isinusulat mo</th><th>Ang kailangan mong ipakita</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>Kasya ang resulta sa type</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td>Hindi zero ang <code>b</code>, at kasya ang resulta ng <code>a / b</code></td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td>Hindi negatibo ang <code>n</code>, at mas maliit sa bilang ng mga bit</td></tr>
+<tr><td><code>a[i]</code></td><td>Nasa loob ng listahan ang <code>i</code></td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>Nasa loob ng listahan ang saklaw, at para sa teksto hindi nito hinahati sa dalawa ang isang karakter</td></tr>
+<tr><td><code>n as u8</code></td><td>Kasya ang numero sa mas maliit na type</td></tr>
+<tr><td><code>x + y</code> gamit ang <code>f64</code></td><td>Hindi NaN ang resulta</td></tr>
+</table>
+
+<p>Nagiging layunin ang bawat isa sa mga ito na may pangalang tulad ng <code>overflow_add-sum</code> o <code>in_bounds-items</code>. Para sa aritmetika, kadalasang ang huling bahagi ang variable na tumatanggap ng resulta. Para sa isang index, ito ang listahang tinitingnan mo.</p>
+
+<h2>Mas kaunti ang trabaho kaysa sa inaakala</h2>
+
+<p>Madalas, halata ang sagot mula sa code sa paligid nito, at pagkatapos ay nahahanap ito ng compiler o ng default na taktika.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Bilangin ang mga tanong: hindi dapat bumaba sa zero ang <code>i - 1</code>, at dapat parehong nasa loob ng listahan ang <code>i - 1</code> at <code>i</code>. Sumusunod lahat ng tatlo mula sa loop. Ang <code>1..bytes.len()</code> ay parang <code>range(1, len(bytes))</code> sa Python: nagsisimula ang <code>i</code> sa 1 at humihinto bago mismo ang haba. Alam nang mag-isa ng isang <code>for</code> sa isang saklaw ang mga hangganan ng counter nito.</p>
+
+<exercise>
+<h2>Pagsasanay: Bilangin ang mga layunin</h2>
+
+<p>Aling mga operator sa function na ito ang nangangailangan ng dahilan, at ano ang dahilan para sa bawat isa?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Dalawa sa mga ito:</p>
+
+<ul>
+<li>Kailangan ng <code>total / people</code> na maging ibang bagay maliban sa 0 ang <code>people</code>.</li>
+<li>Kailangan ng <code>+</code> na kasya ang kabuuan sa isang <code>u32</code>.</li>
+</ul>
+
+<p>Walang anumang bahagi ng function ang nagpapatotoo sa alinman sa mga ito, kaya nananatiling bukas ang parehong layunin. Ipinapakita ng susunod na aralin kung ano ang gagawin.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Bakit hindi sinusuri ng payak na Rattle ang <code>a[i]</code> habang tumatakbo ang program?</question>
+<wrong>Dahil nagbibigay ng 0 ang maling index, at hindi iyon nakakasama</wrong>
+<wrong>Dahil lumalaki nang mag-isa ang listahan kapag masyadong malaki ang <code>i</code></wrong>
+<right>Dahil pumapasa lang ang build kapag may patunay na nasa saklaw ang <code>i</code></right>
+<why>Magiging aksaya sa oras ang pagsusuri. Ipinapakita ng patunay na hindi ito kailanman mabibigo.</why>
+</quiz>

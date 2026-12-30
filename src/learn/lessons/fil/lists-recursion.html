@@ -1,0 +1,82 @@
+<p class="goal">makasulat ng spec na dumadaan sa isang listahan.</p>
+
+<p>Tungkol sa mga listahan ang karamihan sa mga nakakaengganyong spec. Sa AnTT, isa sa dalawang bagay ang isang listahan:</p>
+
+<ul>
+<li><code>[]</code>, ang walang lamang listahan, o</li>
+<li><code>x ∷ rest</code>, isang unang item na <code>x</code> na sinusundan ng natitirang bahagi ng listahan.</li>
+</ul>
+
+<p>Kaya sa ilalim ng unang linya nito, may dalawa pang linya ang isang function sa mga listahan, isa para sa bawat kaso. Binibilang ng spec na ito kung ilang numero ang lampas sa isang hangganan:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>May 0 na ganoong numero ang walang lamang listahan. Ang ibig sabihin ng <code>_</code> ay "wala akong pakialam sa input na ito".</li>
+<li>Kung hindi naman, magbilang ng 1 kung lampas sa hangganan ang unang item at 0 kung hindi, at idagdag ang bilang para sa natitirang bahagi.</li>
+<li>Unang ibinibigay ng AnTT sa isang function ang mga input nito, at pagkatapos lang nito gagawin ang <code>+</code>. Kaya ang ibig sabihin ng huling linya ay <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Ganoon din sa <code>++</code>.</li>
+</ul>
+
+<p>Tinatawag ng function ang sarili nito sa mas maikling listahan. Tinatawag itong <strong>recursion</strong>. Humihinto ito, dahil nababawasan ng isang item ang bawat tawag.</p>
+
+<h2>Sundan ito nang mano-mano</h2>
+
+<p>Ganito bumubuka ang <code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code>:</p>
+
+<table>
+<tr><th>Hakbang</th><th>Value</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Pagsasama-sama</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Isa na bumubuo ng listahan</h2>
+
+<p>Pinapanatili ng isang ito ang mga numerong mas mababa sa isang hangganan. Pinagdurugtong ng <code>++</code> ang dalawang listahan.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Tandaan ang isang ito. Babalik ito sa <a href="#capstone-brief">huling proyekto</a>.</p>
+
+<exercise>
+<h2>Pagsasanay: Magsulat ng spec: ang kabuuan ng isang listahan</h2>
+
+<p>Isulat ang <code>sum</code>, na nagsasama-sama ng lahat ng numero sa isang listahan.</p>
+
+<hint>
+<p>Ano ang kabuuan ng isang walang lamang listahan? At kung alam mo ang kabuuan ng <code>rest</code>, paano mo makukuha ang kabuuan ng <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Puwede mo itong suriin sa isang computer na AnTT lang ang mayroon. Ipinapakita ng tala sa dulo ng <a href="#induction">Mga lemma gamit ang induction</a> kung paano.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Talo ng simple ang mabilis</p>
+<p>Hindi kailanman tumatakbo ang isang spec, kaya hindi nito kailangang maging mabilis. Isulat ito sa pinakamalilinaw na paraang kaya mo. Kung kasing-tusong mag-isip ng code ang spec, hindi ito masusuri ng mambabasa, at ano pa ang silbi nito?</p>
+</aside>
+
+<quiz>
+<question>Ano ang <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>Hindi mas mababa sa 5 ang 7, kaya wala itong idinaragdag. Pinapanatili ang 2 at 4 sa pagkakasunod-sunod nila.</why>
+</quiz>

@@ -1,0 +1,28 @@
+<p class="goal">ein Programm beweisen, es ausführen und erkennen, dass der Beweis bestanden hat.</p>
+
+<p>Bleib im inneren Ordner <code>rattle</code> und führe aus:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>Der erste Befehl baut ein Programm, das seine Eingabe in seine Ausgabe kopiert, du solltest also <code>hello</code> sehen. Beim ersten Lauf prüft Bazel außerdem die Logik und die Standardbibliothek, was auf 12 Kernen etwa 5 Minuten dauert. Spätere Läufe sind deutlich schneller.</p>
+
+<h2>Wo ist die Meldung, die „bewiesen“ sagt?</h2>
+
+<p>Es gibt keine, und das überrascht viele. Ein erfolgreicher Build gibt meistens gar nichts über seine Beweise aus. Das Zeichen dafür, dass alles bewiesen wurde, ist, dass <strong><code>bazel build</code> ohne Fehler endet</strong> – Programmierer nennen das den Exit-Status 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Nimm nicht die ausführbare Datei als Zeichen. Nach einem fehlgeschlagenen Build kann die Datei aus deinem letzten erfolgreichen Build noch da liegen.</p>
+
+<quiz>
+<question>Woran erkennst du, dass alle Beweise bestanden haben?</question>
+<wrong>Der Build gibt das Wort „verifiziert“ aus.</wrong>
+<right>Der Build endet mit Exit-Status 0.</right>
+<wrong>Es gibt eine ausführbare Datei.</wrong>
+<why>Eine alte ausführbare Datei kann noch von einem früheren Build stammen, und ein erfolgreicher Build ist still. Richte dich nach dem Exit-Status.</why>
+</quiz>

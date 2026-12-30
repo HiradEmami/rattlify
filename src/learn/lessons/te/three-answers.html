@@ -1,0 +1,59 @@
+<p class="goal">కాలర్‌ను అడగడం, పరీక్షించడం మరియు చుట్టుకోవడం మధ్య ఎంచుకోవడం.</p>
+
+<p>ఒక ఆపరేటర్ గురించిన లక్ష్యం తెరిచే ఉన్నప్పుడు, నీకు మూడు నిజాయితీగల ఎంపికలు ఉంటాయి. ఈ ఫంక్షన్‌ను చూడు:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>కాలర్‌ను అడుగు</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>ఇప్పుడు ప్రతి కాలరూ మొత్తం పడుతుందని చూపించాలి. నీ స్వంత కోడ్ లోపల ఉన్నట్లుగా, కాలర్లకు బాగా తెలియాల్సిన చోట దీన్ని ఎంచుకో.</p>
+
+<h2>దాన్ని పరీక్షించు</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>ఇప్పుడు ఇది ప్రతి ఇన్‌పుట్‌కూ పనిచేస్తుంది, కాలర్ <code>None</code> ను నిర్వహించాలి. ఫైళ్ళు మరియు యూజర్ల వంటి బయటి నుండి వచ్చే డేటా కోసం దీన్ని ఎంచుకో.</p>
+
+<h2>అర్థాన్ని మార్చు</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> అనేది 255 తర్వాత మళ్ళీ 0 నుండి మొదలవుతుంది. నిరూపించడానికి ఏమీ లేదు. చెక్‌సమ్‌లలో లాగా, చుట్టుకోవడమే నీకు <em>కావాల్సిన</em> చోట మాత్రమే దీన్ని ఎంచుకో.</p>
+
+<aside class="warn">
+<p class="lead">లక్ష్యాన్ని నిశ్శబ్దం చేయడానికి మాత్రమే చుట్టుకోవడాన్ని ఎంచుకోకు</p>
+<p><code>wrapping_add</code> తో, 250 ప్లస్ 10 అంటే 4. లక్ష్యం మాయమవుతుంది, కానీ బగ్ అలాగే ఉంటుంది. తెరిచి ఉన్న లక్ష్యం నీ డిజైన్ గురించిన ఒక ప్రశ్న — కాబట్టి ఆ ప్రశ్నకు సమాధానం ఇవ్వు.</p>
+</aside>
+
+<h2>లేదా పెద్ద టైప్ వాడు</h2>
+
+<p>కొన్నిసార్లు ఫలితం ఎప్పుడూ పట్టే టైప్ వాడటమే అత్యుత్తమ సమాధానం. <code>score as u16 + bonus as u16</code> ఎప్పటికీ ఓవర్‌ఫ్లో కాదు, ఎందుకంటే రెండు <code>u8</code> విలువలు కలిపి గరిష్ఠంగా 510 మాత్రమే అవుతాయి.</p>
+
+<quiz>
+<question>యూజర్ ఎంచుకున్న ఫైళ్ళ పరిమాణాలను నువ్వు కూడుతున్నావు. ఏ సమాధానం బాగా సరిపోతుంది?</question>
+<right><code>checked_add</code>, మరియు పట్టనప్పుడు ఎర్రర్</right>
+<wrong>మొత్తం పడుతుందని <code>requires</code>, తద్వారా కాలర్‌కు తెలిసి ఉండాలి</wrong>
+<wrong><code>wrapping_add</code>, ఎందుకంటే అది ఎప్పటికీ ప్యానిక్ కాదు మరియు విఫలం కాదు</wrong>
+<why>డేటా బయటి నుండి వస్తుంది, కాబట్టి ఏ కాలరూ దాని గురించి ఏమీ వాగ్దానం చేయలేడు. చుట్టుకోవడం తప్పు మొత్తాన్ని ఇస్తుంది.</why>
+</quiz>

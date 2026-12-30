@@ -1,0 +1,92 @@
+<p class="goal">napisać niezmiennik dla pętli zliczającej.</p>
+
+<p>Ta funkcja zlicza odczyty powyżej pewnego limitu. Jej specyfikacja, <code>above</code>, pochodzi z <a href="#lists-recursion">rozdziału 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Zobacz, jak działa</h2>
+
+<p>Weźmy odczyty 5, 12, 9 i 20 z limitem 10. <code>count</code> to wynik, który mamy do tej pory. Specyfikacja podpowie nam, ile jeszcze zostało przed nami.</p>
+
+<table>
+<tr><th>Moment</th><th><code>count</code></th><th>Co zostało</th><th><code>above 10</code> z tego, co zostało</th><th>Razem</th></tr>
+<tr><td>Start</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Po 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Po 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Po 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Po 20</td><td>2</td><td>nic</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Ostatnia kolumna nigdy się nie zmienia. <strong>To właśnie jest niezmiennik:</strong> liczba zliczona dotychczas plus liczba z tego, co zostało, daje wynik dla całej listy.</p>
+
+<h2>Zapisz go</h2>
+
+<p>Niezmienniki trafiają do własnego pliku:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Crate nazywa się <code>spikes</code>, więc jego nazwa pojawia się w importach.</li>
+<li><code>count_above-given</code> to formularz utworzony przez kompilator, podobny do <code>max-needs</code> z <a href="#goals-and-answers">rozdziału 6</a>. <code>needs</code> to to, co musisz udowodnić. <code>given</code> to to, co musisz podać — tutaj niezmiennik pętli. Skopiuj <code>{𝓁, _}</code> bez zmian.</li>
+<li><code>loop-x</code> to nazwa pętli. Pętla <code>for</code> bierze nazwę od swojej zmiennej, w tym przypadku <code>x</code>.</li>
+<li><code>λ now. …</code> daje ci zmienne w ich stanie z danej chwili: <code>now.count</code>, <code>now.limit</code> i tak dalej.</li>
+<li><code>now.readings.now</code> zawiera słowo <code>now</code> dwa razy, w dwóch znaczeniach. Pierwsze to moment w pętli. Drugie to <code>.now</code> z <a href="#old-new-now">rozdziału 4</a>: <code>readings</code> jest referencją, a <code>.now</code> to lista, na którą wskazuje.</li>
+<li><code>now.x-iterator</code> to lista elementów, które jeszcze zostały.</li>
+</ul>
+
+<p>Po znaku <code>×</code> znajduje się druga część: dotychczasowy licznik plus <em>liczba</em> pozostałych elementów jest co najwyżej równa długości listy. Dlaczego to potrzebne? Ze względu na <code>count += 1</code>. To dodawanie, więc Rattle pyta, czy wynik się zmieści. Długość listy zawsze mieści się w <code>usize</code>, a ten warunek mówi, że <code>count</code> nigdy nie przekroczy długości.</p>
+
+<p>Z tymi dwiema częściami domyślna taktyka udowadnia każdy cel.</p>
+
+<exercise>
+<h2>Ćwiczenie: A jeśli jedną część pominiesz?</h2>
+
+<ol>
+<li>Który cel pozostanie otwarty bez drugiej części?</li>
+<li>Który cel pozostanie otwarty bez pierwszej części?</li>
+</ol>
+
+<solution>
+<ol>
+<li>Cel dotyczący <code>count += 1</code>. Taktyka nie wie już, że <code>count</code> jest co najwyżej równe długości listy.</li>
+<li>Cel <code>returns</code>, ponieważ po pętli nic nie wiąże wartości <code>count</code> z listą.</li>
+</ol>
+
+<p>Każda część niezmiennika ma więc swoje zadanie. Gdy jakiś cel pozostaje otwarty, zapytaj, która część miała mu pomóc.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Na końcu pętli <code>now.x-iterator</code> jest pustą listą. Co wtedy mówi pierwsza część niezmiennika?</question>
+<wrong><code>count</code> wynosi 0</wrong>
+<wrong>Nic. Niezmiennik działa tylko w trakcie pętli.</wrong>
+<right><code>count + 0</code> jest równe zliczeniu dla całej listy</right>
+<why><code>above limit []</code> wynosi 0 na mocy pierwszego wiersza specyfikacji. Dzięki temu <code>count</code> jest dokładnie tym, co obiecuje kontrakt.</why>
+</quiz>

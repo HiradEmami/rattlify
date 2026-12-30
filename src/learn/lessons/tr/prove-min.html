@@ -1,0 +1,54 @@
+<p class="goal">Bütün bir sandık için kodu, belirtimi ve kanıtı bir araya getir.</p>
+
+<p>Eksiksiz, doğrulanmış bir sandık için tüm parçalara sahipsin. <a href="#first-spec">5. bölümde</a> <code>min</code> için bir belirtim, bir sözleşme ve bir gövde yazmıştın.</p>
+
+<exercise>
+<h2>Alıştırma: Eksik dosyaları yaz</h2>
+
+<p>Sandığın adı <code>least</code>. Bazel dosyasını ve kanıt dosyasını yaz. Kanıtı iki yolla yap: bir kez varsayılan taktikle, bir kez de <code>max</code> kanıtı gibi elle.</p>
+
+<hint>
+<p>Elle yapılan kanıt için <a href="#goals-and-answers">Hedefler, olgular ve cevaplar</a> dersindeki <code>max</code> kanıtından başla. Hangi adların değişmesi gerekiyor?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Varsayılan taktikle kanıt dosyası tek satırdır:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Elle yazarken sandığın adını ve fonksiyonun adını değiştir. Gerisi <code>max</code> için olduğu gibi kalır:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Şimdi onu boz</h2>
+
+<p>Rattle kuruluysa bunu da yap. Gövdeyi <code>if x &lt; y { y } else { x }</code> olarak değiştir ve yeniden <code>.dev</code> çalıştır. <code>returns</code> hedefi açık kalmalıdır, çünkü kod artık büyük sayıyı veriyor.</p>
+
+<p><strong>Yazdığın her kanıtla bunu yap.</strong> Kod yanlış olduğunda bir kanıtın başarısız olduğunu görmek, onun bir anlam taşıdığını bilmenin yoludur.</p>
+
+<quiz>
+<question><code>min</code> fonksiyonunun iki kolunu yer değiştiriyorsun ve sandık hâlâ derleniyor. Bu sana ne söyler?</question>
+<wrong>Taktik her iki sürümü de kanıtlayacak kadar akıllıdır.</wrong>
+<right>Sözleşme fazla zayıftır ya da düşündüğün sözleşme değildir.</right>
+<wrong>Hiçbir şey, çünkü <code>min</code> iki girdisinde simetriktir.</wrong>
+<why>Hem doğru hem yanlış kodu kabul eden bir sözleşme istediğin şeyi söylemiyordur.</why>
+</quiz>

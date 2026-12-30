@@ -1,0 +1,49 @@
+<p class="goal">makatawag ng closure sa karaniwang Rattle, at malaman kung ano ang ibig sabihin ng mga bound nito.</p>
+
+<h2>Minsan lang pinapatunayan ang generic na code</h2>
+
+<p>Gumagana para sa maraming type ang isang generic na function. Pinapatunayan ito ng Rattle nang <strong>minsan</strong>, para sa bawat type na may tamang mga trait. Kadalasan din ay minsan lang itong kino-compile. Sa Rust, gumagawa ito ng bagong kopya para sa bawat type sa halip.</p>
+
+<p>Tandaan mula sa <a href="#linear-types">Linear, Drop at Copy</a> na maaaring linear ang isang generic na <code>T</code>. Kung ida-drop ito ng function mo, ilagay ang <code>T: Drop</code>.</p>
+
+<h2>May kontrata rin ang isang closure</h2>
+
+<p>Ang closure ay isang maliit na function na isinusulat mo sa gitna ng ibang code. Puwede itong magkaroon ng mga clause:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Kaya kung tumatanggap ng closure ang isang function at tinatawag ito, kailangan nitong patunayan ang <code>requires</code> ng closure na iyon, na hindi nito alam. May dalawang paraan para rito:</p>
+
+<ul>
+<li>Humingi ng closure na <strong>laging</strong> puwedeng tawagin, gamit ang bound na <code>Unconditional</code>.</li>
+<li>O ipasa ang tanong, gamit ang isang <code>requires</code> tungkol sa closure.</li>
+</ul>
+
+<p>Mas simple ang una. Mula sa mga test ng repository ang isang ito:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p>Sinasabi ng <code>Fn() -&gt; u8</code> na tinatawag ito nang walang input at nagbabalik ng <code>u8</code>. Ang ibig sabihin ng <code>Unconditional</code> ay wala itong hinihingi. Ang ibig sabihin ng <code>Drop</code> ay puwede natin itong kalimutan sa dulo.</p>
+
+<aside class="note">
+<p class="lead">Magsulat ng mga loop kapag gusto mong magpatunay ng mga bagay</p>
+<p>Magandang basahin ang mga kadena tulad ng <code>.iter().map(…).filter(…)</code>, pero mahirap magpatunay tungkol sa mga ito. May mga kontrata naman sila, pero madalas ay hindi kayang gamitin ng default na taktika ang mga iyon. Para sa code na may matibay na kontrata, mas piliin ang simpleng <code>for</code> loop.</p>
+</aside>
+
+<quiz>
+<question>Ano ang sinasabi ng bound na <code>Unconditional</code> tungkol sa isang closure?</question>
+<right>Na puwede itong tawagin anumang oras, gamit ang anumang input na may tamang type</right>
+<wrong>Na hindi ito kailanman nagpa-panic, hangga't totoo ang sarili nitong <code>requires</code></wrong>
+<wrong>Na ibinabalik nito ang parehong value sa tuwing tinatawag ito</wrong>
+<why>Wala itong <code>requires</code> na kailangan pang patunayan ng tumatawag. Puwede pa rin itong mag-panic, maliban kung pinagbabawal iyon ng kontrata nito.</why>
+</quiz>

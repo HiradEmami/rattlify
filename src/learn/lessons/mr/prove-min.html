@@ -1,0 +1,54 @@
+<p class="goal">संपूर्ण क्रेटसाठी कोड, स्पेक आणि सिद्धता एकत्र आणणे.</p>
+
+<p>तुमच्याकडे एका संपूर्ण प्रमाणित क्रेटसाठीचे सर्व भाग तयार आहेत. <a href="#first-spec">भाग ५</a> मध्ये तुम्ही <code>min</code> साठी स्पेक, करार आणि मुख्य भाग लिहिला होता.</p>
+
+<exercise>
+<h2>सराव: राहिलेल्या फाइल्स लिहा</h2>
+
+<p>क्रेटचे नाव <code>least</code> आहे. त्याची Bazel फाइल आणि त्याची सिद्धतेची फाइल लिहा. सिद्धता दोन प्रकारे करा: एकदा डीफॉल्ट युक्तीने, आणि एकदा <code>max</code> च्या सिद्धतेप्रमाणे हाताने.</p>
+
+<hint>
+<p>हाताने केलेल्या सिद्धतेसाठी, <a href="#goals-and-answers">ध्येये, तथ्ये आणि उत्तरे</a> मधील <code>max</code> च्या सिद्धतेपासून सुरुवात करा. कोणती नावे बदलावी लागतील?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>डीफॉल्ट युक्तीसह, सिद्धतेची फाइल एका ओळीची असते:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>हाताने करताना, क्रेटचे नाव आणि फंक्शनचे नाव बदला. बाकी सर्व <code>max</code> साठी होते तसेच राहते:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>आता ती मोडून पहा</h2>
+
+<p>तुमच्याकडे Rattle इन्स्टॉल असेल, तर हेही करून पहा. मुख्य भाग बदलून <code>if x &lt; y { y } else { x }</code> करा आणि पुन्हा <code>.dev</code> चालवा. <code>returns</code> हे ध्येय उघडे राहिले पाहिजे, कारण कोड आता मोठी संख्या देतो.</p>
+
+<p><strong>तुम्ही लिहिलेल्या प्रत्येक सिद्धतेसोबत असे करा.</strong> कोड चुकीचा असताना सिद्धता अयशस्वी होताना पाहिल्यामुळेच तिला काही अर्थ आहे हे तुम्हाला समजते.</p>
+
+<quiz>
+<question>तुम्ही <code>min</code> च्या दोन्ही शाखा अदलाबदल करता, आणि तरीही क्रेट बिल्ड होते. यातून काय समजते?</question>
+<wrong>दोन्ही आवृत्त्या सिद्ध करण्याइतकी युक्ती हुशार आहे.</wrong>
+<right>करार खूपच कमकुवत आहे, किंवा तुम्हाला वाटतो तसा तो नाही.</right>
+<wrong>काहीही नाही, कारण <code>min</code> त्याच्या दोन्ही इनपुट्समध्ये सममित आहे.</wrong>
+<why>बरोबर आणि चुकीचा दोन्ही कोड स्वीकारणारा करार तुम्हाला जे हवे होते ते सांगत नाही.</why>
+</quiz>

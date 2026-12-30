@@ -1,0 +1,58 @@
+<p class="goal">Bir fonksiyonun nasıl bitebileceği için doğru işareti seç.</p>
+
+<p><code>ensures</code> dönen bir fonksiyondan söz eder. Peki dönecek mi? Bir fonksiyonun üstündeki işaretler bunun içindir.</p>
+
+<table>
+<tr><th>Şunu yazarsın</th><th>Fonksiyon…</th></tr>
+<tr><td>hiçbir şey</td><td>panikleyebilir ve sonsuza dek çalışabilir. Yine de bellek açısından güvenlidir.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>paniklemez. Sonsuza dek çalışabilir.</td></tr>
+<tr><td><code>#[total]</code></td><td>paniklemez ve biter.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>ekrana yazdırabilir, dosya okuyabilir ya da programdan çıkabilir.</td></tr>
+</table>
+
+<p>İyi bir <code>ensures</code> ile birlikte <code>#[total]</code> en güçlü sözdür: <em>fonksiyon doğru cevapla geri döner.</em></p>
+
+<h2>Tüm sandık için ayarla</h2>
+
+<p>Sandığın ana kod dosyasının — program için <code>src/main.rt</code>, kütüphane için <code>src/lib.rt</code> — en üstüne <code>#![total]</code> koy. Fazladan <code>!</code> işaretine dikkat et. Artık her fonksiyonun sonlanan ve paniklemeyen (total) olması gerekir. Tek bir fonksiyonun üstüne konan <code>#[partial]</code> ise o fonksiyonu bundan muaf tutar.</p>
+
+<h2>Total bir fonksiyon neden ekrana yazdıramaz?</h2>
+
+<p>Ekrana yazdırmak işletim sisteminden bir şey yapmasını ister ve sistem programı belki de sonsuza dek bekletebilir. Bu yüzden Rattle onun biteceğine söz veremez. Total kod hiçbir girdi ya da çıktı yapmaz.</p>
+
+<p>Ayrıca <code>println!</code> için <code>#[unconfined]</code> gerekir. Bu işareti taşıyan bir <code>main</code> her şeyi yapabilir, bu yüzden hiçbir şeye de söz veremez. Alışıldık çözüm programı ikiye bölmektir:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>Önemli kısmın bir sözleşmesi vardır. Ekrana yazdıran kısım ise gözle denetlenebilecek kadar ince ve basittir.</p>
+
+<aside class="note">
+<p class="lead">Yığının dolması</p>
+<p>Total bir fonksiyon bile yığın veya bellek dolduğu için durabilir. (<strong>Yığın</strong>, hâlâ çalışmakta olan fonksiyon çağrıları için ayrılmış bellek bölgesidir. İç içe fazla sayıda çağrı onu doldurur.) Hiçbir sözleşme dolu bir yığını dışlayamaz.</p>
+</aside>
+
+<quiz>
+<question>Bir fonksiyonun <code>#[never_panics]</code> işareti ve güçlü bir <code>ensures</code> maddesi var, ama döngüsü hiç bitmiyor. Geçebilir mi?</question>
+<wrong>Hayır. <code>ensures</code> döndüğü anlamına gelir.</wrong>
+<wrong>Hayır. Sonsuz döngüler her zaman reddedilir.</wrong>
+<right>Evet. Hiçbir şey biteceğine söz vermedi.</right>
+<why><code>ensures</code> yalnızca fonksiyon dönerse geçerlidir. Döndüğünün kanıtını istiyorsan <code>#[total]</code> kullan.</why>
+
+<question><code>#[total]</code> işaretli bir fonksiyon neden bir dosya okuyamaz?</question>
+<wrong>Dosya bozuk veya hatalı veri içerebilir.</wrong>
+<right>İşletim sistemi asla cevap vermeyebilir.</right>
+<wrong>Rattle’da dosya okumak için bir kütüphane yoktur.</wrong>
+<why>Bir sistem çağrısı sonsuza dek bekleyebilir, bu yüzden kimse fonksiyonun biteceğini kanıtlayamaz.</why>
+</quiz>

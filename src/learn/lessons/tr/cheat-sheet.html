@@ -1,0 +1,86 @@
+<p class="goal">herhangi bir sözdizimi parçasını birkaç saniyede bul.</p>
+
+<p>Bu kısa olanıdır. Ayrıca arayabileceğin, yazdırabileceğin ve indirebileceğin kendi sayfasında <a href="page:cheatsheet">daha büyük bir özet kartı</a> da var.</p>
+
+<h2>Maddeler ve işaretler</h2>
+
+<table>
+<tr><th>Yaz</th><th>Anlamı</th></tr>
+<tr><td><code>requires { P }</code></td><td>Çağıranlar <code>P</code> ifadesini kanıtlamak zorundadır</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>Fonksiyon geri dönerse <code>Q</code> geçerlidir</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>Aynısı, bir adla birlikte</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Paniklemez</td></tr>
+<tr><td><code>#[total]</code></td><td>Paniklemez ve biter</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Yazdırabilir, her türlü girdi ve çıktı yapabilir ve çıkabilir</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Yalnızca <code>P</code> doğruysa panikleyebilir</td></tr>
+<tr><td><code>total_if { P }</code></td><td><code>P</code> doğruysa kesinlikle biter</td></tr>
+<tr><td><code>#![total]</code></td><td>Sandıktaki her fonksiyon toplamdır</td></tr>
+<tr><td><code>#[partial]</code></td><td>Bu fonksiyon değil</td></tr>
+<tr><td><code>prove! { P };</code></td><td><code>P</code> ifadesini burada kanıtla ve sonra kullan</td></tr>
+<tr><td>Bir struct içinde <code>ghost name: { P }</code></td><td>Türün bir değişmezi</td></tr>
+</table>
+
+<h2>Bir sözleşmedeki adlar</h2>
+
+<table>
+<tr><th>Yaz</th><th>Anlamı</th></tr>
+<tr><td><code>result</code></td><td>Fonksiyonun döndürdüğü değer</td></tr>
+<tr><td><code>x.now</code></td><td>Bir <code>&amp;</code> referansının işaret ettiği değer</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Bir <code>&amp;mut</code> referansının öncesi ve sonrası işaret ettiği değer</td></tr>
+<tr><td><code>specs.f</code></td><td><code>specs/</code> klasöründeki <code>f</code> tanımın</td></tr>
+<tr><td><code>types.LIMIT</code></td><td><code>LIMIT</code> sabitin</td></tr>
+<tr><td><code>length xs.now</code></td><td>Bir listenin uzunluğu</td></tr>
+<tr><td><code>pos 5</code></td><td>İşaretli 5 sayısı</td></tr>
+</table>
+
+<h2>Kopyalanacak semboller</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Bir belirtim dosyası</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Başlangıç kanıt dosyası</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Bir değişmez</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Komutlar</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Bitti demeden önce</h2>
+
+<ol>
+<li>Her sonuç türünün bir maddesi vardır.</li>
+<li>Değişebilen her şey açıklanmıştır.</li>
+<li>Bitmesi gerekiyorsa <code>#[total]</code> eklenmiştir.</li>
+<li>Hiçbir <code>requires</code> imkânsız değildir.</li>
+<li><code>bazel build</code> çıkış durumu 0 ile biter.</li>
+<li>Bozuk kod derlemenin başarısız olmasına yol açar.</li>
+</ol>

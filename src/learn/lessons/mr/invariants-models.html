@@ -1,0 +1,80 @@
+<p class="goal">एका प्रकाराला नेहमी लागू होणारा नियम, आणि करारांसाठी एक साधे मूल्य देणे.</p>
+
+<p>काही नियम एका फंक्शनचे नव्हे तर प्रकाराचे असतात. "श्रेणीची सुरुवात तिच्या शेवटाच्या नंतर कधीच नसते." "ही संख्या नेहमी सम असते." तुम्ही प्रत्येक करारात हा नियम पुन्हा पुन्हा लिहू शकता. त्यापेक्षा तो प्रकारावर एकदाच सांगणे चांगले.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>अपरिवर्ती</h2>
+
+<p><code>ghost even: { … }</code> हे फील्डसारखे दिसते, पण तो एक <strong>प्रकार अपरिवर्ती</strong> आहे. <code>ghost</code> चा अर्थ असा की तो फक्त सिद्धतांसाठी अस्तित्वात आहे, त्यामुळे तो कोणतीही मेमरी घेत नाही.</p>
+
+<ul>
+<li><strong>जर तुम्ही <code>Even</code> बनवत किंवा बदलत असाल</strong>, तर <code>n</code> सम आहे हे तुम्हाला सिद्ध करावे लागते.</li>
+<li><strong>जर तुम्हाला <code>Even</code> दिले गेले</strong>, तर <code>n</code> सम आहे हे तथ्य तुम्हाला मोफत मिळते. जेव्हा तुमचा कोड <code>n</code> हे फील्ड वापरतो तेव्हा Rattle ला ते समजते. ज्या कोडला <code>n</code> दिसत नाही त्याला ते सांगणाऱ्या <code>ensures</code> ची गरज असते.</li>
+</ul>
+
+<h2>मॉडेल</h2>
+
+<p>मॉडेल सांगते की एखाद्या मूल्याचा <em>अर्थ</em> काय आहे, आणि ते मूल्य कसे साठवले आहे ते लपवते. <code>Value = { ℕ }</code> असे सांगते: "करारांमध्ये <code>Even</code> ही फक्त एक संख्या आहे." पुढची ओळ फील्ड्समधून ती संख्या कशी मिळवायची ते सांगते.</p>
+
+<p>म्हणूनच परिणाम प्रत्यक्षात एक स्ट्रक्ट असूनही <code>new</code> चा करार <code>result ≡ 0</code> असे म्हणू शकतो.</p>
+
+<p><code>Even</code> साठी ही एक छोटी सोय आहे. मोठ्या प्रकारांसाठी मात्र यामुळेच करार वाचनीय बनतात. शोध झाडाचे (search tree) मॉडेल "संख्यांचा संच" असे असू शकते. मग त्याच्या <code>insert</code> ला संचांबद्दलचा करार असतो, आणि बाहेरच्या कोणालाही आत झाड आहे हे जाणून घेण्याची गरज नसते.</p>
+
+<h2>अपरिवर्ती तुमचे श्रम फेडतात</h2>
+
+<p>येथे नियम एका एनमच्या एका केसवर आहे. <code>width</code> पहा:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>वजाबाकीला ती शून्याखाली जात नाही याची सिद्धता लागते. तिला कोणत्याही <code>requires</code> किंवा चाचणीची गरज नाही, कारण प्रत्येक <code>Span</code> कडे आधीच <code>low ≤ high</code> असते.</p>
+
+<quiz>
+<question>प्रकाराचा अपरिवर्ती कोणाला सिद्ध करावा लागतो?</question>
+<wrong>त्या प्रकाराचे मूल्य वाचणाऱ्या सर्व कोडला</wrong>
+<wrong>कोणालाही नाही, कारण अपरिवर्ती हे एक गृहीतक असते</wrong>
+<right>त्या प्रकाराचे मूल्य तयार करणाऱ्या किंवा बदलणाऱ्या कोडला</right>
+<why>वाचणाऱ्यांना ते तथ्य मोफत मिळते, कारण प्रत्येक लिहिणाऱ्याला ते सिद्ध करावे लागले असते.</why>
+
+<question>वरील कोडमध्ये, जेव्हा कॉलर <code>Even</code> चा उल्लेख असलेला करार वाचतो तेव्हा त्याला काय दिसते?</question>
+<right>एक नैसर्गिक संख्या</right>
+<wrong><code>n</code> हे फील्ड असलेला स्ट्रक्ट</wrong>
+<wrong>मेमरीमधील बाइट्स</wrong>
+<why>मॉडेल <code>Value = { ℕ }</code> द्वारे नेमके तेच सांगते.</why>
+</quiz>

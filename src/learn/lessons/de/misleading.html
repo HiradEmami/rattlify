@@ -1,0 +1,64 @@
+<p class="goal">einen Vertrag erkennen, der weniger sagt, als er zu sagen scheint.</p>
+
+<p>All diese Fälle sind echt. Rattle akzeptiert jeden einzelnen <strong>ohne Warnung</strong>.</p>
+
+<h2>1. Der Name, der auf alles passt</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Das war gemeint als „das Ergebnis ist <code>Some</code> der Konstanten <code>LIMIT</code>“. Aber <code>LIMIT</code> in einem Muster ist eine neue Variable, also genügt jedes <code>Some</code>. Schreib stattdessen <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Subtraktion, die bei null stoppt</h2>
+
+<p><code>result ≡ a - b</code> verspricht <code>0</code>, wenn <code>b</code> größer ist. Siehe <a href="#values-in-clauses">Wie Rattle-Werte im Vertrag aussehen</a>.</p>
+
+<h2>3. Division durch null</h2>
+
+<p>In einem Vertrag ist <code>n / 0</code> gleich <code>0</code>. Eine Aussage über den Durchschnitt einer leeren Liste kann also auf eine Weise „wahr“ sein, die du nicht gemeint hast.</p>
+
+<h2>4. Zwei Bindestriche</h2>
+
+<p><code>--</code> startet in AnTT einen Kommentar. Alles danach in derselben Zeile ist weg.</p>
+
+<h2>5. Werte, in die ein Vertrag nicht hineinsehen kann</h2>
+
+<p>Rust hat einige Typen, deren Inhalt sich ändern kann, obwohl du nur ein einfaches <code>&amp;</code> hältst. <code>Cell</code> und <code>RefCell</code> sind zwei davon. Ein <code>Mutex</code>, also eine Sperre um einen Wert, ist ein weiterer. Ein Vertrag kann in keinen davon hineinschauen. Zwei davon sehen gleich aus, egal was darin steckt. Daher beweist <code>result ≡ a</code> nichts über ihren Inhalt. (Ein <code>Box&lt;T&gt;</code> ist unproblematisch. Ein Vertrag sieht das <code>T</code> darin.)</p>
+
+<h2>6. Eine unmögliche Voraussetzung</h2>
+
+<p>Wenn niemand ein <code>requires</code> erfüllen kann, ist innerhalb der Funktion alles wahr.</p>
+
+<h2>Wie du dich schützt</h2>
+
+<ul>
+<li>Sag für jede Klausel laut, was der faulste denkbare Code tun könnte. (<a href="#weak-contracts">Das kennst du schon.</a>)</li>
+<li>Mach den Rumpf absichtlich kaputt und schau zu, wie der Build fehlschlägt.</li>
+<li>Lass eine andere Person deinen Ordner <code>specs</code> lesen. Er ist kurz, und genau darum geht es.</li>
+</ul>
+
+<exercise>
+<h2>Übung: Finde das Problem</h2>
+
+<p>Was stimmt nicht an diesem Vertrag für eine Funktion, die Geld unter Menschen aufteilt?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Für <code>people = 0</code> sagt der Vertrag, dass das Ergebnis <code>0</code> ist, weil Teilen durch null in AnTT 0 ergibt. Wer die Funktion ohne jemanden zum Teilen aufruft, bekommt 0, als wäre alles in Ordnung, und das Geld verschwindet spurlos.</p>
+
+<p>Außerdem geht der Rest wortlos verloren: 10 geteilt durch 3 ergibt 3 für jeden, und 1 bleibt übrig. Ein besserer Vertrag hat <code>requires { 0 &lt; people }</code> und gibt auch den Rest zurück.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Wovor warnt dich Rattle?</question>
+<wrong>Vor dem Namen einer Konstanten in einem Muster</wrong>
+<wrong>Vor einem Vertrag, der zu schwach ist</wrong>
+<right>Vor nichts davon, denn es bleibt still</right>
+<why>Rattle akzeptiert sowohl den Namen einer Konstanten in einem Muster als auch einen zu schwachen Vertrag ohne Warnung. Deshalb ist die Checkliste so wichtig.</why>
+</quiz>

@@ -1,0 +1,75 @@
+<p class="goal"><code>specs/</code> లో ఒక నిర్వచనాన్ని తయారు చేసి, దాన్ని ఒప్పందంలో వాడటం.</p>
+
+<p>మళ్ళీ <code>max</code> దగ్గరకు వద్దాం. ఇంతకుముందు మనం వదిలేసిన ఇంపోర్ట్ లైన్లతో దాని స్పెక్ మళ్ళీ ఇక్కడ ఉంది:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>ఇంపోర్ట్‌లు</h2>
+
+<p>ఒక <code>.antt</code> ఫైల్ ఏమీ లేకుండా మొదలవుతుంది. <strong><code>ℕ</code> ను కూడా ఇంపోర్ట్ చేయాల్సి ఉంటుంది.</strong> <code>from A use b, c</code> అనే లైన్ <code>A</code> లైబ్రరీ నుండి <code>b</code> మరియు <code>c</code> లను తీసుకుంటుంది.</p>
+
+<p><code>.rt</code> ఫైల్‌లోని ఒప్పందం భిన్నమైనది. దానికి <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> మరియు <code>cond</code> వంటి అత్యంత సాధారణ పేర్లు స్వయంగానే వస్తాయి. <code>item_at</code> వంటి ఇతర పేర్లకు <code>.rt</code> ఫైల్ పైభాగంలో <code>ghost { from … use … };</code> అనే లైన్ కావాలి. నువ్వు <a href="#capstone-code">చివరి ప్రాజెక్ట్</a> లో ఒకదాన్ని చూస్తావు.</p>
+
+<p>మర్చిపోయిన ఇంపోర్ట్ అనేది అత్యంత సాధారణ ఎర్రర్, అదనపు ఇంపోర్ట్ వల్ల ఎలాంటి హానీ లేదు. కాబట్టి చాలామంది ఒక పెద్ద ఇంపోర్ట్‌ల బ్లాక్‌ను ఉంచుకుని ప్రతి ఫైల్‌లోనూ పేస్ట్ చేస్తారు. రిపోజిటరీలో <a href="repo:skills/rattle/SKILL.md">అలాంటి బ్లాక్</a> ఉంది.</p>
+
+<p>ఆపరేటర్లను కూడా వాటి పేర్లతోనే ఇంపోర్ట్ చేస్తారు. అక్కడ, ఇన్‌పుట్‌లు ఎక్కడికి వెళతాయో <code>◌</code> సూచిస్తుంది, కాబట్టి ప్లస్ అనేది <code>◌+◌</code> అవుతుంది.</p>
+
+<h2>cond తో ఎంచుకోవడం</h2>
+
+<p><code>cond test a b</code> అనేది test నిజమైతే <code>a</code> ను, లేకపోతే <code>b</code> ను ఇస్తుంది. ఇది AnTT యొక్క “if”. క్రమాన్ని గుర్తుంచుకో: <strong>పరీక్ష, అప్పుడు, లేకపోతే</strong>.</p>
+
+<h2>abbrev మరియు pub పదాలు</h2>
+
+<ul>
+<li><code>pub</code> ఆ పేరును ఫైల్ బయట కనిపించేలా చేస్తుంది. అది లేకపోతే, నీ ఒప్పందం దాన్ని వాడలేదు.</li>
+<li><code>abbrev</code> నిర్వచనం లోపల చూడటానికి నిరూపణలను అనుమతిస్తుంది. అది లేకపోతే, <code>larger</code> మూసి ఉన్న పెట్టెలా ఉంటుంది: అది ఉందని మాత్రమే నిరూపణలకు తెలుస్తుంది, అంతకంటే ఎక్కువ ఏమీ తెలియదు.</li>
+</ul>
+
+<p>ఒప్పందాలు వాడే స్పెక్‌ల కోసం, <code>abbrev pub</code> తో మొదలుపెట్టు.</p>
+
+<exercise>
+<h2>అభ్యాసం: వ్యతిరేకాన్ని రాయి</h2>
+
+<p><code>smaller</code> స్పెక్‌ను, మరియు రెండు <code>u8</code> లలో చిన్నదాన్ని తిరిగి ఇచ్చే <code>min</code> ఫంక్షన్ యొక్క ఒప్పందం మరియు బాడీని రాయి.</p>
+
+<hint>
+<p><code>larger</code> ను కాపీ చేసి, <code>x</code> అనేది <code>y</code> కంటే తక్కువ ఉన్నప్పుడు రెండింటిలో నీకు ఏది కావాలో ఆలోచించు.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>దీన్ని నువ్వు <a href="#prove-min">విభాగం 6</a> లో నిరూపిస్తావు.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>నీ ఫంక్షన్ గురించిన నిరూపణ ఆగిపోయింది, తెరిచి ఉన్న లక్ష్యం ఇంకా <code>specs.larger x y</code> అని చెబుతోంది. నీ నిర్వచనం <code>pub larger : …</code> తో మొదలవుతుంది. బహుశా పరిష్కారం ఏమిటి?</question>
+<right>నిరూపణలు దాని లోపల చూడగలిగేలా <code>abbrev pub larger</code> అని రాయి.</right>
+<wrong>నిరూపణ ఫైల్ పైభాగంలో <code>larger</code> ను పేరుతో ఇంపోర్ట్ చేయి.</wrong>
+<wrong>ఈ క్రేట్ మాత్రమే దాన్ని వాడేలా <code>pub</code> ను తీసేయి.</wrong>
+<why>సాధారణ నిర్వచనం మూసి ఉంటుంది. <code>abbrev</code> తో, సాధనాలు <code>larger x y</code> స్థానంలో దాని అర్థాన్ని పెట్టగలవు.</why>
+</quiz>

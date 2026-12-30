@@ -1,0 +1,55 @@
+<p class="goal">consumare un valore lineare e sapere cosa fa un distruttore.</p>
+
+<p>Come ci si sbarazza nel modo giusto di un valore lineare? Smontandolo. Un pattern che nomina <strong>tutti</strong> i suoi campi lo consuma completamente:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Un <code>main</code> che restituisce un <code>u8</code> consegna quel numero al sistema operativo come codice di uscita. <code>let Ticket(number) = …</code> apre il biglietto e ne estrae il numero. Il biglietto non c’è più, in modo ordinato.</p>
+
+<p>Guarda la riga successiva. <code>ring</code> è un contenitore che può ospitare elementi lineari. Non puoi semplicemente dimenticarlo, perché potrebbero esserci ancora biglietti dentro. Quindi ha un metodo che lo chiude, e quel metodo chiede la dimostrazione che sia vuoto:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Distruttori</h2>
+
+<p>Un tipo può avere del codice che viene eseguito quando un valore viene scartato. Si chiama distruttore:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Dopo che è stato eseguito, il compilatore scarta ciascun campo. Quindi un tipo con un campo lineare non può avere un distruttore.</p>
+
+<aside class="note">
+<p class="lead">Lineare non è una garanzia contro le perdite</p>
+<p>Il codice sicuro può comunque parcheggiare un valore dove nessuno guarda, per esempio in uno <code>static</code>, che è una variabile che vive quanto l’intero programma. I tipi lineari intercettano gli errori. Non dimostrano che ogni biglietto venga davvero consegnato.</p>
+</aside>
+
+<h2>I panic non ripuliscono nulla</h2>
+
+<p>In Rust, un panic di solito esegue i distruttori mentre esce. In Rattle, un panic termina il processo sul posto e nessun distruttore viene eseguito. Non fare affidamento su un distruttore per qualcosa che deve accadere per forza.</p>
+
+<quiz>
+<question>Perché <code>destroy_empty</code> ha un <code>requires</code>?</question>
+<right>Gli elementi ancora dentro andrebbero perduti, e potrebbero essere lineari.</right>
+<wrong>Una lista vuota è più veloce da liberare, e il metodo deve essere veloce.</wrong>
+<wrong>Ogni metodo che prende <code>self</code> per valore ha bisogno di un <code>requires</code>.</wrong>
+<why>Il chiamante deve mostrare che non resta più nulla, così nessun elemento lineare può sparire insieme al contenitore.</why>
+</quiz>

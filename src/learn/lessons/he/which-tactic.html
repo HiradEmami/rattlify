@@ -1,0 +1,46 @@
+<p class="goal">לבחור בין <code>omega</code>, <code>grind</code>, <code>refl</code> והחברות שלהן.</p>
+
+<p>טקטיקה היא כלי שמחפש הוכחה. אלה הטקטיקות שכדאי להכיר:</p>
+
+<table>
+<tr><th>טקטיקה</th><th>טובה ב-</th><th>דוגמה ליעד</th></tr>
+<tr><td><code>refl</code></td><td>דברים שזהים ברגע שמחשבים אותם</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>חיבור, חיסור, השוואות, כפל במספר קבוע</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>חשבון מעורבב עם משוואות, מקרים ולמות</td><td>רוב היעדים על קוד</td></tr>
+<tr><td><code>grind_qf</code></td><td>קוד עם ענפים. היא לא מחפשת למות בעצמה, לכן תן לה למות כשהקלטים שלהן כבר ממולאים.</td><td><code>max</code>, למעלה</td></tr>
+<tr><td><code>rw lemma</code></td><td>החלפת צד אחד של משוואה בצד השני</td><td>צעד אחד ידוע</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>לעשות זאת שוב ושוב</td><td>סידור וניקוי ביטוי ארוך</td></tr>
+</table>
+
+<p><code>refl</code> יוצאת דופן: היא אינה טקטיקה, והיא לא מחפשת כלום. היא הוכחה מוכנה מראש מהספרייה של AnTT שאומרת ״שני הצדדים הם אותו הדבר״. קובץ הוכחה מייבא אותה בעזרת <code>from std.Path use refl</code>.</p>
+
+<p>נסה אותן בסדר הזה: <code>omega</code> אם מדובר רק בחשבון, ואז <code>grind</code>. אחרי זה חשוב בעצמך.</p>
+
+<h2>נתינת עובדות לטקטיקות</h2>
+
+<p>טקטיקה יכולה לקבל רשימה של עובדות נוספות בסוגריים:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>השורה הזו לקוחה מהוכחה על עצים. היא מראה שלעץ ולתמונת המראה שלו יש אותו גודל. <code>l</code> ו-<code>r</code> הם החלק השמאלי והחלק הימני של העץ, ו-<code>size-mirror l</code> ו-<code>size-mirror r</code> הם אותה עובדה עבור החלקים הקטנים יותר האלה. <code>omega</code> מקבלת את שתי העובדות ועושה איתן את החשבון.</p>
+
+<h2>טקטיקות הן ביטויים</h2>
+
+<p>ב-Lean, המילה <code>by</code> מתחילה תסריט הוכחה. ב-AnTT אין תסריטים. טקטיקה נכתבת בדיוק במקום שבו מצופה הוכחה, כמו כל ערך. הדוגמה הזו ממלאת שלושה דברים בבת אחת, מספר ושתי הוכחות:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>היא אומרת: ״אם <code>b</code> גדול מ-<code>a</code> לפחות ב-2, אז יש מספר <code>m</code> ביניהם.״ ההוכחה נותנת את המספר הזה, <code>a + 1</code>, ונותנת ל-<code>omega</code> להראות את שני הצדדים.</p>
+
+<quiz>
+<question>איזו טקטיקה תנסה קודם עבור <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>זו רק השוואה ומספר כפול מספר קבוע, וזה בדיוק מה ש-<code>omega</code> נועדה לו.</why>
+</quiz>

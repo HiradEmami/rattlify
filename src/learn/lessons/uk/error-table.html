@@ -1,0 +1,34 @@
+<p class="goal">знайти симптом і визначити типову причину.</p>
+
+<p>Збережи цю сторінку на майбутнє. У репозиторії є <a href="repo:skills/rattle/references/errors.md">довший список</a>.</p>
+
+<table>
+<tr><th>Що ти бачиш</th><th>Типова причина</th><th>Що робити</th></tr>
+<tr><td>Відкрита ціль <code>result ≡ specs.f a</code>, яка здається очевидною</td><td><code>f</code> закрита для доведень</td><td>Напиши <code>abbrev pub f</code> у <code>specs/Lib.antt</code></td></tr>
+<tr><td>Ім’я не знайдено, навіть <code>ℕ</code> або <code>≡</code></td><td>Його не імпортовано</td><td>Додай рядок <code>from … use …</code></td></tr>
+<tr><td><code>a+b</code> не знайдено</td><td>Бракує пробілів</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> не є полем</td><td>Цикл має іншу назву</td><td>Поглянь на надруковані цілі або дай циклу мітку</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Змішано знакові та беззнакові числа</td><td>Використовуй <code>&lt;ℤ</code>, <code>+ℤ</code> та <code>pos 5</code> для знакових</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td><code>Bool</code> використано як твердження</td><td>Напиши <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>Значення лінійне</td><td><code>#[derive(Drop)]</code> або <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Ти використав <code>println!</code></td><td>Додай позначку. Якщо це <code>main</code>, перенеси її контракт на функцію, яку вона викликає</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>Бракує факту або це не проста арифметика</td><td>Прочитай значення, які вона друкує, або спробуй <code>grind</code></td></tr>
+<tr><td>Цілі про списки лишаються відкритими після push</td><td><code>auto</code> знає лише довжини</td><td>Додай <code>append-nil</code> і <code>append_assoc</code></td></tr>
+<tr><td>Збірка проходить із хибним кодом</td><td>Контракт заслабкий</td><td>Див. <a href="#misleading">Контракти, що вводять в оману</a></td></tr>
+</table>
+
+<h2>Кілька звичок із Rust, яких варто позбутися</h2>
+
+<ul>
+<li>У контракті пиши <code>max a b</code>, а не <code>max(a, b)</code>, і <code>length xs.now</code>, а не <code>xs.len()</code>.</li>
+<li>Вказуй типи чисел у циклах: <code>let mut i = 0</code> може стати <code>i32</code>, якщо ніщо не каже інакше.</li>
+<li>У блоці <code>impl</code> для трейту не можна додавати <code>requires</code> або <code>ensures</code>. Додавай їх у сам трейт. У власному <code>impl</code> типу це дозволено.</li>
+</ul>
+
+<quiz>
+<question>Доведення про функцію специфікації застрягло. <code>f</code> оголошена як <code>pub f : ℕ → ℕ</code>. Що ти спробуєш найперше?</question>
+<wrong>Прибрати <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Написати <code>f</code> ще раз у файлі доведень</wrong>
+<why>Без <code>abbrev</code> доведення за межами файлу не можуть зазирнути всередину <code>f</code>.</why>
+</quiz>

@@ -1,0 +1,55 @@
+<p class="goal">menghabiskan penggunaan nilai linear, dan mengetahui apa yang dilakukan oleh pemusnah.</p>
+
+<p>Bagaimana cara melupuskan nilai linear dengan betul? Bongkarkannya. Satu corak yang menamakan <strong>semua</strong> medannya menghabiskan penggunaannya:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Fungsi <code>main</code> yang memulangkan <code>u8</code> memberikan nombor itu kepada sistem pengendalian sebagai status keluarnya. <code>let Ticket(number) = …</code> membuka tiket tersebut dan mengeluarkan nombornya. Tiket itu kini selesai digunakan dengan teratur.</p>
+
+<p>Lihat baris selepasnya. <code>ring</code> ialah bekas yang boleh menyimpan item linear. Anda tidak boleh melupakannya begitu sahaja, kerana mungkin masih ada tiket di dalamnya. Jadi ia mempunyai kaedah yang menamatkannya, dan kaedah itu meminta bukti bahawa ia kosong:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Pemusnah</h2>
+
+<p>Sesuatu jenis boleh mempunyai kod yang dijalankan apabila nilainya digugurkan. Itu dipanggil pemusnah:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Selepas ia dijalankan, pengkompil menggugurkan setiap medan. Oleh itu, jenis yang mempunyai medan linear tidak boleh mempunyai pemusnah.</p>
+
+<aside class="note">
+<p class="lead">Linear bukan jaminan terhadap kebocoran</p>
+<p>Kod selamat masih boleh meletakkan sesuatu nilai di tempat yang tidak dilihat sesiapa, seperti dalam <code>static</code>, iaitu pemboleh ubah yang hidup sepanjang hayat program. Jenis linear mengesan kesilapan. Ia tidak membuktikan bahawa setiap tiket benar-benar diserahkan.</p>
+</aside>
+
+<h2>Panik tidak membersihkan apa-apa</h2>
+
+<p>Dalam Rust, panik biasanya menjalankan pemusnah ketika keluar. Dalam Rattle, panik menamatkan proses serta-merta, dan tiada pemusnah dijalankan. Jangan bergantung pada pemusnah untuk sesuatu yang mesti berlaku.</p>
+
+<quiz>
+<question>Mengapa <code>destroy_empty</code> mempunyai <code>requires</code>?</question>
+<right>Item yang masih ada di dalamnya akan hilang, dan ia mungkin bersifat linear.</right>
+<wrong>Senarai kosong lebih pantas dibebaskan, dan kaedah ini mesti pantas.</wrong>
+<wrong>Setiap kaedah yang mengambil <code>self</code> secara nilai memerlukan <code>requires</code>.</wrong>
+<why>Pemanggil mesti menunjukkan bahawa tiada apa yang tinggal, supaya tiada item linear lenyap bersama bekasnya.</why>
+</quiz>

@@ -1,0 +1,45 @@
+<p class="goal">फंक्शनच्या मध्यभागी एखादे उपयुक्त तथ्य ठेवणे.</p>
+
+<p>कधीकधी अनेक ध्येयांना एकाच लहान तथ्याची गरज असते. ते फंक्शनच्या मुख्य भागात <code>prove!</code> वापरून लिहा. हे कंपायलरच्या चाचण्यांमधून घेतले आहे:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>यामुळे <code>prove</code> नावाचे ध्येय जोडले जाते. एकदा ते सिद्ध झाले की, नंतरची सर्व ध्येये त्याचा <code>known.prove</code> म्हणून वापर करू शकतात. येथे <code>+</code> ला हे जाणून घेणे आवश्यक आहे की बेरीज <code>u8</code> मध्ये बसते, आणि हे नेमके तेच सांगते:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li><code>prove</code> हे ध्येय साधे अंकगणित आहे, म्हणून <code>omega</code> ते करते. २५५ चा अर्धा भाग १२७ आहे, आणि १२७ + १२७ म्हणजे २५४.</li>
+<li><code>overflow_add-result</code> हे ध्येय, "ही बेरीज ओव्हरफ्लो होत नाही", म्हणजे नेमके आपल्याकडे असलेले तथ्य आहे.</li>
+</ul>
+
+<p><code>prove!</code> कधीही चालत नाही. तो कराराचाही भाग नाही, त्यामुळे कॉल करणाऱ्यांना तो दिसत नाही. ती सिद्धतेसाठी एक टीप आहे, जशी गणितातील एखादी ओळ ज्याकडे तुम्हाला पुन्हा निर्देश करायचा असतो.</p>
+
+<exercise>
+<h2>सराव: हे फंक्शन बरोबर आहे का?</h2>
+
+<p><code>average</code> सुरक्षित असल्याचे सिद्ध झाले आहे, आणि ते कधीही ओव्हरफ्लो होत नाही. <code>average(3, 5)</code> आणि <code>average(1, 1)</code> हाताने काढून पहा. तुम्हाला काय लक्षात येते?</p>
+
+<solution>
+<p><code>average(3, 5)</code> म्हणजे <code>1 + 2 = 3</code>, पण सरासरी ४ आहे. <code>average(1, 1)</code> म्हणजे <code>0 + 0 = 0</code>, पण सरासरी १ आहे.</p>
+
+<p>आधी भाग केल्याने अर्धे भाग गमावले जातात. सिद्धता बरोबर आहे, कारण फंक्शनला कोणताही करार नाही. फक्त एवढेच दाखवले आहे की ते <em>सुरक्षित</em> आहे. तुम्ही ते <a href="#average-practice">सराव: अचूक सरासरी</a> मध्ये दुरुस्त कराल.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>prove!</code> मधील तथ्य कोण वापरू शकते?</question>
+<right>त्याच फंक्शनमधील नंतरची ध्येये</right>
+<wrong>फंक्शनला कॉल करणारा प्रत्येकजण</wrong>
+<wrong>त्याच क्रेटमधील प्रत्येक फंक्शन</wrong>
+<why>कॉल करणाऱ्यांना काहीतरी सांगायचे असेल, तर ते <code>ensures</code> मध्ये ठेवा.</why>
+</quiz>

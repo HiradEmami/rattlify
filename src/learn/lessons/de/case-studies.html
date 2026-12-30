@@ -1,0 +1,46 @@
+<p class="goal">sehen, wie dieselben Ideen auf große Software skalieren.</p>
+
+<p>Das Repository enthält mehrere große verifizierte Programme. Zwei davon zeigen, wie weit diese Ideen tragen. Du weißt jetzt genug, um ihre wichtigsten Versprechen zu lesen.</p>
+
+<h2>Ein verifizierter Compiler</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> übersetzt kleine Formeln in Linux-Programme. Du gibst ihm <code>1 2 add 7 mul neg</code>, und es erzeugt ein Programm, das <code>-21</code> ausgibt. Sein ganzes Versprechen lautet:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>„Die Datei, die herauskommt, gibt beim Ausführen unter Linux das aus, was der Interpreter als Wert der Formel angibt.“ Der Interpreter besteht aus wenigen offensichtlichen Zeilen. Er ist zweimal geschrieben: einmal in Rattle und einmal in AnTT als sein <strong>Zwilling</strong>, weil ein Vertrag keine Rattle-Funktionen aufrufen kann. Ein Beweis zeigt, dass beide übereinstimmen. Der Compiler erzeugt rohen Maschinencode, und dieser Vertrag bindet ihn an den Zwilling.</p>
+
+<h2>Ein verifiziertes zlib</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> komprimiert und entpackt Daten, wie in <code>.zip</code>- und <code>.png</code>-Dateien. Schau dir diesen Vertrag an:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>„Komprimiere etwas und entpacke es wieder, und du bekommst exakt das zurück, was du hattest.“ Für <em>jede</em> Eingabe.</p>
+
+<p>Es gibt drei Versionen davon: eine direkte, eine schnellere und eine mit handgeschriebenem Maschinencode. Alle drei erfüllen dieselbe 500 Zeilen lange Spezifikation. Die Autoren maßen beim Entpacken etwa das 1,5-Fache der Geschwindigkeit von libdeflate, einer sehr schnellen gewöhnlichen Bibliothek, und bezeichnen dieses Ergebnis als vorläufig.</p>
+
+<h2>Was du daraus mitnehmen kannst</h2>
+
+<ul>
+<li><strong>Schreib zuerst die langsame, offensichtliche Version.</strong> Nutze sie als Spezifikation oder um die Lemmas zu finden.</li>
+<li><strong>Der Vertrag ändert sich nicht, wenn der Code schneller wird.</strong> Du kannst also so raffiniert optimieren, wie du möchtest, und der Beweis sagt dir, wenn du zu weit gegangen bist.</li>
+<li><strong>Teile die Arbeit in kleine Funktionen auf,</strong> jede mit ihrem eigenen Vertrag. Kein Beweis sollte alles auf einmal im Blick behalten müssen.</li>
+</ul>
+
+<quiz>
+<question>Die Versionen von zlib arbeiten innen auf verschiedene Arten. Was ist bei allen dreien gleich?</question>
+<wrong>Ihre Beweise</wrong>
+<right>Ihr Vertrag</right>
+<wrong>Ihre Geschwindigkeit</wrong>
+<why>Wer die Bibliothek nutzt, liest einen einzigen Vertrag. Danach kann man auf eine andere Version wechseln, und das Versprechen bleibt dasselbe. (Die Version mit Maschinencode braucht allerdings einen Prozessor mit AVX-512.)</why>
+</quiz>

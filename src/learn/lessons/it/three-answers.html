@@ -1,0 +1,59 @@
+<p class="goal">scegliere tra chiedere al chiamante, verificare a tempo di esecuzione e usare il wrapping.</p>
+
+<p>Quando un obiettivo su un operatore resta aperto, hai tre opzioni oneste. Prendi questa funzione:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Chiedilo al chiamante</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Ora ogni chiamante deve dimostrare che la somma ci sta. Scegli questa strada quando i chiamanti dovrebbero già saperlo, come all’interno del tuo codice.</p>
+
+<h2>Controllalo</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Ora funziona per ogni ingresso, e il chiamante deve gestire <code>None</code>. Scegli questa strada per i dati che arrivano dall’esterno, come file e utenti.</p>
+
+<h2>Cambia il significato</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> riparte da 0 dopo 255. Non c’è nulla da dimostrare. Scegli questa strada solo se il wrapping è proprio ciò che <em>vuoi</em>, come nei checksum.</p>
+
+<aside class="warn">
+<p class="lead">Non scegliere il wrapping solo per zittire un obiettivo</p>
+<p>Con <code>wrapping_add</code>, 250 più 10 fa 4. L’obiettivo scompare e il bug resta. Un obiettivo aperto è una domanda sul tuo progetto, quindi rispondi alla domanda.</p>
+</aside>
+
+<h2>Oppure usa un tipo più grande</h2>
+
+<p>A volte la risposta migliore è un tipo in cui il risultato entra sempre. <code>score as u16 + bonus as u16</code> non può andare in overflow, perché la somma di due valori <code>u8</code> arriva al massimo a 510.</p>
+
+<quiz>
+<question>Stai sommando le dimensioni dei file scelti da un utente. Quale risposta si adatta meglio?</question>
+<right><code>checked_add</code>, e un errore quando non ci sta</right>
+<wrong><code>requires</code> che la somma ci stia, così il chiamante deve saperlo</wrong>
+<wrong><code>wrapping_add</code>, perché non va mai in panic e non fallisce mai</wrong>
+<why>I dati arrivano dall’esterno, quindi nessun chiamante può promettere nulla su di essi. Il wrapping darebbe un totale sbagliato.</why>
+</quiz>

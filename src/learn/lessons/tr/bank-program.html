@@ -1,0 +1,74 @@
+<p class="goal">90 satırlık bir programı takip et ve onun hakkında neyin kanıtlandığını söyle.</p>
+
+<p>Bu, deponun testlerindeki banka programıdır. Rust lehçesindedir. Kalbine bakacağız; <a href="repo:rattle/tests/first_programs/bank/src/main.rt">tamamını buradan okuyabilirsin</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>Para sent cinsinden, tam sayı olarak tutulur. Bu, ondalıklı sayıların yuvarlama sorunlarından kaçınır.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> metodun bankayı değiştirebileceği anlamına gelir.</li>
+<li><code>self.account_mut(id)</code> bankanın başka bir metodudur. O numaraya sahip hesabı bulur ve değişiklik için ödünç verir. Öyle bir hesap yoksa bir hata döndürür.</li>
+<li><code>?</code> “bu başarısız olduysa burada dur ve hatayı döndür” demektir.</li>
+<li><code>if</code>, herhangi bir para çekilmeden önce yeterli para olduğundan emin olur.</li>
+</ul>
+
+<p>Test paketi programı çalıştırır ve şu çıktıyı bekler:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>Peki ne kanıtlandı?</h2>
+
+<p>Yalnızca programın bellek açısından güvenli olduğu. Hiçbir şey paranın yoktan var olamayacağını ya da kaybolamayacağını söylemez. Birisi <code>+= cents</code> satırını silseydi program para kaybederdi ve Rattle bunu yine de kabul ederdi.</p>
+
+<p>Bunu dışlamak için “tüm hesapların toplamı öncesinde ve sonrasında aynıdır” gibi bir sözleşme yazardın. Bir sonraki bölüm bununla başlıyor.</p>
+
+<exercise>
+<h2>Alıştırma: Hâlâ neyin ters gidebileceğini bul</h2>
+
+<p><code>transfer</code> metoduna tekrar bak. Para kaynak hesaptan çıktıktan sonra hâlâ panikleyebilecek bir satır var. Hangisi ve ne zaman?</p>
+
+<hint>
+<p>Hangi işlem bir <code>u64</code> içine sığmayan bir sayı verebilir?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>Hedef hesap neredeyse en büyük <code>u64</code> değerini tutuyorsa toplam sığmaz. Lehçe o zaman panikler ve program parayı çekmekle eklemek arasında durur. Gerçek tutarlarda bu asla olmaz ama koddaki hiçbir şey bunu söylemez. Düz Rattle’da bu <code>+</code> açık bir hedef olurdu ve bununla ilgilenmen gerekirdi.</p>
+
+<p>Üstündeki çıkarma işlemi, <code>if</code> sayesinde ters gidemez.</p>
+</solution>
+</exercise>

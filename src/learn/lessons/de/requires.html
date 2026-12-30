@@ -1,0 +1,43 @@
+<p class="goal">eine Vorbedingung verwenden und wissen, wer sie beweisen muss.</p>
+
+<p>Manche Funktionen funktionieren nur für bestimmte Eingaben. <code>requires</code> sagt, für welche. Dies stammt aus den Tests des Repositorys:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>In Worten: „Um <code>pick</code> aufzurufen, musst du einen Index angeben, der innerhalb der Liste liegt.“ <code>length all.now</code> ist die Länge der Liste. <code>.now</code> lernst du in der nächsten Lektion kennen.</p>
+
+<p>Nun ist die Arbeit zweigeteilt:</p>
+
+<ul>
+<li><strong>Innerhalb von <code>pick</code></strong> darfst du es als Tatsache annehmen, dass <code>index</code> im Bereich liegt. Deshalb ist <code>all[index]</code> in Ordnung.</li>
+<li><strong>Jeder, der <code>pick</code> aufruft,</strong> muss beweisen, dass sein Index im Bereich liegt.</li>
+</ul>
+
+<h2>Sie wird zur Laufzeit nicht geprüft</h2>
+
+<p>In vielen Sprachen würdest du eine Prüfung schreiben, die das Programm anhält, wenn die Eingabe ungültig ist. <code>requires</code> ist anders. Zur Laufzeit prüft nichts sie, weil jeder verifizierte Aufrufer sie bereits bewiesen hat.</p>
+
+<aside class="warn">
+<p class="lead">Aufrufer, die nicht verifiziert sind</p>
+<p>Wenn Code ohne Beweise <code>pick</code> mit einem ungültigen Index aufruft, hält ihn nichts auf, und das Programm liest womöglich Speicher, auf den es nicht zugreifen dürfte. Ein <code>requires</code> schützt dich also nur, wenn auch der gesamte Code, der die Funktion aufruft, verifiziert ist. Ein verifiziertes Crate darf nicht von einem unbewiesenen abhängen, aber ein unbewiesenes Crate kann trotzdem deines aufrufen.</p>
+</aside>
+
+<h2>Wenig verlangen, viel versprechen</h2>
+
+<p>Ein schwaches <code>requires</code> ist leicht aufzurufen. Ein starkes <code>ensures</code> ist nützlich für Aufrufer. Wenn du merkst, dass du im <code>requires</code> immer mehr verlangst, tut die Funktion vielleicht zu viel.</p>
+
+<p>Es gibt auch eine Falle. Wenn du etwas <em>Unmögliches</em> verlangst, wie <code>requires { 2 &lt; 1 }</code>, dann kannst du innerhalb der Funktion alles beweisen. Niemand kann sie je aufrufen, also ist der Beweis wertlos. Wenn ein schwerer Beweis plötzlich leicht wird, prüfe dein <code>requires</code>.</p>
+
+<quiz>
+<question><code>pick</code> wird mit einem Index aufgerufen, der vom Benutzer stammt. Wohin gehört die Prüfung?</question>
+<wrong>In <code>pick</code>, mit einer Panik, wenn der Index zu groß ist</wrong>
+<wrong>Nirgendwo, weil Rattle jeden Index zur Laufzeit prüft</wrong>
+<right>In den Aufrufer, mit einem <code>if index &lt; items.len()</code> vor dem Aufruf</right>
+<why>Der Aufrufer muss das <code>requires</code> beweisen. Ein <code>if</code> liefert ihm diese Tatsache: innerhalb des <code>if</code> weiß Rattle, dass der Index im gültigen Bereich liegt.</why>
+</quiz>

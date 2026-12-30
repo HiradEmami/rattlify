@@ -1,0 +1,28 @@
+<p class="goal">ایک پروگرام ثابت کر سکیں، اسے چلا سکیں، اور پہچان سکیں کہ ثبوت کامیاب ہوا۔</p>
+
+<p>اندرونی <code>rattle</code> فولڈر میں رہیں اور چلائیں:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>پہلی کمانڈ ایک ایسا پروگرام بناتی ہے جو اپنے اِن پُٹ کو آؤٹ پُٹ پر نقل کر دیتا ہے، اس لیے آپ کو <code>hello</code> نظر آنا چاہیے۔ پہلی بار چلانے پر Bazel منطق اور معیاری لائبریری کو بھی جانچتا ہے، جس میں 12 کورز پر تقریباً 5 منٹ لگتے ہیں۔ بعد کے رن کہیں زیادہ تیز ہوتے ہیں۔</p>
+
+<h2>وہ پیغام کہاں ہے جو کہے «ثابت ہو گیا»؟</h2>
+
+<p>ایسا کوئی پیغام نہیں ہوتا، اور یہ بات لوگوں کو حیران کرتی ہے۔ کامیاب ہونے والی بلڈ عموماً اپنے ثبوتوں کے بارے میں کچھ پرنٹ نہیں کرتی۔ ہر چیز کے ثابت ہونے کی علامت یہ ہے کہ <strong><code>bazel build</code> بغیر کسی خرابی کے ختم ہوا</strong>، جسے پروگرامر exit status 0 کہتے ہیں۔</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>چلنے والی فائل کی موجودگی کو علامت نہ سمجھیں۔ ناکام بلڈ کے بعد بھی آپ کی پچھلی کامیاب بلڈ کی فائل وہاں موجود رہ سکتی ہے۔</p>
+
+<quiz>
+<question>آپ کو کیسے پتا چلتا ہے کہ تمام ثبوت کامیاب ہو گئے؟</question>
+<wrong>بلڈ لفظ «verified» پرنٹ کرتی ہے۔</wrong>
+<right>بلڈ exit status 0 کے ساتھ ختم ہوتی ہے۔</right>
+<wrong>ایک چلنے والی فائل موجود ہوتی ہے۔</wrong>
+<why>پرانی چلنے والی فائل کسی پچھلی بلڈ سے بچی رہ سکتی ہے، اور کامیاب بلڈ خاموش رہتی ہے۔ exit status دیکھ کر فیصلہ کریں۔</why>
+</quiz>

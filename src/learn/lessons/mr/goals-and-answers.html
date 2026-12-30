@@ -1,0 +1,51 @@
+<p class="goal">सिद्धतेची फाइल वाचणे आणि प्रत्येक भाग काय करतो ते सांगणे.</p>
+
+<p>जेव्हा तुम्ही क्रेट बिल्ड करता, तेव्हा कंपायलर त्याला लागणाऱ्या तथ्यांची यादी बनवतो. प्रत्येक तथ्य हे नाव असलेले एक <strong>ध्येय</strong> असते. तुम्ही प्रत्येक ध्येयाला एक <strong>उत्तर</strong> देता, जी एक सिद्धता असते.</p>
+
+<p><code>max</code> ला एक ध्येय आहे, ज्याचे नाव <code>returns</code> आहे: परिणामाने <code>ensures</code> पूर्ण केले पाहिजे. अधिकृत मार्गदर्शकात दाखवल्याप्रमाणे त्याची सिद्धतेची फाइल येथे आहे:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>हे भीतीदायक दिसते. यातील बहुतांश भाग प्रत्येक फाइलमध्ये सारखाच असतो.</p>
+
+<h2>तुम्ही कॉपी करणारे भाग</h2>
+
+<ul>
+<li>पहिल्या दोन ओळी अशा प्रत्येक सिद्धतेच्या फाइलची सुरुवात करतात जी ध्येयाला नावाने उत्तर देते, या फाइलप्रमाणे, आणि अपरिवर्ती असलेल्या फाइलचीही. त्या कॉपी करा. <code>mod</code> नंतरचा शब्द <code>proofs/Lib.antt</code> मध्ये <code>proofs</code> असतो, आणि <code>proofs/Invariants.antt</code> मध्ये लहान i सह <code>invariants</code> असतो. इतर फाइल्समध्ये ते साधारणपणे फाइलचे स्वतःचे नाव असते.</li>
+<li><code>{𝓁}</code> ही केवळ नोंदणी व्यवस्था आहे. जिथे दिसेल तिथे ते कॉपी करा.</li>
+<li><code>needs.max-needs</code> ही <code>max</code> च्या ध्येयांची यादी आहे. ती कंपायलरने बनवली आहे. <code>Rattle.a.crate.needs</code> मधील <code>a</code> हे क्रेटचे नाव आहे.</li>
+</ul>
+
+<h2>तुम्ही विचार करणारे भाग</h2>
+
+<ul>
+<li><code>record { returns = … }</code> हे फॉर्म भरण्यासारखे आहे. प्रत्येक ध्येयासाठी एक फील्ड असते, आणि <code>max</code> ला एक फील्ड आहे.</li>
+<li><code>λ known. …</code> तुम्हाला कोडच्या त्या टप्प्यावर <strong>माहीत असलेले सर्व काही</strong> देते. तुम्ही त्याला कोणतेही नाव देऊ शकता, पण <code>known</code> ही सवय आहे.</li>
+<li><code>known.if-x-y.branch</code> सांगते की <code>if</code> कोणत्या बाजूला गेला.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> दोन्ही मार्ग हाताळते, जसे दोन शाखा असलेला <code>match</code>. <code>inl</code> पहिल्या मार्गासाठी आणि <code>inr</code> दुसऱ्या मार्गासाठी आहे. <code>way</code> हे त्या मार्गाच्या तथ्यांसाठी आपण निवडलेले नाव आहे. केस आणि तिची सिद्धता यांच्यामध्ये <code>↦</code> असते, जसे <code>match</code> मध्ये <code>=&gt;</code> असते.</li>
+<li><code>grind_qf</code> ही एक <strong>युक्ती</strong> आहे. ती समीकरणे आणि अंकगणित वापरून स्वतःहून सिद्धता शोधते.</li>
+</ul>
+
+<p>साध्या शब्दांत: <em>"परिणाम बरोबर आहे हे दाखवण्यासाठी, <code>if</code> कोणत्या बाजूला गेला ते पहा. पहिल्या केसमध्ये, ते शोधून काढा. दुसऱ्या केसमध्ये, ते शोधून काढा."</em></p>
+
+<aside class="note">
+<p class="lead">अजिबात विभाजन का करावे?</p>
+<p>एका शाखेत परिणाम <code>y</code> आहे, आणि दुसऱ्या शाखेत तो <code>x</code> आहे. प्रत्येक केस सोपी आहे, आणि युक्ती ती करू शकते. समस्येचे सोप्या केसेसमध्ये विभाजन करणे म्हणजे निम्मी सिद्धता पूर्ण करणे होय.</p>
+</aside>
+
+<quiz>
+<question>सिद्धतेमध्ये <code>known</code> म्हणजे काय?</question>
+<wrong>लायब्ररीने सिद्ध केलेली सर्व प्रमेये</wrong>
+<wrong>तुम्ही सिद्ध करत असलेल्या फंक्शनचा करार</wrong>
+<right>कोडच्या त्या टप्प्यावर खरी असलेली तथ्ये</right>
+<why>उदाहरणार्थ, त्यात <code>requires</code> काय सांगते, <code>if</code> कोणत्या बाजूला गेला, आणि तुम्ही कॉल केलेल्या फंक्शनांनी काय वचन दिले आहे याचा समावेश असतो.</why>
+</quiz>

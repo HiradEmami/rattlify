@@ -1,0 +1,64 @@
+<p class="goal">довести, що цикл завершується, задавши число, яке зменшується.</p>
+
+<p>Цикл <code>for</code> по списку завершується, коли закінчується список. А цикл <code>while</code> може тривати вічно. Якщо функція позначена <code>#[total]</code>, ти маєш показати, що цього не станеться.</p>
+
+<p>Для цього використовують <strong>міру</strong>: натуральне число, яке зменшується на кожному кроці. Натуральне число не може зменшуватися нескінченно, тож цикл мусить зупинитися.</p>
+
+<p>Ось функція пошуку з уроку <a href="#weak-contracts">Слабкі контракти</a>, тепер уже з тілом:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Постав два запитання:</p>
+
+<ol>
+<li><strong>Що є істинним на кожному кроці?</strong> Жоден елемент до позиції <code>i</code> не є ключем. Інакше ми вже повернули б результат.</li>
+<li><strong>Що зменшується?</strong> Кількість елементів, які ми ще не переглянули: довжина мінус <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Цикл названо <code>loop-i</code> за першою змінною в його умові. Його міра має ту саму назву з доданим <code>-measure</code>. <code>get_elem?</code> — це власна бібліотечна назва для <code>item_at</code>: вона повертає елемент на позиції або <code>None</code>. Знак <code>?</code> є частиною імені, а не прогалиною.</p>
+
+<aside class="note">
+<p class="lead">Невеличка пастка</p>
+<p>В інваріанті список записується як <code>now.items.now</code>. У мірі — просто <code>now.items</code>. Міра бачить те, на що вказує посилання, напряму.</p>
+</aside>
+
+<h2>Дай циклу власну назву</h2>
+
+<p>У функції з кількома циклами допомагають мітки. Якщо написати <code>'scan: while …</code>, поля називатимуться <code>scan</code> і <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Яка міра підійде для <code>while low &lt; high</code>, де кожен крок збільшує <code>low</code> або зменшує <code>high</code>?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Відстань між ними зменшується на кожному кроці. <code>low</code> може зростати або не змінюватися, а сума може змінюватися в будь-який бік.</why>
+
+<question>Твоя функція не має <code>#[total]</code> і містить цикл <code>while</code>. Чи потрібна їй міра?</question>
+<wrong>Так, бо кожному циклу <code>while</code> потрібна міра</wrong>
+<wrong>Лише якщо функція має <code>ensures</code></wrong>
+<right>Ні, бо ніщо не обіцяє, що вона завершиться</right>
+<why>Без <code>#[total]</code> функція може виконуватися вічно. Їй усе ще потрібен інваріант, якщо ти хочеш щось довести про її результат.</why>
+</quiz>

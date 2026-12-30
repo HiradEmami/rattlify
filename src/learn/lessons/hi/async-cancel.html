@@ -1,0 +1,44 @@
+<p class="goal"><code>canceled</code> खंड पढ़ें।</p>
+
+<p>एक <code>async</code> फ़ंक्शन प्रतीक्षा करते समय रुक सकता है और दूसरे काम को चलने दे सकता है। इससे एक ऐसा प्रश्न उठता है जिसे कई भाषाएँ अनदेखा कर देती हैं: <strong>क्या होगा यदि प्रोग्राम उस काम को पूरा होने से पहले ही फेंक दे?</strong> तब वह काम <em>छोड़ (drop)</em> दिया जाता है, और हम कहते हैं कि उसे <strong>रद्द (cancelled)</strong> कर दिया गया।</p>
+
+<p>इसके लिए Rattle में एक खंड है:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>यदि यह पूरा होता है, तो आपके पास एक टिकट है, और काउंटर एक बढ़ गया है।</li>
+<li>यदि यह रद्द हो जाता है, तो काउंटर वैसा ही है जैसा था।</li>
+</ul>
+
+<p>इसलिए ऐसा कोई तीसरा मामला नहीं है जिसमें काउंटर बढ़ गया हो और किसी को टिकट न मिला हो। इसका कारण देखने के लिए कोड देखें। एकमात्र विराम, <code>.await</code>, बदलाव से पहले आता है।</p>
+
+<exercise>
+<h2>अभ्यास: इसे तोड़ें</h2>
+
+<p>मान लीजिए कोई व्यक्ति पंक्ति <code>*next += 1;</code> को <code>.await</code> के ऊपर ले जाता है। कौन-सा खंड अब साबित नहीं किया जा सकता?</p>
+
+<solution>
+<p><code>canceled</code>। यदि विराम के दौरान काम रद्द हो जाता है, तो काउंटर पहले ही बढ़ चुका है, और किसी के पास टिकट नहीं है। वास्तविक प्रणालियों में, इस प्रकार का बग सीटें, स्टॉक या पैसा खो देता है, और परीक्षण शायद ही कभी इसे पकड़ पाते हैं।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>canceled</code> खंड कब लागू होता है?</question>
+<wrong>जब फ़ंक्शन पूरा होने से पहले पैनिक कर जाए</wrong>
+<wrong>जब फ़ंक्शन कोई त्रुटि लौटाए</wrong>
+<right>जब काम पूरा होने से पहले छोड़ दिया जाए</right>
+<why>यह बताता है कि यदि काम पूरा होने से पहले फेंक दिया जाए तो क्या सच है, भले ही वह कभी शुरू ही न हुआ हो।</why>
+</quiz>

@@ -1,0 +1,53 @@
+<p class="goal">chiudere un obiettivo ostinato un passo tranquillo alla volta.</p>
+
+<p>Un obiettivo aperto non è un fallimento. È il normale stato delle cose mentre lavori. Ecco una routine per affrontarlo.</p>
+
+<h2>1. Leggi l’obiettivo e dillo a parole semplici</h2>
+
+<p>“Il risultato deve essere uguale al conteggio.” “Questa somma deve entrare in un <code>u32</code>.”</p>
+
+<h2>2. Chiediti se è vero</h2>
+
+<p>Leggi i fatti stampati insieme all’obiettivo. Crederesti all’obiettivo, su carta, partendo solo da questi fatti?</p>
+
+<h2>3a. Se no, trova cosa manca</h2>
+
+<table>
+<tr><th>Il fatto mancante riguarda…</th><th>Mettilo in…</th></tr>
+<tr><td>qualcosa prima di un ciclo o di un giro precedente</td><td>l’invariante del ciclo</td></tr>
+<tr><td>il risultato di una funzione che chiami</td><td>l’<code>ensures</code> di quella funzione</td></tr>
+<tr><td>un ingresso</td><td>il tuo <code>requires</code></td></tr>
+<tr><td>un valore di un tuo tipo</td><td>l’invariante del tipo</td></tr>
+</table>
+
+<p>E a volte non manca nessun fatto. È il codice ad essere sbagliato, e hai appena trovato un bug senza eseguire nulla.</p>
+
+<h2>3b. Se è vero, aiuta la tattica</h2>
+
+<ul>
+<li>Aggiungi un lemma all’insieme della tattica predefinita.</li>
+<li>Dividi in casi, se il codice ha dei rami.</li>
+<li>Afferma il fatto intermedio con <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Leggi i numeri</h2>
+
+<p>Quando <code>omega</code> o <code>grind_qf</code> fallisce, spesso stampa valori per i quali l’obiettivo è falso. Inseriscili nella tua funzione a mente.</p>
+
+<ul>
+<li><strong>Questi valori potrebbero davvero capitare?</strong> Allora hai un bug, oppure il tuo contratto chiede troppo poco.</li>
+<li><strong>Sono impossibili?</strong> Allora manca un fatto che li escluda.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Non ingannare te stesso</p>
+<p>Ci sono modi per far sparire un obiettivo: una promessa più debole, un <code>requires</code> più forte, oppure <code>proved = False</code>. Ciascuno cambia <em>ciò che viene dimostrato sul tuo programma</em>. Con <code>proved = False</code> non viene più dimostrato nulla. Fallo solo se è davvero ciò che vuoi.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> stampa <code>count = 900, length = 3</code> per un obiettivo aperto. Un conteggio di 900 per 3 elementi è impossibile nel tuo ciclo. Cosa significa?</question>
+<right>La dimostrazione non sa che <code>count</code> è al massimo uguale alla lunghezza. Aggiungilo all’invariante.</right>
+<wrong>Il codice ha un bug. Da qualche parte, <code>count</code> arriva davvero a 900 per una lista di 3 elementi.</wrong>
+<wrong><code>omega</code> ha sbagliato. Usa <code>grind</code> per questo obiettivo, perché ne sa di più sulle liste.</wrong>
+<why>Tu sai che è impossibile, ma nessuno l’ha detto alla dimostrazione.</why>
+</quiz>

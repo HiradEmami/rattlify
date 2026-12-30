@@ -1,0 +1,49 @@
+<p class="goal">membaca apa yang boleh dinyatakan oleh kontrak tentang fail dan bait yang disentuh oleh program.</p>
+
+<p>Setakat ini, kontrak bercakap tentang nilai. Namun kontrak juga boleh bercakap tentang apa yang <em>dilakukan</em> oleh program. Ingat <code>cat</code>, yang menyalin inputnya kepada outputnya? Ini ialah <code>main</code> miliknya:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>Dalam <a href="#marks">bahagian 4</a>, sesuatu fungsi memerlukan <code>#[unconfined]</code> untuk input dan output. Fungsi <code>main</code> dengan tanda itu boleh melakukan apa sahaja, maka ia tidak dapat menjanjikan apa-apa. Ada cara kedua, bagi program yang mahu menjanjikan sesuatu. Ia tidak menggunakan <code>println!</code>, dan klausa <code>io</code> miliknya menyatakan dengan tepat permintaan apa yang boleh dibuatnya.</p>
+
+<p>Rattle menyimpan <strong>log</strong> bagi setiap permintaan yang dibuat oleh program kepada sistem pengendalian. Ia hanya wujud dalam bukti. Kontrak boleh memerihalkan log itu:</p>
+
+<table>
+<tr><th>Klausa</th><th>Bila ia terpakai</th></tr>
+<tr><td><code>requires io</code></td><td>Sebelum panggilan</td></tr>
+<tr><td><code>always io</code></td><td>Selepas <strong>setiap</strong> permintaan, termasuk di pertengahan</td></tr>
+<tr><td><code>ensures io</code></td><td>Apabila fungsi memulangkan hasil</td></tr>
+</table>
+
+<p><code>always io</code> ialah yang istimewa di sini. Input <code>cat</code> mungkin tidak pernah tamat, jadi janji tentang pengakhirannya tidak membantu. <code>always</code> menyatakan bahawa pada setiap masa, output setakat ini adalah tepat.</p>
+
+<p>Nama <code>Copying</code> dan <code>Exits</code> datang daripada folder <code>specs</code> program tersebut. Dalam kata biasa, kontrak <code>cat</code> menyatakan:</p>
+
+<ul>
+<li><code>always io</code>: pada setiap masa, apa yang telah ditulis ialah bahagian permulaan daripada apa yang telah dibaca.</li>
+<li><code>ensures io</code>: jika <code>main</code> memulangkan 0, keseluruhan input telah disalin. Jika ia memulangkan 1, satu permintaan telah gagal.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Apa yang diliputinya</p>
+<p>Kontrak seperti ini adalah tentang permintaan yang dibuat oleh program. Ia tidak membuktikan bahawa bait-bait itu benar-benar sampai ke cakera. Itu bergantung pada sistem pengendalian dan perkakasan.</p>
+</aside>
+
+<quiz>
+<question>Mengapakah <code>always io</code> berguna untuk program yang mungkin tidak pernah tamat?</question>
+<wrong>Ia memastikan program akan tamat pada satu ketika.</wrong>
+<wrong>Ia membenarkan program menulis outputnya dalam cebisan yang lebih besar.</wrong>
+<right>Janjinya terpakai sepanjang masa, bukan hanya di penghujungnya.</right>
+<why><code>ensures</code> hanya dikira apabila fungsi memulangkan hasil. Bagi pelayan atau salinan yang tidak berkesudahan, anda mahu tahu bahawa segala-galanya tepat <em>setakat ini</em>.</why>
+</quiz>

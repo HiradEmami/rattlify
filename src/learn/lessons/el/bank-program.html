@@ -1,0 +1,74 @@
+<p class="goal">να παρακολουθήσεις ένα πρόγραμμα 90 γραμμών και να πεις τι έχει αποδειχθεί γι’ αυτό.</p>
+
+<p>Αυτό είναι το πρόγραμμα τράπεζας από τις δοκιμές του αποθετηρίου. Είναι στη διάλεκτο Rust. Θα κοιτάξουμε την καρδιά του, και μπορείς να <a href="repo:rattle/tests/first_programs/bank/src/main.rt">το διαβάσεις ολόκληρο εδώ</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>Τα χρήματα κρατιούνται σε σεντ, ως ακέραιος αριθμός. Αυτό αποφεύγει τα προβλήματα στρογγυλοποίησης των δεκαδικών.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li>Το <code>&amp;mut self</code> σημαίνει ότι η μέθοδος μπορεί να αλλάξει την τράπεζα.</li>
+<li>Η <code>self.account_mut(id)</code> είναι μια άλλη μέθοδος της τράπεζας. Βρίσκει τον λογαριασμό με εκείνον τον αριθμό και τον δανείζει για αλλαγές. Αν δεν υπάρχει τέτοιος λογαριασμός, δίνει σφάλμα.</li>
+<li>Το <code>?</code> σημαίνει «αν απέτυχε αυτό, σταμάτα εδώ και επίστρεψε το σφάλμα».</li>
+<li>Το <code>if</code> σιγουρεύεται ότι υπάρχουν αρκετά χρήματα πριν παρθεί οτιδήποτε.</li>
+</ul>
+
+<p>Η σουίτα δοκιμών το τρέχει και περιμένει αυτή την έξοδο:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>Οπότε τι έχει αποδειχθεί;</h2>
+
+<p>Μόνο ότι το πρόγραμμα είναι ασφαλές ως προς τη μνήμη. Τίποτα δεν λέει ότι τα χρήματα δεν μπορούν να εμφανιστούν από το πουθενά ή να εξαφανιστούν. Αν κάποιος έσβηνε τη γραμμή με το <code>+= cents</code>, το πρόγραμμα θα έχανε χρήματα, και η Rattle θα το δεχόταν ακόμα.</p>
+
+<p>Για να το αποκλείσεις αυτό, θα έγραφες ένα συμβόλαιο όπως «το σύνολο όλων των λογαριασμών είναι το ίδιο πριν και μετά». Η επόμενη ενότητα ξεκινάει με αυτό.</p>
+
+<exercise>
+<h2>Άσκηση: Βρες τι μπορεί ακόμα να πάει στραβά</h2>
+
+<p>Κοίτα ξανά τη <code>transfer</code>. Υπάρχει μία γραμμή που μπορεί ακόμα να πανικοβληθεί αφού έχουν φύγει τα χρήματα από τον λογαριασμό προέλευσης. Ποια είναι, και πότε;</p>
+
+<hint>
+<p>Ποια πράξη μπορεί να δώσει έναν αριθμό που δεν χωράει σε έναν <code>u64</code>;</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>Αν ο λογαριασμός προορισμού κρατάει σχεδόν τον μεγαλύτερο δυνατό <code>u64</code>, το άθροισμα δεν χωράει. Η διάλεκτος τότε πανικοβάλλεται, και το πρόγραμμα σταματάει ανάμεσα στην αφαίρεση και την προσθήκη των χρημάτων. Με πραγματικά ποσά αυτό δεν συμβαίνει ποτέ, αλλά τίποτα στον κώδικα δεν το λέει. Στην απλή Rattle, αυτό το <code>+</code> θα ήταν ανοιχτός στόχος και θα έπρεπε να τον αντιμετωπίσεις.</p>
+
+<p>Η αφαίρεση πιο πάνω δεν μπορεί να πάει στραβά, λόγω του <code>if</code>.</p>
+</solution>
+</exercise>

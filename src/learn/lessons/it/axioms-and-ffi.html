@@ -1,0 +1,36 @@
+<p class="goal">scoprire cosa dà per scontato un programma verificato.</p>
+
+<h2>Assiomi</h2>
+
+<p>Un <strong>assioma</strong> è un’affermazione presa per vera senza dimostrazione. Per impostazione predefinita, Rattle non ne permette nessuno. Certi ambiti della matematica hanno bisogno di uno o due assiomi ben noti, e allora li elenchi nel file Bazel:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>Il primo dice che ogni affermazione è vera oppure falsa. Il secondo è l’assioma della scelta. Chiunque usi il tuo crate deve elencarli a sua volta, così non possono intrufolarsi di nascosto. Quando un programma viene verificato, tutti i suoi assiomi vengono stampati.</p>
+
+<h2>Codice da altri linguaggi</h2>
+
+<p>Puoi chiamare una funzione scritta in C. Rattle non può guardarle dentro, quindi prende il contratto di quella funzione <strong>come un assioma</strong>. Si fida di ciò che hai scritto.</p>
+
+<aside class="warn">
+<p class="lead">Basta una riga sbagliata</p>
+<p>Se il contratto di una sola funzione esterna è falso, allora ogni promessa dell’intero programma è nulla, inclusa la sicurezza della memoria. Tieni questi contratti pochi, brevi e modesti.</p>
+</aside>
+
+<p>Inoltre, con codice esterno la dimostrazione arriva solo fino a MIR. Anche i passaggi da lì al programma finito fanno parte di ciò di cui ci si fida.</p>
+
+<h2>Dove guardare</h2>
+
+<p>Dopo una compilazione, il file <code>NAME.verdict.axioms</code> elenca tutti gli assiomi di un programma. Se il programma non ha codice esterno e il suo file Bazel non elenca assiomi, quel file non esiste.</p>
+
+<p>Se qualcuno ti consegna un programma “verificato”, non fidarti di una lista allegata. Compila di nuovo il programma da te, e poi leggi la lista.</p>
+
+<quiz>
+<question>Un programma verificato chiama una libreria C per decomprimere immagini. Cosa sai di quel programma?</question>
+<right>Non ha bug di memoria, <em>se</em> il contratto scritto per la libreria C è vero.</right>
+<wrong>Non ha bug di memoria, perché l’intero programma ha superato la compilazione, e questo include la libreria.</wrong>
+<wrong>Assolutamente nulla. Una sola chiamata a codice C rende inutile ogni dimostrazione nel programma.</wrong>
+<why>Il codice C in sé non viene mai controllato. Il suo contratto è un’assunzione su cui si regge tutto il resto.</why>
+</quiz>

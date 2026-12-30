@@ -1,0 +1,54 @@
+<p class="goal">Rattle کی اقسام کو ان کے AnTT متبادل میں بدل سکیں۔</p>
+
+<p>معاہدے کو بائٹس اور پوائنٹرز نظر نہیں آتے۔ اسے ان کے پیچھے موجود ریاضیاتی قدر نظر آتی ہے۔</p>
+
+<table>
+<tr><th>کوڈ میں</th><th>معاہدے میں</th><th>خبردار رہیں</th></tr>
+<tr><td><code>u8</code>، <code>u32</code>، <code>u64</code>، <code>usize</code></td><td>ایک قدرتی عدد، <code>ℕ</code></td><td><code>-</code> صفر پر رک جاتا ہے، اس لیے <code>3 - 5</code> برابر ہے <code>0</code> کے</td></tr>
+<tr><td><code>i32</code>، <code>i64</code></td><td>ایک صحیح عدد، <code>ℤ</code></td><td>اس کی اپنی علامات ہیں: <code>x &lt;ℤ pos 100</code>، <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>خود کوئی منطقی بیان نہیں۔ <code>result ≡ true</code> لکھیں۔</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>، <code>[T; 4]</code>، <code>&amp;[T]</code></td><td>ایک فہرست</td><td><code>xs.len()</code> کو <code>length xs</code> لکھا جاتا ہے۔ اگر <code>xs</code> ایک <code>&amp;</code> ہے تو <code>length xs.now</code> لکھیں۔ اگر یہ <code>&amp;mut</code> ہے تو <code>length xs.old</code> یا <code>length xs.new</code> لکھیں۔</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>صرف <code>T</code></td><td>باکس نظر نہیں آتا</td></tr>
+<tr><td><code>String</code>، <code>&amp;str</code></td><td>اس کے بائٹس کی فہرست</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>ایک جوڑا، <code>.0</code> اور <code>.1</code> کے ساتھ</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>یہاں کم اوزار مدد کرتے ہیں۔ <a href="#floats-simd">اعشاری اعداد</a> دیکھیں۔</td></tr>
+</table>
+
+<h2>تفریق صفر پر رک جاتی ہے</h2>
+
+<p>یہ بات ہر کسی کو الجھن میں ڈال دیتی ہے۔ قدرتی اعداد منفی نہیں ہو سکتے، اس لیے AnTT میں <code>3 - 5</code> کی تعریف <code>0</code> ہے۔ صفر سے تقسیم کا نتیجہ بھی <code>0</code> آتا ہے۔ اس معاہدے کو دیکھیں:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>یہ ٹھیک لگتا ہے۔ لیکن اگر <code>amount</code>، <code>balance</code> سے بڑا ہو تو یہ <code>0</code> کا وعدہ کرتا ہے، اور گاہک کو مفت رقم مل جاتی ہے۔ اگر آپ یہ نہیں چاہتے تو واضح کہہ دیں، <code>requires { amount ≤ balance }</code> کے ساتھ یا ایسے نتیجے کے ساتھ جو خرابی دے سکے۔</p>
+
+<h2><code>bool</code> کوئی بیان نہیں ہے</h2>
+
+<p>معاہدے میں <code>a &lt; 3</code> ایک <strong>بیان</strong> ہے، ایسی چیز جسے ثابت کیا جا سکے۔ کوڈ میں <code>true</code> ایک <strong>قدر</strong> ہے۔ انہیں جوڑنے کے لیے ایسا موازنہ استعمال کریں جو <code>Bool</code> دے:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> «سے کم» ہے بطور ایک فنکشن جو <code>Bool</code> دیتا ہے۔ اس کے ساتھی <code>leb</code> («زیادہ سے زیادہ») اور <code>eqb</code> («برابر») ہیں۔</p>
+
+<quiz>
+<question>ایک معاہدہ کہتا ہے <code>result ≡ a - b</code>، اور فنکشن کو <code>a = 2</code> اور <code>b = 7</code> کے ساتھ بلایا جاتا ہے۔ یہ کس نتیجے کا وعدہ کرتا ہے؟</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>کچھ نہیں۔ تفریق ایک خرابی ہے۔</wrong>
+<why>بغیر علامت والے اعداد کے لیے معاہدہ قدرتی اعداد استعمال کرتا ہے، جہاں تفریق 0 پر رک جاتی ہے۔</why>
+
+<question>آپ یہ کیسے لکھتے ہیں «وہ فہرست جس کی طرف <code>items: &amp;[u32]</code> اشارہ کرتا ہے اس میں 4 عناصر ہیں»؟</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> ایک حوالہ ہے، اس لیے فہرست تک پہنچنے کے لیے آپ کو <code>.now</code> چاہیے۔ <code>.len()</code> جیسے میتھڈز معاہدے میں موجود نہیں ہوتے۔</why>
+</quiz>

@@ -1,0 +1,72 @@
+<p class="goal">दोनों लूप के लिए अपरिवर्ती ढूँढें।</p>
+
+<p>दोनों लूप को देखें और पहले खुद प्रयास करें।</p>
+
+<exercise>
+<h2>अभ्यास: इन्हें सीधे शब्दों में ढूँढें</h2>
+
+<ol>
+<li><code>small</code> में, लूप चलते समय आप <code>kept</code> के बारे में क्या कह सकते हैं?</li>
+<li><code>find</code> में, आप <code>i</code> से पहले की स्थितियों के बारे में क्या जानते हैं?</li>
+<li><code>find</code> में क्या घटता है?</li>
+</ol>
+
+<hint>
+<p>पहले वाले के लिए, सिक्कों के जार के बारे में सोचें: जो आपके पास अब तक है, साथ में जो अभी आना बाकी है।</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, उसके बाद जो बचा है उसमें से सीमा से कम संख्याएँ, पूरा उत्तर है।</li>
+<li>उनमें से किसी में भी key नहीं है।</li>
+<li>बची हुई स्थितियों की संख्या: लंबाई घटा <code>i</code>।</li>
+</ol>
+</solution>
+</exercise>
+
+<p>अब AnTT में। हर पंक्ति की तुलना अपने शब्दों से करें:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> इम्पोर्ट के लंबे ब्लॉक के लिए है।)</p>
+
+<h2>पहले वाले को हाथ से जाँचें</h2>
+
+<p>सीमा 5 के साथ सूची 7, 2, 9, 4 लें। पूरा उत्तर <code>[ 2, 4 ]</code> है।</p>
+
+<table>
+<tr><th>क्षण</th><th><code>kept</code></th><th>जो बचा है उसमें 5 से कम</th><th>जोड़ने पर</th></tr>
+<tr><td>शुरुआत</td><td>खाली</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>7 के बाद</td><td>खाली</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>2 के बाद</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>9 के बाद</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>4 के बाद</td><td>2, 4</td><td>खाली</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>आखिरी स्तंभ कभी नहीं बदलता, इसलिए अपरिवर्ती हर बारी पर सच रहता है। और अंत में, <code>kept</code> ही उत्तर है।</p>
+
+<quiz>
+<question><code>small</code> में कोई माप क्यों नहीं है?</question>
+<right>यह एक सूची पर चलने वाला <code>for</code> लूप है, और वह अपने आप समाप्त होता है।</right>
+<wrong>यह <code>#[total]</code> नहीं है, इसलिए कोई नहीं पूछता कि यह समाप्त होता है या नहीं।</wrong>
+<wrong>यह <code>Vec</code> लौटाता है, और <code>Vec</code> लौटाने वाला फ़ंक्शन हमेशा समाप्त होता है।</wrong>
+<why><code>for</code> को आमतौर पर किसी माप की ज़रूरत नहीं होती। किसी total फ़ंक्शन में <code>while</code> को हमेशा इसकी ज़रूरत होती है।</why>
+</quiz>

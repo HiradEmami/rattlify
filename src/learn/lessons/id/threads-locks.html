@@ -1,0 +1,49 @@
+<p class="goal">menyebutkan apa yang dibuktikan Rattle tentang thread secara gratis, dan apa yang butuh usaha tambahan.</p>
+
+<p>Thread memungkinkan program mengerjakan beberapa hal sekaligus. Dua bug klasik menyertainya:</p>
+
+<ul>
+<li><strong>Data race</strong>: dua thread menyentuh memori yang sama pada saat bersamaan, dan setidaknya satu di antaranya menulis. Di Rattle, program terverifikasi tidak mungkin mengalami hal ini. Kamu mendapatkannya secara gratis.</li>
+<li><strong>Deadlock</strong>: dua thread saling menunggu selamanya. Yang ini membutuhkan usaha tambahan.</li>
+</ul>
+
+<h2>Menghilangkan deadlock</h2>
+
+<p><code>Mutex</code> biasa, yaitu kunci di sekitar suatu nilai, tidak membutuhkan bukti tetapi bisa mengalami deadlock. <code>Mutex&lt;T, Leveled&gt;</code> dapat memiliki sebuah angka yang disebut <strong>level</strong>. Lalu kamu membuktikan bahwa kodemu selalu mengambil kunci dari level yang lebih tinggi ke level yang lebih rendah. Jika semua orang selalu turun bukit, tidak ada yang bisa saling menunggu dalam lingkaran.</p>
+
+<p>Ini adalah cuplikan program uji di mana dua thread menghitung bersama:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>Dan <code>main</code>-nya menjanjikan hasilnya:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Pikirkan apa artinya. Bagaimana pun kedua thread itu bercampur eksekusinya, tidak ada hitungan yang hilang, tidak ada yang menunggu selamanya, dan program berakhir dengan 200. Uji coba sebanyak apa pun tidak bisa membuktikannya, karena kamu tidak bisa menguji semua urutan jalannya thread.</p>
+
+<p>Harganya adalah bukti-buktinya membutuhkan perkakas yang lebih lanjut daripada yang dibahas di kursus ini.</p>
+
+<h2>Perbedaan dengan Rust</h2>
+
+<p><code>lock()</code> dan <code>join()</code> tidak membutuhkan <code>unwrap()</code>. Di Rust, keduanya bisa gagal karena thread lain mengalami panic. Di Rattle, panic menghentikan seluruh program, sehingga tidak ada lagi yang tersisa untuk diberi tahu.</p>
+
+<quiz>
+<question>Dua thread masing-masing membutuhkan kunci A dan B. Yang satu mengambil A lalu B, dan yang lain mengambil B lalu A. Apa yang bisa terjadi?</question>
+<right>Deadlock. Masing-masing memegang satu kunci dan menunggu yang lainnya.</right>
+<wrong>Data race. Kedua thread menulis ke tempat yang sama pada saat bersamaan.</wrong>
+<wrong>Tidak ada hal buruk. Kunci selalu diserahkan dalam urutan yang benar.</wrong>
+<why>Dengan level, hanya satu dari dua urutan itu yang berjalan dari tinggi ke rendah. Urutan lainnya tidak bisa dibuktikan, sehingga build menolaknya.</why>
+</quiz>

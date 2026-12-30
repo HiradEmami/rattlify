@@ -1,0 +1,61 @@
+<p class="goal">να περιγράφεις μια αλλαγή σε δανεισμένα δεδομένα μέσα σε ένα συμβόλαιο.</p>
+
+<p>Μια αναφορά δείχνει σε κάτι, και αυτό το κάτι μπορεί να αλλάξει. Έτσι ένα συμβόλαιο πρέπει να λέει <em>πότε</em> κοιτάζει.</p>
+
+<table>
+<tr><th>Η παράμετρος</th><th>Στο συμβόλαιο</th><th>Σημασία</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Η ίδια η τιμή</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Αυτό στο οποίο δείχνει</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Αυτό στο οποίο έδειχνε όταν κλήθηκε η συνάρτηση</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Αυτό που υπάρχει εκεί όταν τελειώσει ο δανεισμός</td></tr>
+</table>
+
+<p>Ορίστε μια συνάρτηση που αλλάζει μία θέση σε έναν πίνακα:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>«Πρέπει να δώσεις έναν δείκτη που είναι εντός ορίων της λίστας όπως είναι τώρα. Μετά, η λίστα είναι η παλιά λίστα με το <code>value</code> τοποθετημένο στη θέση <code>index</code>.»</p>
+
+<h2>Πες τι μένει ίδιο</h2>
+
+<p>Κοίτα τι <em>δεν</em> λέει το <code>ensures</code>. Δεν λέει «το στοιχείο στη θέση <code>index</code> είναι <code>value</code>». Αυτό θα ήταν αληθές, αλλά αδύναμο. Θα άφηνε τη συνάρτηση να σβήσει κάθε άλλο στοιχείο.</p>
+
+<p>Λέγοντας ότι <strong>ολόκληρη</strong> η νέα λίστα ισούται με κάτι, το συμβόλαιο καθορίζει επίσης ό,τι δεν άλλαξε. Αυτή είναι μια καλή συνήθεια. Όταν μια συνάρτηση αλλάζει κάτι, περίγραψε όλη τη νέα κατάσταση και όχι μόνο το μέρος που είχες στο μυαλό σου.</p>
+
+<exercise>
+<h2>Άσκηση: Βρες το κενό</h2>
+
+<p>Κάποιος γράφει ένα συμβόλαιο για μια συνάρτηση που αδειάζει μια λίστα και επιστρέφει πόσα στοιχεία είχε.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Τι ξέχασε;</p>
+
+<solution>
+<p>Δεν είπε τίποτα για το <code>items.new</code>. Μια συνάρτηση που επιστρέφει το μήκος και αφήνει τη λίστα γεμάτη θα περνούσε. Μια δεύτερη ρήτρα το διορθώνει:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Στο <code>requires</code>, ποιο μπορείς να χρησιμοποιήσεις για μια παράμετρο <code>&amp;mut</code> που λέγεται <code>list</code>;</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why>Το <code>requires</code> αφορά τη στιγμή της κλήσης, οπότε μόνο το <code>old</code> έχει νόημα. Το <code>new</code> δεν είναι ακόμα γνωστό, και το <code>now</code> είναι για απλό <code>&amp;</code>.</why>
+</quiz>

@@ -1,0 +1,61 @@
+<p class="goal">menukar fungsi yang boleh panik menjadi fungsi yang memulangkan <code>None</code>.</p>
+
+<p>Masanya untuk menulis sesuatu. Anda boleh melakukannya dalam <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Latihan: Jumlah yang tidak pernah panik</h2>
+
+<p>Fungsi ini menjumlahkan amaun dalam sen. Dengan amaun yang besar, ia panik dalam dialek Rust kerana jumlahnya tidak muat dalam <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Ubahnya supaya memulangkan <code>Option&lt;u32&gt;</code>: jumlahnya jika muat, dan <code>None</code> jika tidak muat.</p>
+
+<hint>
+<p>Nombor bulat dalam Rust mempunyai kaedah <code>checked_add</code>. <code>a.checked_add(b)</code> memberi <code>Some(a + b)</code> jika hasil tambahnya muat, dan <code>None</code> jika tidak. Dan <code>?</code> berfungsi pada <code>Option</code> juga.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>Pengepala kini menyatakan kebenaran: mungkin tiada jumlah. Tetapi ia masih tidak menyatakan <em>apakah</em> nombor itu. Versi yang sentiasa memulangkan <code>None</code> mempunyai pengepala yang sama. Menyatakan maksud hasilnya ialah tugas kontrak.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Apakah yang dijanjikan oleh pengepala <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code>?</question>
+<wrong>Bahawa hasilnya ialah jumlah amaun-amaun tersebut</wrong>
+<wrong>Bahawa ia memulangkan <code>None</code> hanya apabila jumlahnya terlalu besar</wrong>
+<right>Hanya jenis nilai yang masuk dan keluar</right>
+<why>Jenis menyatakan <em>jenis</em> nilai yang anda dapat. Kontrak menyatakan nilai <em>yang mana</em>.</why>
+</quiz>

@@ -1,0 +1,46 @@
+<p class="goal">makita kung paano lumalaki ang parehong mga ideya para sa malalaking software.</p>
+
+<p>May ilang malalaking beripikadong program sa repository. Ipinapakita ng dalawa sa mga ito kung gaano kalayo umaabot ang mga ideyang ito. Sapat na ang alam mo ngayon para basahin ang mga pangunahing pangako nila.</p>
+
+<h2>Isang beripikadong compiler</h2>
+
+<p>Ginagawang mga program para sa Linux ng <a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> ang maliliit na formula. Bibigyan mo ito ng <code>1 2 add 7 mul neg</code>, at gagawa ito ng program na nagpi-print ng <code>-21</code>. Ito ang buong pangako nito:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>"Ang file na lalabas, kapag pinatakbo ng Linux, ay magpi-print ng sinasabi ng interpreter na halaga ng formula." Ilang malinaw na linya lang ang interpreter. Dalawang beses itong isinulat: minsan sa Rattle, at minsan sa AnTT bilang <strong>kambal</strong> nito, dahil hindi makakatawag ang isang kontrata ng mga function ng Rattle. Ipinapakita ng isang patunay na magkasundo ang dalawa. Gumagawa ang compiler ng raw machine code, at iniuugnay ito ng kontratang ito sa kambal.</p>
+
+<h2>Isang beripikadong zlib</h2>
+
+<p>Nagko-compress at nag-u-unpack ng data ang <a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a>, tulad ng sa mga <code>.zip</code> at <code>.png</code> file. Tingnan ang kontratang ito:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>"I-compress ang isang bagay at i-unpack ito, at maibabalik sa iyo nang eksakto ang dating hawak mo." Para sa <em>bawat</em> input.</p>
+
+<p>May tatlong bersyon nito: isang direkta, isang mas mabilis, at isang may manwal na isinulat na machine code. Natutupad ng lahat ng tatlo ang parehong 500-linyang espesipikasyon. Sinukat ng mga may-akda nito ang bilis ng pag-unpack sa humigit-kumulang 1.5 beses ng bilis ng libdeflate, isang napakabilis na karaniwang library, at tinatawag nilang paunang resulta lang iyon.</p>
+
+<h2>Ang matututuhan mula sa kanila</h2>
+
+<ul>
+<li><strong>Isulat muna ang mabagal at malinaw na bersyon.</strong> Gamitin ito bilang spec, o para hanapin ang mga lemma.</li>
+<li><strong>Hindi nagbabago ang kontrata kapag bumibilis ang code.</strong> Kaya puwede kang maging kasing-tusong gusto mo, at sasabihin sa iyo ng patunay kung sumobra ka na.</li>
+<li><strong>Hatiin ang trabaho sa maliliit na function,</strong> na bawat isa ay may sariling kontrata. Walang patunay na dapat kailangang tumingin sa lahat nang sabay-sabay.</li>
+</ul>
+
+<quiz>
+<question>Magkakaiba ang panloob na takbo ng mga bersyon ng zlib. Ano ang pareho sa lahat ng tatlo?</question>
+<wrong>Ang mga patunay nila</wrong>
+<right>Ang kontrata nila</right>
+<wrong>Ang bilis nila</wrong>
+<why>Isang kontrata lang ang binabasa ng sinumang gumagamit ng library. Pagkatapos ay puwede silang lumipat sa ibang bersyon, at nananatiling pareho ang pangako. (Kailangan din ng bersyong may machine code ng processor na may AVX-512.)</why>
+</quiz>

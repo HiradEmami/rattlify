@@ -1,0 +1,44 @@
+<p class="goal"><code>canceled</code> شق کو پڑھنا۔</p>
+
+<p>ایک <code>async</code> فنکشن انتظار کرتے وقت رک کر دوسرے کام کو چلنے دے سکتا ہے۔ اس سے ایک ایسا سوال پیدا ہوتا ہے جسے بہت سی زبانیں نظر انداز کر دیتی ہیں: <strong>اگر پروگرام کام مکمل ہونے سے پہلے ہی اسے پھینک دے تو کیا ہوگا؟</strong> تب وہ کام <em>drop</em> ہو جاتا ہے، اور ہم کہتے ہیں کہ یہ <strong>منسوخ</strong> ہو گیا۔</p>
+
+<p>Rattle کے پاس اس کے لیے ایک شق ہے:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>اگر یہ مکمل ہو جائے، تو آپ کو ٹکٹ مل جاتا ہے، اور کاؤنٹر ایک بڑھ جاتا ہے۔</li>
+<li>اگر یہ منسوخ ہو جائے، تو کاؤنٹر ویسا ہی رہتا ہے جیسا پہلے تھا۔</li>
+</ul>
+
+<p>چنانچہ کوئی تیسرا معاملہ نہیں جس میں کاؤنٹر بڑھ گیا ہو اور کسی کو ٹکٹ نہ ملا ہو۔ وجہ جاننے کے لیے کوڈ دیکھیں۔ واحد توقف، <code>.await</code>، تبدیلی سے پہلے آتا ہے۔</p>
+
+<exercise>
+<h2>مشق: اسے توڑیں</h2>
+
+<p>فرض کریں کوئی شخص سطر <code>*next += 1;</code> کو <code>.await</code> سے اوپر لے جاتا ہے۔ اب کون سی شق ثابت نہیں ہو سکے گی؟</p>
+
+<solution>
+<p><code>canceled</code>۔ اگر توقف کے دوران کام منسوخ ہو جائے، تو کاؤنٹر پہلے ہی بڑھ چکا ہوگا، اور کسی کے پاس ٹکٹ نہیں ہوگا۔ حقیقی نظاموں میں اس قسم کی خرابی سے نشستیں، اسٹاک یا پیسے ضائع ہو جاتے ہیں، اور ٹیسٹ شاذ و نادر ہی اسے پکڑ پاتے ہیں۔</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>canceled</code> شق کب لاگو ہوتی ہے؟</question>
+<wrong>جب فنکشن مکمل ہونے سے پہلے پینک کر جائے</wrong>
+<wrong>جب فنکشن کوئی خرابی واپس کرے</wrong>
+<right>جب کام مکمل ہونے سے پہلے drop کر دیا جائے</right>
+<why>یہ بتاتی ہے کہ اگر کام ختم ہونے سے پہلے پھینک دیا جائے تو کیا درست رہے گا، چاہے وہ کبھی شروع بھی نہ ہوا ہو۔</why>
+</quiz>

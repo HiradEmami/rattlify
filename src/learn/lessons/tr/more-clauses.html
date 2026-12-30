@@ -1,0 +1,63 @@
+<p class="goal">Adlandırılmış maddeleri, panik koşullarını ve hayalet parametreleri oku.</p>
+
+<p>Artık ana maddeleri biliyorsun. Şu birkaç madde ise sözleşmeleri okumayı ve kanıtlamayı kolaylaştırır. Hepsi <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">tek bir test sandığından</a> alınmıştır.</p>
+
+<h2>Maddelere ad ver</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> ve <code>ordered</code> yalnızca adlardır. Birden fazla madden olabilir ve hepsinin geçerli olması gerekir. Bir kanıtta bir olguyu adıyla isteyebilirsin. <code>result.0</code> ve <code>result.1</code> ikilinin iki parçasıdır.</p>
+
+<h2>Ne zaman panikleyebileceğini ve ne zaman biteceğini söyle</h2>
+
+<p><code>#[total]</code> “her zaman biter ve asla paniklemez” demektir. Bazen bu yalnızca belirli girdiler için doğrudur. <code>total_if</code> ne zaman kesinlikle biteceğini söyler. <code>panics_only_if</code> ise ne zaman panikleyebileceğini söyler:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code>, <code>forever</code> yanlışsa kesinlikle biter. <code>⊥</code> işareti “asla doğru değil” anlamına gelir, dolayısıyla asla paniklemez. <code>checked</code> yalnızca 0 için panikleyebilir.</p>
+
+<h2>Hayalet parametreler</h2>
+
+<p><strong>Hayalet (ghost)</strong>, yalnızca kanıtlarda var olan bir değerdir. Çalışan programda yer almaz.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“Herhangi bir <code>limit</code> sayısı seç. Değerin bunun altındaysa sonuç da bunun altındadır.” Çağıran, <code>limit</code> değerini kendi kanıtında seçer ve program bunun için hiçbir bedel ödemez.</p>
+
+<quiz>
+<question><code>checked(5)</code> çağrısı hakkında ne söyleyebilirsin?</question>
+<right>Paniklemez.</right>
+<wrong>Panikleyebilir, çünkü fonksiyonda bir <code>assert!</code> var.</wrong>
+<wrong>5 döndürür.</wrong>
+<why>Yalnızca <code>n</code> 0 ise panikler. Ama tekrar bak: hiç <code>ensures</code> yok, bu yüzden gövde açıkça 4 verse de çağıran sonucu da bilmez.</why>
+</quiz>

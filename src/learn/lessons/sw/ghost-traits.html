@@ -1,0 +1,45 @@
+<p class="goal">soma sifa (trait) inayoahidi jambo kuhusu utekelezaji wake wote.</p>
+
+<p><strong>Sifa (trait)</strong> ni orodha ya mbinu ambazo aina inaweza kutoa, kama kiolesura (interface) katika lugha nyingine. Katika Rattle, sifa pia inaweza kusema mbinu zake <em>zinamaanisha nini</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Sifa ina <strong>mwanachama wa ghost</strong>, <code>value</code>. Ni kitendakazi cha kihisabati kutoka kwenye aina kwenda kwenye nambari.</li>
+<li>Mbinu <code>score</code> inaahidi kurudisha nambari hiyohiyo hasa.</li>
+<li>Kila aina inayotekeleza sifa hiyo inasema <code>value</code> yake yenyewe ni nini. Kwa kadi, ni daraja lake (rank).</li>
+</ul>
+
+<p>Sasa unaweza kuandika msimbo unaofanya kazi kwa <em>chochote</em> chenye alama, na kuuthibitisha mara moja. Hujui alama hiyo ni nini, lakini unajua kwamba <code>score()</code> inairudisha.</p>
+
+<h2>Vifungu vinawekwa wapi?</h2>
+
+<p>Kwenye sifa yenyewe. <code>impl</code> ya sifa haiwezi kuongeza <code>requires</code> au <code>ensures</code> zake yenyewe. Bado inaweza kuongeza alama zinazosema mbinu inaisha lini na inachoweza kufanya, kama <code>#[total]</code> au <code>#[unconfined]</code>. Ikiwa aina mbili zinahitaji kuahidi mambo tofauti, weka mwanachama wa ghost kwenye sifa, kisha acha kila aina iujaze.</p>
+
+<h2>Sheria</h2>
+
+<p>Baadhi ya sifa huja na sheria. Ukiandika ulinganisho wako mwenyewe kwa kutumia <code>Ord</code>, lazima uthibitishe kwamba unaleta maana: ikiwa <code>a</code> haizidi <code>b</code>, na <code>b</code> haizidi <code>c</code>, basi <code>a</code> haizidi <code>c</code>. Upangaji hutegemea sheria kama hizo, na katika lugha nyingi hakuna anayezikagua.</p>
+
+<quiz>
+<question>Aina mpya inatekeleza <code>Score</code>, lakini mbinu yake ya <code>score</code> inarudisha nambari isiyo sahihi. Nini hutokea?</question>
+<wrong>Ujenzi unafaulu, na kosa linaonekana tu mtu anapoligundua.</wrong>
+<right>Ujenzi unashindwa, kwa sababu mbinu haitimizi <code>ensures</code> ya sifa.</right>
+<wrong><code>value</code> ya sifa inabadilika, ili ilingane na kile ambacho <code>score</code> inarudisha.</wrong>
+<why>Utekelezaji (impl) lazima uthibitishe ahadi ya sifa kwa kutumia <code>value</code> yake yenyewe.</why>
+</quiz>

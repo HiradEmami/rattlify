@@ -1,0 +1,79 @@
+<p class="goal">Aussagen mit und, oder, wenn und für alle verknüpfen.</p>
+
+<p>Eine Klausel in einem Vertrag enthält eine <strong>Aussage</strong>, also etwas, das bewiesen werden kann. Große Aussagen baust du aus kleinen zusammen.</p>
+
+<table>
+<tr><th>Du willst sagen</th><th>Du schreibst</th></tr>
+<tr><td>A und B</td><td><code>A × B</code></td></tr>
+<tr><td>A oder B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Wenn A, dann B</td><td><code>A → B</code></td></tr>
+<tr><td>A ist falsch</td><td><code>¬ A</code></td></tr>
+<tr><td>Für jede Zahl <code>i</code> gilt …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Es gibt eine Zahl <code>i</code> mit …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>„Für jede“ sieht aus wie eine Funktion, die ein <code>i</code> entgegennimmt. Das ist kein Zufall. Ein Beweis für „für jedes <code>i</code> gilt dies“ ist wirklich eine Funktion: Gib ihr ein beliebiges <code>i</code>, und sie liefert dir den Beweis für dieses <code>i</code>. Genauso ist ein Beweis für „A und B“ ein Paar aus Beweisen.</p>
+
+<h2>Lies das hier langsam</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Teil</th><th>Bedeutung</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Wenn das Ergebnis <code>None</code> ist, dann</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>für jede Position <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>ist das Element an Position <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>nicht <code>key</code></td></tr>
+</table>
+
+<p>Was, wenn <code>i</code> hinter dem Ende der Liste liegt? <code>item_at</code> liefert dort <code>None</code>, und <code>None</code> ist nicht <code>Some key</code>, also gilt die Aussage trotzdem.</p>
+
+<h2>Eine Falle in Mustern</h2>
+
+<p>Manchmal willst du dir die Form eines Ergebnisses anschauen. Dafür gibt es <code>elim</code>, ähnlich wie <code>match</code> in Rattle. Pass bei Namen auf:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Das sieht aus wie „das Ergebnis ist <code>Some</code> meiner Konstanten <code>LIMIT</code>“. Aber ein einfacher Name in einem Muster ist eine <strong>neue Variable</strong>, daher akzeptiert dies <em>jedes</em> <code>Some</code>. Es gibt keine Warnung. Schreibe stattdessen die Gleichung. (Mit <code>types.</code> benennt ein Vertrag Typen und Konstanten aus deinem Code, so wie <code>specs.</code> für deine eigenen Definitionen steht.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Übung: In AnTT übersetzen</h2>
+
+<p>Schreibe diese Sätze als Aussagen. <code>xs</code> ist eine Liste von Zahlen, und <code>item_at xs i</code> liefert <code>Some</code> Element oder <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> ist kleiner als 10, oder <code>b</code> ist 0.</li>
+<li>Wenn <code>n</code> größer als 5 ist, dann ist <code>m</code> mindestens <code>n</code>.</li>
+<li>Jedes Element in <code>xs</code> ist kleiner als 100.</li>
+</ol>
+
+<hint>
+<p>Für die dritte beginne mit „für jede Position <code>i</code> und jeden Wert <code>v</code>: wenn das Element an <code>i</code> gleich <code>v</code> ist, dann …“.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Wann ist die Aussage <code>n &lt; 0 → result ≡ 5</code> für eine natürliche Zahl <code>n</code> wahr?</question>
+<right>Immer, weil <code>n &lt; 0</code> nie eintritt</right>
+<wrong>Nur, wenn die Funktion 5 zurückgibt</wrong>
+<wrong>Nie, weil <code>n &lt; 0</code> falsch ist</wrong>
+<why>„Wenn A, dann B“ sagt nichts aus, wenn A falsch ist. Ein Vertrag voller Bedingungen, die nie eintreten können, verspricht nichts – prüfe also, ob deine eintreten können.</why>
+</quiz>

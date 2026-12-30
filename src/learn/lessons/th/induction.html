@@ -1,0 +1,91 @@
+<p class="goal">พิสูจน์ข้อเท็จจริงเกี่ยวกับลิสต์ทั้งหมดด้วยฟังก์ชันที่เรียกตัวเอง</p>
+
+<p>บางครั้งเป้าหมายต้องการข้อเท็จจริงเกี่ยวกับสเปกของคุณเองซึ่งไม่มีกลยุทธ์พิสูจน์ไหนรู้ เมื่อเป็นเช่นนั้น ให้คุณพิสูจน์ข้อเท็จจริงนั้นครั้งเดียวเป็น<strong>บทตั้ง</strong> แล้วส่งให้กลยุทธ์พิสูจน์ใช้งาน</p>
+
+<p>ลองดู <code>below</code> ซึ่งเก็บเฉพาะตัวเลขที่น้อยกว่าขีดจำกัด ข้อความนี้ควรเป็นจริง: การกรองลิสต์สองอันที่ต่อกัน ให้ผลเหมือนกับการกรองทีละอันแล้วค่อยนำผลลัพธ์มาต่อกัน</p>
+
+<p>ทำไมมันถึงเป็นจริงสำหรับลิสต์ที่มีความยาว<em>เท่าไรก็ได้</em>? วิธีให้เหตุผลนี้เรียกว่า<strong>การอุปนัย</strong>:</p>
+
+<ol>
+<li>มันเป็นจริงเมื่อลิสต์แรกเป็นลิสต์ว่าง</li>
+<li>ถ้ามันเป็นจริงสำหรับลิสต์หนึ่ง มันก็จะเป็นจริงเมื่อเติมสมาชิกเพิ่มด้านหน้าอีกหนึ่งตัวด้วย</li>
+</ol>
+
+<p>ดังนั้นมันจึงเป็นจริงสำหรับความยาว 0 แล้วก็ 1 แล้วก็ 2 ไปเรื่อยๆ ไม่รู้จบ ใน AnTT บทพิสูจน์ด้วยการอุปนัยก็คือฟังก์ชันที่เรียกตัวเอง:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>บรรทัดแรกคือประพจน์ที่ต้องการพิสูจน์: “สำหรับทุกค่าขีดจำกัด และลิสต์ <code>xs</code> กับ <code>ys</code> ใดๆ …”</li>
+<li>บรรทัดที่สองคือกรณีลิสต์ว่าง ทั้งสองฝั่งคำนวณออกมาเหมือนกัน ดังนั้น <code>refl</code> ก็เพียงพอแล้ว</li>
+<li>บรรทัดที่สามคือขั้นอุปนัย <code>below-append limit xs ys</code> คือบทตั้งเดียวกันสำหรับลิสต์ที่สั้นกว่าคือ <code>xs</code> แล้ว <code>grind</code> จะรับข้อเท็จจริงนั้นไปจัดการส่วนที่เหลือ</li>
+</ul>
+
+<p><strong>รูปแบบแทบจะเหมือนเดิมเสมอ:</strong> หนึ่งบรรทัดต่อแต่ละกรณีของสเปกคุณ และในขั้นอุปนัย ให้เรียกบทตั้งตัวเองกับ <code>rest</code></p>
+
+<h2>นำไปใช้งาน</h2>
+
+<p>วางบทตั้งไว้ใน <code>proofs/Lib.antt</code> เหนือบรรทัดของกลยุทธ์พิสูจน์เริ่มต้น แล้วเพิ่มมันเข้าไปในชุดกฎ:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>แบบฝึกหัด: พิสูจน์บทตั้งของคุณเอง</h2>
+
+<p>ในส่วนที่ 5 คุณได้เขียน <code>sum</code> ไว้ จงตั้งประพจน์และพิสูจน์สิ่งนี้: ผลรวมของลิสต์สองอันที่ต่อกัน เท่ากับผลรวมของอันแรกบวกกับผลรวมของอันที่สอง</p>
+
+<hint>
+<p>คัดลอกโครงสร้างของ <code>below-append</code> มาใช้ ไม่มีตัวแปรขีดจำกัด และ <code>++</code> ทางฝั่งขวาจะเปลี่ยนเป็น <code>+</code></p>
+</hint>
+
+<solution>
+<p>คู่มือของ AnTT มีบทตั้งนี้อยู่พอดี สำหรับ <code>sum</code> ในฉบับของมันเอง:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>บรรทัด <code>unfolding sum</code> ใช้เปิดนิยามออก คุณจำเป็นต้องใช้ตรงนั้นเพราะ <code>sum</code> ตัวนั้นไม่ได้เป็น <code>abbrev</code> มันทำงานได้เพราะ <code>sum</code> อยู่ในไฟล์เดียวกัน แต่จากไฟล์อื่น <code>unfolding</code> ไม่สามารถเปิดนิยามที่เป็นแค่ <code>pub</code> ธรรมดาได้ ดังนั้นในสเปกของคุณควรเขียน <code>abbrev pub</code> เสมอ</p>
+
+<p>คุณเขียน <code>refl</code> ในกรณีแรกเหมือนใน <code>below-append</code> หรือเปล่า? ตรงนี้มันยังไม่พอ ฝั่งหนึ่งคือ <code>sum ys</code> แต่อีกฝั่งคือ <code>0 + sum ys</code> และ AnTT ไม่ได้เห็นเองโดยอัตโนมัติว่าสองอย่างนี้เท่ากัน บทพิสูจน์จึงใช้ข้อเท็จจริงเล็กๆ จากไลบรารีชื่อ <code>zero-add</code> ซึ่งบอกว่า <code>0 + n</code> เท่ากับ <code>n</code> และ <code>sym</code> ใช้กลับข้างสมการ</p>
+
+<p>คำตอบของคุณอาจหน้าตาต่างออกไป เช่น ใช้ <code>grind</code> ทั้งสองกรณี ถ้า AnTT ยอมรับก็ถือว่าถูกต้องแล้ว</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">ลองทำดูโดยไม่ต้องมีคอมไพเลอร์ Rattle</p>
+<p>สำหรับเรื่องนี้คุณใช้แค่ AnTT ก็พอ สร้างโฟลเดอร์หนึ่งพร้อมไฟล์ <code>antt-project.json</code> หน้าตาแบบนี้ โดยให้ <code>ANTT</code> เป็นพาธไปยังโฟลเดอร์ <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>วางโค้ดของคุณใน <code>src/Lib.antt</code> เริ่มต้นไฟล์ด้วยบรรทัดเหล่านี้ ซึ่งอิมพอร์ตสิ่งที่ <code>sum</code> และ <code>sum-append</code> ใช้:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>หากคุณยังไม่มีตัว AnTT แยกต่างหาก ให้รัน <code>cargo build --release -p antt</code> ในโฟลเดอร์ <code>antt</code> คำสั่งนี้จะสร้างโปรแกรม <code>antt</code> ไว้ในโฟลเดอร์ <code>ANTT/target/release</code> (การบิลด์ Rattle ชุดใหญ่จะวางไว้ที่อื่น) จากนั้นใช้คำสั่ง <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code></p>
+</aside>
+
+<quiz>
+<question>ในขั้นอุปนัยของบทพิสูจน์ การเรียกบทตั้งตัวเองให้ข้อเท็จจริงอะไรแก่คุณ?</question>
+<wrong>ข้อเท็จจริงของลิสต์เดิม ซึ่งจะถือว่าเป็นการโกง</wrong>
+<right>ข้อเท็จจริงของลิสต์ที่สั้นกว่า</right>
+<wrong>ลิสต์ว่าง</wrong>
+<why>การเรียกต้องทำกับสิ่งที่เล็กลง ในที่นี้คือ <code>xs</code> แทนที่จะเป็น <code>x ∷ xs</code> เพราะ AnTT จะปฏิเสธบทพิสูจน์ที่เรียกตัวเองด้วยสิ่งที่ไม่เล็กลง</why>
+</quiz>

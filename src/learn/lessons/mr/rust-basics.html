@@ -1,0 +1,118 @@
+<p class="goal">साधी Rust फंक्शने, स्ट्रक्ट्स, इनम्स आणि लूप वाचणे.</p>
+
+<p>Rattle चा कोड Rust सारखा दिसतो. इतर भाषांमधून येणाऱ्यांसाठी हा धडा एक झटपट ओळख आहे. तुम्हाला Rust येत असेल, तर <a href="#rust-dialect">Rust बोलीकडे</a> जा.</p>
+
+<h2>फंक्शने, अटी आणि लूप</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li><code>fn grade(score: u32) -&gt; char</code> एक संख्या घेते आणि एक अक्षर परत देते. प्रकार हे हेडरचा भाग असतात.</li>
+<li>फंक्शनची शेवटची ओळ, अर्धविरामाशिवाय (semicolon शिवाय), ते परत देणारे मूल्य असते. म्हणून येथे <code>'A'</code> म्हणजे "A परत द्या".</li>
+<li><code>let</code> एक व्हेरिएबल तयार करते. तुम्ही <code>let mut</code> लिहिल्याशिवाय ते बदलता येत नाही.</li>
+<li><code>println!</code> छापते. त्यातील <code>{}</code> मध्ये मूल्ये भरली जातात.</li>
+</ul>
+
+<h2>संख्या प्रकार</h2>
+
+<p>संख्या प्रकाराचे नाव तो किती मोठा आहे ते सांगते. <code>u8</code> ही ८ बिट्सची पूर्ण संख्या आहे, ० ते २५५ पर्यंत. <code>u32</code> आणि <code>u64</code> मोठ्या आहेत. <code>i32</code> ऋणही असू शकते. <code>usize</code> लांबी आणि स्थानांसाठी असते. <code>f64</code> मध्ये दशांश असतात.</p>
+
+<p><strong>Rattle मध्ये याला खूप महत्त्व आहे.</strong> तुम्ही २५५ असलेल्या <code>u8</code> मध्ये १ मिळवलात, तर उत्तर त्यात बसत नाही, याला <strong>ओव्हरफ्लो</strong> (overflow) म्हणतात. असे का घडू शकत नाही हे जाणून घेण्याची Rattle ची अपेक्षा असते.</p>
+
+<h2>स्ट्रक्ट्स आणि इनम्स</h2>
+
+<p><strong>स्ट्रक्ट</strong> (struct) अनेक मूल्ये एकत्र ठेवतो. <strong>इनम</strong> (enum) म्हणजे अनेक रूपांपैकी एक रूप, आणि <code>match</code> त्यापैकी कोणते रूप आहे ते पाहते.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p><code>Option</code> हा भाषेसोबत येणारा इनम आहे. तो एकतर <code>Some(value)</code> किंवा <code>None</code> असतो, आणि तुम्हाला तो नेहमी दिसेल. त्याचा सोबती <code>Result</code> एकतर <code>Ok(value)</code> किंवा <code>Err(problem)</code> असतो.</p>
+
+<h2>आणखी काही घटक</h2>
+
+<p>हा तक्ता पाठ करण्याची गरज नाही. यांपैकी काही समोर आल्यावर पुन्हा इथे येऊन पहा.</p>
+
+<table>
+<tr><th>तुम्हाला दिसेल</th><th>याचा अर्थ असा वाचा</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>वाढू शकणारी <code>u32</code> ची यादी</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>अशी यादी, किंवा तिचा भाग, जी तुम्ही फक्त पाहू शकता</td></tr>
+<tr><td><code>T</code>, जसे <code>Vec&lt;T&gt;</code> मध्ये</td><td>कोणताही प्रकार. असा <code>T</code> असलेल्या कोडला <strong>जेनेरिक</strong> म्हणतात.</td></tr>
+<tr><td><code>impl Bank { … }</code></td><td><code>Bank</code> प्रकाराशी संबंधित फंक्शने. त्यांपैकी बहुतेकांना <strong>मेथड्स</strong> म्हणतात.</td></tr>
+<tr><td><code>self</code></td><td>ज्या मूल्यावर मेथड कॉल केली गेली आहे ते मूल्य, Python प्रमाणेच</td></tr>
+<tr><td><code>*x</code></td><td><code>x</code> ज्या मूल्याकडे निर्देश करतो ते मूल्य. <code>&amp;</code> किंवा <code>&amp;mut</code> ने बनवलेल्या अशा <code>x</code> ला <strong>रेफरन्स</strong> म्हणतात. पुढच्या धड्यात ते समजावले आहे.</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>तुम्ही फक्त पाहू शकणाऱ्या यादीतून फिरा. <code>n</code> हा प्रत्येक घटक स्वतः असतो, त्याचा रेफरन्स नाही.</td></tr>
+<tr><td><code>1..5</code></td><td>१, २, ३ आणि ४ या संख्या, Python मधील <code>range(1, 5)</code> प्रमाणे</td></tr>
+<tr><td><code>n as u64</code></td><td><code>n</code> ही संख्या, <code>u64</code> प्रकारात बदललेली</td></tr>
+<tr><td><code>()</code></td><td>"येथे काही नाही", Python मधील <code>None</code> प्रमाणे</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>कंपायलरला एखाद्या प्रकारासाठी काही मानक कोड लिहायला सांगते</td></tr>
+<tr><td><code>println!</code> मध्ये <code>{:?}</code></td><td>कोडमध्ये लिहितो तसे मूल्य छापते, जसे <code>Some(4)</code></td></tr>
+</table>
+
+<quiz>
+<question><code>first_even(&amp;[3, 8, 4])</code> काय परत देते?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>लूप पहिल्या सम संख्येवरच परत येतो, जी ८ आहे, आणि फंक्शन तिला <code>Some</code> मध्ये गुंडाळते.</why>
+</quiz>

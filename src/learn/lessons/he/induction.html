@@ -1,0 +1,91 @@
+<p class="goal">להוכיח עובדה על כל הרשימות באמצעות פונקציה שקוראת לעצמה.</p>
+
+<p>לפעמים יעד דורש עובדה על המפרט שלך שאף טקטיקה לא מכירה. במקרה כזה אתה מוכיח את העובדה פעם אחת, בתור <strong>למה</strong>, ונותן אותה לטקטיקה.</p>
+
+<p>קח את <code>below</code>, ששומרת את המספרים שקטנים מגבול נתון. הטענה הזו צריכה להיות נכונה: סינון של שתי רשימות מחוברות זהה לסינון של כל אחת בנפרד וחיבור התוצאות.</p>
+
+<p>למה זה נכון לרשימות ב<em>כל</em> אורך שהוא? הטיעון נקרא <strong>אינדוקציה</strong>:</p>
+
+<ol>
+<li>זה נכון אם הרשימה הראשונה ריקה.</li>
+<li>אם זה נכון לרשימה כלשהי, זה נכון גם כשמוסיפים לה עוד איבר בתחילתה.</li>
+</ol>
+
+<p>מכאן שזה נכון לאורך 0, אחר כך 1, אחר כך 2, וכך הלאה עד אינסוף. ב-AnTT, הוכחה באינדוקציה היא פונקציה שקוראת לעצמה:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>השורה הראשונה היא הטענה: ״לכל גבול ולכל שתי רשימות <code>xs</code> ו-<code>ys</code>, …״.</li>
+<li>השורה השנייה היא המקרה של הרשימה הריקה. שני האגפים מחושבים לאותו דבר, ולכן <code>refl</code> מספיק.</li>
+<li>השורה השלישית היא צעד האינדוקציה. <code>below-append limit xs ys</code> היא אותה למה עבור הרשימה הקצרה יותר <code>xs</code>. <code>grind</code> מקבלת את העובדה הזו ועושה את השאר.</li>
+</ul>
+
+<p><strong>התבנית כמעט תמיד זהה:</strong> שורה אחת לכל מקרה במפרט שלך, ובצעד — קריאה ללמה עצמה על <code>rest</code>.</p>
+
+<h2>השתמש בה</h2>
+
+<p>שים את הלמה ב-<code>proofs/Lib.antt</code>, מעל השורה של טקטיקת ברירת המחדל, והוסף אותה לקבוצת הכללים:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>תרגיל: הוכח למה משלך</h2>
+
+<p>בחלק 5 כתבת את <code>sum</code>. נסח והוכח זאת: הסכום של שתי רשימות מחוברות שווה לסכום הראשונה ועוד סכום השנייה.</p>
+
+<hint>
+<p>העתק את המבנה של <code>below-append</code>. אין כאן גבול, וה-<code>++</code> באגף ימין הופך ל-<code>+</code>.</p>
+</hint>
+
+<solution>
+<p>במדריך של AnTT מופיעה בדיוק הלמה הזו, עבור גרסת ה-<code>sum</code> שלו:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>השורה <code>unfolding sum</code> פותחת את ההגדרה. היא נחוצה שם כי אותו <code>sum</code> אינו <code>abbrev</code>. זה עובד מפני ש-<code>sum</code> נמצא באותו קובץ. מקובץ אחר, <code>unfolding</code> לא יכול לפתוח הגדרת <code>pub</code> רגילה, ולכן כתוב <code>abbrev pub</code> במפרטים שלך.</p>
+
+<p>כתבת <code>refl</code> למקרה הראשון, כמו ב-<code>below-append</code>? כאן זה לא מספיק. צד אחד הוא <code>sum ys</code> והצד השני הוא <code>0 + sum ys</code>, ו-AnTT לא רואה בעצמה שהם זהים. לכן ההוכחה משתמשת בעובדת ספרייה קטנה, <code>zero-add</code>, שאומרת ש-<code>0 + n</code> הוא <code>n</code>. <code>sym</code> הופכת משוואה.</p>
+
+<p>הגרסה שלך יכולה להיראות אחרת, למשל עם <code>grind</code> בשני המקרים. אם AnTT מקבלת אותה, היא נכונה.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">נסה זאת בלי מהדר Rattle</p>
+<p>אתה צריך רק את AnTT בשביל זה. צור תיקייה עם קובץ <code>antt-project.json</code> כזה, שבו <code>ANTT</code> הוא הנתיב לתיקיית <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>שים את הקוד שלך ב-<code>src/Lib.antt</code>. התחל את הקובץ בשורות האלה, שמייבאות את מה ש-<code>sum</code> ו-<code>sum-append</code> משתמשים בו:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>אם עדיין אין לך את AnTT לבדה, הרץ <code>cargo build --release -p antt</code> בתיקיית <code>antt</code>. זה שם את התוכנה <code>antt</code> בתיקייה <code>ANTT/target/release</code>. (הבנייה הגדולה של Rattle שמה אותה במקום אחר.) הפקודה היא <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>בצעד של הוכחה באינדוקציה, מה נותנת לך הקריאה ללמה עצמה?</question>
+<wrong>את העובדה עבור אותה רשימה, שזו תהיה רמאות</wrong>
+<right>את העובדה עבור הרשימה הקצרה יותר</right>
+<wrong>את הרשימה הריקה</wrong>
+<why>הקריאה חייבת להיות על משהו קטן יותר, כאן <code>xs</code> במקום <code>x ∷ xs</code>. AnTT דוחה הוכחה שקוראת לעצמה על משהו שאינו קטן יותר.</why>
+</quiz>

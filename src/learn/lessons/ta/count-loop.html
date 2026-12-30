@@ -1,0 +1,92 @@
+<p class="goal">எண்ணும் மடக்கிற்கான மாறா விதியை எழுதுவது.</p>
+
+<p>இந்தச் செயற்கூறு ஒரு வரம்புக்கு மேல் உள்ள அளவீடுகளை எண்ணுகிறது. இதன் விவரக்குறிப்பான <code>above</code> என்பது <a href="#lists-recursion">பிரிவு 5</a>-இல் எழுதியதே.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>அது ஓடுவதைப் பார்</h2>
+
+<p>வரம்பு 10 என வைத்து, 5, 12, 9 மற்றும் 20 ஆகிய அளவீடுகளை எடுத்துக்கொள். <code>count</code> என்பது இதுவரை எண்ணியது. இன்னும் எத்தனை வர இருக்கின்றன என்பதை விவரக்குறிப்பு சொல்லும்.</p>
+
+<table>
+<tr><th>கணம்</th><th><code>count</code></th><th>மீதமுள்ளவை</th><th>மீதமுள்ளவற்றில் <code>above 10</code></th><th>சேர்த்து</th></tr>
+<tr><td>தொடக்கம்</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>5-க்குப் பிறகு</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>12-க்குப் பிறகு</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>9-க்குப் பிறகு</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>20-க்குப் பிறகு</td><td>2</td><td>எதுவுமில்லை</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>கடைசி நெடுவரிசை ஒருபோதும் மாறாது. <strong>அதுதான் மாறா விதி:</strong> இதுவரை உள்ள எண்ணிக்கையும் மீதமுள்ளவற்றின் எண்ணிக்கையும் சேர்ந்து முழுப் பட்டியலின் எண்ணிக்கைக்குச் சமம்.</p>
+
+<h2>அதை எழுது</h2>
+
+<p>மாறா விதிகள் தமக்கெனத் தனி கோப்பில் இருக்கும்:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>கிரேட்டின் பெயர் <code>spikes</code> என்பதால், அதன் பெயர் இறக்குமதிகளில் உள்ளது.</li>
+<li><code>count_above-given</code> என்பது தொகுப்பி உருவாக்கிய ஒரு படிவம்; <a href="#goals-and-answers">பிரிவு 6</a>-இல் பார்த்த <code>max-needs</code> போன்றது. <code>needs</code> என்பது நீ நிரூபிக்க வேண்டியது. <code>given</code> என்பது நீ கொடுக்க வேண்டியது — இங்கே மடக்கிற்கான மாறா விதி. <code>{𝓁, _}</code> என்பதை அப்படியே நகலெடுத்துக்கொள்.</li>
+<li><code>loop-x</code> என்பது மடக்கின் பெயர். ஒரு <code>for</code> மடக்கிற்கு அதன் மாறியின் பெயரே இடப்படும்; இங்கே <code>x</code>.</li>
+<li><code>λ now. …</code> அந்தக் கணத்தில் உள்ள மாறிகளை உனக்குத் தரும்: <code>now.count</code>, <code>now.limit</code> போன்றவை.</li>
+<li><code>now.readings.now</code>-இல் <code>now</code> என்ற சொல் இரண்டு முறை, இரு வேறு பொருள்களில் வருகிறது. முதலாவது மடக்கின் அந்தக் கணம். இரண்டாவது <a href="#old-new-now">பிரிவு 4</a>-இல் பார்த்த <code>.now</code>: <code>readings</code> ஒரு குறிப்பு, <code>.now</code> என்பது அது சுட்டும் பட்டியல்.</li>
+<li><code>now.x-iterator</code> என்பது மீதமுள்ள உருப்படிகளின் பட்டியல்.</li>
+</ul>
+
+<p><code>×</code>-க்குப் பிறகு இரண்டாவது பகுதி உள்ளது: எண்ணிக்கையுடன் மீதமுள்ள உருப்படிகளின் <em>எண்ணிக்கையைக்</em> கூட்டினால் பட்டியலின் நீளத்தை விட அதிகமாகாது. இது ஏன் தேவை? <code>count += 1</code> இருப்பதால். அது ஒரு கூட்டல் என்பதால், அது அடங்குமா என்று Rattle கேட்கும். ஒரு பட்டியலின் நீளம் எப்போதும் <code>usize</code>-இல் அடங்கும்; <code>count</code> ஒருபோதும் அந்த நீளத்தைத் தாண்டாது என்று இது சொல்கிறது.</p>
+
+<p>இந்த இரு பகுதிகளும் இருந்தால், இயல்புநிலை உத்தி எல்லா இலக்குகளையும் நிரூபித்துவிடும்.</p>
+
+<exercise>
+<h2>பயிற்சி: ஒன்றை விட்டுவிட்டால் என்ன ஆகும்?</h2>
+
+<ol>
+<li>இரண்டாவது பகுதி இல்லையென்றால், எந்த இலக்கு திறந்திருக்கும்?</li>
+<li>முதல் பகுதி இல்லையென்றால், எந்த இலக்கு திறந்திருக்கும்?</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code> பற்றிய இலக்கு. <code>count</code> பட்டியலின் நீளத்தை விட அதிகமாகாது என்பது உத்திக்குத் தெரியாமல் போய்விடும்.</li>
+<li><code>returns</code> என்ற இலக்கு; ஏனெனில் மடக்கிற்குப் பிறகு <code>count</code>-க்கும் பட்டியலுக்கும் என்ன தொடர்பு என்பது தெரியாமல் போய்விடும்.</li>
+</ol>
+
+<p>ஆகவே ஒரு மாறா விதியின் ஒவ்வொரு பகுதிக்கும் ஒரு வேலை உண்டு. ஓர் இலக்கு திறந்திருந்தால், எந்தப் பகுதி அதற்கு உதவியிருக்க வேண்டும் என்று கேட்டுப்பார்.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>மடக்கின் முடிவில் <code>now.x-iterator</code> வெற்றுப் பட்டியலாக இருக்கும். அப்போது மாறா விதியின் முதல் பகுதி என்ன சொல்கிறது?</question>
+<wrong><code>count</code> என்பது 0</wrong>
+<wrong>ஒன்றுமில்லை. மாறா விதி நடுவில் மட்டும்தான்.</wrong>
+<right><code>count + 0</code> முழுப் பட்டியலின் எண்ணிக்கைக்குச் சமம்</right>
+<why>விவரக்குறிப்பின் முதல் வரியின்படி <code>above limit []</code> என்பது 0. ஆகவே ஒப்பந்தம் வாக்களித்ததைத் துல்லியமாக <code>count</code> தருகிறது.</why>
+</quiz>

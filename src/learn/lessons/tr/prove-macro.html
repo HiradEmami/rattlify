@@ -1,0 +1,45 @@
+<p class="goal">Bir fonksiyonun ortasına yardımcı bir olgu yerleştir.</p>
+
+<p>Bazen birkaç hedef aynı küçük olguya ihtiyaç duyar. Onu gövdeye <code>prove!</code> ile yaz. Bu örnek derleyicinin testlerinden:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Bu, <code>prove</code> adlı bir hedef ekler. O kanıtlandıktan sonra sonraki tüm hedefler bunu <code>known.prove</code> olarak kullanabilir. Burada <code>+</code> işleminin toplamın bir <code>u8</code> içine sığdığını bilmesi gerekir ve bu da tam olarak bunu söyler:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li><code>prove</code> hedefi basit aritmetiktir, bu yüzden <code>omega</code> onu halleder. 255’in yarısı 127’dir ve 127 + 127 = 254 eder.</li>
+<li>“Bu artı taşma yapmaz” diyen <code>overflow_add-result</code> hedefi de o zaman tam olarak elimizdeki olgudur.</li>
+</ul>
+
+<p><code>prove!</code> asla çalışmaz. Sözleşmenin parçası da değildir, dolayısıyla çağıranlar onu görmez. Kanıta bırakılmış bir nottur; bir hesapta dönüp işaret etmek istediğin bir ara satır gibi.</p>
+
+<exercise>
+<h2>Alıştırma: Bu fonksiyon doğru mu?</h2>
+
+<p><code>average</code> güvenli olduğu kanıtlanmış bir fonksiyondur ve asla taşma yapmaz. <code>average(3, 5)</code> ve <code>average(1, 1)</code> değerlerini elle hesapla. Ne fark ediyorsun?</p>
+
+<solution>
+<p><code>average(3, 5)</code> sonucu <code>1 + 2 = 3</code> olur, ama ortalama 4’tür. <code>average(1, 1)</code> sonucu <code>0 + 0 = 0</code> olur, ama ortalama 1’dir.</p>
+
+<p>Önce bölmek yarımları kaybeder. Kanıt sorunsuzdur, çünkü fonksiyonun hiç sözleşmesi yoktur. Gösterilen tek şey <em>güvenli</em> olduğudur. Onu <a href="#average-practice">Alıştırma: doğru bir ortalama</a> dersinde onaracaksın.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Bir <code>prove!</code> ifadesinden gelen olguyu kim kullanabilir?</question>
+<right>Aynı fonksiyondaki sonraki hedefler</right>
+<wrong>Fonksiyonu çağıran herkes</wrong>
+<wrong>Aynı sandıktaki her fonksiyon</wrong>
+<why>Çağıranlara bir şey söylemek için onu bir <code>ensures</code> içine koy.</why>
+</quiz>

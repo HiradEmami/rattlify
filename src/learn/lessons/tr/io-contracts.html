@@ -1,0 +1,49 @@
+<p class="goal">bir sözleşmenin programın dokunduğu dosyalar ve baytlar hakkında neler söyleyebileceğini oku.</p>
+
+<p>Şimdiye kadar sözleşmeler değerlerden söz ediyordu. Ama bir sözleşme bir programın ne <em>yaptığından</em> da söz edebilir. Girdisini çıktısına kopyalayan <code>cat</code> programını hatırlıyor musun? İşte onun <code>main</code> fonksiyonu:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p><a href="#marks">4. bölümde</a> bir fonksiyon girdi ve çıktı için <code>#[unconfined]</code> gerektiriyordu. Bu işarete sahip bir <code>main</code> her şeyi yapabilir ve bu yüzden hiçbir şeye söz veremez. Bir şeye söz vermek isteyen programlar için ikinci bir yol vardır. Bunlar <code>println!</code> kullanmaz ve <code>io</code> maddeleri tam olarak hangi istekleri yapabileceklerini söyler.</p>
+
+<p>Rattle, bir programın işletim sistemine yaptığı her isteğin bir <strong>kaydını</strong> tutar. Bu kayıt yalnızca kanıtlarda vardır. Sözleşmeler bu kaydı tarif edebilir:</p>
+
+<table>
+<tr><th>Madde</th><th>Ne zaman geçerlidir</th></tr>
+<tr><td><code>requires io</code></td><td>Çağrıdan önce</td></tr>
+<tr><td><code>always io</code></td><td><strong>Her</strong> istekten sonra, ortadayken de</td></tr>
+<tr><td><code>ensures io</code></td><td>Fonksiyon geri döndüğünde</td></tr>
+</table>
+
+<p>Buradaki özel madde <code>always io</code> maddesidir. <code>cat</code> programının girdisi hiç bitmeyebilir; bu yüzden sonu hakkında verilen bir söz işe yaramaz. <code>always</code> her an için şimdiye kadarki çıktının doğru olduğunu söyler.</p>
+
+<p><code>Copying</code> ve <code>Exits</code> adları programın <code>specs</code> klasöründen gelir. Sözcüklerle <code>cat</code> sözleşmesi şunu söyler:</p>
+
+<ul>
+<li><code>always io</code>: her an için, yazılmış olan şey okunmuş olan şeyin başlangıcıdır.</li>
+<li><code>ensures io</code>: <code>main</code> 0 döndürürse tüm girdi kopyalanmıştır. 1 döndürürse bir istek başarısız olmuştur.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Neyi kapsar</p>
+<p>Böyle bir sözleşme programın yaptığı isteklerle ilgilidir. Baytların gerçekten diske ulaştığını kanıtlamaz. O kısmı işletim sistemine ve donanıma kalmıştır.</p>
+</aside>
+
+<quiz>
+<question>Hiç bitmeyebilecek bir program için <code>always io</code> neden yararlıdır?</question>
+<wrong>Programın bir noktada bitmesini sağlar.</wrong>
+<wrong>Programın çıktısını daha büyük parçalar hâlinde yazmasına izin verir.</wrong>
+<right>Verdiği söz yalnızca sonda değil, her zaman geçerlidir.</right>
+<why><code>ensures</code> yalnızca fonksiyon geri döndüğünde geçerlidir. Bir sunucu ya da sonu gelmeyen bir kopyalama için <em>şimdiye kadar</em> her şeyin doğru olduğunu bilmek istersin.</why>
+</quiz>

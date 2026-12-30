@@ -1,0 +1,118 @@
+<p class="goal">సాధారణ Rust ఫంక్షన్లు, struct లు, enum లు మరియు లూప్‌లను చదవడం.</p>
+
+<p>Rattle కోడ్ Rust లాగే కనిపిస్తుంది. వేరే భాష నుండి వచ్చేవారి కోసం ఈ పాఠం ఒక త్వరిత విహారం. నీకు Rust తెలిస్తే, <a href="#rust-dialect">Rust శైలి</a> కి వెళ్ళు.</p>
+
+<h2>ఫంక్షన్లు, షరతులు మరియు లూప్‌లు</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li><code>fn grade(score: u32) -&gt; char</code> ఒక సంఖ్యను తీసుకుని ఒక అక్షరాన్ని తిరిగి ఇస్తుంది. టైప్‌లు హెడర్‌లో భాగంగా ఉంటాయి.</li>
+<li>సెమికోలన్ లేని ఫంక్షన్ యొక్క చివరి లైన్ అది తిరిగి ఇచ్చే విలువ. కాబట్టి ఇక్కడ <code>'A'</code> అంటే “A ని తిరిగి ఇవ్వు” అని అర్థం.</li>
+<li><code>let</code> ఒక వేరియబుల్‌ను తయారు చేస్తుంది. నువ్వు <code>let mut</code> అని రాయకపోతే అది మారదు.</li>
+<li><code>println!</code> ప్రింట్ చేస్తుంది. <code>{}</code> లో విలువలు నింపబడతాయి.</li>
+</ul>
+
+<h2>సంఖ్య టైప్‌లు</h2>
+
+<p>సంఖ్య టైప్ పేరు అది ఎంత పెద్దదో చెబుతుంది. <code>u8</code> అనేది 0 నుండి 255 వరకు ఉండే 8 బిట్ల పూర్ణాంకం. <code>u32</code> మరియు <code>u64</code> ఇంకా పెద్దవి. <code>i32</code> రుణాత్మకంగా కూడా ఉండవచ్చు. <code>usize</code> పొడవులు మరియు స్థానాల కోసం. <code>f64</code> లో దశాంశాలు ఉంటాయి.</p>
+
+<p><strong>Rattle లో ఇది చాలా ముఖ్యం.</strong> 255 ఉన్న <code>u8</code> కు నువ్వు 1 కలిపితే, ఫలితం అందులో పట్టదు — దీన్నే <strong>ఓవర్‌ఫ్లో</strong> అంటారు. అది ఎందుకు జరగదో Rattle తెలుసుకోవాలనుకుంటుంది.</p>
+
+<h2>Struct లు మరియు enum లు</h2>
+
+<p><strong>struct</strong> విలువలను ఒకచోట చేరుస్తుంది. <strong>enum</strong> అనేది అనేక ఆకారాలలో ఒకటి, అది ఏదో <code>match</code> చూస్తుంది.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p><code>Option</code> అనేది భాషతో పాటు వచ్చే enum. ఇది <code>Some(value)</code> లేదా <code>None</code> అవుతుంది, నీకు ఇది ఎప్పుడూ కనిపిస్తూనే ఉంటుంది. దీని సోదరి <code>Result</code> అనేది <code>Ok(value)</code> లేదా <code>Err(problem)</code> అవుతుంది.</p>
+
+<h2>మరికొన్ని భాగాలు</h2>
+
+<p>నువ్వు ఈ పట్టికను బట్టీ పట్టాల్సిన అవసరం లేదు. వీటిలో ఏదైనా ఎదురైనప్పుడు మళ్ళీ ఇక్కడికి వచ్చి చూడు.</p>
+
+<table>
+<tr><th>నీకు కనిపించేది</th><th>ఇలా చదువు</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>పెరగగల <code>u32</code> ల జాబితా</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>నువ్వు కేవలం చూడగల జాబితా, లేదా దానిలోని ఒక భాగం</td></tr>
+<tr><td><code>T</code>, <code>Vec&lt;T&gt;</code> లో ఉన్నట్లు</td><td>ఏదైనా టైప్. అలాంటి <code>T</code> ఉన్న కోడ్‌ను <strong>జెనరిక్</strong> అంటారు.</td></tr>
+<tr><td><code>impl Bank { … }</code></td><td><code>Bank</code> టైప్‌కు చెందిన ఫంక్షన్లు. వాటిలో చాలా వరకు <strong>మెథడ్‌లు</strong> అంటారు.</td></tr>
+<tr><td><code>self</code></td><td>Python లో లాగే, మెథడ్ పిలవబడిన విలువ</td></tr>
+<tr><td><code>*x</code></td><td><code>x</code> సూచించే విలువ. <code>&amp;</code> లేదా <code>&amp;mut</code> తో తయారైన అలాంటి <code>x</code> ను <strong>రిఫరెన్స్</strong> అంటారు. తర్వాతి పాఠం దీన్ని వివరిస్తుంది.</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>నువ్వు కేవలం చూసే జాబితా గుండా వెళ్ళు. <code>n</code> అనేది ప్రతి అంశమే, దానికి రిఫరెన్స్ కాదు.</td></tr>
+<tr><td><code>1..5</code></td><td>Python లో <code>range(1, 5)</code> లాగే, 1, 2, 3 మరియు 4 సంఖ్యలు</td></tr>
+<tr><td><code>n as u64</code></td><td><code>u64</code> టైప్‌గా మార్చబడిన <code>n</code> సంఖ్య</td></tr>
+<tr><td><code>()</code></td><td>Python లో <code>None</code> లాగే, “ఇక్కడ ఏమీ లేదు”</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>ఒక టైప్ కోసం కొన్ని ప్రామాణిక కోడ్‌లను రాయమని కంపైలర్‌ను అడుగుతుంది</td></tr>
+<tr><td><code>println!</code> లో <code>{:?}</code></td><td><code>Some(4)</code> లాగా, కోడ్‌లో రాసే విధంగా ఒక విలువను ప్రింట్ చేస్తుంది</td></tr>
+</table>
+
+<quiz>
+<question><code>first_even(&amp;[3, 8, 4])</code> ఏం తిరిగి ఇస్తుంది?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>లూప్ మొదటి సరి సంఖ్య అయిన 8 వద్దే తిరిగి ఇచ్చేస్తుంది, ఫంక్షన్ దాన్ని <code>Some</code> లో చుట్టి ఇస్తుంది.</why>
+</quiz>

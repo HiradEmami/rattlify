@@ -1,0 +1,46 @@
+<p class="goal"><code>omega</code>, <code>grind</code>, <code>refl</code> ve arkadaşları arasında seçim yap.</p>
+
+<p>Taktik, kanıt arayan bir araçtır. Bilmen gerekenler şunlardır:</p>
+
+<table>
+<tr><th>Taktik</th><th>Nede iyidir</th><th>Hedef örneği</th></tr>
+<tr><td><code>refl</code></td><td>Hesaplandıktan sonra aynı olan şeyler</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Toplama, çıkarma, karşılaştırmalar, sabit bir sayıyla çarpma</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Eşitlikler, durumlar ve yardımcı teoremlerle karışık aritmetik</td><td>Kod hakkındaki çoğu hedef</td></tr>
+<tr><td><code>grind_qf</code></td><td>Dallı kodlar. Kendi başına yardımcı teorem aramaz, bu yüzden ona girdileri doldurulmuş yardımcı teoremler ver.</td><td>Yukarıdaki <code>max</code></td></tr>
+<tr><td><code>rw lemma</code></td><td>Bir eşitliğin bir tarafını diğeriyle değiştirme</td><td>Bilinen tek bir adım</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Bunu tekrar tekrar yapma</td><td>Uzun bir ifadeyi sadeleştirme</td></tr>
+</table>
+
+<p><code>refl</code> burada farklıdır: bir taktik değildir ve hiçbir şey aramaz. AnTT kütüphanesinden gelen ve “iki taraf aynı şeydir” diyen hazır bir kanıttır. Bir kanıt dosyası onu <code>from std.Path use refl</code> ile içe aktarır.</p>
+
+<p>Onları şu sırayla dene: yalnızca aritmetikse <code>omega</code>, sonra <code>grind</code>. Ondan sonra kendin düşün.</p>
+
+<h2>Onlara olgu vermek</h2>
+
+<p>Bir taktik, parantez içinde fazladan olgular listesi alabilir:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Bu satır ağaçlar hakkındaki bir kanıttandır. Bir ağaçla ayna görüntüsünün aynı boyutta olduğunu gösterir. <code>l</code> ve <code>r</code> ağacın sol ve sağ parçalarıdır; <code>size-mirror l</code> ve <code>size-mirror r</code> ise bu daha küçük parçalar için aynı olgudur. <code>omega</code> iki olguyu da alır ve onlarla aritmetiği yapar.</p>
+
+<h2>Taktikler birer terimdir</h2>
+
+<p>Lean’de <code>by</code> sözcüğü bir kanıt betiği başlatır. AnTT’de betik yoktur. Bir taktik, herhangi bir değer gibi, doğrudan kanıt beklenen yere yazılır. Bu örnek aynı anda üç şeyi — bir sayı ve iki kanıtı — doldurur:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Şunu söyler: “<code>b</code>, <code>a</code>’dan en az 2 fazlaysa aralarında bir <code>m</code> sayısı vardır.” Kanıt o sayıyı, yani <code>a + 1</code> değerini verir ve her iki tarafı da <code>omega</code> taktiğinin göstermesini sağlar.</p>
+
+<quiz>
+<question><code>x ≤ 10 → 2 * x ≤ 20</code> için önce hangi taktiği denersin?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>Yalnızca bir karşılaştırma ve sabit bir sayıyla çarpma var; <code>omega</code> tam bunun içindir.</why>
+</quiz>

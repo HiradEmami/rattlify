@@ -1,0 +1,52 @@
+<p class="goal"><code>&amp;mut self</code> असलेल्या मेथडसाठी करार लिहिणे.</p>
+
+<p>बहुतेक खऱ्या प्रकारांमध्ये स्वतःला बदलणाऱ्या मेथड्स असतात. यांच्या करारांचा एक ठराविक नमुना असतो, आणि त्याचे सर्वोत्तम उदाहरण तुम्ही पाहिले आहे:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>आणि ही उलट दिशा आहे, रिपॉझिटरीच्या चाचण्यांमधील एका स्टॅकमधून (या प्रकारचा स्टॅक म्हणजे अशी यादी जिथे तुम्ही फक्त शेवटी घटक जोडता आणि काढता). <code>pop</code> शेवटचा घटक काढून घेते:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>शेवटची ओळ दोनदा वाचा. ती नवीन यादी कशी मोजायची हे सांगत नाही. ती सांगते की <strong>जुनी</strong> यादी म्हणजे शेवटी परिणाम असलेली नवीन यादी. हे एकच समीकरण तुम्हाला नवीन यादी आणि परिणाम दोन्ही देते.</p>
+
+<h2>तुम्ही समीकरणे उलट करू शकता</h2>
+
+<p>करार हे एक विधान आहे, कृती नाही. वाचायला सर्वात सोपा असलेला फॉर्म निवडा. परिणाम नेमका <em>काय आहे</em> हे सांगणे कठीण असेल, तर परिणाम आणि इनपुट <em>एकमेकांशी कसे जुळतात</em> ते सांगा.</p>
+
+<p>भागाकार असाच असतो. भाग कसा घालायचा हे समजावून सांगण्याऐवजी तुम्ही असे म्हणू शकता: भागाकार गुणिले भाजक, अधिक बाकी, म्हणजे तुम्ही सुरुवात केलेली संख्या, आणि बाकी भाजकापेक्षा लहान असते.</p>
+
+<exercise>
+<h2>सराव: सुरुवातीतून काढा</h2>
+
+<p><code>take_first</code> साठी करार लिहा, जी रिकामी नसलेल्या यादीचा पहिला घटक काढते आणि परत देते. कॉलरला जाणून घ्यायचे असू शकेल असे सर्व काही त्यात असायला हवे.</p>
+
+<hint>
+<p><code>x ∷ rest</code> म्हणजे सुरुवातीला <code>x</code> असलेली यादी.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>"जुनी यादी म्हणजे परिणाम, आणि त्यानंतर नवीन यादी."</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> हे वचन देते की <code>self.old ≡ self.new ++ [ result ]</code>. तुम्ही ५ पुश करता आणि मग पॉप करता. पॉप केलेल्या मूल्याबद्दल तुम्ही काय सिद्ध करू शकता?</question>
+<wrong>फक्त इतके की तो स्टॅकमधील कोणता तरी घटक आहे</wrong>
+<right>तो ५ आहे, आणि स्टॅक आधी होता तसाच आहे.</right>
+<wrong>काहीही नाही, कारण करारात ५ चा उल्लेख नाही</wrong>
+<why>सुरुवातीच्या स्टॅकला <code>s</code> म्हणा. पुश केल्यानंतर स्टॅक <code>s ++ [ 5 ]</code> होतो. <code>pop</code> चे वचन सांगते की हीच यादी म्हणजे शेवटी <code>result</code> असलेला नवीन स्टॅक आहे. जर दोन याद्या समान असतील, तर त्यांचे शेवटचे घटक समान असतात, आणि बाकीचा भागही समान असतो. म्हणून <code>result</code> ५ आहे, आणि नवीन स्टॅक <code>s</code> आहे.</why>
+</quiz>

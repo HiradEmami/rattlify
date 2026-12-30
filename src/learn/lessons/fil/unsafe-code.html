@@ -1,0 +1,39 @@
+<p class="goal">makilala kung kailan ka umaalis sa madaling bahagi ng Rattle.</p>
+
+<p>Kung minsan, kailangan ng code ng <strong>raw pointer</strong>, na isang hubad na memory address. Hindi kayang sundan ng compiler ang mga iyon, kaya sa Rust ay minamarkahan mong <code>unsafe</code> ang code at nangangako kang mag-iingat.</p>
+
+<p>Sa Rattle, kailangan ding <em>patunayang</em> ligtas ang <code>unsafe</code> na code. Nagsusulat ang maliit na program na ito gamit ang isang pointer at nagbabasa gamit ang isa pa:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Ginagawa nang <strong>manwal</strong> ang patunay, sa istilong tinatawag na <em>separation logic</em>. Ang pangunahing tanda nito ay <code>∗</code>, na nagsasabing "at hiwalay na piraso ng memory ang mga ito". Sinusundan ng patunay ang code nang hakbang-hakbang at sinusubaybayan kung aling piraso ang pag-aari ninuman. Para sa maliit na program sa itaas, umaabot na ito sa 14 na hakbang.</p>
+
+<p>Mas matrabaho iyan kaysa sa lahat ng nasa kursong ito sa ngayon. Sa kasalukuyan, kailangan din ng manwal na patunay ng ilang ligtas na code, tulad ng paghihintay sa isang thread sa loob ng isang function na kailangang matapos.</p>
+
+<h2>Ang dapat gawin</h2>
+
+<ul>
+<li>Iwasan ang mga raw pointer hangga't maaari. Kadalasan ay sapat na ang mga posisyon sa isang listahan, o ang paghahati ng isang slice sa dalawa.</li>
+<li>Kung kailangan mo sila, ilagay sila sa isang maliit na crate na may malinaw na kontrata, at gamitin iyon mula sa iba pang lugar.</li>
+<li>Kapag handa ka na, basahin ang <a href="repo:rattle/docs/BY_HAND.md">Isang manwal na patunay</a>.</li>
+</ul>
+
+<quiz>
+<question>Ano ang ibig sabihin ng <code>unsafe</code> sa isang beripikadong program sa Rattle?</question>
+<wrong>Nilalaktawan ng build ang bahaging ito, kaya walang sumuri rito. Dapat mo itong i-test nang maingat.</wrong>
+<wrong>Maaaring mag-crash ang bahaging ito, at protektado ang natitirang bahagi ng program mula rito.</wrong>
+<right>Hindi sapat ang karaniwang tuntunin ng compiler dito, kaya kailangan nito ng sarili nitong patunay ng kaligtasan.</right>
+<why>Sa Rust, pinagkakatiwalaan ka ng compiler tungkol sa bahaging <code>unsafe</code>. Sa Rattle, kailangan din ng patunay ng bahaging iyon. Kaya binabago lang ng <code>unsafe</code> kung paano ipinapakita ang kaligtasan.</why>
+</quiz>

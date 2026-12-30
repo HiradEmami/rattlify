@@ -1,0 +1,80 @@
+<p class="goal">gắn cho một kiểu dữ liệu quy tắc luôn đúng, cùng một giá trị đơn giản dùng trong hợp đồng.</p>
+
+<p>Một số quy tắc thuộc về cả kiểu dữ liệu chứ không chỉ riêng một hàm. “Điểm đầu của một đoạn không bao giờ đứng sau điểm cuối.” “Con số này luôn chẵn.” Bạn có thể lặp lại quy tắc ấy trong từng hợp đồng. Tốt hơn là chỉ nói một lần, ngay trên kiểu dữ liệu.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Bất biến</h2>
+
+<p><code>ghost even: { … }</code> trông giống một trường, nhưng nó là một <strong>bất biến kiểu</strong>. <code>ghost</code> có nghĩa là nó chỉ tồn tại phục vụ cho chứng minh, nên không tốn bộ nhớ.</p>
+
+<ul>
+<li><strong>Nếu bạn tạo mới hoặc thay đổi</strong> một giá trị <code>Even</code>, bạn phải chứng minh rằng <code>n</code> là số chẵn.</li>
+<li><strong>Nếu bạn được trao</strong> một giá trị <code>Even</code>, bạn có ngay dữ kiện rằng <code>n</code> là số chẵn miễn phí. Rattle nắm được dữ kiện này khi mã của bạn dùng trường <code>n</code>. Những đoạn mã không nhìn thấy <code>n</code> sẽ cần một mệnh đề <code>ensures</code> nói rõ điều đó.</li>
+</ul>
+
+<h2>Mô hình</h2>
+
+<p>Một mô hình nói lên giá trị <em>có ý nghĩa gì</em>, và ẩn đi cách nó được lưu trữ. <code>Value = { ℕ }</code> nói rằng: “trong các hợp đồng, một <code>Even</code> chỉ đơn giản là một con số.” Dòng tiếp theo chỉ cách lấy con số đó từ các trường.</p>
+
+<p>Đó là lý do hợp đồng của <code>new</code> có thể viết <code>result ≡ 0</code>, dù kết quả thực sự là một struct.</p>
+
+<p>Với <code>Even</code>, điều này chỉ tiện lợi đôi chút. Với các kiểu dữ liệu lớn hơn, đây là thứ giúp hợp đồng dễ đọc. Một cây tìm kiếm có thể có mô hình là “một tập hợp số”. Khi đó phương thức <code>insert</code> của nó có hợp đồng nói về tập hợp, và chẳng ai ở bên ngoài cần biết rằng bên dưới có một cái cây.</p>
+
+<h2>Bất biến mang lại lợi ích rõ rệt</h2>
+
+<p>Ở đây quy tắc được đặt trên một nhánh của enum. Hãy nhìn vào <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Phép trừ cần một chứng minh rằng nó không giảm xuống dưới không. Ở đây chẳng cần <code>requires</code> hay câu lệnh kiểm tra nào cả, vì mọi <code>Span</code> vốn đã có <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Ai phải chứng minh bất biến của một kiểu dữ liệu?</question>
+<wrong>Mọi đoạn mã đọc một giá trị thuộc kiểu đó</wrong>
+<wrong>Không ai cả, vì bất biến là một giả định</wrong>
+<right>Đoạn mã tạo ra hoặc thay đổi một giá trị thuộc kiểu đó</right>
+<why>Bên đọc nhận được dữ kiện này miễn phí, bởi vì mọi bên ghi đều đã phải chứng minh nó.</why>
+
+<question>Trong đoạn mã trên, bên gọi sẽ thấy gì khi đọc một hợp đồng nhắc tới một <code>Even</code>?</question>
+<right>Một số tự nhiên</right>
+<wrong>Một struct có trường <code>n</code></wrong>
+<wrong>Các byte trong bộ nhớ</wrong>
+<why>Đó là điều mô hình khai báo bằng <code>Value = { ℕ }</code>.</why>
+</quiz>

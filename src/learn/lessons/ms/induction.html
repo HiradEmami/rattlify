@@ -1,0 +1,91 @@
+<p class="goal">membuktikan fakta tentang semua senarai menggunakan fungsi yang memanggil dirinya sendiri.</p>
+
+<p>Kadangkala satu matlamat memerlukan fakta tentang spesifikasi anda sendiri yang tidak diketahui oleh mana-mana taktik. Ketika itu anda membuktikan fakta tersebut sekali sebagai satu <strong>lema</strong>, dan memberikannya kepada taktik.</p>
+
+<p>Ambil <code>below</code>, yang mengekalkan nombor di bawah sesuatu had. Ini sepatutnya benar: menapis dua senarai yang digabungkan adalah sama seperti menapis setiap satu dahulu lalu menggabungkan hasilnya.</p>
+
+<p>Mengapakah ia benar untuk senarai dengan <em>sebarang</em> panjang? Hujahnya dipanggil <strong>aruhan</strong>:</p>
+
+<ol>
+<li>Ia benar jika senarai pertama kosong.</li>
+<li>Jika ia benar untuk sesuatu senarai, ia juga benar dengan satu lagi item di hadapannya.</li>
+</ol>
+
+<p>Jadi ia benar bagi panjang 0, kemudian 1, kemudian 2, dan seterusnya tanpa had. Dalam AnTT, bukti melalui aruhan ialah fungsi yang memanggil dirinya sendiri:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>Baris pertama ialah pernyataannya: "bagi setiap had dan semua senarai <code>xs</code> serta <code>ys</code>, …".</li>
+<li>Baris kedua ialah kes senarai kosong. Kedua-dua belah dihitung kepada nilai yang sama, jadi <code>refl</code> sudah mencukupi.</li>
+<li>Baris ketiga ialah langkah aruhan. <code>below-append limit xs ys</code> ialah lema yang sama bagi senarai yang lebih pendek <code>xs</code>. <code>grind</code> menerima fakta tersebut, lalu menyelesaikan selebihnya.</li>
+</ul>
+
+<p><strong>Coraknya hampir selalu sama:</strong> satu baris bagi setiap kes spesifikasi anda, dan dalam langkahnya, satu panggilan kepada lema itu sendiri pada <code>rest</code>.</p>
+
+<h2>Gunakannya</h2>
+
+<p>Letakkan lema itu dalam <code>proofs/Lib.antt</code>, di atas baris taktik lalai, dan tambahkannya ke dalam set tersebut:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Latihan: Buktikan lema anda sendiri</h2>
+
+<p>Dalam bahagian 5 anda menulis <code>sum</code>. Nyatakan dan buktikan perkara ini: jumlah dua senarai yang digabungkan ialah jumlah senarai pertama ditambah dengan jumlah senarai kedua.</p>
+
+<hint>
+<p>Tiru bentuk <code>below-append</code>. Tiada had di sini, dan <code>++</code> di sebelah kanan menjadi <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>Panduan AnTT mempunyai lema yang sama ini untuk versi <code>sum</code> miliknya sendiri:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>Baris <code>unfolding sum</code> membuka takrifnya. Anda memerlukannya di situ kerana <code>sum</code> tersebut bukan <code>abbrev</code>. Ia berfungsi kerana <code>sum</code> berada dalam fail yang sama. Dari fail lain, <code>unfolding</code> tidak dapat membuka takrif <code>pub</code> biasa, jadi tulislah <code>abbrev pub</code> dalam spesifikasi anda.</p>
+
+<p>Adakah anda menulis <code>refl</code> bagi kes pertama, seperti dalam <code>below-append</code>? Itu tidak cukup di sini. Sebelah kiri ialah <code>sum ys</code> dan sebelah kanan ialah <code>0 + sum ys</code>, dan AnTT tidak nampak dengan sendirinya bahawa kedua-duanya sama. Jadi bukti ini menggunakan fakta pustaka kecil, <code>zero-add</code>, yang menyatakan bahawa <code>0 + n</code> ialah <code>n</code>. <code>sym</code> membalikkan persamaan tersebut.</p>
+
+<p>Jawapan anda mungkin kelihatan berbeza, contohnya menggunakan <code>grind</code> pada kedua-dua kes. Jika AnTT menerimanya, maka ia betul.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Cubanya tanpa pengkompil Rattle</p>
+<p>Anda hanya perlukan AnTT untuk ini. Bina satu folder dengan fail <code>antt-project.json</code> seperti ini, dengan <code>ANTT</code> ialah laluan ke folder <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Letakkan kod anda dalam <code>src/Lib.antt</code>. Mulakan fail itu dengan baris-baris ini yang mengimport apa yang digunakan oleh <code>sum</code> dan <code>sum-append</code>:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Jika anda belum mempunyai AnTT secara berasingan, jalankan <code>cargo build --release -p antt</code> di dalam folder <code>antt</code>. Itu meletakkan program <code>antt</code> di dalam folder <code>ANTT/target/release</code>. (Binaan penuh Rattle meletakkannya di tempat lain.) Perintahnya ialah <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Dalam langkah bukti aruhan, apakah yang diberikan oleh panggilan kepada lema itu sendiri?</question>
+<wrong>Fakta bagi senarai yang sama, yang dianggap menipu</wrong>
+<right>Fakta bagi senarai yang lebih pendek</right>
+<wrong>Senarai kosong</wrong>
+<why>Panggilan itu mestilah pada sesuatu yang lebih kecil, di sini <code>xs</code> bukannya <code>x ∷ xs</code>. AnTT menolak bukti yang memanggil dirinya sendiri pada sesuatu yang tidak lebih kecil.</why>
+</quiz>

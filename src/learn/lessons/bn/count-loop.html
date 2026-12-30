@@ -1,0 +1,92 @@
+<p class="goal">একটি গণনাকারী লুপের অপরিবর্তনীয় লেখা।</p>
+
+<p>এই ফাংশনটি একটি সীমার ওপরে থাকা পাঠগুলো গুনে দেখে। এর স্পেক <code>above</code> নেওয়া হয়েছে <a href="#lists-recursion">অধ্যায় ৫</a> থেকে।</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>চলতে দেখুন</h2>
+
+<p>সীমা ১০ ধরে ৫, ১২, ৯ এবং ২০ পাঠগুলো নিন। <code>count</code> হলো এখন পর্যন্ত আমরা যা পেয়েছি। স্পেক আমাদের বলতে পারে আরও কতগুলো বাকি আছে।</p>
+
+<table>
+<tr><th>মুহূর্ত</th><th><code>count</code></th><th>যা বাকি আছে</th><th>বাকি অংশের <code>above 10</code></th><th>একসঙ্গে</th></tr>
+<tr><td>শুরু</td><td>০</td><td>৫, ১২, ৯, ২০</td><td>২</td><td><strong>২</strong></td></tr>
+<tr><td>৫-এর পর</td><td>০</td><td>১২, ৯, ২০</td><td>২</td><td><strong>২</strong></td></tr>
+<tr><td>১২-এর পর</td><td>১</td><td>৯, ২০</td><td>১</td><td><strong>২</strong></td></tr>
+<tr><td>৯-এর পর</td><td>১</td><td>২০</td><td>১</td><td><strong>২</strong></td></tr>
+<tr><td>২০-এর পর</td><td>২</td><td>কিছুই নেই</td><td>০</td><td><strong>২</strong></td></tr>
+</table>
+
+<p>শেষ কলামটি কখনো বদলায় না। <strong>এটিই অপরিবর্তনীয়:</strong> এখন পর্যন্ত গণনা, যোগ বাকি থাকা অংশের গণনা, সমান পুরো তালিকার গণনা।</p>
+
+<h2>এটি লিখে রাখুন</h2>
+
+<p>অপরিবর্তনীয়গুলো তাদের নিজস্ব ফাইলে থাকে:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>ক্রেটটির নাম <code>spikes</code>, তাই ইমপোর্টগুলোতে এর নাম আছে।</li>
+<li><code>count_above-given</code> হলো কম্পাইলারের তৈরি একটি ফর্ম, <a href="#goals-and-answers">অধ্যায় ৬</a>-এর <code>max-needs</code>-এর মতো। <code>needs</code> হলো যা আপনাকে প্রমাণ করতে হবে। <code>given</code> হলো যা আপনাকে দিতে হবে, এখানে লুপের জন্য একটি অপরিবর্তনীয়। <code>{𝓁, _}</code> অংশটি যেমন আছে তেমনই কপি করুন।</li>
+<li><code>loop-x</code> হলো লুপটির নাম। একটি <code>for</code> লুপের নাম হয় এর ভ্যারিয়েবলের নাম অনুসারে, এখানে <code>x</code>।</li>
+<li><code>λ now. …</code> আপনাকে সেই মুহূর্তের ভ্যারিয়েবলগুলো দেয়: <code>now.count</code>, <code>now.limit</code> ইত্যাদি।</li>
+<li><code>now.readings.now</code>-এ <code>now</code> শব্দটি দুবার আছে, দুটি আলাদা অর্থে। প্রথমটি লুপের সেই মুহূর্তকে বোঝায়। দ্বিতীয়টি <a href="#old-new-now">অধ্যায় ৪</a>-এর সেই <code>.now</code>: <code>readings</code> একটি রেফারেন্স, আর <code>.now</code> হলো সেটি যে তালিকার দিকে নির্দেশ করছে তা।</li>
+<li><code>now.x-iterator</code> হলো বাকি থাকা উপাদানগুলোর তালিকা।</li>
+</ul>
+
+<p><code>×</code>-এর পরে একটি দ্বিতীয় অংশ আছে: গণনা এবং বাকি থাকা উপাদানের <em>সংখ্যা</em> যোগ করলে তা তালিকার দৈর্ঘ্যের সমান বা তার কম হবে। এটি কেন দরকার? <code>count += 1</code>-এর কারণে। এটি একটি যোগ, তাই Rattle জানতে চায় এটি আঁটবে কি না। একটি তালিকার দৈর্ঘ্য সব সময়ই <code>usize</code>-এ আঁটে, আর এই অংশটি বলে যে <code>count</code> কখনো দৈর্ঘ্যকে ছাড়িয়ে যায় না।</p>
+
+<p>এই দুটি অংশ দিলে ডিফল্ট কৌশল প্রতিটি লক্ষ্যই প্রমাণ করে ফেলে।</p>
+
+<exercise>
+<h2>অনুশীলন: একটি বাদ দিলে কী হয়?</h2>
+
+<ol>
+<li>দ্বিতীয় অংশটি না থাকলে কোন লক্ষ্যটি খোলা থাকে?</li>
+<li>প্রথম অংশটি না থাকলে কোন লক্ষ্যটি খোলা থাকে?</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code> সংক্রান্ত লক্ষ্যটি। কৌশলটি তখন আর জানে না যে <code>count</code> তালিকার দৈর্ঘ্যের চেয়ে বড় নয়।</li>
+<li><code>returns</code> লক্ষ্যটি, কারণ লুপ শেষ হওয়ার পর আর কেউ জানে না যে <code>count</code>-এর সঙ্গে তালিকাটির সম্পর্ক কী।</li>
+</ol>
+
+<p>সুতরাং অপরিবর্তনীয়ের প্রতিটি অংশেরই একটি কাজ আছে। কোনো লক্ষ্য খোলা থাকলে নিজেকে প্রশ্ন করুন, কোন অংশটির এটিতে সাহায্য করার কথা ছিল।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>লুপের শেষে <code>now.x-iterator</code> হলো খালি তালিকা। তখন অপরিবর্তনীয়ের প্রথম অংশটি কী বলে?</question>
+<wrong><code>count</code>-এর মান ০</wrong>
+<wrong>কিছুই না। অপরিবর্তনীয় শুধু মাঝখানের জন্য।</wrong>
+<right><code>count + 0</code> পুরো তালিকার গণনার সমান</right>
+<why>স্পেকের প্রথম লাইন অনুযায়ী <code>above limit []</code> হলো ০। তাই <code>count</code> ঠিক সেই মানটিই হয় যা চুক্তি প্রতিশ্রুতি দেয়।</why>
+</quiz>

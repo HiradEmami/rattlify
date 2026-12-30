@@ -1,0 +1,44 @@
+<p class="goal">die Klausel <code>canceled</code> lesen.</p>
+
+<p>Eine <code>async</code>-Funktion kann pausieren, während sie wartet, und andere Arbeit laufen lassen. Das bringt eine Frage mit sich, die viele Sprachen ignorieren: <strong>Was ist, wenn das Programm die Arbeit wegwirft, bevor sie fertig ist?</strong> Die Arbeit wird dann <em>verworfen</em>, und wir sagen, sie wurde <strong>abgebrochen</strong>.</p>
+
+<p>Rattle hat dafür eine eigene Klausel:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Wenn sie fertig wird, hast du ein Ticket, und der Zähler ist um eins höher.</li>
+<li>Wenn sie abgebrochen wird, ist der Zähler noch so wie vorher.</li>
+</ul>
+
+<p>Es gibt also keinen dritten Fall, in dem der Zähler hochgezählt wurde und niemand das Ticket bekommen hat. Schau dir den Rumpf an, um zu sehen warum: Die einzige Pause, <code>.await</code>, steht vor der Änderung.</p>
+
+<exercise>
+<h2>Übung: Mach es kaputt</h2>
+
+<p>Angenommen, jemand verschiebt die Zeile <code>*next += 1;</code> über das <code>.await</code>. Welche Klausel lässt sich dann nicht mehr beweisen?</p>
+
+<solution>
+<p><code>canceled</code>. Wenn die Arbeit während der Pause abgebrochen wird, ist der Zähler schon hochgezählt, und niemand hat das Ticket. In echten Systemen verliert diese Art Fehler Sitzplätze, Warenbestand oder Geld, und Tests finden ihn fast nie.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Wann gilt die Klausel <code>canceled</code>?</question>
+<wrong>Wenn die Funktion in Panik gerät, bevor sie fertig ist</wrong>
+<wrong>Wenn die Funktion einen Fehler zurückgibt</wrong>
+<right>Wenn die Arbeit verworfen wird, bevor sie fertig ist</right>
+<why>Sie sagt, was wahr ist, wenn die Arbeit weggeworfen wird, bevor sie fertig ist – selbst wenn sie gar nicht erst angefangen hat.</why>
+</quiz>

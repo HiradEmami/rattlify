@@ -1,0 +1,84 @@
+<p class="goal">క్రేట్‌ను పూర్తి చేసి, దాని నిరూపణలకు అర్థం ఉందని పరీక్షించు.</p>
+
+<p>మొత్తం నిరూపణ ఫైల్ ఇక్కడ ఉంది:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>ఈ రెండు లెమ్మాలు ఎందుకు?</h2>
+
+<p><code>small</code> యొక్క ఒక వంతు గురించి ఆలోచించు. దానికి ముందు, <code>kept</code> అనేది <code>x ∷ rest</code> యొక్క సమాధానంతో కలిపి ఉంటుంది. దాని తర్వాత, <code>x</code> కుడి భాగం నుండి ఎడమ భాగం చివరికి కదిలింది. ఏమీ మారలేదని చూడటానికి, నువ్వు బ్రాకెట్లను కదపగలవని వ్యూహానికి తెలియాలి: <code>(a ++ b) ++ c</code> అనేది <code>a ++ (b ++ c)</code>. అదే <code>append_assoc</code>. చివరికి, కుడి భాగం ఖాళీ అవుతుంది, మరియు ఖాళీ జాబితాతో కలపడం వల్ల ఏమీ మారదని <code>append-nil</code> చెబుతుంది.</p>
+
+<h2>మిగిలిన ఆ ఒక్క లక్ష్యం</h2>
+
+<p>వ్యూహం ఒక లక్ష్యం తప్ప మిగతాదంతా చేస్తుంది: <code>find</code> యొక్క <code>miss</code> నిబంధన. దాని పేరు, <code>find-returns-clause-miss</code>, అది ఎక్కడి నుండి వచ్చిందో నీకు చెబుతుంది. ఇది <code>find</code> ఫంక్షన్ గురించి, అది రిటర్న్ అయ్యే చోట, <code>miss</code> అనే నిబంధన కోసం. <a href="#goals-and-answers">విభాగం 6</a> లో నువ్వు ఒక ఫంక్షన్ యొక్క అన్ని లక్ష్యాలతో ఒక <code>record</code> నింపావు. నువ్వు ఇక్కడ లాగా, దాని పేరుతో ఒకే లక్ష్యానికి విడిగా కూడా సమాధానం ఇవ్వవచ్చు. ఆ సమాధానం ఒక ఫంక్షన్, మరియు దాని ఇన్‌పుట్‌లు ఆ నిబంధనను ఎడమ నుండి కుడికి అనుసరిస్తాయి:</p>
+
+<ul>
+<li><code>known</code> అనేది ఆ సమయంలో తెలిసినది.</li>
+<li><code>_</code> అనేది ఫలితం <code>None</code> అన్న సత్యం. సమాధానానికి అది అవసరం లేదు.</li>
+<li><code>i</code> అనేది స్థానం.</li>
+<li><code>found</code> అనేది వెతుకుతున్న విలువ స్థానం <code>i</code> లో <em>ఉంది</em> అనే వాదన. <code>≢</code> నిరూపించడానికి, నువ్వు <code>≡</code> అని ఊహించి అది అసాధ్యమని చూపిస్తావు.</li>
+</ul>
+
+<p>కాబట్టి ఆ సమాధానం ఇలా చెబుతుంది: "ఆ విలువ స్థానం <code>i</code> లో ఉందని అనుకో. <code>i</code> కోసం ఇన్వేరియంట్ తీసుకో, జాబితాలలోని అంశాల గురించి లైబ్రరీ సత్యాలను చేర్చు, అప్పుడు నీకు ఒక వైరుధ్యం వస్తుంది."</p>
+
+<h2>ఇప్పుడు దాన్ని విచ్ఛిన్నం చేయి</h2>
+
+<p>తప్పు కోడ్‌కు విఫలమైతేనే ఒక నిరూపణకు విలువ ఉంటుంది. వీటిని ఒక్కొక్కటిగా ప్రయత్నించి, ప్రతిదాని తర్వాత <code>.dev</code> నడుపు. చివరిదానిలో, నువ్వు వదిలేసిన పాత నిరూపణ టెక్స్ట్ పోయిన పేర్ల గురించి ఎర్రర్‌లు ఇస్తుంది.</p>
+
+<table>
+<tr><th>మార్పు</th><th>ఏం జరగాలి</th></tr>
+<tr><td><code>x &lt; limit</code> కాస్తా <code>x &lt;= limit</code> అవుతుంది</td><td><code>small</code> కు ఒక తెరిచి ఉన్న లక్ష్యం ఉంటుంది. కొత్త కోడ్ పరిమితికి సమానమైన సంఖ్యలను కూడా ఉంచుతుంది.</td></tr>
+<tr><td><code>i += 1</code> కాస్తా <code>i += 2</code> అవుతుంది</td><td><code>find</code> కు ఒక తెరిచి ఉన్న లక్ష్యం ఉంటుంది. సగం స్థానాలను ఎప్పుడూ చూడలేదు.</td></tr>
+<tr><td><code>miss</code> నిబంధనను తొలగించి, లూప్ లేకుండా వెంటనే <code>None</code> రిటర్న్ చేయి. ఆపై <code>find</code> గురించి నిరూపణలు చెప్పేవాటిని కూడా తొలగించు: దాని ఇన్వేరియంట్, <code>miss</code> కోసం దాని సమాధానం, మరియు అవి ఇంపోర్ట్ చేసే రెండు పేర్లు, <code>find-given</code> మరియు <code>find-returns-clause-miss-goal</code>. <code>small</code> కు ఇంకా అవసరం కాబట్టి <code>small-given</code> ను ఉంచు.</td><td>అది <strong>పాస్ అవుతుంది</strong>. ఆ నిబంధన ఎందుకో ఇప్పుడు నీకు కనిపిస్తుంది.</td></tr>
+</table>
+
+<exercise>
+<h2>అభ్యాసం: క్రేట్‌ను విస్తరించు</h2>
+
+<p>పరిమితి కంటే తక్కువ <em>ఎన్ని</em> సంఖ్యలు ఉన్నాయో తిరిగి ఇచ్చే <code>count_small</code> అనే మూడవ ఫంక్షన్‌ను చేర్చు. ఏ కొత్త స్పెక్ లేకుండా దాని ఒప్పందం రాయి. ఆపై దాని ఇన్వేరియంట్ గురించి ఆలోచించు.</p>
+
+<hint>
+<p>నీ దగ్గర ఇప్పటికే <code>below</code> ఉంది. దాని ఫలితం పొడవు ఏమిటి?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>దీని ఇన్వేరియంట్‌లో <a href="#count-loop">విభాగం 8</a> లోని <code>count_above</code> లో ఉన్న రెండు భాగాలే ఉంటాయి: ఇప్పటివరకు ఉన్న లెక్క ప్లస్ మిగిలిన వాటికి <code>below</code> యొక్క పొడవు చివరి సమాధానానికి సమానం, మరియు <code>count</code> ప్లస్ మిగిలిన అంశాల సంఖ్య జాబితా పొడవుకు మించదు.</p>
+
+<p>నీకు కొత్త లెమ్మా అవసరం లేకపోవచ్చు. కలిపిన రెండు జాబితాల పొడవు వాటి పొడవుల మొత్తానికి సమానమని డిఫాల్ట్ వ్యూహానికి ఇప్పటికే తెలుసు. ఏమైనప్పటికీ ఒక లక్ష్యం తెరిచి ఉంటే, దాన్ని చదివి, ఏ సత్యం లోపించిందో అడుగు.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>నువ్వు <code>i += 1</code> ను <code>i += 2</code> గా మార్చావు, ఇన్వేరియంట్ గురించిన లక్ష్యం తెరిచి ఉంది. ఎందుకు?</question>
+<wrong>లూప్ ఇక ముగియదు, కాబట్టి కొలమానం తప్పు.</wrong>
+<wrong>పొడవైన జాబితా చివరిలో <code>i</code> అనేది <code>usize</code> కు మరీ పెద్దదవుతుంది.</wrong>
+<right>ఒక స్థానం దాటవేయబడింది, కాబట్టి వెతుకుతున్న విలువ అక్కడ లేదని ఎవరికీ తెలియదు.</right>
+<why>ఇన్వేరియంట్ "<code>i</code> కంటే ముందున్న ఏ స్థానంలోనూ ఆ విలువ లేదు" అని చెబుతుంది. 2 దూకిన తర్వాత, అందులో ఎప్పుడూ పరీక్షించని ఒక స్థానం కూడా కలిసిపోతుంది.</why>
+</quiz>

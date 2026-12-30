@@ -1,0 +1,77 @@
+<p class="goal">viết nửa đầu của crate.</p>
+
+<h2>Mô tả của crate</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>Nó cần thư viện chuẩn, vì <code>small</code> dựng một <code>Vec</code>.</p>
+
+<h2>Mã nguồn kèm các hợp đồng</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Hai dòng trên cùng là điều mới:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> nói rằng crate này chỉ dành cho Linux 64-bit. Nếu không có dòng này, mọi chứng minh còn phải đúng cho cả những máy tính mà <code>usize</code> có 32 bit.</li>
+<li><code>ghost { from … use … };</code> nhập một cái tên để dùng cho các hợp đồng trong tệp này. Thư viện gọi nó là <code>get_elem?</code>, và ở đây nó được đặt tên thân thiện hơn là <code>item_at</code>.</li>
+</ul>
+
+<h2>Đặc tả</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Phía trên định nghĩa này, tệp cần các dòng nhập của nó. Tài liệu hướng dẫn có sẵn một khối dài dùng được cho mọi tệp, và bạn có thể dán nguyên xi vào.</p>
+
+<aside class="note">
+<p class="lead">So sánh cả hai</p>
+<p>Mã nguồn tạo một <code>Vec</code> rỗng, duyệt qua danh sách rồi đẩy phần tử vào. Đặc tả chỉ nói kết quả <em>là gì</em>, trong hai dòng. Người muốn dùng <code>small</code> chỉ cần đọc phần đặc tả.</p>
+</aside>
+
+<quiz>
+<question>Vì sao <code>small</code> hứa <code>result ≡ specs.below …</code>, chứ không chỉ hứa “mọi phần tử trong kết quả đều nhỏ hơn ngưỡng”?</question>
+<wrong>Lời hứa yếu hơn đó không viết được trong AnTT.</wrong>
+<wrong>Cách này ngắn hơn.</wrong>
+<right>Một danh sách rỗng cũng sẽ thỏa mãn lời hứa yếu hơn đó.</right>
+<why>Hãy luôn nghĩ đến đoạn mã lười biếng nhất. Với đẳng thức này, không thể có phần tử nào bị thiếu, bị thêm bừa hay bị đảo thứ tự.</why>
+</quiz>

@@ -1,0 +1,45 @@
+<p class="goal">makapaglagay ng kapaki-pakinabang na katotohanan sa gitna ng isang function.</p>
+
+<p>Minsan, ilang layunin ang nangangailangan ng parehong maliit na katotohanan. Isulat ito sa katawan gamit ang <code>prove!</code>. Galing ito sa mga test ng compiler:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Nagdaragdag ito ng layuning pinangalanang <code>prove</code>. Kapag napatunayan na iyon, magagamit na ito ng lahat ng kasunod na layunin bilang <code>known.prove</code>. Dito, kailangang malaman ng <code>+</code> na kasya ang kabuuan sa isang <code>u8</code>, at iyon mismo ang sinasabi nito:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Simpleng aritmetika lang ang layuning <code>prove</code>, kaya kaya ito ng <code>omega</code>. Ang kalahati ng 255 ay 127, at ang 127 + 127 ay 254.</li>
+<li>Ang layuning <code>overflow_add-result</code>, "hindi nag-o-overflow ang plus na ito", ay eksaktong ang katotohanang mayroon na tayo.</li>
+</ul>
+
+<p>Hindi kailanman tumatakbo ang <code>prove!</code>. Hindi rin ito bahagi ng kontrata, kaya hindi ito nakikita ng mga tumatawag. Isa itong tala para sa patunay, tulad ng isang linya sa kalkulasyon na gusto mong ituro muli mamaya.</p>
+
+<exercise>
+<h2>Pagsasanay: Tama ba ang function na ito?</h2>
+
+<p>Napatunayang ligtas ang <code>average</code>, at hindi ito kailanman nag-o-overflow. Kuwentahin nang mano-mano ang <code>average(3, 5)</code> at <code>average(1, 1)</code>. Ano ang napapansin mo?</p>
+
+<solution>
+<p>Ang <code>average(3, 5)</code> ay <code>1 + 2 = 3</code>, pero 4 ang average. Ang <code>average(1, 1)</code> ay <code>0 + 0 = 0</code>, pero 1 ang average.</p>
+
+<p>Nawawala ang mga kalahati kapag hinati muna. Ayos ang patunay, dahil walang kontrata ang function. Ang tanging ipinakita ay <em>ligtas</em> ito. Aayusin mo ito sa <a href="#average-practice">Pagsasanay: tamang average</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Sino ang makakagamit sa katotohanan mula sa isang <code>prove!</code>?</question>
+<right>Mga kasunod na layunin sa parehong function</right>
+<wrong>Lahat ng tumatawag sa function</wrong>
+<wrong>Bawat function sa parehong crate</wrong>
+<why>Para magsabi ng isang bagay sa mga tumatawag sa iyo, ilagay ito sa isang <code>ensures</code>.</why>
+</quiz>

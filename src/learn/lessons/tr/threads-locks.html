@@ -1,0 +1,49 @@
+<p class="goal">Rattle’ın iş parçacıkları hakkında neleri bedavadan kanıtladığını ve nelerin daha fazla iş gerektirdiğini söyle.</p>
+
+<p>İş parçacıkları bir programın aynı anda birkaç iş yapmasını sağlar. Beraberinde iki klasik hata gelir:</p>
+
+<ul>
+<li><strong>Veri yarışı</strong>: iki iş parçacığı aynı belleğe aynı anda dokunur ve en az biri yazma yapar. Rattle’da doğrulanmış bir programda bu olamaz. Bunu bedavadan elde edersin.</li>
+<li><strong>Kilitlenme</strong>: iki iş parçacığı sonsuza dek birbirini bekler. Bu daha fazla iş gerektirir.</li>
+</ul>
+
+<h2>Kilitlenmeleri dışlamak</h2>
+
+<p>Bir değerin etrafındaki kilit olan düz bir <code>Mutex</code> kanıt gerektirmez ama kilitlenebilir. Bir <code>Mutex&lt;T, Leveled&gt;</code> ise <strong>düzey</strong> denen bir sayıya sahip olabilir. Sonra kodunun kilitleri her zaman yüksek düzeyden düşük düzeye doğru aldığını kanıtlarsın. Herkes yokuş aşağı gidiyorsa kimse bir çember içinde bekleyemez.</p>
+
+<p>İki iş parçacığının birlikte saydığı bir test programından bir parça:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>Ve <code>main</code> fonksiyonu sonucu söz verir:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Bunun ne söylediğini bir düşün. İki iş parçacığı nasıl iç içe geçerse geçsin hiçbir sayım kaybolmaz, kimse sonsuza kadar beklemez ve program 200 ile biter. Hiçbir test sayısı bunu gösteremez, çünkü iş parçacıklarının çalışabileceği her sırayı test edemezsin.</p>
+
+<p>Bunun bedeli, kanıtlarının bu kursun kapsadığından daha ileri araçlar gerektirmesidir.</p>
+
+<h2>Rust’tan farklar</h2>
+
+<p><code>lock()</code> ve <code>join()</code> bir <code>unwrap()</code> gerektirmez. Rust’ta başka bir iş parçacığı paniklediği için başarısız olabilirler. Rattle’da ise bir panik bütün programı durdurur; dolayısıyla haber verilecek kimse kalmaz.</p>
+
+<quiz>
+<question>İki iş parçacığının her biri A ve B kilitlerine ihtiyaç duyuyor. Biri önce A’yı sonra B’yi, diğeri önce B’yi sonra A’yı alıyor. Ne olabilir?</question>
+<right>Kilitlenme. Her biri bir kilidi tutar ve diğerini bekler.</right>
+<wrong>Veri yarışı. İki iş parçacığı aynı yere aynı anda yazar.</wrong>
+<wrong>Kötü bir şey olmaz. Kilitler her zaman doğru sırayla devredilir.</wrong>
+<why>Düzeylerle iki sıradan yalnızca biri yüksekten düşüğe gider. Diğeri kanıtlanamaz, bu yüzden derleme onu reddeder.</why>
+</quiz>

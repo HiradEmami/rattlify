@@ -1,0 +1,36 @@
+<p class="goal">menulis janji tentang hasil sebuah fungsi.</p>
+
+<p>Mulai dari sini kita memakai <strong>Rattle polos</strong>, yaitu berkas <code>.rt</code> tanpa <code>#![dialect(Rust)]</code>.</p>
+
+<p><code>ensures</code> diletakkan setelah kepala fungsi dan sebelum isinya. Klausa ini menyatakan apa yang benar saat fungsi kembali.</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Tiga aturan menjelaskan sebagian besar hal yang akan kamu temui:</p>
+
+<ol>
+<li><strong>Klausa ini hanya berbicara tentang apa yang terjadi jika fungsi kembali.</strong> Fungsi yang berjalan selamanya menepati setiap janji <code>ensures</code>, karena ia tidak pernah mencapai titik tempat janji itu berlaku. Untuk menyingkirkan kemungkinan itu, lihat <a href="#marks">Panic dan perulangan tanpa akhir</a>.</li>
+<li><strong>Klausa ini memakai matematika sungguhan.</strong> Di dalam kontrak, <code>n + 10</code> adalah penjumlahan biasa pada bilangan asli. Itu tidak bisa overflow. Hanya tanda <code>+</code> di dalam isi fungsi yang bisa.</li>
+<li><strong>Klausa ini tidak bisa memanggil fungsi Rattle.</strong> Kontrak hanya boleh memakai definisi AnTT, seperti yang ada di folder <code>specs</code> milikmu.</li>
+</ol>
+
+<p>Aturan kedua itulah yang membuat kontrak jujur. Kontrak menyatakan apa <em>seharusnya</em> jawabannya, di dunia tanpa batas. Kodenya harus hidup dengan batas-batas tersebut dan tetap mencapai jawaban itu.</p>
+
+<aside class="note">
+<p class="lead">Isi fungsi bersifat privat</p>
+<p>Ketika fungsi lain memanggil <code>add_ten</code>, buktinya hanya melihat kontraknya. Ia tidak pernah mengintip ke dalam isi fungsi. Jadi kamu bisa menulis ulang isinya sesukamu, dan selama kontraknya tetap berlaku, tidak ada bukti lain yang rusak. Ini juga berarti apa pun yang lupa kamu janjikan tidak diketahui oleh pemanggilmu.</p>
+</aside>
+
+<quiz>
+<question>Sebuah fungsi tidak punya kontrak sama sekali. Apa yang dibuktikan Rattle tentangnya?</question>
+<right>Bahwa fungsi itu tidak memiliki perilaku tak terdefinisi</right>
+<wrong>Tidak ada, sampai kamu menulis kontrak</wrong>
+<wrong>Bahwa fungsi itu mengembalikan nilai yang benar</wrong>
+<why>Keamanan memori selalu dibuktikan. Tanpa kontrak, fungsi itu masih bisa panic atau tidak pernah kembali, dan pemanggil tidak tahu apa-apa tentang hasilnya.</why>
+</quiz>

@@ -1,0 +1,51 @@
+<p class="goal">makabasa ng file ng patunay at masabi kung ano ang ginagawa ng bawat bahagi nito.</p>
+
+<p>Kapag nag-build ka ng crate, gumagawa ang compiler ng listahan ng mga katotohanang kailangan nito. Bawat isa ay isang <strong>layunin</strong> na may pangalan. Binibigyan mo ang bawat layunin ng <strong>sagot</strong>, na isang patunay.</p>
+
+<p>May isang layunin ang <code>max</code>, na pinangalanang <code>returns</code>: dapat tumugon ang resulta sa <code>ensures</code>. Heto ang file ng patunay nito, gaya ng ipinapakita sa opisyal na gabay:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Mukha itong nakakatakot. Pareho lang ang karamihan nito sa bawat file.</p>
+
+<h2>Ang mga bahaging kinokopya mo</h2>
+
+<ul>
+<li>Binubuksan ng unang dalawang linya ang bawat file ng patunay na sumasagot sa isang layunin gamit ang pangalan, gaya ng ginagawa nito, at pati na rin ang file na may mga invariant. Kopyahin ang mga ito. Ang salita pagkatapos ng <code>mod</code> ay <code>proofs</code> sa <code>proofs/Lib.antt</code>, at <code>invariants</code>, na maliit na i, sa <code>proofs/Invariants.antt</code>. Sa ibang mga file, kadalasang sariling pangalan ng file ito.</li>
+<li>Bookkeeping lang ang <code>{𝓁}</code>. Kopyahin ito kung saan mo ito makita.</li>
+<li>Ang <code>needs.max-needs</code> ang listahan ng mga layunin ng <code>max</code>. Ginawa ito ng compiler. Ang <code>a</code> sa <code>Rattle.a.crate.needs</code> ang pangalan ng crate.</li>
+</ul>
+
+<h2>Ang mga bahaging pinag-iisipan mo</h2>
+
+<ul>
+<li>Parang pagsagot sa isang form ang <code>record { returns = … }</code>. May isang patlang para sa bawat layunin, at may isang patlang ang <code>max</code>.</li>
+<li>Ibinibigay sa iyo ng <code>λ known. …</code> ang <strong>lahat ng nalalaman</strong> sa puntong iyon ng code. Puwede mo itong tawaging kahit ano, pero <code>known</code> ang nakasanayan.</li>
+<li>Sinasabi ng <code>known.if-x-y.branch</code> kung saang sangay pumunta ang <code>if</code>.</li>
+<li>Hinaharap ng <code>elim … [ inl way ↦ … | inr way ↦ … ]</code> ang parehong daan, tulad ng <code>match</code> na may dalawang braso. Ang <code>inl</code> ay para sa unang daan at ang <code>inr</code> para sa pangalawa. Ang <code>way</code> ay isang pangalang pinili natin para sa mga katotohanan ng daang iyon. Nakatayo ang <code>↦</code> sa pagitan ng isang kaso at ng patunay nito, tulad ng <code>=&gt;</code> sa isang <code>match</code>.</li>
+<li>Isang <strong>taktika</strong> ang <code>grind_qf</code>. Naghahanap ito ng patunay nang mag-isa, gamit ang mga pagkakapantay at aritmetika.</li>
+</ul>
+
+<p>Sa payak na salita: <em>"Para ipakita na tama ang resulta, tingnan kung saang sangay pumunta ang <code>if</code>. Sa unang kaso, lutasin ito. Sa pangalawang kaso, lutasin ito."</em></p>
+
+<aside class="note">
+<p class="lead">Bakit pa kailangang hatiin?</p>
+<p>Sa isang sangay, <code>y</code> ang resulta, at sa kabila, <code>x</code> ito. Madali ang bawat kaso, at kaya itong gawin ng taktika. Kalahati ng lahat ng pagpapatunay ang paghahati ng isang problema sa madadaling kaso.</p>
+</aside>
+
+<quiz>
+<question>Ano ang <code>known</code> sa isang patunay?</question>
+<wrong>Lahat ng teoramang napatunayan ng library</wrong>
+<wrong>Ang kontrata ng function na pinapatunayan mo</wrong>
+<right>Ang mga katotohanang totoo sa puntong iyon ng code</right>
+<why>Halimbawa, naroon ang sinasabi ng <code>requires</code>, kung saang sangay pumunta ang isang <code>if</code>, at kung ano ang ipinangako ng mga function na tinawag mo.</why>
+</quiz>

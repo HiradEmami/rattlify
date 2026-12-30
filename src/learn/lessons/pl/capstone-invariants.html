@@ -1,0 +1,72 @@
+<p class="goal">znaleźć niezmiennik dla obu pętli.</p>
+
+<p>Przyjrzyj się obu pętlom i spróbuj najpierw samodzielnie.</p>
+
+<exercise>
+<h2>Ćwiczenie: Znajdź je zwykłymi słowami</h2>
+
+<ol>
+<li>Co możesz powiedzieć o <code>kept</code> podczas działania pętli w <code>small</code>?</li>
+<li>Co wiesz o pozycjach przed <code>i</code> w <code>find</code>?</li>
+<li>Co maleje w <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>W pierwszym pytaniu pomyśl o słoiku z monetami: to, co masz do tej pory, razem z tym, co jeszcze przed tobą.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, a po nim liczby mniejsze od limitu z tego, co zostało, daje pełną odpowiedź.</li>
+<li>Żadna z nich nie zawiera szukanego klucza.</li>
+<li>Liczba pozycji, które zostały: długość minus <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>A teraz w AnTT. Porównaj każdy wiersz ze swoimi słowami:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> zastępuje długi blok importów.)</p>
+
+<h2>Sprawdź pierwszy ręcznie</h2>
+
+<p>Weźmy listę 7, 2, 9, 4 z limitem 5. Pełna odpowiedź to <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Moment</th><th><code>kept</code></th><th>Mniejsze od 5 w tym, co zostało</th><th>Połączone</th></tr>
+<tr><td>Start</td><td>pusta</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Po 7</td><td>pusta</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Po 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Po 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Po 4</td><td>2, 4</td><td>pusta</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Ostatnia kolumna nigdy się nie zmienia, więc niezmiennik zachodzi w każdym obrocie. A na końcu <code>kept</code> jest odpowiedzią.</p>
+
+<quiz>
+<question>Dlaczego <code>small</code> nie ma miary?</question>
+<right>To pętla <code>for</code> po liście, a taka kończy się sama.</right>
+<wrong>Nie ma znacznika <code>#[total]</code>, więc nikt nie pyta, czy się kończy.</wrong>
+<wrong>Zwraca <code>Vec</code>, a funkcja zwracająca <code>Vec</code> zawsze się kończy.</wrong>
+<why>Pętla <code>for</code> zazwyczaj nie potrzebuje miary. Pętla <code>while</code> w funkcji totalnej potrzebuje jej zawsze.</why>
+</quiz>

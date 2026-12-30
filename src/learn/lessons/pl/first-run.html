@@ -1,0 +1,28 @@
+<p class="goal">udowodnić program, uruchomić go i wiedzieć, jak rozpoznać, że dowód przeszedł.</p>
+
+<p>Zostań w wewnętrznym folderze <code>rattle</code> i uruchom:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>Pierwsze polecenie buduje program kopiujący wejście na wyjście, więc powinno pojawić się <code>hello</code>. Przy pierwszym uruchomieniu Bazel sprawdza także logikę i bibliotekę standardową, co zajmuje około 5 minut na 12 rdzeniach. Kolejne uruchomienia są znacznie szybsze.</p>
+
+<h2>Gdzie jest komunikat „udowodniono”?</h2>
+
+<p>Nie ma go i często to zaskakuje. Budowanie, które kończy się sukcesem, zazwyczaj nie wypisuje nic o swoich dowodach. Oznaką, że wszystko zostało udowodnione, jest to, że <strong><code>bazel build</code> zakończyło się bez błędu</strong> — co w programowaniu nazywa się kodem wyjścia 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Nie traktuj samej obecności pliku wykonywalnego jako dowodu sukcesu. Po nieudanym budowaniu w katalogu wciąż może leżeć plik z poprzedniego udanego budowania.</p>
+
+<quiz>
+<question>Skąd wiesz, że wszystkie dowody przeszły pomyślnie?</question>
+<wrong>Budowanie wypisuje słowo „verified”.</wrong>
+<right>Budowanie kończy się kodem wyjścia 0.</right>
+<wrong>Istnieje plik wykonywalny.</wrong>
+<why>Stary plik wykonywalny może pozostać po wcześniejszym budowaniu, a udane budowanie jest ciche. Kieruj się kodem wyjścia.</why>
+</quiz>

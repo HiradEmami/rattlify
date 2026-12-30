@@ -1,0 +1,118 @@
+<p class="goal">อ่านฟังก์ชัน สตรักต์ อีนัม และลูปแบบง่ายๆ ใน Rust ได้</p>
+
+<p>โค้ดของ Rattle มีหน้าตาเหมือน Rust บทเรียนนี้คือการพาทัวร์แบบกระชับสำหรับคนที่มาจากภาษาอื่น ถ้ารู้ Rust อยู่แล้ว ข้ามไปที่บท <a href="#rust-dialect">โหมด Rust</a> ได้เลย</p>
+
+<h2>ฟังก์ชัน เงื่อนไข และลูป</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li><code>fn grade(score: u32) -&gt; char</code> รับตัวเลขหนึ่งจำนวนและคืนตัวอักษรหนึ่งตัว ชนิดข้อมูลเป็นส่วนหนึ่งของหัวฟังก์ชัน</li>
+<li>บรรทัดสุดท้ายของฟังก์ชันที่ไม่มีเซมิโคลอนคือค่าที่ฟังก์ชันคืนออกมา ดังนั้น <code>'A'</code> ตรงนี้จึงแปลว่า “คืนค่า A”</li>
+<li><code>let</code> ใช้สร้างตัวแปร ตัวแปรจะเปลี่ยนค่าไม่ได้เว้นแต่คุณจะเขียน <code>let mut</code></li>
+<li><code>println!</code> ใช้พิมพ์ข้อความ โดยเติมค่าลงในตำแหน่ง <code>{}</code></li>
+</ul>
+
+<h2>ชนิดของตัวเลข</h2>
+
+<p>ชื่อของชนิดตัวเลขจะบอกว่ามันมีขนาดกี่บิต <code>u8</code> คือจำนวนเต็มแบบไม่ติดลบขนาด 8 บิต ตั้งแต่ 0 ถึง 255 ส่วน <code>u32</code> และ <code>u64</code> ใหญ่ขึ้นตามลำดับ <code>i32</code> ติดลบได้ด้วย <code>usize</code> ใช้สำหรับความยาวและตำแหน่ง ส่วน <code>f64</code> มีทศนิยม</p>
+
+<p><strong>เรื่องนี้สำคัญมากใน Rattle</strong> ถ้าคุณบวก 1 เข้ากับค่า <code>u8</code> ที่เก็บ 255 อยู่ ผลลัพธ์จะเกินขนาดที่เก็บได้ ซึ่งเรียกว่า<strong>ค่าล้น (overflow)</strong> และ Rattle ต้องการรู้ว่าทำไมเหตุการณ์นี้ถึงไม่มีวันเกิดขึ้น</p>
+
+<h2>สตรักต์และอีนัม</h2>
+
+<p><strong>สตรักต์ (struct)</strong> จัดกลุ่มค่าหลายๆ ค่าไว้ด้วยกัน ส่วน<strong>อีนัม (enum)</strong> แทนรูปแบบที่เป็นไปได้หลายแบบ และใช้ <code>match</code> เพื่อตรวจว่าเป็นแบบไหน</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p><code>Option</code> เป็นอีนัมที่มาพร้อมกับตัวภาษา มีค่าได้สองแบบคือ <code>Some(value)</code> หรือ <code>None</code> และคุณจะได้เห็นมันบ่อยมาก คู่แฝดของมันคือ <code>Result</code> ซึ่งมีค่าเป็น <code>Ok(value)</code> หรือ <code>Err(problem)</code></p>
+
+<h2>องค์ประกอบอื่นอีกเล็กน้อย</h2>
+
+<p>ไม่ต้องท่องตารางนี้ทั้งหมด ค่อยกลับมาเปิดดูเมื่อเจอสัญลักษณ์เหล่านี้ก็ได้</p>
+
+<table>
+<tr><th>สิ่งที่คุณจะเห็น</th><th>อ่านได้ว่า</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>ลิสต์ของ <code>u32</code> ที่ขยายขนาดได้</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>ลิสต์หรือบางส่วนของลิสต์ที่คุณทำได้แค่อ่านดู</td></tr>
+<tr><td><code>T</code> เช่นใน <code>Vec&lt;T&gt;</code></td><td>ชนิดข้อมูลใดก็ได้ โค้ดที่มี <code>T</code> แบบนี้เรียกว่า<strong>เจเนอริก</strong></td></tr>
+<tr><td><code>impl Bank { … }</code></td><td>ฟังก์ชันที่เป็นของชนิดข้อมูล <code>Bank</code> ส่วนใหญ่มักเรียกว่า<strong>เมธอด</strong></td></tr>
+<tr><td><code>self</code></td><td>ค่าที่ถูกเรียกเมธอดนั้น เหมือนใน Python</td></tr>
+<tr><td><code>*x</code></td><td>ค่าที่ <code>x</code> ชี้อยู่ ตัวแปร <code>x</code> แบบนี้ซึ่งสร้างด้วย <code>&amp;</code> หรือ <code>&amp;mut</code> เรียกว่า<strong>การอ้างอิง (reference)</strong> บทเรียนถัดไปจะอธิบายเรื่องนี้</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>วนดูลิสต์ที่ทำได้แค่อ่าน โดย <code>n</code> คือสมาชิกแต่ละตัวโดยตรง ไม่ใช่การอ้างอิงไปยังสมาชิก</td></tr>
+<tr><td><code>1..5</code></td><td>ตัวเลข 1, 2, 3 และ 4 เหมือน <code>range(1, 5)</code> ใน Python</td></tr>
+<tr><td><code>n as u64</code></td><td>ตัวเลข <code>n</code> ที่แปลงเป็นชนิด <code>u64</code></td></tr>
+<tr><td><code>()</code></td><td>“ไม่มีค่าอะไร” คล้าย <code>None</code> ใน Python</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>สั่งให้คอมไพเลอร์สร้างโค้ดมาตรฐานบางอย่างให้ชนิดข้อมูลโดยอัตโนมัติ</td></tr>
+<tr><td><code>{:?}</code> ใน <code>println!</code></td><td>พิมพ์ค่าออกมาในรูปแบบเดียวกับที่เขียนในโค้ด เช่น <code>Some(4)</code></td></tr>
+</table>
+
+<quiz>
+<question><code>first_even(&amp;[3, 8, 4])</code> คืนค่าอะไร?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>ลูปจะคืนค่าทันทีที่เจอเลขคู่ตัวแรกซึ่งคือ 8 และฟังก์ชันจะห่อค่านั้นไว้ใน <code>Some</code></why>
+</quiz>

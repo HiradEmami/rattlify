@@ -1,0 +1,80 @@
+<p class="goal">לתת לטיפוס כלל שמתקיים תמיד, וערך פשוט עבור חוזים.</p>
+
+<p>יש כללים ששייכים לטיפוס ולא לפונקציה אחת. ״תחילת הטווח לעולם אינה אחרי סופו.״ ״המספר הזה תמיד זוגי.״ היית יכול לחזור על הכלל בכל חוזה. עדיף לומר אותו פעם אחת, על הטיפוס עצמו.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>השמורה</h2>
+
+<p><code>ghost even: { … }</code> נראה כמו שדה, אבל זו <strong>שמורת טיפוס</strong>. <code>ghost</code> פירושו שהיא קיימת רק לצורך הוכחות, ולכן היא לא תופסת זיכרון.</p>
+
+<ul>
+<li><strong>אם אתה יוצר או משנה</strong> ערך <code>Even</code>, עליך להוכיח ש-<code>n</code> זוגי.</li>
+<li><strong>אם קיבלת</strong> ערך <code>Even</code>, אתה מקבל את העובדה ש-<code>n</code> זוגי בחינם. Rattle לומדת אותה כשהקוד שלך משתמש בשדה <code>n</code>. קוד שלא יכול לראות את <code>n</code> צריך סעיף <code>ensures</code> שאומר זאת.</li>
+</ul>
+
+<h2>המודל</h2>
+
+<p>מודל אומר מה הערך <em>מסמל</em>, ומסתיר איך הערך מאוחסן. <code>Value = { ℕ }</code> אומר: ״בחוזים, <code>Even</code> הוא פשוט מספר.״ השורה הבאה אומרת איך מקבלים את המספר הזה מהשדות.</p>
+
+<p>זו הסיבה שהחוזה של <code>new</code> יכול לומר <code>result ≡ 0</code>, אף שהתוצאה היא בעצם struct.</p>
+
+<p>עבור <code>Even</code> זו נוחות קטנה. עבור טיפוסים גדולים יותר, זה מה שהופך חוזים לקריאים. לעץ חיפוש יכול להיות המודל ״קבוצה של מספרים״. אז ל-<code>insert</code> שלו יש חוזה על קבוצות, ואף אחד מבחוץ לא צריך לדעת שיש שם עץ.</p>
+
+<h2>שמורות מחזירות לך השקעה</h2>
+
+<p>כאן הכלל נמצא על מקרה אחד של enum. הסתכל על <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>החיסור צריך הוכחה שהוא לא יורד מתחת לאפס. הוא לא צריך שום <code>requires</code> ושום בדיקה, כי לכל <code>Span</code> כבר יש <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>מי צריך להוכיח שמורה של טיפוס?</question>
+<wrong>כל קוד שקורא ערך מהטיפוס הזה</wrong>
+<wrong>אף אחד, כי שמורה היא הנחה</wrong>
+<right>קוד שיוצר או משנה ערך מהטיפוס הזה</right>
+<why>קוראים מקבלים את העובדה בחינם, כי כל כותב היה חייב להוכיח אותה.</why>
+
+<question>בקוד שלמעלה, מה רואה הקורא כשהוא קורא חוזה שמזכיר <code>Even</code>?</question>
+<right>מספר טבעי</right>
+<wrong>struct עם שדה <code>n</code></wrong>
+<wrong>הבתים בזיכרון</wrong>
+<why>זה מה שהמודל אומר עם <code>Value = { ℕ }</code>.</why>
+</quiz>

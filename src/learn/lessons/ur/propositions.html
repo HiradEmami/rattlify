@@ -1,0 +1,79 @@
+<p class="goal">«اور»، «یا»، «اگر» اور «ہر ایک کے لیے» کے ذریعے بیانات کو جوڑ سکیں۔</p>
+
+<p>معاہدے کی شق میں ایک <strong>منطقی بیان</strong> (proposition) ہوتا ہے، یعنی ایسی بات جسے ثابت کیا جا سکے۔ آپ چھوٹے بیانات سے بڑے بیانات بناتے ہیں۔</p>
+
+<table>
+<tr><th>آپ کہنا چاہتے ہیں</th><th>آپ لکھتے ہیں</th></tr>
+<tr><td>A اور B</td><td><code>A × B</code></td></tr>
+<tr><td>A یا B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>اگر A، تو B</td><td><code>A → B</code></td></tr>
+<tr><td>A غلط ہے</td><td><code>¬ A</code></td></tr>
+<tr><td>ہر عدد <code>i</code> کے لیے، …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>کوئی ایسا عدد <code>i</code> موجود ہے جس کے لیے …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>«ہر ایک کے لیے» ایسے فنکشن جیسا دکھائی دیتا ہے جو <code>i</code> لیتا ہے۔ یہ محض اتفاق نہیں۔ «ہر <code>i</code> کے لیے یہ درست ہے» کا ثبوت واقعی ایک فنکشن ہوتا ہے: اسے کوئی بھی <code>i</code> دیں، اور یہ آپ کو اس <code>i</code> کا ثبوت دے دیتا ہے۔ اسی طرح «A اور B» کا ثبوت دو ثبوتوں کا جوڑا ہوتا ہے۔</p>
+
+<h2>اسے آہستہ آہستہ پڑھیں</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>حصہ</th><th>مطلب</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>اگر نتیجہ <code>None</code> ہے، تو</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>ہر پوزیشن <code>i</code> کے لیے</td></tr>
+<tr><td><code>item_at items.now i</code></td><td>پوزیشن <code>i</code> پر موجود عنصر</td></tr>
+<tr><td><code>≢ Some key</code></td><td><code>key</code> نہیں ہے</td></tr>
+</table>
+
+<p>اور اگر <code>i</code> فہرست کے آخر سے آگے ہو؟ وہاں <code>item_at</code> نتیجے میں <code>None</code> دیتا ہے، اور <code>None</code>، <code>Some key</code> نہیں ہوتا، اس لیے بیان پھر بھی درست رہتا ہے۔</p>
+
+<h2>پیٹرنز میں ایک جال</h2>
+
+<p>کبھی کبھار آپ نتیجے کی شکل دیکھنا چاہتے ہیں۔ <code>elim</code> یہی کام کرتا ہے، بالکل Rattle کے <code>match</code> کی طرح۔ ناموں کے معاملے میں محتاط رہیں:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>یہ ایسا لگتا ہے جیسے «نتیجہ میرے مستقل <code>LIMIT</code> کا <code>Some</code> ہے»۔ لیکن پیٹرن میں ایک سادہ نام ایک <strong>نیا متغیر</strong> ہوتا ہے، اس لیے یہ <em>کسی بھی</em> <code>Some</code> کو قبول کر لیتا ہے۔ کوئی تنبیہ بھی نہیں آتی۔ اس کے بجائے مساوات لکھیں۔ (<code>types.</code> وہ طریقہ ہے جس سے معاہدہ آپ کے کوڈ کی اقسام اور مستقلات کے نام لیتا ہے، جیسے <code>specs.</code> آپ کی اپنی تعریفوں کے لیے ہے۔)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>مشق: AnTT میں ترجمہ کریں</h2>
+
+<p>انہیں منطقی بیانات کے طور پر لکھیں۔ <code>xs</code> اعداد کی فہرست ہے، اور <code>item_at xs i</code> نتیجے میں <code>Some</code> عنصر یا <code>None</code> دیتا ہے۔</p>
+
+<ol>
+<li><code>a</code>، 10 سے کم ہے، یا <code>b</code>، 0 ہے۔</li>
+<li>اگر <code>n</code>، 5 سے زیادہ ہے، تو <code>m</code> کم از کم <code>n</code> ہے۔</li>
+<li><code>xs</code> کا ہر عنصر 100 سے کم ہے۔</li>
+</ol>
+
+<hint>
+<p>تیسرے کے لیے یوں آغاز کریں «ہر پوزیشن <code>i</code> اور ہر قدر <code>v</code> کے لیے: اگر <code>i</code> پر موجود عنصر <code>v</code> ہے، تو …»۔</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>قدرتی عدد <code>n</code> کے لیے بیان <code>n &lt; 0 → result ≡ 5</code> کب درست ہوتا ہے؟</question>
+<right>ہمیشہ، کیونکہ <code>n &lt; 0</code> کبھی نہیں ہوتا</right>
+<wrong>صرف تب اگر فنکشن 5 واپس کرے</wrong>
+<wrong>کبھی نہیں، کیونکہ <code>n &lt; 0</code> غلط ہے</wrong>
+<why>جب A غلط ہو تو «اگر A تو B» کچھ نہیں کہتا۔ ایسی شرائط سے بھرا معاہدہ جو کبھی پیش نہ آ سکیں، کوئی وعدہ نہیں کرتا، اس لیے جانچیں کہ آپ کی شرائط ممکن ہوں۔</why>
+</quiz>

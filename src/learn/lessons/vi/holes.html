@@ -1,0 +1,47 @@
+<p class="goal">dùng <code>?</code> để xem còn thiếu gì trong một chứng minh đang viết dở.</p>
+
+<p>Bạn không viết chứng minh xong trong một lượt. Bạn viết một phần, hỏi xem còn thiếu gì, rồi đi tiếp.</p>
+
+<p>Hãy đặt dấu <code>?</code> ở bất cứ đâu bạn chưa biết viết gì. Nó được gọi là một <strong>lỗ trống</strong>. Quá trình dựng sẽ báo cho bạn biết nó cần gì ở đó. Bạn có thể đặt tên cho nó, chẳng hạn <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Dòng này nói: "Dùng dữ kiện <code>p</code> để thay <code>a</code> bằng <code>b</code>. Sau đó tôi chưa biết." Lượt kiểm tra lúc này sẽ in ra phần còn lại cần chứng minh tại <code>?rest</code>.</p>
+
+<h2>Một mục tiêu mở trông ra sao</h2>
+
+<p>Đây là một mục tiêu từ một chương trình thực tế trong kho mã nguồn, đã được các tác giả rút gọn. Chương trình là một trình biên dịch nhỏ. Mục tiêu thuộc về hàm <code>interpret</code>, hàm tính giá trị của một công thức:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Hãy đọc nó là: "Còn phải chứng minh: kết quả bằng giá trị mà <code>twin.interpret</code> trả về cho <code>expr</code>." Phát biểu nằm giữa <code>⟦</code> và <code>⟧</code>. <code>twin.interpret</code> là cùng hàm đó, được viết lần thứ hai bằng AnTT. Các tác giả cần bản song sinh đó vì hợp đồng không thể gọi các hàm Rattle.</p>
+
+<p>Phía trên dòng đó, đầu ra liệt kê các dữ kiện theo thứ tự, mỗi bước của hàm một mục: các đầu vào, rồi những gì mỗi lời gọi hàm trả về và hứa hẹn. Một mục tiêu có thể dùng mọi dữ kiện được in phía trên nó.</p>
+
+<h2>Vòng lặp làm việc</h2>
+
+<ol>
+<li>Chạy <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Tìm mục tiêu mở đầu tiên. Đọc xem nó muốn gì.</li>
+<li>Đọc các dữ kiện phía trên nó. Nếu lập luận trên giấy, mục tiêu có suy ra được từ chúng không?</li>
+<li><strong>Có:</strong> hỗ trợ chiến thuật bằng một bổ đề, hoặc tự bạn trả lời mục tiêu đó.</li>
+<li><strong>Không:</strong> có gì đó bị thiếu. Hãy bổ sung dữ kiện vào hợp đồng hoặc bất biến vòng lặp, hoặc sửa lỗi bạn vừa tìm thấy.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Hãy sao chép tên, đừng đoán</p>
+<p>Các dữ kiện có những cái tên như <code>known.loop-i.invariant</code>. Trình biên dịch tạo ra chúng từ mã của bạn. Hãy sao chép từ đầu ra của nó. Nếu bạn cố tình viết sai tên, chẳng hạn <code>known.zzz</code>, thông báo lỗi sẽ liệt kê toàn bộ các tên đúng.</p>
+</aside>
+
+<quiz>
+<question>Bạn đọc một mục tiêu mở, và nó không suy ra được từ các dữ kiện đã in, kể cả khi lập luận trên giấy. Bây giờ làm gì?</question>
+<wrong>Thử hết chiến thuật này đến chiến thuật khác cho tới khi có chiến thuật đóng được mục tiêu.</wrong>
+<right>Tìm dữ kiện bị thiếu và bổ sung nó vào hợp đồng hoặc bất biến, hoặc sửa mã nguồn.</right>
+<wrong>Thêm mục tiêu đó làm tiên đề và viết chú thích giải thích vì sao nó đúng.</wrong>
+<why>Không chiến thuật nào chứng minh được điều không suy ra được. Bước kiểm tra trên giấy này tiết kiệm thời gian hơn bất kỳ bước nào khác.</why>
+</quiz>

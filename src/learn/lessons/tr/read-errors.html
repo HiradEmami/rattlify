@@ -1,0 +1,65 @@
+<p class="goal">ilk satırlarından bir hatanın nedenini bul.</p>
+
+<p>Çok sayıda hata göreceksin. Herkes görür. İyi haber şu: biçimini tanıdığında Rattle’ın hataları oldukça dost canlısıdır.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Bunu şu sırayla oku:</p>
+
+<ol>
+<li><strong>İlk satır</strong> neyin yanlış olduğunu söyler.</li>
+<li><strong>Ok işareti</strong> nerede olduğunu söyler: dosya, satır, sütun.</li>
+<li><strong>Not</strong> önemli olan diğer yeri gösterir. Bu fonksiyon kendine ait bir değişkeni ödünç veriyor ve fonksiyon bittiğinde o değişken yok oluyor.</li>
+</ol>
+
+<h2>Yeni kullanıcıların karşılaştığı iki hata</h2>
+
+<p>Bu hata bir <code>.rs</code> dosyasına sözleşme yazmaktan kaynaklanır:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>Bu da matematikteki gibi karşılaştırmaları zincirlemekten:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>İkisi de ne yapacağını söyler ya da neredeyse söyler. Bir şey değiştirmeden önce <strong>her zaman ilk cümleyi sonuna kadar oku</strong>.</p>
+
+<h2>Kanıt tarafından gelen hatalar</h2>
+
+<p>Sözleşme ve kanıtlardaki hatalar AnTT’den gelir ve farklı görünürler. Birkaç ipucu:</p>
+
+<ul>
+<li>Önce bir <strong><code>Parse</code></strong> hatasını düzelt. O dosyadaki diğer tüm hataları gizler.</li>
+<li><strong><code>Scope</code></strong> bir adın bilinmediği anlamına gelir. Neredeyse her durumda bir içe aktarma eksiktir.</li>
+<li><strong><code>unsolved ?k</code></strong> AnTT’nin bir şeyi tahmin edemediği anlamına gelir. Onu açıkça yaz.</li>
+</ul>
+
+<quiz>
+<question>Dosyanda bir <code>Parse</code> hatası var ve başka hatalar da bekliyordun. Ne yaparsın?</question>
+<wrong>Daha önemli oldukları için önce diğerlerini düzelt.</wrong>
+<right><code>Parse</code> hatasını düzelt ve yeniden derle.</right>
+<wrong>Dosyayı sil.</wrong>
+<why>AnTT onun ötesini okuyamaz; dolayısıyla diğer hatalar ancak sonrasında görünür.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">να αποδείξεις ότι ένας βρόχος τελειώνει δίνοντας έναν αριθμό που μικραίνει.</p>
+
+<p>Ένας βρόχος <code>for</code> πάνω σε μια λίστα τελειώνει όταν τελειώσει η λίστα. Ένας βρόχος <code>while</code> θα μπορούσε να συνεχίζει για πάντα. Αν η συνάρτηση έχει <code>#[total]</code>, πρέπει να δείξεις ότι δεν συμβαίνει αυτό.</p>
+
+<p>Το κάνεις με ένα <strong>μέτρο</strong>: έναν φυσικό αριθμό που γίνεται μικρότερος σε κάθε επανάληψη. Ένας φυσικός αριθμός δεν μπορεί να μικραίνει για πάντα, άρα ο βρόχος πρέπει να σταματήσει.</p>
+
+<p>Εδώ είναι η συνάρτηση αναζήτησης από τα <a href="#weak-contracts">Αδύναμα συμβόλαια</a>, με το σώμα της:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Κάνε δύο ερωτήσεις:</p>
+
+<ol>
+<li><strong>Τι είναι αληθές σε κάθε επανάληψη;</strong> Τίποτα πριν από τη θέση <code>i</code> δεν είναι το κλειδί. Διαφορετικά θα είχαμε ήδη επιστρέψει.</li>
+<li><strong>Τι μικραίνει;</strong> Ο αριθμός των στοιχείων που δεν έχουμε κοιτάξει ακόμα: το μήκος μείον <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Ο βρόχος ονομάζεται <code>loop-i</code> από την πρώτη μεταβλητή στη συνθήκη του. Το μέτρο του έχει το ίδιο όνομα με την προσθήκη του <code>-measure</code>. Το <code>get_elem?</code> είναι το όνομα της ίδιας της βιβλιοθήκης για το <code>item_at</code>: δίνει το στοιχείο σε μια θέση, ή <code>None</code>. Το <code>?</code> είναι μέρος του ονόματος, όχι κενό.</p>
+
+<aside class="note">
+<p class="lead">Μια μικρή παγίδα</p>
+<p>Στην αναλλοίωτη, η λίστα είναι <code>now.items.now</code>. Στο μέτρο, είναι απλώς <code>now.items</code>. Το μέτρο βλέπει απευθείας αυτό στο οποίο δείχνει μια αναφορά.</p>
+</aside>
+
+<h2>Δώσε σε έναν βρόχο το δικό σου όνομα</h2>
+
+<p>Σε μια συνάρτηση με πολλούς βρόχους, οι ετικέτες βοηθούν. Αν γράψεις <code>'scan: while …</code>, τότε τα πεδία ονομάζονται <code>scan</code> και <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Ποιο μέτρο δουλεύει για <code>while low &lt; high</code>, όπου κάθε επανάληψη κάνει το <code>low</code> μεγαλύτερο ή το <code>high</code> μικρότερο;</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Η απόσταση μεταξύ τους μικραίνει σε κάθε επανάληψη. Το <code>low</code> μπορεί να μεγαλώσει ή να μείνει ίδιο, και το άθροισμα μπορεί να πάει προς οποιαδήποτε κατεύθυνση.</why>
+
+<question>Η συνάρτησή σου δεν έχει <code>#[total]</code> και έχει έναν βρόχο <code>while</code>. Χρειάζεσαι μέτρο;</question>
+<wrong>Ναι, γιατί κάθε βρόχος <code>while</code> χρειάζεται ένα</wrong>
+<wrong>Μόνο αν η συνάρτηση έχει <code>ensures</code></wrong>
+<right>Όχι, γιατί τίποτα δεν υπόσχεται ότι τελειώνει</right>
+<why>Χωρίς <code>#[total]</code>, μια συνάρτηση μπορεί να τρέχει για πάντα. Χρειάζεται ακόμα μια αναλλοίωτη αν θέλεις να αποδείξεις κάτι για το αποτέλεσμά της.</why>
+</quiz>

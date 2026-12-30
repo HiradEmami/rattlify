@@ -1,0 +1,55 @@
+<p class="goal">לצרוך ערך ליניארי, ולהבין מה עושה מפרק (destructor).</p>
+
+<p>איך נפטרים מערך ליניארי בדרך הנכונה? מפרקים אותו. תבנית שנותנת שמות ל<strong>כל</strong> השדות שלו משתמשת בו עד תום:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>פונקציית <code>main</code> שמחזירה <code>u8</code> מוסרת את המספר הזה למערכת ההפעלה כקוד היציאה שלה. <code>let Ticket(number) = …</code> פותח את הכרטיס ומוציא ממנו את המספר. הכרטיס נעלם, בצורה מסודרת.</p>
+
+<p>הסתכל על השורה שאחריה. <code>ring</code> הוא מכל שיכול להחזיק איברים ליניאריים. אי אפשר פשוט לשכוח אותו, כי אולי עדיין יש כרטיסים בפנים. לכן יש לו מתודה שמסיימת אותו, והמתודה הזו מבקשת הוכחה שהוא ריק:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>מפרקים (Destructors)</h2>
+
+<p>לטיפוס יכול להיות קוד שרץ כשערך משוחרר (dropped). זה נקרא מפרק (destructor):</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>אחרי שהוא רץ, המהדר משחרר כל שדה. לכן לטיפוס עם שדה ליניארי לא יכול להיות מפרק.</p>
+
+<aside class="note">
+<p class="lead">ליניאריות אינה ערובה נגד דליפות</p>
+<p>קוד בטוח עדיין יכול להחנות ערך במקום שאף אחד לא מסתכל עליו, למשל בתוך <code>static</code>, שהוא משתנה שחי כל עוד התוכנית רצה. טיפוסים ליניאריים תופסים טעויות. הם לא מוכיחים שכל כרטיס באמת יימסר.</p>
+</aside>
+
+<h2>פאניקה לא מנקה כלום</h2>
+
+<p>ב-Rust, פאניקה בדרך כלל מריצה את המפרקים בדרכה החוצה. ב-Rattle, פאניקה מסיימת את התהליך במקום, ואף מפרק לא רץ. אל תסמוך על מפרק עבור משהו שחייב לקרות.</p>
+
+<quiz>
+<question>למה ל-<code>destroy_empty</code> יש סעיף <code>requires</code>?</question>
+<right>איברים שעדיין בפנים היו הולכים לאיבוד, והם עלולים להיות ליניאריים.</right>
+<wrong>רשימה ריקה מהירה יותר לשחרור, והמתודה חייבת להיות מהירה.</wrong>
+<wrong>כל מתודה שמקבלת את <code>self</code> לפי ערך צריכה <code>requires</code>.</wrong>
+<why>הקורא חייב להראות שלא נשאר דבר, כדי שאף איבר ליניארי לא יוכל להיעלם יחד עם המכל.</why>
+</quiz>

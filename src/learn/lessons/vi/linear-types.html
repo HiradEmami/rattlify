@@ -1,0 +1,51 @@
+<p class="goal">dự đoán xem một giá trị có được phép đi ra khỏi phạm vi hay không.</p>
+
+<p>Một biến tồn tại cho đến cuối khối lệnh <code>{ … }</code> nơi nó được tạo ra. Tại điểm đó nó <strong>đi ra khỏi phạm vi</strong>. Trong Rust, khi ấy bạn có thể quên giá trị của nó đi, vì Rust sẽ tự dọn dẹp. Trong Rattle thuần, <strong>bạn không thể làm vậy, trừ khi kiểu của nó cho phép</strong>.</p>
+
+<table>
+<tr><th>Loại</th><th>Cách có được</th><th>Những gì bạn được phép làm với một giá trị</th></tr>
+<tr><td><strong>Tuyến tính</strong></td><td>Mặc định cho các kiểu do bạn tự tạo</td><td>Dùng hết nó đúng một lần. Để thất lạc nó là lỗi.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Cho phép đi ra khỏi phạm vi. Nó được dọn dẹp như trong Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Một kiểu <code>Copy</code>, chẳng hạn bất kỳ kiểu số nào</td><td>Sao chép bao nhiêu lần tùy thích và có thể quên nó đi.</td></tr>
+</table>
+
+<h2>Vì sao lại có người muốn kiểu tuyến tính?</h2>
+
+<p>Bởi vì có những thứ không được phép bị quên đi. Hãy nghĩ đến một tấm vé bắt buộc phải nộp lại, hoặc một khoản thanh toán bắt buộc phải hoàn tất hoặc hủy bỏ. Với kiểu tuyến tính, trình biên dịch sẽ nhắc nhở bạn. Nó giống như một cuốn sách mượn thư viện: bạn có thể giữ nó, cho mượn hoặc trả lại, nhưng bạn không thể giả vờ như mình chưa từng có nó.</p>
+
+<h2>Thông báo lỗi mà bạn sẽ thấy</h2>
+
+<p>Đây là thông báo từ chính trình biên dịch, lấy trong bộ kiểm thử của nó:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>Hàm nhận một giá trị rồi kết thúc. Thế là giá trị bị mất đi. Thông báo lỗi cũng chỉ cho bạn biết cần làm gì:</p>
+
+<ul>
+<li><strong>Truyền nó đi tiếp.</strong> Trả nó về, hoặc giao nó cho chỗ khác.</li>
+<li><strong>Suy dẫn <code>Drop</code>,</strong> nếu đó là kiểu do bạn tự tạo và việc quên nó đi là ổn.</li>
+<li><strong>Thêm một ràng buộc,</strong> nếu kiểu đó là một <code>T</code> đại diện cho bất kỳ kiểu nào: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. Phần <code>T: Drop</code> được gọi là một <strong>ràng buộc</strong>. Nó nói rằng bất kỳ kiểu nào cũng được, miễn là nó có thể bị loại bỏ (drop).</li>
+</ul>
+
+<p>Hầu hết các struct của bạn sẽ ổn với cách thứ hai:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Bạn viết <code>struct Point { x: u32, y: u32 }</code> trong Rattle thuần, và một hàm tạo ra một giá trị rồi bỏ mặc nó. Điều gì xảy ra?</question>
+<wrong>Nó được dọn dẹp ở cuối hàm, giống như trong Rust.</wrong>
+<right>Quá trình dựng thất bại, vì <code>Point</code> là kiểu tuyến tính.</right>
+<wrong>Chương trình bị panic ở cuối hàm.</wrong>
+<why>Các kiểu do bạn tự tạo đều là tuyến tính trừ khi bạn chỉ định khác. Hãy thêm <code>#[derive(Drop)]</code>, và nó sẽ hoạt động như trong Rust. Ở phương ngữ Rust, điều này tự động xảy ra.</why>
+</quiz>

@@ -1,0 +1,39 @@
+<p class="goal"><code>build/rattle</code> میں ایک کام کرنے والا کمپائلر تیار کر سکیں۔</p>
+
+<p>سب سے پہلے ریپوزٹری حاصل کریں:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>ہاں، <code>rattle</code> دو بار۔ ریپوزٹری کے تین حصے ہیں: <code>rattle/</code> زبان ہے، <code>antt/</code> ثبوت کا معاون ہے، اور <code>x86-model/</code> پروسیسر کو بیان کرتا ہے۔</p>
+
+<aside class="note">
+<p class="lead">بلڈ کے لیے وقت نہیں؟</p>
+<p>جس کمپائلر نے اس کورس کا کوڈ جانچا وہ ڈاؤن لوڈ کے لیے دستیاب ہے: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">x86-64 Linux کے لیے Rattle کمپائلر</a>۔ یہ Anthropic کا بغیر کسی تبدیلی والا سورس ہے، جسے Rattlify نے بنایا ہے، Anthropic نے نہیں۔ یہ Rattle کی ایک مخصوص کمٹ سے متعلق ہے، اور اس کے صفحے پر وہ کمانڈز موجود ہیں جو وہ کمٹ حاصل کرتی ہیں اور کمپائلر کو <code>build/rattle</code> میں رکھ دیتی ہیں۔ ان کے بعد آپ اس سبق کا باقی حصہ چھوڑ سکتے ہیں۔</p>
+</aside>
+
+<p>اب اس اندرونی فولڈر سے یہ دو سطریں چلائیں:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>پھر اسے چند گھنٹوں کے لیے چھوڑ دیں۔ <strong>یہ ایک گھنٹے تک خاموش رہ سکتا ہے اور پھر بھی بالکل ٹھیک کام کر رہا ہوتا ہے۔</strong> یہ ایک نوٹ بھی پرنٹ کرتا ہے کہ کچھ فنکشنز کمپائل نہیں ہوئے، جو بے ضرر ہے۔</p>
+
+<p>جب یہ مکمل ہو جائے تو کمپائلر <code>build/rattle</code> میں موجود ہوگا۔</p>
+
+<h2>اگر کچھ غلط ہو جائے</h2>
+
+<ul>
+<li><strong>یہ میموری ختم ہونے (out of memory) کی خرابی کے ساتھ رک جائے۔</strong> بلڈ کو 32 GB چاہیے۔ دوسرے پروگرام بند کریں، یا بڑی مشین استعمال کریں۔</li>
+<li><strong>اسے کوئی ٹول نہ ملے۔</strong> جانچیں کہ <code>gcc</code>، <code>bazel</code> اور <code>rustup</code> اسی ٹرمینل میں کام کر رہے ہیں۔</li>
+<li><strong>آپ نے خود کمپائلر کے کوڈ میں تبدیلی کی ہے۔</strong> <code>./bootstrap.sh build/rattle</code> چلائیں۔ یہ آپ کے موجودہ کمپائلر سے شروع کرتا ہے اور تقریباً 45 منٹ لیتا ہے۔</li>
+</ul>
+
+<aside class="note">
+<p class="lead">صرف ثبوت آزمانا چاہتے ہیں؟</p>
+<p>AnTT باقی چیزوں کے بغیر بھی کام کرتا ہے۔ یہ <code>antt</code> فولڈر میں <code>cargo build --release -p antt</code> سے تقریباً 15 منٹ میں بن جاتا ہے، اور اس کے لیے تقریباً 9 GB میموری درکار ہوتی ہے۔ حصوں 5 اور 8 میں ایسی مشقیں ہیں جن کے لیے صرف AnTT درکار ہے۔</p>
+</aside>

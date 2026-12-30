@@ -1,0 +1,45 @@
+<p class="goal">umieścić pomocny fakt w środku funkcji.</p>
+
+<p>Czasem kilka celów potrzebuje tego samego drobnego faktu. Wpisz go w ciało funkcji za pomocą <code>prove!</code>. Ten przykład pochodzi z testów kompilatora:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>To dodaje cel o nazwie <code>prove</code>. Gdy zostanie udowodniony, wszystkie późniejsze cele mogą go używać jako <code>known.prove</code>. Tutaj znak <code>+</code> musi wiedzieć, że suma mieści się w <code>u8</code> — i dokładnie to mówi ten fakt:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Cel <code>prove</code> to prosta arytmetyka, więc radzi sobie z nim <code>omega</code>. Połowa z 255 to 127, a 127 + 127 daje 254.</li>
+<li>Cel <code>overflow_add-result</code> („ten plus się nie przepełnia”) jest wtedy dokładnie tym faktem, który mamy.</li>
+</ul>
+
+<p><code>prove!</code> nigdy się nie uruchamia. Nie należy też do kontraktu, więc wywołujący go nie widzą. To notatka dla dowodu — jak wiersz w obliczeniu, do którego chcesz się później odwołać.</p>
+
+<exercise>
+<h2>Ćwiczenie: Czy ta funkcja jest poprawna?</h2>
+
+<p>Funkcja <code>average</code> ma udowodnione bezpieczeństwo i nigdy się nie przepełnia. Policz ręcznie <code>average(3, 5)</code> oraz <code>average(1, 1)</code>. Co zauważasz?</p>
+
+<solution>
+<p><code>average(3, 5)</code> daje <code>1 + 2 = 3</code>, choć średnia wynosi 4. <code>average(1, 1)</code> daje <code>0 + 0 = 0</code>, choć średnia wynosi 1.</p>
+
+<p>Wcześniejsze dzielenie gubi połówki. Dowód przeszedł, ponieważ funkcja nie ma żadnego kontraktu. Wykazano jedynie, że jest <em>bezpieczna</em>. Naprawisz ją w lekcji <a href="#average-practice">Ćwiczenie: poprawna średnia</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kto może użyć faktu z <code>prove!</code>?</question>
+<right>Późniejsze cele w tej samej funkcji</right>
+<wrong>Każdy, kto wywołuje tę funkcję</wrong>
+<wrong>Każda funkcja w tym samym crate’cie</wrong>
+<why>Aby przekazać coś wywołującym, umieść to w <code>ensures</code>.</why>
+</quiz>

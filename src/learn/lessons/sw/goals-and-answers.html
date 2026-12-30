@@ -1,0 +1,51 @@
+<p class="goal">kusoma faili ya uthibitisho na kusema kile kila sehemu inachofanya.</p>
+
+<p>Unapojenga kreti, kikusanyaji hutengeneza orodha ya ukweli unaohitajika. Kila mmoja ni <strong>lengo</strong> lenye jina. Unalipa kila lengo <strong>jibu</strong>, ambalo ni uthibitisho.</p>
+
+<p><code>max</code> ina lengo moja, linaloitwa <code>returns</code>: matokeo lazima yatimize <code>ensures</code>. Hii hapa ni faili yake ya uthibitisho, kama mwongozo rasmi unavyoionyesha:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Inaonekana ya kutisha. Sehemu yake kubwa ni sawa katika kila faili.</p>
+
+<h2>Sehemu unazonakili</h2>
+
+<ul>
+<li>Mistari miwili ya kwanza hufungua kila faili ya uthibitisho inayojibu lengo kwa jina, kama hii inavyofanya, na pia faili yenye visivyobadilika. Inakili. Neno baada ya <code>mod</code> ni <code>proofs</code> katika <code>proofs/Lib.antt</code>, na <code>invariants</code>, kwa herufi ndogo i, katika <code>proofs/Invariants.antt</code>. Katika faili nyingine kwa kawaida ni jina la faili yenyewe.</li>
+<li><code>{𝓁}</code> ni uwekaji kumbukumbu tu. Kinakili popote unapokiona.</li>
+<li><code>needs.max-needs</code> ni orodha ya malengo ya <code>max</code>. Kikusanyaji kiliitengeneza. Herufi <code>a</code> katika <code>Rattle.a.crate.needs</code> ni jina la kreti.</li>
+</ul>
+
+<h2>Sehemu unazofikiria</h2>
+
+<ul>
+<li><code>record { returns = … }</code> ni kama kujaza fomu. Kuna sehemu moja kwa kila lengo, na <code>max</code> ina sehemu moja.</li>
+<li><code>λ known. …</code> inakupa <strong>kila kitu kinachojulikana</strong> katika hatua hiyo ya msimbo. Unaweza kuiita jina lolote, lakini <code>known</code> ndiyo mazoea.</li>
+<li><code>known.if-x-y.branch</code> inasema ni njia ipi <code>if</code> ilifuata.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> inashughulikia njia zote mbili, kama <code>match</code> yenye mikono miwili. <code>inl</code> inasimama kwa njia ya kwanza na <code>inr</code> kwa ya pili. <code>way</code> ni jina tunalochagua kwa ukweli wa njia hiyo. <code>↦</code> hukaa kati ya hali na uthibitisho wake, kama <code>=&gt;</code> katika <code>match</code>.</li>
+<li><code>grind_qf</code> ni <strong>mbinu</strong>. Inatafuta uthibitisho yenyewe, ikitumia milinganyo na hisabati.</li>
+</ul>
+
+<p>Kwa maneno rahisi: <em>"Ili kuonyesha kuwa matokeo ni sahihi, tazama njia ipi <code>if</code> ilifuata. Katika hali ya kwanza, ifanyie hesabu. Katika hali ya pili, ifanyie hesabu."</em></p>
+
+<aside class="note">
+<p class="lead">Kwa nini kugawanya kabisa?</p>
+<p>Katika tawi moja matokeo ni <code>y</code>, na katika jingine ni <code>x</code>. Kila hali ni rahisi, na mbinu inaweza kuifanya. Kugawanya tatizo katika hali rahisi ni nusu ya uthibitisho wote.</p>
+</aside>
+
+<quiz>
+<question><code>known</code> ni nini katika uthibitisho?</question>
+<wrong>Nadharia zote ambazo maktaba imethibitisha</wrong>
+<wrong>Mkataba wa kitendakazi unachothibitisha</wrong>
+<right>Ukweli unaotimia katika hatua hiyo ya msimbo</right>
+<why>Kwa mfano, ina kile ambacho <code>requires</code> inasema, njia ipi <code>if</code> ilifuata, na kile ambacho vitendakazi ulivyoita vimeahidi.</why>
+</quiz>

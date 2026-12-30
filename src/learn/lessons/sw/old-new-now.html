@@ -1,0 +1,61 @@
+<p class="goal">kueleza mabadiliko ya data iliyokopwa ndani ya mkataba.</p>
+
+<p>Rejeleo linaelekeza kwenye kitu fulani, na kitu hicho kinaweza kubadilika. Kwa hivyo mkataba unahitaji kusema ni <em>lini</em> unatazama.</p>
+
+<table>
+<tr><th>Kigezo cha ingizo</th><th>Katika mkataba</th><th>Maana</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Thamani yenyewe</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Kile inachoelekeza kwake</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Kile ilichoelekeza kwake kitendakazi kilipoitwa</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Kilichopo hapo mkopo unapokwisha</td></tr>
+</table>
+
+<p>Hiki hapa ni kitendakazi kinachobadilisha nafasi moja katika safu (array):</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>"Lazima utoe faharasa iliyo ndani ya mipaka ya orodha kama ilivyo sasa. Baadaye, orodha ni orodha ya zamani huku <code>value</code> ikiwa imewekwa katika <code>index</code>."</p>
+
+<h2>Sema kinachobaki kama kilivyokuwa</h2>
+
+<p>Angalia kile ambacho <code>ensures</code> <em>haisemi</em>. Haisemi "kipengele katika <code>index</code> ni <code>value</code>". Hilo lingekuwa kweli, lakini dhaifu. Lingeruhusu kitendakazi kufuta kila kipengele kingine.</p>
+
+<p>Kwa kusema kuwa orodha mpya <strong>nzima</strong> ni sawa na kitu fulani, mkataba pia unafunga kila kitu ambacho hakikubadilika. Hii ni tabia nzuri. Kitendakazi kinapobadilisha kitu, eleza hali mpya yote na si sehemu uliyokuwa ukiifikiria pekee.</p>
+
+<exercise>
+<h2>Zoezi: Tafuta pengo</h2>
+
+<p>Mtu anaandika mkataba kwa kitendakazi kinachotoa vitu vyote kwenye orodha na kurudisha ilikuwa na vipengele vingapi.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Alisahau nini?</p>
+
+<solution>
+<p>Hakusema chochote kuhusu <code>items.new</code>. Kitendakazi kinachorudisha urefu na kuiacha orodha imejaa kingefaulu. Kifungu cha pili kinarekebisha hilo:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Katika <code>requires</code>, ni kipi unaweza kutumia kwa kigezo cha <code>&amp;mut</code> kinachoitwa <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> inahusu wakati wa wito, kwa hivyo <code>old</code> pekee ndiyo inayoleta maana. <code>new</code> haijulikani bado, na <code>now</code> ni kwa <code>&amp;</code> ya kawaida.</why>
+</quiz>

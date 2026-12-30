@@ -1,0 +1,46 @@
+<p class="goal">melihat bagaimana gagasan yang sama diterapkan pada perangkat lunak besar.</p>
+
+<p>Repositori ini memuat beberapa program terverifikasi berukuran besar. Dua di antaranya menunjukkan seberapa jauh gagasan-gagasan ini bisa melangkah. Kamu sudah cukup paham sekarang untuk membaca janji utama keduanya.</p>
+
+<h2>Kompiler terverifikasi</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> mengubah rumus-rumus kecil menjadi program Linux. Kamu memberinya <code>1 2 add 7 mul neg</code>, dan ia membuat program yang mencetak <code>-21</code>. Seluruh janjinya adalah ini:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>“Berkas yang dihasilkan, ketika dijalankan oleh Linux, mencetak nilai rumus menurut interpreter.” Interpreternya hanya beberapa baris yang jelas. Ia ditulis dua kali: sekali di Rattle, dan sekali di AnTT sebagai <strong>kembaran</strong> (twin), karena kontrak tidak bisa memanggil fungsi Rattle. Sebuah bukti menunjukkan bahwa keduanya sepakat. Kompiler menghasilkan kode mesin mentah, dan kontrak ini mengikatnya pada kembaran tersebut.</p>
+
+<h2>zlib terverifikasi</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> memampatkan dan membongkar data, seperti pada berkas <code>.zip</code> dan <code>.png</code>. Lihat kontrak ini:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>“Mampatkan sesuatu lalu bongkar kembali, maka kamu mendapatkan persis apa yang kamu punya semula.” Untuk <em>setiap</em> masukan.</p>
+
+<p>Ada tiga versinya: versi langsung, versi lebih cepat, dan versi dengan kode mesin tulisan tangan. Ketiganya memenuhi spesifikasi 500 baris yang sama. Para pembuatnya mengukur kecepatan pembongkaran sekitar 1,5 kali kecepatan libdeflate, sebuah pustaka biasa yang sangat cepat, dan mereka menyebut hasil itu masih awal.</p>
+
+<h2>Yang bisa dipelajari dari keduanya</h2>
+
+<ul>
+<li><strong>Tulis versi yang lambat dan jelas dulu.</strong> Gunakan sebagai spesifikasi, atau untuk menemukan lema-lemanya.</li>
+<li><strong>Kontrak tidak berubah saat kode menjadi lebih cepat.</strong> Jadi kamu bisa sekreatif mungkin, dan bukti akan memberi tahu jika kamu melangkah terlalu jauh.</li>
+<li><strong>Pecah pekerjaan menjadi fungsi-fungsi kecil,</strong> masing-masing dengan kontraknya sendiri. Tidak boleh ada bukti yang harus melihat semuanya sekaligus.</li>
+</ul>
+
+<quiz>
+<question>Ketiga versi zlib bekerja dengan cara berbeda di bagian dalam. Apa yang sama dari ketiganya?</question>
+<wrong>Bukti-buktinya</wrong>
+<right>Kontraknya</right>
+<wrong>Kecepatannya</wrong>
+<why>Seseorang yang memakai pustaka cukup membaca satu kontrak. Lalu ia bisa beralih ke versi lain, sementara janjinya tetap sama. (Versi kode mesin juga membutuhkan prosesor dengan AVX-512.)</why>
+</quiz>

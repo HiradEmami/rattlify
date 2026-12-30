@@ -1,0 +1,72 @@
+<p class="goal">দুটি লুপেরই অপরিবর্তনীয় খুঁজে বের করা।</p>
+
+<p>লুপ দুটির দিকে তাকান এবং আগে নিজে চেষ্টা করুন।</p>
+
+<exercise>
+<h2>অনুশীলন: সহজ কথায় সেগুলো খুঁজুন</h2>
+
+<ol>
+<li><code>small</code>-এ লুপ চলার সময় <code>kept</code> সম্পর্কে আপনি কী বলতে পারেন?</li>
+<li><code>find</code>-এ <code>i</code>-এর আগের অবস্থানগুলো সম্পর্কে আপনি কী জানেন?</li>
+<li><code>find</code>-এ কী ছোট হয়?</li>
+</ol>
+
+<hint>
+<p>প্রথমটির জন্য কয়েনের বয়ামটির কথা ভাবুন: এখন পর্যন্ত যা পেয়েছেন, তার সঙ্গে যা এখনো বাকি আছে।</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code> এবং তার পরে বাকি থাকা অংশের সীমার নিচের সংখ্যাগুলো মিলে সম্পূর্ণ উত্তরটি হয়।</li>
+<li>সেগুলোর কোনোটিতেই কাঙ্ক্ষিত মানটি নেই।</li>
+<li>যে কটি অবস্থান বাকি আছে তার সংখ্যা: দৈর্ঘ্য বিয়োগ <code>i</code>।</li>
+</ol>
+</solution>
+</exercise>
+
+<p>এবার AnTT-তে। প্রতিটি লাইন আপনার নিজের কথার সঙ্গে মিলিয়ে দেখুন:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> অংশটি ইমপোর্টের দীর্ঘ ব্লকটির প্রতীক হিসেবে বসেছে।)</p>
+
+<h2>প্রথমটি হাতে যাচাই করুন</h2>
+
+<p>সীমা ৫ ধরে ৭, ২, ৯, ৪ তালিকাটি নিন। সম্পূর্ণ উত্তরটি হলো <code>[ 2, 4 ]</code>।</p>
+
+<table>
+<tr><th>মুহূর্ত</th><th><code>kept</code></th><th>বাকি অংশে ৫-এর নিচে</th><th>যুক্ত করলে</th></tr>
+<tr><td>শুরু</td><td>খালি</td><td>২, ৪</td><td><strong>২, ৪</strong></td></tr>
+<tr><td>৭-এর পর</td><td>খালি</td><td>২, ৪</td><td><strong>২, ৪</strong></td></tr>
+<tr><td>২-এর পর</td><td>২</td><td>৪</td><td><strong>২, ৪</strong></td></tr>
+<tr><td>৯-এর পর</td><td>২</td><td>৪</td><td><strong>২, ৪</strong></td></tr>
+<tr><td>৪-এর পর</td><td>২, ৪</td><td>খালি</td><td><strong>২, ৪</strong></td></tr>
+</table>
+
+<p>শেষ কলামটি কখনো বদলায় না, তাই অপরিবর্তনীয়টি প্রতিটি পালায় সত্য থাকে। আর শেষে <code>kept</code>-ই হয় উত্তর।</p>
+
+<quiz>
+<question><code>small</code>-এর কেন কোনো পরিমাপ নেই?</question>
+<right>এটি একটি তালিকার ওপর চলা <code>for</code> লুপ, আর সেটি নিজে থেকেই শেষ হয়।</right>
+<wrong>এটি <code>#[total]</code> নয়, তাই কেউ জিজ্ঞাসা করে না এটি শেষ হয় কি না।</wrong>
+<wrong>এটি একটি <code>Vec</code> ফেরত দেয়, আর যে ফাংশন <code>Vec</code> ফেরত দেয় তা সব সময়ই শেষ হয়।</wrong>
+<why>একটি <code>for</code> লুপে সাধারণত কোনো পরিমাপ লাগে না। টোটাল ফাংশনের ভেতরে <code>while</code> লুপে সব সময়ই লাগে।</why>
+</quiz>

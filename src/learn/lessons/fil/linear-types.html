@@ -1,0 +1,51 @@
+<p class="goal">mahulaan kung puwedeng lumabas sa scope ang isang value.</p>
+
+<p>Umiiral ang isang variable hanggang sa dulo ng block na <code>{ … }</code> kung saan ito ginawa. Sa puntong iyon, <strong>lumalabas ito sa scope</strong>. Sa Rust, puwede mo nang kalimutan ang value nito, dahil nililinis ito ng Rust. Sa karaniwang Rattle, <strong>hindi mo magagawa iyon, maliban kung sinasabi ito ng type nito</strong>.</p>
+
+<table>
+<tr><th>Uri</th><th>Paano mo ito makukuha</th><th>Ano ang puwede mong gawin sa isang value</th></tr>
+<tr><td><strong>Linear</strong></td><td>Ang default para sa sarili mong mga type</td><td>Gamitin ito nang eksaktong isang beses. Error ang pagkawala nito.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Hayaan itong lumabas sa scope. Nililinis ito, tulad sa Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Isang type na <code>Copy</code>, tulad ng alinmang numero</td><td>Kopyahin ito nang kasingdalas ng gusto mo, at kalimutan ito.</td></tr>
+</table>
+
+<h2>Bakit gugustuhin ng sinuman ang linear?</h2>
+
+<p>Dahil may mga bagay na hindi dapat makalimutan. Mag-isip ng isang tiket na kailangang isuko, o isang bayad na kailangang tapusin o kanselahin. Gamit ang isang linear na type, pinapaalalahanan ka ng compiler. Para itong libro sa aklatan: puwede mo itong itabi, ipahiram, o isauli, pero hindi ka puwedeng magkunwaring hindi ito kailanman napasaiyo.</p>
+
+<h2>Ang error na makikita mo</h2>
+
+<p>Ito ang sariling mensahe ng compiler, mula sa mga test nito:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>Tumatanggap ang function ng isang value at pagkatapos ay nagtatapos. Kaya nawawala ang value. Sinasabi rin sa iyo ng mensahe kung ano ang gagawin:</p>
+
+<ul>
+<li><strong>Ipasa ito.</strong> I-return ito, o ibigay ito sa iba.</li>
+<li><strong>I-derive ang <code>Drop</code>,</strong> kung sarili mo itong type at ayos lang na kalimutan ito.</li>
+<li><strong>Magdagdag ng bound,</strong> kung <code>T</code> ang type, na kumakatawan sa anumang type: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. Tinatawag na <strong>bound</strong> ang bahaging <code>T: Drop</code>. Sinasabi nito na anumang type ay puwede, hangga't puwede itong i-drop.</li>
+</ul>
+
+<p>Karamihan sa mga struct mo ay ayos na sa pangalawa:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Isinulat mo ang <code>struct Point { x: u32, y: u32 }</code> sa karaniwang Rattle, at gumawa ang isang function ng isa at hindi ito pinansin. Ano ang mangyayari?</question>
+<wrong>Nililinis ito sa dulo, tulad sa Rust.</wrong>
+<right>Nabibigo ang build, dahil linear ang <code>Point</code>.</right>
+<wrong>Nagpa-panic ang program sa dulo ng function.</wrong>
+<why>Linear ang sarili mong mga type maliban kung iba ang sasabihin mo. Magdagdag ng <code>#[derive(Drop)]</code>, at gagana ito tulad sa Rust. Sa diyalektong Rust, kusa itong nangyayari.</why>
+</quiz>

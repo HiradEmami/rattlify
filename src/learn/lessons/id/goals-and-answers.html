@@ -1,0 +1,51 @@
+<p class="goal">membaca berkas bukti dan menjelaskan fungsi tiap bagiannya.</p>
+
+<p>Saat kamu membangun crate, kompiler menyusun daftar fakta yang dibutuhkannya. Masing-masing adalah <strong>target</strong> yang punya nama. Kamu memberi setiap target sebuah <strong>jawaban</strong>, yaitu bukti.</p>
+
+<p><code>max</code> punya satu target, bernama <code>returns</code>: hasilnya harus memenuhi <code>ensures</code>. Ini berkas buktinya, seperti yang ditunjukkan panduan resmi:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Tampak menakutkan. Padahal sebagian besarnya sama di setiap berkas.</p>
+
+<h2>Bagian yang cukup kamu salin</h2>
+
+<ul>
+<li>Dua baris pertama membuka setiap berkas bukti yang menjawab target berdasarkan namanya, seperti ini, serta berkas berisi invarian. Salin saja keduanya. Kata setelah <code>mod</code> adalah <code>proofs</code> di <code>proofs/Lib.antt</code>, dan <code>invariants</code>, dengan huruf i kecil, di <code>proofs/Invariants.antt</code>. Di berkas lain biasanya nama berkas itu sendiri.</li>
+<li><code>{𝓁}</code> adalah pencatatan teknis. Salin saja di tempat ia muncul.</li>
+<li><code>needs.max-needs</code> adalah daftar target milik <code>max</code>. Kompiler yang membuatnya. Huruf <code>a</code> pada <code>Rattle.a.crate.needs</code> adalah nama crate-nya.</li>
+</ul>
+
+<h2>Bagian yang perlu kamu pikirkan</h2>
+
+<ul>
+<li><code>record { returns = … }</code> seperti mengisi formulir. Ada satu bidang untuk setiap target, dan <code>max</code> punya satu bidang.</li>
+<li><code>λ known. …</code> memberimu <strong>segala hal yang diketahui</strong> pada titik tersebut di kode. Kamu boleh menamainya apa saja, tetapi <code>known</code> adalah kebiasaan umum.</li>
+<li><code>known.if-x-y.branch</code> menyatakan ke cabang mana <code>if</code> melangkah.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> menangani kedua cabang, seperti <code>match</code> dengan dua lengan. <code>inl</code> untuk cabang pertama dan <code>inr</code> untuk cabang kedua. <code>way</code> adalah nama yang kita pilih bagi fakta-fakta di cabang itu. <code>↦</code> memisahkan kasus dan buktinya, seperti <code>=&gt;</code> dalam <code>match</code>.</li>
+<li><code>grind_qf</code> adalah sebuah <strong>taktik</strong>. Ia mencari bukti sendiri menggunakan kesamaan dan aritmetika.</li>
+</ul>
+
+<p>Dengan bahasa sederhana: <em>“Untuk menunjukkan hasilnya benar, lihat ke cabang mana <code>if</code> melangkah. Pada kasus pertama, hitung dan buktikan. Pada kasus kedua, hitung dan buktikan.”</em></p>
+
+<aside class="note">
+<p class="lead">Mengapa harus dipecah?</p>
+<p>Di satu cabang hasilnya adalah <code>y</code>, dan di cabang lainnya <code>x</code>. Masing-masing kasus mudah, dan taktik bisa menyelesaikannya. Memecah masalah menjadi kasus-kasus mudah adalah separuh dari pekerjaan membuktikan.</p>
+</aside>
+
+<quiz>
+<question>Apa itu <code>known</code> di dalam bukti?</question>
+<wrong>Semua teorema yang sudah dibuktikan pustaka</wrong>
+<wrong>Kontrak dari fungsi yang sedang kamu buktikan</wrong>
+<right>Fakta-fakta yang berlaku pada titik tersebut di kode</right>
+<why>Misalnya, ia berisi apa yang dikatakan <code>requires</code>, ke cabang mana sebuah <code>if</code> melangkah, dan apa yang dijanjikan fungsi-fungsi yang kamu panggil.</why>
+</quiz>

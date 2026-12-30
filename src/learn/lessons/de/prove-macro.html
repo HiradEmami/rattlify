@@ -1,0 +1,45 @@
+<p class="goal">eine hilfreiche Tatsache mitten in einer Funktion festhalten.</p>
+
+<p>Manchmal brauchen mehrere Ziele dieselbe kleine Tatsache. Schreibe sie mit <code>prove!</code> in den Funktionsrumpf. Dies stammt aus den Tests des Compilers:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Das fügt ein Ziel namens <code>prove</code> hinzu. Sobald dieses bewiesen ist, können alle späteren Ziele es als <code>known.prove</code> verwenden. Hier muss das <code>+</code> wissen, dass die Summe in ein <code>u8</code> passt, und genau das steht darin:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Das Ziel <code>prove</code> ist einfache Arithmetik, also erledigt <code>omega</code> es. Die Hälfte von 255 ist 127, und 127 + 127 ist 254.</li>
+<li>Das Ziel <code>overflow_add-result</code> („dieses Plus läuft nicht über“) ist dann genau die Tatsache, die wir haben.</li>
+</ul>
+
+<p><code>prove!</code> wird niemals ausgeführt. Es ist auch kein Teil des Vertrags, Aufrufer sehen es also nicht. Es ist eine Notiz an den Beweis, wie eine Zeile in einer Rechnung, auf die du später zurückverweisen willst.</p>
+
+<exercise>
+<h2>Übung: Stimmt diese Funktion?</h2>
+
+<p><code>average</code> ist als sicher bewiesen und läuft nie über. Rechne <code>average(3, 5)</code> und <code>average(1, 1)</code> von Hand aus. Was fällt dir auf?</p>
+
+<solution>
+<p><code>average(3, 5)</code> ist <code>1 + 2 = 3</code>, aber der Durchschnitt ist 4. <code>average(1, 1)</code> ist <code>0 + 0 = 0</code>, aber der Durchschnitt ist 1.</p>
+
+<p>Durch das vorherige Teilen gehen die Hälften verloren. Der Beweis ist in Ordnung, weil die Funktion keinen Vertrag hat. Gezeigt wurde nur, dass sie <em>sicher</em> ist. Du reparierst sie in <a href="#average-practice">Übung: Ein korrekter Durchschnitt</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Wer kann die Tatsache aus einem <code>prove!</code> nutzen?</question>
+<right>Spätere Ziele in derselben Funktion</right>
+<wrong>Jeder, der die Funktion aufruft</wrong>
+<wrong>Jede Funktion im selben Crate</wrong>
+<why>Um deinen Aufrufern etwas mitzuteilen, schreibe es in ein <code>ensures</code>.</why>
+</quiz>

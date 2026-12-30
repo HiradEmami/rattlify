@@ -1,0 +1,65 @@
+<p class="goal">знаходити причину помилки за її першими рядками.</p>
+
+<p>Ти бачитимеш багато помилок. Це трапляється з кожним. Добра новина: помилки Rattle досить зрозумілі, щойно ти звикнеш до їхньої структури.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Читай це в такому порядку:</p>
+
+<ol>
+<li><strong>Перший рядок</strong> каже, що саме не так.</li>
+<li><strong>Стрілка</strong> показує, де саме: файл, рядок, стовпець.</li>
+<li><strong>Примітка</strong> показує інше важливе місце. Ця функція позичає назовні власну локальну змінну, яка зникає після завершення функції.</li>
+</ol>
+
+<h2>Дві помилки, з якими стикаються новачки</h2>
+
+<p>Ця з’являється, якщо написати контракт у файлі <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>А ця — якщо записувати порівняння ланцюжком, як у математиці:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Обидві прямо або майже прямо кажуть, що робити. <strong>Завжди дочитуй перше речення до кінця</strong>, перш ніж щось змінювати.</p>
+
+<h2>Помилки з боку доведень</h2>
+
+<p>Помилки в контрактах і доведеннях надходять від AnTT і мають інший вигляд. Кілька підказок:</p>
+
+<ul>
+<li>Спершу виправляй помилку <strong><code>Parse</code></strong>. Вона приховує всі інші помилки в цьому файлі.</li>
+<li><strong><code>Scope</code></strong> означає, що ім’я невідоме. Майже завжди бракує імпорту.</li>
+<li><strong><code>unsolved ?k</code></strong> означає, що AnTT не зміг щось вгадати. Напиши це явно.</li>
+</ul>
+
+<quiz>
+<question>У твоєму файлі є одна помилка <code>Parse</code>, і ти очікував побачити ще інші. Що ти робиш?</question>
+<wrong>Спершу виправляєш інші, бо вони важливіші.</wrong>
+<right>Виправляєш помилку <code>Parse</code> і збираєш знову.</right>
+<wrong>Видаляєш файл.</wrong>
+<why>AnTT не може читати далі за неї, тому решта помилок з’являться лише після цього.</why>
+</quiz>

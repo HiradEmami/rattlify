@@ -1,0 +1,45 @@
+<p class="goal">đặt một dữ kiện hữu ích ngay giữa một hàm.</p>
+
+<p>Đôi khi nhiều mục tiêu cùng cần một dữ kiện nhỏ giống nhau. Hãy viết nó vào thân hàm bằng <code>prove!</code>. Đoạn mã này lấy từ các phép thử của trình biên dịch:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Câu lệnh này thêm một mục tiêu tên là <code>prove</code>. Khi mục tiêu đó đã được chứng minh, mọi mục tiêu phía sau đều có thể dùng nó dưới tên <code>known.prove</code>. Ở đây dấu <code>+</code> cần biết rằng tổng vừa trong một <code>u8</code>, và đó chính xác là điều câu lệnh trên nói:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Mục tiêu <code>prove</code> là số học đơn giản, nên <code>omega</code> xử lý được. Một nửa của 255 là 127, và 127 + 127 là 254.</li>
+<li>Mục tiêu <code>overflow_add-result</code>, "phép cộng này không bị tràn số", khi đó chính là dữ kiện ta đang có.</li>
+</ul>
+
+<p><code>prove!</code> không bao giờ chạy. Nó cũng không thuộc hợp đồng, nên bên gọi không nhìn thấy nó. Nó giống như một ghi chú dành cho chứng minh, kiểu một dòng trong phép tính mà bạn muốn chỉ ngược lại.</p>
+
+<exercise>
+<h2>Bài tập: Hàm này có đúng không?</h2>
+
+<p><code>average</code> đã được chứng minh là an toàn và không bao giờ tràn số. Hãy tự tính tay <code>average(3, 5)</code> và <code>average(1, 1)</code>. Bạn nhận thấy điều gì?</p>
+
+<solution>
+<p><code>average(3, 5)</code> cho ra <code>1 + 2 = 3</code>, nhưng trung bình là 4. <code>average(1, 1)</code> cho ra <code>0 + 0 = 0</code>, nhưng trung bình là 1.</p>
+
+<p>Chia trước làm mất đi các phần dư một nửa. Chứng minh vẫn hợp lệ vì hàm không có hợp đồng. Tất cả những gì đã được chứng tỏ chỉ là nó <em>an toàn</em>. Bạn sẽ sửa nó trong bài <a href="#average-practice">Thực hành: giá trị trung bình đúng</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ai có thể dùng dữ kiện từ một câu lệnh <code>prove!</code>?</question>
+<right>Các mục tiêu phía sau trong cùng hàm đó</right>
+<wrong>Mọi nơi gọi hàm này</wrong>
+<wrong>Mọi hàm trong cùng crate</wrong>
+<why>Để thông báo điều gì đó cho bên gọi, hãy đặt nó trong một mệnh đề <code>ensures</code>.</why>
+</quiz>

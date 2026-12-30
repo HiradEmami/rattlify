@@ -1,0 +1,92 @@
+<p class="goal">Bir sözleşmeyi, onu hâlâ karşılayan en tembel fonksiyonu hayal ederek sına.</p>
+
+<p>Bu, kursun Rattle dışında da en yararlı dersi olabilir.</p>
+
+<p>Bir kanıt sana sözleşmenin fazla zayıf olduğunu söyleyemez. Yalnızca geçer. Bu yüzden herhangi bir şeyi kanıtlamadan önce şunu sor: <strong>bu sözleşmeyi hâlâ karşılayan en tembel ya da en sinsi kod nedir?</strong></p>
+
+<h2>Bir örnek</h2>
+
+<p><code>find</code> bir listede bir sayı arar ve konumunu döndürür. İşte sözleşme için ilk bir deneme:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>Sözle: “Her <code>i</code> için: sonuç <code>Some i</code> ise, <code>i</code> konumundaki öğe <code>key</code>’dir.” (<code>item_at</code> bir listedeki bir konuma bakar. Bir öğe varsa <code>Some</code> öğe, konum sonun ötesindeyse <code>None</code> verir. Yani <code>≡ Some key</code>, “bir öğe vardır ve o öğe <code>key</code>’dir” demektir.) Kulağa doğru geliyor. Şimdi tembel ol:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+{
+    None
+}
+</pre>
+
+<p>Bu geçer. Hiç <code>Some</code> demediği için <code>Some</code> hakkındaki söz asla sınanmaz. Diğer durum için ikinci bir maddeye ihtiyacımız var. Depodaki gerçek sözleşme şudur:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>“Ve sonuç <code>None</code> ise, hiçbir konumda <code>key</code> yoktur.” Artık tembel sürüm başarısız olur.</p>
+
+<h2>Bir denetim listesi</h2>
+
+<ol>
+<li>Sonucun <strong>her durumunu</strong> kapsadın mı? <code>Some</code> ve <code>None</code>, <code>Ok</code> ve <code>Err</code>, <code>true</code> ve <code>false</code>.</li>
+<li><strong>Değişebilecek her şeye</strong> ne olduğunu söyledin mi?</li>
+<li>Bitmesi gerekiyor mu? Öyleyse <code>#[total]</code> yaz.</li>
+<li><code>requires</code> mümkün mü? Onu sağlayan gerçek bir girdi düşün.</li>
+<li>Her şey geçtiğinde <strong>gövdeyi bilerek boz</strong> ki yanlış cevap versin, ve yeniden derle. Hâlâ geçiyorsa sözleşme fazla zayıftır.</li>
+</ol>
+
+<p>Yanlış cevap önemlidir. <code>if x &lt; y { y } else { x }</code> içinde <code>&lt;</code> yerine <code>&lt;=</code> yazabilirsin ve yine de her seferinde büyük sayıyı alırsın. İyi bir sözleşme o değişikliğin geçmesine izin verir.</p>
+
+<exercise>
+<h2>Alıştırma: Tembel programcı ol</h2>
+
+<p>Bir fonksiyon boş olmayan bir listenin en büyük sayısını döndürmeli. Sözleşmesi şöyle diyor: “listedeki her öğe en fazla <code>result</code> kadardır.” Bunu karşılayan tembel bir gövde yaz. Sonra neyin eksik olduğunu söyle.</p>
+
+<solution>
+<p>Tembel gövde olabilecek en büyük <code>u32</code> değerini, yani <code>u32::MAX</code> değerini döndürür. Her öğe en fazla o kadardır.</p>
+
+<p>Eksik olan şey şudur: “<code>result</code> listedeki öğelerden biridir.” İki yarıya da ihtiyacın vardır. Biri cevabın fazla küçük olmasını engeller, diğeri ise uydurulmasını.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Alıştırma: Tam sınırda</h2>
+
+<p>Bir mağaza bir siparişi yalnızca toplamı bir sınırda veya sınırın altındaysa kabul eder:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Birisi <code>&lt;=</code> işaretini <code>&lt;</code> ile değiştiriyor. Hâlâ geçer mi? Hatayı hangi sipariş gösterir? Ve sözleşmede ne eksiktir?</p>
+
+<solution>
+<p>Hâlâ geçer. Sınırın altındaki bir toplam aynı zamanda sınırda veya sınırın altındadır, dolayısıyla söz tutulmuştur.</p>
+
+<p>Hata, örneğin 100 sınırıyla toplamı 100 olan, tam sınırın üstüne denk gelen bir siparişte ortaya çıkar. Mağaza onu kabul etmeliydi, ama artık reddediyor.</p>
+
+<p>Eksik olan şey diğer yöndür: <code>(total ≤ limit) → (result ≡ true)</code>. Sözle: “Sığıyorsa kabul et.” Bu olmadan, her siparişi reddeden bir mağaza bile sözünü tutmuş olur.</p>
+
+<p>Aynı değişiklik <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">Rattle ile yapılan gerçek bir deneyde</a> denendi. Testler bunu fark etti. Kanıt ise geçti, çünkü sözleşme bir siparişin ne zaman kabul edilmesi gerektiğini söylemiyordu.</p>
+</solution>
+
+<p>Daha fazla alıştırma ister misin? Sekiz kısa bulmacadan oluşan <a href="page:puzzles">Tembel yardımcıyı alt et</a> bölümünde sözleri sen seçersin ve çok tembel biri onları tutar.</p>
+</exercise>
+
+<quiz>
+<question>Bir sıralama fonksiyonu “sonuç sıralıdır” ve “sonuç girdi kadar uzundur” sözlerini veriyor. Yine de geçen en tembel gövde nedir?</question>
+<wrong>Girdi ne olursa olsun boş bir liste döndürmek</wrong>
+<right>Girdi kadar uzun bir sıfırlar listesi döndürmek</right>
+<wrong>Öyle bir gövde yoktur, çünkü sözleşme eksiksizdir</wrong>
+<why>Sıfırlardan oluşan bir liste sıralıdır ve doğru uzunluktadır. Sözleşmenin ayrıca sonucun aynı öğeleri başka bir sırada tuttuğunu da söylemesi gerekir.</why>
+</quiz>

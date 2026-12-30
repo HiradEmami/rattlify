@@ -1,0 +1,79 @@
+<p class="goal">आणि, किंवा, जर आणि सर्वांसाठी यांच्या मदतीने विधाने जोडणे.</p>
+
+<p>कराराच्या कलमात एक <strong>विधान</strong> (proposition) असते, म्हणजे असे वाक्य जे सिद्ध करता येते. तुम्ही लहान विधानांपासून मोठी विधाने बनवता.</p>
+
+<table>
+<tr><th>तुम्हाला म्हणायचे आहे</th><th>तुम्ही लिहिता</th></tr>
+<tr><td>A आणि B</td><td><code>A × B</code></td></tr>
+<tr><td>A किंवा B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>जर A, तर B</td><td><code>A → B</code></td></tr>
+<tr><td>A खोटे आहे</td><td><code>¬ A</code></td></tr>
+<tr><td>प्रत्येक संख्या <code>i</code> साठी, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>अशी संख्या <code>i</code> आहे जिच्यासाठी …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>"प्रत्येक ... साठी" हे <code>i</code> घेणाऱ्या फंक्शनसारखे दिसते. हा योगायोग नाही. "प्रत्येक <code>i</code> साठी हे खरे आहे" याची सिद्धता खरोखरच एक फंक्शन असते: तिला कोणताही <code>i</code> द्या, आणि ती तुम्हाला त्या <code>i</code> साठीची सिद्धता देते. त्याचप्रमाणे, "A आणि B" ची सिद्धता म्हणजे दोन सिद्धतांची जोडी असते.</p>
+
+<h2>हे सावकाश वाचा</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>भाग</th><th>अर्थ</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>जर परिणाम <code>None</code> असेल, तर</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>प्रत्येक स्थान <code>i</code> साठी</td></tr>
+<tr><td><code>item_at items.now i</code></td><td>स्थान <code>i</code> वरील घटक</td></tr>
+<tr><td><code>≢ Some key</code></td><td>हा <code>key</code> नाही</td></tr>
+</table>
+
+<p><code>i</code> यादीच्या शेवटापलीकडे असेल तर काय? तिथे <code>item_at</code> हे <code>None</code> देते, आणि <code>None</code> म्हणजे <code>Some key</code> नाही, त्यामुळे विधान तरीही खरे राहते.</p>
+
+<h2>नमुन्यांमधील एक सापळा</h2>
+
+<p>कधीकधी तुम्हाला परिणामाचा आकार पहायचा असतो. <code>elim</code> हे काम करते, Rattle मधील <code>match</code> प्रमाणे. नावांबाबत काळजी घ्या:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>हे "परिणाम हा माझ्या <code>LIMIT</code> स्थिरांकाचा <code>Some</code> आहे" असे वाटते. पण नमुन्यातील साधे नाव हे <strong>नवीन चल</strong> असते, त्यामुळे हे <em>कोणताही</em> <code>Some</code> स्वीकारते. कोणतीही चेतावणी येत नाही. त्याऐवजी समीकरण लिहा. (ज्याप्रमाणे <code>specs.</code> तुमच्या स्वतःच्या व्याख्यांसाठी असते, त्याचप्रमाणे <code>types.</code> द्वारे करार तुमच्या कोडमधील प्रकार आणि स्थिरांकांना नाव देतो.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>सराव: AnTT मध्ये भाषांतर करा</h2>
+
+<p>हे विधाने म्हणून लिहा. <code>xs</code> ही संख्यांची यादी आहे, आणि <code>item_at xs i</code> हे <code>Some</code> घटक किंवा <code>None</code> देते.</p>
+
+<ol>
+<li><code>a</code> हा १० पेक्षा लहान आहे, किंवा <code>b</code> हा ० आहे.</li>
+<li>जर <code>n</code> हा ५ पेक्षा मोठा असेल, तर <code>m</code> हा किमान <code>n</code> इतका आहे.</li>
+<li><code>xs</code> मधील प्रत्येक घटक १०० पेक्षा लहान आहे.</li>
+</ol>
+
+<hint>
+<p>तिसऱ्यासाठी, "प्रत्येक स्थान <code>i</code> आणि प्रत्येक मूल्य <code>v</code> साठी: जर <code>i</code> वरील घटक <code>v</code> असेल, तर …" यापासून सुरुवात करा.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>नैसर्गिक संख्या <code>n</code> साठी <code>n &lt; 0 → result ≡ 5</code> हे विधान कधी खरे असते?</question>
+<right>नेहमी, कारण <code>n &lt; 0</code> कधीच घडत नाही</right>
+<wrong>फक्त फंक्शन ५ परत देते तेव्हाच</wrong>
+<wrong>कधीच नाही, कारण <code>n &lt; 0</code> खोटे आहे</wrong>
+<why>"जर A तर B" हे A खोटे असताना काहीच सांगत नाही. कधीच न घडणाऱ्या अटींनी भरलेला करार काहीही वचन देत नाही, म्हणून तुमच्या अटी घडू शकतात का ते तपासा.</why>
+</quiz>

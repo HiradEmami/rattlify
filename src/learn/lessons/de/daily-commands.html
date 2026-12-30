@@ -1,0 +1,43 @@
+<p class="goal">den passenden Befehl für die jeweilige Aufgabe wählen.</p>
+
+<p>Ein vollständiger Build beweist das gesamte Crate nach jeder Änderung neu. Während der Arbeit ist das zu langsam, daher gibt es leichtere Befehle.</p>
+
+<p>In der Tabelle steht <code>PACKAGE</code> für den Ordner des Crates und <code>NAME</code> für den Namen in seiner Bazel-Datei. Für das Crate aus der letzten Lektion lautet der erste Befehl also <code>bazel run //hello:hello.dev</code>. Führe ihn in dem Ordner aus, in dem <code>MODULE.bazel</code> liegt.</p>
+
+<table>
+<tr><th>Befehl</th><th>Was er tut</th><th>Was er verspricht</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Prüft nur neu, was du geändert hast, und zeigt offene Ziele</td><td>Nichts Endgültiges</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>Dasselbe, aber nur für Funktionen, deren Namen mit <code>PREFIX</code> beginnen</td><td>Nichts Endgültiges</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Beweist alles</td><td><strong>Die echte Antwort</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Prüft deine <code>#[test]</code>-Funktionen</td><td>Nichts Endgültiges</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Überspringt alle Beweise und funktioniert ohne Bazel</td><td>Überhaupt nichts</td></tr>
+</table>
+
+<p>Ein guter Rhythmus sieht so aus:</p>
+
+<ol>
+<li>Ändern, dann <code>.dev</code> ausführen. Wiederholen, bis keine offenen Ziele mehr angezeigt werden.</li>
+<li><code>bazel build</code> ausführen. Erst jetzt ist es bewiesen.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Unbewiesene Builds sind wirklich unsicher</p>
+<p>In normalem Rust bleibt sicherer Code in jedem Build sicher. Rattle ist anders. Reines Rattle hat <em>keine</em> Laufzeitprüfungen für Überläufe oder ungültige Indizes, weil die Beweise diese ausschließen sollen. Wenn du also die Beweise überspringst, kann selbst Code ohne <code>unsafe</code> den Speicher beschädigen.</p>
+</aside>
+
+<h2>Einstellungen in der Bazel-Datei</h2>
+
+<table>
+<tr><th>Du schreibst</th><th>Du bekommst</th></tr>
+<tr><td><code>o3 = True</code></td><td>Ein optimiertes Programm</td></tr>
+<tr><td><code>proved = False</code></td><td>Keine Beweise für dieses Crate und die, die es verwendet. Ein verifiziertes Crate kann nicht davon abhängen.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Erlaubnis, die aufgeführten Axiome zu verwenden. <a href="#axioms-and-ffi">Mehr dazu später</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> zeigt keine offenen Ziele an. Bist du fertig?</question>
+<wrong>Ja, das Crate ist verifiziert.</wrong>
+<right>Nein, führe <code>bazel build</code> aus, um die echte Antwort zu bekommen.</right>
+<wrong>Nein, du musst das Programm zuerst mit <code>--unproved</code> ausführen.</wrong>
+<why><code>.dev</code> ist auf Geschwindigkeit ausgelegt. Es sagt selbst, dass es kein endgültiges Urteil fällt. Der normale Build prüft alles.</why>
+</quiz>

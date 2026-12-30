@@ -1,0 +1,74 @@
+<p class="goal">masundan ang isang 90-linyang program at masabi kung ano ang napatunayan tungkol dito.</p>
+
+<p>Ito ang bank program mula sa mga test ng repository. Nasa diyalektong Rust ito. Titingnan natin ang pinakapuso nito, at puwede mong <a href="repo:rattle/tests/first_programs/bank/src/main.rt">basahin ang kabuuan nito rito</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>Iniimbak ang pera sa sentimo, bilang buong numero. Iniiwasan nito ang problema sa pag-round ng mga decimal.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li>Ang ibig sabihin ng <code>&amp;mut self</code> ay puwedeng baguhin ng method ang bangko.</li>
+<li>Isa pang method ng bangko ang <code>self.account_mut(id)</code>. Hinahanap nito ang account na may ganoong numero at ipinapahiram ito para sa mga pagbabago. Kung walang ganoong account, nagbibigay ito ng error.</li>
+<li>Ang ibig sabihin ng <code>?</code> ay "kung nabigo ito, huminto rito at ibalik ang error".</li>
+<li>Tinitiyak ng <code>if</code> na may sapat na pera bago may makuha.</li>
+</ul>
+
+<p>Pinapatakbo ito ng test suite at inaasahan ang output na ito:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>Kaya ano ang napatunayan?</h2>
+
+<p>Tanging ligtas lang sa memory ang program. Walang nagsasabing hindi puwedeng biglang lumitaw o maglaho ang pera. Kung may magbura sa linyang may <code>+= cents</code>, mawawalan ng pera ang program, at tatanggapin pa rin ito ng Rattle.</p>
+
+<p>Para alisin iyon, magsusulat ka ng kontrata tulad ng "pareho ang kabuuan ng lahat ng account bago at pagkatapos". Doon magsisimula ang susunod na seksyon.</p>
+
+<exercise>
+<h2>Pagsasanay: Hanapin kung ano pa ang puwedeng magkamali</h2>
+
+<p>Tingnan muli ang <code>transfer</code>. May isang linya na puwede pa ring mag-panic pagkatapos umalis ang pera sa pinanggalingang account. Alin iyon, at kailan?</p>
+
+<hint>
+<p>Aling operasyon ang puwedeng magbigay ng numerong hindi kasya sa isang <code>u64</code>?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>Kung halos kasinglaki na ng pinakamalaking <code>u64</code> ang laman ng padadalhang account, hindi kasya ang kabuuan. Magpa-panic ang diyalekto, at hihinto ang program sa pagitan ng pagkuha ng pera at pagdaragdag nito. Sa totoong mga halaga, hindi iyon mangyayari kailanman, pero walang sinasabi ang code tungkol doon. Sa payak na Rattle, magiging bukas na layunin ang <code>+</code> na ito, at kakailanganin mo itong harapin.</p>
+
+<p>Hindi magkakamali ang pagbabawas sa itaas nito, dahil sa <code>if</code>.</p>
+</solution>
+</exercise>

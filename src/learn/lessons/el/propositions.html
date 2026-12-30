@@ -1,0 +1,79 @@
+<p class="goal">να συνδυάζεις προτάσεις με και, ή, αν και για κάθε.</p>
+
+<p>Μια ρήτρα συμβολαίου περιέχει μια <strong>λογική πρόταση</strong> (proposition), δηλαδή μια δήλωση που μπορεί να αποδειχθεί. Χτίζεις μεγάλες από μικρές.</p>
+
+<table>
+<tr><th>Θέλεις να πεις</th><th>Γράφεις</th></tr>
+<tr><td>Α και Β</td><td><code>A × B</code></td></tr>
+<tr><td>Α ή Β</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Αν Α, τότε Β</td><td><code>A → B</code></td></tr>
+<tr><td>Το Α είναι ψευδές</td><td><code>¬ A</code></td></tr>
+<tr><td>Για κάθε αριθμό <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Υπάρχει ένας αριθμός <code>i</code> με …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>Το «για κάθε» μοιάζει με συνάρτηση που παίρνει ένα <code>i</code>. Αυτό δεν είναι τυχαίο. Μια απόδειξη του «για κάθε <code>i</code>, ισχύει αυτό» είναι πράγματι συνάρτηση: δώσε της οποιοδήποτε <code>i</code>, και σου δίνει την απόδειξη για εκείνο το <code>i</code>. Με τον ίδιο τρόπο, μια απόδειξη του «Α και Β» είναι ένα ζεύγος αποδείξεων.</p>
+
+<h2>Διάβασε αυτό αργά</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Κομμάτι</th><th>Σημασία</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Αν το αποτέλεσμα είναι <code>None</code>, τότε</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>για κάθε θέση <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>το στοιχείο στη θέση <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>δεν είναι <code>key</code></td></tr>
+</table>
+
+<p>Κι αν το <code>i</code> είναι πέρα από το τέλος της λίστας; Εκεί η <code>item_at</code> δίνει <code>None</code>, και το <code>None</code> δεν είναι <code>Some key</code>, οπότε η πρόταση εξακολουθεί να ισχύει.</p>
+
+<h2>Μια παγίδα στα μοτίβα</h2>
+
+<p>Μερικές φορές θέλεις να κοιτάξεις τη μορφή ενός αποτελέσματος. Το <code>elim</code> το κάνει αυτό, όπως το <code>match</code> στη Rattle. Πρόσεχε με τα ονόματα:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Μοιάζει με «το αποτέλεσμα είναι <code>Some</code> της σταθεράς μου <code>LIMIT</code>». Αλλά ένα απλό όνομα σε ένα μοτίβο είναι μια <strong>νέα μεταβλητή</strong>, οπότε αυτό δέχεται <em>οποιοδήποτε</em> <code>Some</code>. Δεν βγαίνει καμία προειδοποίηση. Γράψε την ισότητα αντ’ αυτού. (Το <code>types.</code> είναι ο τρόπος με τον οποίο ένα συμβόλαιο ονομάζει τους τύπους και τις σταθερές από τον κώδικά σου, όπως το <code>specs.</code> είναι για τους δικούς σου ορισμούς.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Άσκηση: Μετάφρασε σε AnTT</h2>
+
+<p>Γράψε αυτά ως λογικές προτάσεις. Το <code>xs</code> είναι μια λίστα αριθμών, και το <code>item_at xs i</code> δίνει <code>Some</code> στοιχείο ή <code>None</code>.</p>
+
+<ol>
+<li>Το <code>a</code> είναι μικρότερο από το 10, ή το <code>b</code> είναι 0.</li>
+<li>Αν το <code>n</code> είναι πάνω από το 5, τότε το <code>m</code> είναι τουλάχιστον <code>n</code>.</li>
+<li>Κάθε στοιχείο στο <code>xs</code> είναι μικρότερο από το 100.</li>
+</ol>
+
+<hint>
+<p>Για το τρίτο, ξεκίνα με «για κάθε θέση <code>i</code> και κάθε τιμή <code>v</code>: αν το στοιχείο στη θέση <code>i</code> είναι <code>v</code>, τότε …».</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Πότε είναι αληθής η πρόταση <code>n &lt; 0 → result ≡ 5</code> για έναν φυσικό αριθμό <code>n</code>;</question>
+<right>Πάντα, γιατί το <code>n &lt; 0</code> δεν συμβαίνει ποτέ</right>
+<wrong>Μόνο αν η συνάρτηση επιστρέφει 5</wrong>
+<wrong>Ποτέ, γιατί το <code>n &lt; 0</code> είναι ψευδές</wrong>
+<why>Το «αν Α τότε Β» δεν λέει τίποτα όταν το Α είναι ψευδές. Ένα συμβόλαιο γεμάτο συνθήκες που δεν μπορούν να συμβούν δεν υπόσχεται τίποτα, οπότε έλεγχε ότι οι δικές σου μπορούν να συμβούν.</why>
+</quiz>

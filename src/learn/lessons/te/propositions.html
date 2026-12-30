@@ -1,0 +1,79 @@
+<p class="goal">మరియు, లేదా, అయితే మరియు అన్నింటి కోసం అనే వాటితో వాక్యాలను కలపడం.</p>
+
+<p>ఒప్పందం యొక్క నిబంధన ఒక <strong>తార్కిక వాక్యాన్ని (proposition)</strong> కలిగి ఉంటుంది — అంటే నిరూపించగలిగే ఒక వాక్యం. చిన్న వాటి నుండి నువ్వు పెద్ద వాటిని నిర్మిస్తావు.</p>
+
+<table>
+<tr><th>నువ్వు చెప్పాలనుకునేది</th><th>నువ్వు రాసేది</th></tr>
+<tr><td>A మరియు B</td><td><code>A × B</code></td></tr>
+<tr><td>A లేదా B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>A అయితే, అప్పుడు B</td><td><code>A → B</code></td></tr>
+<tr><td>A అసత్యం</td><td><code>¬ A</code></td></tr>
+<tr><td>ప్రతి సంఖ్య <code>i</code> కోసం, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>… ఉన్న సంఖ్య <code>i</code> ఒకటి ఉంది</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“ప్రతి … కోసం” అనేది <code>i</code> ను తీసుకునే ఫంక్షన్ లాగా కనిపిస్తుంది. అది యాదృచ్ఛికం కాదు. “ప్రతి <code>i</code> కోసం, ఇది నిలబడుతుంది” అనేదాని నిరూపణ నిజంగానే ఒక ఫంక్షన్: దానికి ఏ <code>i</code> అయినా ఇస్తే, ఆ <code>i</code> కోసం నిరూపణను నీకు ఇస్తుంది. అదే విధంగా, “A మరియు B” యొక్క నిరూపణ రెండు నిరూపణల జత.</p>
+
+<h2>దీన్ని నెమ్మదిగా చదువు</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>భాగం</th><th>అర్థం</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>ఫలితం <code>None</code> అయితే, అప్పుడు</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>ప్రతి స్థానం <code>i</code> కోసం</td></tr>
+<tr><td><code>item_at items.now i</code></td><td>స్థానం <code>i</code> వద్ద ఉన్న అంశం</td></tr>
+<tr><td><code>≢ Some key</code></td><td><code>key</code> కాదు</td></tr>
+</table>
+
+<p><code>i</code> జాబితా చివరను దాటి ఉంటే ఏమిటి? అక్కడ <code>item_at</code> అనేది <code>None</code> ఇస్తుంది, <code>None</code> అనేది <code>Some key</code> కాదు, కాబట్టి వాక్యం ఇప్పటికీ నిలబడుతుంది.</p>
+
+<h2>నమూనాలలో ఒక ఉచ్చు</h2>
+
+<p>కొన్నిసార్లు నువ్వు ఫలితం యొక్క ఆకారాన్ని చూడాలనుకుంటావు. Rattle లోని <code>match</code> లాగా, <code>elim</code> ఆ పని చేస్తుంది. పేర్ల విషయంలో జాగ్రత్తగా ఉండు:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>ఇది “ఫలితం నా స్థిరాంకం <code>LIMIT</code> యొక్క <code>Some</code>” లాగా కనిపిస్తుంది. కానీ నమూనాలో సాధారణ పేరు అనేది <strong>కొత్త వేరియబుల్</strong>, కాబట్టి ఇది <em>ఏ</em> <code>Some</code> నైనా ఆమోదిస్తుంది. ఎలాంటి హెచ్చరికా ఉండదు. బదులుగా సమీకరణం రాయి. (నీ స్వంత నిర్వచనాలకు <code>specs.</code> ఎలాగో, నీ కోడ్‌లోని టైప్‌లు మరియు స్థిరాంకాలను ఒప్పందం పేరు పెట్టే విధానం <code>types.</code>.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>అభ్యాసం: AnTT లోకి అనువదించు</h2>
+
+<p>వీటిని తార్కిక వాక్యాలుగా రాయి. <code>xs</code> అనేది సంఖ్యల జాబితా, <code>item_at xs i</code> అనేది <code>Some</code> అంశాన్ని లేదా <code>None</code> ను ఇస్తుంది.</p>
+
+<ol>
+<li><code>a</code> అనేది 10 కంటే తక్కువ, లేదా <code>b</code> అనేది 0.</li>
+<li><code>n</code> అనేది 5 కంటే ఎక్కువైతే, <code>m</code> కనీసం <code>n</code> ఉంటుంది.</li>
+<li><code>xs</code> లోని ప్రతి అంశమూ 100 కంటే తక్కువ.</li>
+</ol>
+
+<hint>
+<p>మూడోదాని కోసం, “ప్రతి స్థానం <code>i</code> మరియు ప్రతి విలువ <code>v</code> కోసం: <code>i</code> వద్ద ఉన్న అంశం <code>v</code> అయితే, అప్పుడు …” తో మొదలుపెట్టు.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>సహజ సంఖ్య <code>n</code> కోసం <code>n &lt; 0 → result ≡ 5</code> అనే వాక్యం ఎప్పుడు నిజమవుతుంది?</question>
+<right>ఎప్పుడూ నిజమే, ఎందుకంటే <code>n &lt; 0</code> ఎప్పటికీ జరగదు</right>
+<wrong>ఫంక్షన్ 5 తిరిగి ఇస్తేనే</wrong>
+<wrong>ఎప్పటికీ కాదు, ఎందుకంటే <code>n &lt; 0</code> అసత్యం</wrong>
+<why>A అసత్యమైనప్పుడు “A అయితే B” ఏమీ చెప్పదు. జరగలేని షరతులతో నిండిన ఒప్పందం ఏమీ వాగ్దానం చేయదు, కాబట్టి నీ షరతులు జరగగలవో లేదో తనిఖీ చేయి.</why>
+</quiz>

@@ -1,0 +1,49 @@
+<p class="goal">nêu được điều Rattle tự động chứng minh về luồng, và điều gì cần thêm công sức.</p>
+
+<p>Luồng cho phép chương trình làm nhiều việc cùng lúc. Đi kèm với chúng là hai lỗi kinh điển:</p>
+
+<ul>
+<li><strong>Tranh chấp dữ liệu (data race)</strong>: hai luồng cùng chạm vào một vùng bộ nhớ tại cùng thời điểm, và ít nhất một luồng ghi dữ liệu. Trong Rattle, một chương trình được xác minh không thể mắc lỗi này. Bạn có được điều đó miễn phí.</li>
+<li><strong>Bế tắc (deadlock)</strong>: hai luồng chờ đợi nhau mãi mãi. Loại này đòi hỏi nhiều công sức hơn.</li>
+</ul>
+
+<h2>Loại trừ bế tắc</h2>
+
+<p>Một <code>Mutex</code> thông thường — tức là một khóa bao quanh một giá trị — không cần chứng minh nhưng có thể gây bế tắc. Một <code>Mutex&lt;T, Leveled&gt;</code> có thể mang một con số gọi là <strong>cấp độ (level)</strong>. Khi đó bạn chứng minh rằng mã của mình luôn lấy khóa từ cấp độ cao hơn xuống cấp độ thấp hơn. Nếu mọi người đều đi xuống dốc, không ai có thể chờ nhau thành một vòng tròn.</p>
+
+<p>Đây là một đoạn trong chương trình kiểm thử nơi hai luồng cùng nhau đếm:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>Và hàm <code>main</code> của nó hứa hẹn kết quả:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Hãy nghĩ xem điều đó có ý nghĩa gì. Dù hai luồng xen kẽ nhau theo bất kỳ thứ tự nào, không một lần đếm nào bị thất lạc, không ai chờ mãi mãi, và chương trình kết thúc với giá trị 200. Không số lượng phép thử nào có thể chứng tỏ điều đó, vì bạn không thể thử mọi thứ tự mà các luồng có thể chạy.</p>
+
+<p>Cái giá phải trả là các chứng minh của nó cần những công cụ nâng cao hơn những gì khóa học này bao quát.</p>
+
+<h2>Điểm khác biệt với Rust</h2>
+
+<p><code>lock()</code> và <code>join()</code> không cần <code>unwrap()</code>. Trong Rust, chúng có thể thất bại vì một luồng khác bị panic. Trong Rattle, một lỗi panic dừng toàn bộ chương trình, nên chẳng còn ai ở lại để nhận báo lỗi nữa.</p>
+
+<quiz>
+<question>Hai luồng đều cần hai khóa A và B. Một luồng lấy A rồi lấy B, luồng kia lấy B rồi lấy A. Điều gì có thể xảy ra?</question>
+<right>Bế tắc (deadlock). Mỗi luồng giữ một khóa và chờ khóa còn lại.</right>
+<wrong>Tranh chấp dữ liệu (data race). Cả hai luồng cùng ghi vào một chỗ cùng lúc.</wrong>
+<wrong>Chẳng có gì xấu cả. Các khóa luôn tự chuyển giao đúng thứ tự.</wrong>
+<why>Khi có cấp độ, chỉ một trong hai thứ tự đi từ cao xuống thấp. Thứ tự còn lại không thể chứng minh được, nên quá trình dựng sẽ từ chối nó.</why>
+</quiz>

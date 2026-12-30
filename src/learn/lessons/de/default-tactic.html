@@ -1,0 +1,36 @@
+<p class="goal">eine Standardtaktik festlegen, sodass einfache Ziele keinen Beweistext brauchen.</p>
+
+<p>Du willst nicht für jede Funktion einen Beweis wie den letzten schreiben. Diese eine Zeile in <code>proofs/Lib.antt</code> bittet eine Taktik, jedes Ziel zu versuchen, das du nicht beantwortet hast:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Für viele Crates <strong>ist das die gesamte Beweisdatei.</strong> Setze sie in jedes neue Crate.</p>
+
+<h2>Ihr mehr beibringen</h2>
+
+<p><code>auto</code> kennt sich mit ganzen Zahlen, Listenlängen und Bits aus. Es kennt nicht jede Tatsache. Wenn es eine weitere braucht, nimm die Zeile oben heraus und schreibe stattdessen eine eigene Sammlung:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Diese Sammlung enthält außerdem <code>append-nil</code> („eine Liste an die leere Liste gehängt ist dieselbe Liste“) und <code>append_assoc</code> („wenn du drei Listen aneinanderhängst, spielt es keine Rolle, welche zwei du zuerst verbindest“). Jeder Name in der Sammlung muss zuerst importiert werden, auch <code>auto</code>. Eine vollständige Datei siehst du im <a href="#capstone-proof">Abschlussprojekt</a>, wo du genau diese beiden brauchst.</p>
+
+<p>Es gibt auch fertige größere Sammlungen. Zum Beispiel hilft <code>with_elements</code> bei Positionen in Listen und <code>with_powers</code> bei Bitverschiebungen wie <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Was sie nicht kann</h2>
+
+<ul>
+<li>Sie <strong>erfindet</strong> nichts. Schleifen brauchen eine Tatsache von dir – das ist das Thema von <a href="#why-invariants">Abschnitt 8</a>.</li>
+<li>Sie macht keine <strong>Induktion</strong>, also das Argument für Listen beliebiger Länge. Diese kleinen Beweise schreibst du selbst, wie du in <a href="#induction">Abschnitt 8</a> sehen wirst. Eine kleine bewiesene Tatsache, die beim Beweisen anderer hilft, heißt <strong>Lemma</strong>.</li>
+</ul>
+
+<quiz>
+<question>Dein Crate nutzt die Standardtaktik, und ein Ziel bleibt noch offen. Was ist der beste erste Schritt?</question>
+<wrong>Entferne die Standardtaktik und schreibe alle Beweise von Hand, um zu sehen, welcher schwer ist.</wrong>
+<right>Lies dieses Ziel und frage dich, ob es aus den Fakten folgt, die mit ihm ausgegeben werden.</right>
+<wrong>Gib der Taktik mehr Zeit, denn am Ende kommt sie schon darauf.</wrong>
+<why>Die geschlossenen Ziele bleiben geschlossen. Arbeite an dem einen, das übrig ist. Oft fehlt eine Tatsache, oder der Code hat wirklich einen Fehler.</why>
+</quiz>

@@ -1,0 +1,61 @@
+<p class="goal">Panikleyebilen bir fonksiyonu <code>None</code> döndüren bir fonksiyona dönüştür.</p>
+
+<p>Bir şeyler yazma zamanı. Bunu <a href="https://play.rust-lang.org">Rust Playground</a> üzerinde yapabilirsin.</p>
+
+<exercise>
+<h2>Alıştırma: Asla paniklemeyen bir toplam</h2>
+
+<p>Bu fonksiyon sent cinsinden tutarları toplar. Büyük tutarlarda Rust lehçesinde panikler, çünkü toplam bir <code>u32</code> içine sığmaz.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Onu <code>Option&lt;u32&gt;</code> döndürecek şekilde değiştir: sığıyorsa toplamı, sığmıyorsa <code>None</code> döndürsün.</p>
+
+<hint>
+<p>Rust’ta tam sayıların <code>checked_add</code> adlı bir metodu vardır. <code>a.checked_add(b)</code>, toplam sığıyorsa <code>Some(a + b)</code>, sığmıyorsa <code>None</code> verir. Ayrıca <code>?</code> işareti bir <code>Option</code> üzerinde de çalışır.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>Başlık artık gerçeği söylüyor: bir toplam olmayabilir. Ama sayının <em>ne</em> olduğunu hâlâ söylemiyor. Her zaman <code>None</code> döndüren bir sürüm de aynı başlığa sahip olur. Sonucun ne anlama geldiğini söylemek bir sözleşmenin işidir.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> başlığı ne söz verir?</question>
+<wrong>Sonucun tutarların toplamı olduğuna</wrong>
+<wrong>Yalnızca toplam fazla büyük olduğunda <code>None</code> döndürdüğüne</wrong>
+<right>Yalnızca içeri giren ve dışarı çıkan değerlerin türlerine</right>
+<why>Bir tür, ne <em>tür</em> bir değer aldığını söyler. Bir sözleşme ise <em>hangi</em> değeri aldığını söyler.</why>
+</quiz>

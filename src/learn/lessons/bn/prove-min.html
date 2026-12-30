@@ -1,0 +1,54 @@
+<p class="goal">একটি সম্পূর্ণ ক্রেটের জন্য কোড, স্পেক এবং প্রমাণ একত্র করা।</p>
+
+<p>একটি সম্পূর্ণ যাচাইকৃত ক্রেটের জন্য প্রয়োজনীয় সব অংশ এখন আপনার হাতে আছে। <a href="#first-spec">অধ্যায় ৫</a>-এ আপনি <code>min</code>-এর জন্য একটি স্পেক, একটি চুক্তি এবং একটি বডি লিখেছিলেন।</p>
+
+<exercise>
+<h2>অনুশীলন: বাকি ফাইলগুলো লিখুন</h2>
+
+<p>ক্রেটটির নাম <code>least</code>। এর Bazel ফাইল এবং প্রমাণ ফাইলটি লিখুন। প্রমাণটি দুটি উপায়ে করুন: একবার ডিফল্ট কৌশল দিয়ে, আর একবার <code>max</code>-এর প্রমাণের মতো হাতে লিখে।</p>
+
+<hint>
+<p>হাতে লেখা প্রমাণের জন্য <a href="#goals-and-answers">লক্ষ্য, তথ্য ও উত্তর</a> পাঠের <code>max</code>-এর প্রমাণটি থেকে শুরু করুন। কোন কোন নাম বদলাতে হবে?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>ডিফল্ট কৌশল ব্যবহার করলে প্রমাণ ফাইলটি মাত্র এক লাইনের:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>হাতে লিখতে গেলে ক্রেটের নাম এবং ফাংশনের নাম বদলান। বাকিটা <code>max</code>-এর মতোই থাকবে:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>এবার এটি ভাঙুন</h2>
+
+<p>আপনার মেশিনে Rattle ইনস্টল করা থাকলে এটিও করে দেখুন। বডিটি বদলে <code>if x &lt; y { y } else { x }</code> করুন এবং আবার <code>.dev</code> চালান। <code>returns</code> লক্ষ্যটি খোলা থেকে যাওয়ার কথা, কারণ কোডটি এখন বড় সংখ্যাটি দিচ্ছে।</p>
+
+<p><strong>আপনি যে প্রতিটি প্রমাণ লেখেন তার সঙ্গেই এটি করুন।</strong> কোড ভুল হলে প্রমাণ ব্যর্থ হতে দেখলেই আপনি বুঝতে পারেন যে প্রমাণটির সত্যিই কোনো অর্থ আছে।</p>
+
+<quiz>
+<question>আপনি <code>min</code>-এর দুটি শাখা অদলবদল করে দিলেন, তবু ক্রেটটি বিল্ড হচ্ছে। এর থেকে আপনি কী বুঝবেন?</question>
+<wrong>কৌশলটি এতই বুদ্ধিমান যে দুটি সংস্করণই প্রমাণ করে ফেলে।</wrong>
+<right>চুক্তিটি বড্ড দুর্বল, অথবা আপনি যা ভাবছেন তা নয়।</right>
+<wrong>কিছুই না, কারণ <code>min</code> তার দুটি ইনপুটের ক্ষেত্রে প্রতিসম।</wrong>
+<why>যে চুক্তি সঠিক ও ভুল উভয় কোডকেই গ্রহণ করে, সেটি আপনার চাওয়া কথাটি বলছে না।</why>
+</quiz>

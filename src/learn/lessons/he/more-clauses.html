@@ -1,0 +1,63 @@
+<p class="goal">לקרוא סעיפים בעלי שם, תנאי פאניקה ופרמטרי רוח (ghost).</p>
+
+<p>אתה כבר מכיר את הסעיפים העיקריים. אלה שכאן הופכים חוזים לקלים יותר לקריאה ולהוכחה. כולם לקוחים מ<a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">חבילת בדיקה אחת</a>.</p>
+
+<h2>תן לסעיפים שם</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> ו-<code>ordered</code> הם פשוט שמות. אפשר שיהיו כמה סעיפים, וכולם חייבים להתקיים. בהוכחה תוכל אחר כך לבקש עובדה לפי שמה. <code>result.0</code> ו-<code>result.1</code> הם שני החלקים של הזוג.</p>
+
+<h2>אמור מתי היא רשאית להיכנס לפאניקה, ומתי היא מסתיימת</h2>
+
+<p><code>#[total]</code> פירושו ״היא תמיד מסתיימת ולעולם אינה נכנסת לפאניקה״. לפעמים זה נכון רק עבור חלק מהקלטים. <code>total_if</code> אומר מתי היא בטוח מסתיימת. <code>panics_only_if</code> אומר מתי מותר לה להיכנס לפאניקה:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> בטוח מסתיימת אם <code>forever</code> הוא false. הסימן <code>⊥</code> פירושו ״לעולם אינו נכון״, לכן היא לעולם אינה נכנסת לפאניקה. <code>checked</code> יכולה להיכנס לפאניקה רק עבור 0.</p>
+
+<h2>פרמטרי רוח (ghost)</h2>
+
+<p><strong>רוח (ghost)</strong> הוא ערך שקיים רק בהוכחות. לתוכנית שרצה אין אותו.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>״בחר כל מספר <code>limit</code>. אם הערך שלך קטן ממנו, גם התוצאה קטנה ממנו.״ הקורא בוחר את <code>limit</code> בתוך ההוכחה שלו, והתוכנית לעולם אינה משלמת על כך.</p>
+
+<quiz>
+<question>מה אפשר לומר על הקריאה <code>checked(5)</code>?</question>
+<right>היא אינה נכנסת לפאניקה.</right>
+<wrong>היא עלולה להיכנס לפאניקה, כי בפונקציה יש <code>assert!</code>.</wrong>
+<wrong>היא מחזירה 5.</wrong>
+<why>היא נכנסת לפאניקה רק אם <code>n</code> הוא 0. אבל הסתכל שוב: אין שם <code>ensures</code>, לכן הקורא גם לא יודע מה התוצאה, אף על פי שהגוף בבירור מחזיר 4.</why>
+</quiz>

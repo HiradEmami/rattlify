@@ -1,0 +1,36 @@
+<p class="goal">Kolay hedeflerin kanıt metni gerektirmemesi için bir varsayılan taktik ayarla.</p>
+
+<p>Her fonksiyon için bir önceki gibi bir kanıt yazmak istemezsin. <code>proofs/Lib.antt</code> içindeki bu tek satır, cevaplamadığın her hedefi bir taktiğin denemesini ister:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Birçok sandık için <strong>bütün kanıt dosyası bundan ibarettir.</strong> Onu her yeni sandığa koy.</p>
+
+<h2>Ona daha fazlasını öğret</h2>
+
+<p><code>auto</code> tam sayıları, liste uzunluklarını ve bitleri bilir. Her olguyu bilmez. Başka bir olguya ihtiyaç duyduğunda yukarıdaki satırı çıkar ve yerine kendi kümeni yaz:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Bu kümede ayrıca “boş listeyle birleştirilen bir liste aynı listedir” diyen <code>append-nil</code> ve “üç listeyi birleştirirken önce hangi ikisini birleştirdiğin fark etmez” diyen <code>append_assoc</code> vardır. Kümedeki her ad, <code>auto</code> da dâhil olmak üzere, önce içe aktarılmalıdır. Tam bir dosyayı tam olarak bu ikisine ihtiyaç duyacağın <a href="#capstone-proof">bitirme projesinde</a> görebilirsin.</p>
+
+<p>Hazır daha büyük kümeler de vardır. Örneğin, <code>with_elements</code> listelerdeki konumlarda, <code>with_powers</code> ise <code>1 &lt;&lt; k</code> gibi kaydırmalarda yardımcı olur.</p>
+
+<h2>Neleri yapamaz</h2>
+
+<ul>
+<li>Hiçbir şey <strong>icat etmez</strong>. Döngüler senden bir olgu ister; bu <a href="#why-invariants">8. bölümün</a> konusudur.</li>
+<li><strong>Tümevarım</strong> yapmaz; bu herhangi bir uzunluktaki listeler için yapılan çıkarımdır. O küçük kanıtları kendin yazarsın, bunu <a href="#induction">8. bölümde</a> göreceksin. Başkalarını kanıtlamaya yardımcı olan küçük bir kanıtlanmış olguya <strong>yardımcı teorem</strong> denir.</li>
+</ul>
+
+<quiz>
+<question>Sandığında varsayılan taktik var ve bir hedef hâlâ açık. En iyi ilk adım nedir?</question>
+<wrong>Hangisinin zor olduğunu görmek için varsayılan taktiği kaldırıp tüm kanıtları elle yazmak.</wrong>
+<right>O hedefi okuyup yanında yazdırılan olgulardan çıkıp çıkmadığını sormak.</right>
+<wrong>Taktiğe daha fazla süre vermek, çünkü sonunda oraya ulaşacaktır.</wrong>
+<why>Kapanan hedefler kapalı kalır. Geriye kalan üzerinde çalış. Çoğu zaman bir olgu eksiktir ya da kodda gerçekten bir hata vardır.</why>
+</quiz>

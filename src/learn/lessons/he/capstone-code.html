@@ -1,0 +1,77 @@
+<p class="goal">לכתוב את החצי הראשון של החבילה (crate).</p>
+
+<h2>תיאור החבילה</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>היא זקוקה לספרייה הסטנדרטית, כי <code>small</code> בונה <code>Vec</code>.</p>
+
+<h2>הקוד עם החוזים שלו</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>שתי שורות למעלה הן חדשות:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> אומר שהחבילה הזו מיועדת רק ל-Linux של 64 ביט. בלעדיה, כל הוכחה צריכה לעבוד גם במחשבים שבהם ל-<code>usize</code> יש 32 ביט.</li>
+<li><code>ghost { from … use … };</code> מייבא שם עבור החוזים בקובץ הזה. הספרייה קוראת לו <code>get_elem?</code>, וכאן הוא מקבל את השם הידידותי יותר <code>item_at</code>.</li>
+</ul>
+
+<h2>המפרט</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>מעל ההגדרה הזו, הקובץ צריך את הייבואים שלו. במדריך יש בלוק ארוך אחד שעובד לכל קובץ, ותוכל להדביק אותו כפי שהוא.</p>
+
+<aside class="note">
+<p class="lead">השווה בין השניים</p>
+<p>הקוד יוצר <code>Vec</code> ריק, עובר על הרשימה ודוחף איברים. המפרט אומר מה התוצאה <em>היא</em>, בשתי שורות. מי שרוצה להשתמש ב-<code>small</code> קורא רק את המפרט.</p>
+</aside>
+
+<quiz>
+<question>למה <code>small</code> מבטיחה <code>result ≡ specs.below …</code>, ולא רק ״כל איבר בתוצאה קטן מהגבול״?</question>
+<wrong>אי אפשר לכתוב את ההבטחה החלשה יותר ב-AnTT.</wrong>
+<wrong>זה קצר יותר.</wrong>
+<right>רשימה ריקה הייתה עומדת בהבטחה החלשה יותר.</right>
+<why>חשוב תמיד על הקוד העצלן ביותר. עם המשוואה, אי אפשר שמשהו יחסר, יתווסף או יצא מהסדר.</why>
+</quiz>

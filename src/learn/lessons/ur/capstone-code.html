@@ -1,0 +1,77 @@
+<p class="goal">کریٹ کا پہلا نصف لکھنا۔</p>
+
+<h2>کریٹ کی تفصیل</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>اسے معیاری لائبریری کی ضرورت ہے، کیونکہ <code>small</code> ایک <code>Vec</code> بناتا ہے۔</p>
+
+<h2>کوڈ اپنے معاہدوں کے ساتھ</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>اوپر کی دو سطریں نئی ہیں:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> بتاتا ہے کہ یہ کریٹ صرف 64 بٹ Linux کے لیے ہے۔ اس کے بغیر ہر ثبوت کو ایسے کمپیوٹروں کے لیے بھی کام کرنا ہوگا جہاں <code>usize</code> میں 32 بٹ ہوں۔</li>
+<li><code>ghost { from … use … };</code> اس فائل کے معاہدوں کے لیے ایک نام امپورٹ کرتا ہے۔ لائبریری اسے <code>get_elem?</code> کہتی ہے، اور یہاں اسے زیادہ آسان نام <code>item_at</code> مل گیا ہے۔</li>
+</ul>
+
+<h2>تخصیص</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>اس تعریف سے اوپر فائل کو اپنے امپورٹس چاہئیں۔ رہنما میں ایک طویل بلاک ہے جو ہر فائل کے لیے کام کرتا ہے، اور آپ اسے جوں کا توں چسپاں کر سکتے ہیں۔</p>
+
+<aside class="note">
+<p class="lead">دونوں کا موازنہ کریں</p>
+<p>کوڈ ایک خالی <code>Vec</code> بناتا ہے، فہرست میں گھومتا ہے اور عناصر ڈالتا جاتا ہے۔ تخصیص دو سطروں میں بتا دیتی ہے کہ نتیجہ <em>کیا ہے</em>۔ جو کوئی <code>small</code> استعمال کرنا چاہے وہ صرف تخصیص پڑھتا ہے۔</p>
+</aside>
+
+<quiz>
+<question><code>small</code> یہ وعدہ کیوں کرتا ہے کہ <code>result ≡ specs.below …</code>، بجائے صرف یہ کہنے کے کہ «نتیجے کا ہر عنصر حد سے کم ہے»؟</question>
+<wrong>کمزور وعدہ AnTT میں نہیں لکھا جا سکتا۔</wrong>
+<wrong>یہ زیادہ مختصر ہے۔</wrong>
+<right>خالی فہرست بھی کمزور وعدے پر پوری اتر جاتی۔</right>
+<why>ہمیشہ سست ترین کوڈ کے بارے میں سوچیں۔ مساوات کے ساتھ نہ کچھ غائب ہو سکتا ہے، نہ فالتو جڑ سکتا ہے اور نہ ترتیب بگڑ سکتی ہے۔</why>
+</quiz>

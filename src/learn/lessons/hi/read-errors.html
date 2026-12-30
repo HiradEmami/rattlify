@@ -1,0 +1,65 @@
+<p class="goal">त्रुटि की पहली पंक्तियों से उसका कारण पहचानें।</p>
+
+<p>आपको कई त्रुटियाँ दिखेंगी। हर किसी को दिखती हैं। अच्छी खबर यह है कि एक बार जब आप उनका रूप समझ जाते हैं, तो Rattle की त्रुटियाँ मददगार लगती हैं।</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>इसे इस क्रम में पढ़ें:</p>
+
+<ol>
+<li><strong>पहली पंक्ति</strong> बताती है कि क्या गलत है।</li>
+<li><strong>तीर</strong> बताता है कि कहाँ: फ़ाइल, पंक्ति, कॉलम।</li>
+<li><strong>नोट (note)</strong> दूसरी महत्वपूर्ण जगह दिखाता है। यह फ़ंक्शन अपना ही एक वेरिएबल उधार दे रहा है, जो फ़ंक्शन समाप्त होने पर गायब हो जाता है।</li>
+</ol>
+
+<h2>दो त्रुटियाँ जो नए उपयोगकर्ताओं को मिलती हैं</h2>
+
+<p>यह एक <code>.rs</code> फ़ाइल में अनुबंध लिखने से आती है:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>और यह गणित की तरह तुलनाओं को श्रृंखला में जोड़ने से आती है:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>दोनों बताती हैं कि क्या करना है, या लगभग वैसा ही। कुछ भी बदलने से पहले <strong>हमेशा पहला वाक्य अंत तक पढ़ें</strong>।</p>
+
+<h2>प्रमाण की ओर से आने वाली त्रुटियाँ</h2>
+
+<p>अनुबंधों और प्रमाणों की त्रुटियाँ AnTT से आती हैं, और वे अलग दिखती हैं। कुछ संकेत:</p>
+
+<ul>
+<li>पहले <strong><code>Parse</code></strong> त्रुटि ठीक करें। यह उस फ़ाइल की अन्य सभी त्रुटियों को छिपा देती है।</li>
+<li><strong><code>Scope</code></strong> का अर्थ है कि कोई नाम ज्ञात नहीं है। लगभग सभी मामलों में कोई इम्पोर्ट छूटा होता है।</li>
+<li><strong><code>unsolved ?k</code></strong> का अर्थ है कि AnTT कुछ अनुमान नहीं लगा सका। उसे स्पष्ट रूप से लिख दें।</li>
+</ul>
+
+<quiz>
+<question>आपकी फ़ाइल में एक <code>Parse</code> त्रुटि है और आपको अन्य त्रुटियों की भी अपेक्षा थी। आप क्या करते हैं?</question>
+<wrong>पहले दूसरी त्रुटियाँ ठीक करें, क्योंकि वे अधिक महत्वपूर्ण हैं।</wrong>
+<right><code>Parse</code> त्रुटि ठीक करें और फिर से बिल्ड करें।</right>
+<wrong>फ़ाइल को हटा दें।</wrong>
+<why>AnTT उससे आगे पढ़ नहीं सकता, इसलिए दूसरी त्रुटियाँ उसके बाद ही दिखाई देती हैं।</why>
+</quiz>

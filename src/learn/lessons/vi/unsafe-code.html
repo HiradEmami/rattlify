@@ -1,0 +1,39 @@
+<p class="goal">nhận biết khi nào bạn rời khỏi phần dễ của Rattle.</p>
+
+<p>Đôi khi mã nguồn cần đến một <strong>con trỏ thô</strong>, tức là một địa chỉ bộ nhớ trần trụi. Trình biên dịch không thể theo dõi chúng, nên trong Rust bạn đánh dấu đoạn mã là <code>unsafe</code> và hứa sẽ cẩn thận.</p>
+
+<p>Trong Rattle, mã <code>unsafe</code> cũng phải được <em>chứng minh</em> là an toàn. Chương trình nhỏ này ghi qua một con trỏ và đọc lại qua con trỏ khác:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Chứng minh được thực hiện <strong>thủ công</strong>, theo phong cách gọi là <em>logic tách biệt (separation logic)</em>. Ký hiệu chính của nó là <code>∗</code>, mang nghĩa “và đây là những mảnh bộ nhớ tách biệt nhau”. Chứng minh đi qua đoạn mã từng bước một và theo dõi mảnh nào thuộc về ai. Với chương trình nhỏ ở trên thôi đã tốn tới 14 bước.</p>
+
+<p>Đó là khối lượng công việc nhiều hơn hẳn mọi thứ trong khóa học này từ trước tới giờ. Hiện tại, một số đoạn mã an toàn cũng cần chứng minh thủ công, chẳng hạn chờ một luồng trong một hàm bắt buộc phải kết thúc.</p>
+
+<h2>Nên làm gì</h2>
+
+<ul>
+<li>Tránh con trỏ thô nếu bạn có thể. Chỉ số vị trí trong danh sách, hoặc tách một lát cắt (slice) làm đôi, thường là đã đủ.</li>
+<li>Nếu bạn cần chúng, hãy đặt chúng gọn vào một crate nhỏ với hợp đồng rõ ràng, rồi gọi dùng từ mọi nơi khác.</li>
+<li>Khi bạn đã sẵn sàng, hãy đọc <a href="repo:rattle/docs/BY_HAND.md">A proof by hand</a>.</li>
+</ul>
+
+<quiz>
+<question><code>unsafe</code> có nghĩa là gì trong một chương trình Rattle được xác minh?</question>
+<wrong>Quá trình dựng bỏ qua phần này, nên không ai kiểm tra nó cả. Bạn nên thử nghiệm nó thật kỹ.</wrong>
+<wrong>Phần này có thể sập, và phần còn lại của chương trình được bảo vệ khỏi nó.</wrong>
+<right>Các quy tắc thông thường của trình biên dịch không đủ ở đây, nên nó cần chứng minh an toàn của riêng mình.</right>
+<why>Trong Rust, trình biên dịch tin tưởng bạn ở phần <code>unsafe</code>. Trong Rattle, phần đó cũng cần một chứng minh. Vì vậy <code>unsafe</code> chỉ thay đổi cách tính an toàn được chứng tỏ mà thôi.</why>
+</quiz>

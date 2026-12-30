@@ -1,0 +1,64 @@
+<p class="goal">göründüğünden daha az şey söyleyen bir sözleşmeyi yakala.</p>
+
+<p>Bunların hepsi gerçektir. Rattle her birini <strong>hiç uyarı vermeden</strong> kabul eder.</p>
+
+<h2>1. Her şeyle eşleşen ad</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Bununla “sonuç, <code>LIMIT</code> sabitinin <code>Some</code> hâlidir” denmek istenmişti. Ama bir örüntüdeki <code>LIMIT</code> yeni bir değişkendir; dolayısıyla herhangi bir <code>Some</code> geçer. Bunun yerine <code>result ≡ Some types.LIMIT</code> yaz.</p>
+
+<h2>2. Sıfırda duran çıkarma</h2>
+
+<p><code>result ≡ a - b</code>, <code>b</code> daha büyük olduğunda <code>0</code> sözü verir. Bkz. <a href="#values-in-clauses">Rattle değerleri sözleşmede nasıl görünür</a>.</p>
+
+<h2>3. Sıfıra bölme</h2>
+
+<p>Bir sözleşmede <code>n / 0</code> değeri <code>0</code> olur. Dolayısıyla boş bir listenin ortalaması hakkındaki bir ifade, kastetmediğin bir biçimde “doğru” çıkabilir.</p>
+
+<h2>4. Çift kısa çizgi</h2>
+
+<p><code>--</code> AnTT’de bir yorum başlatır. O satırda ondan sonraki her şey yok olur.</p>
+
+<h2>5. Bir sözleşmenin içine bakamadığı değerler</h2>
+
+<p>Rust’ta elinde yalnızca düz bir <code>&amp;</code> varken bile içeriği değişebilen birkaç tür vardır. <code>Cell</code> ve <code>RefCell</code> bunlardan ikisidir. Bir değerin etrafındaki kilit olan <code>Mutex</code> de bir diğeridir. Bir sözleşme bunların hiçbirinin içine bakamaz. İçeride ne olursa olsun ikisi birbirine eşit görünür. Dolayısıyla <code>result ≡ a</code> içerikleri hakkında hiçbir şey kanıtlamaz. (Bir <code>Box&lt;T&gt;</code> sorunsuzdur. Sözleşme onun içindeki <code>T</code> değerini görür.)</p>
+
+<h2>6. İmkânsız bir şart</h2>
+
+<p>Kimse bir <code>requires</code> maddesini karşılayamıyorsa fonksiyonun içinde her şey doğrudur.</p>
+
+<h2>Kendini nasıl korursun</h2>
+
+<ul>
+<li>Her madde için en tembel kodun ne yapabileceğini sesli söyle. (<a href="#weak-contracts">Bunu biliyorsun.</a>)</li>
+<li>Gövdeyi bilerek boz ve derlemenin başarısız olduğunu gör.</li>
+<li><code>specs</code> klasörünü başka birine okut. Kısadır ve amacı da budur.</li>
+</ul>
+
+<exercise>
+<h2>Alıştırma: Sorunu bul</h2>
+
+<p>Parayı insanlar arasında paylaştıran bir fonksiyon için yazılmış bu sözleşmede ne yanlış?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p><code>people = 0</code> için sözleşme sonucun <code>0</code> olduğunu söyler, çünkü AnTT’de sıfıra bölmek 0 verir. Paylaşılacak kimse yokken çağıran kişi her şey yolundaymış gibi 0 alır ve paranın hesabı kaybolur.</p>
+
+<p>Ayrıca kalan sessizce kaybolur: 10’u 3 kişiye böldüğünde herkese 3 düşer ve 1 kalır. Daha iyi bir sözleşmede <code>requires { 0 &lt; people }</code> bulunur ve kalan da geri döndürülür.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Rattle bunlardan hangisi hakkında seni uyarır?</question>
+<wrong>Bir örüntüde bir sabitin adı</wrong>
+<wrong>Çok zayıf bir sözleşme</wrong>
+<right>Bunların hiçbiri, çünkü sessiz kalır</right>
+<why>Rattle bir örüntüdeki sabit adını da çok zayıf bir sözleşmeyi de hiç uyarı vermeden kabul eder. Denetim listesi bu yüzden önemlidir.</why>
+</quiz>

@@ -1,0 +1,75 @@
+<p class="goal"><code>specs/</code> میں ایک تعریف بنا سکیں اور اسے معاہدے میں استعمال کر سکیں۔</p>
+
+<p>واپس <code>max</code> پر آتے ہیں۔ یہاں اس کی تخصیص دوبارہ ہے، ان امپورٹ سطروں کے ساتھ جو ہم نے پہلے چھوڑ دی تھیں:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>امپورٹس</h2>
+
+<p>ایک <code>.antt</code> فائل بالکل خالی شروع ہوتی ہے۔ <strong>یہاں تک کہ <code>ℕ</code> کو بھی امپورٹ کرنا پڑتا ہے۔</strong> سطر <code>from A use b, c</code> لائبریری <code>A</code> سے <code>b</code> اور <code>c</code> لے آتی ہے۔</p>
+
+<p><code>.rt</code> فائل میں معاہدہ مختلف ہوتا ہے۔ اسے عام ترین نام خود بخود مل جاتے ہیں، جیسے <code>ℕ</code>، <code>≡</code>، <code>length</code>، <code>ltb</code> اور <code>cond</code>۔ دیگر ناموں، جیسے <code>item_at</code>، کے لیے <code>.rt</code> فائل کے اوپر <code>ghost { from … use … };</code> کی سطر درکار ہوتی ہے۔ آپ ایسی ایک سطر <a href="#capstone-code">آخری پروجیکٹ</a> میں دیکھیں گے۔</p>
+
+<p>بھولا ہوا امپورٹ سب سے عام خرابی ہے، اور اضافی امپورٹ کوئی نقصان نہیں پہنچاتا۔ چنانچہ بہت سے لوگ امپورٹس کا ایک بڑا بلاک رکھ لیتے ہیں اور ہر فائل میں پیسٹ کر دیتے ہیں۔ ریپوزٹری میں <a href="repo:skills/rattle/SKILL.md">ایسا ایک بلاک</a> موجود ہے۔</p>
+
+<p>آپریٹرز کو بھی ان کے ناموں سے امپورٹ کیا جاتا ہے۔ وہاں <code>◌</code> اس جگہ کی نشاندہی کرتا ہے جہاں اِن پُٹس آتے ہیں، چنانچہ جمع کا نشان <code>◌+◌</code> ہے۔</p>
+
+<h2>cond کے ساتھ انتخاب</h2>
+
+<p><code>cond test a b</code> اگر جانچ درست ہو تو <code>a</code> دیتا ہے، ورنہ <code>b</code>۔ یہ AnTT کا «if» ہے۔ ترتیب کا دھیان رکھیں: <strong>جانچ، پھر، ورنہ</strong>۔</p>
+
+<h2>الفاظ abbrev اور pub</h2>
+
+<ul>
+<li><code>pub</code> نام کو فائل کے باہر دکھائی دینے والا بناتا ہے۔ اس کے بغیر آپ کا معاہدہ اسے استعمال نہیں کر سکتا۔</li>
+<li><code>abbrev</code> ثبوتوں کو تعریف کے اندر جھانکنے کی اجازت دیتا ہے۔ اس کے بغیر <code>larger</code> ایک بند ڈبہ ہوتا: ثبوت بس اتنا جانتے کہ یہ موجود ہے اور کچھ نہیں۔</li>
+</ul>
+
+<p>جو تخصیصات معاہدے استعمال کرتے ہیں ان کا آغاز <code>abbrev pub</code> سے کریں۔</p>
+
+<exercise>
+<h2>مشق: الٹ لکھیں</h2>
+
+<p>تخصیص <code>smaller</code> لکھیں، اور ایک فنکشن <code>min</code> کا معاہدہ اور جسم لکھیں جو دو <code>u8</code> میں سے چھوٹا عدد واپس کرے۔</p>
+
+<hint>
+<p><code>larger</code> کی نقل کریں اور سوچیں کہ جب <code>x</code>، <code>y</code> سے چھوٹا ہو تو آپ کو دونوں میں سے کون سا چاہیے۔</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>آپ اسے <a href="#prove-min">حصہ 6</a> میں ثابت کریں گے۔</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>آپ کے فنکشن کے بارے میں ایک ثبوت اٹک گیا ہے، اور کھلا ہدف اب بھی <code>specs.larger x y</code> کہتا ہے۔ آپ کی تعریف <code>pub larger : …</code> سے شروع ہوتی ہے۔ ممکنہ حل کیا ہے؟</question>
+<right><code>abbrev pub larger</code> لکھیں، تاکہ ثبوت اس کے اندر دیکھ سکیں۔</right>
+<wrong>ثبوت کی فائل کے اوپر <code>larger</code> کو نام سے امپورٹ کریں۔</wrong>
+<wrong><code>pub</code> ہٹا دیں، تاکہ صرف یہی کریٹ اسے استعمال کر سکے۔</wrong>
+<why>سادہ تعریف بند ہوتی ہے۔ <code>abbrev</code> کے ساتھ اوزار <code>larger x y</code> کو اس کے مفہوم سے بدل سکتے ہیں۔</why>
+</quiz>

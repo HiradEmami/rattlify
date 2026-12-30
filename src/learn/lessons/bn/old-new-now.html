@@ -1,0 +1,61 @@
+<p class="goal">একটি চুক্তিতে ধার নেওয়া ডেটার পরিবর্তন বর্ণনা করা।</p>
+
+<p>একটি রেফারেন্স কোনো কিছুর দিকে নির্দেশ করে, আর সেই জিনিসটি বদলাতে পারে। তাই চুক্তিতে বলতে হয় এটি <em>কখন</em> তাকাচ্ছে।</p>
+
+<table>
+<tr><th>প্যারামিটার</th><th>চুক্তিতে</th><th>অর্থ</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>মানটি নিজেই</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>এটি যার দিকে নির্দেশ করছে</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>ফাংশন কল করার সময় এটি যার দিকে নির্দেশ করছিল</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>ধার শেষ হওয়ার সময় সেখানে যা থাকে</td></tr>
+</table>
+
+<p>এখানে এমন একটি ফাংশন রয়েছে যা একটি অ্যারের একটি জায়গা বদলায়:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>“আপনাকে এমন একটি ইনডেক্স দিতে হবে যা এখন তালিকাটি যেমন আছে তার সীমার ভেতরে। এরপর তালিকাটি হবে পুরোনো তালিকা, যার <code>index</code> অবস্থানে <code>value</code> বসানো হয়েছে।”</p>
+
+<h2>যা অপরিবর্তিত থাকে তাও বলুন</h2>
+
+<p>লক্ষ করুন, <code>ensures</code> কী <em>বলেনি</em>। এটি বলেনি “<code>index</code> অবস্থানের উপাদানটি হলো <code>value</code>”। তা সত্য হতো, কিন্তু দুর্বল। তাতে ফাংশনটি বাকি সব উপাদান মুছে ফেলতে পারত।</p>
+
+<p><strong>পুরো</strong> নতুন তালিকাটি কিছুর সমান—এ কথা বলার মাধ্যমে চুক্তিটি যা বদলায়নি সেগুলোকেও আটকে দেয়। এটি একটি ভালো অভ্যাস। কোনো ফাংশন যখন কিছু পরিবর্তন করে, তখন শুধু আপনার মাথায় থাকা অংশটি নয়, পুরো নতুন অবস্থারই বিবরণ দিন।</p>
+
+<exercise>
+<h2>অনুশীলন: ফাঁকটি খুঁজুন</h2>
+
+<p>কেউ এমন একটি ফাংশনের জন্য চুক্তি লিখলেন যা একটি তালিকা খালি করে এবং তাতে কতগুলো উপাদান ছিল তা ফেরত দেয়।</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>তিনি কী ভুলে গেছেন?</p>
+
+<solution>
+<p>তিনি <code>items.new</code> সম্পর্কে কিছুই বলেননি। যে ফাংশন দৈর্ঘ্য ফেরত দেয় কিন্তু তালিকাটি ভরাটই রেখে দেয়, সেটিও উত্তীর্ণ হয়ে যাবে। দ্বিতীয় একটি ধারা এটি ঠিক করে দেয়:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>requires</code>-এর ভেতরে <code>list</code> নামের একটি <code>&amp;mut</code> প্যারামিটারের জন্য আপনি কোনটি ব্যবহার করতে পারেন?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> কলের মুহূর্তটিকে নিয়ে কথা বলে, তাই শুধু <code>old</code>-ই অর্থবহ। <code>new</code> তখনো জানা যায়নি, আর <code>now</code> হলো সাধারণ <code>&amp;</code>-এর জন্য।</why>
+</quiz>

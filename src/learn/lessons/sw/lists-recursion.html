@@ -1,0 +1,82 @@
+<p class="goal">kuandika ubainishaji unaopitia orodha.</p>
+
+<p>Ubainishaji mwingi wa kuvutia unahusu orodha. Katika AnTT, orodha ni mojawapo ya vitu viwili:</p>
+
+<ul>
+<li><code>[]</code>, orodha tupu, au</li>
+<li><code>x ∷ rest</code>, kipengele cha kwanza <code>x</code> kikifuatiwa na sehemu iliyobaki ya orodha.</li>
+</ul>
+
+<p>Kwa hivyo chini ya mstari wake wa kwanza, kitendakazi kwenye orodha kina mistari mingine miwili, mmoja kwa kila hali. Ubainishaji huu unahesabu ni nambari ngapi zilizo juu ya kikomo:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Orodha tupu ina nambari 0 kama hizo. <code>_</code> inamaanisha "sijali kuhusu ingizo hili".</li>
+<li>La sivyo, hesabu 1 ikiwa kipengele cha kwanza kiko juu ya kikomo na 0 ikiwa hakiko, kisha jumlisha hesabu ya sehemu iliyobaki.</li>
+<li>AnTT kwanza hukipa kitendakazi maingizo yake, na baada ya hapo tu ndipo hufanya <code>+</code>. Kwa hivyo mstari wa mwisho unamaanisha <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Ni vilevile kwa <code>++</code>.</li>
+</ul>
+
+<p>Kitendakazi hujiita chenyewe kwenye orodha fupi zaidi. Hili linaitwa <strong>ujirejeaji (recursion)</strong>. Husimama, kwa sababu kila wito una kipengele kimoja pungufu.</p>
+
+<h2>Kifuatilie kwa mkono</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> hufunguka hivi:</p>
+
+<table>
+<tr><th>Hatua</th><th>Thamani</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Zote pamoja</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Kimoja kinachojenga orodha</h2>
+
+<p>Hiki kinahifadhi nambari zilizo chini ya kikomo. <code>++</code> huunganisha orodha mbili.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Kikumbuke hiki. Kinarudi katika <a href="#capstone-brief">mradi wa mwisho</a>.</p>
+
+<exercise>
+<h2>Zoezi: Andika ubainishaji: jumla ya orodha</h2>
+
+<p>Andika <code>sum</code>, inayojumlisha nambari zote za orodha.</p>
+
+<hint>
+<p>Jumla ya orodha tupu ni ipi? Na ukijua jumla ya <code>rest</code>, unapataje jumla ya <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Unaweza kukagua hili kwenye kompyuta iliyo na AnTT pekee. Dokezo mwishoni mwa <a href="#induction">Lema kwa indaksheni</a> linaonyesha jinsi.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rahisi hushinda ya haraka</p>
+<p>Ubainishaji hauendeshwi kamwe, kwa hivyo hauhitaji kuwa wa haraka. Uandike kwa njia iliyo wazi zaidi uwezavyo. Ikiwa ubainishaji ni mwerevu kama msimbo, msomaji hawezi kuukagua, na basi maana yake ilikuwa nini?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> ni nini?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 haiko chini ya 5, kwa hivyo haiongezi chochote. 2 na 4 zinahifadhiwa kwa mpangilio wake.</why>
+</quiz>

@@ -1,0 +1,82 @@
+<p class="goal">فہرست پر چلنے والی تخصیص لکھ سکیں۔</p>
+
+<p>زیادہ تر دلچسپ تخصیصات فہرستوں کے بارے میں ہوتی ہیں۔ AnTT میں فہرست دو میں سے ایک چیز ہوتی ہے:</p>
+
+<ul>
+<li><code>[]</code>، خالی فہرست، یا</li>
+<li><code>x ∷ rest</code>، ایک پہلا عنصر <code>x</code> اور اس کے بعد باقی فہرست۔</li>
+</ul>
+
+<p>چنانچہ پہلی سطر کے نیچے فہرستوں پر کام کرنے والے فنکشن کی دو مزید سطریں ہوتی ہیں، ہر صورت کے لیے ایک۔ یہ تخصیص گنتی ہے کہ کتنے اعداد ایک حد سے زیادہ ہیں:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>خالی فہرست میں ایسے 0 اعداد ہوتے ہیں۔ <code>_</code> کا مطلب ہے «مجھے اس اِن پُٹ کی پروا نہیں»۔</li>
+<li>ورنہ اگر پہلا عنصر حد سے زیادہ ہو تو 1 گنو اور نہ ہو تو 0، اور اس میں باقی فہرست کی گنتی جمع کر دو۔</li>
+<li>AnTT پہلے فنکشن کو اس کے اِن پُٹس دیتا ہے، اور صرف اس کے بعد <code>+</code> کرتا ہے۔ چنانچہ آخری سطر کا مطلب ہے <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>۔ <code>++</code> کے ساتھ بھی یہی معاملہ ہے۔</li>
+</ul>
+
+<p>فنکشن ایک چھوٹی فہرست پر خود کو بلاتا ہے۔ اسے <strong>بازگشت</strong> (recursion) کہتے ہیں۔ یہ رک جاتا ہے، کیونکہ ہر کال میں ایک عنصر کم ہو جاتا ہے۔</p>
+
+<h2>ہاتھ سے اس کا سراغ لگائیں</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> اس طرح کھلتا ہے:</p>
+
+<table>
+<tr><th>مرحلہ</th><th>قدر</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>سب ملا کر</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>ایک تخصیص جو فہرست بناتی ہے</h2>
+
+<p>یہ ان اعداد کو رکھتی ہے جو ایک حد سے کم ہوں۔ <code>++</code> دو فہرستوں کو جوڑتا ہے۔</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>اسے ذہن میں رکھیں۔ یہ <a href="#capstone-brief">آخری پروجیکٹ</a> میں دوبارہ آئے گی۔</p>
+
+<exercise>
+<h2>مشق: تخصیص لکھیں: فہرست کا مجموعہ</h2>
+
+<p><code>sum</code> لکھیں، جو کسی فہرست کے تمام اعداد کو جمع کرتا ہے۔</p>
+
+<hint>
+<p>خالی فہرست کا مجموعہ کیا ہے؟ اور اگر آپ کو <code>rest</code> کا مجموعہ معلوم ہو تو <code>x ∷ rest</code> کا مجموعہ کیسے نکالیں گے؟</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>آپ اسے ایسے کمپیوٹر پر بھی جانچ سکتے ہیں جس پر صرف AnTT ہو۔ <a href="#induction">استقراء کے ذریعے ذیلی قضیے</a> کے آخر میں موجود نوٹ اس کا طریقہ بتاتا ہے۔</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">سادگی رفتار پر بھاری ہے</p>
+<p>تخصیص کبھی نہیں چلتی، اس لیے اسے تیز ہونے کی ضرورت نہیں۔ اسے ممکنہ حد تک سادہ اور واضح انداز میں لکھیں۔ اگر تخصیص بھی کوڈ جتنی ہی پیچیدہ ہو تو قاری اسے جانچ نہیں سکے گا، اور پھر اس کا فائدہ ہی کیا رہا؟</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> کیا ہے؟</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 عدد 5 سے کم نہیں ہے، اس لیے وہ کچھ شامل نہیں کرتا۔ 2 اور 4 اپنی ترتیب میں باقی رہتے ہیں۔</why>
+</quiz>

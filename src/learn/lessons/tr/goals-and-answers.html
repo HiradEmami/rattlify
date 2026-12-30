@@ -1,0 +1,51 @@
+<p class="goal">Bir kanıt dosyasını oku ve her parçanın ne yaptığını söyle.</p>
+
+<p>Bir sandığı derlediğinde derleyici ihtiyaç duyduğu olguların bir listesini çıkarır. Her biri adlı bir <strong>hedeftir</strong>. Her hedefe bir <strong>cevap</strong>, yani bir kanıt verirsin.</p>
+
+<p><code>max</code> fonksiyonunun <code>returns</code> adlı tek bir hedefi vardır: sonuç <code>ensures</code> maddesini karşılamalıdır. İşte resmî kılavuzun gösterdiği hâliyle kanıt dosyası:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Korkutucu görünür. Çoğu her dosyada aynıdır.</p>
+
+<h2>Kopyalayacağın parçalar</h2>
+
+<ul>
+<li>İlk iki satır, tıpkı bunun gibi bir hedefi adıyla cevaplayan her kanıt dosyasını ve değişmezlerin bulunduğu dosyayı açar. Onları kopyala. <code>mod</code> sözcüğünden sonraki ad <code>proofs/Lib.antt</code> içinde <code>proofs</code>, <code>proofs/Invariants.antt</code> içinde küçük i ile <code>invariants</code> olur. Diğer dosyalarda genellikle dosyanın kendi adıdır.</li>
+<li><code>{𝓁}</code> kayıt tutma işidir. Gördüğün yere kopyala.</li>
+<li><code>needs.max-needs</code>, <code>max</code> fonksiyonunun hedefler listesidir. Onu derleyici oluşturdu. <code>Rattle.a.crate.needs</code> içindeki <code>a</code>, sandığın adıdır.</li>
+</ul>
+
+<h2>Üzerinde düşüneceğin parçalar</h2>
+
+<ul>
+<li><code>record { returns = … }</code> bir form doldurmak gibidir. Her hedef için bir alan vardır ve <code>max</code> fonksiyonunun bir alanı vardır.</li>
+<li><code>λ known. …</code> sana kodun o noktasında <strong>bilinen her şeyi</strong> verir. Ona istediğin adı verebilirsin ama <code>known</code> alışkanlıktır.</li>
+<li><code>known.if-x-y.branch</code>, <code>if</code> ifadesinin hangi yoldan gittiğini söyler.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code>, iki kollu bir <code>match</code> gibi her iki yolu da ele alır. <code>inl</code> ilk yolu, <code>inr</code> ikinci yolu temsil eder. <code>way</code> o yolun olguları için seçtiğimiz bir addır. <code>↦</code>, bir <code>match</code> içindeki <code>=&gt;</code> gibi, bir durumla onun kanıtı arasında durur.</li>
+<li><code>grind_qf</code> bir <strong>taktiktir</strong>. Eşitlikleri ve aritmetiği kullanarak kendi başına bir kanıt arar.</li>
+</ul>
+
+<p>Yalın sözlerle: <em>“Sonucun doğru olduğunu göstermek için <code>if</code>’in hangi yoldan gittiğine bak. İlk durumda çöz. İkinci durumda çöz.”</em></p>
+
+<aside class="note">
+<p class="lead">Neden bölelim ki?</p>
+<p>Bir kolda sonuç <code>y</code>, diğerinde <code>x</code> olur. Her durum kolaydır ve taktik bunu yapabilir. Bir sorunu kolay durumlara bölmek, tüm kanıtlama işinin yarısıdır.</p>
+</aside>
+
+<quiz>
+<question>Bir kanıtta <code>known</code> nedir?</question>
+<wrong>Kütüphanenin kanıtladığı tüm teoremler</wrong>
+<wrong>Kanıtladığın fonksiyonun sözleşmesi</wrong>
+<right>Kodun o noktasında geçerli olan olgular</right>
+<why>Örneğin, <code>requires</code> maddesinin söylediklerini, bir <code>if</code>’in hangi yoldan gittiğini ve çağırdığın fonksiyonların neleri söz verdiğini içerir.</why>
+</quiz>

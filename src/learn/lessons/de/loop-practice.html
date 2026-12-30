@@ -1,0 +1,76 @@
+<p class="goal">Invarianten auf Papier ausarbeiten, bevor du irgendein AnTT schreibst.</p>
+
+<p>Der schwierige Teil ist die Idee und nicht die Syntax. Deshalb findet diese Übung in normaler Sprache statt.</p>
+
+<h2>Eine Methode, die funktioniert</h2>
+
+<ol>
+<li>Lass die Schleife auf Papier mit 3 oder 4 Elementen laufen und schreib dir nach jedem Durchlauf die Variablen auf.</li>
+<li>Sag in eigenen Worten, was sie bedeuten: „<code>best</code> ist das größte Element <em>bisher</em>“.</li>
+<li>Prüf nach: Stimmt es vor dem ersten Durchlauf? Stimmt es nach einem weiteren immer noch? Liefert es am Ende das Ergebnis?</li>
+</ol>
+
+<exercise>
+<h2>Übung: Das größte Element</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Finde eine Invariante, die stark genug ist, um zu zeigen, dass jedes Element höchstens so groß wie das Ergebnis ist. Über welche Elemente sollte sie sprechen?</p>
+
+<solution>
+<p>„Jedes Element, das wir <strong>schon gesehen</strong> haben, ist höchstens so groß wie <code>best</code>.“</p>
+
+<ul>
+<li>Vor dem ersten Durchlauf haben wir noch nichts gesehen, also stimmt es.</li>
+<li>Ein Durchlauf schaut sich <code>x</code> an. Danach ist <code>best</code> mindestens so groß wie <code>x</code>, und es wird nie kleiner, also passen auch alle früheren Elemente weiterhin.</li>
+<li>Am Ende haben wir jedes Element gesehen.</li>
+</ul>
+
+<p>Ein häufiger Fehler ist zu sagen: „Jedes Element ist höchstens so groß wie <code>best</code>.“ Das wollen wir zwar am Ende, aber mittendrin stimmt es nicht.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Übung: Halbieren</h2>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Sie zählt, wie viele Binärziffern eine Zahl hat (und gibt für 0 eine 0 zurück). Was ist ein Maß für diese Schleife?</p>
+
+<hint>
+<p>Welche Variable schrumpft in jedem Durchlauf, solange die Bedingung der Schleife gilt?</p>
+</hint>
+
+<solution>
+<p><code>n</code> selbst. Solange <code>n</code> größer als 0 ist, ist die Hälfte davon (abgerundet) kleiner als <code>n</code>. Die Bedingung ist hier wichtig: Für 0 ist die Hälfte 0, und das ist nicht kleiner. Aber dann ist die Schleife vorbei.</p>
+<p>So wie die Funktion dasteht, lehnt Rattle sie ab, und zwar aus einem Grund, der nichts mit dem Maß zu tun hat. Jeder Durchlauf addiert 1 zu <code>count</code>, und nichts sagt, dass die Summe in ein <code>u32</code> passt, also bleibt das Ziel <code>overflow_add-count</code> offen. Mit <code>#[total]</code>, diesem Maß und der Invariante, dass <code>count + n</code> höchstens <code>start</code> ist, gelingt der Build.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Das Ziel <code>loop-i-preserved</code> ist offen, und du bist sicher, dass der Code stimmt. Was kann die Ursache sein?</question>
+<wrong>Das Maß ist falsch, sodass die Schleife vielleicht ewig läuft.</wrong>
+<wrong>Der Taktik ist die Zeit ausgegangen, und ein schnellerer Rechner würde es schaffen.</wrong>
+<right>Die Invariante stimmt zwar, ist aber zu schwach, um sich selbst für den nächsten Durchlauf zu beweisen.</right>
+<why>„Preserved“ bedeutet, dass die Invariante <em>vor</em> einem Durchlauf ausreichen muss, um sie <em>nach</em> dem Durchlauf zu beweisen. Reicht sie nicht, füge den fehlenden Fakt hinzu. Reicht sie auf Papier aus, braucht die Taktik vielleicht ein Lemma von dir.</why>
+</quiz>

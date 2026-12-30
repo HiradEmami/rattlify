@@ -1,0 +1,76 @@
+<p class="goal">tìm ra bất biến trên giấy trước khi viết bất kỳ dòng AnTT nào.</p>
+
+<p>Phần khó nằm ở ý tưởng chứ không phải cú pháp. Vì vậy bài thực hành này dùng lời diễn đạt thông thường.</p>
+
+<h2>Một cách làm hiệu quả</h2>
+
+<ol>
+<li>Chạy thử vòng lặp trên giấy với 3 hoặc 4 phần tử, rồi ghi lại giá trị các biến sau mỗi lượt.</li>
+<li>Nói thành lời ý nghĩa của chúng: “<code>best</code> là phần tử lớn nhất <em>tính đến lúc này</em>”.</li>
+<li>Kiểm tra: nó có đúng trước lượt đầu tiên không? Nó có vẫn đúng sau một lượt không? Cuối cùng nó có cho ra kết quả cần tìm không?</li>
+</ol>
+
+<exercise>
+<h2>Bài tập: Phần tử lớn nhất</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Hãy tìm một bất biến đủ mạnh để chỉ ra rằng mọi phần tử đều nhỏ hơn hoặc bằng kết quả. Nó nên nói về những phần tử nào?</p>
+
+<solution>
+<p>“Mọi phần tử mà chúng ta <strong>đã xem qua</strong> đều nhỏ hơn hoặc bằng <code>best</code>.”</p>
+
+<ul>
+<li>Trước lượt đầu tiên, chúng ta chưa xem phần tử nào, nên điều đó đúng.</li>
+<li>Mỗi lượt xem xét <code>x</code>. Sau đó <code>best</code> ít nhất bằng <code>x</code>, và nó không bao giờ nhỏ đi, nên mọi phần tử trước đó cũng đều ổn.</li>
+<li>Đến cuối cùng chúng ta đã xem qua mọi phần tử.</li>
+</ul>
+
+<p>Một sai lầm thường gặp là nói “mọi phần tử đều nhỏ hơn hoặc bằng <code>best</code>”. Đó là điều chúng ta muốn ở cuối vòng lặp, nhưng nó sai ở giữa chừng.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Bài tập: Chia đôi liên tiếp</h2>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Hàm này đếm xem một số có bao nhiêu chữ số nhị phân (và trả về 0 cho 0). Thước đo cho vòng lặp này là gì?</p>
+
+<hint>
+<p>Biến nào giảm đi sau mỗi lượt, chừng nào điều kiện của vòng lặp còn đúng?</p>
+</hint>
+
+<solution>
+<p>Chính là <code>n</code>. Khi <code>n</code> lớn hơn 0, một nửa của nó (làm tròn xuống) nhỏ hơn <code>n</code>. Điều kiện vòng lặp rất quan trọng ở đây: với 0, một nửa của nó là 0, và không nhỏ hơn được nữa. Nhưng lúc đó vòng lặp đã kết thúc rồi.</p>
+<p>Với hàm giữ nguyên như hiện tại, Rattle từ chối nó vì một lý do không liên quan gì đến thước đo. Mỗi lượt cộng thêm 1 vào <code>count</code>, và không có gì nói rằng tổng đó vừa trong một <code>u32</code>, nên mục tiêu <code>overflow_add-count</code> vẫn còn mở. Khi thêm <code>#[total]</code>, thước đo này và bất biến rằng <code>count + n</code> không vượt quá <code>start</code>, quá trình dựng sẽ thành công.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Mục tiêu <code>loop-i-preserved</code> vẫn còn mở, và bạn chắc chắn mã nguồn là đúng. Nguyên nhân có thể là điều nào sau đây?</question>
+<wrong>Thước đo bị sai, nên vòng lặp có thể chạy mãi mãi.</wrong>
+<wrong>Chiến thuật bị hết giờ, và một máy tính nhanh hơn sẽ chứng minh được.</wrong>
+<right>Bất biến tuy đúng, nhưng quá yếu để tự chứng minh chính nó cho lượt tiếp theo.</right>
+<why>“Preserved” (bảo toàn) có nghĩa là bất biến <em>trước</em> một lượt phải đủ để chứng minh chính nó <em>sau</em> lượt đó. Nếu chưa đủ, hãy bổ sung dữ kiện còn thiếu. Nếu trên giấy đã đủ rồi, có thể chiến thuật đang cần thêm một bổ đề từ bạn.</why>
+</quiz>

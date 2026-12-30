@@ -1,0 +1,45 @@
+<p class="goal">να βάζεις ένα χρήσιμο γεγονός στη μέση μιας συνάρτησης.</p>
+
+<p>Μερικές φορές πολλοί στόχοι χρειάζονται το ίδιο μικρό γεγονός. Γράψ’ το μέσα στο σώμα με το <code>prove!</code>. Αυτό είναι από τις δοκιμές του μεταγλωττιστή:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Προσθέτει έναν στόχο με όνομα <code>prove</code>. Μόλις αποδειχθεί αυτός, όλοι οι μεταγενέστεροι στόχοι μπορούν να τον χρησιμοποιήσουν ως <code>known.prove</code>. Εδώ το <code>+</code> χρειάζεται να ξέρει ότι το άθροισμα χωράει σε έναν <code>u8</code>, και ακριβώς αυτό λέει:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Ο στόχος <code>prove</code> είναι απλή αριθμητική, οπότε τον κάνει η <code>omega</code>. Το μισό του 255 είναι 127, και 127 + 127 κάνει 254.</li>
+<li>Ο στόχος <code>overflow_add-result</code>, «αυτό το συν δεν υπερχειλίζει», είναι τότε ακριβώς το γεγονός που έχουμε.</li>
+</ul>
+
+<p>Το <code>prove!</code> δεν τρέχει ποτέ. Επίσης δεν είναι μέρος του συμβολαίου, οπότε όσοι καλούν τη συνάρτηση δεν το βλέπουν. Είναι μια σημείωση προς την απόδειξη, σαν μια γραμμή σε έναν υπολογισμό στην οποία θέλεις να αναφερθείς αργότερα.</p>
+
+<exercise>
+<h2>Άσκηση: Είναι σωστή αυτή η συνάρτηση;</h2>
+
+<p>Η <code>average</code> έχει αποδειχθεί ασφαλής και δεν υπερχειλίζει ποτέ. Υπολόγισε τις <code>average(3, 5)</code> και <code>average(1, 1)</code> με το χέρι. Τι παρατηρείς;</p>
+
+<solution>
+<p>Η <code>average(3, 5)</code> δίνει <code>1 + 2 = 3</code>, αλλά ο μέσος όρος είναι 4. Η <code>average(1, 1)</code> δίνει <code>0 + 0 = 0</code>, αλλά ο μέσος όρος είναι 1.</p>
+
+<p>Διαιρώντας πρώτα χάνονται τα μισά. Η απόδειξη είναι μια χαρά, γιατί η συνάρτηση δεν έχει συμβόλαιο. Το μόνο που αποδείχθηκε είναι ότι είναι <em>ασφαλής</em>. Θα τη διορθώσεις στην <a href="#average-practice">Εξάσκηση: ένας σωστός μέσος όρος</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ποιος μπορεί να χρησιμοποιήσει το γεγονός από ένα <code>prove!</code>;</question>
+<right>Μεταγενέστεροι στόχοι στην ίδια συνάρτηση</right>
+<wrong>Όποιος καλεί τη συνάρτηση</wrong>
+<wrong>Κάθε συνάρτηση στο ίδιο crate</wrong>
+<why>Για να πεις κάτι σε όσους σε καλούν, βάλ’ το σε ένα <code>ensures</code>.</why>
+</quiz>

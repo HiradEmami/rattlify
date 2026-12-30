@@ -1,0 +1,80 @@
+<p class="goal">memberikan sesuatu jenis satu peraturan yang sentiasa benar, serta nilai ringkas untuk kontrak.</p>
+
+<p>Sesetengah peraturan adalah milik sesuatu jenis dan bukan milik satu fungsi sahaja. “Permulaan julat tidak pernah melebihi pengakhirannya.” “Nombor ini sentiasa genap.” Anda boleh mengulangi peraturan itu dalam setiap kontrak. Lebih baik menyatakannya sekali sahaja, pada jenis itu sendiri.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Invarian</h2>
+
+<p><code>ghost even: { … }</code> kelihatan seperti medan, tetapi ia ialah <strong>invarian jenis</strong>. <code>ghost</code> bermaksud ia hanya wujud untuk bukti, jadi ia tidak menggunakan sebarang memori.</p>
+
+<ul>
+<li><strong>Jika anda mencipta atau mengubah</strong> <code>Even</code>, anda mesti membuktikan bahawa <code>n</code> adalah genap.</li>
+<li><strong>Jika anda diberikan</strong> <code>Even</code>, anda mendapat fakta bahawa <code>n</code> adalah genap secara percuma. Rattle mengetahuinya apabila kod anda menggunakan medan <code>n</code>. Kod yang tidak dapat melihat <code>n</code> memerlukan <code>ensures</code> yang menyatakannya.</li>
+</ul>
+
+<h2>Model</h2>
+
+<p>Model menyatakan apa <em>makna</em> sesuatu nilai, dan menyembunyikan cara nilai itu disimpan. <code>Value = { ℕ }</code> menyatakan: “dalam kontrak, <code>Even</code> hanyalah satu nombor.” Baris seterusnya menyatakan cara mendapatkan nombor itu daripada medannya.</p>
+
+<p>Sebab itulah kontrak <code>new</code> boleh menyatakan <code>result ≡ 0</code>, walaupun hasilnya sebenarnya ialah sebuah struct.</p>
+
+<p>Bagi <code>Even</code>, ini hanyalah kemudahan kecil. Bagi jenis yang lebih besar, inilah yang menjadikan kontrak mudah dibaca. Pokok carian boleh mempunyai model “satu set nombor”. Maka kaedah <code>insert</code> padanya mempunyai kontrak tentang set, dan tiada sesiapa di luar perlu tahu bahawa terdapat pokok di dalamnya.</p>
+
+<h2>Invarian membalas usaha anda</h2>
+
+<p>Di sini peraturannya diletakkan pada satu kes dalam enum. Lihat <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Operasi tolak memerlukan bukti bahawa nilainya tidak jatuh di bawah sifar. Ia tidak memerlukan <code>requires</code> mahupun ujian, kerana setiap <code>Span</code> sememangnya sudah mempunyai <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Siapakah yang perlu membuktikan invarian sesuatu jenis?</question>
+<wrong>Semua kod yang membaca nilai daripada jenis tersebut</wrong>
+<wrong>Tiada sesiapa, kerana invarian hanyalah andaian</wrong>
+<right>Kod yang mencipta atau mengubah nilai daripada jenis tersebut</right>
+<why>Pembaca mendapat fakta itu secara percuma, kerana setiap penulis telah membuktikannya.</why>
+
+<question>Dalam kod di atas, apakah yang dilihat oleh pemanggil apabila membaca kontrak yang menyebut <code>Even</code>?</question>
+<right>Satu nombor asli</right>
+<wrong>Sebuah struct dengan medan <code>n</code></wrong>
+<wrong>Bait-bait dalam memori</wrong>
+<why>Itulah yang dinyatakan oleh model dengan <code>Value = { ℕ }</code>.</why>
+</quiz>

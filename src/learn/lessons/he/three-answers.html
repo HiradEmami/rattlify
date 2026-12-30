@@ -1,0 +1,59 @@
+<p class="goal">לבחור בין לשאול את הקורא, לבדוק, או לגלוש בסיבוב (wrapping).</p>
+
+<p>כשיעד על אופרטור נשאר פתוח, יש לך שלוש אפשרויות כנות. קח את הפונקציה הזו:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>בקש מהקורא</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>עכשיו כל קורא חייב להראות שהסכום נכנס. בחר בזה כשהקוראים אמורים לדעת טוב יותר, כמו בתוך הקוד שלך עצמך.</p>
+
+<h2>בדוק את זה</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>עכשיו היא עובדת לכל קלט, והקורא צריך לטפל ב-<code>None</code>. בחר בזה עבור נתונים מבחוץ, כמו קבצים ומשתמשים.</p>
+
+<h2>שנה את המשמעות</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> מתחיל שוב מ-0 אחרי 255. אין מה להוכיח. בחר בזה רק אם גלישה סיבובית היא מה שאתה <em>רוצה</em>, כמו בסיכומי ביקורת (checksums).</p>
+
+<aside class="warn">
+<p class="lead">אל תבחר בגלישה סיבובית רק כדי להשתיק יעד</p>
+<p>עם <code>wrapping_add</code>, 250 ועוד 10 הוא 4. היעד נעלם והבאג נשאר. יעד פתוח הוא שאלה על התכנון שלך, לכן ענה על השאלה.</p>
+</aside>
+
+<h2>או השתמש בטיפוס גדול יותר</h2>
+
+<p>לפעמים התשובה הטובה ביותר היא טיפוס שבו התוצאה תמיד נכנסת. <code>score as u16 + bonus as u16</code> לא יכול לגלוש, כי שני ערכי <code>u8</code> מסתכמים לכל היותר ל-510.</p>
+
+<quiz>
+<question>אתה מסכם גדלים של קבצים שמשתמש בחר. איזו תשובה מתאימה ביותר?</question>
+<right><code>checked_add</code>, ושגיאה כשזה לא נכנס</right>
+<wrong><code>requires</code> שהסכום נכנס, כך שהקורא חייב לדעת</wrong>
+<wrong><code>wrapping_add</code>, כי הוא לעולם אינו נכנס לפאניקה ולעולם אינו נכשל</wrong>
+<why>הנתונים מגיעים מבחוץ, לכן אף קורא לא יכול להבטיח עליהם דבר. גלישה סיבובית הייתה נותנת סכום שגוי.</why>
+</quiz>

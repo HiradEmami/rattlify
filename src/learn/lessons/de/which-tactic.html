@@ -1,0 +1,46 @@
+<p class="goal">zwischen <code>omega</code>, <code>grind</code>, <code>refl</code> und ihren Verwandten wählen.</p>
+
+<p>Eine Taktik ist ein Werkzeug, das nach einem Beweis sucht. Diese solltest du kennen:</p>
+
+<table>
+<tr><th>Taktik</th><th>Gut für</th><th>Beispiel für ein Ziel</th></tr>
+<tr><td><code>refl</code></td><td>Dinge, die nach dem Ausrechnen gleich sind</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Plus, Minus, Vergleiche, Multiplikation mit einer festen Zahl</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Arithmetik gemischt mit Gleichungen, Fällen und Lemmas</td><td>Die meisten Ziele über Code</td></tr>
+<tr><td><code>grind_qf</code></td><td>Code mit Verzweigungen. Es sucht kein Lemma von selbst heraus, gib ihm also Lemmas mit ausgefüllten Eingaben.</td><td><code>max</code>, oben</td></tr>
+<tr><td><code>rw lemma</code></td><td>Eine Seite einer Gleichung durch die andere ersetzen</td><td>Ein bekannter Schritt</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Das immer wieder tun</td><td>Einen langen Ausdruck aufräumen</td></tr>
+</table>
+
+<p><code>refl</code> ist der Sonderfall: Es ist keine Taktik und sucht nach nichts. Es ist ein fertiger Beweis aus AnTTs Bibliothek, der sagt: „Beide Seiten sind dasselbe.“ Eine Beweisdatei importiert es mit <code>from std.Path use refl</code>.</p>
+
+<p>Probiere sie in dieser Reihenfolge: <code>omega</code>, wenn es nur Arithmetik ist, dann <code>grind</code>. Danach denkst du selbst nach.</p>
+
+<h2>Ihnen Fakten mitgeben</h2>
+
+<p>Eine Taktik kann eine Liste zusätzlicher Fakten in Klammern entgegennehmen:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Diese Zeile stammt aus einem Beweis über Bäume. Sie zeigt, dass ein Baum und sein Spiegelbild dieselbe Größe haben. <code>l</code> und <code>r</code> sind der linke und der rechte Teil des Baumes, und <code>size-mirror l</code> sowie <code>size-mirror r</code> sind dieselbe Tatsache für diese kleineren Teile. <code>omega</code> bekommt beide Fakten und übernimmt die Rechnung damit.</p>
+
+<h2>Taktiken sind Terme</h2>
+
+<p>In Lean beginnt das Wort <code>by</code> ein Beweisskript. In AnTT gibt es keine Skripte. Eine Taktik steht genau dort, wo ein Beweis erwartet wird, wie jeder andere Wert auch. Dieses Beispiel füllt drei Dinge auf einmal aus, eine Zahl und zwei Beweise:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Es sagt: „Wenn <code>b</code> mindestens um 2 größer ist als <code>a</code>, dann gibt es eine Zahl <code>m</code> dazwischen.“ Der Beweis nennt diese Zahl, <code>a + 1</code>, und lässt <code>omega</code> beide Seiten zeigen.</p>
+
+<quiz>
+<question>Welche Taktik würdest du zuerst für <code>x ≤ 10 → 2 * x ≤ 20</code> ausprobieren?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>Es ist nur ein Vergleich und eine Zahl mal eine feste Zahl – genau dafür ist <code>omega</code> da.</why>
+</quiz>

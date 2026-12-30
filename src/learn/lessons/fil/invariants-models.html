@@ -1,0 +1,80 @@
+<p class="goal">mabigyan ang isang type ng tuntuning laging totoo, at ng simpleng value para sa mga kontrata.</p>
+
+<p>May mga tuntuning kabilang sa isang type at hindi sa isang function lang. "Ang simula ng isang range ay hindi kailanman nauuna pagkatapos ng dulo nito." "Laging even ang numerong ito." Puwede mong ulitin ang tuntunin sa bawat kontrata. Mas mabuting sabihin ito nang minsan, sa mismong type.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Ang invariant</h2>
+
+<p>Mukhang field ang <code>ghost even: { … }</code>, pero isa itong <strong>type invariant</strong>. Ang ibig sabihin ng <code>ghost</code> ay umiiral lang ito para sa mga patunay, kaya wala itong kinakaing memory.</p>
+
+<ul>
+<li><strong>Kung gagawa ka o magbabago</strong> ng isang <code>Even</code>, kailangan mong patunayan na even ang <code>n</code>.</li>
+<li><strong>Kung bibigyan ka</strong> ng isang <code>Even</code>, makukuha mo nang libre ang katotohanang even ang <code>n</code>. Natututuhan ito ng Rattle kapag ginagamit ng code mo ang field na <code>n</code>. Ang code na hindi nakikita ang <code>n</code> ay kailangan ng isang <code>ensures</code> na nagsasabi nito.</li>
+</ul>
+
+<h2>Ang modelo</h2>
+
+<p>Sinasabi ng isang modelo kung ano ang <em>ibig sabihin</em> ng isang value, at itinatago nito kung paano nakaimbak ang value. Sinasabi ng <code>Value = { ℕ }</code>: "sa mga kontrata, isang numero lang ang <code>Even</code>." Sinasabi ng susunod na linya kung paano makukuha ang numerong iyon mula sa mga field.</p>
+
+<p>Iyan ang dahilan kung bakit kayang sabihin ng kontrata ng <code>new</code> ang <code>result ≡ 0</code>, kahit na struct talaga ang resulta.</p>
+
+<p>Para sa <code>Even</code>, maliit na ginhawa lang ito. Para sa mas malalaking type, ito ang nagpapagawa sa mga kontrata na madaling basahin. Ang isang search tree ay puwedeng magkaroon ng modelong "isang set ng mga numero". Kung gayon, ang <code>insert</code> nito ay may kontrata tungkol sa mga set, at walang sinuman sa labas ang kailangang makaalam na may tree.</p>
+
+<h2>Sulit ang mga invariant</h2>
+
+<p>Dito, nasa isang kaso ng enum ang tuntunin. Tingnan ang <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Kailangan ng minus ng patunay na hindi ito bababa sa zero. Hindi nito kailangan ng <code>requires</code> at ng anumang test, dahil mayroon nang <code>low ≤ high</code> ang bawat <code>Span</code>.</p>
+
+<quiz>
+<question>Sino ang kailangang magpatunay sa invariant ng isang type?</question>
+<wrong>Lahat ng code na nagbabasa ng value ng type na iyon</wrong>
+<wrong>Wala, dahil isang palagay lang ang invariant</wrong>
+<right>Ang code na gumagawa o nagbabago ng value ng type na iyon</right>
+<why>Libre nang nakukuha ng mga nagbabasa ang katotohanan, dahil bawat nagsusulat ay kinailangang magpatunay nito.</why>
+
+<question>Sa code sa itaas, ano ang nakikita ng tumatawag kapag binabasa nito ang isang kontratang bumabanggit ng isang <code>Even</code>?</question>
+<right>Isang natural na numero</right>
+<wrong>Isang struct na may field na <code>n</code></wrong>
+<wrong>Ang mga byte sa memory</wrong>
+<why>Iyan ang sinasabi ng modelo sa pamamagitan ng <code>Value = { ℕ }</code>.</why>
+</quiz>

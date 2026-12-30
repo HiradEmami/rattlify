@@ -1,0 +1,63 @@
+<p class="goal">పేరున్న నిబంధనలు, ప్యానిక్ షరతులు మరియు గోస్ట్ పారామీటర్లను చదవడం.</p>
+
+<p>నీకు ఇప్పుడు ప్రధాన నిబంధనలు తెలుసు. ఈ కొన్ని నిబంధనలు ఒప్పందాలను చదవడం మరియు నిరూపించడం సులభం చేస్తాయి. ఇవన్నీ <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">ఒకే పరీక్ష క్రేట్</a> నుండి తీసుకున్నవి.</p>
+
+<h2>నిబంధనలకు పేరు పెట్టు</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> మరియు <code>ordered</code> అనేవి కేవలం పేర్లు. నువ్వు అనేక నిబంధనలను పెట్టవచ్చు, అవన్నీ నిలబడాలి. నిరూపణలో అప్పుడు ఒక సత్యాన్ని దాని పేరుతో అడగవచ్చు. <code>result.0</code> మరియు <code>result.1</code> ఆ జతలోని రెండు భాగాలు.</p>
+
+<h2>అది ఎప్పుడు ప్యానిక్ కావచ్చు, ఎప్పుడు ముగుస్తుందో చెప్పు</h2>
+
+<p><code>#[total]</code> అంటే “ఇది ఎప్పుడూ ముగుస్తుంది, ఎప్పటికీ ప్యానిక్ కాదు”. కొన్నిసార్లు అది కొన్ని ఇన్‌పుట్‌లకు మాత్రమే నిజమవుతుంది. అది ఖచ్చితంగా ఎప్పుడు ముగుస్తుందో <code>total_if</code> చెబుతుంది. అది ఎప్పుడు ప్యానిక్ కాగలదో <code>panics_only_if</code> చెబుతుంది:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>forever</code> false అయితే <code>wait</code> ఖచ్చితంగా ముగుస్తుంది. <code>⊥</code> అనే గుర్తు “ఎప్పటికీ నిజం కాదు” అని అర్థం, కాబట్టి ఇది ఎప్పటికీ ప్యానిక్ కాదు. <code>checked</code> కేవలం 0 కోసం మాత్రమే ప్యానిక్ కాగలదు.</p>
+
+<h2>గోస్ట్ పారామీటర్లు</h2>
+
+<p><strong>గోస్ట్</strong> అనేది నిరూపణలలో మాత్రమే ఉండే విలువ. నడిచే ప్రోగ్రామ్‌లో ఇది ఉండదు.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“ఏ సంఖ్యనైనా <code>limit</code> గా ఎంచుకో. నీ విలువ దానికంటే తక్కువ ఉంటే, ఫలితం కూడా దానికంటే తక్కువే ఉంటుంది.” కాలర్ తన నిరూపణలో <code>limit</code> ను ఎంచుకుంటాడు, ప్రోగ్రామ్ దానికి ఎలాంటి ఖర్చూ చెల్లించదు.</p>
+
+<quiz>
+<question><code>checked(5)</code> పిలుపు గురించి నువ్వు ఏం చెప్పగలవు?</question>
+<right>అది ప్యానిక్ కాదు.</right>
+<wrong>ఫంక్షన్‌లో <code>assert!</code> ఉంది కాబట్టి అది ప్యానిక్ కావచ్చు.</wrong>
+<wrong>అది 5 తిరిగి ఇస్తుంది.</wrong>
+<why><code>n</code> 0 అయితేనే అది ప్యానిక్ అవుతుంది. కానీ మళ్ళీ చూడు: ఇక్కడ <code>ensures</code> లేదు, కాబట్టి బాడీ స్పష్టంగా 4 ఇస్తున్నప్పటికీ కాలర్‌కు ఫలితం గురించి కూడా తెలియదు.</why>
+</quiz>

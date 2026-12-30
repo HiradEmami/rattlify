@@ -1,0 +1,69 @@
+<p class="goal">एक छोटे Rattle फ़ंक्शन और उसके अनुबंध को ज़ोर से पढ़ सकें।</p>
+
+<p>यहाँ आधिकारिक रिपॉज़िटरी से एक पूरा Rattle फ़ंक्शन है। यह दो संख्याओं में से बड़ी संख्या लौटाता है।</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>इसे एक-एक पंक्ति करके समझें।</p>
+
+<table>
+<tr><th>पंक्ति</th><th>इसे ऐसे पढ़ें</th></tr>
+<tr><td><code>#[total]</code></td><td>यह फ़ंक्शन हमेशा पूरा होता है और कभी पैनिक से क्रैश नहीं होता।</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td><code>max</code> नाम का एक सार्वजनिक फ़ंक्शन। यह 0 से 255 तक की दो पूर्ण संख्याएँ लेता है और एक लौटाता है।</td></tr>
+<tr><td><code>ensures { … }</code></td><td>जब यह लौटता है, तब निम्नलिखित सच होता है।</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>परिणाम <code>x</code> और <code>y</code> में से बड़ी संख्या के बराबर होता है।</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>वह कोड जो वास्तव में चलता है।</td></tr>
+</table>
+
+<p>हरा भाग अनुबंध का पाठ है। <strong>इस पूरे पाठ्यक्रम में, हरा कोड वह गणित है जो कभी नहीं चलता।</strong></p>
+
+<p>यहाँ तीन संकेत नए हैं। <code>≡</code> का अर्थ है «के बराबर»। <code>result</code> वह मान है जो फ़ंक्शन लौटाता है। और <code>specs.larger x y</code>, <code>x</code> तथा <code>y</code> के साथ <code>larger</code> नामक फ़ंक्शन को कॉल करता है: जहाँ अधिकांश भाषाएँ <code>f(x, y)</code> लिखती हैं, वहाँ AnTT <code>f x y</code> लिखता है।</p>
+
+<h2>«larger» का अर्थ कौन तय करता है?</h2>
+
+<p>आप तय करते हैं। <code>larger</code> प्रोजेक्ट के <code>specs</code> फ़ोल्डर में रहता है:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> प्राकृत संख्याओं का समुच्चय है: 0, 1, 2 इत्यादि, बिना किसी ऊपरी सीमा के। पहली पंक्ति कहती है कि <code>larger</code> उनमें से दो संख्याएँ लेता है और एक वापस देता है। दूसरी पंक्ति कहती है: यदि <code>x</code>, <code>y</code> से छोटा है, तो उत्तर <code>y</code> है, अन्यथा <code>x</code>।</p>
+
+<p>आपको लग सकता है कि कोड और विनिर्देश लगभग एक ही बात कह रहे हैं। इतने छोटे फ़ंक्शन के लिए यह सच है। अंतर असली प्रोग्रामों में खुलता है, जहाँ विनिर्देश कुछ ही पंक्तियों का रहता है और तेज़ चलने के लिए कोड लंबा और चतुर हो जाता है।</p>
+
+<exercise>
+<h2>अभ्यास: इसे अपने शब्दों में कहें</h2>
+
+<p>इस अनुबंध को ज़ोर से एक हिंदी वाक्य के रूप में पढ़ें। यह एक ऐसे मेथड के लिए है जो सूची में एक मान जोड़ता है।</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> दो सूचियों को जोड़ता है, और <code>[ value ]</code> एक ऐसा सूची-मान है जिसमें एक ही चीज़ है। <code>old</code> कॉल से पहले की स्थिति है और <code>new</code> उसके बाद की।</p>
+</hint>
+
+<solution>
+<p>«<code>push</code> के बाद, सूची पुरानी सूची होती है जिसके अंत में <code>value</code> जुड़ गया है।»</p>
+
+<p>ध्यान दें कि यह एक पंक्ति कितनी बातें रोक देती है। मेथड सूची का क्रम नहीं बदल सकता, कोई आइटम खो नहीं सकता, या मान को दो बार नहीं जोड़ सकता।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>प्रोग्राम चलते समय <code>ensures { result ≡ specs.larger x y }</code> क्या करता है?</question>
+<right>कुछ नहीं। इसे बिल्ड के दौरान जाँचा गया था।</right>
+<wrong>यह परिणाम की जाँच करता है और गलत होने पर प्रोग्राम रोक देता है।</wrong>
+<wrong>यदि परिणाम गलत हो तो यह चेतावनी प्रिंट करता है।</wrong>
+<why>रनटाइम पर अनुबंधों की कोई लागत नहीं होती। वे बिल्ड करते समय एक बार साबित कर दिए जाते हैं।</why>
+</quiz>

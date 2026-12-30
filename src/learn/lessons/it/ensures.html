@@ -1,0 +1,36 @@
+<p class="goal">scrivere una promessa sul risultato di una funzione.</p>
+
+<p>Da qui in poi usiamo il <strong>Rattle normale</strong>, cioè un file <code>.rt</code> senza <code>#![dialect(Rust)]</code>.</p>
+
+<p><code>ensures</code> si scrive dopo l’intestazione della funzione e prima del suo corpo. Dice che cosa è vero quando la funzione termina.</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Tre regole spiegano gran parte di ciò che vedrai:</p>
+
+<ol>
+<li><strong>Parla solo di ciò che succede se la funzione termina.</strong> Una funzione che gira all’infinito mantiene ogni promessa <code>ensures</code>, perché non arriva mai al punto in cui la promessa conta. Per escludere questo caso, vedi <a href="#marks">Panic e cicli infiniti</a>.</li>
+<li><strong>Usa matematica vera.</strong> Nel contratto, <code>n + 10</code> è la normale addizione sui numeri naturali. Non può andare in overflow. Solo il <code>+</code> nel corpo può farlo.</li>
+<li><strong>Non può chiamare funzioni Rattle.</strong> Il contratto può usare solo definizioni AnTT, come quelle nella tua cartella <code>specs</code>.</li>
+</ol>
+
+<p>La seconda regola è ciò che rende onesti i contratti. Il contratto dice quale <em>dovrebbe</em> essere la risposta, in un mondo senza limiti. Il codice deve convivere con i limiti e arrivarci comunque.</p>
+
+<aside class="note">
+<p class="lead">Il corpo di una funzione è privato</p>
+<p>Quando un’altra funzione chiama <code>add_ten</code>, la sua dimostrazione vede solo il contratto. Non guarda mai dentro il corpo. Così puoi riscrivere il corpo come preferisci e, finché il contratto continua a valere, nessun’altra dimostrazione si rompe. Significa anche che tutto ciò che dimentichi di promettere resta sconosciuto a chi chiama la funzione.</p>
+</aside>
+
+<quiz>
+<question>Una funzione non ha alcun contratto. Che cosa dimostra Rattle su di essa?</question>
+<right>Che non ha comportamenti indefiniti</right>
+<wrong>Niente, finché non ne scrivi uno</wrong>
+<wrong>Che restituisce il valore giusto</wrong>
+<why>La sicurezza della memoria è sempre dimostrata. Senza un contratto, la funzione può comunque andare in panic o non terminare mai, e chi la chiama non sa nulla del suo risultato.</why>
+</quiz>

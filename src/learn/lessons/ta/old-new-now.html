@@ -1,0 +1,61 @@
+<p class="goal">கடன்வாங்கிய தரவில் ஏற்படும் மாற்றத்தை ஓர் ஒப்பந்தத்தில் விவரி.</p>
+
+<p>ஒரு குறிப்பு ஏதோ ஒன்றைச் சுட்டிக்காட்டுகிறது, அது மாறக்கூடும். எனவே ஒப்பந்தம் <em>எப்போது</em> பார்க்கிறது என்பதைச் சொல்ல வேண்டும்.</p>
+
+<table>
+<tr><th>அளவுரு</th><th>ஒப்பந்தத்தில்</th><th>பொருள்</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>அந்த மதிப்பே</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>அது சுட்டிக்காட்டுவது</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>செயற்கூறு அழைக்கப்பட்டபோது அது சுட்டிக்காட்டியது</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>கடன்வாங்கல் முடியும்போது அங்கே இருப்பது</td></tr>
+</table>
+
+<p>ஓர் அணியில் ஒரு இடத்தை மாற்றும் செயற்கூறு இதோ:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>«பட்டியல் இப்போது இருக்கும் நிலையின் வரம்பிற்குள் ஒரு சுட்டெண்ணை நீ கொடுக்க வேண்டும். பிறகு, பழைய பட்டியலில் <code>index</code> இடத்தில் <code>value</code> வைக்கப்பட்டதாகப் பட்டியல் இருக்கும்.»</p>
+
+<h2>மாறாமல் இருப்பதையும் சொல்</h2>
+
+<p><code>ensures</code> எதைச் <em>சொல்லவில்லை</em> என்று பார். «<code>index</code>-இல் உள்ள உருப்படி <code>value</code>» என்று அது சொல்லவில்லை. அது உண்மையாக இருந்தாலும் பலவீனமானது. அது மற்ற எல்லா உருப்படிகளையும் செயற்கூறு அழித்துவிட அனுமதிக்கும்.</p>
+
+<p><strong>முழு</strong> புதிய பட்டியலும் ஒன்றிற்குச் சமம் எனச் சொல்வதன் மூலம், மாறாத அனைத்தையும் ஒப்பந்தம் உறுதிப்படுத்துகிறது. இது ஒரு நல்ல பழக்கம். ஒரு செயற்கூறு ஒன்றை மாற்றும்போது, நீ நினைத்த பகுதியை மட்டுமல்ல, முழு புதிய நிலையையும் விவரி.</p>
+
+<exercise>
+<h2>பயிற்சி: இடைவெளியைக் கண்டுபிடி</h2>
+
+<p>ஒரு பட்டியலைக் காலியாக்கி, அதில் எத்தனை உருப்படிகள் இருந்தன என்பதைத் திருப்பித் தரும் செயற்கூறுக்கு யாரோ ஓர் ஒப்பந்தம் எழுதுகிறார்கள்.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>அவர்கள் எதை மறந்துவிட்டார்கள்?</p>
+
+<solution>
+<p>அவர்கள் <code>items.new</code> பற்றி எதுவும் சொல்லவில்லை. நீளத்தைத் திருப்பித் தந்துவிட்டுப் பட்டியலை அப்படியே முழுதாக விடும் செயற்கூறும் தேறிவிடும். இரண்டாவது உட்பிரிவு அதைச் சரிசெய்கிறது:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>requires</code>-இல், <code>list</code> என்ற <code>&amp;mut</code> அளவுருவுக்கு எதைப் பயன்படுத்தலாம்?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> என்பது அழைப்பின் தருணத்தைப் பற்றியது, எனவே <code>old</code> மட்டுமே பொருந்தும். <code>new</code> இன்னும் தெரியவில்லை; <code>now</code> என்பது சாதாரண <code>&amp;</code>-க்கு உரியது.</why>
+</quiz>

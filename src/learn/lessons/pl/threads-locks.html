@@ -1,0 +1,49 @@
+<p class="goal">powiedzieć, co Rattle udowadnia o wątkach za darmo, a co wymaga więcej pracy.</p>
+
+<p>Wątki pozwalają programowi robić kilka rzeczy naraz. Wiążą się z nimi dwa klasyczne błędy:</p>
+
+<ul>
+<li><strong>Wyścig danych (data race)</strong>: dwa wątki dotykają tej samej pamięci w tym samym czasie i co najmniej jeden zapisuje. W Rattle zweryfikowany program nie może mieć takiego błędu. Dostajesz to za darmo.</li>
+<li><strong>Zakleszczenie (deadlock)</strong>: dwa wątki czekają na siebie w nieskończoność. To wymaga już więcej pracy.</li>
+</ul>
+
+<h2>Wykluczanie zakleszczeń</h2>
+
+<p>Zwykły <code>Mutex</code>, czyli blokada wokół wartości, nie wymaga dowodu, ale może doprowadzić do zakleszczenia. <code>Mutex&lt;T, Leveled&gt;</code> może mieć przypisaną liczbę, zwaną jego <strong>poziomem</strong>. Udowadniasz wtedy, że twój kod zawsze zajmuje blokady od wyższego poziomu do niższego. Jeśli wszyscy idą w dół, nikt nie może czekać w kółko.</p>
+
+<p>Oto fragment programu testowego, w którym dwa wątki wspólnie liczą:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>A jego <code>main</code> obiecuje wynik:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Zastanów się, co to oznacza. Jakkolwiek przeplotą się te dwa wątki, żaden przyrost nie zginie, nikt nie będzie czekał w nieskończoność, a program zakończy się wynikiem 200. Żadna liczba testów nie potrafiłaby tego pokazać, ponieważ nie da się przetestować każdej możliwej kolejności wykonania wątków.</p>
+
+<p>Ceną jest to, że dowody takiego kodu wymagają bardziej zaawansowanych narzędzi niż te, które omawia ten kurs.</p>
+
+<h2>Różnice względem Rusta</h2>
+
+<p><code>lock()</code> i <code>join()</code> nie wymagają <code>unwrap()</code>. W Ruście mogą zawieść, jeśli inny wątek spanikował. W Rattle panika zatrzymuje cały program, więc nie ma już komu tego zgłaszać.</p>
+
+<quiz>
+<question>Dwa wątki potrzebują blokad A i B. Jeden zajmuje najpierw A, a potem B, a drugi najpierw B, a potem A. Co może się wydarzyć?</question>
+<right>Zakleszczenie. Każdy trzyma jedną blokadę i czeka na drugą.</right>
+<wrong>Wyścig danych. Oba wątki zapisują w to samo miejsce naraz.</wrong>
+<wrong>Nic złego. Blokady zawsze przekazują się we właściwej kolejności.</wrong>
+<why>Przy poziomach tylko jedna z tych dwóch kolejności prowadzi z góry na dół. Drugiej nie da się udowodnić, więc kompilacja ją odrzuci.</why>
+</quiz>

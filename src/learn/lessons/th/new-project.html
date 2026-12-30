@@ -1,0 +1,67 @@
+<p class="goal">ตั้งค่าไฟล์พื้นฐานของโปรเจกต์ Rattle ขนาดเล็กได้</p>
+
+<p>โค้ด Rattle แบ่งเป็น<strong>เครต</strong>เหมือนใน Rust เครตหนึ่งคือโฟลเดอร์ที่มีโค้ด สเปก และบทพิสูจน์ของตัวเอง และหนึ่งโปรเจกต์สามารถมีหลายเครตได้ นี่คือตัวอย่างโปรเจกต์ที่มีเครตเดียวชื่อ <code>hello</code>:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p>โฟลเดอร์ <code>specs</code> และ <code>proofs</code> รอสร้างทีหลังเมื่อจำเป็นได้ เริ่มต้นจากไฟล์เล็กๆ สามไฟล์ก่อน</p>
+
+<p><strong><code>MODULE.bazel</code></strong> บอก Bazel ว่าชุด Rattle ของคุณอยู่ที่ไหน แก้เส้นทางให้ตรงกับเครื่องของคุณ</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> อธิบายรายละเอียดของเครต:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>ใช้ <code>rattle_binary</code> สำหรับโปรแกรมที่รันได้ และใช้ <code>rattle_library</code> สำหรับโค้ดที่เครตอื่นจะนำไปใช้ ชื่อที่คุณกำหนดตรงนี้คือชื่อของเครต และคุณจะได้เห็นมันอีกในบทพิสูจน์</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> คือตัวโปรแกรม ตัวอย่างนี้มาจากชุดทดสอบในคลังซอร์สโค้ด:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>สุดท้าย คัดลอกไฟล์ <code>.bazelversion</code> จากโฟลเดอร์ <code>rattle</code> มาใส่ไว้ใน <code>my-project</code> แล้วรันได้เลย:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>โฟลเดอร์ <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> ในคลังซอร์สโค้ดเป็นโปรเจกต์ขนาดจิ๋วหน้าตาแบบนี้เป๊ะ ถ้าของคุณบิลด์ไม่ผ่าน ลองเทียบทั้งสองอันดู</p>
+
+<quiz>
+<question>เพื่อนร่วมงานอยากรู้ว่าเครตของคุณสัญญาอะไรไว้ โดยไม่อยากอ่านบทพิสูจน์ของคุณ เขาควรอ่านอะไร?</question>
+<right>สัญญาใน <code>src/</code> นิยามต่างๆ ใน <code>specs/</code> และไฟล์ Bazel</right>
+<wrong>ทุกอย่างใน <code>proofs/</code> โดยเริ่มจากไฟล์ที่ยาวที่สุด แล้วค่อยดูเงื่อนไขคงตัว</wrong>
+<wrong>แค่ชื่อฟังก์ชันใน <code>src/</code> เพราะส่วนที่เหลือระบบตรวจตอนบิลด์ให้อยู่แล้ว</wrong>
+<why>AnTT เป็นคนตรวจบทพิสูจน์ให้ มนุษย์จึงไม่ต้องอ่านเอง แต่มีเพียงมนุษย์เท่านั้นที่จะตัดสินได้ว่าคำสัญญานั้นถูกต้องตรงตามที่ต้องการหรือไม่</why>
+</quiz>

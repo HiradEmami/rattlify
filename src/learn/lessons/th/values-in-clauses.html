@@ -1,0 +1,54 @@
+<p class="goal">แปลงชนิดข้อมูลของ Rattle เป็นชนิดที่คู่กันใน AnTT ได้</p>
+
+<p>สัญญามองไม่เห็นไบต์และพอยน์เตอร์ แต่มองเห็นค่าทางคณิตศาสตร์ที่อยู่เบื้องหลัง</p>
+
+<table>
+<tr><th>ในโค้ด</th><th>ในสัญญา</th><th>ข้อควรระวัง</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>จำนวนนับ <code>ℕ</code></td><td><code>-</code> จะหยุดอยู่ที่ 0 ดังนั้น <code>3 - 5</code> จึงได้ <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>จำนวนเต็ม <code>ℤ</code></td><td>มีสัญลักษณ์ของตัวเอง เช่น <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>ไม่ใช่ประพจน์โดยลำพัง ต้องเขียน <code>result ≡ true</code></td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>ลิสต์</td><td><code>xs.len()</code> เขียนว่า <code>length xs</code> ถ้า <code>xs</code> เป็น <code>&amp;</code> ให้เขียน <code>length xs.now</code> ถ้าเป็น <code>&amp;mut</code> ให้เขียน <code>length xs.old</code> หรือ <code>length xs.new</code></td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>เป็นแค่ <code>T</code></td><td>กล่องจะล่องหนหายไป</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>ลิสต์ของไบต์</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>คู่อันดับที่มี <code>.0</code> และ <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>มีเครื่องมือช่วยน้อย ดูเพิ่มเติมในบท <a href="#floats-simd">ทศนิยมและเวกเตอร์ความเร็วสูง</a></td></tr>
+</table>
+
+<h2>การลบหยุดอยู่ที่ศูนย์</h2>
+
+<p>เรื่องนี้ทำเอาพลาดกันมาเยอะแล้ว จำนวนนับติดลบไม่ได้ ดังนั้น AnTT จึงนิยามให้ <code>3 - 5</code> เท่ากับ <code>0</code> และการหารด้วยศูนย์ก็ได้ <code>0</code> เช่นกัน ลองดูสัญญานี้:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>ดูเผินๆ เหมือนจะดี แต่ถ้า <code>amount</code> มากกว่า <code>balance</code> สัญญานี้จะสัญญาว่าได้ <code>0</code> แล้วลูกค้าก็จะได้เงินฟรีไปเลย ถ้าไม่ใช่สิ่งที่คุณต้องการ ให้ระบุให้ชัดด้วย <code>requires { amount ≤ balance }</code> หรือคืนผลลัพธ์ที่ระบุข้อผิดพลาดได้</p>
+
+<h2><code>bool</code> ไม่ใช่ประพจน์</h2>
+
+<p><code>a &lt; 3</code> ในสัญญาคือ<strong>ประพจน์</strong> (สิ่งที่พิสูจน์ได้) ส่วน <code>true</code> ในโค้ดคือ<strong>ค่า</strong> หากต้องการเชื่อมทั้งสองอย่างเข้าด้วยกัน ให้ใช้ฟังก์ชันเปรียบเทียบที่คืนค่า <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> คือ “น้อยกว่า” ในรูปฟังก์ชันที่คืนค่า <code>Bool</code> เพื่อนของมันคือ <code>leb</code> สำหรับ “ไม่เกิน” และ <code>eqb</code> สำหรับ “เท่ากับ”</p>
+
+<quiz>
+<question>สัญญาระบุว่า <code>result ≡ a - b</code> และมีการเรียกฟังก์ชันด้วย <code>a = 2</code> กับ <code>b = 7</code> มันสัญญาว่าจะคืนค่าอะไร?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>ไม่มี การลบนี้ถือเป็นข้อผิดพลาด</wrong>
+<why>สำหรับตัวเลขแบบไม่ติดลบ สัญญาจะใช้จำนวนนับ ซึ่งการลบจะหยุดอยู่ที่ 0</why>
+
+<question>จะเขียนอย่างไรเพื่อบอกว่า “ลิสต์ที่ <code>items: &amp;[u32]</code> ชี้อยู่มีสมาชิก 4 ตัว”?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> เป็นการอ้างอิง คุณจึงต้องใช้ <code>.now</code> เพื่อเข้าถึงตัวลิสต์ และเมธอดอย่าง <code>.len()</code> ไม่มีอยู่ในสัญญา</why>
+</quiz>

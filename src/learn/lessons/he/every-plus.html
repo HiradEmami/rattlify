@@ -1,0 +1,66 @@
+<p class="goal">לפרט מה Rattle תשאל על שורת חשבון.</p>
+
+<p>ברוב השפות, <code>a + b</code> יכול להשתבש בשקט. ייתכן שהתוצאה לא תיכנס בטיפוס, ואז המספר גולש בסיבוב או שהתוכנית נעצרת.</p>
+
+<p>Rattle רגילה בוחרת בדרך אחרת. היא לא בודקת דבר בזמן שהתוכנית רצה, ובמקום זאת <strong>מבקשת ממך הוכחה</strong>.</p>
+
+<table>
+<tr><th>אתה כותב</th><th>עליך להראות</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>התוצאה נכנסת בטיפוס</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> אינו אפס, והתוצאה של <code>a / b</code> נכנסת בטיפוס</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> אינו שלילי, וקטן ממספר הביטים</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> נמצא בתוך הרשימה</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>הטווח נמצא בתוך הרשימה, ועבור טקסט הוא אינו חותך תו לשניים</td></tr>
+<tr><td><code>n as u8</code></td><td>המספר נכנס בטיפוס הקטן יותר</td></tr>
+<tr><td><code>x + y</code> עם <code>f64</code></td><td>התוצאה אינה NaN</td></tr>
+</table>
+
+<p>כל אחד מאלה הופך ליעד עם שם כמו <code>overflow_add-sum</code> או <code>in_bounds-items</code>. עבור חשבון, החלק האחרון הוא בדרך כלל המשתנה שמקבל את התוצאה. עבור אינדקס, זו הרשימה שבתוכה אתה מחפש.</p>
+
+<h2>פחות עבודה ממה שזה נראה</h2>
+
+<p>לעיתים קרובות התשובה ברורה מהקוד שמסביב, ואז המהדר או טקטיקת ברירת המחדל מוצאים אותה.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>ספור את השאלות: <code>i - 1</code> לא יכול לרדת מתחת לאפס, וגם <code>i - 1</code> וגם <code>i</code> חייבים להיות בתוך הרשימה. שלושתן נובעות מהלולאה. <code>1..bytes.len()</code> דומה ל-<code>range(1, len(bytes))</code> ב-Python: המשתנה <code>i</code> מתחיל ב-1 ונעצר מיד לפני האורך. לולאת <code>for</code> על טווח יודעת את גבולות המונה שלה בעצמה.</p>
+
+<exercise>
+<h2>תרגיל: ספור את היעדים</h2>
+
+<p>אילו אופרטורים בפונקציה הזו צריכים סיבה, ומהי הסיבה לכל אחד?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>שניים מהם:</p>
+
+<ul>
+<li><code>total / people</code> צריך ש-<code>people</code> יהיה משהו שאינו 0.</li>
+<li>ה-<code>+</code> צריך שהסכום ייכנס ב-<code>u32</code>.</li>
+</ul>
+
+<p>שום דבר בפונקציה לא הופך אף אחד מהם לנכון, לכן שני היעדים נשארים פתוחים. השיעור הבא מראה מה לעשות.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>למה Rattle רגילה אינה בודקת את <code>a[i]</code> בזמן שהתוכנית רצה?</question>
+<wrong>כי אינדקס שגוי נותן 0, וזה לא מזיק</wrong>
+<wrong>כי הרשימה גדלה מעצמה כש-<code>i</code> גדול מדי</wrong>
+<right>כי הבנייה עוברת רק עם הוכחה ש-<code>i</code> נמצא בטווח</right>
+<why>הבדיקה הייתה בזבוז זמן. ההוכחה מראה שהיא לעולם לא תוכל להיכשל.</why>
+</quiz>

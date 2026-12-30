@@ -1,0 +1,64 @@
+<p class="goal">কমতে থাকা একটি সংখ্যা দিয়ে প্রমাণ করা যে একটি লুপ শেষ হয়।</p>
+
+<p>কোনো তালিকার ওপর চলা <code>for</code> লুপ তালিকা ফুরালেই শেষ হয়। একটি <code>while</code> লুপ অসীম সময় ধরে চলতে পারে। ফাংশনটি যদি <code>#[total]</code> হয়, তবে আপনাকে দেখাতে হবে যে এটি অসীমভাবে চলে না।</p>
+
+<p>আপনি তা করেন একটি <strong>পরিমাপ</strong> দিয়ে: এমন একটি স্বাভাবিক সংখ্যা যা প্রতিটি পালায় ছোট হয়। একটি স্বাভাবিক সংখ্যা অনন্তকাল ধরে কমতে পারে না, তাই লুপটিকে থামতেই হবে।</p>
+
+<p><a href="#weak-contracts">দুর্বল চুক্তি</a> পাঠের সেই খোঁজার ফাংশনটি এখানে তার মূল কোডসহ দেওয়া হলো:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>দুটি প্রশ্ন করুন:</p>
+
+<ol>
+<li><strong>প্রতিটি পালায় কী সত্য থাকে?</strong> <code>i</code> অবস্থানের আগে কোনো কিছুই সেই কাঙ্ক্ষিত মানটি নয়। তা না হলে আমরা আগেই রিটার্ন করে ফেলতাম।</li>
+<li><strong>কী ছোট হয়?</strong> আমরা এখনো যে কটি উপাদান দেখিনি তার সংখ্যা: দৈর্ঘ্য বিয়োগ <code>i</code>।</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>শর্তের প্রথম ভ্যারিয়েবলের নাম অনুসারে লুপটির নাম <code>loop-i</code>। এর পরিমাপের নামও একই, শুধু শেষে <code>-measure</code> যোগ হয়। <code>get_elem?</code> হলো <code>item_at</code>-এর জন্য লাইব্রেরির নিজস্ব নাম: এটি নির্দিষ্ট অবস্থানের উপাদান দেয়, অথবা <code>None</code> দেয়। <code>?</code> চিহ্নটি নামেরই অংশ, কোনো শূন্যস্থান নয়।</p>
+
+<aside class="note">
+<p class="lead">একটি ছোট ফাঁদ</p>
+<p>অপরিবর্তনীয়ের ভেতরে তালিকাটি হলো <code>now.items.now</code>। পরিমাপের ভেতরে এটি শুধু <code>now.items</code>। একটি রেফারেন্স যেটির দিকে নির্দেশ করে, পরিমাপ সেটিকে সরাসরি দেখতে পায়।</p>
+</aside>
+
+<h2>লুপকে নিজের মতো নাম দিন</h2>
+
+<p>একটি ফাংশনে একাধিক লুপ থাকলে লেবেল ব্যবহার করলে সুবিধা হয়। আপনি যদি <code>'scan: while …</code> লেখেন, তবে ফিল্ডগুলোর নাম হবে <code>scan</code> এবং <code>scan-measure</code>।</p>
+
+<quiz>
+<question><code>while low &lt; high</code> লুপের জন্য কোন পরিমাপটি কাজ করবে, যেখানে প্রতিটি পালায় <code>low</code> বড় হয় অথবা <code>high</code> ছোট হয়?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>প্রতিটি পালায় তাদের মধ্যকার দূরত্ব কমে। <code>low</code> বাড়তে বা একই থাকতে পারে, আর যোগফল যেকোনো দিকেই যেতে পারে।</why>
+
+<question>আপনার ফাংশনটি <code>#[total]</code> নয় এবং এতে একটি <code>while</code> লুপ আছে। আপনার কি একটি পরিমাপ দরকার?</question>
+<wrong>হ্যাঁ, কারণ প্রতিটি <code>while</code> লুপের জন্য একটি পরিমাপ লাগে</wrong>
+<wrong>শুধু ফাংশনটিতে <code>ensures</code> থাকলেই</wrong>
+<right>না, কারণ এটি যে শেষ হবে এমন কোনো প্রতিশ্রুতি নেই</right>
+<why><code>#[total]</code> না থাকলে একটি ফাংশন অনন্তকাল ধরে চলতে পারে। তবে ফলাফল সম্পর্কে কিছু প্রমাণ করতে চাইলে এর জন্য এখনো একটি অপরিবর্তনীয় দরকার।</why>
+</quiz>

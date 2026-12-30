@@ -1,0 +1,51 @@
+<p class="goal">membaca fail bukti dan menyatakan peranan setiap bahagiannya.</p>
+
+<p>Apabila anda membina sebuah crate, pengkompil menghasilkan senarai fakta yang diperlukannya. Setiap satunya ialah satu <strong>matlamat</strong> yang mempunyai nama. Anda memberikan setiap matlamat satu <strong>jawapan</strong>, iaitu bukti.</p>
+
+<p><code>max</code> mempunyai satu matlamat, bernama <code>returns</code>: hasilnya mesti menepati <code>ensures</code>. Ini ialah fail buktinya, seperti yang ditunjukkan dalam panduan rasmi:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Ia kelihatan menakutkan. Kebanyakannya sama dalam setiap fail.</p>
+
+<h2>Bahagian yang anda salin</h2>
+
+<ul>
+<li>Dua baris pertama membuka setiap fail bukti yang menjawab matlamat mengikut nama, seperti fail ini, dan juga fail yang mengandungi invarian. Salin kedua-duanya. Perkataan selepas <code>mod</code> ialah <code>proofs</code> dalam <code>proofs/Lib.antt</code>, dan <code>invariants</code>, dengan huruf i kecil, dalam <code>proofs/Invariants.antt</code>. Dalam fail lain ia biasanya nama fail itu sendiri.</li>
+<li><code>{𝓁}</code> ialah urusan pengurusan dalaman. Salinnya di tempat anda melihatnya.</li>
+<li><code>needs.max-needs</code> ialah senarai matlamat bagi <code>max</code>. Pengkompil yang menghasilkannya. Huruf <code>a</code> dalam <code>Rattle.a.crate.needs</code> ialah nama crate itu.</li>
+</ul>
+
+<h2>Bahagian yang anda fikirkan</h2>
+
+<ul>
+<li><code>record { returns = … }</code> seperti mengisi borang. Ada satu medan bagi setiap matlamat, dan <code>max</code> mempunyai satu medan.</li>
+<li><code>λ known. …</code> memberikan anda <strong>segala yang diketahui</strong> pada titik itu dalam kod. Anda boleh menamakannya apa sahaja, tetapi <code>known</code> ialah kelazimannya.</li>
+<li><code>known.if-x-y.branch</code> menyatakan cabang mana yang diambil oleh <code>if</code>.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> mengendalikan kedua-dua cabang, seperti <code>match</code> dengan dua cabang. <code>inl</code> mewakili cabang pertama dan <code>inr</code> mewakili cabang kedua. <code>way</code> ialah nama yang kita pilih bagi fakta-fakta cabang tersebut. <code>↦</code> berada di antara kes dan buktinya, seperti <code>=&gt;</code> dalam <code>match</code>.</li>
+<li><code>grind_qf</code> ialah satu <strong>taktik</strong>. Ia mencari bukti dengan sendirinya menggunakan persamaan dan aritmetik.</li>
+</ul>
+
+<p>Dalam bahasa mudah: <em>“Untuk menunjukkan bahawa hasilnya betul, lihat cabang mana yang diambil oleh <code>if</code>. Dalam kes pertama, selesaikannya. Dalam kes kedua, selesaikannya.”</em></p>
+
+<aside class="note">
+<p class="lead">Mengapa perlu dipecahkan?</p>
+<p>Dalam satu cabang hasilnya ialah <code>y</code>, dan dalam cabang yang satu lagi ialah <code>x</code>. Setiap kes mudah, dan taktik boleh melakukannya. Memecahkan masalah kepada kes-kes yang mudah ialah separuh daripada semua kerja pembuktian.</p>
+</aside>
+
+<quiz>
+<question>Apakah itu <code>known</code> dalam sesuatu bukti?</question>
+<wrong>Semua teorem yang telah dibuktikan oleh pustaka</wrong>
+<wrong>Kontrak bagi fungsi yang sedang anda buktikan</wrong>
+<right>Fakta-fakta yang benar pada titik tersebut dalam kod</right>
+<why>Contohnya, ia mengandungi apa yang dinyatakan oleh <code>requires</code>, cabang mana yang diambil oleh <code>if</code>, dan apa yang dijanjikan oleh fungsi yang anda panggil.</why>
+</quiz>

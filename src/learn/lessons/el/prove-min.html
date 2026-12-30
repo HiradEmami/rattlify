@@ -1,0 +1,54 @@
+<p class="goal">να ενώσεις κώδικα, προδιαγραφή και απόδειξη για ένα ολόκληρο crate.</p>
+
+<p>Έχεις όλα τα κομμάτια για ένα ολοκληρωμένο επαληθευμένο crate. Στην <a href="#first-spec">ενότητα 5</a> έγραψες μια προδιαγραφή, ένα συμβόλαιο και ένα σώμα για τη <code>min</code>.</p>
+
+<exercise>
+<h2>Άσκηση: Γράψε τα αρχεία που λείπουν</h2>
+
+<p>Το crate λέγεται <code>least</code>. Γράψε το αρχείο Bazel του και το αρχείο αποδείξεών του. Κάνε την απόδειξη με δύο τρόπους: μία με την προεπιλεγμένη τακτική, και μία με το χέρι όπως την απόδειξη της <code>max</code>.</p>
+
+<hint>
+<p>Για την απόδειξη με το χέρι, ξεκίνα από την απόδειξη της <code>max</code> στο <a href="#goals-and-answers">Στόχοι, γεγονότα και απαντήσεις</a>. Ποια ονόματα πρέπει να αλλάξουν;</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Με την προεπιλεγμένη τακτική, το αρχείο αποδείξεων είναι μία γραμμή:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Με το χέρι, άλλαξε το όνομα του crate και το όνομα της συνάρτησης. Τα υπόλοιπα μένουν όπως ήταν για τη <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Τώρα χάλασέ το</h2>
+
+<p>Αν έχεις εγκατεστημένη τη Rattle, κάνε και αυτό. Άλλαξε το σώμα σε <code>if x &lt; y { y } else { x }</code> και ξανατρέξε <code>.dev</code>. Ο στόχος <code>returns</code> πρέπει να μείνει ανοιχτός, γιατί ο κώδικας τώρα δίνει τον μεγαλύτερο αριθμό.</p>
+
+<p><strong>Κάνε το αυτό σε κάθε απόδειξη που γράφεις.</strong> Το να βλέπεις μια απόδειξη να αποτυγχάνει όταν ο κώδικας είναι λάθος είναι ο τρόπος να ξέρεις ότι έχει νόημα.</p>
+
+<quiz>
+<question>Ανταλλάσσεις τους δύο κλάδους της <code>min</code>, και το crate εξακολουθεί να χτίζεται. Τι σου λέει αυτό;</question>
+<wrong>Η τακτική είναι αρκετά έξυπνη ώστε να αποδείξει και τις δύο εκδοχές.</wrong>
+<right>Το συμβόλαιο είναι πολύ αδύναμο, ή δεν είναι αυτό που νομίζεις.</right>
+<wrong>Τίποτα, γιατί η <code>min</code> είναι συμμετρική ως προς τις δύο εισόδους της.</wrong>
+<why>Ένα συμβόλαιο που δέχεται τόσο τον σωστό όσο και τον λάθος κώδικα δεν λέει αυτό που ήθελες.</why>
+</quiz>

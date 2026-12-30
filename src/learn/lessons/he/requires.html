@@ -1,0 +1,43 @@
+<p class="goal">להשתמש בתנאי מוקדם, ולדעת מי צריך להוכיח אותו.</p>
+
+<p>חלק מהפונקציות עובדות רק עבור חלק מהקלטים. <code>requires</code> אומר אילו מהם. הדוגמה הזו לקוחה מהבדיקות שבמאגר:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>במילים: ״כדי לקרוא ל-<code>pick</code>, עליך לתת אינדקס שנמצא בתוך הרשימה.״ <code>length all.now</code> הוא אורך הרשימה. תפגוש את <code>.now</code> בשיעור הבא.</p>
+
+<p>עכשיו העבודה מתחלקת לשניים:</p>
+
+<ul>
+<li><strong>בתוך <code>pick</code>,</strong> אתה רשאי לקבל כעובדה ש-<code>index</code> נמצא בטווח. לכן <code>all[index]</code> תקין.</li>
+<li><strong>כל מי שקורא ל-<code>pick</code></strong> חייב להוכיח שהאינדקס שלו נמצא בטווח.</li>
+</ul>
+
+<h2>הוא לא נבדק בזמן ריצה</h2>
+
+<p>בהרבה שפות היית כותב בדיקה שעוצרת את התוכנית כשהקלט שגוי. <code>requires</code> שונה. שום דבר לא בודק אותו בזמן ריצה, כי כל קורא מאומת כבר הוכיח אותו.</p>
+
+<aside class="warn">
+<p class="lead">קוראים שאינם מאומתים</p>
+<p>אם קוד בלי הוכחות קורא ל-<code>pick</code> עם אינדקס שגוי, שום דבר לא עוצר אותו, והתוכנית עלולה לקרוא זיכרון שאסור לה לקרוא. לכן <code>requires</code> מגן עליך רק אם כל הקוד שקורא לפונקציה מאומת גם הוא. לחבילה מאומתת אסור להסתמך על חבילה לא מוכחת, אבל חבילה לא מוכחת עדיין יכולה לקרוא לשלך.</p>
+</aside>
+
+<h2>בקש מעט, הבטח הרבה</h2>
+
+<p><code>requires</code> חלש קל לקריאה. <code>ensures</code> חזק שימושי לקוראים. אם אתה מוצא את עצמך מבקש עוד ועוד ב-<code>requires</code>, ייתכן שהפונקציה עושה יותר מדי.</p>
+
+<p>יש כאן גם מלכודת. אם תבקש משהו <em>בלתי אפשרי</em>, כמו <code>requires { 2 &lt; 1 }</code>, אז תוכל להוכיח כל דבר בתוך הפונקציה. אף אחד לא יוכל לקרוא לה לעולם, ולכן ההוכחה חסרת ערך. אם הוכחה קשה נעשית פתאום קלה, בדוק את ה-<code>requires</code> שלך.</p>
+
+<quiz>
+<question>קוראים ל-<code>pick</code> עם אינדקס שהגיע מהמשתמש. איפה מקומה של הבדיקה?</question>
+<wrong>בתוך <code>pick</code>, עם פאניקה כשהאינדקס גדול מדי</wrong>
+<wrong>בשום מקום, כי Rattle בודקת כל אינדקס בזמן שהתוכנית רצה</wrong>
+<right>אצל הקורא, עם <code>if index &lt; items.len()</code> לפני הקריאה</right>
+<why>הקורא חייב להוכיח את ה-<code>requires</code>. משפט <code>if</code> נותן לו את העובדה הזו: בתוך ה-<code>if</code>, Rattle יודעת שהאינדקס נמצא בטווח.</why>
+</quiz>

@@ -1,0 +1,63 @@
+<p class="goal">sử dụng phương ngữ Rust và nêu chính xác những gì nó chứng minh.</p>
+
+<p>Bạn không cần phải bắt đầu ngay với chứng minh. Rattle có một chế độ gọi là <strong>phương ngữ Rust</strong>. Bạn bật nó bằng một trong hai cách:</p>
+
+<ul>
+<li>đặt <code>#![dialect(Rust)]</code> ở đầu một tệp <code>.rt</code>, hoặc</li>
+<li>đặt tên tệp với đuôi <code>.rs</code>.</li>
+</ul>
+
+<p>Ở chế độ này, bạn viết mã Rust thông thường và Rattle chứng minh rằng nó an toàn bộ nhớ, thường không cần bạn trợ giúp. Đây là một hàm từ một trong các chương trình thử nghiệm của kho mã nguồn. Nó không có hợp đồng và không có chứng minh nào:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Hàm này nhận một từ, giữ lại các chữ cái và chuyển chúng thành chữ thường.</p>
+
+<h2>Làm sao nó hoạt động được mà không cần chứng minh?</h2>
+
+<p>Phương ngữ này thêm các bước kiểm tra diễn ra trong lúc chương trình chạy. Rattle thuần không có các bước kiểm tra đó.</p>
+
+<table>
+<tr><th>Chuyện gì có thể sai</th><th>Trong phương ngữ Rust</th><th>Trong Rattle thuần</th></tr>
+<tr><td>Một tổng quá lớn so với kiểu của nó</td><td>Chương trình sẽ panic</td><td>Bạn chứng minh điều đó không thể xảy ra</td></tr>
+<tr><td>Một chỉ mục vượt quá cuối danh sách</td><td>Chương trình sẽ panic</td><td>Bạn chứng minh điều đó không thể xảy ra</td></tr>
+<tr><td>Một số nguyên không vừa trong <code>as u8</code></td><td>Các bit thừa bị cắt bỏ</td><td>Bạn chứng minh nó vừa</td></tr>
+<tr><td>Một phép tính thập phân cho ra NaN ("không phải số")</td><td>Được phép</td><td>Bạn chứng minh điều đó không thể xảy ra</td></tr>
+<tr><td>Một giá trị ra khỏi phạm vi</td><td>Nó được dọn dẹp</td><td>Chỉ khi kiểu của nó cho phép. Xem <a href="#linear-types">phần 9</a>.</td></tr>
+</table>
+
+<p><strong>Panic</strong> là dừng ngay toàn bộ chương trình vì có điều gì đó sai. Điều đó gây khó chịu, nhưng lại <em>an toàn</em>. Chương trình không bao giờ đọc vùng nhớ mà nó không được phép.</p>
+
+<aside class="warn">
+<p class="lead">An toàn không đồng nghĩa với đúng</p>
+<p>Phương ngữ này chỉ chứng minh tính an toàn. Chương trình của bạn vẫn có thể panic, chạy mãi không dừng hoặc in ra đáp án sai.</p>
+</aside>
+
+<h2>Đi tiếp từ đây</h2>
+
+<p>Hai chế độ có thể gọi lẫn nhau. Vì vậy bạn có thể mang một chương trình Rust nhỏ sang, thường chỉ cần sửa rất ít, rồi chuyển từng hàm quan trọng một sang Rattle thuần kèm theo hợp đồng thực sự. Không phải mọi chương trình Rust đều chạy được. Một số tính năng còn thiếu, cũng như một phần thư viện chuẩn và toàn bộ các gói của người khác.</p>
+
+<p>Một quy tắc cần nhớ: một tệp <code>.rs</code> không thể chứa hợp đồng. Hãy đổi tên nó thành <code>.rt</code> và thêm <code>#![dialect(Rust)]</code> khi bạn muốn thêm hợp đồng.</p>
+
+<p>Và quy tắc thứ hai: các tệp mà một tệp <code>.rt</code> có <code>#![dialect(Rust)]</code> kéo vào bằng <code>mod</code> cũng ở trong phương ngữ Rust. Một tệp như vậy sẽ quay lại thành Rattle thuần khi nó bắt đầu bằng <code>#![dialect(Rattle)]</code>.</p>
+
+<quiz>
+<question>Trong phương ngữ Rust, <code>items[10]</code> được dùng trên một danh sách có 3 phần tử. Chuyện gì sẽ xảy ra?</question>
+<wrong>Quá trình dựng thất bại với một mục tiêu mở.</wrong>
+<right>Chương trình panic khi chạy tới dòng đó.</right>
+<wrong>Chương trình đọc bất cứ thứ gì đang có trong bộ nhớ.</wrong>
+<why>Phương ngữ Rust kiểm tra chỉ mục trong lúc chương trình chạy. Trong Rattle thuần, quá trình dựng sẽ thất bại vì bạn không thể chứng minh rằng 10 nằm trong phạm vi.</why>
+
+<question>Rattle chấp nhận chương trình của bạn ở phương ngữ Rust. Điều gì đã được chứng minh?</question>
+<right>Nó không có hành vi không xác định.</right>
+<wrong>Nó không bao giờ panic.</wrong>
+<wrong>Nó in ra đáp án đúng.</wrong>
+<why>Chỉ có an toàn bộ nhớ thôi. Để có bất cứ điều gì hơn thế, bạn cần một hợp đồng.</why>
+</quiz>

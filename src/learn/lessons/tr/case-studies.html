@@ -1,0 +1,46 @@
+<p class="goal">aynı fikirlerin büyük yazılımlara nasıl ölçeklendiğini gör.</p>
+
+<p>Depoda birkaç büyük doğrulanmış program vardır. İkisi bu fikirlerin ne kadar uzağa gittiğini gösterir. Artık ana sözlerini okuyacak kadar şey biliyorsun.</p>
+
+<h2>Doğrulanmış bir derleyici</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> küçük formülleri Linux programlarına dönüştürür. Ona <code>1 2 add 7 mul neg</code> verirsin ve <code>-21</code> yazdıran bir program üretir. Tüm sözü şudur:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>“Ortaya çıkan dosya, Linux onu çalıştırdığında, yorumlayıcının formülün değeri olarak söylediği şeyi yazdırır.” Yorumlayıcı birkaç apaçık satırdan oluşur. İki kez yazılmıştır: bir kez Rattle’da, bir kez de <strong>ikizi</strong> olarak AnTT’de; çünkü bir sözleşme Rattle fonksiyonlarını çağıramaz. Bir kanıt ikisinin uyuştuğunu gösterir. Derleyici ham makine kodu üretir ve bu sözleşme onu ikize bağlar.</p>
+
+<h2>Doğrulanmış bir zlib</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a>, <code>.zip</code> ve <code>.png</code> dosyalarındaki gibi veriyi sıkıştırır ve açar. Şu sözleşmeye bak:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>“Bir şeyi sıkıştır ve aç; elinde tam olarak baştaki şey olur.” <em>Her</em> girdi için.</p>
+
+<p>Bunun üç sürümü vardır: doğrudan bir sürüm, daha hızlı bir sürüm ve elle yazılmış makine kodlu bir sürüm. Üçü de aynı 500 satırlık belirtimi karşılar. Yazarları açma hızını çok hızlı sıradan bir kütüphane olan libdeflate’in yaklaşık 1,5 katı olarak ölçmüş ve bu sonucu ön bulgu olarak adlandırmıştır.</p>
+
+<h2>Bunlardan ne öğrenmeli</h2>
+
+<ul>
+<li><strong>Önce yavaş ve apaçık sürümü yaz.</strong> Onu belirtim olarak ya da yardımcı teoremleri bulmak için kullan.</li>
+<li><strong>Kod hızlandığında sözleşme değişmez.</strong> Dolayısıyla istediğin kadar zekice davranabilirsin; fazla ileri gidersen kanıt bunu sana söyler.</li>
+<li><strong>İşi küçük fonksiyonlara böl,</strong> her birinin kendi sözleşmesi olsun. Hiçbir kanıt her şeye aynı anda bakmak zorunda kalmamalıdır.</li>
+</ul>
+
+<quiz>
+<question>zlib sürümleri içeride farklı biçimlerde çalışır. Üçü için aynı olan nedir?</question>
+<wrong>Kanıtları</wrong>
+<right>Sözleşmeleri</right>
+<wrong>Hızları</wrong>
+<why>Kütüphaneyi kullanan biri tek bir sözleşme okur. Sonra başka bir sürüme geçebilir ve söz aynı kalır. (Makine kodlu sürüm ayrıca AVX-512 destekli bir işlemci gerektirir.)</why>
+</quiz>

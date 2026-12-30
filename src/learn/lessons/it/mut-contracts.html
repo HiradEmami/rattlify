@@ -1,0 +1,52 @@
+<p class="goal">scrivere un contratto per un metodo con <code>&amp;mut self</code>.</p>
+
+<p>La maggior parte dei tipi reali ha metodi che li modificano. I loro contratti seguono uno schema, e ne hai già visto il miglior esempio:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>E questa è la direzione opposta, da una pila nei test del repository (questo tipo di pila è una lista in cui si aggiungono e si tolgono elementi solo in fondo). <code>pop</code> rimuove l’ultimo elemento:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Rileggi l’ultima riga. Non dice come calcolare la nuova lista. Dice che la lista <strong>vecchia</strong> è quella nuova con il risultato in fondo. Questa singola uguaglianza determina sia la nuova lista sia il risultato.</p>
+
+<h2>Puoi capovolgere le equazioni</h2>
+
+<p>Un contratto è un’affermazione, non una ricetta. Scegli la forma più facile da leggere. Se è difficile dire cosa <em>è</em> il risultato, di’ come il risultato e l’ingresso <em>combaciano</em>.</p>
+
+<p>Una divisione è così. Invece di spiegare come dividere, puoi dire: il quoziente per il divisore, più il resto, è il numero di partenza, e il resto è minore del divisore.</p>
+
+<exercise>
+<h2>Esercizio: Prendi dal davanti</h2>
+
+<p>Scrivi un contratto per <code>take_first</code>, che rimuove e restituisce il primo elemento di una lista non vuota. Deve dire tutto ciò che un chiamante potrebbe voler sapere.</p>
+
+<hint>
+<p><code>x ∷ rest</code> è una lista con <code>x</code> davanti.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“La lista vecchia è il risultato, seguito dalla nuova lista.”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> promette <code>self.old ≡ self.new ++ [ result ]</code>. Inserisci 5 e poi estrai l’ultimo elemento. Cosa puoi dimostrare sul valore estratto?</question>
+<wrong>Solo che è un qualche elemento della pila</wrong>
+<right>È 5, e la pila è com’era prima.</right>
+<wrong>Nulla, perché il contratto non menziona 5</wrong>
+<why>Chiama <code>s</code> la pila all’inizio. Dopo l’inserimento, la pila è <code>s ++ [ 5 ]</code>. La promessa di <code>pop</code> dice che questa stessa lista è la nuova pila con <code>result</code> in fondo. Se due liste sono uguali, i loro ultimi elementi sono uguali, e così anche il resto. Quindi <code>result</code> è 5 e la nuova pila è <code>s</code>.</why>
+</quiz>

@@ -1,0 +1,36 @@
+<p class="goal">tìm hiểu xem một chương trình được xác minh đang giả định những gì.</p>
+
+<h2>Tiên đề</h2>
+
+<p>Một <strong>tiên đề</strong> là một phát biểu được chấp nhận là đúng mà không cần chứng minh. Mặc định, Rattle không cho phép tiên đề nào cả. Một số nhánh toán học cần một hoặc hai tiên đề nổi tiếng, và khi đó bạn liệt kê chúng trong tệp Bazel:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>Tiên đề thứ nhất nói rằng mọi phát biểu hoặc đúng hoặc sai. Tiên đề thứ hai là tiên đề chọn. Bất kỳ ai sử dụng crate của bạn cũng phải liệt kê chúng, để chúng không thể lén lút lọt vào. Khi một chương trình được xác minh, toàn bộ các tiên đề của nó sẽ được in ra.</p>
+
+<h2>Mã từ ngôn ngữ khác</h2>
+
+<p>Bạn có thể gọi một hàm viết bằng C. Rattle không thể nhìn vào bên trong nó, nên nó coi hợp đồng của hàm đó <strong>như một tiên đề</strong>. Nó tin vào những gì bạn viết.</p>
+
+<aside class="warn">
+<p class="lead">Chỉ cần một dòng sai là đủ</p>
+<p>Nếu hợp đồng của một hàm ngoại lai bị sai, thì mọi lời hứa của toàn bộ chương trình đều trở nên vô hiệu, kể cả an toàn bộ nhớ. Hãy giữ những hợp đồng đó thật ít, ngắn gọn và khiêm tốn.</p>
+</aside>
+
+<p>Ngoài ra, khi có mã ngoại lai thì chứng minh chỉ đi tới tầng MIR. Các bước từ đó đến chương trình hoàn chỉnh cũng phải được tin tưởng.</p>
+
+<h2>Xem ở đâu</h2>
+
+<p>Sau khi dựng, tệp <code>NAME.verdict.axioms</code> liệt kê mọi tiên đề của một chương trình. Nếu chương trình không có mã ngoại lai và tệp Bazel của nó không liệt kê tiên đề nào, tệp này sẽ không tồn tại.</p>
+
+<p>Nếu ai đó đưa cho bạn một chương trình “được xác minh”, đừng tin vào bản danh sách đi kèm. Hãy tự mình dựng lại chương trình, rồi sau đó đọc bản danh sách ấy.</p>
+
+<quiz>
+<question>Một chương trình được xác minh gọi một thư viện C để giải nén ảnh. Bạn biết gì về nó?</question>
+<right>Nó không có lỗi bộ nhớ, <em>nếu</em> hợp đồng viết cho thư viện C là đúng.</right>
+<wrong>Nó không có lỗi bộ nhớ, vì cả chương trình đã vượt qua quá trình dựng, bao gồm cả thư viện đó.</wrong>
+<wrong>Chẳng biết gì cả. Chỉ một lời gọi tới mã C sẽ làm mọi chứng minh trong chương trình trở nên vô giá trị.</wrong>
+<why>Bản thân mã C không bao giờ được kiểm tra. Hợp đồng của nó là một giả định mà mọi thứ khác dựa vào.</why>
+</quiz>

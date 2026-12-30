@@ -1,0 +1,44 @@
+<p class="goal">memperbaiki fungsi yang aman tetapi salah.</p>
+
+<p>Ingat <code>average</code> dari <a href="#prove-macro">bagian sebelumnya</a>? Fungsi itu aman, tetapi <code>average(1, 1)</code> menghasilkan 0.</p>
+
+<exercise>
+<h2>Latihan: Beri kontrak, lalu perbaiki isinya</h2>
+
+<ol>
+<li>Tulis <code>ensures</code> yang menyatakan berapa nilai rata-ratanya, dibulatkan ke bawah.</li>
+<li>Isi fungsi yang wajar <code>(a + b) / 2</code> menyisakan satu target terbuka di Rattle polos. Yang mana?</li>
+<li>Tulis isi fungsi yang hanya memakai <code>u8</code> dan tidak pernah overflow.</li>
+</ol>
+
+<hint>
+<p>Ketika kamu membagi dua kedua angka lebih dulu, kamu kehilangan setengah untuk setiap bilangan ganjil. <code>a % 2</code> bernilai 1 jika <code>a</code> ganjil. Kapan dua setengah yang hilang membentuk satu bilangan utuh?</p>
+</hint>
+
+<solution>
+<p>Kontrak memakai matematika tanpa batas, jadi rumus sederhananya aman ditulis di sana:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>Di dalam isi fungsi, <code>(a + b) / 2</code> meninggalkan target bahwa <code>a + b</code> tidak overflow. Itu tidak benar: 200 + 100 tidak muat dalam <code>u8</code>.</p>
+
+<p>Isi fungsi di atas membagi dua lebih dulu lalu menambahkan 1 kembali jika kedua angkanya ganjil. Nilai terbesarnya adalah 127 + 127 + 1 = 255, jadi selalu muat. Dan Rattle setuju: taktik bawaannya membuktikan isi fungsi ini terhadap kontraknya, tanpa bukti manual.</p>
+</solution>
+</exercise>
+
+<p>Lihat bagaimana tugasnya terbagi sekarang. Kontraknya adalah rumus yang bisa dibaca siapa saja. Isi fungsinya adalah trik yang perlu dipikirkan. Dan buktinya mengikat keduanya, sehingga tidak ada pembaca yang harus percaya begitu saja pada trik tersebut.</p>
+
+<quiz>
+<question>Mengapa kontrak boleh menulis <code>(a + b) / 2</code>, sementara isi fungsi tidak boleh?</question>
+<wrong>Kontrak dijalankan dengan tipe yang lebih besar.</wrong>
+<right>Kontrak memakai bilangan asli, yang tidak punya batas.</right>
+<wrong>Kontrak mengabaikan overflow, jadi boleh salah di sana.</wrong>
+<why>Di dalam kontrak, <code>a + b</code> adalah penjumlahan matematis sebenarnya. Itu tidak pernah dihitung oleh program.</why>
+</quiz>

@@ -1,0 +1,80 @@
+<p class="goal">nadać typowi zasadę, która zawsze obowiązuje, oraz prostą wartość na potrzeby kontraktów.</p>
+
+<p>Niektóre zasady należą do typu, a nie do pojedynczej funkcji. „Początek zakresu nigdy nie leży po jego końcu.” „Ta liczba jest zawsze parzysta.” Możesz powtarzać tę zasadę w każdym kontrakcie, ale lepiej zapisać ją raz — na samym typie.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Niezmiennik</h2>
+
+<p><code>ghost even: { … }</code> wygląda jak pole, ale jest to <strong>niezmiennik typu</strong>. Słowo <code>ghost</code> oznacza, że istnieje ono tylko na potrzeby dowodów, więc nie zajmuje żadnej pamięci.</p>
+
+<ul>
+<li><strong>Jeśli tworzysz albo zmieniasz</strong> wartość <code>Even</code>, musisz udowodnić, że <code>n</code> jest parzyste.</li>
+<li><strong>Jeśli dostajesz</strong> wartość <code>Even</code>, fakt, że <code>n</code> jest parzyste, dostajesz za darmo. Rattle dowiaduje się o tym, gdy twój kod używa pola <code>n</code>. Kod, który nie widzi <code>n</code>, potrzebuje klauzuli <code>ensures</code>, która to stwierdza.</li>
+</ul>
+
+<h2>Model</h2>
+
+<p>Model mówi, co dana wartość <em>oznacza</em>, i ukrywa sposób jej przechowywania. Zapis <code>Value = { ℕ }</code> oznacza: „w kontraktach wartość <code>Even</code> to po prostu liczba”. Kolejny wiersz mówi, jak uzyskać tę liczbę z pól struktury.</p>
+
+<p>Właśnie dlatego kontrakt metody <code>new</code> może mówić <code>result ≡ 0</code>, mimo że wynikiem jest w rzeczywistości struktura.</p>
+
+<p>W przypadku <code>Even</code> to niewielkie udogodnienie. Przy większych typach to właśnie model sprawia, że kontrakty da się czytać. Drzewo wyszukiwań może mieć model „zbiór liczb”. Wtedy jego metoda <code>insert</code> ma kontrakt o zbiorach, a nikt z zewnątrz nie musi wiedzieć, że pod spodem kryje się drzewo.</p>
+
+<h2>Niezmienniki się opłacają</h2>
+
+<p>Tutaj zasada dotyczy jednego wariantu wyliczenia (enum). Spójrz na metodę <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Odejmowanie wymaga dowodu, że wynik nie zejdzie poniżej zera. Nie potrzeba tu żadnego <code>requires</code> ani sprawdzenia w kodzie, ponieważ każdy wariant <code>Span</code> już gwarantuje <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Kto musi udowodnić niezmiennik typu?</question>
+<wrong>Cały kod, który odczytuje wartość tego typu</wrong>
+<wrong>Nikt, ponieważ niezmiennik jest założeniem</wrong>
+<right>Kod, który tworzy lub modyfikuje wartość tego typu</right>
+<why>Kod odczytujący dostaje ten fakt za darmo, ponieważ każdy zapisujący musiał go udowodnić.</why>
+
+<question>Co w powyższym kodzie widzi wywołujący, gdy czyta kontrakt wspominający o <code>Even</code>?</question>
+<right>Liczbę naturalną</right>
+<wrong>Strukturę z polem <code>n</code></wrong>
+<wrong>Bajty w pamięci</wrong>
+<why>Dokładnie to określa model poprzez <code>Value = { ℕ }</code>.</why>
+</quiz>

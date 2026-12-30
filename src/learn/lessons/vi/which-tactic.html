@@ -1,0 +1,46 @@
+<p class="goal">chọn giữa <code>omega</code>, <code>grind</code>, <code>refl</code> và các chiến thuật liên quan.</p>
+
+<p>Chiến thuật là công cụ tìm kiếm chứng minh. Đây là những chiến thuật cần biết:</p>
+
+<table>
+<tr><th>Chiến thuật</th><th>Giỏi về</th><th>Ví dụ mục tiêu</th></tr>
+<tr><td><code>refl</code></td><td>Những thứ giống nhau ngay sau khi tính toán</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Cộng, trừ, so sánh, nhân với hằng số</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Số học kết hợp với đẳng thức, chia trường hợp và bổ đề</td><td>Hầu hết các mục tiêu về mã nguồn</td></tr>
+<tr><td><code>grind_qf</code></td><td>Mã có rẽ nhánh. Nó không tự tra cứu bổ đề, nên hãy đưa nó các bổ đề đã điền sẵn đầu vào.</td><td><code>max</code> ở bài trên</td></tr>
+<tr><td><code>rw lemma</code></td><td>Thay một vế của đẳng thức bằng vế kia</td><td>Một bước đã biết</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Làm việc đó lặp đi lặp lại</td><td>Rút gọn một biểu thức dài</td></tr>
+</table>
+
+<p><code>refl</code> là trường hợp ngoại lệ: nó không phải chiến thuật và không tìm kiếm gì cả. Nó là một chứng minh làm sẵn từ thư viện của AnTT nói rằng "hai vế là cùng một thứ". Một tệp chứng minh nhập nó bằng <code>from std.Path use refl</code>.</p>
+
+<p>Hãy thử theo thứ tự này: <code>omega</code> nếu chỉ có số học, sau đó đến <code>grind</code>. Sau đó thì tự suy nghĩ.</p>
+
+<h2>Đưa thêm dữ kiện cho chúng</h2>
+
+<p>Một chiến thuật có thể nhận một danh sách các dữ kiện bổ sung trong ngoặc đơn:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Dòng này lấy từ một chứng minh về cấu trúc cây. Nó chỉ ra rằng một cái cây và ảnh phản chiếu của nó có cùng kích thước. <code>l</code> và <code>r</code> là phần bên trái và bên phải của cây, còn <code>size-mirror l</code> và <code>size-mirror r</code> là cùng dữ kiện đó cho hai phần nhỏ hơn. <code>omega</code> nhận cả hai dữ kiện và lo phần số học với chúng.</p>
+
+<h2>Chiến thuật là các biểu thức</h2>
+
+<p>Trong Lean, từ <code>by</code> bắt đầu một kịch bản chứng minh. Trong AnTT không có kịch bản. Chiến thuật được viết ngay tại vị trí cần chứng minh, như bất kỳ giá trị nào. Ví dụ này điền cùng lúc ba thứ, một con số và hai chứng minh:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Nó nói: "Nếu <code>b</code> lớn hơn <code>a</code> ít nhất 2 đơn vị, thì tồn tại một số <code>m</code> nằm giữa chúng." Chứng minh đưa ra con số đó là <code>a + 1</code>, và để <code>omega</code> chứng tỏ cả hai vế.</p>
+
+<quiz>
+<question>Bạn sẽ thử chiến thuật nào trước tiên cho <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>Nó chỉ gồm một phép so sánh và một số nhân với hằng số, đúng sở trường của <code>omega</code>.</why>
+</quiz>

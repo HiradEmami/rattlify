@@ -1,0 +1,44 @@
+<p class="goal">soma kifungu cha <code>canceled</code>.</p>
+
+<p>Kitendakazi cha <code>async</code> kinaweza kusimama kidogo kinaposubiri na kuruhusu kazi nyingine iendeshwe. Hilo linaleta swali ambalo lugha nyingi hulipuuza: <strong>itakuwaje ikiwa programu itaitupa kazi hiyo kabla haijakamilika?</strong> Kazi hiyo basi <em>huachwa (dropped)</em>, na tunasema kwamba <strong>imeghairiwa</strong>.</p>
+
+<p>Rattle ina kifungu kwa ajili ya hilo:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Ikikamilika, una tiketi, na kihesabu kimeongezeka kwa moja.</li>
+<li>Ikighairiwa, kihesabu kiko kama kilivyokuwa.</li>
+</ul>
+
+<p>Kwa hivyo hakuna hali ya tatu ambapo kihesabu kilipanda na hakuna aliyepata tiketi. Angalia mwili ili uone kwa nini. Kusimama pekee, <code>.await</code>, kunakuja kabla ya mabadiliko.</p>
+
+<exercise>
+<h2>Zoezi: Kivunje</h2>
+
+<p>Tuseme mtu anahamisha mstari <code>*next += 1;</code> juu ya <code>.await</code>. Ni kifungu kipi hakiwezi kuthibitishwa tena?</p>
+
+<solution>
+<p><code>canceled</code>. Ikiwa kazi itaghairiwa wakati wa kusimama, kihesabu tayari kimeshapanda, na hakuna mwenye tiketi. Katika mifumo halisi, hitilafu ya aina hii hupoteza viti, bidhaa au pesa, na majaribio hayawi na uwezekano mkubwa wa kuipata.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kifungu cha <code>canceled</code> kinahesabika lini?</question>
+<wrong>Kitendakazi kinapopata mshtuko (panic) kabla hakijamaliza</wrong>
+<wrong>Kitendakazi kinaporudisha kosa</wrong>
+<right>Kazi inapoachwa (dropped) kabla haijakamilika</right>
+<why>Kinasema ni nini kilicho kweli ikiwa kazi itatupwa kabla haijakamilika, hata kama haikuwahi kuanza.</why>
+</quiz>

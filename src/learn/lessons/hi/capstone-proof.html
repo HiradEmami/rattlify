@@ -1,0 +1,84 @@
+<p class="goal">क्रेट पूरा करें और परखें कि इसके प्रमाणों का कोई अर्थ है।</p>
+
+<p>यहाँ पूरी प्रमाण फ़ाइल है:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>ये दोनों प्रमेयिकाएँ क्यों?</h2>
+
+<p><code>small</code> की एक बारी के बारे में सोचें। इससे पहले, <code>kept</code> को <code>x ∷ rest</code> के उत्तर के साथ जोड़ा जाता है। इसके बाद, <code>x</code> दाएँ भाग से हटकर बाएँ भाग के अंत में आ जाता है। यह देखने के लिए कि कुछ नहीं बदला, युक्ति को यह जानना होगा कि आप कोष्ठक खिसका सकते हैं: <code>(a ++ b) ++ c</code> बराबर <code>a ++ (b ++ c)</code> है। यही <code>append_assoc</code> है। अंत में, दायाँ भाग खाली हो जाता है, और <code>append-nil</code> कहता है कि खाली सूची जोड़ने से कुछ नहीं बदलता।</p>
+
+<h2>वह एक लक्ष्य जो बचा रहता है</h2>
+
+<p>युक्ति एक लक्ष्य को छोड़कर सब कुछ कर देती है: <code>find</code> का खंड <code>miss</code>। इसका नाम, <code>find-returns-clause-miss</code>, बताता है कि यह कहाँ से आता है। यह फ़ंक्शन <code>find</code> के बारे में है, उस जगह पर जहाँ वह लौटता है, उस खंड के लिए जिसका नाम <code>miss</code> है। <a href="#goals-and-answers">भाग 6</a> में आपने किसी फ़ंक्शन के सभी लक्ष्यों के साथ एक <code>record</code> भरा था। आप यहाँ की तरह किसी एक लक्ष्य का उत्तर भी उसके नाम से दे सकते हैं। उत्तर एक फ़ंक्शन है, और इसके इनपुट बाएँ से दाएँ खंड का अनुसरण करते हैं:</p>
+
+<ul>
+<li><code>known</code> वह है जो उस बिंदु पर ज्ञात है।</li>
+<li><code>_</code> यह तथ्य है कि परिणाम <code>None</code> है। उत्तर को इसकी ज़रूरत नहीं है।</li>
+<li><code>i</code> स्थिति है।</li>
+<li><code>found</code> यह दावा है कि key स्थिति <code>i</code> पर <em>है</em>। <code>≢</code> साबित करने के लिए, आप <code>≡</code> मान लेते हैं और दिखाते हैं कि यह असंभव है।</li>
+</ul>
+
+<p>इसलिए उत्तर कहता है: «मान लीजिए कि key स्थिति <code>i</code> पर है। <code>i</code> के लिए अपरिवर्ती लें, सूचियों के आइटमों के बारे में लाइब्रेरी के तथ्य जोड़ें, और आपको विरोधाभास मिल जाता है।»</p>
+
+<h2>अब इसे तोड़ें</h2>
+
+<p>कोई प्रमाण तभी मूल्यवान है जब वह गलत कोड के लिए विफल हो। इन्हें एक-एक करके आज़माएँ, और हर एक के बाद <code>.dev</code> चलाएँ। आखिरी वाले में, यदि पुराना प्रमाण पाठ वहीं छोड़ दिया जाए तो गायब हुए नामों की त्रुटियाँ आएँगी।</p>
+
+<table>
+<tr><th>बदलाव</th><th>क्या होना चाहिए</th></tr>
+<tr><td><code>x &lt; limit</code> को <code>x &lt;= limit</code> कर दें</td><td><code>small</code> में एक खुला लक्ष्य रहता है। नया कोड सीमा के बराबर संख्याओं को भी रख लेता है।</td></tr>
+<tr><td><code>i += 1</code> को <code>i += 2</code> कर दें</td><td><code>find</code> में एक खुला लक्ष्य रहता है। आधी स्थितियाँ कभी देखी ही नहीं गईं।</td></tr>
+<tr><td><code>miss</code> खंड हटा दें, और बिना किसी लूप के तुरंत <code>None</code> लौटाएँ। फिर प्रमाणों में <code>find</code> के बारे में जो कुछ है उसे भी हटा दें: उसका अपरिवर्ती, <code>miss</code> के लिए उसका उत्तर, और वे दोनों नाम जिन्हें वे इम्पोर्ट करते हैं, <code>find-given</code> और <code>find-returns-clause-miss-goal</code>। <code>small-given</code> को रहने दें, क्योंकि <code>small</code> को अभी भी उसकी ज़रूरत है।</td><td>यह <strong>पास</strong> हो जाता है। अब आप देख सकते हैं कि वह खंड किस लिए था।</td></tr>
+</table>
+
+<exercise>
+<h2>अभ्यास: क्रेट का विस्तार करें</h2>
+
+<p>एक तीसरा फ़ंक्शन, <code>count_small</code>, जोड़ें जो लौटाए कि <em>कितनी</em> संख्याएँ सीमा से कम हैं। बिना किसी नए विनिर्देश के इसका अनुबंध लिखें। फिर इसके अपरिवर्ती के बारे में सोचें।</p>
+
+<hint>
+<p>आपके पास पहले से <code>below</code> है। इसके परिणाम की लंबाई क्या है?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>इसके अपरिवर्ती के वही दो भाग हैं जो <a href="#count-loop">भाग 8</a> में <code>count_above</code> के थे: अब तक की गिनती जमा जो बचा है उसके लिए <code>below</code> की लंबाई अंतिम उत्तर है, और <code>count</code> जमा बचे हुए आइटमों की संख्या सूची की लंबाई से अधिक नहीं है।</p>
+
+<p>शायद आपको किसी नई प्रमेयिका की ज़रूरत न पड़े। डिफ़ॉल्ट युक्ति पहले से जानती है कि दो जुड़ी हुई सूचियों की लंबाई उनकी लंबाइयों का योग होती है। यदि फिर भी कोई लक्ष्य खुला रहे, तो उसे पढ़ें और पूछें कि कौन-सा तथ्य गायब है।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>आपने <code>i += 1</code> को <code>i += 2</code> में बदला, और अपरिवर्ती वाला लक्ष्य खुला रह गया। क्यों?</question>
+<wrong>लूप अब समाप्त नहीं होता, इसलिए माप गलत है।</wrong>
+<wrong>लंबी सूची के अंत में <code>i</code> एक <code>usize</code> के लिए बहुत बड़ा हो जाता है।</wrong>
+<right>एक स्थिति छूट गई, इसलिए किसी को नहीं पता कि key वहाँ नहीं है।</right>
+<why>अपरिवर्ती कहता है «<code>i</code> से पहले किसी भी स्थिति में key नहीं है»। 2 की छलांग के बाद, इसमें एक ऐसी स्थिति भी आ जाती है जिसकी कभी जाँच नहीं हुई।</why>
+</quiz>

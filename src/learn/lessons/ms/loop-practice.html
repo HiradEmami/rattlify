@@ -1,0 +1,76 @@
+<p class="goal">merangka invarian di atas kertas sebelum anda menulis sebarang kod AnTT.</p>
+
+<p>Bahagian yang sukar ialah ideanya dan bukan sintaksnya. Jadi latihan ini dibuat dalam bahasa biasa.</p>
+
+<h2>Kaedah yang berkesan</h2>
+
+<ol>
+<li>Jalankan gelung di atas kertas dengan 3 atau 4 item, dan catat nilai pemboleh ubah selepas setiap giliran.</li>
+<li>Nyatakan maksudnya dalam perkataan: "<code>best</code> ialah item terbesar <em>setakat ini</em>".</li>
+<li>Semak: adakah ia benar sebelum giliran pertama? Adakah ia masih benar selepas satu giliran? Adakah ia memberikan hasil yang dikehendaki pada penghujungnya?</li>
+</ol>
+
+<exercise>
+<h2>Latihan: Item terbesar</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Cari satu invarian yang cukup kuat untuk menunjukkan bahawa setiap item tidak melebihi hasilnya. Item manakah yang patut disebut oleh invarian itu?</p>
+
+<solution>
+<p>"Setiap item yang <strong>telah kita lihat</strong> tidak melebihi <code>best</code>."</p>
+
+<ul>
+<li>Sebelum giliran pertama, kita belum melihat apa-apa, jadi ia benar.</li>
+<li>Satu giliran memeriksa <code>x</code>. Selepas itu <code>best</code> sekurang-kurangnya sebesar <code>x</code>, dan ia tidak pernah mengecil, maka semua item terdahulu juga kekal mematuhinya.</li>
+<li>Pada penghujungnya kita telah melihat setiap item.</li>
+</ul>
+
+<p>Kesilapan lazim ialah mengatakan "setiap item tidak melebihi <code>best</code>". Itu yang kita mahukan pada penghujungnya, tetapi ia palsu di pertengahan gelung.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Latihan: Pembahagian dua</h2>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Fungsi ini mengira bilangan digit perduaan bagi suatu nombor (dan memulangkan 0 bagi 0). Apakah ukuran bagi gelung ini?</p>
+
+<hint>
+<p>Pemboleh ubah manakah yang mengecil pada setiap giliran, selagi syarat gelung dipenuhi?</p>
+</hint>
+
+<solution>
+<p><code>n</code> itu sendiri. Selagi <code>n</code> lebih besar daripada 0, separuh daripadanya (dibundarkan ke bawah) adalah lebih kecil daripada <code>n</code>. Syarat gelung penting di sini: bagi 0, separuhnya ialah 0, dan itu tidak lebih kecil. Tetapi ketika itu gelung sudah tamat.</p>
+<p>Dalam keadaan fungsi ini sekarang, Rattle menolaknya atas sebab yang tiada kaitan dengan ukuran. Setiap giliran menambah 1 kepada <code>count</code>, dan tiada apa yang menyatakan jumlah itu muat dalam <code>u32</code>, jadi matlamat <code>overflow_add-count</code> kekal terbuka. Dengan <code>#[total]</code>, ukuran ini dan invarian bahawa <code>count + n</code> tidak melebihi <code>start</code>, binaan ini lulus.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Matlamat <code>loop-i-preserved</code> kekal terbuka, dan anda yakin kod anda betul. Yang manakah antara berikut boleh menjadi puncanya?</question>
+<wrong>Ukurannya salah, jadi gelung mungkin berjalan selama-lamanya.</wrong>
+<wrong>Taktik kehabisan masa, dan komputer yang lebih laju dapat menyelesaikannya.</wrong>
+<right>Invarian itu benar, tetapi terlalu lemah untuk membuktikan dirinya sendiri bagi giliran seterusnya.</right>
+<why>"Preserved" bermaksud invarian <em>sebelum</em> satu giliran mesti mencukupi untuk membuktikannya <em>selepas</em> giliran itu. Jika tidak mencukupi, tambahkan fakta yang tertinggal. Jika ia sudah mencukupi di atas kertas, taktik mungkin memerlukan satu lema daripada anda.</why>
+</quiz>

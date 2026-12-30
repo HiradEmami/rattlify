@@ -1,0 +1,92 @@
+<p class="goal">viết bất biến cho một vòng lặp đếm.</p>
+
+<p>Hàm này đếm số giá trị đo vượt quá một ngưỡng. Đặc tả của nó, <code>above</code>, chính là hàm đặc tả từ <a href="#lists-recursion">phần 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Theo dõi nó chạy</h2>
+
+<p>Lấy các giá trị đo 5, 12, 9 và 20 với ngưỡng là 10. <code>count</code> là số lượng chúng ta đã đếm được tính đến hiện tại. Đặc tả có thể cho biết còn bao nhiêu số nữa ở phía trước.</p>
+
+<table>
+<tr><th>Thời điểm</th><th><code>count</code></th><th>Phần còn lại</th><th><code>above 10</code> của phần còn lại</th><th>Cộng lại</th></tr>
+<tr><td>Bắt đầu</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Sau 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Sau 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Sau 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Sau 20</td><td>2</td><td>không còn gì</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Cột cuối cùng không bao giờ đổi. <strong>Đó chính là bất biến:</strong> số đã đếm được cho đến nay, cộng với số lượng trong phần còn lại, bằng số lượng của cả danh sách.</p>
+
+<h2>Viết nó ra</h2>
+
+<p>Các bất biến nằm trong tệp riêng của chúng:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Crate này có tên là <code>spikes</code>, nên tên của nó xuất hiện trong các dòng nhập.</li>
+<li><code>count_above-given</code> là một biểu mẫu do trình biên dịch tạo ra, giống như <code>max-needs</code> ở <a href="#goals-and-answers">phần 6</a>. <code>needs</code> là những gì bạn phải chứng minh. <code>given</code> là những gì bạn phải cung cấp, ở đây là một bất biến cho vòng lặp. Hãy chép nguyên phần <code>{𝓁, _}</code> như vậy.</li>
+<li><code>loop-x</code> là tên của vòng lặp. Một vòng lặp <code>for</code> được đặt tên theo biến của nó, ở đây là <code>x</code>.</li>
+<li><code>λ now. …</code> cho bạn các biến tại đúng thời điểm đó: <code>now.count</code>, <code>now.limit</code>, v.v.</li>
+<li><code>now.readings.now</code> có từ <code>now</code> hai lần, với hai ý nghĩa khác nhau. Từ đầu tiên là thời điểm trong vòng lặp. Từ thứ hai là <code>.now</code> từ <a href="#old-new-now">phần 4</a>: <code>readings</code> là một tham chiếu, và <code>.now</code> là danh sách mà nó trỏ tới.</li>
+<li><code>now.x-iterator</code> là danh sách chứa phần còn lại.</li>
+</ul>
+
+<p>Sau dấu <code>×</code> là phần thứ hai: biến đếm, cộng với <em>số lượng</em> phần tử còn lại, không lớn hơn độ dài danh sách. Vì sao lại cần phần này? Bởi vì dòng <code>count += 1</code>. Đó là một phép cộng, nên Rattle hỏi liệu nó có vừa hay không. Độ dài của một danh sách luôn vừa trong một <code>usize</code>, và phần này nói rằng <code>count</code> không bao giờ vượt quá độ dài đó.</p>
+
+<p>Với hai phần này, chiến thuật mặc định sẽ chứng minh được mọi mục tiêu.</p>
+
+<exercise>
+<h2>Bài tập: Điều gì xảy ra nếu bạn bỏ bớt một phần?</h2>
+
+<ol>
+<li>Không có phần thứ hai, mục tiêu nào sẽ vẫn còn mở?</li>
+<li>Không có phần thứ nhất, mục tiêu nào sẽ vẫn còn mở?</li>
+</ol>
+
+<solution>
+<ol>
+<li>Mục tiêu về <code>count += 1</code>. Chiến thuật không còn biết rằng <code>count</code> không vượt quá độ dài của danh sách.</li>
+<li>Mục tiêu <code>returns</code>, vì sau vòng lặp không ai biết <code>count</code> có liên quan gì tới danh sách.</li>
+</ol>
+
+<p>Vì vậy mỗi phần của một bất biến đều có nhiệm vụ riêng. Khi một mục tiêu còn mở, hãy tự hỏi phần nào lẽ ra phải hỗ trợ cho nó.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ở cuối vòng lặp, <code>now.x-iterator</code> là danh sách rỗng. Khi đó phần thứ nhất của bất biến nói điều gì?</question>
+<wrong><code>count</code> bằng 0</wrong>
+<wrong>Không nói gì cả. Bất biến chỉ dành cho lúc đang chạy giữa chừng.</wrong>
+<right><code>count + 0</code> bằng số lượng của cả danh sách</right>
+<why><code>above limit []</code> bằng 0 theo dòng đầu tiên của đặc tả. Nhờ vậy <code>count</code> đúng bằng những gì hợp đồng đã hứa.</why>
+</quiz>

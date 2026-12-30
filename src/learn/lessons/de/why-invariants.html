@@ -1,0 +1,37 @@
+<p class="goal">erklären, was eine Schleifeninvariante ist und warum Rattle sie nicht erraten kann.</p>
+
+<p>Code ohne Schleifen lässt sich leicht nachvollziehen. Du folgst ihm von oben nach unten, und jede Zeile fügt einen Fakt hinzu.</p>
+
+<p>Eine Schleife ist anders. Sie kann 3-mal laufen oder 3 Milliarden Mal. Niemand kann jeden Durchlauf einzeln verfolgen, also brauchen wir eine Aussage, die <strong>alle</strong> Durchläufe auf einmal abdeckt. Sie heißt <strong>Schleifeninvariante</strong>: etwas, das wahr ist, bevor die Schleife startet, und nach jedem Durchlauf immer noch wahr ist.</p>
+
+<h2>Ein Beispiel aus dem Alltag</h2>
+
+<p>Du zählst Münzen von einem Stapel in ein Glas und sagst dabei die Zahl laut mit. In jedem Augenblick gilt:</p>
+
+<blockquote><p>Münzen im Glas + übrige Münzen auf dem Stapel = alle Münzen</p></blockquote>
+
+<p>Das gilt am Anfang, wenn das Glas leer ist. Jeder Durchlauf legt eine Münze um, also bleibt es wahr. Am Ende ist der Stapel leer, und damit sind alle Münzen im Glas. Du hast bewiesen, dass du richtig gezählt hast, ohne je wissen zu müssen, wie viele Münzen es sind.</p>
+
+<h2>Die drei Fragen</h2>
+
+<p>Rattle macht aus einer Invariante Ziele, die genau zu dieser Geschichte passen:</p>
+
+<table>
+<tr><th>Frage</th><th>Der Name des Ziels endet auf</th></tr>
+<tr><td>Ist sie am Anfang wahr?</td><td><code>-init</code></td></tr>
+<tr><td>Wenn sie vor einem Durchlauf wahr ist, ist sie danach auch noch wahr?</td><td><code>-preserved</code></td></tr>
+<tr><td>Wenn die Schleife vorbei ist, liefert sie das, was ich versprochen habe?</td><td>oft <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">Was die Schleife ändert, wird vergessen</p>
+<p>Für alles, was die Schleife ändert, bleiben danach nur zwei Dinge übrig: das, was deine Invariante sagt, und dass die Schleife vorbei ist. Angenommen, die Schleife ändert die Elemente einer Liste, aber nicht ihre Länge, und du brauchst die Länge später noch. Dann muss die Invariante sagen, dass sie gleich bleibt.</p>
+</aside>
+
+<quiz>
+<question>Eine Schleife summiert eine Liste mit einer laufenden Summe <code>total</code>. Welche Aussage ist die beste Invariante?</question>
+<right><code>total</code> plus die Summe dessen, was noch übrig ist, ergibt die Summe der ganzen Liste.</right>
+<wrong><code>total</code> ist in jedem Durchlauf der Schleife die Summe der ganzen Liste.</wrong>
+<wrong><code>total</code> ist mindestens so groß wie im Durchlauf davor.</wrong>
+<why>„Die Summe der ganzen Liste“ ist erst ganz am Ende wahr. „Mindestens so groß wie davor“ stimmt vielleicht, hilft aber nicht weiter. „<code>total</code> plus die Summe dessen, was noch übrig ist“ stimmt die ganze Zeit, und wenn nichts mehr übrig ist, sagt es genau das, was du willst.</why>
+</quiz>

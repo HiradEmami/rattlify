@@ -1,0 +1,118 @@
+<p class="goal">সহজ Rust ফাংশন, স্ট্রাক্ট, ইনাম এবং লুপ পড়তে পারা।</p>
+
+<p>Rattle-এর কোড দেখতে Rust-এর মতো। যাঁরা অন্য ভাষা থেকে এসেছেন, তাঁদের জন্য এই পাঠটি একটি দ্রুত ভ্রমণ। আপনি Rust জানলে সরাসরি <a href="#rust-dialect">Rust ডায়ালেক্ট</a> পাঠে চলে যান।</p>
+
+<h2>ফাংশন, শর্ত এবং লুপ</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li><code>fn grade(score: u32) -&gt; char</code> একটি সংখ্যা নেয় এবং একটি অক্ষর ফেরত দেয়। টাইপগুলো হেডারের অংশ।</li>
+<li>ফাংশনের শেষ লাইনে সেমিকোলন না থাকলে সেটিই ফাংশন ফেরত দেয়। তাই এখানে <code>'A'</code> মানে “A ফেরত দাও”।</li>
+<li><code>let</code> একটি ভেরিয়েবল তৈরি করে। আপনি <code>let mut</code> না লিখলে এটি বদলানো যায় না।</li>
+<li><code>println!</code> প্রিন্ট করে। <code>{}</code>-এর জায়গাগুলোতে মান বসানো হয়।</li>
+</ul>
+
+<h2>সংখ্যার টাইপ</h2>
+
+<p>সংখ্যার টাইপের নাম বলে দেয় সেটি কত বড়। <code>u8</code> হলো ৮ বিটের পূর্ণসংখ্যা, ০ থেকে ২৫৫ পর্যন্ত। <code>u32</code> এবং <code>u64</code> আরও বড়। <code>i32</code> ঋণাত্মকও হতে পারে। <code>usize</code> হলো দৈর্ঘ্য ও অবস্থানের জন্য। <code>f64</code>-এ দশমিক থাকে।</p>
+
+<p><strong>Rattle-এ এটি খুবই গুরুত্বপূর্ণ।</strong> আপনি যদি ২৫৫ ধরে রাখা কোনো <code>u8</code>-এর সঙ্গে ১ যোগ করেন, তবে ফলাফলটি আর তাতে আঁটে না—একেই বলে <strong>ওভারফ্লো</strong>। Rattle জানতে চায় কেন এটি ঘটতে পারে না।</p>
+
+<h2>স্ট্রাক্ট এবং ইনাম</h2>
+
+<p>একটি <strong>স্ট্রাক্ট</strong> (struct) একাধিক মানকে একসঙ্গে গুচ্ছবদ্ধ করে। একটি <strong>ইনাম</strong> (enum) হলো কয়েকটি আকারের মধ্যে যেকোনো একটি, আর <code>match</code> দেখে নেয় সেটি কোনটি।</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p><code>Option</code> হলো ভাষার সঙ্গেই থাকা একটি ইনাম। এটি হয় <code>Some(value)</code> অথবা <code>None</code>, এবং এটি আপনার সবসময়ই চোখে পড়বে। এর সঙ্গী <code>Result</code> হয় <code>Ok(value)</code> অথবা <code>Err(problem)</code>।</p>
+
+<h2>আরও কয়েকটি অংশ</h2>
+
+<p>এই সারণিটি মুখস্থ করার দরকার নেই। এগুলোর কোনোটি সামনে এলে আবার এখানে ফিরে আসুন।</p>
+
+<table>
+<tr><th>আপনি যা দেখবেন</th><th>এভাবে পড়ুন</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td><code>u32</code>-এর এমন একটি তালিকা যা বড় হতে পারে</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>একটি তালিকা, বা তার অংশ, যা আপনি শুধু দেখতে পারবেন</td></tr>
+<tr><td><code>T</code>, যেমন <code>Vec&lt;T&gt;</code>-এ</td><td>যেকোনো টাইপ। এ ধরনের <code>T</code> থাকা কোডকে বলে <strong>জেনেরিক</strong>।</td></tr>
+<tr><td><code>impl Bank { … }</code></td><td><code>Bank</code> টাইপের নিজস্ব ফাংশনগুলো। এদের বেশিরভাগকেই বলে <strong>মেথড</strong>।</td></tr>
+<tr><td><code>self</code></td><td>যে মানের ওপর মেথডটি কল করা হয়েছে, Python-এর মতো</td></tr>
+<tr><td><code>*x</code></td><td><code>x</code> যে মানটির দিকে নির্দেশ করছে। <code>&amp;</code> বা <code>&amp;mut</code> দিয়ে তৈরি এমন <code>x</code>-কে বলে <strong>রেফারেন্স</strong>। পরের পাঠে এর ব্যাখ্যা আছে।</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>শুধু দেখার অনুমতি আছে এমন তালিকার ভেতর দিয়ে যাওয়া। <code>n</code> হলো প্রতিটি উপাদান নিজেই, তার রেফারেন্স নয়।</td></tr>
+<tr><td><code>1..5</code></td><td>১, ২, ৩ এবং ৪ সংখ্যাগুলো, Python-এর <code>range(1, 5)</code>-এর মতো</td></tr>
+<tr><td><code>n as u64</code></td><td><code>n</code> সংখ্যাটিকে <code>u64</code> টাইপে রূপান্তর করা</td></tr>
+<tr><td><code>()</code></td><td>“এখানে কিছু নেই”, Python-এর <code>None</code>-এর মতো</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>কোনো টাইপের জন্য কম্পাইলারকে কিছু সাধারণ কোড লিখে দিতে বলে</td></tr>
+<tr><td><code>println!</code>-এ <code>{:?}</code></td><td>কোডে যেভাবে লেখা হয় সেভাবে একটি মান প্রিন্ট করে, যেমন <code>Some(4)</code></td></tr>
+</table>
+
+<quiz>
+<question><code>first_even(&amp;[3, 8, 4])</code> কী ফেরত দেয়?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>লুপটি প্রথম জোড় সংখ্যাতেই ফিরে আসে, যা হলো ৮, আর ফাংশনটি সেটিকে <code>Some</code>-এর ভেতরে মুড়ে দেয়।</why>
+</quiz>

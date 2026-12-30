@@ -1,0 +1,92 @@
+<p class="goal">einen Vertrag testen, indem du dir die faulste Funktion vorstellst, die ihn noch erfüllt.</p>
+
+<p>Dies ist vielleicht die nützlichste Lektion im Kurs – auch außerhalb von Rattle.</p>
+
+<p>Ein Beweis kann dir nicht sagen, dass dein Vertrag zu schwach ist. Er besteht einfach. Bevor du also irgendetwas beweist, frage dich: <strong>Welcher faulste oder fieseste Code erfüllt diesen Vertrag noch?</strong></p>
+
+<h2>Ein Beispiel</h2>
+
+<p><code>find</code> sucht eine Zahl in einer Liste und gibt ihre Position zurück. Hier ist ein erster Versuch für einen Vertrag:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>In Worten: „Für jedes <code>i</code>: Wenn das Ergebnis <code>Some i</code> ist, dann ist das Element an der Stelle <code>i</code> gleich <code>key</code>.“ (<code>item_at</code> schlägt eine Position in einer Liste nach. Es liefert <code>Some</code> Element, oder <code>None</code>, wenn die Position hinter dem Ende liegt. <code>≡ Some key</code> bedeutet also „es gibt ein Element, und es ist <code>key</code>“.) Das klingt richtig. Jetzt sei faul:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+{
+    None
+}
+</pre>
+
+<p>Das besteht. Es liefert nie <code>Some</code>, also wird das Versprechen über <code>Some</code> nie geprüft. Wir brauchen eine zweite Klausel für den anderen Fall. Dies ist der echte Vertrag aus dem Repository:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>„Und wenn das Ergebnis <code>None</code> ist, dann enthält keine Position <code>key</code>.“ Jetzt scheitert die faule Version.</p>
+
+<h2>Eine Checkliste</h2>
+
+<ol>
+<li>Hast du <strong>jeden Fall</strong> des Ergebnisses abgedeckt? <code>Some</code> und <code>None</code>, <code>Ok</code> und <code>Err</code>, <code>true</code> und <code>false</code>.</li>
+<li>Hast du gesagt, was mit <strong>allem passiert, was sich ändern kann</strong>?</li>
+<li>Muss die Funktion enden? Dann schreibe <code>#[total]</code>.</li>
+<li>Ist das <code>requires</code> erfüllbar? Denk dir eine echte Eingabe aus, die es erfüllt.</li>
+<li>Wenn alles besteht, <strong>mach den Rumpf absichtlich kaputt</strong>, sodass er eine falsche Antwort liefert, und baue neu. Wenn es trotzdem besteht, ist der Vertrag zu schwach.</li>
+</ol>
+
+<p>Die falsche Antwort zählt. In <code>if x &lt; y { y } else { x }</code> kannst du <code>&lt;=</code> statt <code>&lt;</code> schreiben, und du bekommst trotzdem immer die größere Zahl. Ein guter Vertrag lässt diese Änderung bestehen.</p>
+
+<exercise>
+<h2>Übung: Sei der faule Programmierer</h2>
+
+<p>Eine Funktion soll die größte Zahl einer nicht leeren Liste zurückgeben. Ihr Vertrag lautet: „Jedes Element in der Liste ist höchstens <code>result</code>.“ Schreibe einen faulen Rumpf, der ihn erfüllt. Sag dann, was fehlt.</p>
+
+<solution>
+<p>Der faule Rumpf gibt das größte <code>u32</code> zurück, das es gibt: <code>u32::MAX</code>. Jedes Element ist höchstens so groß.</p>
+
+<p>Was fehlt, ist: „<code>result</code> ist eines der Elemente in der Liste.“ Du brauchst beide Hälften. Die eine verhindert, dass die Antwort zu klein ist, und die andere verhindert, dass sie frei erfunden ist.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Übung: Genau an der Grenze</h2>
+
+<p>Ein Laden nimmt eine Bestellung nur an, wenn ihre Summe höchstens einer Obergrenze entspricht:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Jemand ändert <code>&lt;=</code> zu <code>&lt;</code>. Besteht es trotzdem? Welche Bestellung zeigt den Fehler? Und was fehlt im Vertrag?</p>
+
+<solution>
+<p>Es besteht trotzdem. Eine Summe unter der Grenze ist auch höchstens so groß wie die Grenze, also ist das Versprechen gehalten.</p>
+
+<p>Der Fehler zeigt sich, wenn eine Bestellung genau auf der Grenze landet, etwa bei einer Summe von 100 und einer Grenze von 100. Der Laden sollte sie annehmen, lehnt sie jetzt aber ab.</p>
+
+<p>Was fehlt, ist die andere Richtung: <code>(total ≤ limit) → (result ≡ true)</code>. In Worten: „Wenn es passt, nimm sie an.“ Ohne das hält sogar ein Laden sein Versprechen, der jede Bestellung ablehnt.</p>
+
+<p>Dieselbe Änderung wurde in <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">einem echten Experiment mit Rattle</a> ausprobiert. Die Tests bemerkten es. Der Beweis bestand, weil der Vertrag nicht sagte, wann eine Bestellung angenommen werden muss.</p>
+</solution>
+
+<p>Möchtest du noch mehr üben? In <a href="page:puzzles">Überliste den faulen Helfer</a>, acht kurzen Rätseln, wählst du die Versprechen aus, und jemand sehr Faules hält sie ein.</p>
+</exercise>
+
+<quiz>
+<question>Eine Sortierfunktion verspricht „das Ergebnis ist sortiert“ und „das Ergebnis ist so lang wie die Eingabe“. Welcher faulste Rumpf besteht trotzdem?</question>
+<wrong>Eine leere Liste zurückgeben, egal wie die Eingabe aussieht</wrong>
+<right>Eine Liste aus Nullen zurückgeben, die so lang ist wie die Eingabe</right>
+<wrong>Es gibt keinen, denn der Vertrag ist vollständig</wrong>
+<why>Eine Liste aus Nullen ist sortiert und hat die richtige Länge. Der Vertrag muss außerdem sagen, dass das Ergebnis dieselben Elemente in anderer Reihenfolge enthält.</why>
+</quiz>

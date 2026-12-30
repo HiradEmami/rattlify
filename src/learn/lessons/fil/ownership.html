@@ -1,0 +1,64 @@
+<p class="goal">masabi kung sino ang nagmamay-ari ng isang value, at kung kailan kailangan ang <code>&amp;</code> o <code>&amp;mut</code>.</p>
+
+<p>Ito ang nag-iisang ideya sa Rust na wala sa karamihan ng ibang wika. Ginagamit din ito ng Rattle.</p>
+
+<p><strong>Bawat value ay may isang may-ari.</strong> Kapag ipinasa mo ang isang value tulad ng <code>String</code> o listahan sa isang function, ibinibigay mo ito, at hindi mo na ito magagamit muli. Eksepsiyon ang maliliit na value tulad ng mga numero. Kinokopya ang mga ito, kaya magagamit mo pa rin ang sa iyo.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Tinatanggihan ng Rust ang program na ito. Ipinamigay ng <code>shout(name)</code> ang string, kaya wala nang maipi-print ang huling linya.</p>
+
+<h2>Ipahiram ito sa halip</h2>
+
+<p>Kadalasan, gusto mo lang ipahiram ang isang value. Tinatawag iyon na <strong>paghiram</strong>, at may dalawang uri nito:</p>
+
+<ul>
+<li>Pinapayagan ng <code>&amp;</code> ang isang tao na <strong>tumingin</strong>. Puwede kang magpahiram sa maraming tumitingin nang sabay-sabay.</li>
+<li>Pinapayagan ng <code>&amp;mut</code> ang isang tao na <strong>baguhin</strong> ito. Isa lang sa bawat pagkakataon, at walang ibang puwedeng tumingin habang ginagawa iyon.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>Isipin mo ang isang dokumentong papel. Maraming tao ang puwedeng magbasa nito nang sabay. Pero kung may nag-e-edit nito, gusto mong siya lang ang may hawak nito.</p>
+
+<h2>Bakit ito nakakatulong sa mga patunay</h2>
+
+<p>Habang hawak mo ang isang <code>&amp;mut</code>, walang ibang puwedeng magbago ng value. Kaya kapag may pinapatunayan ang Rattle tungkol sa function mo, hindi nito kailangang mag-alala tungkol sa natitirang bahagi ng program. Iyan ang dahilan kung bakit karamihan sa mga katotohanan tungkol sa memory ay napapatunayan nang walang tulong mula sa iyo.</p>
+
+<quiz>
+<question>Dapat i-sort ng isang function ang isang listahan sa mismong puwesto nito. Paano nito dapat tanggapin ang listahan?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>, at walang ibabalik</wrong>
+<why>Binabago ng pag-sort ang listahan, kaya kailangan ng function ng <code>&amp;mut</code>. Sa <code>&amp;</code>, makakatingin lang ito. Kung kukunin nito ang listahan at walang ibabalik, mawawala na ito sa tumawag.</why>
+</quiz>

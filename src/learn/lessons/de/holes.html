@@ -1,0 +1,47 @@
+<p class="goal"><code>?</code> nutzen, um zu sehen, was in einem halb fertigen Beweis noch fehlt.</p>
+
+<p>Beweise schreibt man nicht in einem Rutsch. Du schreibst einen Teil, fragst, was noch fehlt, und machst weiter.</p>
+
+<p>Setze ein <code>?</code> überall dort hin, wo du nicht weißt, was du schreiben sollst. Das nennt man ein <strong>Loch</strong>. Der Build sagt dir, was er dort erwartet. Du kannst ihm einen Namen geben, wie <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Das sagt: „Nutze die Tatsache <code>p</code>, um <code>a</code> durch <code>b</code> zu ersetzen. Weiter weiß ich nicht.“ Die Prüfung gibt nun aus, was bei <code>?rest</code> noch zu zeigen bleibt.</p>
+
+<h2>Wie ein offenes Ziel aussieht</h2>
+
+<p>Dies ist ein Ziel aus einem echten Programm im Repository, von seinen Autoren gekürzt. Das Programm ist ein kleiner Compiler. Das Ziel gehört zu seiner Funktion <code>interpret</code>, die ausrechnet, was eine Formel wert ist:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Lies es als: „Noch zu beweisen: Das Ergebnis ist gleich dem, was <code>twin.interpret</code> für <code>expr</code> liefert.“ Die Aussage steht zwischen <code>⟦</code> und <code>⟧</code>. <code>twin.interpret</code> ist dieselbe Funktion, ein zweites Mal in AnTT geschrieben. Die Autoren brauchten diesen Zwilling, weil ein Vertrag keine Rattle-Funktionen aufrufen kann.</p>
+
+<p>Über dieser Zeile listet die Ausgabe die Fakten der Reihe nach auf, einen für jeden Schritt der Funktion: die Eingaben, dann was jeder Aufruf zurückgab und versprach. Ein Ziel darf jede Tatsache nutzen, die darüber ausgegeben wird.</p>
+
+<h2>Der Ablauf</h2>
+
+<ol>
+<li>Führe <code>bazel run //PACKAGE:NAME.dev</code> aus.</li>
+<li>Finde das erste offene Ziel. Lies, was es verlangt.</li>
+<li>Lies die Fakten darüber. Folgt das Ziel aus ihnen, wenn du auf Papier argumentierst?</li>
+<li><strong>Ja:</strong> Hilf der Taktik mit einem Lemma oder beantworte das Ziel selbst.</li>
+<li><strong>Nein:</strong> Etwas fehlt. Ergänze eine Tatsache in einem Vertrag oder einer Schleifeninvariante – oder behebe den Fehler, den du gerade gefunden hast.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Namen kopieren, nicht raten</p>
+<p>Fakten haben Namen wie <code>known.loop-i.invariant</code>. Der Compiler erzeugt sie aus deinem Code. Kopiere sie aus seiner Ausgabe. Wenn du absichtlich einen falschen Namen schreibst, wie <code>known.zzz</code>, listet der Fehler alle richtigen auf.</p>
+</aside>
+
+<quiz>
+<question>Du liest ein offenes Ziel, und es folgt nicht einmal auf Papier aus den ausgegebenen Fakten. Was nun?</question>
+<wrong>Eine Taktik nach der anderen ausprobieren, bis eine das Ziel schließt.</wrong>
+<right>Die fehlende Tatsache finden und sie einem Vertrag oder einer Invariante hinzufügen, oder den Code korrigieren.</right>
+<wrong>Das Ziel als Axiom hinzufügen und einen Kommentar schreiben, der erklärt, warum es wahr ist.</wrong>
+<why>Keine Taktik kann etwas beweisen, das nicht folgt. Dieser Schritt auf Papier spart mehr Zeit als jeder andere.</why>
+</quiz>

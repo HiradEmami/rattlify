@@ -1,0 +1,52 @@
+<p class="goal">menulis kontrak untuk metode dengan <code>&amp;mut self</code>.</p>
+
+<p>Sebagian besar tipe nyata memiliki metode yang mengubah dirinya sendiri. Kontrak untuk metode seperti ini mengikuti sebuah pola, dan kamu sudah pernah melihat contoh terbaiknya:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>Dan ini arah sebaliknya, dari sebuah stack di pengujian repositori (stack semacam ini adalah daftar tempat kamu menambah dan mengambil item hanya di bagian ujung). <code>pop</code> mengambil item terakhir:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Baca baris terakhir dua kali. Baris itu tidak menjelaskan cara menghitung daftar yang baru. Ia menyatakan bahwa daftar <strong>lama</strong> adalah daftar yang baru dengan hasilnya di ujung. Satu persamaan itu sekaligus menentukan daftar baru dan hasilnya.</p>
+
+<h2>Kamu bisa membalik persamaan</h2>
+
+<p>Kontrak adalah pernyataan, bukan resep langkah demi langkah. Pilih bentuk yang paling mudah dibaca. Jika sulit menyatakan seperti apa <em>isi</em> hasilnya, nyatakan bagaimana hasil dan masukan <em>saling cocok</em>.</p>
+
+<p>Pembagian juga seperti itu. Alih-alih menjelaskan cara membagi, kamu bisa mengatakan: hasil bagi dikali pembagi, ditambah sisa, sama dengan angka awal, dan sisanya lebih kecil daripada pembagi.</p>
+
+<exercise>
+<h2>Latihan: Ambil dari depan</h2>
+
+<p>Tulislah kontrak untuk <code>take_first</code>, yang menghapus dan mengembalikan item pertama dari daftar yang tidak kosong. Kontrak itu harus menyatakan semua hal yang mungkin ingin diketahui pemanggil.</p>
+
+<hint>
+<p><code>x ∷ rest</code> adalah daftar dengan <code>x</code> di bagian depan.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“Daftar lama adalah hasilnya, diikuti daftar baru.”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> menjanjikan <code>self.old ≡ self.new ++ [ result ]</code>. Kamu melakukan push 5 lalu pop. Apa yang bisa kamu buktikan tentang nilai yang di-pop?</question>
+<wrong>Hanya bahwa nilainya adalah salah satu item di dalam stack</wrong>
+<right>Nilainya adalah 5, dan stack kembali seperti sebelumnya.</right>
+<wrong>Tidak ada, karena kontraknya tidak menyebut angka 5</wrong>
+<why>Sebut saja stack awal sebagai <code>s</code>. Setelah push, stack menjadi <code>s ++ [ 5 ]</code>. Janji <code>pop</code> menyatakan bahwa daftar yang sama ini adalah stack baru dengan <code>result</code> di ujungnya. Jika dua daftar sama, item terakhirnya sama, begitu pula sisanya. Jadi <code>result</code> adalah 5, dan stack baru adalah <code>s</code>.</why>
+</quiz>

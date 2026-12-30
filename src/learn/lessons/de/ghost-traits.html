@@ -1,0 +1,45 @@
+<p class="goal">einen Trait lesen, der etwas über alle seine Implementierungen verspricht.</p>
+
+<p>Ein <strong>Trait</strong> ist eine Liste von Methoden, die ein Typ anbieten kann, ähnlich wie ein Interface in anderen Sprachen. In Rattle kann ein Trait auch sagen, was seine Methoden <em>bedeuten</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Der Trait hat ein <strong>Ghost-Mitglied</strong>, <code>value</code>. Es ist eine mathematische Funktion vom Typ auf eine Zahl.</li>
+<li>Die Methode <code>score</code> verspricht, genau diese Zahl zurückzugeben.</li>
+<li>Jeder Typ, der den Trait implementiert, gibt an, was sein eigenes <code>value</code> ist. Bei einer Karte ist es der Rang.</li>
+</ul>
+
+<p>Jetzt kannst du Code schreiben, der für <em>alles</em> mit einer Punktzahl funktioniert, und ihn einmal beweisen. Du weißt nicht, wie hoch die Punktzahl ist, aber du weißt, dass <code>score()</code> sie zurückgibt.</p>
+
+<h2>Wohin gehören die Klauseln?</h2>
+
+<p>An den Trait. Ein <code>impl</code> eines Traits darf keine eigenen <code>requires</code> oder <code>ensures</code> hinzufügen. Es kann aber weiterhin Markierungen hinzufügen, die sagen, wann die Methode endet und was sie tun darf, wie <code>#[total]</code> oder <code>#[unconfined]</code>. Wenn zwei Typen verschiedene Dinge versprechen müssen, setze ein Ghost-Mitglied an den Trait und lass jeden Typ es ausfüllen.</p>
+
+<h2>Gesetze</h2>
+
+<p>Manche Traits bringen Regeln mit. Wenn du deinen eigenen Vergleich mit <code>Ord</code> schreibst, musst du beweisen, dass er Sinn ergibt: Wenn <code>a</code> höchstens <code>b</code> ist und <code>b</code> höchstens <code>c</code> ist, dann ist <code>a</code> höchstens <code>c</code>. Sortieren verlässt sich auf solche Regeln, und in den meisten Sprachen prüft sie niemand.</p>
+
+<quiz>
+<question>Ein neuer Typ implementiert <code>Score</code>, aber seine Methode <code>score</code> gibt die falsche Zahl zurück. Was passiert?</question>
+<wrong>Der Build gelingt, und der Fehler fällt erst auf, wenn jemand ihn bemerkt.</wrong>
+<right>Der Build schlägt fehl, weil die Methode das <code>ensures</code> des Traits nicht erfüllt.</right>
+<wrong>Das <code>value</code> des Traits ändert sich, damit es zu dem passt, was <code>score</code> zurückgibt.</wrong>
+<why>Das impl muss das Versprechen des Traits mit seinem eigenen <code>value</code> beweisen.</why>
+</quiz>

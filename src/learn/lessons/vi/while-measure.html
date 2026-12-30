@@ -1,0 +1,64 @@
+<p class="goal">chứng minh một vòng lặp sẽ kết thúc bằng cách đưa ra một con số luôn giảm đi.</p>
+
+<p>Một vòng lặp <code>for</code> trên danh sách sẽ kết thúc khi danh sách hết. Còn vòng lặp <code>while</code> có thể chạy mãi mãi. Nếu hàm có nhãn <code>#[total]</code>, bạn phải chỉ ra rằng nó không chạy vô tận.</p>
+
+<p>Bạn làm điều đó bằng một <strong>thước đo</strong>: một số tự nhiên nhỏ đi sau mỗi lượt. Một số tự nhiên không thể giảm mãi được, nên vòng lặp buộc phải dừng lại.</p>
+
+<p>Đây là hàm tìm kiếm từ bài <a href="#weak-contracts">Hợp đồng yếu</a>, kèm theo thân hàm:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Hãy đặt hai câu hỏi:</p>
+
+<ol>
+<li><strong>Điều gì đúng ở mọi lượt?</strong> Không có phần tử nào trước vị trí <code>i</code> là khóa cần tìm. Nếu có thì chúng ta đã trả về trước đó rồi.</li>
+<li><strong>Cái gì đang nhỏ đi?</strong> Số phần tử chúng ta chưa xem tới: độ dài trừ đi <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Vòng lặp được đặt tên là <code>loop-i</code> theo biến đầu tiên trong điều kiện của nó. Thước đo của nó có cùng tên kèm hậu tố <code>-measure</code>. <code>get_elem?</code> là tên riêng của thư viện cho <code>item_at</code>: nó trả về phần tử tại một vị trí, hoặc <code>None</code>. Dấu <code>?</code> là một phần của cái tên, không phải lỗ trống.</p>
+
+<aside class="note">
+<p class="lead">Một cái bẫy nhỏ</p>
+<p>Trong bất biến, danh sách là <code>now.items.now</code>. Còn trong thước đo, nó chỉ là <code>now.items</code>. Thước đo nhìn thẳng vào thứ mà tham chiếu trỏ tới.</p>
+</aside>
+
+<h2>Tự đặt tên cho vòng lặp</h2>
+
+<p>Trong một hàm có nhiều vòng lặp, nhãn tên sẽ rất hữu ích. Nếu bạn viết <code>'scan: while …</code>, thì các trường sẽ được gọi là <code>scan</code> và <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Thước đo nào phù hợp cho <code>while low &lt; high</code>, khi mỗi lượt đều làm <code>low</code> lớn hơn hoặc làm <code>high</code> nhỏ đi?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Khoảng cách giữa chúng giảm đi ở mỗi lượt. <code>low</code> có thể tăng hoặc giữ nguyên, còn tổng của chúng có thể tăng hoặc giảm tùy ý.</why>
+
+<question>Hàm của bạn không có <code>#[total]</code> và có một vòng lặp <code>while</code>. Bạn có cần thước đo không?</question>
+<wrong>Có, vì mọi vòng lặp <code>while</code> đều cần thước đo</wrong>
+<wrong>Chỉ cần nếu hàm có một <code>ensures</code></wrong>
+<right>Không, vì không có gì hứa rằng hàm sẽ kết thúc</right>
+<why>Khi không có <code>#[total]</code>, một hàm được phép chạy mãi mãi. Nó vẫn cần bất biến nếu bạn muốn chứng minh điều gì đó về kết quả của nó.</why>
+</quiz>

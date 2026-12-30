@@ -1,0 +1,28 @@
+<p class="goal">membuktikan sebuah program, menjalankannya, dan tahu cara memastikan buktinya lolos.</p>
+
+<p>Tetap berada di folder <code>rattle</code> bagian dalam lalu jalankan:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>Perintah pertama membangun program yang menyalin masukannya ke keluarannya, jadi kamu seharusnya melihat <code>hello</code>. Pada eksekusi pertama, Bazel juga memeriksa logika dan pustaka standar, yang memakan waktu sekitar 5 menit pada 12 core. Eksekusi berikutnya jauh lebih cepat.</p>
+
+<h2>Di mana pesan yang bertuliskan “terbukti”?</h2>
+
+<p>Tidak ada pesan seperti itu, dan hal ini sering mengejutkan orang. Proses bangun yang lolos biasanya tidak mencetak apa pun tentang buktinya. Tanda bahwa semuanya sudah terbukti adalah <strong><code>bazel build</code> selesai tanpa galat</strong>, yang disebut pemrogram sebagai exit status 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Jangan jadikan keberadaan berkas eksekusi sebagai tandanya. Setelah proses bangun yang gagal, berkas dari proses bangun bagus yang sebelumnya masih bisa tersisa di sana.</p>
+
+<quiz>
+<question>Bagaimana kamu tahu bahwa semua bukti lolos?</question>
+<wrong>Proses bangun mencetak kata “terverifikasi”.</wrong>
+<right>Proses bangun berakhir dengan exit status 0.</right>
+<wrong>Ada berkas eksekusi yang terbentuk.</wrong>
+<why>Berkas eksekusi lama bisa tersisa dari proses bangun sebelumnya, dan proses bangun yang lolos memang senyap. Berpatokanlah pada exit status.</why>
+</quiz>

@@ -1,0 +1,65 @@
+<p class="goal">tìm ra nguyên nhân của một thông báo lỗi ngay từ những dòng đầu tiên.</p>
+
+<p>Bạn sẽ gặp rất nhiều thông báo lỗi. Ai cũng vậy thôi. Tin mừng là lỗi của Rattle rất thân thiện một khi bạn đã quen với cấu trúc của chúng.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Hãy đọc theo thứ tự này:</p>
+
+<ol>
+<li><strong>Dòng đầu tiên</strong> nói điều gì đang sai.</li>
+<li><strong>Mũi tên</strong> nói ở đâu: tệp, dòng, cột.</li>
+<li><strong>Phần chú thích (note)</strong> chỉ ra chỗ liên quan còn lại. Hàm này cho mượn một biến cục bộ của chính nó, mà biến đó sẽ biến mất khi hàm kết thúc.</li>
+</ol>
+
+<h2>Hai lỗi mà người mới thường gặp</h2>
+
+<p>Lỗi này xảy ra khi bạn viết hợp đồng trong một tệp <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>Còn lỗi này do nối chuỗi phép so sánh như trong toán học:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Cả hai đều nói rõ phải làm gì, hoặc gần như vậy. <strong>Hãy luôn đọc trọn vẹn câu đầu tiên</strong> trước khi sửa bất cứ thứ gì.</p>
+
+<h2>Lỗi từ phía chứng minh</h2>
+
+<p>Lỗi trong hợp đồng và chứng minh đến từ AnTT, và chúng trông khác đi. Một vài gợi ý:</p>
+
+<ul>
+<li>Sửa lỗi <strong><code>Parse</code></strong> trước tiên. Nó che mất mọi lỗi khác trong tệp đó.</li>
+<li><strong><code>Scope</code></strong> có nghĩa là một cái tên không được nhận diện. Trong hầu hết mọi trường hợp là do thiếu dòng nhập.</li>
+<li><strong><code>unsolved ?k</code></strong> có nghĩa là AnTT không tự đoán được một thứ gì đó. Hãy viết rõ nó ra.</li>
+</ul>
+
+<quiz>
+<question>Tệp của bạn có một lỗi <code>Parse</code> và bạn nghĩ là còn những lỗi khác nữa. Bạn nên làm gì?</question>
+<wrong>Sửa các lỗi kia trước vì chúng quan trọng hơn.</wrong>
+<right>Sửa lỗi <code>Parse</code> rồi dựng lại.</right>
+<wrong>Xóa tệp đó đi.</wrong>
+<why>AnTT không thể đọc tiếp qua lỗi đó, nên các lỗi khác chỉ hiện ra sau khi nó được sửa.</why>
+</quiz>

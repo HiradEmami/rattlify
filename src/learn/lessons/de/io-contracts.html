@@ -1,0 +1,49 @@
+<p class="goal">lesen, was ein Vertrag über die Dateien und Bytes sagen kann, die ein Programm berührt.</p>
+
+<p>Bisher sprachen Verträge über Werte. Ein Vertrag kann aber auch darüber sprechen, was ein Programm <em>tut</em>. Erinnerst du dich an <code>cat</code>, das seine Eingabe in seine Ausgabe kopiert? Das ist sein <code>main</code>:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>In <a href="#marks">Abschnitt 4</a> brauchte eine Funktion <code>#[unconfined]</code> für Ein- und Ausgabe. Ein <code>main</code> mit dieser Markierung darf alles tun und kann daher nichts versprechen. Es gibt einen zweiten Weg für Programme, die etwas versprechen wollen. Sie nutzen kein <code>println!</code>, und ihre <code>io</code>-Klauseln sagen genau, welche Anfragen sie stellen dürfen.</p>
+
+<p>Rattle führt ein <strong>Protokoll</strong> über jede Anfrage, die ein Programm an das Betriebssystem stellt. Es existiert nur in Beweisen. Verträge können dieses Protokoll beschreiben:</p>
+
+<table>
+<tr><th>Klausel</th><th>Wann sie gilt</th></tr>
+<tr><td><code>requires io</code></td><td>Vor dem Aufruf</td></tr>
+<tr><td><code>always io</code></td><td>Nach <strong>jeder</strong> Anfrage, also auch mittendrin</td></tr>
+<tr><td><code>ensures io</code></td><td>Wenn die Funktion zurückkehrt</td></tr>
+</table>
+
+<p><code>always io</code> ist hier das Besondere. Die Eingabe von <code>cat</code> endet vielleicht nie, also würde ein Versprechen über das Ende nicht helfen. <code>always</code> sagt, dass die bisherige Ausgabe in jedem Augenblick stimmt.</p>
+
+<p>Die Namen <code>Copying</code> und <code>Exits</code> stammen aus dem Ordner <code>specs</code> des Programms. In Worten sagt der Vertrag von <code>cat</code>:</p>
+
+<ul>
+<li><code>always io</code>: In jedem Augenblick ist das, was geschrieben wurde, der Anfang dessen, was gelesen wurde.</li>
+<li><code>ensures io</code>: Wenn <code>main</code> 0 zurückgibt, wurde die gesamte Eingabe kopiert. Wenn es 1 zurückgibt, ist eine Anfrage fehlgeschlagen.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Was es abdeckt</p>
+<p>Ein solcher Vertrag handelt von den Anfragen, die das Programm stellt. Er beweist nicht, dass die Bytes tatsächlich auf der Festplatte ankommen. Das liegt am Betriebssystem und an der Hardware.</p>
+</aside>
+
+<quiz>
+<question>Warum ist <code>always io</code> nützlich für ein Programm, das vielleicht nie endet?</question>
+<wrong>Es stellt sicher, dass das Programm irgendwann endet.</wrong>
+<wrong>Es erlaubt dem Programm, seine Ausgabe in größeren Stücken zu schreiben.</wrong>
+<right>Sein Versprechen gilt die ganze Zeit und nicht erst am Ende.</right>
+<why><code>ensures</code> zählt erst, wenn die Funktion zurückkehrt. Bei einem Server oder einem endlosen Kopiervorgang willst du wissen, dass alles <em>bisher</em> stimmt.</why>
+</quiz>

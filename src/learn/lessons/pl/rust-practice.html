@@ -1,0 +1,61 @@
+<p class="goal">zamienić funkcję mogącą spanikować na taką, która zwraca <code>None</code>.</p>
+
+<p>Czas coś napisać. Możesz zrobić to w <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Ćwiczenie: Suma, która nigdy nie panikuje</h2>
+
+<p>Ta funkcja sumuje kwoty w centach. Dla dużych kwot panikuje w dialekcie Rust, ponieważ suma nie mieści się w <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Zmień ją tak, aby zwracała <code>Option&lt;u32&gt;</code>: sumę, jeśli się mieści, i <code>None</code>, jeśli nie.</p>
+
+<hint>
+<p>Liczby całkowite w Ruście mają metodę <code>checked_add</code>. <code>a.checked_add(b)</code> zwraca <code>Some(a + b)</code>, jeśli suma się mieści, a <code>None</code>, jeśli nie. Operator <code>?</code> działa też na <code>Option</code>.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>Nagłówek mówi teraz prawdę: suma może nie istnieć. Wciąż jednak nie mówi, <em>jaka</em> to liczba. Wersja zawsze zwracająca <code>None</code> ma dokładnie taki sam nagłówek. Powiedzenie, co oznacza wynik, to zadanie kontraktu.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Co obiecuje nagłówek <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code>?</question>
+<wrong>Że wynik jest sumą kwot</wrong>
+<wrong>Że zwraca <code>None</code> tylko wtedy, gdy suma jest za duża</wrong>
+<right>Tylko rodzaje wartości, które wchodzą i wychodzą</right>
+<why>Typ mówi, jakiego <em>rodzaju</em> wartość dostajesz. Kontrakt mówi, <em>którą</em> wartość.</why>
+</quiz>

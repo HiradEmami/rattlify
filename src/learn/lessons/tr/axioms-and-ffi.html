@@ -1,0 +1,36 @@
+<p class="goal">doğrulanmış bir programın neleri varsaydığını bul.</p>
+
+<h2>Aksiyomlar</h2>
+
+<p>Bir <strong>aksiyom</strong>, kanıt olmadan doğru kabul edilen bir ifadedir. Varsayılan olarak Rattle hiçbirine izin vermez. Bazı matematik türleri iyi bilinen bir ya da iki tanesine ihtiyaç duyar ve o zaman bunları Bazel dosyasında listelersin:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>İlki her ifadenin ya doğru ya da yanlış olduğunu söyler. İkincisi seçim aksiyomudur. Sandığını kullanan herkesin bunları da listelemesi gerekir; böylece gizlice sızamazlar. Bir program doğrulandığında tüm aksiyomları yazdırılır.</p>
+
+<h2>Başka dillerden kod</h2>
+
+<p>C ile yazılmış bir fonksiyonu çağırabilirsin. Rattle onun içine bakamaz; bu yüzden o fonksiyonun sözleşmesini <strong>bir aksiyom olarak</strong> kabul eder. Senin yazdığına inanır.</p>
+
+<aside class="warn">
+<p class="lead">Tek bir yanlış satır yeter</p>
+<p>Tek bir yabancı fonksiyonun sözleşmesi yanlışsa, bellek güvenliği de dâhil olmak üzere tüm programın her sözü geçersiz olur. Bu sözleşmeleri az, kısa ve mütevazı tut.</p>
+</aside>
+
+<p>Ayrıca yabancı kodla kanıt yalnızca MIR düzeyine kadar iner. Oradan bitmiş programa giden adımlar da güvenilir kabul edilir.</p>
+
+<h2>Nereye bakmalı</h2>
+
+<p>Bir derlemeden sonra <code>NAME.verdict.axioms</code> dosyası programın tüm aksiyomlarını listeler. Programda yabancı kod yoksa ve Bazel dosyası hiç aksiyom listelemiyorsa böyle bir dosya yoktur.</p>
+
+<p>Biri sana “doğrulanmış” bir program verirse yanında gelen listeye güvenme. Programı kendin yeniden derle ve sonra listeyi oku.</p>
+
+<quiz>
+<question>Doğrulanmış bir program görselleri açmak için bir C kütüphanesini çağırıyor. Onun hakkında ne bilirsin?</question>
+<right>C kütüphanesi için yazılan sözleşme doğru <em>ise</em>, bellek hatası yoktur.</right>
+<wrong>Bellek hatası yoktur, çünkü bütün program derlemeden geçti ve buna kütüphane de dâhil.</wrong>
+<wrong>Hiçbir şey. C koduna yapılan tek bir çağrı programdaki tüm kanıtları değersiz kılar.</wrong>
+<why>C kodunun kendisi asla denetlenmez. Sözleşmesi, geri kalan her şeyin üzerine kurulduğu bir varsayımdır.</why>
+</quiz>

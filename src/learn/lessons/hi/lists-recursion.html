@@ -1,0 +1,82 @@
+<p class="goal">ऐसा विनिर्देश लिख सकें जो किसी सूची से होकर गुज़रता हो।</p>
+
+<p>अधिकांश दिलचस्प विनिर्देश सूचियों के बारे में होते हैं। AnTT में, एक सूची दो में से एक चीज़ होती है:</p>
+
+<ul>
+<li><code>[]</code>, ख़ाली सूची, या</li>
+<li><code>x ∷ rest</code>, पहला आइटम <code>x</code> जिसके बाद सूची का बाकी हिस्सा हो।</li>
+</ul>
+
+<p>इसलिए अपनी पहली पंक्ति के नीचे, सूचियों पर काम करने वाले फ़ंक्शन में दो और पंक्तियाँ होती हैं, हर मामले के लिए एक। यह विनिर्देश गिनता है कि कितनी संख्याएँ किसी सीमा से ऊपर हैं:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>ख़ाली सूची में ऐसी 0 संख्याएँ होती हैं। <code>_</code> का अर्थ है «मुझे इस इनपुट से कोई मतलब नहीं»।</li>
+<li>अन्यथा, यदि पहला आइटम सीमा से ऊपर है तो 1 गिनें और नहीं है तो 0, और बाकी हिस्से की गिनती इसमें जोड़ दें।</li>
+<li>AnTT पहले फ़ंक्शन को उसके इनपुट देता है, और उसके बाद <code>+</code> करता है। इसलिए आखिरी पंक्ति का अर्थ <code>(cond (ltb limit x) 1 0) + (above limit rest)</code> है। यही बात <code>++</code> के साथ भी लागू होती है।</li>
+</ul>
+
+<p>फ़ंक्शन खुद को एक छोटी सूची पर कॉल करता है। इसे <strong>पुनरावर्तन</strong> (recursion) कहते हैं। यह रुकता है, क्योंकि हर कॉल में एक आइटम कम होता है।</p>
+
+<h2>इसे हाथ से चलाकर देखें</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> इस तरह खुलता है:</p>
+
+<table>
+<tr><th>चरण</th><th>मान</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>सब मिलाकर</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>एक विनिर्देश जो सूची बनाता है</h2>
+
+<p>यह उन संख्याओं को रखता है जो किसी सीमा से नीचे हैं। <code>++</code> दो सूचियों को जोड़ता है।</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>इसे ध्यान में रखें। यह <a href="#capstone-brief">अंतिम प्रोजेक्ट</a> में फिर लौटेगा।</p>
+
+<exercise>
+<h2>अभ्यास: एक विनिर्देश लिखें: सूची का योग</h2>
+
+<p><code>sum</code> लिखें, जो किसी सूची की सभी संख्याओं को जोड़ता है।</p>
+
+<hint>
+<p>ख़ाली सूची का योग क्या होता है? और यदि आपको <code>rest</code> का योग पता हो, तो आप <code>x ∷ rest</code> का योग कैसे निकालेंगे?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>आप इसे ऐसे कंप्यूटर पर भी जाँच सकते हैं जिसमें केवल AnTT हो। <a href="#induction">आगमन द्वारा प्रमेयिकाएँ</a> के अंत में दिया गया नोट दिखाता है कि कैसे।</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">सरल होना तेज़ होने से बेहतर है</p>
+<p>विनिर्देश कभी नहीं चलता, इसलिए इसे तेज़ होने की ज़रूरत नहीं है। इसे सबसे स्पष्ट तरीके से लिखें। यदि विनिर्देश भी कोड जितना ही चतुर हो, तो पाठक उसे जाँच नहीं पाएगा, और फिर उसका लाभ ही क्या रहा?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> क्या है?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7, 5 से कम नहीं है, इसलिए यह कुछ नहीं जोड़ता। 2 और 4 अपने क्रम में रखे जाते हैं।</why>
+</quiz>

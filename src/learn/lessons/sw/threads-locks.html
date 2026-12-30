@@ -1,0 +1,49 @@
+<p class="goal">sema kile ambacho Rattle inathibitisha kuhusu nyuzi bure, na kile kinachohitaji kazi zaidi.</p>
+
+<p>Nyuzi huruhusu programu kufanya mambo kadhaa kwa wakati mmoja. Hitilafu mbili maarufu huja nazo:</p>
+
+<ul>
+<li><strong>Mbio za data (data race)</strong>: nyuzi mbili zinagusa kumbukumbu ileile kwa wakati mmoja, na angalau moja inaandika. Katika Rattle programu iliyothibitishwa haiwezi kuwa nayo. Unapata hilo bure.</li>
+<li><strong>Mkwamo (deadlock)</strong>: nyuzi mbili zinasubiriana milele. Hilo linahitaji kazi zaidi.</li>
+</ul>
+
+<h2>Kuondoa mikwamo (deadlocks)</h2>
+
+<p><code>Mutex</code> ya kawaida, ambayo ni kufuli linalozunguka thamani, haihitaji uthibitisho lakini inaweza kukwama. <code>Mutex&lt;T, Leveled&gt;</code> inaweza kuwa na nambari, inayoitwa <strong>ngazi (level)</strong> yake. Kisha unathibitisha kwamba msimbo wako daima huchukua makufuli kutoka ngazi ya juu kwenda ya chini. Ikiwa kila mtu anashuka mteremko, hakuna anayeweza kusubiri kwenye duara.</p>
+
+<p>Hiki ni kipande cha programu ya majaribio ambapo nyuzi mbili zinahesabu pamoja:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>Na <code>main</code> yake inaahidi matokeo:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Fikiria kile ambacho hilo linasema. Vyovyote vile nyuzi hizo mbili zinavyochanganywa, hakuna hesabu inayopotea, hakuna anayesubiri milele, na programu inaisha na 200. Hakuna kiwango cha majaribio kinachoweza kuonyesha hilo, kwa sababu huwezi kujaribu kila mpangilio ambao nyuzi zinaweza kuendeshwa nao.</p>
+
+<p>Gharama yake ni kwamba uthibitisho wake unahitaji zana za juu zaidi kuliko kozi hii inavyofundisha.</p>
+
+<h2>Tofauti na Rust</h2>
+
+<p><code>lock()</code> na <code>join()</code> hazihitaji <code>unwrap()</code>. Katika Rust, zinaweza kushindwa kwa sababu uzi mwingine ulipata mshtuko (panic). Katika Rattle mshtuko (panic) husimamisha programu nzima, kwa hivyo hakuna aliyebaki wa kumjulisha.</p>
+
+<quiz>
+<question>Nyuzi mbili kila moja inahitaji makufuli A na B. Moja inachukua A kisha B, na nyingine inachukua B kisha A. Nini kinaweza kutokea?</question>
+<right>Mkwamo (deadlock). Kila moja inashikilia kufuli moja na kusubiri jingine.</right>
+<wrong>Mbio za data (data race). Nyuzi zote mbili zinaandika mahali pamoja kwa wakati mmoja.</wrong>
+<wrong>Hakuna baya. Makufuli daima hukabidhiwa kwa mpangilio sahihi.</wrong>
+<why>Kwa kutumia ngazi (levels), ni mmoja tu kati ya mipangilio hiyo miwili unaoshuka kutoka juu kwenda chini. Ule mwingine hauwezi kuthibitishwa, kwa hivyo ujenzi unaukataa.</why>
+</quiz>

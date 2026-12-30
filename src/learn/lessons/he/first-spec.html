@@ -1,0 +1,75 @@
+<p class="goal">ליצור הגדרה ב-<code>specs/</code> ולהשתמש בה בתוך חוזה.</p>
+
+<p>נחזור אל <code>max</code>. הנה המפרט שלה שוב, עם שורות הייבוא שדילגנו עליהן קודם:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>ייבואים</h2>
+
+<p>קובץ <code>.antt</code> מתחיל מכלום. <strong>אפילו את <code>ℕ</code> צריך לייבא.</strong> השורה <code>from A use b, c</code> לוקחת את <code>b</code> ו-<code>c</code> מהספרייה <code>A</code>.</p>
+
+<p>חוזה בתוך קובץ <code>.rt</code> שונה. הוא מקבל את השמות הנפוצים ביותר מעצמו, כמו <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> ו-<code>cond</code>. שמות אחרים, כמו <code>item_at</code>, צריכים שורה <code>ghost { from … use … };</code> בראש קובץ ה-<code>.rt</code>. תראה אחת כזו ב<a href="#capstone-code">פרויקט הגמר</a>.</p>
+
+<p>ייבוא שנשכח הוא השגיאה הנפוצה ביותר, וייבוא מיותר אינו מזיק. לכן אנשים רבים שומרים בלוק גדול אחד של ייבואים ומדביקים אותו בכל קובץ. במאגר יש <a href="repo:skills/rattle/SKILL.md">בלוק כזה</a>.</p>
+
+<p>גם אופרטורים מיובאים לפי שמם. שם, <code>◌</code> מסמן היכן נכנסים הקלטים, כך שפלוס הוא <code>◌+◌</code>.</p>
+
+<h2>בחירה בעזרת cond</h2>
+
+<p><code>cond test a b</code> נותן <code>a</code> אם הבדיקה נכונה, ו-<code>b</code> אם לא. זה ה-״if״ של AnTT. שים לב לסדר: <strong>תנאי, אז, אחרת</strong>.</p>
+
+<h2>המילים abbrev ו-pub</h2>
+
+<ul>
+<li><code>pub</code> הופך את השם לגלוי מחוץ לקובץ. בלעדיו, החוזה שלך לא יכול להשתמש בו.</li>
+<li><code>abbrev</code> מאפשר להוכחות להציץ אל תוך ההגדרה. בלעדיו, <code>larger</code> תהיה קופסה סגורה: ההוכחות יידעו שהיא קיימת ולא שום דבר מעבר לכך.</li>
+</ul>
+
+<p>עבור מפרטים שמשמשים בחוזים, התחל ב-<code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>תרגיל: כתוב את ההפך</h2>
+
+<p>כתוב את המפרט <code>smaller</code>, ואת החוזה והגוף של פונקציה <code>min</code> שמחזירה את הקטן מבין שני <code>u8</code>.</p>
+
+<hint>
+<p>העתק את <code>larger</code> וחשוב איזה מהשניים אתה רוצה כש-<code>x</code> קטן מ-<code>y</code>.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>תוכיח את זו ב<a href="#prove-min">חלק 6</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>הוכחה על הפונקציה שלך תקועה, והיעד הפתוח עדיין אומר <code>specs.larger x y</code>. ההגדרה שלך מתחילה ב-<code>pub larger : …</code>. מהו התיקון הסביר?</question>
+<right>לכתוב <code>abbrev pub larger</code>, כדי שהוכחות יוכלו לראות לתוכה.</right>
+<wrong>לייבא את <code>larger</code> בשמה בראש קובץ ההוכחה.</wrong>
+<wrong>להסיר את <code>pub</code>, כדי שרק החבילה הזו תוכל להשתמש בה.</wrong>
+<why>הגדרה רגילה היא סגורה. עם <code>abbrev</code>, הכלים יכולים להחליף את <code>larger x y</code> במה שהיא אומרת.</why>
+</quiz>

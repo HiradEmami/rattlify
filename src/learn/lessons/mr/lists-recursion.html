@@ -1,0 +1,82 @@
+<p class="goal">यादीतून फिरणारा स्पेक लिहिणे.</p>
+
+<p>बहुतेक रंजक स्पेक्स याद्यांबद्दल असतात. AnTT मध्ये यादी या दोनपैकी एक गोष्ट असते:</p>
+
+<ul>
+<li><code>[]</code>, रिकामी यादी, किंवा</li>
+<li><code>x ∷ rest</code>, पहिला घटक <code>x</code> आणि त्यानंतर यादीचा उरलेला भाग.</li>
+</ul>
+
+<p>म्हणून पहिल्या ओळीनंतर यादीवरील फंक्शनला आणखी दोन ओळी असतात, प्रत्येक शक्यतेसाठी एक. हा स्पेक मर्यादेपेक्षा मोठ्या किती संख्या आहेत ते मोजतो:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>रिकाम्या यादीत अशा ० संख्या असतात. <code>_</code> म्हणजे "मला या इनपुटची पर्वा नाही".</li>
+<li>अन्यथा, पहिला घटक मर्यादेपेक्षा मोठा असेल तर १ आणि नसेल तर ० मोजा, आणि त्यात उरलेल्या भागाची मोजणी मिळवा.</li>
+<li>AnTT आधी फंक्शनला त्याची इनपुट्स देते, आणि त्यानंतरच <code>+</code> करते. त्यामुळे शेवटच्या ओळीचा अर्थ <code>(cond (ltb limit x) 1 0) + (above limit rest)</code> असा होतो. तेच <code>++</code> लाही लागू होते.</li>
+</ul>
+
+<p>फंक्शन स्वतःलाच लहान यादीवर कॉल करते. याला <strong>पुनरावृत्ती</strong> (recursion) म्हणतात. ते थांबते, कारण प्रत्येक कॉलमध्ये एक घटक कमी असतो.</p>
+
+<h2>हाताने मागोवा घ्या</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> असे उलगडते:</p>
+
+<table>
+<tr><th>पायरी</th><th>मूल्य</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>एकूण मिळून</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>यादी तयार करणारा स्पेक</h2>
+
+<p>हा स्पेक मर्यादेपेक्षा लहान संख्या ठेवतो. <code>++</code> दोन याद्या जोडते.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>हा लक्षात ठेवा. तो <a href="#capstone-brief">अंतिम प्रकल्पात</a> परत येतो.</p>
+
+<exercise>
+<h2>सराव: स्पेक लिहा: यादीची बेरीज</h2>
+
+<p><code>sum</code> लिहा, जे यादीतील सर्व संख्यांची बेरीज करते.</p>
+
+<hint>
+<p>रिकाम्या यादीची बेरीज किती असते? आणि तुम्हाला <code>rest</code> ची बेरीज माहीत असेल, तर <code>x ∷ rest</code> ची बेरीज कशी मिळते?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>फक्त AnTT असलेल्या संगणकावर तुम्ही हे तपासू शकता. <a href="#induction">आगमनाद्वारे लेमा</a> च्या शेवटच्या टीपेत ते कसे करायचे ते दाखवले आहे.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">वेगवानपेक्षा साधे चांगले</p>
+<p>स्पेक कधीही चालत नाही, म्हणून तो वेगवान असण्याची गरज नाही. तो शक्य तितक्या स्पष्ट पद्धतीने लिहा. स्पेक कोडइतकाच क्लिष्ट झाला, तर वाचक तो तपासू शकत नाही, आणि मग त्याचा उपयोग काय?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> म्हणजे काय?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>७ हे ५ पेक्षा लहान नाही, त्यामुळे ते काहीही जोडत नाही. २ आणि ४ त्यांच्या क्रमाने ठेवले जातात.</why>
+</quiz>

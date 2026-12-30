@@ -1,0 +1,91 @@
+<p class="goal">தன்னைத்தானே அழைக்கும் செயற்கூறால் எல்லாப் பட்டியல்களுக்கும் பொருந்தும் உண்மையை நிரூபிப்பது.</p>
+
+<p>சில நேரங்களில் ஓர் இலக்கிற்கு, எந்த உத்திக்கும் தெரியாத உன் விவரக்குறிப்பு பற்றிய ஓர் உண்மை தேவைப்படும். அப்போது அந்த உண்மையை ஒருமுறை <strong>துணைத் தேற்றமாக</strong> நிரூபித்து உத்தியிடம் கொடுப்பாய்.</p>
+
+<p>ஒரு வரம்புக்குக் கீழ் உள்ள எண்களை மட்டும் வைத்திருக்கும் <code>below</code>-ஐ எடுத்துக்கொள். இது உண்மையாக இருக்க வேண்டும்: இணைக்கப்பட்ட இரண்டு பட்டியல்களை வடிகட்டுவதும், ஒவ்வொன்றையும் தனித்தனியாக வடிகட்டி விளைவுகளை இணைப்பதும் ஒன்றே.</p>
+
+<p><em>எந்த</em> நீளமுள்ள பட்டியல்களுக்கும் இது ஏன் உண்மை? இந்த வாதத்தை <strong>தொகுத்தறிதல்</strong> என்கிறோம்:</p>
+
+<ol>
+<li>முதல் பட்டியல் காலியாக இருந்தால் இது உண்மை.</li>
+<li>ஏதோ ஒரு பட்டியலுக்கு இது உண்மையாக இருந்தால், அதன் முன்னால் ஓர் உருப்படியைச் சேர்த்தாலும் இது உண்மையாக இருக்கும்.</li>
+</ol>
+
+<p>எனவே இது நீளம் 0-க்கு, பிறகு 1-க்கு, பிறகு 2-க்கு என முடிவின்றி எப்போதும் உண்மை. AnTT-இல் தொகுத்தறிதல் வழியான நிரூபணம் என்பது தன்னைத்தானே அழைக்கும் ஒரு செயற்கூறு:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>முதல் வரி கூற்றைச் சொல்கிறது: «எந்த வரம்பிற்கும், எந்த <code>xs</code> மற்றும் <code>ys</code> பட்டியல்களுக்கும், …».</li>
+<li>இரண்டாவது வரி வெற்றுப் பட்டியல் நிகழ்வு. இரு பக்கங்களும் ஒரே மதிப்பாகக் கணக்கிடப்படுவதால் <code>refl</code> போதும்.</li>
+<li>மூன்றாவது வரி படிநிலை. <code>below-append limit xs ys</code> என்பது சிறிய பட்டியலான <code>xs</code>-க்கான அதே துணைத் தேற்றம். <code>grind</code> அந்த உண்மையைப் பெற்று மீதியைச் செய்துவிடும்.</li>
+</ul>
+
+<p><strong>வடிவம் கிட்டத்தட்ட எப்போதும் ஒன்றே:</strong> உன் விவரக்குறிப்பின் ஒவ்வொரு நிகழ்விற்கும் ஒரு வரி; படிநிலையில் <code>rest</code>-இன் மீது அதே துணைத் தேற்றத்தை அழைப்பது.</p>
+
+<h2>அதைப் பயன்படுத்து</h2>
+
+<p>துணைத் தேற்றத்தை <code>proofs/Lib.antt</code>-இல் இயல்புநிலை உத்தி வரிக்கு மேலே வைத்து, அந்தத் தொகுப்பில் சேர்:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>பயிற்சி: உன் சொந்தத் துணைத் தேற்றத்தை நிரூபி</h2>
+
+<p>பிரிவு 5-இல் நீ <code>sum</code> எழுதினாய். இதைக் கூறி நிரூபி: இணைக்கப்பட்ட இரண்டு பட்டியல்களின் கூட்டுத்தொகை, முதலாவதின் கூட்டுத்தொகையுடன் இரண்டாவதின் கூட்டுத்தொகையைக் கூட்டியதற்குச் சமம்.</p>
+
+<hint>
+<p><code>below-append</code>-இன் வடிவத்தை நகலெடு. இதில் வரம்பு இல்லை, வலது பக்கத்தில் <code>++</code> என்பது <code>+</code> ஆக மாறும்.</p>
+</hint>
+
+<solution>
+<p>AnTT வழிகாட்டியில் அதன் சொந்த <code>sum</code> பதிப்பிற்கான இதே துணைத் தேற்றம் உள்ளது:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p><code>unfolding sum</code> என்ற வரி வரையறையைத் திறக்கிறது. அந்த <code>sum</code> ஓர் <code>abbrev</code> அல்ல என்பதால் அது இங்கே தேவை. <code>sum</code> அதே கோப்பில் இருப்பதால் அது வேலை செய்கிறது. வேறொரு கோப்பிலிருந்து வெறும் <code>pub</code> வரையறையை <code>unfolding</code> திறக்க முடியாது என்பதால், உன் விவரக்குறிப்புகளில் <code>abbrev pub</code> என எழுது.</p>
+
+<p><code>below-append</code>-இல் போல முதல் நிகழ்விற்கு <code>refl</code> எழுதினாயா? அது இங்கே போதாது. ஒரு பக்கம் <code>sum ys</code>, மறுபக்கம் <code>0 + sum ys</code>; இவை இரண்டும் ஒன்றே என்பதை AnTT தானாகப் பார்க்காது. எனவே நிரூபணம் <code>0 + n</code> என்பது <code>n</code> எனச் சொல்லும் <code>zero-add</code> என்ற சிறிய நூலக உண்மையைப் பயன்படுத்துகிறது. <code>sym</code> சமன்பாட்டைத் திருப்பிப் போடுகிறது.</p>
+
+<p>உன்னுடையது வேறு மாதிரி இருக்கலாம்; எடுத்துக்காட்டாக இரு நிகழ்வுகளிலும் <code>grind</code> பயன்படுத்தியிருக்கலாம். AnTT அதை ஏற்றுக்கொண்டால் அது சரியே.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle தொகுப்பி இல்லாமலேயே முயற்சி செய்</p>
+<p>இதற்கு உனக்கு AnTT மட்டும் போதும். <code>ANTT</code> என்பது <code>antt</code> கோப்புறையின் பாதையாக இருக்குமாறு, இப்படி ஓர் <code>antt-project.json</code> கோப்புடன் ஒரு கோப்புறையை உருவாக்கு:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>உன் குறிமுறையை <code>src/Lib.antt</code>-இல் வை. <code>sum</code> மற்றும் <code>sum-append</code> பயன்படுத்தும் இறக்குமதிகளுடன் கோப்பை இப்படித் தொடங்கு:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>உன்னிடம் தனியாக AnTT இன்னும் இல்லையென்றால், <code>antt</code> கோப்புறையில் <code>cargo build --release -p antt</code>-ஐ இயக்கு. அது <code>antt</code> நிரலை <code>ANTT/target/release</code> கோப்புறையில் வைக்கும். (Rattle-இன் பெரிய உருவாக்கம் அதை வேறொரு இடத்தில் வைக்கும்.) கட்டளை: <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>தொகுத்தறிதல் நிரூபணத்தின் படிநிலையில், துணைத் தேற்றத்தைத் தன்னைத்தானே அழைப்பது உனக்கு எதைத் தருகிறது?</question>
+<wrong>அதே பட்டியலுக்கான உண்மை, அது ஏமாற்றுவதாகும்</wrong>
+<right>சிறிய பட்டியலுக்கான உண்மை</right>
+<wrong>வெற்றுப் பட்டியல்</wrong>
+<why>அழைப்பு சிறிய ஒன்றின் மீது இருக்க வேண்டும் — இங்கே <code>x ∷ xs</code>-க்குப் பதிலாக <code>xs</code>. சிறியதாக இல்லாத ஒன்றின் மீது தன்னைத்தானே அழைக்கும் நிரூபணத்தை AnTT மறுத்துவிடும்.</why>
+</quiz>

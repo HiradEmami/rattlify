@@ -1,0 +1,61 @@
+<p class="goal">करारात उसने घेतलेल्या डेटामधील बदलाचे वर्णन करणे.</p>
+
+<p>रेफरन्स एखाद्या गोष्टीकडे निर्देश करतो, आणि ती गोष्ट बदलू शकते. म्हणून कराराने तो <em>केव्हा</em> पाहत आहे हे सांगणे आवश्यक असते.</p>
+
+<table>
+<tr><th>पॅरामीटर</th><th>करारात</th><th>अर्थ</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>ते मूल्य स्वतः</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>ते ज्याकडे निर्देश करते</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>फंक्शनला कॉल झाला तेव्हा ते ज्याकडे निर्देश करत होते</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>उसने घेणे संपते तेव्हा तिथे जे असते</td></tr>
+</table>
+
+<p>येथे अॅरेमधील एक स्थान बदलणारे फंक्शन आहे:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>"यादी जशी सध्या आहे तिच्या मर्यादेतील इंडेक्स तुम्ही दिला पाहिजे. नंतर, नवीन यादी म्हणजे जुन्या यादीत <code>index</code> या स्थानी <code>value</code> ठेवलेली यादी असते."</p>
+
+<h2>जे तसेच राहते तेही सांगा</h2>
+
+<p><code>ensures</code> काय <em>सांगत नाही</em> ते पहा. ते "<code>index</code> येथील घटक <code>value</code> आहे" असे म्हणत नाही. ते खरे असते, पण कमकुवत असते. त्याने फंक्शनला इतर सर्व घटक पुसून टाकण्याची मुभा दिली असती.</p>
+
+<p><strong>संपूर्ण</strong> नवीन यादी कशाच्या तरी बरोबर आहे असे सांगून, करार जे बदलले नाही तेही पक्के करतो. ही एक चांगली सवय आहे. जेव्हा एखादे फंक्शन काहीतरी बदलते, तेव्हा फक्त तुम्ही विचार करत असलेल्या भागाचेच नाही तर संपूर्ण नवीन स्थितीचे वर्णन करा.</p>
+
+<exercise>
+<h2>सराव: उणीव शोधा</h2>
+
+<p>कोणीतरी यादी रिकामी करून त्यात किती घटक होते ते परत देणाऱ्या फंक्शनसाठी करार लिहिते.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>ते काय विसरले?</p>
+
+<solution>
+<p>त्यांनी <code>items.new</code> बद्दल काहीही सांगितले नाही. लांबी परत देऊन यादी तशीच भरलेली ठेवणारे फंक्शनही पास होईल. दुसरे कलम हे दुरुस्त करते:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>requires</code> मध्ये <code>list</code> नावाच्या <code>&amp;mut</code> पॅरामीटरसाठी तुम्ही कोणते वापरू शकता?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> हे कॉलच्या क्षणाबद्दल असते, त्यामुळे फक्त <code>old</code> अर्थपूर्ण ठरते. <code>new</code> अजून माहीत नसते, आणि <code>now</code> साध्या <code>&amp;</code> साठी असते.</why>
+</quiz>

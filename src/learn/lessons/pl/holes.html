@@ -1,0 +1,47 @@
+<p class="goal">użyć <code>?</code>, aby zobaczyć, czego brakuje w niedokończonym dowodzie.</p>
+
+<p>Dowodów nie pisze się za jednym zamachem. Piszesz fragment, pytasz, czego jeszcze brakuje, i idziesz dalej.</p>
+
+<p>Wstaw <code>?</code> wszędzie tam, gdzie nie wiesz, co napisać. Nazywa się to <strong>dziurą</strong>. Budowanie podpowie ci, czego w tym miejscu oczekuje. Możesz nadać dziurze nazwę, na przykład <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Ten zapis oznacza: „Użyj faktu <code>p</code>, aby zastąpić <code>a</code> przez <code>b</code>. Dalej nie wiem.” Sprawdzenie wypisze teraz, co zostało do udowodnienia w miejscu <code>?rest</code>.</p>
+
+<h2>Jak wygląda otwarty cel</h2>
+
+<p>Oto cel z prawdziwego programu w repozytorium, skrócony przez jego autorów. Program jest małym kompilatorem. Cel należy do jego funkcji <code>interpret</code>, która oblicza wartość formuły:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Czytaj to jako: „Pozostało do udowodnienia: wynik równa się temu, co <code>twin.interpret</code> daje dla <code>expr</code>.” Zdanie logiczne stoi między <code>⟦</code> a <code>⟧</code>. <code>twin.interpret</code> to ta sama funkcja zapisana drugi raz w AnTT. Autorzy potrzebowali tego „bliźniaka”, ponieważ kontrakt nie może wywoływać funkcji Rattle.</p>
+
+<p>Nad tym wierszem wynik wypisuje fakty po kolei, po jednym dla każdego kroku funkcji: wejścia, a potem to, co każde wywołanie zwróciło i obiecało. Cel może korzystać z każdego faktu wypisanego powyżej niego.</p>
+
+<h2>Pętla pracy</h2>
+
+<ol>
+<li>Uruchom <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Znajdź pierwszy otwarty cel. Przeczytaj, czego wymaga.</li>
+<li>Przeczytaj fakty nad nim. Czy cel wynika z nich, jeśli przeprowadzisz rozumowanie na kartce?</li>
+<li><strong>Tak:</strong> pomóż taktyce lematem albo napisz odpowiedź na ten cel samodzielnie.</li>
+<li><strong>Nie:</strong> czegoś brakuje. Dodaj fakt do kontraktu lub niezmiennika pętli albo napraw właśnie wykryty błąd.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Kopiuj nazwy, nie zgaduj ich</p>
+<p>Fakty mają nazwy w rodzaju <code>known.loop-i.invariant</code>. Kompilator tworzy je z twojego kodu. Kopiuj je z jego komunikatu. Jeśli celowo wpiszesz błędną nazwę, na przykład <code>known.zzz</code>, błąd wypisze wszystkie poprawne.</p>
+</aside>
+
+<quiz>
+<question>Czytasz otwarty cel i widzisz, że nie wynika z wypisanych faktów nawet na kartce. Co teraz?</question>
+<wrong>Próbować jednej taktyki po drugiej, aż któraś zamknie cel.</wrong>
+<right>Znaleźć brakujący fakt i dodać go do kontraktu lub niezmiennika albo naprawić kod.</right>
+<wrong>Dodać cel jako aksjomat i napisać komentarz wyjaśniający, dlaczego jest prawdziwy.</wrong>
+<why>Żadna taktyka nie udowodni czegoś, co nie wynika z faktów. Ten krok na kartce oszczędza więcej czasu niż cokolwiek innego.</why>
+</quiz>

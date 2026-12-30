@@ -1,0 +1,91 @@
+<p class="goal">dimostrare un fatto su tutte le liste con una funzione che richiama sé stessa.</p>
+
+<p>A volte un obiettivo ha bisogno di un fatto sulla tua specifica che nessuna tattica conosce. Allora dimostri quel fatto una volta sola, come <strong>lemma</strong>, e lo consegni alla tattica.</p>
+
+<p>Prendi <code>below</code>, che tiene i numeri inferiori a un limite. Dovrebbe valere questo: filtrare due liste unite è uguale a filtrare ciascuna delle due e unire i risultati.</p>
+
+<p>Perché vale per liste di <em>qualsiasi</em> lunghezza? Il ragionamento si chiama <strong>induzione</strong>:</p>
+
+<ol>
+<li>Vale se la prima lista è vuota.</li>
+<li>Se vale per una certa lista, vale anche con un elemento in più davanti.</li>
+</ol>
+
+<p>Quindi vale per lunghezza 0, poi 1, poi 2, e così via per sempre. In AnTT, una dimostrazione per induzione è una funzione che richiama sé stessa:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>La prima riga è l’enunciato: “per ogni limite e tutte le liste <code>xs</code> e <code>ys</code>, …”.</li>
+<li>La seconda riga è il caso della lista vuota. Entrambi i lati si riducono alla stessa cosa, quindi basta <code>refl</code>.</li>
+<li>La terza riga è il passo. <code>below-append limit xs ys</code> è lo stesso lemma per la lista più corta <code>xs</code>. <code>grind</code> riceve quel fatto e fa il resto.</li>
+</ul>
+
+<p><strong>Lo schema è quasi sempre lo stesso:</strong> una riga per ogni caso della tua specifica e, nel passo, una chiamata al lemma stesso su <code>rest</code>.</p>
+
+<h2>Usalo</h2>
+
+<p>Metti il lemma in <code>proofs/Lib.antt</code>, sopra la riga con la tattica predefinita, e aggiungilo all’insieme:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Esercizio: Dimostra il tuo lemma</h2>
+
+<p>Nella sezione 5 hai scritto <code>sum</code>. Enuncia e dimostra questo fatto: la somma di due liste unite è la somma della prima più la somma della seconda.</p>
+
+<hint>
+<p>Copia la forma di <code>below-append</code>. Non c’è alcun limite, e il <code>++</code> a destra diventa <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>La guida di AnTT ha esattamente questo lemma, per la propria versione di <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>La riga <code>unfolding sum</code> apre la definizione. Lì serve perché quel <code>sum</code> non è un <code>abbrev</code>. Funziona perché <code>sum</code> è nello stesso file. Da un altro file, <code>unfolding</code> non può aprire una semplice definizione <code>pub</code>, quindi scrivi <code>abbrev pub</code> nelle tue specifiche.</p>
+
+<p>Hai scritto <code>refl</code> nel primo caso, come in <code>below-append</code>? Qui non basta. Un lato è <code>sum ys</code> e l’altro è <code>0 + sum ys</code>, e AnTT non vede da solo che sono uguali. Quindi la dimostrazione usa un piccolo fatto di libreria, <code>zero-add</code>, che dice che <code>0 + n</code> è <code>n</code>. <code>sym</code> ribalta un’uguaglianza.</p>
+
+<p>La tua può apparire diversa, per esempio con <code>grind</code> in entrambi i casi. Se AnTT la accetta, è giusta.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Provalo senza il compilatore Rattle</p>
+<p>Per questo ti basta AnTT. Crea una cartella con un file <code>antt-project.json</code> come questo, dove <code>ANTT</code> è il percorso della cartella <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Metti il tuo codice in <code>src/Lib.antt</code>. Inizia il file con queste righe, che importano ciò che usano <code>sum</code> e <code>sum-append</code>:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Se non hai ancora AnTT da solo, esegui <code>cargo build --release -p antt</code> nella cartella <code>antt</code>. Questo mette il programma <code>antt</code> nella cartella <code>ANTT/target/release</code>. (La compilazione completa di Rattle lo mette da un’altra parte.) Il comando è <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Nel passo di una dimostrazione per induzione, cosa ti dà la chiamata al lemma stesso?</question>
+<wrong>Il fatto per la stessa lista, che sarebbe barare</wrong>
+<right>Il fatto per la lista più corta</right>
+<wrong>La lista vuota</wrong>
+<why>La chiamata deve avvenire su qualcosa di più piccolo, qui <code>xs</code> invece di <code>x ∷ xs</code>. AnTT rifiuta una dimostrazione che richiama sé stessa su qualcosa che non è più piccolo.</why>
+</quiz>

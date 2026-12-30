@@ -1,0 +1,43 @@
+<p class="goal">memilih perintah yang tepat untuk pekerjaanmu.</p>
+
+<p>Proses bangun penuh membuktikan ulang seluruh crate setiap kali kamu mengedit. Itu terlalu lambat saat kamu sedang bekerja, jadi ada perintah-perintah yang lebih ringan.</p>
+
+<p>Di tabel ini, <code>PACKAGE</code> adalah folder crate, dan <code>NAME</code> adalah nama di berkas Bazel-nya. Jadi untuk crate dari pelajaran sebelumnya, perintah pertamanya adalah <code>bazel run //hello:hello.dev</code>. Jalankan di folder yang memuat <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>Perintah</th><th>Fungsinya</th><th>Yang dijanjikan</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Memeriksa ulang hanya bagian yang kamu ubah, dan menampilkan target terbuka</td><td>Belum final</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>Sama, tetapi hanya untuk fungsi yang namanya diawali <code>PREFIX</code></td><td>Belum final</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Membuktikan semuanya</td><td><strong>Jawaban sebenarnya</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Memeriksa fungsi <code>#[test]</code> milikmu</td><td>Belum final</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Melewati semua bukti, dan bekerja tanpa Bazel</td><td>Tidak ada sama sekali</td></tr>
+</table>
+
+<p>Ritme kerja yang baik terlihat seperti ini:</p>
+
+<ol>
+<li>Sunting, lalu jalankan <code>.dev</code>. Ulangi sampai tidak ada lagi target terbuka.</li>
+<li>Jalankan <code>bazel build</code>. Baru pada saat inilah kode benar-benar terbukti.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Proses bangun tanpa bukti benar-benar tidak aman</p>
+<p>Di Rust biasa, kode aman tetap aman di setiap proses bangun. Rattle berbeda. Rattle polos <em>tidak</em> memiliki pemeriksaan overflow atau indeks keliru saat program berjalan, karena buktinya seharusnya sudah menyingkirkan semua itu. Jadi jika kamu melewati bukti, bahkan kode tanpa <code>unsafe</code> pun bisa merusak memori.</p>
+</aside>
+
+<h2>Pengaturan di berkas Bazel</h2>
+
+<table>
+<tr><th>Yang kamu tulis</th><th>Yang kamu dapat</th></tr>
+<tr><td><code>o3 = True</code></td><td>Program yang dioptimalkan</td></tr>
+<tr><td><code>proved = False</code></td><td>Tanpa bukti untuk crate ini dan crate yang dipakainya. Crate terverifikasi tidak bisa bergantung padanya.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Izin untuk memakai aksioma yang kamu daftarkan. <a href="#axioms-and-ffi">Selengkapnya nanti</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> tidak menampilkan target terbuka. Apakah kamu sudah selesai?</question>
+<wrong>Ya, crate-nya sudah terverifikasi.</wrong>
+<right>Belum, jalankan <code>bazel build</code> untuk mendapatkan jawaban sebenarnya.</right>
+<wrong>Belum, kamu harus menjalankan program dengan <code>--unproved</code> dulu.</wrong>
+<why><code>.dev</code> dibuat untuk kecepatan. Alat itu sendiri menyatakan bahwa ia tidak memberi keputusan akhir. Proses bangun normal yang memeriksa semuanya.</why>
+</quiz>

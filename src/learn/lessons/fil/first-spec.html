@@ -1,0 +1,75 @@
+<p class="goal">makagawa ng depinisyon sa <code>specs/</code> at magamit ito sa isang kontrata.</p>
+
+<p>Balik tayo sa <code>max</code>. Heto ulit ang spec nito, kasama ang mga linya ng import na nilaktawan natin dati:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Mga import</h2>
+
+<p>Walang laman sa simula ang isang <code>.antt</code> file. <strong>Kahit ang <code>ℕ</code> ay kailangang i-import.</strong> Kinukuha ng linyang <code>from A use b, c</code> ang <code>b</code> at <code>c</code> mula sa library na <code>A</code>.</p>
+
+<p>Iba ang kontrata sa loob ng isang <code>.rt</code> file. Nakukuha nito nang mag-isa ang mga pinakakaraniwang pangalan, tulad ng <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> at <code>cond</code>. Ang ibang pangalan, tulad ng <code>item_at</code>, ay nangangailangan ng linyang <code>ghost { from … use … };</code> sa itaas ng <code>.rt</code> file. Makakakita ka ng isa sa <a href="#capstone-code">huling proyekto</a>.</p>
+
+<p>Ang nakalimutang import ang pinakakaraniwang error, at hindi naman nakakasama ang sobrang import. Kaya maraming tao ang nagtatabi ng isang malaking bloke ng mga import at ipinapasok ito sa bawat file. May <a href="repo:skills/rattle/SKILL.md">ganitong bloke</a> ang repository.</p>
+
+<p>Ini-import din ang mga operator gamit ang mga pangalan nila. Doon, minamarkahan ng <code>◌</code> kung saan napupunta ang mga input, kaya <code>◌+◌</code> ang plus.</p>
+
+<h2>Pagpili gamit ang cond</h2>
+
+<p>Nagbibigay ang <code>cond test a b</code> ng <code>a</code> kung totoo ang pagsusuri, at <code>b</code> kung hindi. Ito ang "if" ng AnTT. Tandaan ang pagkakasunod-sunod: <strong>pagsusuri, kung totoo, kung hindi</strong>.</p>
+
+<h2>Ang mga salitang abbrev at pub</h2>
+
+<ul>
+<li>Ginagawang nakikita ng <code>pub</code> ang pangalan sa labas ng file. Kung wala ito, hindi ito magagamit ng kontrata mo.</li>
+<li>Pinapayagan ng <code>abbrev</code> ang mga patunay na sumilip sa loob ng depinisyon. Kung wala ito, magiging saradong kahon ang <code>larger</code>: malalaman lang ng mga patunay na umiiral ito at wala nang iba.</li>
+</ul>
+
+<p>Para sa mga spec na ginagamit ng mga kontrata, magsimula sa <code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>Pagsasanay: Isulat ang kabaligtaran</h2>
+
+<p>Isulat ang spec na <code>smaller</code>, at ang kontrata at katawan ng isang function na <code>min</code> na nagbabalik ng mas maliit sa dalawang <code>u8</code>.</p>
+
+<hint>
+<p>Kopyahin ang <code>larger</code> at isipin kung alin sa dalawa ang gusto mo kapag mas maliit ang <code>x</code> kaysa sa <code>y</code>.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>Papatunayan mo ang isang ito sa <a href="#prove-min">seksyon 6</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Nabara ang isang patunay tungkol sa function mo, at sinasabi pa rin ng bukas na layunin na <code>specs.larger x y</code>. Nagsisimula ang depinisyon mo sa <code>pub larger : …</code>. Ano ang malamang na lunas?</question>
+<right>Isulat ang <code>abbrev pub larger</code>, para makasilip sa loob nito ang mga patunay.</right>
+<wrong>I-import ang <code>larger</code> gamit ang pangalan nito sa itaas ng file ng patunay.</wrong>
+<wrong>Alisin ang <code>pub</code>, para tanging ang crate lang na ito ang makagamit nito.</wrong>
+<why>Sarado ang isang payak na depinisyon. Gamit ang <code>abbrev</code>, mapapalitan ng mga tool ang <code>larger x y</code> ng kahulugan nito.</why>
+</quiz>
