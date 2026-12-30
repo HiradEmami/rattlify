@@ -16,6 +16,11 @@ await test('spotlight', async ({ go, is, cdp, size, run, click, key, tap, audit,
  return [list('.headlines a'),list('.roll:first-child a')];
  })()`);
   is(
+    'Graduation appears on the homepage and in the news',
+    links[0].some(([href]) => href.endsWith('/graduate/index.html')) &&
+      (await run("!!document.querySelector('.activities .graduate-game .sticker')")),
+  );
+  is(
     'Learning World has a headline and an illustrated card',
     links[0].some(([href]) => href.endsWith('/world/index.html')) &&
       (await run('!!document.querySelector(\'.activities .world-game[href="world/index.html"] .sticker\')')),

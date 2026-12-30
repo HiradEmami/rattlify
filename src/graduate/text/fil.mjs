@@ -1,0 +1,18 @@
+export default {
+  title: 'Sertipiko ng pagtatapos',
+  description: 'Abutin ang mga layunin ng lahat ng # aralin para makuha ang iyong sertipiko sa Rattlify.',
+  open: 'Tingnan ang sertipiko',
+  goals: 'Mga layunin ng aralin',
+  resume: 'Magpatuloy sa pag-aaral',
+  ready: 'Natapos mo na ang kurso!',
+  name: 'Pangalan mo',
+  privacy: 'Makikita ang pangalan mo sa sertipiko. Hindi ito iniimbak ng Rattlify.',
+  sample: 'Paunang tingin',
+  heading: 'Sertipiko ng pagtatapos',
+  award: 'Ipinagkakaloob kay',
+  statement: 'Para sa pagtatapos ng lahat ng # aralin sa kursong pagprograma sa Rattle.',
+  issued: 'Petsa ng pagkakaloob',
+  record: 'Sariling ulat ng mag-aaral ang batayan',
+  save: 'I-download',
+  error: 'Hindi ma-download ang file. Subukang i-print ang pahinang ito.',
+};

@@ -1,0 +1,18 @@
+export default {
+  title: '结业证书',
+  description: '完成全部 # 节课的学习目标，即可获得 Rattlify 结业证书。',
+  open: '查看证书',
+  goals: '课程目标',
+  resume: '继续学习',
+  ready: '你已完成全部课程！',
+  name: '你的姓名',
+  privacy: '你的姓名会显示在证书上，Rattlify 不会保存它。',
+  sample: '预览',
+  heading: '结业证书',
+  award: '颁发给',
+  statement: '已完成 Rattle 编程课程的全部 # 节课。',
+  issued: '颁发日期',
+  record: '进度由学习者自行申报',
+  save: '下载',
+  error: '无法下载文件。请尝试打印此页面。',
+};

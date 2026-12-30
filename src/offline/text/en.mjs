@@ -59,6 +59,7 @@ export default {
   savedLanguage: 'Open pages in',
   go: {
     world: 'Learning World',
+    graduate: 'Graduation certificate',
     learn: 'Lessons',
     daily: 'Daily Rattle',
     cinema: 'Cinema',

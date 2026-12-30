@@ -110,6 +110,8 @@ function draw(i) {
     T.time(lesson.minutes);
   format($('#resume strong'), lesson.title);
   $('#passport').href = course.passport;
+  $('#diploma').href = course.graduation;
+  $('#diploma').hidden = !finished;
   chapters(3 * i);
   for (const a of all('[data-trip]')) {
     const key = a.dataset.trip;

@@ -1,0 +1,18 @@
+export default {
+  title: '修了証',
+  description: '全#レッスンの目標を達成すると、Rattlifyの修了証を取得できます。',
+  open: '修了証を見る',
+  goals: 'レッスンの目標',
+  resume: '学習を続ける',
+  ready: 'コースを修了しました！',
+  name: 'お名前',
+  privacy: 'お名前は修了証に表示されます。Rattlifyには保存されません。',
+  sample: 'プレビュー',
+  heading: '修了証',
+  award: '修了者',
+  statement: 'Rattleプログラミングコースの全#レッスンを修了したことを証します。',
+  issued: '発行日',
+  record: '進捗は受講者の自己申告によるものです',
+  save: 'ダウンロード',
+  error: 'ダウンロードできませんでした。このページの印刷をお試しください。',
+};

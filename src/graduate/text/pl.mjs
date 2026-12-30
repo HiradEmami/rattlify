@@ -1,0 +1,18 @@
+export default {
+  title: 'Certyfikat ukończenia kursu',
+  description: 'Zrealizuj cele wszystkich # lekcji, aby otrzymać certyfikat Rattlify.',
+  open: 'Zobacz certyfikat',
+  goals: 'Cele lekcji',
+  resume: 'Kontynuuj naukę',
+  ready: 'Kurs ukończony!',
+  name: 'Imię i nazwisko',
+  privacy: 'Twoje dane pojawią się na certyfikacie. Rattlify ich nie zapisuje.',
+  sample: 'Podgląd',
+  heading: 'Certyfikat ukończenia kursu',
+  award: 'Osoba wyróżniona',
+  statement: 'Za ukończenie wszystkich # lekcji kursu programowania w języku Rattle.',
+  issued: 'Data wydania',
+  record: 'Postępy zadeklarowane przez uczestnika',
+  save: 'Pobierz',
+  error: 'Nie udało się pobrać pliku. Spróbuj wydrukować tę stronę.',
+};

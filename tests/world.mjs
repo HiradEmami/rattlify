@@ -108,6 +108,12 @@ await test('world', async ({ go, size, click, key, run, until, is, audit, cdp, s
   is('unknown hash recovers', await here(2));
   await progress(ids, null);
   is(
+    'completion links to graduation',
+    await run(
+      "!document.querySelector('#diploma').hidden&&document.querySelector('#diploma').pathname.endsWith('/graduate/index.html')",
+    ),
+  );
+  is(
     'finishing shows all flags',
     await run(
       "document.querySelectorAll('.pin i:not([hidden])').length===5&&document.querySelector('#guide').textContent.includes('complete')",

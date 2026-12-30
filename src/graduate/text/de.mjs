@@ -1,0 +1,18 @@
+export default {
+  title: 'Abschlusszertifikat',
+  description: 'Erreiche alle # Lernziele, um dein Rattlify-Zertifikat zu erhalten.',
+  open: 'Zertifikat ansehen',
+  goals: 'Lernziele',
+  resume: 'Weiterlernen',
+  ready: 'Du hast den Kurs abgeschlossen!',
+  name: 'Dein Name',
+  privacy: 'Dein Name erscheint auf dem Zertifikat. Rattlify speichert ihn nicht.',
+  sample: 'Vorschau',
+  heading: 'Abschlusszertifikat',
+  award: 'Verliehen an',
+  statement: 'Für den Abschluss aller # Lektionen des Programmierkurses für Rattle.',
+  issued: 'Ausgestellt am',
+  record: 'Lernfortschritt nach eigenen Angaben',
+  save: 'Herunterladen',
+  error: 'Der Download ist fehlgeschlagen. Versuche, diese Seite zu drucken.',
+};

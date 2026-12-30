@@ -52,6 +52,7 @@ export async function courses(lang) {
       stops,
       href: path('learn', code),
       passport: path('passport', speaks('passport', code) ? code : 'en'),
+      graduation: path('graduate', speaks('graduate', code) ? code : 'en'),
     };
   }
   return editions;
@@ -60,6 +61,7 @@ export async function courses(lang) {
 export default async function build(lang) {
   const { to } = linksFrom('world', lang);
   const t = await words('world', lang);
+  const certificate = await words('graduate', speaks('graduate', lang) ? lang : 'en');
   const editions = await courses(lang);
   const first = Object.hasOwn(editions, lang) ? lang : Object.keys(editions)[0];
   const menu = languageMenu('world', lang, t.language);
@@ -106,7 +108,8 @@ ${menu ? `<details class="picker"><summary aria-label="${t.language}">${icon('gl
 <div class="ocean" dir="ltr">${chart()}${sailor()}
 ${pins}</div>
 <div class="log"><div class="stats"><strong id="score"></strong><button id="return" hidden>${icon('reset')}${t.back}</button></div><div class="meter" aria-hidden="true">${islands.map(() => '<div><i></i></div>').join('')}</div>
-<p id="guide">${t.intro}</p></div></section>
+<p id="guide">${t.intro}</p>
+<a id="diploma" hidden href="${to('graduate')}">${badgeArt('graduate')}${certificate.open}</a></div></section>
 <section id="panel" aria-labelledby="region">
 <div class="bar"><span id="number"></span>
 <button id="previous" aria-label="${t.prev}" title="${t.prev}">${icon('back')}</button>

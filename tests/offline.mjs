@@ -145,6 +145,13 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
     );
     await go(site + 'daily/');
     is('daily challenge boots offline', await run("document.querySelector('h1')?.textContent.includes('Daily')"));
+    await go(site + 'fr/graduate/');
+    is(
+      'French certificate renders offline',
+      await run(
+        "document.documentElement.lang==='fr'&&!document.querySelector('#desk').hidden&&document.querySelector('#caption').textContent.includes('Aperçu')",
+      ),
+    );
     await go(site + 'world/index.html#lagoon');
     is(
       'world map opens offline on the selected island',

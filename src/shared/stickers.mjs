@@ -43,6 +43,19 @@ const pins = (colour, width) =>
     width,
   );
 const art = {
+  graduate:
+    path('M24 33v24q23 15 50 0V33Z', '#744585') +
+    path('M5 31 51 9 96 29 49 51Z', '#56356c') +
+    path('M87 35v25', 'none', violet, 7) +
+    path('M87 35v25', 'none', gold, 3) +
+    path('M87 51q-8 7-6 15h13q1-10-7-15Z', gold) +
+    turn(
+      -14,
+      box(12, 65, 66, 21, 6, milk) +
+        path('M41 78l-6 19 11-5 8 4 2-17Z', pink) +
+        dot(49, 75, 11, gold) +
+        dot(49, 75, 4, pink, 'none'),
+    ),
   world:
     path('M7 25l26-10 33 11 25-8 3 58-26 10-34-10-26 9Z', milk) +
     path('M11 28l20-8 1 52-20 7ZM68 30l20-7 2 50-21 8Z', mint, 'none') +

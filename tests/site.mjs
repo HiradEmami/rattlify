@@ -17,7 +17,7 @@ import { caseNames } from '../scripts/cases.mjs';
 import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
-const ACTIVITIES = ['break', 'daily', 'fix', 'detective', 'passport'];
+const ACTIVITIES = ['break', 'daily', 'fix', 'detective', 'passport', 'graduate'];
 const MEGABYTE = 1024 * 1024;
 const isFontServer = (url) => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
 
@@ -289,6 +289,10 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  graduate: () =>
+    !document.querySelector('#desk').hidden &&
+    !!document.querySelector('#certificate') &&
+    document.querySelector('#pdf').disabled,
   world: () => !document.querySelector('#world').hidden && document.querySelectorAll('[data-island]').length === 5,
   offline: () =>
     !document.querySelector('#local').hidden && !!document.querySelector('#shelf a[href="../learn/index.html"]'),

@@ -1,0 +1,18 @@
+export default {
+  title: 'Sertifikat kelulusan',
+  description: 'Capai semua # tujuan pembelajaran untuk mendapatkan sertifikat Rattlify.',
+  open: 'Lihat sertifikat',
+  goals: 'Tujuan pembelajaran',
+  resume: 'Lanjut belajar',
+  ready: 'Kamu telah menyelesaikan kursus!',
+  name: 'Nama kamu',
+  privacy: 'Namamu muncul di sertifikat. Rattlify tidak menyimpannya.',
+  sample: 'Pratinjau',
+  heading: 'Sertifikat penyelesaian kursus',
+  award: 'Diberikan kepada',
+  statement: 'Atas penyelesaian seluruh # pelajaran dalam kursus pemrograman Rattle.',
+  issued: 'Tanggal terbit',
+  record: 'Kemajuan dilaporkan sendiri oleh peserta',
+  save: 'Unduh',
+  error: 'Gagal mengunduh berkas. Coba cetak halaman ini.',
+};

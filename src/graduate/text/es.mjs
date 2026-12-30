@@ -1,0 +1,18 @@
+export default {
+  title: 'Certificado de finalización',
+  description: 'Completa los # objetivos de las lecciones para obtener tu certificado de Rattlify.',
+  open: 'Ver certificado',
+  goals: 'Objetivos de las lecciones',
+  resume: 'Seguir aprendiendo',
+  ready: '¡Has terminado el curso!',
+  name: 'Tu nombre',
+  privacy: 'Tu nombre aparece en el certificado. Rattlify no lo guarda.',
+  sample: 'Vista previa',
+  heading: 'Certificado de finalización',
+  award: 'Se otorga a',
+  statement: 'Por completar las # lecciones del curso de programación en Rattle.',
+  issued: 'Fecha de emisión',
+  record: 'Progreso declarado por el estudiante',
+  save: 'Descargar',
+  error: 'No se pudo descargar el archivo. Prueba a imprimir esta página.',
+};

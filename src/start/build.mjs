@@ -5,6 +5,7 @@ import { badgeArt } from '../shared/stickers.mjs';
 import { passportLink } from '../passport/card.mjs';
 import { spotlight } from './spotlight/build.mjs';
 import { appLinks } from '../offline/manifest.mjs';
+import { certificateWords } from '../graduate/course.mjs';
 import { startAgain } from '../shared/figures.mjs';
 import {
   ICON,
@@ -100,6 +101,12 @@ export default async function build(lang) {
   const tour = extra && pages.every((key) => translated[key]) ? extra : null;
   // Optional activities never block an existing tour.
   const headlines = [];
+  if (speaks('graduate', lang)) {
+    const certificate = await certificateWords(lang);
+    translated.graduate = certificate;
+    titles.graduate = certificate.title;
+    headlines.push(['graduate', certificate.description]);
+  }
   for (const key of ['world', 'cinema', 'offline']) {
     if (!speaks(key, lang)) continue;
     const activity = await words(key, lang);
@@ -185,7 +192,7 @@ ${introduction.steps.map(step).join('\n')}
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
 ${compilerNotice(course.home.compiler, guides)}
-${group(['world', 'xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema', 'offline'], tour?.activities)}
+${group(['world', 'graduate', 'xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema', 'offline'], tour?.activities)}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 ${group(['daily', 'break', 'fix', 'detective', 'passport'], tour?.games)}
 ${projects(text.projects)}

@@ -1,0 +1,18 @@
+export default {
+  title: 'Kurs bitirme belgesi',
+  description: 'Rattlify belgeni almak için # dersin tüm hedeflerini tamamla.',
+  open: 'Belgeyi görüntüle',
+  goals: 'Ders hedefleri',
+  resume: 'Öğrenmeye devam et',
+  ready: 'Kursu tamamladın!',
+  name: 'Adın',
+  privacy: 'Adın belgede görünür. Rattlify adını kaydetmez.',
+  sample: 'Ön izleme',
+  heading: 'Kurs bitirme belgesi',
+  award: 'Belge sahibi',
+  statement: 'Rattle programlama kursundaki # dersin tamamını bitirmiştir.',
+  issued: 'Düzenlenme tarihi',
+  record: 'İlerleme katılımcının beyanına dayanır',
+  save: 'İndir',
+  error: 'Dosya indirilemedi. Bu sayfayı yazdırmayı dene.',
+};

@@ -1,0 +1,18 @@
+export default {
+  title: 'Graduation certificate',
+  description: 'Close all # lesson goals to earn your Rattlify certificate.',
+  open: 'View certificate',
+  goals: 'Lesson goals',
+  resume: 'Continue learning',
+  ready: 'You completed the course!',
+  name: 'Your name',
+  privacy: 'Your name appears on the certificate and is never saved by Rattlify.',
+  sample: 'Preview',
+  heading: 'Certificate of completion',
+  award: 'Presented to',
+  statement: 'For completing all # lessons in the Rattle programming course.',
+  issued: 'Issued',
+  record: 'Self-reported progress',
+  save: 'Download',
+  error: 'Couldn’t download the file. Try printing this page.',
+};
