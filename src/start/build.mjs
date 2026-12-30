@@ -3,6 +3,7 @@ import { lessons } from '../learn/lessons.mjs';
 import { compilerNotice } from '../shared/compiler.mjs';
 import { icon as labIcon } from '../playground/art.mjs';
 import { icon as museumIcon } from '../museum/art.mjs';
+import { icon as duelIcon } from '../duels/art.mjs';
 import { startAgain } from '../shared/figures.mjs';
 import {
   ICON,
@@ -85,6 +86,7 @@ export default async function build(lang) {
   const playground = speaks('playground', lang) ? await words('playground', lang) : null;
   const mutations = speaks('mutations', lang) ? await words('mutations', lang) : null;
   const museum = speaks('museum', lang) ? await words('museum', lang) : null;
+  const duels = speaks('duels', lang) ? await words('duels', lang) : null;
   const { first, tiles, introduction, script } = text;
   const { to } = linksFrom('start', lang);
   const numberOfLessons = (await lessons(speaks('learn', lang) ? lang : 'en')).length;
@@ -156,7 +158,7 @@ ${introduction.steps.map(step).join('\n')}
 <figure class="try">${guide()}<figcaption>src/lib.rt <small>${introduction.example}</small></figcaption><pre><code>${EXAMPLE}</code></pre>
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
-${compilerNotice(course.home.compiler)}${labs.length ? `\n<div class="activities">${labs.join('\n')}</div>` : ''}
+${compilerNotice(course.home.compiler)}${labs.length ? `\n<div class="activities">${labs.join('\n')}</div>` : ''}${duels ? `\n<a class="break-game" style="background:linear-gradient(115deg,#751547,#361746 54%,#075452)" href="${to('duels')}"><span><strong>${duelIcon('duel')} ${duels.title}</strong>${duels.description}</span><b>${duels.open}</b></a>` : ''}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 <div class="activities">
 ${daily ? `<a class="break-game daily-game" href="${to('daily')}"><span><strong>${badge('calendar')} ${daily.title}</strong>${daily.description}</span><b>${daily.play}</b></a>` : ''}

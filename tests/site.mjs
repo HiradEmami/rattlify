@@ -287,6 +287,15 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  duels: () => {
+    document.querySelector('[data-side="1"]').click();
+    document.querySelector('#start').click();
+    return (
+      document.querySelector('main').dataset.phase === 'play' &&
+      document.querySelector('#game .input code').textContent.includes('(') &&
+      document.querySelectorAll('[data-pick]').length === 3
+    );
+  },
   museum: () => {
     const status = document.querySelector('#status');
     const broken = status.dataset.kind === 'fail';

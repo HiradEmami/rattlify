@@ -1,5 +1,5 @@
 import { maxLength } from './engine.js';
-export const isImport = (mode) => mode === 'mutation' || mode === 'museum';
+export const isImport = (mode) => mode === 'mutation' || mode === 'museum' || mode === 'duel';
 // Use a URL fragment only when a learner chooses to share. No account or network service.
 export function encode({ mode, a, b, code }) {
   const bytes = new TextEncoder().encode(code);

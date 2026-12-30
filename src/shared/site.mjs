@@ -36,6 +36,7 @@ export const PAGES = {
   playground: 'playground/',
   mutations: 'mutations/',
   museum: 'museum/',
+  duels: 'duels/',
 };
 
 // BUILD_LANGS=en,xx builds only these. xx and xr are not real languages, see pseudo.mjs.
