@@ -78,7 +78,7 @@ export default {
       search: 'marcatore marcatori attributo attributi annotazione annotazioni etichetta tag mark attribute',
       rows: {
         noMark: {
-          code: '// nessun marcatore',
+          code: '// senza marca',
           says: 'Può andare in panic o girare all’infinito, ma la memoria è sicura. Non può stampare, a meno che il crate non abbia `#![dialect(Rust)]`.',
         },
         neverPanics: { says: 'Non va in panic.', search: 'panic crash sicuro safe' },

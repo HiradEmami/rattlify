@@ -76,7 +76,7 @@ export default {
       search: 'markierung markierungen attribut attribute annotation tag',
       rows: {
         noMark: {
-          code: '// keine Markierung',
+          code: '// ohne Marke',
           says: 'Darf eine Panik auslösen oder ewig laufen, aber der Speicher bleibt sicher. Kann nichts ausgeben, außer das Crate hat `#![dialect(Rust)]`.',
         },
         neverPanics: { says: 'Löst keine Panik aus.', search: 'panik panic absturz sicher' },

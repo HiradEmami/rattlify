@@ -26,8 +26,8 @@ export default {
     heading: 'Kenali Rattle',
     about: 'Panduan tidak rasmi Rattle, bahasa Anthropic untuk membuktikan kod menepati janjinya.',
     compiler: 'Semakan pengkompil dan muat turun',
-    bridge: 'Mulakan dengan jambatan',
-    how: 'Bagaimana ia berfungsi?',
+    bridge: 'Lihat jambatan',
+    how: 'Cara ia berfungsi?',
   },
 
   tiles: {

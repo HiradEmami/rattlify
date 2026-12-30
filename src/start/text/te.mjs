@@ -28,38 +28,25 @@ export default {
   // The first screen. All of it has to fit without scrolling, so keep it about as short as in English.
   first: {
     // The very big letters, best not more than 15. On a phone they break into two lines.
-    heading: 'Rattle పరిచయం',
+    heading: 'ఇదే Rattle',
     about: 'కోడ్ తన వాగ్దానాలను నిలబెట్టుకుంటుందని నిరూపించే Anthropic భాష Rattle కోసం అనధికారిక గైడ్.',
     compiler: 'కంపైలర్ తనిఖీలు మరియు డౌన్‌లోడ్',
-    bridge: 'వంతెనతో మొదలుపెట్టు',
-    how: 'ఇది ఎలా పనిచేస్తుంది?',
+    bridge: 'వంతెన చూడు',
+    how: 'ఎలా పనిచేస్తుంది?',
   },
 
   // The four pictures that lead to the pages.
   tiles: {
-    bridge: {
-      title: 'వంతెన',
-      about: 'ఐదు భాషలు ఒక బల్ల లేని వంతెనను ఎదుర్కొంటాయి. ఒక్కొక్కటి ఏం చేస్తుందో చూడు.',
-      short: 'లేని బల్ల',
-      go: 'చూడు',
-    },
-    game: { title: 'ఆట', about: 'Stampede! నియమాన్ని ఉల్లంఘించే సంఖ్యలపై నొక్కు.', short: 'Stampede!', go: 'ఆడు' },
+    bridge: { title: 'వంతెన', about: 'ఐదు భాషలు, లేని బల్ల. ఏం జరుగుతుందో చూడు.', short: 'లేని బల్ల', go: 'చూడు' },
+    game: { title: 'ఆట', about: 'Stampede! నియమం మీరిన సంఖ్యలపై నొక్కు.', short: 'Stampede!', go: 'ఆడు' },
     // Its button is in "script", below. n: how many lessons the course has
     course: {
       title: 'కోర్సు',
       about: (n) =>
-        plural('te', n, {
-          one: `ఇంతకుముందు కొద్దిగా కోడ్ రాసిన ఎవరికైనా ${n} చిన్న పాఠం.`,
-          other: `ఇంతకుముందు కొద్దిగా కోడ్ రాసిన ఎవరికైనా ${n} చిన్న పాఠాలు.`,
-        }),
+        plural('te', n, { one: `కొద్దిగా కోడ్ తెలిసిన వారికి ${n} చిన్న పాఠం.`, other: `కొద్దిగా కోడ్ తెలిసిన వారికి ${n} చిన్న పాఠాలు.` }),
       short: (n) => plural('te', n, { one: `${n} చిన్న పాఠం`, other: `${n} చిన్న పాఠాలు` }),
     },
-    cheatsheet: {
-      title: 'చీట్ షీట్',
-      about: 'వివరాలను వెంటనే చూడు, లేదా పోస్టర్‌గా, మౌస్ ప్యాడ్‌గా ప్రింట్ చేయి.',
-      short: 'వెంటనే చూడు',
-      go: 'తెరువు',
-    },
+    cheatsheet: { title: 'చీట్ షీట్', about: 'వెంటనే చూడు, లేదా పోస్టర్ ప్రింట్ చేయి.', short: 'వెంటనే చూడు', go: 'తెరువు' },
   },
 
   // Below the first screen

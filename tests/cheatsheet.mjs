@@ -824,9 +824,9 @@ async function paper({ is, cdp, size, go, run, inPage, click }) {
 
 // Does the PDF still say what the page says?
 async function comparePdf({ is, inPage }, file, lang) {
-  const bookmarks = [...fs.readFileSync(file, 'latin1').matchAll(/\/Title (\(.*?\)|<.*?>)\s*\/Dest/gs)].map(
-    ([, title]) => title.slice(1, -1).replace(/^FEFF/, ''),
-  );
+  const bookmarks = [
+    ...fs.readFileSync(file, 'latin1').matchAll(/\/Title (\((?:\\.|[^\\)])*\)|<[^>]*>)\s*\/Dest/g),
+  ].map(([, title]) => title.slice(1, -1).replace(/^FEFF/, ''));
   const areSingle = bookmarks.length >= ALL && !bookmarks.some((title) => /^(.+)\1$/.test(title));
   is(`${lang}: every bookmark has its title once`, areSingle, bookmarks);
 

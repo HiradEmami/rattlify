@@ -91,7 +91,7 @@ export default {
       rows: {
         noMark: {
           // A comment in the code: the words after // are translated
-          code: '// brak znacznika',
+          code: '// bez znaku',
           says: 'Może spanikować lub działać w nieskończoność, ale pamięć jest bezpieczna. Nie wypisuje na ekran, chyba że crate ma `#![dialect(Rust)]`.',
         },
         neverPanics: { says: 'Nie panikuje.', search: 'panika awaria bezpieczne panic' },

@@ -70,7 +70,7 @@ export default {
       search: 'เครื่องหมายกำกับ แอตทริบิวต์ ป้าย กำกับ เหนือฟังก์ชัน mark attribute annotation tag',
       rows: {
         noMark: {
-          code: '// ไม่มีเครื่องหมายกำกับ',
+          code: '// ไม่มีป้าย',
           says: 'อาจแพนิกหรือรันไม่รู้จบได้ แต่หน่วยความจำปลอดภัย พิมพ์ออกจอไม่ได้ เว้นแต่เครตจะมี `#![dialect(Rust)]`',
         },
         neverPanics: { says: 'ไม่แพนิกแน่นอน', search: 'แพนิก แครช ปลอดภัย panic crash safe' },

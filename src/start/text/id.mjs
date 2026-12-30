@@ -31,8 +31,8 @@ export default {
     heading: 'Kenali Rattle',
     about: 'Panduan tidak resmi untuk Rattle, bahasa dari Anthropic untuk membuktikan bahwa kode menepati janjinya.',
     compiler: 'Pemeriksaan dan unduhan kompiler',
-    bridge: 'Mulai dari jembatan',
-    how: 'Bagaimana cara kerjanya?',
+    bridge: 'Lihat jembatan',
+    how: 'Cara kerjanya?',
   },
 
   // Empat gambar yang mengarah ke halaman lain.

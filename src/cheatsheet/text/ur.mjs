@@ -80,7 +80,7 @@ export default {
       search: 'نشان نشانات صفت لیبل ٹیگ mark attribute attributes annotation tag',
       rows: {
         noMark: {
-          code: '// کوئی نشان نہیں',
+          code: '// بے نشان',
           says: 'پینک ہو سکتا ہے یا ہمیشہ چل سکتا ہے، مگر میموری محفوظ ہے۔ پرنٹ نہیں کر سکتا، الا یہ کہ کریٹ میں `#![dialect(Rust)]` ہو۔',
         },
         neverPanics: { says: 'پینک نہیں ہوتا۔', search: 'پینک کریش محفوظ panic crash safe' },

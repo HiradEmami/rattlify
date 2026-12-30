@@ -58,7 +58,7 @@ export default {
         explain: (n) => `Ang ≤ ay “mas maliit o katumbas”, kaya puwede ring tumawid ang ${n}.`,
       },
       not: {
-        title: (n) => `Anumang numero maliban sa ${n}`,
+        title: (n) => `Lahat maliban sa ${n}`,
         road: (n) => `hindi ${n}`,
         no: (n) => `${n} lang ang numerong bawal tumawid.`,
         yes: (x, n) => `Hindi ${n} ang ${x}.`,

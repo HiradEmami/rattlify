@@ -11,7 +11,7 @@ export default {
       'مختصر رہنما کو اسکرین سے باہر نکالیں۔ پرنٹر یا کاپی شاپ کے لیے PDF، یا آن لائن دکان کے لیے PNG تصویر ڈاؤن لوڈ کریں۔',
     how: 'پرنٹ کرنے کا طریقہ',
     prints: 'پرنٹس',
-    labels: { poster: 'پوسٹر', 'desk-mat': 'ڈیسک\u00a0میٹ', 'mouse-pad': 'ماؤس\u00a0پیڈ', sheet: 'کاغذی\u00a0شیٹ' },
+    labels: { poster: 'پوسٹر', 'desk-mat': 'ڈیسک میٹ', 'mouse-pad': 'ماؤس پیڈ', sheet: 'کاغذ' },
   },
 
   styles: { bright: 'روشن', dark: 'تاریک', plain: 'سادہ' },

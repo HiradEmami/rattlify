@@ -25,7 +25,7 @@ export default {
 
   groups: { 'write-it': 'लिहा', 'say-it': 'सांगा', 'prove-it': 'सिद्ध करा', 'build-it': 'बिल्ड करा' },
 
-  lesson: 'धडा',
+  lesson: 'धडा पहा',
   lessonAbout: (part) => `धडा: ${part}`,
   copy: 'कॉपी',
 

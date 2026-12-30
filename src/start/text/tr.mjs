@@ -43,24 +43,24 @@ export default {
   tiles: {
     bridge: {
       title: 'Köprü',
-      about: 'Beş dil eksik bir kalasla karşılaşır. Her birinin ne yaptığını gör.',
+      about: 'Beş dil eksik kalasta. Her biri ne yapar, gör.',
       short: 'Eksik bir kalas',
       go: 'İzle',
     },
-    game: { title: 'Oyun', about: 'Stampede! Kuralı bozan sayılara dokun.', short: 'Stampede!', go: 'Oyna' },
+    game: { title: 'Oyun', about: 'Stampede! Kuralı bozan sayıları durdur.', short: 'Stampede!', go: 'Oyna' },
     // Düğmesi aşağıdaki "script" bölümündedir. n: kurstaki ders sayısı
     course: {
       title: 'Kurs',
       about: (n) =>
         plural('tr', n, {
-          one: `Daha önce biraz kod yazmış herkes için ${n} kısa ders.`,
-          other: `Daha önce biraz kod yazmış herkes için ${n} kısa ders.`,
+          one: `Azıcık kod yazmış herkes için ${n} kısa ders.`,
+          other: `Azıcık kod yazmış herkes için ${n} kısa ders.`,
         }),
       short: (n) => plural('tr', n, { one: `${n} kısa ders`, other: `${n} kısa ders` }),
     },
     cheatsheet: {
       title: 'Özet kartı',
-      about: 'Hızlıca bak ya da poster veya fare altlığı olarak bastır.',
+      about: 'Hızlıca bak, ya da poster olarak bastır.',
       short: 'Hızlıca bak',
       go: 'Aç',
     },

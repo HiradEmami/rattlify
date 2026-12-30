@@ -25,7 +25,7 @@ export default {
 
   groups: { 'write-it': 'লিখুন', 'say-it': 'বলুন', 'prove-it': 'প্রমাণ করুন', 'build-it': 'তৈরি করুন' },
 
-  lesson: 'পাঠ',
+  lesson: 'পাঠ দেখুন',
   lessonAbout: (part) => `পাঠ: ${part}`,
   copy: 'কপি',
 

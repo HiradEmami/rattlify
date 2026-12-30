@@ -25,7 +25,7 @@ export default {
 
   groups: { 'write-it': 'इसे लिखें', 'say-it': 'इसे कहें', 'prove-it': 'इसे साबित करें', 'build-it': 'इसे बनाएँ' },
 
-  lesson: 'पाठ',
+  lesson: 'पाठ देखें',
   lessonAbout: (part) => `पाठ: ${part}`,
   copy: 'कॉपी करें',
 
