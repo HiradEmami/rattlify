@@ -88,7 +88,7 @@ function showOptions() {
     tab.setAttribute('aria-pressed', String(tab.dataset.group === group));
   $('#mode').replaceChildren(
     ...Object.keys(catalog)
-      .filter((id) => catalog[id].group === group)
+      .filter((id) => id === 'mutation' || catalog[id].group === group)
       .map((id) => new Option(T.modes[id], id)),
   );
   $('#mode').value = mode;
@@ -105,12 +105,17 @@ function openDraft(next, loaded) {
 }
 function load() {
   const entry = decode(location.hash, catalog);
+  // An imported exercise has its own reset point. It is never a recorded compiler case.
+  if (entry?.mode === 'mutation') catalog.mutation = { ...entry, group: 'mutation' };
   $('#bad').hidden = !location.hash || !!entry;
   openDraft(entry?.mode ?? 'guard', entry ?? fresh('guard'));
 }
 function updateLinks() {
-  $('#original').setAttribute('href', original + '#v1/' + [mode, draft.a, draft.b, 0].join('/'));
-  $('#record').href = record + '#' + catalog[mode].name;
+  $('#original').hidden = $('#record').hidden = mode === 'mutation';
+  if (mode !== 'mutation') {
+    $('#original').setAttribute('href', original + '#v1/' + [mode, draft.a, draft.b, 0].join('/'));
+    $('#record').href = record + '#' + catalog[mode].name;
+  }
   if ($('.picker')?.open) languageLinks();
 }
 function showState() {
@@ -119,9 +124,10 @@ function showState() {
     suggested = draft.code === starter.change;
   $('#changed').hidden = !changed;
   put('#reset span', previous ? T.undo : T.reset);
-  put('#prompt', changed && !suggested ? T.custom : T.introHint);
-  put('#hint', changed && !suggested ? T.customHint : T.hints[mode]);
-  $('#apply').hidden = changed && !suggested;
+  const custom = mode === 'mutation' || (changed && !suggested);
+  put('#prompt', custom ? T.custom : T.introHint);
+  put('#hint', custom ? T.customHint : T.hints[mode]);
+  $('#apply').hidden = custom;
   put('#apply', suggested ? T.revert : T.apply);
   updateLinks();
 }

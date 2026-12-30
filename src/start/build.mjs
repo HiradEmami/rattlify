@@ -82,6 +82,7 @@ export default async function build(lang) {
   const challenge = speaks('break', lang) ? await words('break', lang) : null;
   const xray = speaks('xray', lang) ? await words('xray', lang) : null;
   const playground = speaks('playground', lang) ? await words('playground', lang) : null;
+  const mutations = speaks('mutations', lang) ? await words('mutations', lang) : null;
   const { first, tiles, introduction, script } = text;
   const { to } = linksFrom('start', lang);
   const numberOfLessons = (await lessons(speaks('learn', lang) ? lang : 'en')).length;
@@ -149,7 +150,7 @@ ${introduction.steps.map(step).join('\n')}
 <figure class="try">${guide()}<figcaption>src/lib.rt <small>${introduction.example}</small></figcaption><pre><code>${EXAMPLE}</code></pre>
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
-${compilerNotice(course.home.compiler)}${labs.length ? `\n<div class="activities">${labs.join('\n')}</div>` : ''}
+${compilerNotice(course.home.compiler)}${labs.length ? `\n<div class="activities">${labs.join('\n')}</div>` : ''}${mutations ? `\n<a class="break-game" style="background:linear-gradient(115deg,#492370,#742269)" href="${to('mutations')}"><span><strong>${icon('<path d="M14 2 3 14h7l-1 8 12-13h-8z" fill="#ffdb73"/>')} ${mutations.title}</strong>${mutations.description}</span><b>${mutations.play}</b></a>` : ''}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 <div class="activities">
 ${daily ? `<a class="break-game daily-game" href="${to('daily')}"><span><strong>${badge('calendar')} ${daily.title}</strong>${daily.description}</span><b>${daily.play}</b></a>` : ''}

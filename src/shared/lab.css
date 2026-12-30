@@ -1,0 +1,248 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #fff8e9;
+  --panel: #fffdf6;
+  --surface: #fff1d9;
+  --ink: #30143e;
+  --frame: #30143e;
+  --soft: #664961;
+  --rule: #e6d6c6;
+  --accent: #ac1359;
+  --teal: #086353;
+  --mint: #d6f8e9;
+  --sky: #b1f3ea;
+  --dusk: #fff4bb;
+  --shade: #e9c691;
+  --plum: #32173e;
+  --gold: #ffcf42;
+  --code: "Fira Code", Consolas, monospace;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --head: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#fff8e9, #150e23);
+    --panel: light-dark(#fffdf6, #311d40);
+    --surface: light-dark(#fff1d9, #442750);
+    --ink: light-dark(#30143e, #fff4e5);
+    --soft: light-dark(#654761, #e3c9e6);
+    --frame: light-dark(#30143e, #875780);
+    --rule: light-dark(#e6d6c6, #684970);
+    --accent: light-dark(#ac1359, #ffa5c9);
+    --teal: light-dark(#086353, #83f7d8);
+    --mint: light-dark(#d6f8e9, #134640);
+    --sky: light-dark(#b1f3ea, #141734);
+    --dusk: light-dark(#fff4bb, #305257);
+    --shade: light-dark(#e9c691, #090512);
+  }
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 17px/1.35 var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p,
+pre {
+  margin: 0;
+}
+button,
+textarea,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a,
+summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 13px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+svg {
+  flex: none;
+}
+:focus-visible {
+  outline: 3px solid #3476dd;
+  outline-offset: 3px;
+}
+button:active {
+  transform: translateY(2px);
+}
+code {
+  font: 600 0.94em var(--code);
+}
+.wrap {
+  width: min(1136px, 92%);
+  margin-inline: auto;
+}
+header {
+  background: linear-gradient(180deg, var(--sky), var(--dusk));
+  position: relative;
+}
+.top,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+}
+.top {
+  position: relative;
+  min-height: 68px;
+  z-index: 3;
+  gap: 12px;
+}
+.tools {
+  gap: 12px;
+}
+.home {
+  font: 700 23px/1.15 var(--head);
+  font-synthesis: none;
+  text-decoration: none;
+  flex: none;
+}
+#theme,
+#share,
+.picker summary {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#theme {
+  width: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+#theme svg + svg,
+[data-theme="dark"] #theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] #theme svg + svg {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #theme svg:first-child {
+    display: none;
+  }
+  :root:not([data-theme]) #theme svg + svg {
+    display: block;
+  }
+}
+#share,
+.picker summary {
+  padding: 0 16px;
+}
+.picker summary {
+  list-style: none;
+  border-radius: 14px;
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker .languages {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  max-height: 70vh;
+  overflow: auto;
+  width: min(320px, 100%);
+  background: var(--panel);
+  border: 2px solid;
+  border-radius: 16px;
+  box-shadow: 0 4px var(--ink);
+  margin-top: 8px;
+  padding: 8px;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.picker[open] .languages {
+  display: grid;
+}
+.picker .languages > * {
+  padding: 7px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px;
+}
+.picker span[aria-current],
+.picker .languages a:hover,
+#theme:hover,
+#share:hover,
+.picker summary:hover {
+  color: var(--plum);
+  background: var(--gold);
+}
+.intro {
+  position: relative;
+  width: 65%;
+  min-height: 170px;
+  padding: 8px 0 61px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 {
+  font: 800 clamp(40px, 5vw, 68px)/1.07 var(--head);
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+  word-spacing: 0.02em;
+  text-shadow: 0 4px var(--shade);
+  padding-bottom: 10px;
+}
+.intro p {
+  font-size: clamp(17px, 1.58vw, 22px);
+  font-weight: 600;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 46%;
+  height: min(18vw, 178px);
+  pointer-events: none;
+  overflow: hidden;
+}
+[dir="rtl"] :is(.scene, .home svg) {
+  transform: scaleX(-1);
+}

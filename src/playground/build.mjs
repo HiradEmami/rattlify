@@ -11,6 +11,7 @@ import {
   linksFrom,
   olderDark,
   read,
+  speaks,
   words,
   wordsForScript,
 } from '../shared/site.mjs';
@@ -22,7 +23,7 @@ import { icon, scene, bulb } from './art.mjs';
 
 const fontURL =
   'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&display=swap';
-const css = read('playground', 'style.css');
+const css = read('shared', 'lab.css') + read('playground', 'style.css');
 const inline = (file) =>
   read('playground', file)
     .replace(/^import .*;\n/gm, '')
@@ -31,6 +32,7 @@ const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replace
 export default async function build(lang) {
   const { to } = linksFrom('playground', lang);
   const t = await words('playground', lang);
+  const mutation = await words('mutations', speaks('mutations', lang) ? lang : 'en');
   const catalog = starters();
   const menu = languageMenu('playground', lang, t.language);
   const address = ADDRESS + (lang === 'en' ? '' : lang + '/') + 'playground/';
@@ -130,7 +132,7 @@ ${t.guide.map(([title, detail]) => `<h3>${escape(title)}</h3><p>${escape(detail)
 ${credit('playground', lang)}
 <script>
 'use strict';
-${wordsForScript({ ...t, address, catalog, icons: { check: icon('check'), alert: icon('alert'), skip: icon('skip'), flask: icon('flask') } })}
+${wordsForScript({ ...t, modes: { ...t.modes, mutation: mutation.draft }, address, catalog, icons: { check: icon('check'), alert: icon('alert'), skip: icon('skip'), flask: icon('flask') } })}
 ${inline('engine.js')}
 ${inline('links.js')}
 ${inline('page.js')}

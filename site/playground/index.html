@@ -147,27 +147,11 @@ header {
   position: relative;
 }
 .top,
-.tools,
-.tabs,
-.bar,
-.file,
-.keys,
-.title,
-.args,
-.step,
-.sweep,
-#counts,
-aside,
-.note,
-.keys > div {
+.tools {
   display: flex;
   align-items: center;
 }
-.top,
-.bar,
-.keys,
-.title,
-.note {
+.top {
   justify-content: space-between;
 }
 .top {
@@ -286,7 +270,31 @@ h1 {
   pointer-events: none;
   overflow: hidden;
 }
-[dir="rtl"] :is(.scene, .home svg, #inspect svg, .args > svg, #original svg) {
+[dir="rtl"] :is(.scene, .home svg) {
+  transform: scaleX(-1);
+}
+.tabs,
+.bar,
+.file,
+.keys,
+.title,
+.args,
+.step,
+.sweep,
+#counts,
+aside,
+.note,
+.keys > div {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.keys,
+.title,
+.note {
+  justify-content: space-between;
+}
+[dir="rtl"] :is(#inspect svg, .args > svg, #original svg) {
   transform: scaleX(-1);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1537,7 +1545,8 @@ strict: "Reject ties",
 inclusive: "Accept ties",
 halves: "Halve both first",
 sum: "Add before dividing",
-repair: "Recover lost halves"
+repair: "Recover lost halves",
+mutation: "Mutation draft"
 },
 insert: "Insert",
 symbols: {
@@ -2049,11 +2058,18 @@ function encode({ mode, a, b, code }) {
 function decode(hash, catalog) {
   if (hash.length > 7400) return null;
   const starter = /^#v1\/([a-z]+)\/(\d{1,3})\/(\d{1,3})\/0$/.exec(hash);
-  if (starter && Object.hasOwn(catalog, starter[1]) && Number(starter[2]) <= 255 && Number(starter[3]) <= 255) {
+  if (
+    starter &&
+    starter[1] !== 'mutation' &&
+    Object.hasOwn(catalog, starter[1]) &&
+    Number(starter[2]) <= 255 &&
+    Number(starter[3]) <= 255
+  ) {
     return { mode: starter[1], a: Number(starter[2]), b: Number(starter[3]), code: catalog[starter[1]].code };
   }
   const m = /^#p1\/([a-z]+)\/(\d{1,3})\/(\d{1,3})\/([A-Za-z0-9_-]*)$/.exec(hash);
-  if (!m || !Object.hasOwn(catalog, m[1]) || Number(m[2]) > 255 || Number(m[3]) > 255) return null;
+  if (!m || (m[1] !== 'mutation' && !Object.hasOwn(catalog, m[1])) || Number(m[2]) > 255 || Number(m[3]) > 255)
+    return null;
   try {
     const bytes = Uint8Array.from(atob(m[4].replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
     const code = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
@@ -2153,7 +2169,7 @@ function showOptions() {
     tab.setAttribute('aria-pressed', String(tab.dataset.group === group));
   $('#mode').replaceChildren(
     ...Object.keys(catalog)
-      .filter((id) => catalog[id].group === group)
+      .filter((id) => id === 'mutation' || catalog[id].group === group)
       .map((id) => new Option(T.modes[id], id)),
   );
   $('#mode').value = mode;
@@ -2170,12 +2186,17 @@ function openDraft(next, loaded) {
 }
 function load() {
   const entry = decode(location.hash, catalog);
+  // An imported exercise has its own reset point. It is never a recorded compiler case.
+  if (entry?.mode === 'mutation') catalog.mutation = { ...entry, group: 'mutation' };
   $('#bad').hidden = !location.hash || !!entry;
   openDraft(entry?.mode ?? 'guard', entry ?? fresh('guard'));
 }
 function updateLinks() {
-  $('#original').setAttribute('href', original + '#v1/' + [mode, draft.a, draft.b, 0].join('/'));
-  $('#record').href = record + '#' + catalog[mode].name;
+  $('#original').hidden = $('#record').hidden = mode === 'mutation';
+  if (mode !== 'mutation') {
+    $('#original').setAttribute('href', original + '#v1/' + [mode, draft.a, draft.b, 0].join('/'));
+    $('#record').href = record + '#' + catalog[mode].name;
+  }
   if ($('.picker')?.open) languageLinks();
 }
 function showState() {
@@ -2184,9 +2205,10 @@ function showState() {
     suggested = draft.code === starter.change;
   $('#changed').hidden = !changed;
   put('#reset span', previous ? T.undo : T.reset);
-  put('#prompt', changed && !suggested ? T.custom : T.introHint);
-  put('#hint', changed && !suggested ? T.customHint : T.hints[mode]);
-  $('#apply').hidden = changed && !suggested;
+  const custom = mode === 'mutation' || (changed && !suggested);
+  put('#prompt', custom ? T.custom : T.introHint);
+  put('#hint', custom ? T.customHint : T.hints[mode]);
+  $('#apply').hidden = custom;
   put('#apply', suggested ? T.revert : T.apply);
   updateLinks();
 }

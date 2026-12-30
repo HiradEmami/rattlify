@@ -281,6 +281,14 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  mutations: () => {
+    document.querySelector('#mutate').click();
+    document.querySelector('[data-pick="1"]').click();
+    return (
+      document.querySelector('main').dataset.phase === 'answer' &&
+      document.querySelector('#evidence code').textContent.includes('250')
+    );
+  },
   playground: () => {
     document.querySelector('#apply').click();
     return (
