@@ -11,6 +11,8 @@ import { CASES } from '../src/detective/cases.js';
 import { ROUNDS as CONTRACTS } from '../src/break/rounds.js';
 import { ROUNDS } from '../src/puzzles/rounds.js';
 import { decode as decodeTrace } from '../src/xray/model.js';
+import { encode } from '../src/playground/links.js';
+import { exhibits } from '../src/museum/model.js';
 import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
@@ -223,7 +225,11 @@ function checkLinks(is, file, pages) {
       const places = [...pages[target].places, ...(KNOWN_BY_SCRIPTS[whatIs(target).page] ?? [])];
       const targetPage = whatIs(target).page;
       const trace = (targetPage === 'xray' || targetPage === 'playground') && decodeTrace('#' + place);
-      is(`${link} leads to a place that is there`, places.includes(place) || (trace && trace.index === 0));
+      const exhibit =
+        page === 'museum' &&
+        targetPage === 'playground' &&
+        '#' + place === encode({ mode: 'museum', a: exhibits[0].start, b: 0, code: exhibits[0].code[0] });
+      is(`${link} leads to a place that is there`, places.includes(place) || (trace && trace.index === 0) || exhibit);
     }
     if (language) {
       is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
@@ -281,6 +287,12 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  museum: () => {
+    const status = document.querySelector('#status');
+    const broken = status.dataset.kind === 'fail';
+    document.querySelector('#fix').click();
+    return broken && status.dataset.kind === 'skip' && !!document.querySelector('.changed');
+  },
   mutations: () => {
     document.querySelector('#mutate').click();
     document.querySelector('[data-pick="1"]').click();

@@ -33,6 +33,7 @@ export default async function build(lang) {
   const { to } = linksFrom('playground', lang);
   const t = await words('playground', lang);
   const mutation = await words('mutations', speaks('mutations', lang) ? lang : 'en');
+  const museum = await words('museum', speaks('museum', lang) ? lang : 'en');
   const catalog = starters();
   const menu = languageMenu('playground', lang, t.language);
   const address = ADDRESS + (lang === 'en' ? '' : lang + '/') + 'playground/';
@@ -132,7 +133,7 @@ ${t.guide.map(([title, detail]) => `<h3>${escape(title)}</h3><p>${escape(detail)
 ${credit('playground', lang)}
 <script>
 'use strict';
-${wordsForScript({ ...t, modes: { ...t.modes, mutation: mutation.draft }, address, catalog, icons: { check: icon('check'), alert: icon('alert'), skip: icon('skip'), flask: icon('flask') } })}
+${wordsForScript({ ...t, modes: { ...t.modes, mutation: mutation.draft, museum: museum.draft }, address, catalog, icons: { check: icon('check'), alert: icon('alert'), skip: icon('skip'), flask: icon('flask') } })}
 ${inline('engine.js')}
 ${inline('links.js')}
 ${inline('page.js')}

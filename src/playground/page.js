@@ -1,5 +1,5 @@
 import { parse, call, sweep, Problem } from './engine.js';
-import { encode, decode } from './links.js';
+import { encode, decode, isImport } from './links.js';
 
 const $ = (selector) => document.querySelector(selector);
 const put = (selector, value) => {
@@ -88,7 +88,7 @@ function showOptions() {
     tab.setAttribute('aria-pressed', String(tab.dataset.group === group));
   $('#mode').replaceChildren(
     ...Object.keys(catalog)
-      .filter((id) => id === 'mutation' || catalog[id].group === group)
+      .filter((id) => isImport(id) || catalog[id].group === group)
       .map((id) => new Option(T.modes[id], id)),
   );
   $('#mode').value = mode;
@@ -106,13 +106,13 @@ function openDraft(next, loaded) {
 function load() {
   const entry = decode(location.hash, catalog);
   // An imported exercise has its own reset point. It is never a recorded compiler case.
-  if (entry?.mode === 'mutation') catalog.mutation = { ...entry, group: 'mutation' };
+  if (isImport(entry?.mode)) catalog[entry.mode] = { ...entry, group: entry.mode };
   $('#bad').hidden = !location.hash || !!entry;
   openDraft(entry?.mode ?? 'guard', entry ?? fresh('guard'));
 }
 function updateLinks() {
-  $('#original').hidden = $('#record').hidden = mode === 'mutation';
-  if (mode !== 'mutation') {
+  $('#original').hidden = $('#record').hidden = isImport(mode);
+  if (!isImport(mode)) {
     $('#original').setAttribute('href', original + '#v1/' + [mode, draft.a, draft.b, 0].join('/'));
     $('#record').href = record + '#' + catalog[mode].name;
   }
@@ -124,7 +124,7 @@ function showState() {
     suggested = draft.code === starter.change;
   $('#changed').hidden = !changed;
   put('#reset span', previous ? T.undo : T.reset);
-  const custom = mode === 'mutation' || (changed && !suggested);
+  const custom = isImport(mode) || (changed && !suggested);
   put('#prompt', custom ? T.custom : T.introHint);
   put('#hint', custom ? T.customHint : T.hints[mode]);
   $('#apply').hidden = custom;
