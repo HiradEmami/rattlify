@@ -11,6 +11,7 @@ import {
   linksFrom,
   olderDark,
   read,
+  speaks,
   words,
   wordsForScript,
 } from '../shared/site.mjs';
@@ -30,6 +31,7 @@ const css = read('xray', 'style.css');
 export default async function build(lang) {
   const { to } = linksFrom('xray', lang);
   const t = await words('xray', lang);
+  const lab = speaks('playground', lang) ? await words('playground', lang) : null;
   const source = listings();
   for (const data of Object.values(source)) {
     data.record = report + '#' + data.name;
@@ -105,7 +107,7 @@ ${input('a')}${input('b')}
 <div class="actions"><button id="back" title="${t.prev}" aria-label="${t.prev}">${icon('back')}</button><button id="next"><span></span>${icon('next')}</button></div>
 </section>
 </div>
-<div class="footnote"><p>${t.caption}</p><a id="lesson">${icon('book')}${t.lesson}${icon('next')}</a></div>
+<div class="footnote"><p>${t.caption}</p>${lab ? `<a id="edit" href="${to('playground')}">${icon('code')}${lab.edit}</a>` : ''}<a id="lesson">${icon('book')}${t.lesson}${icon('next')}</a></div>
 <details class="atlas">
 <summary>${icon('map')}${t.map}${icon('down')}</summary>
 <div class="map-body">

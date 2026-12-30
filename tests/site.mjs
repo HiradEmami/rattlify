@@ -10,6 +10,7 @@ import zlib from 'node:zlib';
 import { CASES } from '../src/detective/cases.js';
 import { ROUNDS as CONTRACTS } from '../src/break/rounds.js';
 import { ROUNDS } from '../src/puzzles/rounds.js';
+import { decode as decodeTrace } from '../src/xray/model.js';
 import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
@@ -220,7 +221,9 @@ function checkLinks(is, file, pages) {
     is(`${link} leads to a file`, FILES.includes(target), target);
     if (place && pages[target]) {
       const places = [...pages[target].places, ...(KNOWN_BY_SCRIPTS[whatIs(target).page] ?? [])];
-      is(`${link} leads to a place that is there`, places.includes(place));
+      const targetPage = whatIs(target).page;
+      const trace = (targetPage === 'xray' || targetPage === 'playground') && decodeTrace('#' + place);
+      is(`${link} leads to a place that is there`, places.includes(place) || (trace && trace.index === 0));
     }
     if (language) {
       is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
@@ -278,6 +281,12 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  playground: () => {
+    document.querySelector('#apply').click();
+    return (
+      document.querySelector('#code').value.includes('≤ 256') && document.querySelector('#result').textContent === '255'
+    );
+  },
   xray: () => {
     document.querySelector('#witness').click();
     document.querySelector('#next').click();

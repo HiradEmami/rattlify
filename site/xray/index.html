@@ -770,11 +770,13 @@ dialog button:hover {
   margin: 24px 6px 18px;
   font-size: 16px;
 }
+#edit,
 #lesson {
   flex: none;
   color: var(--accent);
   text-decoration: none;
 }
+#edit:hover,
 #lesson:hover {
   text-decoration: underline;
 }
@@ -1434,7 +1436,7 @@ try {const mode = JSON.parse(localStorage.getItem('learn-rattle.theme')); if (mo
 <div class="actions"><button id="back" title="Previous step" aria-label="Previous step"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button id="next"><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
 </section>
 </div>
-<div class="footnote"><p>This is a simulation. Open the compiler badge to see the recorded proof or rejection.</p><a id="lesson"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Read the lesson<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<div class="footnote"><p>This is a simulation. Open the compiler badge to see the recorded proof or rejection.</p><a id="edit" href="../playground/index.html"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg>Edit in Playground</a><a id="lesson"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Read the lesson<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 <details class="atlas">
 <summary><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Explore all 65,536 pairs<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div class="map-body">
@@ -1954,6 +1956,8 @@ function render() {
   $('.plot i').style.left = ((a + 0.5) * 100) / 256 + '%';
   $('.plot i').style.top = ((255.5 - b) * 100) / 256 + '%';
   const hash = encode(state);
+  const edit = $('#edit');
+  if (edit) edit.setAttribute('href', edit.getAttribute('href').split('#')[0] + encode({ ...state, index: 0 }));
   if (picker?.open) updateLanguageLinks();
   // A file opened from disk may not permit replaceState.
   if (location.hash !== hash)

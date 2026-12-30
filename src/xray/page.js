@@ -151,6 +151,8 @@ function render() {
   $('.plot i').style.left = ((a + 0.5) * 100) / 256 + '%';
   $('.plot i').style.top = ((255.5 - b) * 100) / 256 + '%';
   const hash = encode(state);
+  const edit = $('#edit');
+  if (edit) edit.setAttribute('href', edit.getAttribute('href').split('#')[0] + encode({ ...state, index: 0 }));
   if (picker?.open) updateLanguageLinks();
   // A file opened from disk may not permit replaceState.
   if (location.hash !== hash)

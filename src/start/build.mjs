@@ -1,6 +1,7 @@
 // The start page: a first screen with four pictures that lead to the pages, and below it how Rattle works.
 import { lessons } from '../learn/lessons.mjs';
 import { compilerNotice } from '../shared/compiler.mjs';
+import { icon as labIcon } from '../playground/art.mjs';
 import { startAgain } from '../shared/figures.mjs';
 import {
   ICON,
@@ -80,9 +81,16 @@ export default async function build(lang) {
   const daily = speaks('daily', lang) ? await words('daily', lang) : null;
   const challenge = speaks('break', lang) ? await words('break', lang) : null;
   const xray = speaks('xray', lang) ? await words('xray', lang) : null;
+  const playground = speaks('playground', lang) ? await words('playground', lang) : null;
   const { first, tiles, introduction, script } = text;
   const { to } = linksFrom('start', lang);
   const numberOfLessons = (await lessons(speaks('learn', lang) ? lang : 'en')).length;
+  const labs = [
+    xray &&
+      `<a class="break-game" href="${to('xray')}"><span><strong>${labIcon('code')} ${xray.title}</strong>${xray.description}</span><b>${xray.play}</b></a>`,
+    playground &&
+      `<a class="break-game" style="background:linear-gradient(115deg,#124263,#0b605e)" href="${to('playground')}"><span><strong>${labIcon('flask')} ${playground.title}</strong>${playground.description}</span><b>${playground.open}</b></a>`,
+  ].filter(Boolean);
 
   const fourTiles = [
     { hour: 'night', href: to('bridge'), ...tiles.bridge, picture: bridgeAtNight() },
@@ -141,7 +149,7 @@ ${introduction.steps.map(step).join('\n')}
 <figure class="try">${guide()}<figcaption>src/lib.rt <small>${introduction.example}</small></figcaption><pre><code>${EXAMPLE}</code></pre>
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
-${compilerNotice(course.home.compiler)}${xray ? `\n<a class="break-game" href="${to('xray')}"><span><strong>${xray.title}</strong>${xray.description}</span><b>${xray.play}</b></a>` : ''}
+${compilerNotice(course.home.compiler)}${labs.length ? `\n<div class="activities">${labs.join('\n')}</div>` : ''}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 <div class="activities">
 ${daily ? `<a class="break-game daily-game" href="${to('daily')}"><span><strong>${badge('calendar')} ${daily.title}</strong>${daily.description}</span><b>${daily.play}</b></a>` : ''}

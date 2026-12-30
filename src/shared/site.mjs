@@ -33,6 +33,7 @@ export const PAGES = {
   prints: 'prints/',
   bridge: 'bridge/',
   xray: 'xray/',
+  playground: 'playground/',
 };
 
 // BUILD_LANGS=en,xx builds only these. xx and xr are not real languages, see pseudo.mjs.
