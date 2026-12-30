@@ -1,0 +1,69 @@
+<p class="goal">đọc to một hàm Rattle nhỏ cùng hợp đồng của nó.</p>
+
+<p>Đây là một hàm Rattle hoàn chỉnh từ kho mã nguồn chính thức. Nó trả về số lớn hơn trong hai số.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Hãy xem từng dòng một.</p>
+
+<table>
+<tr><th>Dòng</th><th>Đọc thành lời</th></tr>
+<tr><td><code>#[total]</code></td><td>Hàm này luôn kết thúc và không bao giờ sập vì panic.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>Một hàm công khai tên là <code>max</code>. Nó nhận hai số nguyên từ 0 đến 255 và trả về một số như vậy.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>Khi hàm trả về, điều sau đây là đúng.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>Kết quả bằng số lớn hơn giữa <code>x</code> và <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>Đoạn mã thực sự chạy.</td></tr>
+</table>
+
+<p>Phần màu xanh lá là văn bản của hợp đồng. <strong>Xuyên suốt khóa học này, mã màu xanh lá là phần toán học không bao giờ chạy.</strong></p>
+
+<p>Có ba ký hiệu mới ở đây. <code>≡</code> nghĩa là "bằng". <code>result</code> là giá trị mà hàm trả về. Và <code>specs.larger x y</code> gọi một hàm tên là <code>larger</code> với <code>x</code> và <code>y</code>: AnTT viết <code>f x y</code> ở chỗ hầu hết các ngôn ngữ khác viết <code>f(x, y)</code>.</p>
+
+<h2>Ai quy định "larger" nghĩa là gì?</h2>
+
+<p>Chính bạn. <code>larger</code> nằm trong thư mục <code>specs</code> của dự án:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> là tập hợp các số tự nhiên: 0, 1, 2 và cứ thế tiếp tục, không có giới hạn trên. Dòng đầu tiên nói rằng <code>larger</code> nhận hai số tự nhiên và trả về một số. Dòng thứ hai nói: nếu <code>x</code> nhỏ hơn <code>y</code>, đáp án là <code>y</code>, ngược lại là <code>x</code>.</p>
+
+<p>Bạn có thể thấy mã nguồn và đặc tả nói gần như cùng một điều. Với một hàm nhỏ cỡ này thì đúng là như vậy. Khoảng cách chỉ mở rộng trong các chương trình thực tế, nơi đặc tả vẫn chỉ vài dòng còn mã nguồn trở nên dài và tinh vi hơn để chạy nhanh.</p>
+
+<exercise>
+<h2>Bài tập: Diễn đạt bằng lời của bạn</h2>
+
+<p>Hãy đọc to hợp đồng này thành một câu tiếng Việt. Đây là hợp đồng cho một phương thức thêm một giá trị vào danh sách.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> nối hai danh sách, và <code>[ value ]</code> là một danh sách có một phần tử. <code>old</code> là trước lời gọi còn <code>new</code> là sau lời gọi.</p>
+</hint>
+
+<solution>
+<p>"Sau <code>push</code>, danh sách là danh sách cũ được thêm <code>value</code> vào cuối."</p>
+
+<p>Hãy chú ý một dòng đó đã loại trừ được biết bao nhiêu lỗi. Phương thức không thể đảo thứ tự danh sách, làm mất một phần tử hay thêm giá trị đó hai lần.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>ensures { result ≡ specs.larger x y }</code> làm gì khi chương trình chạy?</question>
+<right>Không làm gì cả. Nó đã được kiểm tra trong lúc dựng.</right>
+<wrong>Nó kiểm tra kết quả và dừng chương trình nếu kết quả sai.</wrong>
+<wrong>Nó in ra cảnh báo nếu kết quả sai.</wrong>
+<why>Hợp đồng không tốn chi phí nào lúc chạy. Chúng được chứng minh một lần khi bạn dựng chương trình.</why>
+</quiz>

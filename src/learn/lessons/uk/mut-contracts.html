@@ -1,0 +1,52 @@
+<p class="goal">писати контракт для методу з <code>&amp;mut self</code>.</p>
+
+<p>Більшість реальних типів мають методи, які змінюють їх. Контракти для них дотримуються певного шаблону, і найкращий його приклад ти вже бачив:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>А ось зворотний напрямок — зі стека в тестах репозиторію (такий стек — це список, у якому елементи додають і забирають лише з кінця). <code>pop</code> знімає останній елемент:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Прочитай останній рядок двічі. Він не каже, як обчислити новий список. Він каже, що <strong>старий</strong> список — це новий список із результатом у кінці. Одне це рівняння визначає і новий список, і результат.</p>
+
+<h2>Рівняння можна розвертати</h2>
+
+<p>Контракт — це твердження, а не рецепт. Обирай ту форму, яку найлегше читати. Якщо важко сказати, чим <em>є</em> результат, скажи, як результат і вхід <em>узгоджуються між собою</em>.</p>
+
+<p>Із діленням так само. Замість пояснювати, як ділити, можна сказати: частка, помножена на дільник, плюс остача дорівнює початковому числу, а остача менша за дільник.</p>
+
+<exercise>
+<h2>Вправа: Забрати з початку</h2>
+
+<p>Напиши контракт для <code>take_first</code>, який видаляє й повертає перший елемент непорожнього списку. Він має повідомити все, що може знадобитися тому, хто викликає функцію.</p>
+
+<hint>
+<p><code>x ∷ rest</code> — це список, у якого на початку стоїть <code>x</code>.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>«Старий список — це результат, за яким іде новий список».</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> обіцяє <code>self.old ≡ self.new ++ [ result ]</code>. Ти додаєш 5 через push, а потім викликаєш pop. Що ти можеш довести про зняте значення?</question>
+<wrong>Лише те, що це якийсь елемент стека</wrong>
+<right>Це 5, а стек такий самий, як був раніше.</right>
+<wrong>Нічого, бо контракт не згадує 5</wrong>
+<why>Назвімо початковий стек <code>s</code>. Після push стек має вигляд <code>s ++ [ 5 ]</code>. Обіцянка <code>pop</code> каже, що цей самий список є новим стеком із <code>result</code> у кінці. Якщо два списки рівні, їхні останні елементи рівні, як і решта списку. Отже, <code>result</code> дорівнює 5, а новий стек — це <code>s</code>.</why>
+</quiz>

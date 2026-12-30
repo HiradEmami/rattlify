@@ -1,0 +1,77 @@
+<p class="goal">menulis separuh pertama crate tersebut.</p>
+
+<h2>Penerangan crate</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>Ia memerlukan pustaka piawai, kerana <code>small</code> membina <code>Vec</code>.</p>
+
+<h2>Kod bersama kontraknya</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Dua baris di bahagian atas adalah baharu:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> menyatakan bahawa crate ini hanya untuk Linux 64-bit. Tanpanya, setiap bukti juga mesti berfungsi untuk komputer yang <code>usize</code> miliknya bersaiz 32 bit.</li>
+<li><code>ghost { from … use … };</code> mengimport satu nama untuk kontrak dalam fail ini. Pustaka memanggilnya <code>get_elem?</code>, dan di sini ia diberi nama yang lebih mesra iaitu <code>item_at</code>.</li>
+</ul>
+
+<h2>Spesifikasi</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Di atas takrif ini, fail tersebut memerlukan importnya. Panduan itu menyediakan satu blok panjang yang berfungsi untuk setiap fail, dan anda boleh menampalnya begitu sahaja.</p>
+
+<aside class="note">
+<p class="lead">Bandingkan kedua-duanya</p>
+<p>Kod mencipta <code>Vec</code> kosong, menyusuri senarai dan melakukan push. Spesifikasi menyatakan <em>apa</em> hasilnya, dalam dua baris. Seseorang yang mahu menggunakan <code>small</code> hanya perlu membaca spesifikasinya.</p>
+</aside>
+
+<quiz>
+<question>Mengapakah <code>small</code> menjanjikan <code>result ≡ specs.below …</code>, dan bukan sekadar “setiap item dalam hasil berada di bawah had”?</question>
+<wrong>Janji yang lebih lemah tidak dapat ditulis dalam AnTT.</wrong>
+<wrong>Ia lebih pendek.</wrong>
+<right>Senarai kosong akan memenuhi janji yang lebih lemah itu.</right>
+<why>Sentiasa fikirkan kod yang paling malas. Dengan persamaan itu, tiada apa yang boleh tertinggal, ditambah atau tersalah susunan.</why>
+</quiz>

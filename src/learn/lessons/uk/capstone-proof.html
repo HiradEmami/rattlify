@@ -1,0 +1,84 @@
+<p class="goal">завершити крейт і перевірити, що його доведення справді щось означають.</p>
+
+<p>Ось увесь файл доведень:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Навіщо ці дві леми?</h2>
+
+<p>Подумай про один крок <code>small</code>. До нього <code>kept</code> з’єднано з відповіддю для <code>x ∷ rest</code>. Після нього <code>x</code> перемістився з правої частини в кінець лівої. Щоб побачити, що нічого не змінилося, тактика має знати, що дужки можна переставляти: <code>(a ++ b) ++ c</code> — це те саме, що <code>a ++ (b ++ c)</code>. Це <code>append_assoc</code>. Наприкінці права частина порожня, а <code>append-nil</code> каже, що з’єднання з порожнім списком нічого не змінює.</p>
+
+<h2>Єдина ціль, що залишилася</h2>
+
+<p>Тактика робить усе, крім однієї цілі: умови <code>miss</code> функції <code>find</code>. Її назва, <code>find-returns-clause-miss</code>, підказує, звідки вона взялася. Вона стосується функції <code>find</code>, місця її повернення, для умови з назвою <code>miss</code>. У <a href="#goals-and-answers">розділі 6</a> ти заповнював <code>record</code> з усіма цілями функції. Але можна відповісти й на одну окрему ціль за її назвою, як тут. Відповідь — це функція, і її входи йдуть уздовж умови зліва направо:</p>
+
+<ul>
+<li><code>known</code> — те, що відомо в цій точці.</li>
+<li><code>_</code> — факт, що результат дорівнює <code>None</code>. Відповіді він не потрібен.</li>
+<li><code>i</code> — позиція.</li>
+<li><code>found</code> — твердження, що ключ <em>таки є</em> на позиції <code>i</code>. Щоб довести <code>≢</code>, ти припускаєш <code>≡</code> і показуєш, що це неможливо.</li>
+</ul>
+
+<p>Отже, відповідь каже: «Припустімо, ключ стоїть на позиції <code>i</code>. Візьми інваріант для <code>i</code>, додай бібліотечні факти про елементи списків — і отримаєш суперечність».</p>
+
+<h2>А тепер зламай його</h2>
+
+<p>Доведення має цінність лише тоді, коли воно падає на хибному коді. Спробуй ці зміни по одній і запускай <code>.dev</code> після кожної. В останній зміні старий текст доведення, якщо його залишити, видасть помилки про імена, яких більше немає.</p>
+
+<table>
+<tr><th>Зміна</th><th>Що має статися</th></tr>
+<tr><td><code>x &lt; limit</code> стає <code>x &lt;= limit</code></td><td>У <code>small</code> з’являється відкрита ціль. Новий код залишає й числа, що дорівнюють межі.</td></tr>
+<tr><td><code>i += 1</code> стає <code>i += 2</code></td><td>У <code>find</code> з’являється відкрита ціль. Половину позицій узагалі не перевірили.</td></tr>
+<tr><td>Видали умову <code>miss</code> і одразу поверни <code>None</code>, без циклу. Потім видали й усе, що доведення кажуть про <code>find</code>: її інваріант, відповідь для <code>miss</code> і два імпортовані ними імені — <code>find-given</code> та <code>find-returns-clause-miss-goal</code>. Залиш <code>small-given</code>, бо воно все ще потрібне <code>small</code>.</td><td>Збірка <strong>проходить</strong>. Тепер ти бачиш, навіщо була ця умова.</td></tr>
+</table>
+
+<exercise>
+<h2>Вправа: Розшир крейт</h2>
+
+<p>Додай третю функцію, <code>count_small</code>, яка повертає, <em>скільки</em> чисел менші за межу. Напиши її контракт без жодної нової специфікації. Потім продумай її інваріант.</p>
+
+<hint>
+<p>У тебе вже є <code>below</code>. Чому дорівнює довжина її результату?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Її інваріант має ті самі дві частини, що й <code>count_above</code> у <a href="#count-loop">розділі 8</a>: поточний підрахунок плюс довжина <code>below</code> для решти елементів дорівнює фінальній відповіді, а <code>count</code> плюс кількість елементів, що залишилися, не перевищує довжини списку.</p>
+
+<p>Нова лема тобі може навіть не знадобитися. Типова тактика вже знає, що довжина двох з’єднаних списків дорівнює сумі їхніх довжин. Якщо ж якась ціль усе одно залишиться відкритою — прочитай її і запитай, якого факту бракує.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ти змінив <code>i += 1</code> на <code>i += 2</code>, і ціль щодо інваріанта залишилася відкритою. Чому?</question>
+<wrong>Цикл більше не завершується, тож міра хибна.</wrong>
+<wrong><code>i</code> стає завеликим для <code>usize</code> наприкінці довгого списку.</wrong>
+<right>Одну позицію пропущено, тож ніхто не знає, що ключа там немає.</right>
+<why>Інваріант каже: «жодна позиція перед <code>i</code> не містить ключа». Після стрибка на 2 туди потрапляє позиція, яку ніколи не перевіряли.</why>
+</quiz>

@@ -1,0 +1,75 @@
+<p class="goal">mencipta satu takrif dalam <code>specs/</code> dan menggunakannya dalam kontrak.</p>
+
+<p>Kembali kepada <code>max</code>. Ini ialah spesifikasinya sekali lagi, dengan baris import yang kita langkau sebelum ini:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Import</h2>
+
+<p>Fail <code>.antt</code> bermula daripada kosong. <strong>Malah <code>ℕ</code> pun mesti diimport.</strong> Baris <code>from A use b, c</code> mengambil <code>b</code> dan <code>c</code> daripada pustaka <code>A</code>.</p>
+
+<p>Kontrak dalam fail <code>.rt</code> berbeza. Ia mendapat nama-nama paling lazim dengan sendirinya, seperti <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> dan <code>cond</code>. Nama lain, seperti <code>item_at</code>, memerlukan baris <code>ghost { from … use … };</code> di bahagian atas fail <code>.rt</code>. Anda akan melihat satu contohnya dalam <a href="#capstone-code">projek akhir</a>.</p>
+
+<p>Import yang terlupa ialah ralat paling lazim, dan import tambahan tidak membawa mudarat. Jadi ramai orang menyimpan satu blok import yang besar dan menampalnya ke dalam setiap fail. Repositori mempunyai <a href="repo:skills/rattle/SKILL.md">blok seperti itu</a>.</p>
+
+<p>Pengendali juga diimport menggunakan namanya. Di situ, <code>◌</code> menandakan tempat input diletakkan, jadi tanda tambah ialah <code>◌+◌</code>.</p>
+
+<h2>Memilih dengan cond</h2>
+
+<p><code>cond test a b</code> memberikan <code>a</code> jika ujian itu benar, dan <code>b</code> jika tidak. Ia ialah “if” dalam AnTT. Perhatikan susunannya: <strong>ujian, jika benar, jika tidak</strong>.</p>
+
+<h2>Kata abbrev dan pub</h2>
+
+<ul>
+<li><code>pub</code> menjadikan nama itu kelihatan di luar fail. Tanpanya, kontrak anda tidak boleh menggunakannya.</li>
+<li><code>abbrev</code> membenarkan bukti melihat ke dalam takrifnya. Tanpanya, <code>larger</code> akan menjadi kotak tertutup: bukti hanya tahu bahawa ia wujud dan tidak lebih daripada itu.</li>
+</ul>
+
+<p>Bagi spesifikasi yang digunakan oleh kontrak, mulakan dengan <code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>Latihan: Tulis lawannya</h2>
+
+<p>Tulis spesifikasi <code>smaller</code>, serta kontrak dan badan bagi fungsi <code>min</code> yang memulangkan nilai lebih kecil antara dua <code>u8</code>.</p>
+
+<hint>
+<p>Salin <code>larger</code> dan fikirkan yang mana antara kedua-duanya yang anda mahukan apabila <code>x</code> kurang daripada <code>y</code>.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>Anda akan membuktikan fungsi ini dalam <a href="#prove-min">bahagian 6</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Satu bukti tentang fungsi anda tersekat, dan matlamat terbuka masih menyebut <code>specs.larger x y</code>. Takrif anda bermula dengan <code>pub larger : …</code>. Apakah pembetulan yang berkemungkinan?</question>
+<right>Tulis <code>abbrev pub larger</code>, supaya bukti dapat melihat ke dalamnya.</right>
+<wrong>Import <code>larger</code> dengan namanya di bahagian atas fail bukti.</wrong>
+<wrong>Buang <code>pub</code>, supaya hanya crate ini boleh menggunakannya.</wrong>
+<why>Takrif biasa bersifat tertutup. Dengan <code>abbrev</code>, alat bukti boleh menggantikan <code>larger x y</code> dengan maksudnya.</why>
+</quiz>

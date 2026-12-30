@@ -1,0 +1,45 @@
+<p class="goal">читати трейт, який дає обіцянку щодо всіх своїх реалізацій.</p>
+
+<p><strong>Трейт</strong> (trait) — це список методів, які може запропонувати тип, на кшталт інтерфейсу в інших мовах. У Rattle трейт також може вказувати, що його методи <em>означають</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Трейт має <strong>примарний член</strong> (ghost member) <code>value</code>. Це математична функція з типу в число.</li>
+<li>Метод <code>score</code> обіцяє повернути саме це число.</li>
+<li>Кожен тип, що реалізує трейт, визначає, чим є його власне <code>value</code>. Для карти це її ранг.</li>
+</ul>
+
+<p>Тепер ти можеш написати код, що працює з <em>чим завгодно</em>, що має рахунок, і довести його один раз. Ти не знаєш, яким саме є цей рахунок, але знаєш, що <code>score()</code> повертає саме його.</p>
+
+<h2>Куди писати умови?</h2>
+
+<p>У сам трейт. Блок <code>impl</code> для трейту не може додавати власних <code>requires</code> чи <code>ensures</code>. Проте він може додавати позначки, які вказують, коли метод завершується і що йому дозволено робити, наприклад <code>#[total]</code> або <code>#[unconfined]</code>. Якщо двом типам потрібно обіцяти різне, додай примарний член у трейт і дай кожному типу визначити його по-своєму.</p>
+
+<h2>Закони</h2>
+
+<p>Деякі трейти мають власні закони. Якщо ти пишеш власне порівняння з <code>Ord</code>, ти мусиш довести, що воно узгоджене: якщо <code>a</code> не більше за <code>b</code>, а <code>b</code> не більше за <code>c</code>, то <code>a</code> не більше за <code>c</code>. Сортування спирається на такі правила, і в більшості мов їх ніхто не перевіряє.</p>
+
+<quiz>
+<question>Новий тип реалізує <code>Score</code>, але його метод <code>score</code> повертає хибне число. Що станеться?</question>
+<wrong>Збірка пройде, і помилка проявиться лише тоді, коли її хтось помітить.</wrong>
+<right>Збірка завершиться помилкою, бо метод не виконує <code>ensures</code> трейту.</right>
+<wrong><code>value</code> трейту зміниться так, щоб відповідати тому, що повертає <code>score</code>.</wrong>
+<why>Реалізація має довести обіцянку трейту зі своїм власним <code>value</code>.</why>
+</quiz>

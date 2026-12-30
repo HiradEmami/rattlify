@@ -1,0 +1,49 @@
+<p class="goal">đọc hiểu những gì một hợp đồng có thể nói về các tệp và byte mà chương trình chạm tới.</p>
+
+<p>Cho đến nay, hợp đồng mới chỉ nói về các giá trị. Nhưng một hợp đồng cũng có thể nói về những gì chương trình <em>làm</em>. Bạn còn nhớ <code>cat</code>, chương trình sao chép đầu vào sang đầu ra không? Đây là hàm <code>main</code> của nó:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>Ở <a href="#marks">phần 4</a>, một hàm cần <code>#[unconfined]</code> để thực hiện đầu vào và đầu ra. Một hàm <code>main</code> mang nhãn đó có thể làm bất cứ điều gì, và vì thế nó chẳng thể hứa gì. Có một cách thứ hai dành cho những chương trình muốn đưa ra lời hứa. Chúng không dùng <code>println!</code>, và các mệnh đề <code>io</code> của chúng nói rõ những yêu cầu nào chúng được phép gửi đi.</p>
+
+<p>Rattle giữ một <strong>nhật ký</strong> ghi lại mọi yêu cầu mà chương trình gửi tới hệ điều hành. Nhật ký này chỉ tồn tại trong chứng minh. Các hợp đồng có thể mô tả nhật ký đó:</p>
+
+<table>
+<tr><th>Mệnh đề</th><th>Khi nào nó có hiệu lực</th></tr>
+<tr><td><code>requires io</code></td><td>Trước lời gọi</td></tr>
+<tr><td><code>always io</code></td><td>Sau <strong>mỗi</strong> yêu cầu, kể cả ở giữa chừng</td></tr>
+<tr><td><code>ensures io</code></td><td>Khi hàm trả về</td></tr>
+</table>
+
+<p><code>always io</code> là mệnh đề đặc biệt ở đây. Đầu vào của <code>cat</code> có thể không bao giờ kết thúc, nên một lời hứa về thời điểm kết thúc sẽ chẳng giúp ích gì. <code>always</code> nói rằng tại mọi thời điểm, phần đầu ra tính đến lúc đó là đúng.</p>
+
+<p>Các tên <code>Copying</code> và <code>Exits</code> đến từ thư mục <code>specs</code> của chương trình. Diễn giải bằng lời, hợp đồng của <code>cat</code> nói rằng:</p>
+
+<ul>
+<li><code>always io</code>: tại mọi thời điểm, những gì đã được ghi ra là phần đầu của những gì đã được đọc vào.</li>
+<li><code>ensures io</code>: nếu <code>main</code> trả về 0, toàn bộ đầu vào đã được sao chép. Nếu nó trả về 1, đã có một yêu cầu thất bại.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Phạm vi mà nó bao quát</p>
+<p>Một hợp đồng như vậy nói về các yêu cầu mà chương trình gửi đi. Nó không chứng minh rằng các byte thực sự đã chạm tới ổ đĩa. Điều đó phụ thuộc vào hệ điều hành và phần cứng.</p>
+</aside>
+
+<quiz>
+<question>Vì sao <code>always io</code> hữu ích cho một chương trình có thể không bao giờ kết thúc?</question>
+<wrong>Nó bảo đảm rằng chương trình sẽ kết thúc vào lúc nào đó.</wrong>
+<wrong>Nó cho phép chương trình ghi đầu ra thành những mảnh lớn hơn.</wrong>
+<right>Lời hứa của nó luôn đúng ở mọi thời điểm, chứ không chỉ ở lúc kết thúc.</right>
+<why><code>ensures</code> chỉ có tác dụng khi hàm trả về. Với một máy chủ hay một quá trình sao chép vô tận, bạn muốn biết mọi thứ vẫn đúng <em>tính đến lúc này</em>.</why>
+</quiz>

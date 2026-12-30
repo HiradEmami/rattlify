@@ -1,0 +1,63 @@
+<p class="goal">membaca klausa bernama, syarat panik dan parameter ghost.</p>
+
+<p>Anda kini mengetahui klausa-klausa utama. Beberapa klausa ini menjadikan kontrak lebih mudah dibaca dan dibuktikan. Kesemuanya diambil daripada <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">satu crate ujian</a>.</p>
+
+<h2>Beri nama kepada klausa</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> dan <code>ordered</code> hanyalah nama. Anda boleh mempunyai beberapa klausa, dan kesemuanya mesti dipenuhi. Dalam bukti, anda kemudiannya boleh meminta sesuatu fakta menggunakan namanya. <code>result.0</code> dan <code>result.1</code> ialah dua bahagian bagi pasangan itu.</p>
+
+<h2>Nyatakan bila ia boleh panik, dan bila ia tamat</h2>
+
+<p><code>#[total]</code> bermakna “ia sentiasa tamat dan tidak pernah panik”. Kadangkala perkara itu hanya benar bagi sebahagian input. <code>total_if</code> menyatakan bila ia pasti tamat. <code>panics_only_if</code> menyatakan bila ia boleh panik:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> pasti tamat jika <code>forever</code> ialah palsu. Tanda <code>⊥</code> bermakna “tidak pernah benar”, jadi ia tidak pernah panik. <code>checked</code> hanya boleh panik bagi 0.</p>
+
+<h2>Parameter ghost</h2>
+
+<p>Nilai <strong>ghost</strong> ialah nilai yang hanya wujud dalam bukti. Program yang berjalan tidak memilikinya.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“Pilih mana-mana nombor <code>limit</code>. Jika nilai anda di bawahnya, hasilnya juga di bawahnya.” Pemanggil memilih <code>limit</code> dalam buktinya, dan program tidak pernah menanggung kosnya.</p>
+
+<quiz>
+<question>Apakah yang boleh anda katakan tentang panggilan <code>checked(5)</code>?</question>
+<right>Ia tidak panik.</right>
+<wrong>Ia boleh panik, kerana fungsi itu mempunyai <code>assert!</code>.</wrong>
+<wrong>Ia memulangkan 5.</wrong>
+<why>Ia hanya panik jika <code>n</code> ialah 0. Tetapi lihat sekali lagi: tiada <code>ensures</code>, jadi pemanggil juga tidak mengetahui hasilnya, walaupun badannya jelas memberikan 4.</why>
+</quiz>

@@ -1,0 +1,66 @@
+<p class="goal">menyenaraikan apa yang akan ditanya oleh Rattle tentang sebaris aritmetik.</p>
+
+<p>Dalam kebanyakan bahasa, <code>a + b</code> boleh gagal secara senyap. Hasilnya mungkin tidak muat, lalu nombor itu berpusing semula atau program terhenti.</p>
+
+<p>Rattle biasa mengambil jalan lain. Ia tidak menyemak apa-apa semasa program berjalan, sebaliknya <strong>meminta bukti daripada anda</strong>.</p>
+
+<table>
+<tr><th>Anda menulis</th><th>Anda mesti tunjukkan</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>Hasilnya muat dalam jenis tersebut</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> bukan sifar, dan hasil <code>a / b</code> muat</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> tidak negatif, dan kurang daripada bilangan bit</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> berada di dalam senarai</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>Julat berada di dalam senarai, dan bagi teks ia tidak memotong satu aksara kepada dua</td></tr>
+<tr><td><code>n as u8</code></td><td>Nombor itu muat dalam jenis yang lebih kecil</td></tr>
+<tr><td><code>x + y</code> dengan <code>f64</code></td><td>Hasilnya bukan NaN</td></tr>
+</table>
+
+<p>Setiap satunya menjadi matlamat dengan nama seperti <code>overflow_add-sum</code> atau <code>in_bounds-items</code>. Bagi aritmetik, bahagian terakhir biasanya ialah pemboleh ubah yang menerima hasil. Bagi indeks, ia ialah senarai yang sedang anda capai.</p>
+
+<h2>Lebih sedikit kerja daripada yang disangka</h2>
+
+<p>Sering kali jawapannya jelas daripada kod di sekelilingnya, lalu pengkompil atau taktik lalai menemuinya.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Kira soalannya: <code>i - 1</code> tidak boleh turun di bawah sifar, dan kedua-dua <code>i - 1</code> serta <code>i</code> mesti berada di dalam senarai. Ketiga-tiganya terhasil daripada gelung itu. <code>1..bytes.len()</code> adalah seperti <code>range(1, len(bytes))</code> dalam Python: <code>i</code> bermula pada 1 dan berhenti tepat sebelum panjangnya. Gelung <code>for</code> ke atas julat mengetahui had pembilangnya dengan sendiri.</p>
+
+<exercise>
+<h2>Latihan: Kira matlamatnya</h2>
+
+<p>Pengendali manakah dalam fungsi ini yang memerlukan sebab, dan apakah sebab bagi setiap satunya?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Dua daripadanya:</p>
+
+<ul>
+<li><code>total / people</code> memerlukan <code>people</code> menjadi sesuatu selain 0.</li>
+<li>Tanda <code>+</code> memerlukan hasil tambahnya muat dalam <code>u32</code>.</li>
+</ul>
+
+<p>Tiada apa dalam fungsi itu yang menjadikan kedua-duanya benar, jadi kedua-dua matlamat kekal terbuka. Pelajaran seterusnya menunjukkan apa yang patut dilakukan.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Mengapakah Rattle biasa tidak menyemak <code>a[i]</code> semasa program berjalan?</question>
+<wrong>Kerana indeks yang salah memberikan 0, dan itu tidak membawa mudarat</wrong>
+<wrong>Kerana senarai membesar dengan sendiri apabila <code>i</code> terlalu besar</wrong>
+<right>Kerana binaan hanya lulus dengan bukti bahawa <code>i</code> berada dalam julat</right>
+<why>Semakan itu hanya akan membuang masa. Bukti menunjukkan bahawa ia tidak mungkin gagal.</why>
+</quiz>

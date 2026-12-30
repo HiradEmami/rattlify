@@ -1,0 +1,84 @@
+<p class="goal">hoàn tất crate và thử nghiệm xem các chứng minh của nó có thực sự có ý nghĩa hay không.</p>
+
+<p>Đây là toàn bộ tệp chứng minh:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Vì sao lại cần hai bổ đề này?</h2>
+
+<p>Hãy nghĩ về một lượt của <code>small</code>. Trước lượt đó, <code>kept</code> được nối với đáp án cho <code>x ∷ rest</code>. Sau lượt đó, <code>x</code> đã chuyển từ phần bên phải sang cuối phần bên trái. Để thấy rằng không có gì thay đổi, chiến thuật phải biết rằng bạn có thể dời dấu ngoặc: <code>(a ++ b) ++ c</code> bằng <code>a ++ (b ++ c)</code>. Đó là <code>append_assoc</code>. Ở cuối vòng lặp, phần bên phải rỗng, và <code>append-nil</code> nói rằng nối với một danh sách rỗng không làm thay đổi gì.</p>
+
+<h2>Mục tiêu duy nhất còn lại</h2>
+
+<p>Chiến thuật xử lý được tất cả trừ một mục tiêu: mệnh đề <code>miss</code> của <code>find</code>. Tên của nó, <code>find-returns-clause-miss</code>, cho bạn biết nó đến từ đâu. Nó nói về hàm <code>find</code>, tại chỗ hàm trả về, cho mệnh đề có tên <code>miss</code>. Ở <a href="#goals-and-answers">phần 6</a> bạn đã điền một <code>record</code> chứa tất cả các mục tiêu của một hàm. Bạn cũng có thể trả lời riêng lẻ một mục tiêu duy nhất bằng tên của nó, như ở đây. Câu trả lời là một hàm, và các đầu vào của nó đi theo mệnh đề từ trái sang phải:</p>
+
+<ul>
+<li><code>known</code> là những gì đã biết tại thời điểm đó.</li>
+<li><code>_</code> là dữ kiện rằng kết quả là <code>None</code>. Câu trả lời không cần dùng tới nó.</li>
+<li><code>i</code> là vị trí.</li>
+<li><code>found</code> là giả định rằng khóa <em>có</em> nằm ở vị trí <code>i</code>. Để chứng minh <code>≢</code>, bạn giả sử <code>≡</code> rồi chỉ ra điều đó là bất khả thi.</li>
+</ul>
+
+<p>Vì vậy câu trả lời nói rằng: “Giả sử khóa nằm ở vị trí <code>i</code>. Lấy bất biến cho <code>i</code>, thêm các dữ kiện của thư viện về phần tử trong danh sách, và bạn sẽ thu được mâu thuẫn.”</p>
+
+<h2>Giờ hãy làm hỏng nó</h2>
+
+<p>Một chứng minh chỉ có giá trị nếu nó thất bại với mã sai. Hãy thử từng thay đổi một, rồi chạy <code>.dev</code> sau mỗi lần. Ở thay đổi cuối cùng, các dòng chứng minh cũ bạn để sót lại sẽ báo lỗi về những cái tên không còn tồn tại.</p>
+
+<table>
+<tr><th>Thay đổi</th><th>Điều gì nên xảy ra</th></tr>
+<tr><td><code>x &lt; limit</code> thành <code>x &lt;= limit</code></td><td><code>small</code> có một mục tiêu mở. Mã mới giữ lại cả những số bằng ngưỡng.</td></tr>
+<tr><td><code>i += 1</code> thành <code>i += 2</code></td><td><code>find</code> có một mục tiêu mở. Một nửa số vị trí chẳng bao giờ được kiểm tra.</td></tr>
+<tr><td>Xóa mệnh đề <code>miss</code>, rồi trả về <code>None</code> ngay lập tức, không dùng vòng lặp. Sau đó xóa luôn những gì phần chứng minh nói về <code>find</code>: bất biến của nó, câu trả lời cho <code>miss</code>, và hai cái tên mà chúng nhập vào là <code>find-given</code> và <code>find-returns-clause-miss-goal</code>. Giữ lại <code>small-given</code>, vì <code>small</code> vẫn cần nó.</td><td>Nó <strong>vượt qua</strong>. Giờ bạn đã thấy mệnh đề đó sinh ra để làm gì.</td></tr>
+</table>
+
+<exercise>
+<h2>Bài tập: Mở rộng crate</h2>
+
+<p>Hãy thêm hàm thứ ba là <code>count_small</code>, trả về <em>có bao nhiêu</em> số nhỏ hơn ngưỡng. Viết hợp đồng của nó mà không cần thêm đặc tả mới nào. Sau đó hãy nghĩ xem bất biến của nó là gì.</p>
+
+<hint>
+<p>Bạn đã có sẵn <code>below</code> rồi. Độ dài kết quả của nó là gì?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Bất biến của nó có đúng hai phần giống như <code>count_above</code> ở <a href="#count-loop">phần 8</a>: số đếm tính đến hiện tại cộng với độ dài của <code>below</code> trên phần còn lại bằng đáp án cuối cùng, và <code>count</code> cộng với số phần tử còn lại không vượt quá độ dài của danh sách.</p>
+
+<p>Có thể bạn chẳng cần bổ đề mới nào. Chiến thuật mặc định vốn đã biết độ dài của hai danh sách nối lại bằng tổng hai độ dài. Nếu vẫn có mục tiêu mở, hãy đọc nó và tự hỏi dữ kiện nào còn thiếu.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Bạn đổi <code>i += 1</code> thành <code>i += 2</code>, và mục tiêu về bất biến vẫn còn mở. Vì sao?</question>
+<wrong>Vòng lặp không còn kết thúc nữa, nên thước đo bị sai.</wrong>
+<wrong><code>i</code> trở nên quá lớn cho một <code>usize</code> ở cuối một danh sách dài.</wrong>
+<right>Một vị trí đã bị bỏ qua, nên không ai biết rằng khóa không nằm ở đó.</right>
+<why>Bất biến nói “không có vị trí nào trước <code>i</code> chứa khóa”. Sau một bước nhảy 2, khoảng đó bao gồm cả một vị trí chưa từng được kiểm tra.</why>
+</quiz>

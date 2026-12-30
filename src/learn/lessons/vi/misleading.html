@@ -1,0 +1,64 @@
+<p class="goal">nhận ra một hợp đồng hứa ít hơn vẻ bề ngoài của nó.</p>
+
+<p>Tất cả những trường hợp dưới đây đều có thật. Rattle chấp nhận từng cái một <strong>mà không hề cảnh báo</strong>.</p>
+
+<h2>1. Cái tên khớp với mọi thứ</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Câu này định nói rằng “kết quả là <code>Some</code> của hằng số <code>LIMIT</code>”. Nhưng <code>LIMIT</code> trong một mẫu khớp lại là một biến mới, nên bất kỳ <code>Some</code> nào cũng đều khớp. Hãy viết <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Phép trừ dừng lại ở số không</h2>
+
+<p><code>result ≡ a - b</code> hứa trả về <code>0</code> khi <code>b</code> lớn hơn. Xem <a href="#values-in-clauses">Giá trị Rattle trông ra sao trong hợp đồng</a>.</p>
+
+<h2>3. Phép chia cho không</h2>
+
+<p>Trong hợp đồng, <code>n / 0</code> bằng <code>0</code>. Vì thế một phát biểu về giá trị trung bình của một danh sách rỗng có thể “đúng” theo một cách mà bạn không hề mong muốn.</p>
+
+<h2>4. Hai dấu gạch ngang</h2>
+
+<p><code>--</code> bắt đầu một chú thích trong AnTT. Mọi thứ đứng sau nó trên dòng đó đều biến mất.</p>
+
+<h2>5. Các giá trị mà hợp đồng không nhìn thấu vào trong được</h2>
+
+<p>Rust có một vài kiểu dữ liệu mà nội dung có thể thay đổi ngay cả khi bạn chỉ giữ một tham chiếu <code>&amp;</code> thông thường. <code>Cell</code> và <code>RefCell</code> là hai trong số đó. Một <code>Mutex</code>, tức khóa bao quanh một giá trị, là một kiểu khác. Hợp đồng không thể nhìn vào bên trong bất kỳ kiểu nào trong số này. Hai giá trị như vậy trông bằng nhau bất kể bên trong có gì. Do đó <code>result ≡ a</code> không chứng minh được gì về nội dung của chúng. (Một <code>Box&lt;T&gt;</code> thì ổn. Hợp đồng nhìn thấy giá trị <code>T</code> bên trong nó.)</p>
+
+<h2>6. Một yêu cầu bất khả thi</h2>
+
+<p>Nếu không ai có thể thỏa mãn một <code>requires</code>, thì mọi thứ bên trong hàm đều trở thành đúng.</p>
+
+<h2>Cách tự bảo vệ mình</h2>
+
+<ul>
+<li>Với từng mệnh đề, hãy nói to xem đoạn mã lười biếng nhất có thể làm gì. (<a href="#weak-contracts">Bạn đã biết cách này rồi.</a>)</li>
+<li>Cố tình làm hỏng thân hàm, rồi kiểm chứng xem quá trình dựng có thất bại không.</li>
+<li>Nhờ một người khác đọc thư mục <code>specs</code> của bạn. Nó rất ngắn, và đó chính là mục đích của nó.</li>
+</ul>
+
+<exercise>
+<h2>Bài tập: Tìm ra vấn đề</h2>
+
+<p>Có gì không ổn với hợp đồng sau cho một hàm chia tiền giữa nhiều người?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Với <code>people = 0</code>, hợp đồng nói rằng kết quả là <code>0</code>, bởi phép chia cho không cho kết quả 0 trong AnTT. Ai đó gọi hàm khi chẳng có người nào để chia sẽ nhận về 0 như thể mọi chuyện đều ổn, và số tiền biến đâu mất không rõ.</p>
+
+<p>Ngoài ra, phần dư cũng bị bỏ rơi mà chẳng nói một lời: 10 chia cho 3 thì mỗi người được 3, còn dư 1. Một hợp đồng tốt hơn sẽ có <code>requires { 0 &lt; people }</code> và trả về cả phần dư nữa.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Rattle sẽ cảnh báo bạn về điều nào trong số này?</question>
+<wrong>Tên một hằng số nằm trong mẫu khớp</wrong>
+<wrong>Một hợp đồng quá yếu</wrong>
+<right>Không cảnh báo điều nào cả, vì nó giữ im lặng</right>
+<why>Rattle chấp nhận cả tên hằng số trong mẫu khớp lẫn hợp đồng quá yếu mà không đưa ra cảnh báo nào. Đó là lý do danh sách kiểm tra ở trên rất quan trọng.</why>
+</quiz>

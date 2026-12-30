@@ -1,0 +1,69 @@
+<p class="goal">mabasa nang malakas ang isang maliit na function sa Rattle at ang kontrata nito.</p>
+
+<p>Narito ang isang kumpletong function sa Rattle mula sa opisyal na repository. Ibinabalik nito ang mas malaki sa dalawang numero.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Isa-isahin natin ito kada linya.</p>
+
+<table>
+<tr><th>Linya</th><th>Basahin ito bilang</th></tr>
+<tr><td><code>#[total]</code></td><td>Palaging natatapos ang function na ito at hindi kailanman nagka-crash nang may panic.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>Isang pampublikong function na pinangalanang <code>max</code>. Tumatanggap ito ng dalawang buong numero mula 0 hanggang 255 at nagbabalik ng isa.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>Kapag bumalik ito, totoo ang sumusunod.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>Ang resulta ay katumbas ng mas malaki sa <code>x</code> at <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>Ang code na tumatakbo.</td></tr>
+</table>
+
+<p>Ang berdeng bahagi ay ang teksto ng kontrata. <strong>Sa buong kursong ito, ang berdeng code ay matematikang hindi kailanman tumatakbo.</strong></p>
+
+<p>Tatlong tanda ang bago rito. Ang ibig sabihin ng <code>≡</code> ay "katumbas ng". Ang <code>result</code> ay ang value na ibinabalik ng function. At tinatawag ng <code>specs.larger x y</code> ang function na <code>larger</code> na may <code>x</code> at <code>y</code>: isinusulat ng AnTT ang <code>f x y</code> kung saan karamihan sa mga wika ay nagsusulat ng <code>f(x, y)</code>.</p>
+
+<h2>Sino ang nagsasabi kung ano ang ibig sabihin ng "mas malaki"?</h2>
+
+<p>Ikaw. Nakatira ang <code>larger</code> sa folder na <code>specs</code> ng proyekto:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p>Ang <code>ℕ</code> ay ang set ng mga natural number: 0, 1, 2 at iba pa, nang walang itaas na hangganan. Sinasabi ng unang linya na tumatanggap ang <code>larger</code> ng dalawa sa mga ito at nagbabalik ng isa. Sinasabi ng pangalawa: kung mas maliit ang <code>x</code> kaysa <code>y</code>, ang sagot ay <code>y</code>, kung hindi ay <code>x</code>.</p>
+
+<p>Baka isipin mong halos pareho lang ang sinasabi ng code at ng spec. Para sa ganito kaliit na function, oo nga. Lumalawak ang agwat sa mga totoong program, kung saan nananatiling ilang linya lang ang spec habang nagiging mahaba at mautak ang code para maging mabilis.</p>
+
+<exercise>
+<h2>Pagsasanay: Sabihin ito sa sarili mong salita</h2>
+
+<p>Basahin nang malakas ang kontratang ito bilang isang pangungusap sa Filipino. Para ito sa isang method na nagdaragdag ng value sa isang listahan.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p>Pinagsasama ng <code>++</code> ang dalawang listahan, at ang <code>[ value ]</code> ay listahang may isang bagay sa loob. Ang <code>old</code> ay bago ang pagtawag at ang <code>new</code> ay pagkatapos nito.</p>
+</hint>
+
+<solution>
+<p>"Pagkatapos ng <code>push</code>, ang listahan ay ang lumang listahan na may <code>value</code> na idinagdag sa dulo."</p>
+
+<p>Pansinin kung gaano karami ang inaalis ng isang linyang iyon. Hindi puwedeng baguhin ng method ang pagkakasunod-sunod ng listahan, magwala ng item, o magdagdag ng value nang dalawang beses.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ano ang ginagawa ng <code>ensures { result ≡ specs.larger x y }</code> habang tumatakbo ang program?</question>
+<right>Wala. Sinuri ito habang nagbi-build.</right>
+<wrong>Sinusuri nito ang resulta at pinapatigil ang program kapag mali ito.</wrong>
+<wrong>Nagpi-print ito ng babala kapag mali ang resulta.</wrong>
+<why>Walang gastos ang mga kontrata sa run time. Pinapatunayan ang mga ito nang isang beses, kapag nag-build ka.</why>
+</quiz>

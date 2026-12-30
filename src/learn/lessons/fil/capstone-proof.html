@@ -1,0 +1,84 @@
+<p class="goal">matapos ang crate at masubukan na may saysay ang mga patunay nito.</p>
+
+<p>Narito ang buong file ng patunay:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Bakit ang dalawang lemmang ito?</h2>
+
+<p>Pag-isipan ang isang ikot ng <code>small</code>. Bago ito, nakadugtong ang <code>kept</code> sa sagot para sa <code>x ∷ rest</code>. Pagkatapos nito, lumipat ang <code>x</code> mula sa kanang bahagi papunta sa dulo ng kaliwang bahagi. Para makita na walang nagbago, kailangang malaman ng taktika na puwede mong ilipat ang mga panaklong: ang <code>(a ++ b) ++ c</code> ay <code>a ++ (b ++ c)</code>. Iyan ang <code>append_assoc</code>. Sa dulo, walang laman ang kanang bahagi, at sinasabi ng <code>append-nil</code> na walang binabago ang pagdugtong sa walang lamang listahan.</p>
+
+<h2>Ang nag-iisang layuning natira</h2>
+
+<p>Ginagawa ng taktika ang lahat maliban sa isang layunin: ang clause na <code>miss</code> ng <code>find</code>. Sinasabi sa iyo ng pangalan nito, ang <code>find-returns-clause-miss</code>, kung saan ito galing. Tungkol ito sa function na <code>find</code>, sa lugar kung saan ito nagre-return, para sa clause na pinangalanang <code>miss</code>. Sa <a href="#goals-and-answers">seksyon 6</a>, pinunan mo ang isang <code>record</code> na may lahat ng layunin ng isang function. Puwede mo ring sagutin ang isang layunin nang mag-isa, sa pamamagitan ng pangalan nito, tulad dito. Isang function ang sagot, at sinusundan ng mga input nito ang clause mula kaliwa pakanan:</p>
+
+<ul>
+<li>Ang <code>known</code> ay ang alam na sa puntong iyon.</li>
+<li>Ang <code>_</code> ay ang katotohanang <code>None</code> ang resulta. Hindi ito kailangan ng sagot.</li>
+<li>Ang <code>i</code> ay ang posisyon.</li>
+<li>Ang <code>found</code> ay ang pahayag na <em>nasa</em> posisyong <code>i</code> ang key. Para patunayan ang <code>≢</code>, ipinapalagay mo ang <code>≡</code> at ipinapakita mong imposible ito.</li>
+</ul>
+
+<p>Kaya sinasabi ng sagot: "Ipagpalagay na nasa posisyong <code>i</code> ang key. Kunin ang invariant para sa <code>i</code>, idagdag ang mga katotohanan ng library tungkol sa mga item sa listahan, at makakakuha ka ng kontradiksyon."</p>
+
+<h2>Ngayon, sirain ito</h2>
+
+<p>May halaga lang ang isang patunay kung nabibigo ito para sa maling code. Subukan ang mga ito nang isa-isa, at patakbuhin ang <code>.dev</code> pagkatapos ng bawat isa. Sa huli, ang lumang teksto ng patunay na iiwan mo ay magbibigay ng mga error tungkol sa mga pangalang wala na.</p>
+
+<table>
+<tr><th>Pagbabago</th><th>Ano ang dapat mangyari</th></tr>
+<tr><td>Ang <code>x &lt; limit</code> ay maging <code>x &lt;= limit</code></td><td>May bukas na layunin ang <code>small</code>. Pinapanatili rin ng bagong code ang mga numerong katumbas ng limit.</td></tr>
+<tr><td>Ang <code>i += 1</code> ay maging <code>i += 2</code></td><td>May bukas na layunin ang <code>find</code>. Kalahati ng mga posisyon ay hindi kailanman tiningnan.</td></tr>
+<tr><td>Burahin ang clause na <code>miss</code>, at mag-return agad ng <code>None</code>, nang walang loop. Pagkatapos ay burahin din ang sinasabi ng mga patunay tungkol sa <code>find</code>: ang invariant nito, ang sagot nito para sa <code>miss</code>, at ang dalawang pangalang ini-import nila, ang <code>find-given</code> at <code>find-returns-clause-miss-goal</code>. Panatilihin ang <code>small-given</code>, dahil kailangan pa ito ng <code>small</code>.</td><td><strong>Pumapasa</strong> ito. Ngayon ay nakikita mo na kung para saan ang clause na iyon.</td></tr>
+</table>
+
+<exercise>
+<h2>Pagsasanay: Palawakin ang crate</h2>
+
+<p>Magdagdag ng ikatlong function, ang <code>count_small</code>, na nagbabalik kung <em>ilan</em> ang mga numerong mas mababa sa limit. Isulat ang kontrata nito nang walang anumang bagong spec. Pagkatapos ay pag-isipan ang invariant nito.</p>
+
+<hint>
+<p>Mayroon ka nang <code>below</code>. Ano ang haba ng resulta nito?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Pareho ang dalawang bahagi ng invariant nito sa <code>count_above</code> sa <a href="#count-loop">seksyon 8</a>: ang bilang sa ngayon dagdag ang haba ng <code>below</code> para sa natitira pa ay ang pinal na sagot, at ang <code>count</code> dagdag ang dami ng natitirang item ay hindi lalampas sa haba ng listahan.</p>
+
+<p>Maaaring hindi mo na kailangan ng bagong lemma. Alam na ng default na taktika na ang haba ng dalawang pinagdugtong na listahan ay ang kabuuan ng mga haba nila. Kung may layuning manatiling bukas pa rin, basahin ito, at itanong kung aling katotohanan ang kulang.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Binago mo ang <code>i += 1</code> patungong <code>i += 2</code>, at nanatiling bukas ang layunin tungkol sa invariant. Bakit?</question>
+<wrong>Hindi na nagtatapos ang loop, kaya mali ang panukat.</wrong>
+<wrong>Nagiging masyadong malaki ang <code>i</code> para sa isang <code>usize</code> sa dulo ng isang mahabang listahan.</wrong>
+<right>May nilaktawang isang posisyon, kaya walang nakakaalam na wala roon ang key.</right>
+<why>Sinasabi ng invariant na "walang posisyon bago ang <code>i</code> ang may hawak ng key". Pagkatapos ng laktaw na 2, kabilang doon ang isang posisyong hindi kailanman nasuri.</why>
+</quiz>

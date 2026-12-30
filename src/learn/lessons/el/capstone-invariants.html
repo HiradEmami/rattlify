@@ -1,0 +1,72 @@
+<p class="goal">να βρεις την αναλλοίωτη και για τους δύο βρόχους.</p>
+
+<p>Κοίτα τους δύο βρόχους και προσπάθησε πρώτα μόνος σου.</p>
+
+<exercise>
+<h2>Άσκηση: Βρες τες με απλά λόγια</h2>
+
+<ol>
+<li>Στη <code>small</code>, τι μπορείς να πεις για το <code>kept</code> όσο τρέχει ο βρόχος;</li>
+<li>Στη <code>find</code>, τι ξέρεις για τις θέσεις πριν από το <code>i</code>;</li>
+<li>Τι μικραίνει στη <code>find</code>;</li>
+</ol>
+
+<hint>
+<p>Για το πρώτο, σκέψου το βάζο με τα κέρματα: όσα έχεις μέχρι στιγμής, μαζί με όσα μένουν ακόμα να έρθουν.</p>
+</hint>
+
+<solution>
+<ol>
+<li>Το <code>kept</code>, ακολουθούμενο από τους αριθμούς κάτω από το όριο σε όσα απομένουν, είναι η πλήρης απάντηση.</li>
+<li>Καμία από αυτές δεν κρατάει το κλειδί.</li>
+<li>Ο αριθμός των θέσεων που απομένουν: το μήκος μείον <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Τώρα στο AnTT. Σύγκρινε κάθε γραμμή με τα δικά σου λόγια:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(Το <code>-- the imports above</code> αντιπροσωπεύει το μεγάλο μπλοκ των imports.)</p>
+
+<h2>Έλεγξε την πρώτη με το χέρι</h2>
+
+<p>Πάρε τη λίστα 7, 2, 9, 4 με όριο το 5. Η πλήρης απάντηση είναι <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Στιγμή</th><th><code>kept</code></th><th>Κάτω από το 5 σε όσα απομένουν</th><th>Ενωμένα</th></tr>
+<tr><td>Αρχή</td><td>κενή</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Μετά το 7</td><td>κενή</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Μετά το 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Μετά το 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Μετά το 4</td><td>2, 4</td><td>κενή</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Η τελευταία στήλη δεν αλλάζει ποτέ, άρα η αναλλοίωτη ισχύει σε κάθε επανάληψη. Και στο τέλος, το <code>kept</code> είναι η απάντηση.</p>
+
+<quiz>
+<question>Γιατί η <code>small</code> δεν έχει μέτρο;</question>
+<right>Είναι ένας βρόχος <code>for</code> πάνω σε μια λίστα, κι αυτός τελειώνει από μόνος του.</right>
+<wrong>Δεν έχει <code>#[total]</code>, οπότε κανείς δεν ρωτάει αν τελειώνει.</wrong>
+<wrong>Επιστρέφει ένα <code>Vec</code>, και μια συνάρτηση που επιστρέφει <code>Vec</code> τελειώνει πάντα.</wrong>
+<why>Ένα <code>for</code> συνήθως δεν χρειάζεται μέτρο. Ένα <code>while</code> σε μια ολική συνάρτηση χρειάζεται πάντα.</why>
+</quiz>

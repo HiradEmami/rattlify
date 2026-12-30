@@ -1,0 +1,91 @@
+<p class="goal">να αποδείξεις ένα γεγονός για όλες τις λίστες με μια συνάρτηση που καλεί τον εαυτό της.</p>
+
+<p>Μερικές φορές ένας στόχος χρειάζεται ένα γεγονός για τη δική σου προδιαγραφή που καμία τακτική δεν ξέρει. Τότε αποδεικνύεις αυτό το γεγονός μία φορά, ως <strong>λήμμα</strong>, και το δίνεις στην τακτική.</p>
+
+<p>Πάρε την <code>below</code>, που κρατάει τους αριθμούς κάτω από ένα όριο. Θα έπρεπε να ισχύει το εξής: το φιλτράρισμα δύο ενωμένων λιστών είναι το ίδιο με το φιλτράρισμα καθεμιάς ξεχωριστά και την ένωση των αποτελεσμάτων.</p>
+
+<p>Γιατί ισχύει αυτό για λίστες <em>οποιουδήποτε</em> μήκους; Το επιχείρημα λέγεται <strong>επαγωγή</strong>:</p>
+
+<ol>
+<li>Ισχύει αν η πρώτη λίστα είναι κενή.</li>
+<li>Αν ισχύει για κάποια λίστα, ισχύει και με ένα ακόμα στοιχείο μπροστά.</li>
+</ol>
+
+<p>Άρα ισχύει για μήκος 0, μετά 1, μετά 2, και ούτω καθεξής επ’ άπειρον. Στο AnTT, μια απόδειξη με επαγωγή είναι μια συνάρτηση που καλεί τον εαυτό της:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>Η πρώτη γραμμή είναι η πρόταση, «για κάθε όριο και όλες τις λίστες <code>xs</code> και <code>ys</code>, …».</li>
+<li>Η δεύτερη γραμμή είναι η περίπτωση της κενής λίστας. Και οι δύο πλευρές υπολογίζονται στο ίδιο πράγμα, οπότε το <code>refl</code> αρκεί.</li>
+<li>Η τρίτη γραμμή είναι το βήμα. Το <code>below-append limit xs ys</code> είναι το ίδιο λήμμα για τη μικρότερη λίστα <code>xs</code>. Η <code>grind</code> παίρνει αυτό το γεγονός και κάνει τα υπόλοιπα.</li>
+</ul>
+
+<p><strong>Το μοτίβο είναι σχεδόν πάντα το ίδιο:</strong> μία γραμμή για κάθε περίπτωση της προδιαγραφής σου, και στο βήμα, μια κλήση του ίδιου του λήμματος πάνω στο <code>rest</code>.</p>
+
+<h2>Χρησιμοποίησέ το</h2>
+
+<p>Βάλε το λήμμα στο <code>proofs/Lib.antt</code>, πάνω από τη γραμμή με την προεπιλεγμένη τακτική, και πρόσθεσέ το στο σύνολο:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Άσκηση: Απόδειξε το δικό σου λήμμα</h2>
+
+<p>Στην ενότητα 5 έγραψες τη <code>sum</code>. Διατύπωσε και απόδειξε το εξής: το άθροισμα δύο ενωμένων λιστών είναι το άθροισμα της πρώτης συν το άθροισμα της δεύτερης.</p>
+
+<hint>
+<p>Αντίγραψε τη μορφή του <code>below-append</code>. Δεν υπάρχει όριο, και το <code>++</code> στα δεξιά γίνεται <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>Ο οδηγός του AnTT έχει ακριβώς αυτό το λήμμα, για τη δική του εκδοχή της <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>Η γραμμή <code>unfolding sum</code> ανοίγει τον ορισμό. Τη χρειάζεσαι εκεί επειδή εκείνη η <code>sum</code> δεν είναι <code>abbrev</code>. Δουλεύει επειδή η <code>sum</code> βρίσκεται στο ίδιο αρχείο. Από άλλο αρχείο, το <code>unfolding</code> δεν μπορεί να ανοίξει έναν απλό <code>pub</code> ορισμό, οπότε γράφε <code>abbrev pub</code> στις προδιαγραφές σου. </p>
+
+<p>Έγραψες <code>refl</code> για την πρώτη περίπτωση, όπως στο <code>below-append</code>; Εδώ δεν αρκεί. Η μία πλευρά είναι <code>sum ys</code> και η άλλη είναι <code>0 + sum ys</code>, και το AnTT δεν βλέπει από μόνο του ότι αυτά είναι ίδια. Έτσι η απόδειξη χρησιμοποιεί ένα μικρό γεγονός της βιβλιοθήκης, το <code>zero-add</code>, που λέει ότι το <code>0 + n</code> είναι <code>n</code>. Η <code>sym</code> αντιστρέφει μια ισότητα.</p>
+
+<p>Η δική σου μπορεί να φαίνεται διαφορετική, για παράδειγμα με <code>grind</code> και στις δύο περιπτώσεις. Αν το AnTT τη δέχεται, είναι σωστή.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Δοκίμασέ το χωρίς μεταγλωττιστή Rattle</p>
+<p>Χρειάζεσαι μόνο το AnTT γι’ αυτό. Φτιάξε έναν φάκελο με ένα αρχείο <code>antt-project.json</code> όπως αυτό, όπου <code>ANTT</code> είναι η διαδρομή προς τον φάκελο <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Βάλε τον κώδικά σου στο <code>src/Lib.antt</code>. Ξεκίνα το αρχείο με αυτές τις γραμμές, που εισάγουν όσα χρησιμοποιούν τα <code>sum</code> και <code>sum-append</code>:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Αν δεν έχεις ακόμα το AnTT μόνο του, τρέξε <code>cargo build --release -p antt</code> στον φάκελο <code>antt</code>. Αυτό βάζει το πρόγραμμα <code>antt</code> στον φάκελο <code>ANTT/target/release</code>. (Το μεγάλο χτίσιμο της Rattle το βάζει αλλού.) Η εντολή είναι <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Στο βήμα μιας απόδειξης με επαγωγή, τι σου δίνει η κλήση του ίδιου του λήμματος;</question>
+<wrong>Το γεγονός για την ίδια λίστα, που θα ήταν ζαβολιά</wrong>
+<right>Το γεγονός για τη μικρότερη λίστα</right>
+<wrong>Την κενή λίστα</wrong>
+<why>Η κλήση πρέπει να γίνει πάνω σε κάτι μικρότερο, εδώ <code>xs</code> αντί για <code>x ∷ xs</code>. Το AnTT απορρίπτει μια απόδειξη που καλεί τον εαυτό της πάνω σε κάτι που δεν είναι μικρότερο.</why>
+</quiz>

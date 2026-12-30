@@ -1,0 +1,64 @@
+<p class="goal">makita ang isang kontratang mas kaunti ang sinasabi kaysa sa tila ipinapakita nito.</p>
+
+<p>Totoo ang lahat ng ito. Tinatanggap ng Rattle ang bawat isa <strong>nang walang babala</strong>.</p>
+
+<h2>1. Ang pangalang tumutugma sa lahat</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Sinadya itong mangahulugang "ang resulta ay <code>Some</code> ng constant na <code>LIMIT</code>". Pero ang <code>LIMIT</code> sa loob ng pattern ay isang bagong variable, kaya anumang <code>Some</code> ay papasa. Isulat ang <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Pagbabawas na humihinto sa zero</h2>
+
+<p>Nangangako ang <code>result ≡ a - b</code> ng <code>0</code> kapag mas malaki ang <code>b</code>. Tingnan ang <a href="#values-in-clauses">Itsura ng mga value ng Rattle sa kontrata</a>.</p>
+
+<h2>3. Paghahati sa zero</h2>
+
+<p>Sa isang kontrata, <code>0</code> ang <code>n / 0</code>. Kaya ang isang pahayag tungkol sa average ng walang lamang listahan ay maaaring "totoo" sa paraang hindi mo sinasadya.</p>
+
+<h2>4. Dalawang gitling</h2>
+
+<p>Nagsisimula ng komento sa AnTT ang <code>--</code>. Nawawala ang lahat ng kasunod nito sa linyang iyon.</p>
+
+<h2>5. Mga value na hindi masilip ng kontrata</h2>
+
+<p>May ilang type ang Rust na puwedeng magbago ang laman kahit na simpleng <code>&amp;</code> lang ang hawak mo. Dalawa rito ang <code>Cell</code> at <code>RefCell</code>. Isa pa ang <code>Mutex</code>, na isang lock sa paligid ng isang value. Hindi makakasilip ang isang kontrata sa loob ng alinman sa mga ito. Mukhang magkatumbas ang dalawa sa kanila, anuman ang nasa loob. Kaya walang pinapatunayan ang <code>result ≡ a</code> tungkol sa laman nila. (Ayos lang ang <code>Box&lt;T&gt;</code>. Nakikita ng kontrata ang <code>T</code> sa loob nito.)</p>
+
+<h2>6. Isang imposibleng kahilingan</h2>
+
+<p>Kung walang sinumang makakatugon sa isang <code>requires</code>, nagiging totoo ang lahat sa loob ng function.</p>
+
+<h2>Paano protektahan ang sarili mo</h2>
+
+<ul>
+<li>Para sa bawat clause, sabihin nang malakas kung ano ang magagawa ng pinakatamad na code. (<a href="#weak-contracts">Alam mo na ito.</a>)</li>
+<li>Sadyang sirain ang katawan, at panooring mabigo ang build.</li>
+<li>Ipabasa sa ibang tao ang folder mong <code>specs</code>. Maikli ito, at iyan mismo ang punto.</li>
+</ul>
+
+<exercise>
+<h2>Pagsasanay: Hanapin ang problema</h2>
+
+<p>Ano ang mali sa kontratang ito para sa isang function na naghahati ng pera sa mga tao?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Para sa <code>people = 0</code>, sinasabi ng kontrata na <code>0</code> ang resulta, dahil 0 ang ibinibigay ng paghahati sa zero sa AnTT. Ang sinumang tumawag nito nang walang kahati ay makakakuha ng 0, na parang maayos ang lahat, at hindi natutuos ang pera.</p>
+
+<p>Bukod pa riyan, nawawala nang walang pasabi ang remainder: ang 10 na hinati sa 3 ay nagbibigay ng tig-3, at may natitirang 1. Ang mas magandang kontrata ay may <code>requires { 0 &lt; people }</code> at nagbabalik din ng remainder.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Alin sa mga ito ang ibinababala sa iyo ng Rattle?</question>
+<wrong>Pangalan ng isang constant sa loob ng pattern</wrong>
+<wrong>Kontratang masyadong mahina</wrong>
+<right>Wala sa mga ito, dahil nananatili itong tahimik</right>
+<why>Tinatanggap ng Rattle ang pangalan ng isang constant sa loob ng pattern, pati na rin ang kontratang masyadong mahina, nang walang babala. Iyan ang dahilan kung bakit mahalaga ang checklist.</why>
+</quiz>

@@ -1,0 +1,63 @@
+<p class="goal">đọc được các mệnh đề có tên, điều kiện panic và tham số ghost.</p>
+
+<p>Giờ bạn đã biết các mệnh đề chính. Vài thứ sau đây giúp hợp đồng dễ đọc và dễ chứng minh hơn. Tất cả đều lấy từ <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">một crate kiểm thử</a>.</p>
+
+<h2>Đặt tên cho mệnh đề</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> và <code>ordered</code> chỉ là tên gọi. Bạn có thể có nhiều mệnh đề, và tất cả chúng đều phải đúng. Trong chứng minh, sau đó bạn có thể gọi một dữ kiện bằng tên của nó. <code>result.0</code> và <code>result.1</code> là hai phần của cặp giá trị.</p>
+
+<h2>Nói rõ khi nào hàm có thể panic và khi nào nó kết thúc</h2>
+
+<p><code>#[total]</code> nghĩa là "luôn kết thúc và không bao giờ panic". Đôi khi điều đó chỉ đúng với một số đầu vào. <code>total_if</code> nói khi nào hàm chắc chắn kết thúc. <code>panics_only_if</code> nói khi nào nó mới có thể panic:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> chắc chắn kết thúc nếu <code>forever</code> là false. Ký hiệu <code>⊥</code> nghĩa là "không bao giờ đúng", nên nó không bao giờ panic. <code>checked</code> chỉ có thể panic với giá trị 0.</p>
+
+<h2>Tham số ghost</h2>
+
+<p>Một giá trị <strong>ghost</strong> là giá trị chỉ tồn tại trong chứng minh. Chương trình khi chạy không hề có nó.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>"Chọn bất kỳ số <code>limit</code> nào. Nếu giá trị của bạn nhỏ hơn nó, kết quả cũng nhỏ hơn nó." Bên gọi tự chọn <code>limit</code> trong chứng minh của mình, và chương trình không tốn chút chi phí nào cho nó.</p>
+
+<quiz>
+<question>Bạn có thể nói gì về lời gọi <code>checked(5)</code>?</question>
+<right>Nó không panic.</right>
+<wrong>Nó có thể panic, vì hàm có câu lệnh <code>assert!</code>.</wrong>
+<wrong>Nó trả về 5.</wrong>
+<why>Nó chỉ panic nếu <code>n</code> là 0. Nhưng hãy nhìn kỹ lại: không có mệnh đề <code>ensures</code> nào, nên bên gọi cũng không biết kết quả là gì, dù thân hàm rõ ràng trả về 4.</why>
+</quiz>

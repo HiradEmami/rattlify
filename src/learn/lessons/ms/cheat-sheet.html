@@ -1,0 +1,86 @@
+<p class="goal">mencari mana-mana bahagian sintaks dalam beberapa saat.</p>
+
+<p>Ini ialah versi ringkasnya. Terdapat juga <a href="page:cheatsheet">nota ringkas yang lebih besar</a> pada halamannya sendiri, yang boleh anda cari, cetak dan muat turun.</p>
+
+<h2>Klausa dan tanda</h2>
+
+<table>
+<tr><th>Tulis</th><th>Makna</th></tr>
+<tr><td><code>requires { P }</code></td><td>Pemanggil mesti membuktikan <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> benar jika fungsi memulangkan hasil</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>Sama, dengan satu nama</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Tidak panik</td></tr>
+<tr><td><code>#[total]</code></td><td>Tidak panik, dan pasti tamat</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Boleh mencetak, melakukan sebarang input dan output, serta keluar</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Hanya boleh panik jika <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Pasti tamat jika <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Setiap fungsi dalam crate bersifat menyeluruh</td></tr>
+<tr><td><code>#[partial]</code></td><td>Kecuali fungsi ini</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Buktikan <code>P</code> di sini, dan gunakannya kemudian</td></tr>
+<tr><td><code>ghost name: { P }</code> dalam struct</td><td>Invarian bagi jenis tersebut</td></tr>
+</table>
+
+<h2>Nama dalam kontrak</h2>
+
+<table>
+<tr><th>Tulis</th><th>Makna</th></tr>
+<tr><td><code>result</code></td><td>Apa yang dipulangkan oleh fungsi</td></tr>
+<tr><td><code>x.now</code></td><td>Apa yang ditunjuk oleh <code>&amp;</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Apa yang ditunjuk oleh <code>&amp;mut</code>, sebelum dan selepas</td></tr>
+<tr><td><code>specs.f</code></td><td>Takrif <code>f</code> anda daripada <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Pemalar <code>LIMIT</code> anda</td></tr>
+<tr><td><code>length xs.now</code></td><td>Panjang sesuatu senarai</td></tr>
+<tr><td><code>pos 5</code></td><td>Nombor bertanda 5</td></tr>
+</table>
+
+<h2>Simbol untuk disalin</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Fail spesifikasi</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Fail bukti untuk bermula</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Satu invarian</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Perintah</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Sebelum anda menganggapnya selesai</h2>
+
+<ol>
+<li>Setiap jenis hasil mempunyai klausa.</li>
+<li>Segala yang boleh berubah telah diperihalkan.</li>
+<li><code>#[total]</code>, jika ia mesti tamat.</li>
+<li>Tiada <code>requires</code> yang mustahil dipenuhi.</li>
+<li><code>bazel build</code> tamat dengan status keluar 0.</li>
+<li>Kod yang rosak menyebabkan binaan gagal.</li>
+</ol>

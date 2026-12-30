@@ -1,0 +1,44 @@
+<p class="goal">membaiki fungsi yang selamat tetapi salah.</p>
+
+<p>Ingat <code>average</code> daripada <a href="#prove-macro">bahagian lalu</a>? Ia selamat, tetapi <code>average(1, 1)</code> memberikan 0.</p>
+
+<exercise>
+<h2>Latihan: Berikannya kontrak, kemudian betulkan badannya</h2>
+
+<ol>
+<li>Tulis satu <code>ensures</code> yang menyatakan purata itu, dibundarkan ke bawah.</li>
+<li>Badan biasa <code>(a + b) / 2</code> mempunyai satu matlamat terbuka dalam Rattle biasa. Yang manakah ia?</li>
+<li>Tulis satu badan yang hanya menggunakan <code>u8</code> dan tidak pernah mengalami limpahan.</li>
+</ol>
+
+<hint>
+<p>Apabila anda membahagi dua kedua-dua nombor dahulu, anda kehilangan separuh bagi setiap nombor ganjil. <code>a % 2</code> ialah 1 jika <code>a</code> ganjil. Bilakah dua separuh yang hilang membentuk satu nombor penuh?</p>
+</hint>
+
+<solution>
+<p>Kontrak menggunakan matematik tanpa had, jadi rumus ringkas itu memadai di situ:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>Dalam badan, <code>(a + b) / 2</code> meninggalkan matlamat bahawa <code>a + b</code> tidak mengalami limpahan. Itu tidak benar: 200 + 100 tidak muat dalam <code>u8</code>.</p>
+
+<p>Badan di atas membahagi dua dahulu kemudian menambah 1 semula jika kedua-dua nombor ganjil. Nilai terbesarnya ialah 127 + 127 + 1 = 255, jadi ia sentiasa muat. Dan Rattle bersetuju: taktik lalainya membuktikan badan ini terhadap kontrak tersebut, tanpa bukti secara manual.</p>
+</solution>
+</exercise>
+
+<p>Lihat bagaimana kerja dibahagikan sekarang. Kontrak ialah rumus yang boleh dibaca oleh sesiapa sahaja. Badannya ialah helah yang perlu anda fikirkan. Dan bukti mengikat kedua-duanya bersama, jadi tiada pembaca yang perlu mempercayai helah itu.</p>
+
+<quiz>
+<question>Mengapakah kontrak boleh menyebut <code>(a + b) / 2</code>, sedangkan badannya tidak boleh?</question>
+<wrong>Kontrak dijalankan dengan jenis yang lebih besar.</wrong>
+<right>Kontrak menggunakan nombor asli, yang tiada had.</right>
+<wrong>Kontrak mengabaikan limpahan, jadi ia mungkin salah di situ.</wrong>
+<why>Dalam kontrak, <code>a + b</code> ialah hasil tambah sebenar. Ia tidak pernah dikira oleh program.</why>
+</quiz>

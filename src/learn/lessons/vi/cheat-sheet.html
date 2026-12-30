@@ -1,0 +1,86 @@
+<p class="goal">tra nhanh bất kỳ mảnh cú pháp nào chỉ trong vài giây.</p>
+
+<p>Đây là bản rút gọn. Còn có <a href="page:cheatsheet">một bảng tra cứu đầy đủ hơn</a> trên một trang riêng, nơi bạn có thể tìm kiếm, in và tải xuống.</p>
+
+<h2>Các mệnh đề và nhãn</h2>
+
+<table>
+<tr><th>Cách viết</th><th>Ý nghĩa</th></tr>
+<tr><td><code>requires { P }</code></td><td>Bên gọi phải chứng minh <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> đúng nếu hàm trả về</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>Tương tự, có đặt tên</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Không panic</td></tr>
+<tr><td><code>#[total]</code></td><td>Không panic, và kết thúc</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Được in ấn, thực hiện mọi đầu vào/đầu ra và thoát chương trình</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Chỉ có thể panic nếu <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Chắc chắn kết thúc nếu <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Mọi hàm trong crate đều là toàn phần</td></tr>
+<tr><td><code>#[partial]</code></td><td>Trừ hàm này</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Chứng minh <code>P</code> tại đây, rồi dùng nó về sau</td></tr>
+<tr><td><code>ghost name: { P }</code> trong một struct</td><td>Một bất biến của kiểu dữ liệu</td></tr>
+</table>
+
+<h2>Các tên dùng trong hợp đồng</h2>
+
+<table>
+<tr><th>Cách viết</th><th>Ý nghĩa</th></tr>
+<tr><td><code>result</code></td><td>Giá trị mà hàm trả về</td></tr>
+<tr><td><code>x.now</code></td><td>Giá trị mà một <code>&amp;</code> trỏ tới</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Giá trị mà một <code>&amp;mut</code> trỏ tới, trước và sau</td></tr>
+<tr><td><code>specs.f</code></td><td>Định nghĩa <code>f</code> của bạn trong <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Hằng số <code>LIMIT</code> của bạn</td></tr>
+<tr><td><code>length xs.now</code></td><td>Độ dài của một danh sách</td></tr>
+<tr><td><code>pos 5</code></td><td>Số nguyên có dấu 5</td></tr>
+</table>
+
+<h2>Các ký hiệu để sao chép</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Một tệp đặc tả</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Tệp chứng minh để bắt đầu</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Một bất biến</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Các lệnh</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Trước khi coi là xong</h2>
+
+<ol>
+<li>Mọi loại kết quả đều có mệnh đề riêng.</li>
+<li>Mọi thứ có thể thay đổi đều được mô tả.</li>
+<li>Có <code>#[total]</code> nếu hàm phải kết thúc.</li>
+<li>Không có mệnh đề <code>requires</code> nào là bất khả thi.</li>
+<li><code>bazel build</code> kết thúc với mã thoát 0.</li>
+<li>Mã bị làm hỏng khiến quá trình dựng thất bại.</li>
+</ol>

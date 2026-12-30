@@ -1,0 +1,36 @@
+<p class="goal">viết một lời hứa về kết quả của một hàm.</p>
+
+<p>Từ đây trở đi, chúng ta dùng <strong>Rattle thuần</strong>, tức một tệp <code>.rt</code> không có <code>#![dialect(Rust)]</code>.</p>
+
+<p><code>ensures</code> đứng sau phần khai báo đầu hàm và trước thân hàm. Nó nói điều gì là đúng khi hàm trả về.</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Ba quy tắc giải thích phần lớn những gì bạn sẽ gặp:</p>
+
+<ol>
+<li><strong>Nó chỉ nói về những gì xảy ra nếu hàm trả về.</strong> Một hàm chạy mãi mãi giữ trọn mọi lời hứa <code>ensures</code>, vì nó chẳng bao giờ đi tới thời điểm lời hứa có hiệu lực. Để loại trừ trường hợp đó, xem bài <a href="#marks">Panic và vòng lặp vô tận</a>.</li>
+<li><strong>Nó dùng toán học thực thụ.</strong> Trong hợp đồng, <code>n + 10</code> là phép cộng thông thường trên số tự nhiên. Nó không thể tràn số. Chỉ dấu <code>+</code> trong thân hàm mới có thể tràn số.</li>
+<li><strong>Nó không thể gọi các hàm Rattle.</strong> Hợp đồng chỉ được dùng các định nghĩa AnTT, chẳng hạn những định nghĩa trong thư mục <code>specs</code> của bạn.</li>
+</ol>
+
+<p>Quy tắc thứ hai là thứ giúp hợp đồng luôn trung thực. Hợp đồng nói đáp án <em>đáng lẽ phải</em> là gì, trong một thế giới không bị giới hạn. Mã nguồn phải sống chung với các giới hạn mà vẫn đi tới đúng đáp án đó.</p>
+
+<aside class="note">
+<p class="lead">Thân của một hàm là riêng tư</p>
+<p>Khi một hàm khác gọi <code>add_ten</code>, chứng minh của nó chỉ nhìn thấy hợp đồng. Nó không bao giờ nhìn vào bên trong thân hàm. Vì vậy bạn có thể viết lại thân hàm tùy thích, và miễn là hợp đồng vẫn đúng thì không có chứng minh nào khác bị hỏng. Điều đó cũng có nghĩa là bất cứ điều gì bạn quên hứa sẽ là điều mà bên gọi không hề biết.</p>
+</aside>
+
+<quiz>
+<question>Một hàm hoàn toàn không có hợp đồng. Rattle chứng minh điều gì về nó?</question>
+<right>Rằng nó không có hành vi không xác định</right>
+<wrong>Không có gì cả, cho đến khi bạn viết một hợp đồng</wrong>
+<wrong>Rằng nó trả về đúng giá trị</wrong>
+<why>An toàn bộ nhớ luôn được chứng minh. Không có hợp đồng, hàm vẫn có thể panic hoặc không bao giờ trả về, và bên gọi không biết gì về kết quả của nó.</why>
+</quiz>

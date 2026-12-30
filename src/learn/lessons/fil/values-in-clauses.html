@@ -1,0 +1,54 @@
+<p class="goal">maisalin ang mga type ng Rattle sa katumbas ng mga ito sa AnTT.</p>
+
+<p>Hindi nakikita ng kontrata ang mga byte at pointer. Nakikita nito ang matematikal na value sa likod ng mga ito.</p>
+
+<table>
+<tr><th>Sa code</th><th>Sa isang kontrata</th><th>Mag-ingat</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Isang natural na numero, <code>ℕ</code></td><td>Humihinto sa 0 ang <code>-</code>, kaya <code>0</code> ang <code>3 - 5</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Isang buong numero, <code>ℤ</code></td><td>May sarili itong mga tanda: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Hindi ito isang pahayag nang mag-isa. Isulat ang <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Isang listahan</td><td>Isinusulat ang <code>xs.len()</code> bilang <code>length xs</code>. Kung <code>&amp;</code> ang <code>xs</code>, isulat ang <code>length xs.now</code>. Kung <code>&amp;mut</code> ito, isulat ang <code>length xs.old</code> o <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Payak na <code>T</code> lang</td><td>Hindi nakikita ang kahon</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Isang listahan ng mga byte nito</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Isang pares, na may <code>.0</code> at <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Kaunti lang ang mga tool na tumutulong dito. Tingnan ang <a href="#floats-simd">Mga decimal</a>.</td></tr>
+</table>
+
+<h2>Humihinto sa zero ang pagbabawas</h2>
+
+<p>Nadadale ng isang ito ang lahat. Hindi puwedeng maging negatibo ang mga natural na numero, kaya tinutukoy ng AnTT ang <code>3 - 5</code> bilang <code>0</code>. Nagbibigay rin ng <code>0</code> ang paghahati sa zero. Tingnan ang kontratang ito:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Mukhang ayos ito. Pero kung mas malaki ang <code>amount</code> kaysa sa <code>balance</code>, nangangako ito ng <code>0</code>, at makakakuha ng libreng pera ang kliyente. Kung hindi iyon ang gusto mo, sabihin ito, gamit ang <code>requires { amount ≤ balance }</code> o gamit ang resultang puwedeng maging error.</p>
+
+<h2>Hindi isang pahayag ang <code>bool</code></h2>
+
+<p>Isang <strong>pahayag</strong> ang <code>a &lt; 3</code> sa isang kontrata, isang bagay na mapapatunayan. Isang <strong>value</strong> ang <code>true</code> sa code. Para pagdugtungin ang mga ito, gumamit ng paghahambing na nagbibigay ng <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p>Ang <code>ltb</code> ay "mas maliit kaysa" bilang isang function na nagbibigay ng <code>Bool</code>. Ang mga kamag-anak nito ay <code>leb</code> para sa "hindi hihigit sa" at <code>eqb</code> para sa "katumbas ng".</p>
+
+<quiz>
+<question>Sinasabi ng isang kontrata na <code>result ≡ a - b</code>, at tinawag ang function na may <code>a = 2</code> at <code>b = 7</code>. Aling resulta ang ipinapangako nito?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Wala. Isang error ang pagbabawas.</wrong>
+<why>Para sa mga unsigned na numero, mga natural na numero ang ginagamit ng kontrata, kung saan humihinto sa 0 ang pagbabawas.</why>
+
+<question>Paano mo isinusulat ang "may 4 na item ang listahang tinuturo ng <code>items: &amp;[u32]</code>"?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why>Isang reference ang <code>items</code>, kaya kailangan mo ng <code>.now</code> para makuha ang listahan. Walang mga method tulad ng <code>.len()</code> sa isang kontrata.</why>
+</quiz>

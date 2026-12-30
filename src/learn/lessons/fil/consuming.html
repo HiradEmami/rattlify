@@ -1,0 +1,55 @@
+<p class="goal">maubos ang isang linear na value, at malaman kung ano ang ginagawa ng isang destructor.</p>
+
+<p>Paano mo maaalis nang tama ang isang linear na value? Paghiwa-hiwalayin ito. Inuubos ito ng isang pattern na nagpapangalan sa <strong>lahat</strong> ng field nito:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Ang isang <code>main</code> na nagbabalik ng <code>u8</code> ay nagbibigay ng numerong iyon sa operating system bilang exit status nito. Binubuksan ng <code>let Ticket(number) = …</code> ang tiket at kinukuha ang numero. Nawala ang tiket sa maayos na paraan.</p>
+
+<p>Tingnan ang linyang kasunod nito. Ang <code>ring</code> ay isang lalagyan na kayang maglaman ng mga linear na item. Hindi mo lang ito puwedeng kalimutan, dahil baka may mga tiket pa sa loob. Kaya mayroon itong method na nagtatapos dito, at humihingi ang method na iyon ng patunay na wala na itong laman:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Mga destructor</h2>
+
+<p>Puwedeng magkaroon ng code ang isang type na tumatakbo kapag na-drop ang isang value. Tinatawag itong destructor:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Pagkatapos itong tumakbo, ida-drop ng compiler ang bawat field. Kaya ang isang type na may linear na field ay hindi puwedeng magkaroon ng destructor.</p>
+
+<aside class="note">
+<p class="lead">Hindi garantiya laban sa mga leak ang linear</p>
+<p>Kaya pa rin ng ligtas na code na itabi ang isang value kung saan walang tumitingin, tulad ng sa isang <code>static</code>, na isang variable na nabubuhay kasintagal ng program. Nakakahuli ng mga pagkakamali ang mga linear na type. Hindi nila pinapatunayan na bawat tiket ay naisusuko.</p>
+</aside>
+
+<h2>Walang nililinis ang mga panic</h2>
+
+<p>Sa Rust, karaniwang pinapatakbo ng isang panic ang mga destructor habang lumalabas ito. Sa Rattle, tinatapos agad ng isang panic ang proseso sa mismong sandaling iyon, at walang destructor na tumatakbo. Huwag umasa sa isang destructor para sa isang bagay na dapat talagang mangyari.</p>
+
+<quiz>
+<question>Bakit may <code>requires</code> ang <code>destroy_empty</code>?</question>
+<right>Mawawala ang mga item na nasa loob pa, at maaaring linear ang mga ito.</right>
+<wrong>Mas mabilis i-free ang walang lamang listahan, at kailangang mabilis ang method.</wrong>
+<wrong>Kailangan ng <code>requires</code> ng bawat method na tumatanggap ng <code>self</code> by value.</wrong>
+<why>Kailangang ipakita ng tumatawag na wala nang natitira, para walang linear na item na maaaring mawala kasama ng lalagyan.</why>
+</quiz>

@@ -1,0 +1,45 @@
+<p class="goal">додати корисний факт посередині функції.</p>
+
+<p>Іноді кільком цілям потрібен той самий невеликий факт. Запиши його прямо в тілі функції за допомогою <code>prove!</code>. Ось приклад із тестів компілятора:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Це додає ціль з ім’ям <code>prove</code>. Щойно її доведено, усі наступні цілі можуть користуватися нею як <code>known.prove</code>. Тут оператору <code>+</code> потрібно знати, що сума вміщається в <code>u8</code>, і саме це стверджує цей факт:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Ціль <code>prove</code> — це проста арифметика, тож <code>omega</code> справляється з нею. Половина від 255 — це 127, а 127 + 127 дорівнює 254.</li>
+<li>Ціль <code>overflow_add-result</code> («цей плюс не переповнюється») тоді виявляється точно тим самим фактом, який у нас уже є.</li>
+</ul>
+
+<p><code>prove!</code> ніколи не виконується. Він також не є частиною контракту, тому ті, хто викликає функцію, його не бачать. Це примітка для доведення — наче проміжний рядок в обчисленні, на який ти хочеш послатися далі.</p>
+
+<exercise>
+<h2>Вправа: чи правильна ця функція?</h2>
+
+<p>Для <code>average</code> доведено безпеку, і вона ніколи не переповнюється. Обчисли вручну <code>average(3, 5)</code> та <code>average(1, 1)</code>. Що ти помічаєш?</p>
+
+<solution>
+<p><code>average(3, 5)</code> дає <code>1 + 2 = 3</code>, хоча середнє дорівнює 4. <code>average(1, 1)</code> дає <code>0 + 0 = 0</code>, хоча середнє дорівнює 1.</p>
+
+<p>Якщо спочатку ділити, половинки губляться. Доведення проходить, бо у функції немає контракту. Доведено лише те, що вона <em>безпечна</em>. Ти виправиш її в уроці <a href="#average-practice">Практика: правильне середнє</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Хто може скористатися фактом із <code>prove!</code>?</question>
+<right>Наступні цілі в тій самій функції</right>
+<wrong>Кожен, хто викликає цю функцію</wrong>
+<wrong>Кожна функція в тому самому крейті</wrong>
+<why>Щоб повідомити щось тим, хто викликає функцію, запиши це в <code>ensures</code>.</why>
+</quiz>

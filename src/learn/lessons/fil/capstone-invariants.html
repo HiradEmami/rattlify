@@ -1,0 +1,72 @@
+<p class="goal">mahanap ang invariant para sa parehong loop.</p>
+
+<p>Tingnan ang dalawang loop at subukan muna ito nang mag-isa.</p>
+
+<exercise>
+<h2>Pagsasanay: Hanapin ang mga ito sa simpleng salita</h2>
+
+<ol>
+<li>Sa <code>small</code>, ano ang masasabi mo tungkol sa <code>kept</code> habang tumatakbo ang loop?</li>
+<li>Sa <code>find</code>, ano ang alam mo tungkol sa mga posisyon bago ang <code>i</code>?</li>
+<li>Ano ang lumiliit sa <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Para sa una, isipin ang garapon ng mga barya: ang hawak mo na sa ngayon, kasama ang darating pa.</p>
+</hint>
+
+<solution>
+<ol>
+<li>Ang <code>kept</code>, na sinusundan ng mga numerong mas mababa sa limit sa natitira pa, ay ang kumpletong sagot.</li>
+<li>Wala sa kanila ang naglalaman ng key.</li>
+<li>Ang dami ng mga posisyong natitira pa: ang haba bawas <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Ngayon, sa AnTT naman. Ihambing ang bawat linya sa sarili mong mga salita:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(Kumakatawan ang <code>-- the imports above</code> sa mahabang block ng mga import.)</p>
+
+<h2>Suriin ang una nang manwal</h2>
+
+<p>Kunin ang listahang 7, 2, 9, 4 na may limit na 5. Ang kumpletong sagot ay <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Sandali</th><th><code>kept</code></th><th>Mas mababa sa 5 sa natitira</th><th>Pinagdugtong</th></tr>
+<tr><td>Simula</td><td>walang laman</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Pagkatapos ng 7</td><td>walang laman</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Pagkatapos ng 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Pagkatapos ng 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Pagkatapos ng 4</td><td>2, 4</td><td>walang laman</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Hindi kailanman nagbabago ang huling kolum, kaya totoo ang invariant sa bawat ikot. At sa dulo, ang <code>kept</code> ang sagot.</p>
+
+<quiz>
+<question>Bakit walang panukat ang <code>small</code>?</question>
+<right>Isa itong <code>for</code> loop sa isang listahan, at kusa itong nagtatapos.</right>
+<wrong>Hindi ito <code>#[total]</code>, kaya walang nagtatanong kung nagtatapos ito.</wrong>
+<wrong>Nagbabalik ito ng <code>Vec</code>, at laging nagtatapos ang isang function na nagbabalik ng <code>Vec</code>.</wrong>
+<why>Karaniwang hindi kailangan ng panukat ang isang <code>for</code>. Laging kailangan nito ng isang <code>while</code> sa isang total na function.</why>
+</quiz>

@@ -1,0 +1,39 @@
+<p class="goal">mengenali apabila anda meninggalkan bahagian mudah dalam Rattle.</p>
+
+<p>Kadangkala kod memerlukan <strong>penunjuk mentah</strong>, iaitu alamat memori semata-mata. Pengkompil tidak dapat menjejakinya, jadi dalam Rust anda menandakan kod itu sebagai <code>unsafe</code> dan berjanji untuk berhati-hati.</p>
+
+<p>Dalam Rattle, kod <code>unsafe</code> mesti <em>dibuktikan</em> selamat juga. Program kecil ini menulis melalui satu penunjuk dan membaca melalui penunjuk lain:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Buktinya dilakukan <strong>secara manual</strong>, dalam gaya yang dipanggil <em>logik pemisahan (separation logic)</em>. Tanda utamanya ialah <code>∗</code>, yang bermaksud “dan ini ialah cebisan memori yang berasingan”. Bukti itu menelusuri kod langkah demi langkah dan menjejaki cebisan mana milik siapa. Bagi program kecil di atas, ia sudah memerlukan 14 langkah.</p>
+
+<p>Itu jauh lebih banyak kerja daripada segala-galanya dalam kursus ini setakat ini. Buat masa ini, sesetengah kod selamat juga memerlukan bukti manual, seperti menunggu satu bebenang dalam fungsi yang mesti tamat.</p>
+
+<h2>Apa yang perlu dilakukan</h2>
+
+<ul>
+<li>Elakkan penunjuk mentah jika anda mampu. Kedudukan dalam senarai, atau membelah satu hirisan kepada dua, selalunya sudah memadai.</li>
+<li>Jika anda memerlukannya, letakkannya dalam satu crate kecil dengan kontrak yang jelas, dan gunakannya dari tempat lain.</li>
+<li>Apabila anda bersedia, baca <a href="repo:rattle/docs/BY_HAND.md">Bukti secara manual</a>.</li>
+</ul>
+
+<quiz>
+<question>Apakah maksud <code>unsafe</code> dalam program Rattle yang disahkan?</question>
+<wrong>Binaan melangkau bahagian ini, jadi tiada siapa menyemaknya. Anda patut mengujinya dengan teliti.</wrong>
+<wrong>Bahagian ini mungkin ranap, dan bahagian lain program dilindungi daripadanya.</wrong>
+<right>Peraturan biasa pengkompil tidak memadai di sini, jadi ia memerlukan bukti keselamatannya sendiri.</right>
+<why>Dalam Rust, pengkompil mempercayai anda tentang bahagian <code>unsafe</code>. Dalam Rattle, bahagian itu juga memerlukan bukti. Jadi <code>unsafe</code> hanya mengubah cara keselamatan ditunjukkan.</why>
+</quiz>

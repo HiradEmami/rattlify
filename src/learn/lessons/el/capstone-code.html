@@ -1,0 +1,77 @@
+<p class="goal">να γράψεις το πρώτο μισό του crate.</p>
+
+<h2>Η περιγραφή του crate</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>Χρειάζεται την τυπική βιβλιοθήκη, γιατί η <code>small</code> φτιάχνει ένα <code>Vec</code>.</p>
+
+<h2>Ο κώδικας με τα συμβόλαιά του</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Δύο γραμμές στην κορυφή είναι καινούργιες:</p>
+
+<ul>
+<li>Το <code>#![targets(&quot;x86_64-linux&quot;)]</code> λέει ότι αυτό το crate είναι μόνο για 64-bit Linux. Χωρίς αυτό, κάθε απόδειξη πρέπει να δουλεύει και για υπολογιστές όπου ένας <code>usize</code> έχει 32 bits.</li>
+<li>Το <code>ghost { from … use … };</code> εισάγει ένα όνομα για τα συμβόλαια σε αυτό το αρχείο. Η βιβλιοθήκη το λέει <code>get_elem?</code>, και εδώ παίρνει το πιο φιλικό όνομα <code>item_at</code>.</li>
+</ul>
+
+<h2>Η προδιαγραφή</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Πάνω από αυτόν τον ορισμό, το αρχείο χρειάζεται τα imports του. Ο οδηγός έχει ένα μεγάλο μπλοκ που δουλεύει για κάθε αρχείο, και μπορείς να το επικολλήσεις όπως είναι.</p>
+
+<aside class="note">
+<p class="lead">Σύγκρινε τα δύο</p>
+<p>Ο κώδικας φτιάχνει ένα άδειο <code>Vec</code>, περπατάει τη λίστα και κάνει push. Η προδιαγραφή λέει τι <em>είναι</em> το αποτέλεσμα, σε δύο γραμμές. Όποιος θέλει να χρησιμοποιήσει τη <code>small</code> διαβάζει μόνο την προδιαγραφή.</p>
+</aside>
+
+<quiz>
+<question>Γιατί η <code>small</code> υπόσχεται <code>result ≡ specs.below …</code>, και όχι απλώς «κάθε στοιχείο του αποτελέσματος είναι κάτω από το όριο»;</question>
+<wrong>Η πιο αδύναμη δεν μπορεί να γραφτεί στο AnTT.</wrong>
+<wrong>Είναι πιο σύντομη.</wrong>
+<right>Μια κενή λίστα θα ικανοποιούσε την πιο αδύναμη υπόσχεση.</right>
+<why>Να σκέφτεσαι πάντα τον πιο τεμπέλη κώδικα. Με την εξίσωση, τίποτα δεν μπορεί να λείπει, να προστεθεί ή να αλλάξει σειρά.</why>
+</quiz>

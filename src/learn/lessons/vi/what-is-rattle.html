@@ -1,0 +1,46 @@
+<p class="goal">giải thích cho một người bạn biết Rattle khác gì so với một ngôn ngữ thông thường.</p>
+
+<p>Hầu hết các chương trình được kiểm tra bằng cách thử nghiệm. Bạn chọn vài đầu vào, chạy mã và xem kết quả trả về. Nếu mọi phép thử đều đạt, bạn biết mã chạy đúng <em>với những đầu vào đó</em>.</p>
+
+<p>Rattle bổ sung một bước kiểm tra mạnh hơn. Bạn viết ra điều một hàm hứa hẹn, và quá trình dựng chỉ thành công nếu có một <strong>chứng minh</strong> cho thấy lời hứa đó đúng với mọi đầu vào mà hàm chấp nhận. Nếu thiếu chứng minh hoặc chứng minh sai, quá trình dựng sẽ thất bại.</p>
+
+<p>Rattle là một ngôn ngữ lập trình của Anthropic. Nó được công bố vào ngày 17 tháng 12 năm 2026 dưới dạng bản thử nghiệm nghiên cứu. Trông nó và cảm giác viết nó giống Rust, nên nó biên dịch ra chương trình gốc chạy nhanh và không có bộ thu gom rác.</p>
+
+<h2>Hai ngôn ngữ đặt cạnh nhau</h2>
+
+<p>Một dự án Rattle có hai loại văn bản bên trong:</p>
+
+<ul>
+<li><strong>Mã Rattle</strong>, nằm trong các tệp <code>.rt</code>. Đây là phần sẽ chạy. Nếu bạn biết Rust, bạn đã có thể đọc được phần lớn mã này.</li>
+<li><strong>Văn bản AnTT</strong>, nằm trong các tệp <code>.antt</code> và bên trong cặp dấu ngoặc nhọn của một hợp đồng. Đây là phần toán học: mã cần làm gì và vì sao nó làm được như vậy. Phần này được kiểm tra trong quá trình dựng và không bao giờ chạy.</li>
+</ul>
+
+<p>AnTT là một <em>trình hỗ trợ chứng minh</em>, tức một chương trình kiểm tra chứng minh từng bước một. Bạn đọc tên nó như một từ thông thường, và nó đi kèm trong cùng kho mã nguồn với Rattle.</p>
+
+<h2>Từ mã của bạn thành chương trình</h2>
+
+<ol>
+<li>Bạn viết mã kèm theo hợp đồng.</li>
+<li>Trình biên dịch rút ra một danh sách các dữ kiện bắt buộc phải đúng. Mỗi dữ kiện gọi là một <strong>mục tiêu</strong>. Nó tự chứng minh những mục tiêu quen thuộc, chẳng hạn hầu hết các dữ kiện về bộ nhớ.</li>
+<li>Bạn chứng minh phần còn lại. Rất thường xuyên, chỉ một dòng yêu cầu một <strong>chiến thuật</strong> làm thay là đủ. Đó là công cụ tự đi tìm chứng minh.</li>
+<li>AnTT kiểm tra mọi chứng minh. Nếu tất cả đều đúng, bạn nhận được tệp thực thi cho Linux.</li>
+</ol>
+
+<aside class="note">
+<p class="lead">Vì sao lại có người cần điều này?</p>
+<p>Anthropic xây dựng Rattle với suy nghĩ về mã do AI viết. Nếu máy viết ra hàng nghìn dòng mã, chẳng ai muốn đọc hết từng dòng. Với hợp đồng, bạn chỉ cần đọc lời hứa ngắn gọn và để trình kiểm tra chứng minh lo phần mã dài.</p>
+</aside>
+
+<quiz>
+<question>Một hàm vượt qua 1.000 phép thử ngẫu nhiên. Bạn biết được điều gì?</question>
+<right>Nó cho ra đáp án đúng với 1.000 đầu vào đó.</right>
+<wrong>Nó cũng sẽ đúng với mọi đầu vào khác.</wrong>
+<wrong>Nó không có lỗi bộ nhớ, vì 1.000 là con số lớn.</wrong>
+<why>Một phép thử chỉ cho bạn biết về đầu vào mà nó đã dùng. Chứng minh là một lập luận bao quát mọi đầu vào cùng một lúc.</why>
+
+<question>Phần nào của một dự án Rattle không bao giờ chạy?</question>
+<wrong>Thân của một hàm trong tệp <code>.rt</code></wrong>
+<wrong>Hàm <code>main</code></wrong>
+<right>Văn bản bên trong cặp dấu ngoặc nhọn của hợp đồng</right>
+<why>Hợp đồng là văn bản AnTT. Quá trình dựng kiểm tra chúng, và không có phần nào của chúng còn sót lại trong chương trình hoàn chỉnh.</why>
+</quiz>

@@ -1,0 +1,92 @@
+<p class="goal">kiểm thử một hợp đồng bằng cách tưởng tượng ra hàm lười biếng nhất vẫn đáp ứng được nó.</p>
+
+<p>Đây có lẽ là bài học hữu ích nhất trong cả khóa học, kể cả bên ngoài Rattle.</p>
+
+<p>Một chứng minh không thể báo cho bạn biết rằng hợp đồng của bạn quá yếu. Nó chỉ việc vượt qua thôi. Vì vậy trước khi chứng minh bất cứ điều gì, hãy tự hỏi: <strong>đoạn mã lười biếng nhất hoặc tinh quái nhất nào vẫn đáp ứng được hợp đồng này?</strong></p>
+
+<h2>Một ví dụ</h2>
+
+<p><code>find</code> tìm một số trong danh sách và trả về vị trí của nó. Đây là lần thử viết hợp đồng đầu tiên:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>Nói thành lời: "Với mọi <code>i</code>: nếu kết quả là <code>Some i</code>, thì phần tử tại vị trí <code>i</code> là <code>key</code>." (<code>item_at</code> tra cứu một vị trí trong danh sách. Nó trả về <code>Some</code> kèm phần tử, hoặc <code>None</code> nếu vị trí vượt quá cuối danh sách. Vậy <code>≡ Some key</code> nghĩa là "có một phần tử, và nó là <code>key</code>".) Nghe có vẻ ổn. Giờ hãy thử lười biếng:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+{
+    None
+}
+</pre>
+
+<p>Đoạn mã này vượt qua. Nó không bao giờ trả về <code>Some</code>, nên lời hứa về <code>Some</code> không bao giờ bị thử thách. Chúng ta cần một mệnh đề thứ hai cho trường hợp còn lại. Đây là hợp đồng thực sự từ kho mã nguồn:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>"Và nếu kết quả là <code>None</code>, thì không có vị trí nào chứa <code>key</code>." Lúc này phiên bản lười biếng sẽ thất bại.</p>
+
+<h2>Danh sách kiểm tra</h2>
+
+<ol>
+<li>Bạn đã bao quát <strong>mọi trường hợp</strong> của kết quả chưa? <code>Some</code> và <code>None</code>, <code>Ok</code> và <code>Err</code>, <code>true</code> và <code>false</code>.</li>
+<li>Bạn đã nói rõ chuyện gì xảy ra với <strong>mọi thứ có thể thay đổi</strong> chưa?</li>
+<li>Hàm có cần phải kết thúc không? Nếu có thì hãy viết <code>#[total]</code>.</li>
+<li>Mệnh đề <code>requires</code> có khả thi không? Hãy nghĩ tới một đầu vào thực tế thỏa mãn nó.</li>
+<li>Khi mọi thứ đã đạt, hãy <strong>cố tình làm hỏng thân hàm</strong> để nó trả về đáp án sai, rồi dựng lại. Nếu nó vẫn đạt, hợp đồng quá yếu.</li>
+</ol>
+
+<p>Đáp án sai mới là điều đáng nói. Trong <code>if x &lt; y { y } else { x }</code>, bạn có thể đổi <code>&lt;</code> thành <code>&lt;=</code> mà vẫn luôn nhận được số lớn hơn. Một hợp đồng tốt cho phép thay đổi đó vượt qua.</p>
+
+<exercise>
+<h2>Bài tập: Đóng vai lập trình viên lười biếng</h2>
+
+<p>Một hàm cần trả về số lớn nhất trong một danh sách không rỗng. Hợp đồng của nó nói: "mọi phần tử trong danh sách đều không lớn hơn <code>result</code>." Hãy viết một thân hàm lười biếng vẫn đáp ứng hợp đồng đó. Rồi nêu ra điều còn thiếu.</p>
+
+<solution>
+<p>Thân hàm lười biếng chỉ cần trả về giá trị <code>u32</code> lớn nhất hiện có là <code>u32::MAX</code>. Mọi phần tử đều nhỏ hơn hoặc bằng con số đó.</p>
+
+<p>Điều còn thiếu là: "<code>result</code> là một trong các phần tử của danh sách." Bạn cần cả hai nửa. Một nửa ngăn đáp án bị quá nhỏ, nửa kia ngăn đáp án bị bịa ra.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Bài tập: Ngay tại giới hạn</h2>
+
+<p>Một cửa hàng chỉ chấp nhận đơn hàng nếu tổng tiền nhỏ hơn hoặc bằng một mức giới hạn:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Ai đó đổi <code>&lt;=</code> thành <code>&lt;</code>. Nó có còn vượt qua không? Đơn hàng nào làm lộ ra sai sót này? Và hợp đồng đang thiếu điều gì?</p>
+
+<solution>
+<p>Nó vẫn vượt qua. Một tổng tiền nhỏ hơn giới hạn thì cũng nhỏ hơn hoặc bằng giới hạn, nên lời hứa vẫn được giữ trọn.</p>
+
+<p>Sai sót lộ ra khi một đơn hàng rơi đúng vào giới hạn, chẳng hạn tổng tiền là 100 với giới hạn là 100. Cửa hàng đáng lẽ phải chấp nhận nó, nhưng giờ lại từ chối.</p>
+
+<p>Điều còn thiếu là chiều ngược lại: <code>(total ≤ limit) → (result ≡ true)</code>. Nói thành lời: "Nếu vừa mức giới hạn, hãy chấp nhận nó." Thiếu mệnh đề đó, ngay cả một cửa hàng từ chối mọi đơn hàng cũng giữ đúng lời hứa.</p>
+
+<p>Chính thay đổi này đã được thử nghiệm trong <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">một thí nghiệm thực tế với Rattle</a>. Các phép thử đã phát hiện ra nó. Chứng minh thì vượt qua, vì hợp đồng đã không nói khi nào đơn hàng bắt buộc phải được chấp nhận.</p>
+</solution>
+
+<p>Bạn muốn thực hành thêm không? Trong <a href="page:puzzles">Đánh bại trợ lý lười biếng</a>, tám câu đố ngắn, bạn chọn các lời hứa còn một trợ lý cực kỳ lười biếng sẽ giữ đúng chúng.</p>
+</exercise>
+
+<quiz>
+<question>Một hàm sắp xếp hứa "kết quả đã được sắp xếp" và "kết quả dài bằng đầu vào". Thân hàm lười biếng nhất vẫn vượt qua là gì?</question>
+<wrong>Trả về một danh sách rỗng, bất kể đầu vào là gì</wrong>
+<right>Trả về một danh sách toàn số 0 có độ dài bằng đầu vào</right>
+<wrong>Không có thân hàm nào như vậy, vì hợp đồng đã đầy đủ</wrong>
+<why>Một danh sách toàn số 0 là đã được sắp xếp và có đúng độ dài. Hợp đồng còn phải nói rằng kết quả chứa đúng những phần tử đó theo một thứ tự khác.</why>
+</quiz>

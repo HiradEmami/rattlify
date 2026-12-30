@@ -1,0 +1,43 @@
+<p class="goal">kể tên những phần của Rattle không được chứng minh.</p>
+
+<p>Một chứng minh chỉ đáng tin ngang bằng với thứ kiểm tra nó. Vì vậy mọi hệ thống như thế này đều có một <strong>nền tảng tin cậy (trusted base)</strong>: những phần mà một lỗi ở đó có thể làm một phát biểu sai lọt qua.</p>
+
+<table>
+<tr><th>Thành phần</th><th>Nhiệm vụ</th><th>Được chứng minh?</th></tr>
+<tr><td>Các hợp đồng và đặc tả của bạn</td><td>Nói “đúng” nghĩa là gì</td><td>Không. <strong>Đó là việc của bạn.</strong></td></tr>
+<tr><td>Phần đầu (front end)</td><td>Đọc mã nguồn của bạn và chuyển thành mã đơn giản hơn gọi là MIR</td><td>Không. Nó được tin tưởng, và có những lỗi đã biết.</td></tr>
+<tr><td>Bộ sinh chứng minh, và bộ kiểm tra mượn (kiểm tra quy tắc cho <code>&amp;</code> và <code>&amp;mut</code>)</td><td>Tạo ra các chứng minh</td><td>Không, nhưng chúng không cần được tin tưởng. AnTT sẽ kiểm tra thứ chúng tạo ra.</td></tr>
+<tr><td>AnTT</td><td>Kiểm tra mọi chứng minh</td><td>Không. Nó được tin tưởng.</td></tr>
+<tr><td>Phần cuối (backend)</td><td>Chuyển MIR thành mã máy</td><td>Mã nguồn của nó đã được chứng minh. Nhưng trình biên dịch bạn chạy — tệp <code>rattle</code> — lại được dựng mà không kiểm tra chứng minh. Nên tệp đó được tin tưởng.</td></tr>
+<tr><td>Bazel và đoạn mã khởi chạy AnTT</td><td>Chạy từng bước và hành động dựa trên kết quả</td><td>Không. Chúng được tin tưởng.</td></tr>
+<tr><td>Các mô hình bộ xử lý và Linux</td><td>Mô tả mỗi lệnh máy và yêu cầu hệ thống làm gì</td><td>Không. Chúng được kiểm thử.</td></tr>
+</table>
+
+<h2>Dòng quan trọng nhất trong bảng đó</h2>
+
+<p>Các chứng minh nói về <strong>MIR</strong>, chứ không phải văn bản bạn gõ vào. Nếu phần đầu hiểu nhầm mã nguồn của bạn, thì Rattle sẽ chứng minh về một chương trình hơi khác đi. Chính các tác giả cũng nói thẳng rằng nó “âm thầm biên dịch sai một số chương trình”.</p>
+
+<h2>Điều này có làm mọi thứ trở nên vô nghĩa không?</h2>
+
+<p>Không. Hãy so sánh với tình huống thông thường, nơi bạn phải tin vào trình biên dịch, các thư viện, bộ xử lý <em>và toàn bộ mã của chính mình</em>. Ở đây, phần thân các hàm của bạn rời khỏi danh sách đó, chỉ còn lại các hợp đồng và đặc tả của bạn ở lại. Toàn bộ phần còn lại được dùng chung bởi mọi người dùng Rattle, nên một lỗi ở đó có nhiều khả năng bị phát hiện hơn.</p>
+
+<p>Nhưng điều đó đúng là có nghĩa rằng “được xác minh” không bao giờ đồng nghĩa với “chắc chắn tuyệt đối”. Vì vậy:</p>
+
+<ul>
+<li><strong>Hãy chạy chương trình của bạn.</strong> Một chương trình vừa chạy đã hết ngăn xếp vẫn thỏa mãn mọi hợp đồng.</li>
+<li><strong>Vẫn phải kiểm thử nó.</strong> Các phép thử kiểm tra những điều mà chứng minh giả định.</li>
+</ul>
+
+<quiz>
+<question>Bộ kiểm tra mượn trong Rattle có lỗi và tạo ra một chứng minh sai. Điều gì xảy ra?</question>
+<wrong>Chương trình sai được chấp nhận và không ai nhận ra.</wrong>
+<wrong>Chương trình dựng được, nhưng sập khi chạy.</wrong>
+<right>AnTT từ chối chứng minh đó, và quá trình dựng thất bại.</right>
+<why>Những phần chỉ <em>tạo ra</em> chứng minh không cần phải được tin tưởng, vì có một bộ phận khác kiểm tra lại công việc của chúng.</why>
+
+<question>Bạn muốn biết mình có thể tin cậy vào một chương trình được xác minh hay không. Bạn phải đọc gì?</question>
+<right>Các hợp đồng và đặc tả của nó, cùng những gì chúng nhập vào</right>
+<wrong>Toàn bộ các chứng minh của nó, từ đầu đến cuối</wrong>
+<wrong>Không cần đọc gì cả, vì quá trình dựng đã kiểm tra hết rồi</wrong>
+<why>Bộ kiểm tra đã đọc các chứng minh. Chỉ có con người mới biết liệu hợp đồng có đang yêu cầu đúng thứ cần thiết hay không.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">nhận ra ai đang sở hữu một giá trị, và khi nào cần dùng <code>&amp;</code> hay <code>&amp;mut</code>.</p>
+
+<p>Đây là một ý tưởng trong Rust mà hầu hết các ngôn ngữ khác không có. Rattle cũng dùng nó.</p>
+
+<p><strong>Mỗi giá trị đều có một chủ sở hữu duy nhất.</strong> Khi bạn truyền một giá trị như <code>String</code> hay một danh sách vào một hàm, bạn đã trao nó đi và không thể dùng nó nữa. Những giá trị nhỏ như các con số là ngoại lệ. Chúng được sao chép, nên bạn vẫn dùng tiếp bản của mình được.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust từ chối chương trình này. <code>shout(name)</code> đã trao chuỗi đi, nên dòng cuối cùng không còn gì để in.</p>
+
+<h2>Thay vào đó hãy cho mượn</h2>
+
+<p>Phần lớn thời gian bạn chỉ muốn cho mượn một giá trị. Việc đó gọi là <strong>mượn</strong>, và có hai loại:</p>
+
+<ul>
+<li><code>&amp;</code> cho phép ai đó <strong>xem</strong>. Bạn có thể cho nhiều người cùng xem một lúc.</li>
+<li><code>&amp;mut</code> cho phép ai đó <strong>thay đổi</strong> nó. Chỉ một người tại một thời điểm, và trong lúc đó không ai khác được phép xem.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>Hãy nghĩ đến một tài liệu giấy. Nhiều người có thể đọc nó cùng lúc. Nhưng nếu có ai đang sửa nó, bạn muốn chỉ mình họ cầm nó mà thôi.</p>
+
+<h2>Vì sao điều này giúp ích cho chứng minh</h2>
+
+<p>Trong khi bạn đang giữ một <code>&amp;mut</code>, không ai khác có thể thay đổi giá trị đó. Vì vậy khi Rattle chứng minh điều gì đó về hàm của bạn, nó không phải lo về phần còn lại của chương trình. Đó là lý do hầu hết các dữ kiện về bộ nhớ có thể được chứng minh mà không cần bạn giúp.</p>
+
+<quiz>
+<question>Một hàm cần sắp xếp một danh sách tại chỗ. Nó nên nhận danh sách như thế nào?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>, và không trả về gì</wrong>
+<why>Sắp xếp làm thay đổi danh sách, nên hàm cần một <code>&amp;mut</code>. Với <code>&amp;</code> nó chỉ có thể xem. Nếu nó nhận luôn danh sách mà không trả về gì, bên gọi sẽ mất luôn danh sách đó.</why>
+</quiz>

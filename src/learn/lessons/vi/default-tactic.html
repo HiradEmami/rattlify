@@ -1,0 +1,36 @@
+<p class="goal">đặt một chiến thuật mặc định để các mục tiêu dễ không cần viết chứng minh.</p>
+
+<p>Bạn hẳn không muốn viết một chứng minh như bài trước cho mọi hàm. Một dòng duy nhất này trong <code>proofs/Lib.antt</code> yêu cầu một chiến thuật tự thử giải mọi mục tiêu mà bạn chưa trả lời:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Với nhiều crate, <strong>đó là toàn bộ tệp chứng minh.</strong> Hãy đặt nó vào mọi crate mới.</p>
+
+<h2>Dạy cho nó thêm kiến thức</h2>
+
+<p><code>auto</code> biết về số nguyên, độ dài danh sách và các bit. Nó không biết mọi dữ kiện. Khi nó cần thêm một dữ kiện khác, hãy bỏ dòng trên đi và viết một bộ quy tắc của riêng bạn thay vào đó:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Bộ này có thêm <code>append-nil</code>, "một danh sách nối với danh sách rỗng là chính danh sách đó", và <code>append_assoc</code>, "khi nối ba danh sách, nối hai danh sách nào trước cũng không quan trọng". Mọi cái tên trong bộ đều phải được nhập trước, kể cả <code>auto</code>. Bạn có thể xem trọn vẹn một tệp như thế ở <a href="#capstone-proof">dự án cuối khóa</a>, nơi bạn sẽ cần đúng hai bổ đề này.</p>
+
+<p>Cũng có những bộ lớn hơn làm sẵn. Chẳng hạn, <code>with_elements</code> hỗ trợ các vị trí trong danh sách, còn <code>with_powers</code> hỗ trợ các phép dịch bit như <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Những gì nó không thể làm</h2>
+
+<ul>
+<li>Nó không thể <strong>sáng tạo</strong> bất cứ thứ gì. Vòng lặp cần một dữ kiện từ bạn, đó là chủ đề của <a href="#why-invariants">phần 8</a>.</li>
+<li>Nó không làm <strong>quy nạp</strong>, tức lập luận dành cho danh sách có độ dài bất kỳ. Bạn tự viết các chứng minh ngắn đó, như bạn sẽ thấy ở <a href="#induction">phần 8</a>. Một dữ kiện nhỏ đã được chứng minh để giúp chứng minh các dữ kiện khác được gọi là một <strong>bổ đề</strong>.</li>
+</ul>
+
+<quiz>
+<question>Crate của bạn đã có chiến thuật mặc định, và vẫn còn một mục tiêu mở. Bước đầu tiên tốt nhất là gì?</question>
+<wrong>Bỏ chiến thuật mặc định đi và tự viết tất cả chứng minh bằng tay để xem cái nào khó.</wrong>
+<right>Đọc mục tiêu đó và tự hỏi nó có suy ra được từ các dữ kiện in kèm hay không.</right>
+<wrong>Cho chiến thuật thêm thời gian, vì cuối cùng nó cũng sẽ tìm ra.</wrong>
+<why>Những mục tiêu đã đóng sẽ giữ nguyên là đã đóng. Hãy tập trung vào mục tiêu còn lại. Thường là thiếu một dữ kiện, hoặc mã thực sự có lỗi.</why>
+</quiz>

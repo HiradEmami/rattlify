@@ -1,0 +1,65 @@
+<p class="goal">mahanap ang sanhi ng isang error mula sa mga unang linya nito.</p>
+
+<p>Marami kang makikitang error. Lahat ay nakakaranas nito. Ang magandang balita ay madaling intindihin ang mga error ng Rattle kapag alam mo na ang hugis nila.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Basahin ito sa ganitong pagkakasunod-sunod:</p>
+
+<ol>
+<li>Sinasabi ng <strong>unang linya</strong> kung ano ang mali.</li>
+<li>Sinasabi ng <strong>arrow</strong> kung saan: file, linya, kolum.</li>
+<li>Ipinapakita ng <strong>note</strong> ang isa pang lugar na mahalaga. Nagpapahiram ang function na ito ng sarili nitong variable, na nawawala kapag nagtapos ang function.</li>
+</ol>
+
+<h2>Dalawang error na nakakasalubong ng mga baguhan</h2>
+
+<p>Nagmumula ang isang ito sa pagsusulat ng kontrata sa loob ng isang <code>.rs</code> file:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>At ang isang ito naman mula sa pagdugtong-dugtong ng mga paghahambing, tulad sa matematika:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Pareho nilang sinasabi kung ano ang gagawin, o halos ganoon na nga. <strong>Laging basahin ang unang pangungusap hanggang dulo</strong> bago ka magbago ng kahit ano.</p>
+
+<h2>Mga error mula sa panig ng patunay</h2>
+
+<p>Nagmumula sa AnTT ang mga error sa mga kontrata at patunay, at iba ang itsura nila. Ilang pahiwatig:</p>
+
+<ul>
+<li>Ayusin muna ang isang <strong><code>Parse</code></strong> error. Itinatago nito ang lahat ng iba pang error sa file na iyon.</li>
+<li>Ang ibig sabihin ng <strong><code>Scope</code></strong> ay hindi kilala ang isang pangalan. Sa halos lahat ng pagkakataon, may kulang na import.</li>
+<li>Ang ibig sabihin ng <strong><code>unsolved ?k</code></strong> ay hindi nahulaan ng AnTT ang isang bagay. Isulat ito nang buo.</li>
+</ul>
+
+<quiz>
+<question>May isang <code>Parse</code> error sa file mo at inaasahan mong may iba pa. Ano ang gagawin mo?</question>
+<wrong>Ayusin muna ang iba, dahil mas mahalaga ang mga iyon.</wrong>
+<right>Ayusin ang <code>Parse</code> error at i-build ulit.</right>
+<wrong>Burahin ang file.</wrong>
+<why>Hindi makapagbasa ang AnTT lampas doon, kaya lilitaw lang ang iba pang error pagkatapos nito.</why>
+</quiz>

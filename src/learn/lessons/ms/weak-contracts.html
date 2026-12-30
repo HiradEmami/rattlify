@@ -1,0 +1,92 @@
+<p class="goal">menguji kontrak dengan membayangkan fungsi paling malas yang masih menepatinya.</p>
+
+<p>Ini mungkin pelajaran paling berguna dalam kursus ini, termasuk di luar Rattle.</p>
+
+<p>Bukti tidak dapat memberitahu anda bahawa kontrak anda terlalu lemah. Ia sekadar lulus. Jadi sebelum anda membuktikan apa-apa, tanyalah: <strong>apakah kod paling malas atau paling licik yang masih menepati kontrak ini?</strong></p>
+
+<h2>Satu contoh</h2>
+
+<p><code>find</code> mencari satu nombor dalam senarai dan memulangkan kedudukannya. Ini percubaan pertama untuk kontraknya:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>Dalam kata-kata: “Bagi setiap <code>i</code>: jika hasilnya ialah <code>Some i</code>, maka item pada <code>i</code> ialah <code>key</code>.” (<code>item_at</code> mencari kedudukan dalam senarai. Ia memberikan <code>Some</code> item, atau <code>None</code> jika kedudukan itu melepasi penghujung senarai. Jadi <code>≡ Some key</code> bermakna “ada satu item, dan ia ialah <code>key</code>”.) Bunyinya betul. Sekarang jadi malas:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+{
+    None
+}
+</pre>
+
+<p>Ini lulus. Ia tidak pernah memulangkan <code>Some</code>, jadi janji tentang <code>Some</code> tidak pernah diuji. Kita perlukan klausa kedua untuk kes yang satu lagi. Ini ialah kontrak sebenar daripada repositori:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>“Dan jika hasilnya ialah <code>None</code>, maka tiada kedudukan yang menyimpan <code>key</code>.” Kini versi yang malas itu gagal.</p>
+
+<h2>Senarai semak</h2>
+
+<ol>
+<li>Adakah anda merangkumi <strong>setiap kes</strong> bagi hasil? <code>Some</code> dan <code>None</code>, <code>Ok</code> dan <code>Err</code>, <code>true</code> dan <code>false</code>.</li>
+<li>Adakah anda menyatakan apa yang berlaku pada <strong>semua yang boleh berubah</strong>?</li>
+<li>Adakah ia perlu tamat? Jika ya, tulis <code>#[total]</code>.</li>
+<li>Adakah <code>requires</code> itu munasabah? Fikirkan satu input sebenar yang memenuhinya.</li>
+<li>Apabila semuanya lulus, <strong>rosakkan badan fungsi dengan sengaja</strong>, supaya ia memberi jawapan yang salah, dan bina semula. Jika ia masih lulus, kontrak itu terlalu lemah.</li>
+</ol>
+
+<p>Jawapan yang salah itu penting. Dalam <code>if x &lt; y { y } else { x }</code>, anda boleh menulis <code>&lt;=</code> menggantikan <code>&lt;</code>, dan anda masih mendapat nombor yang lebih besar setiap kali. Kontrak yang baik membenarkan perubahan itu lulus.</p>
+
+<exercise>
+<h2>Latihan: Jadilah pengatur cara yang malas</h2>
+
+<p>Satu fungsi sepatutnya memulangkan nombor terbesar dalam senarai yang tidak kosong. Kontraknya menyatakan: “setiap item dalam senarai adalah paling banyak <code>result</code>.” Tulis badan malas yang menepatinya. Kemudian nyatakan apa yang tertinggal.</p>
+
+<solution>
+<p>Badan malas itu memulangkan nilai <code>u32</code> terbesar yang wujud, iaitu <code>u32::MAX</code>. Setiap item adalah paling banyak sebesar itu.</p>
+
+<p>Apa yang tertinggal ialah: “<code>result</code> ialah salah satu item dalam senarai itu.” Anda perlukan kedua-dua bahagian. Satu menghalang jawapan daripada menjadi terlalu kecil, dan satu lagi menghalangnya daripada direka-reka.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Latihan: Tepat pada had</h2>
+
+<p>Sebuah kedai menerima pesanan hanya jika jumlahnya sama dengan atau di bawah had:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Seseorang menukar <code>&lt;=</code> kepada <code>&lt;</code>. Adakah ia masih lulus? Pesanan manakah yang mendedahkan kesilapan itu? Dan apakah yang tertinggal daripada kontrak tersebut?</p>
+
+<solution>
+<p>Ia masih lulus. Jumlah di bawah had juga adalah sama dengan atau di bawah had, jadi janjinya ditepati.</p>
+
+<p>Kesilapan itu terserlah apabila pesanan jatuh tepat pada had, contohnya jumlah 100 dengan had 100. Kedai sepatutnya menerimanya, tetapi kini menolaknya.</p>
+
+<p>Apa yang tertinggal ialah arah sebaliknya: <code>(total ≤ limit) → (result ≡ true)</code>. Dalam kata-kata: “Jika ia muat dalam had, terima ia.” Tanpa itu, kedai yang menolak setiap pesanan pun menepati janjinya.</p>
+
+<p>Perubahan yang sama pernah dicuba dalam <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">satu eksperimen sebenar dengan Rattle</a>. Ujian menyedarinya. Bukti pula lulus, kerana kontrak itu tidak menyatakan bila pesanan mesti diterima.</p>
+</solution>
+
+<p>Mahu lebih banyak latihan? Dalam <a href="page:puzzles">Akali pembantu malas</a>, lapan teka-teki ringkas, anda memilih janji dan seseorang yang sangat malas akan menepatinya.</p>
+</exercise>
+
+<quiz>
+<question>Satu fungsi isihan menjanjikan “hasilnya diisih” dan “hasilnya sama panjang dengan input”. Apakah badan paling malas yang masih lulus?</question>
+<wrong>Pulangkan senarai kosong, tidak kira apa inputnya</wrong>
+<right>Pulangkan senarai sifar yang sama panjang dengan input</right>
+<wrong>Tiada, kerana kontrak itu sudah lengkap</wrong>
+<why>Senarai sifar sudah diisih dan mempunyai panjang yang betul. Kontrak itu juga perlu menyatakan bahawa hasilnya mengandungi item yang sama dalam susunan lain.</why>
+</quiz>

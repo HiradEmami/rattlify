@@ -1,0 +1,49 @@
+<p class="goal">gọi một closure trong Rattle thuần, và hiểu ý nghĩa các ràng buộc của nó.</p>
+
+<h2>Mã tổng quát chỉ cần chứng minh một lần</h2>
+
+<p>Một hàm tổng quát hoạt động cho nhiều kiểu dữ liệu. Rattle chỉ chứng minh nó <strong>một lần</strong>, cho mọi kiểu có đủ các trait phù hợp. Thông thường nó cũng chỉ được biên dịch một lần. Ngược lại, Rust tạo ra một bản sao mới cho từng kiểu.</p>
+
+<p>Hãy nhớ lại bài <a href="#linear-types">Tuyến tính, Drop và Copy</a>: một kiểu tổng quát <code>T</code> có thể là tuyến tính. Nếu hàm của bạn bỏ đi một giá trị kiểu đó, hãy viết <code>T: Drop</code>.</p>
+
+<h2>Closure cũng có hợp đồng</h2>
+
+<p>Closure là một hàm nhỏ mà bạn viết ngay giữa đoạn mã khác. Nó cũng có thể có các mệnh đề:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Do đó nếu một hàm nhận một closure rồi gọi nó, hàm đó phải chứng minh mệnh đề <code>requires</code> của closure ấy — thứ mà nó không biết. Có hai cách giải quyết:</p>
+
+<ul>
+<li>Yêu cầu một closure có thể gọi <strong>lúc nào cũng được</strong>, bằng ràng buộc <code>Unconditional</code>.</li>
+<li>Hoặc đẩy câu hỏi đó lên trên, bằng một mệnh đề <code>requires</code> nói về closure ấy.</li>
+</ul>
+
+<p>Cách thứ nhất đơn giản hơn. Ví dụ này lấy từ bộ kiểm thử của kho mã nguồn:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> nói rằng nó được gọi không đối số và trả về một <code>u8</code>. <code>Unconditional</code> có nghĩa là nó không đòi hỏi điều kiện gì. <code>Drop</code> có nghĩa là ta có thể quên nó đi ở cuối hàm.</p>
+
+<aside class="note">
+<p class="lead">Hãy viết vòng lặp khi bạn muốn chứng minh</p>
+<p>Những chuỗi gọi hàm như <code>.iter().map(…).filter(…)</code> rất đẹp khi đọc, nhưng khó chứng minh về chúng. Chúng đúng là có hợp đồng, nhưng chiến thuật mặc định thường không tận dụng được. Với đoạn mã cần hợp đồng chặt, hãy ưu tiên một vòng lặp <code>for</code> đơn giản.</p>
+</aside>
+
+<quiz>
+<question>Ràng buộc <code>Unconditional</code> nói gì về một closure?</question>
+<right>Rằng nó có thể được gọi vào bất kỳ lúc nào, với bất kỳ đầu vào nào đúng kiểu</right>
+<wrong>Rằng nó không bao giờ panic, miễn là <code>requires</code> của chính nó đúng</wrong>
+<wrong>Rằng nó trả về cùng một giá trị mỗi lần được gọi</wrong>
+<why>Nó không có mệnh đề <code>requires</code> nào mà bên gọi phải chứng minh. Nó vẫn có thể panic, trừ khi hợp đồng của nó loại trừ điều đó.</why>
+</quiz>

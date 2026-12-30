@@ -1,0 +1,64 @@
+<p class="goal">mengesan kontrak yang menyatakan kurang daripada yang disangka.</p>
+
+<p>Semua contoh ini adalah nyata. Rattle menerima setiap satunya <strong>tanpa sebarang amaran</strong>.</p>
+
+<h2>1. Nama yang memadankan segala-galanya</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Ini dimaksudkan sebagai “hasilnya ialah <code>Some</code> bagi pemalar <code>LIMIT</code>”. Tetapi <code>LIMIT</code> dalam corak ialah pemboleh ubah baharu, jadi sebarang <code>Some</code> akan diterima. Tulis <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Penolakan yang berhenti pada sifar</h2>
+
+<p><code>result ≡ a - b</code> menjanjikan <code>0</code> apabila <code>b</code> lebih besar. Lihat <a href="#values-in-clauses">Rupa nilai Rattle dalam kontrak</a>.</p>
+
+<h2>3. Pembahagian dengan sifar</h2>
+
+<p>Dalam kontrak, <code>n / 0</code> ialah <code>0</code>. Jadi pernyataan tentang purata senarai kosong mungkin “benar” dengan cara yang tidak anda maksudkan.</p>
+
+<h2>4. Dua tanda sempang</h2>
+
+<p><code>--</code> memulakan komen dalam AnTT. Segala-galanya selepasnya pada baris itu lenyap.</p>
+
+<h2>5. Nilai yang tidak dapat dilihat oleh kontrak</h2>
+
+<p>Rust mempunyai beberapa jenis yang kandungannya boleh berubah walaupun anda hanya memegang <code>&amp;</code> biasa. <code>Cell</code> dan <code>RefCell</code> ialah dua daripadanya. <code>Mutex</code>, iaitu kunci di sekeliling sesuatu nilai, ialah satu lagi. Kontrak tidak dapat melihat ke dalam mana-mana jenis ini. Dua daripadanya kelihatan sama, walau apa pun isinya. Jadi <code>result ≡ a</code> tidak membuktikan apa-apa tentang kandungannya. (<code>Box&lt;T&gt;</code> tidak mengapa. Kontrak melihat <code>T</code> di dalamnya.)</p>
+
+<h2>6. Keperluan yang mustahil</h2>
+
+<p>Jika tiada sesiapa dapat memenuhi <code>requires</code>, segala-galanya adalah benar di dalam fungsi itu.</p>
+
+<h2>Cara melindungi diri anda</h2>
+
+<ul>
+<li>Bagi setiap klausa, sebut dengan kuat apakah yang boleh dilakukan oleh kod paling malas. (<a href="#weak-contracts">Anda sudah tahu cara ini.</a>)</li>
+<li>Rosakkan badannya dengan sengaja, dan lihat binaan itu gagal.</li>
+<li>Biarkan orang lain membaca folder <code>specs</code> anda. Ia ringkas, dan memang itulah tujuannya.</li>
+</ul>
+
+<exercise>
+<h2>Latihan: Kesan masalahnya</h2>
+
+<p>Apakah yang salah dengan kontrak ini bagi fungsi yang membahagikan wang antara beberapa orang?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Bagi <code>people = 0</code>, kontrak menyatakan hasilnya ialah <code>0</code>, kerana membahagi dengan sifar memberi 0 dalam AnTT. Seseorang yang memanggilnya tanpa sesiapa untuk berkongsi mendapat 0, seolah-olah semuanya baik, dan wang itu tidak dijelaskan ke mana perginya.</p>
+
+<p>Selain itu, bakinya hilang begitu sahaja: 10 dibahagi kepada 3 orang memberi 3 seorang, dan berbaki 1. Kontrak yang lebih baik mempunyai <code>requires { 0 &lt; people }</code> dan memulangkan bakinya juga.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Antara berikut, yang manakah Rattle berikan amaran kepada anda?</question>
+<wrong>Nama pemalar dalam corak</wrong>
+<wrong>Kontrak yang terlalu lemah</wrong>
+<right>Tiada satu pun daripadanya, kerana ia kekal senyap</right>
+<why>Rattle menerima nama pemalar dalam corak, dan juga kontrak yang terlalu lemah, tanpa sebarang amaran. Sebab itulah senarai semak itu penting.</why>
+</quiz>

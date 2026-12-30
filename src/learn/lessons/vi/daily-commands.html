@@ -1,0 +1,43 @@
+<p class="goal">chọn đúng lệnh cho từng công việc.</p>
+
+<p>Một lần dựng đầy đủ sẽ chứng minh lại toàn bộ crate sau mỗi lần chỉnh sửa. Việc đó quá chậm trong lúc bạn đang làm việc, nên có những lệnh nhẹ hơn.</p>
+
+<p>Trong bảng dưới đây, <code>PACKAGE</code> là thư mục chứa crate, còn <code>NAME</code> là tên trong tệp Bazel của nó. Vậy với crate ở bài trước, lệnh đầu tiên là <code>bazel run //hello:hello.dev</code>. Hãy chạy lệnh này trong thư mục có tệp <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>Lệnh</th><th>Nó làm gì</th><th>Nó hứa điều gì</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Chỉ kiểm tra lại những gì bạn vừa sửa và hiển thị các mục tiêu mở</td><td>Không có kết luận cuối cùng</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>Tương tự, nhưng chỉ cho các hàm có tên bắt đầu bằng <code>PREFIX</code></td><td>Không có kết luận cuối cùng</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Chứng minh mọi thứ</td><td><strong>Kết luận thực sự</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Kiểm tra các hàm <code>#[test]</code> của bạn</td><td>Không có kết luận cuối cùng</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Bỏ qua mọi chứng minh và chạy mà không cần Bazel</td><td>Không hứa điều gì cả</td></tr>
+</table>
+
+<p>Một nhịp làm việc tốt trông như sau:</p>
+
+<ol>
+<li>Sửa mã, rồi chạy <code>.dev</code>. Lặp lại cho đến khi không còn mục tiêu mở nào.</li>
+<li>Chạy <code>bazel build</code>. Chỉ đến lúc này chương trình mới thực sự được chứng minh.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Bản dựng chưa chứng minh thực sự không an toàn</p>
+<p>Trong Rust thông thường, mã an toàn vẫn an toàn ở mọi bản dựng. Rattle thì khác. Rattle thuần <em>không</em> kiểm tra tràn số hay chỉ mục sai khi chạy, vì chứng minh vốn có nhiệm vụ loại trừ chúng. Vì vậy nếu bạn bỏ qua chứng minh, ngay cả mã không hề có <code>unsafe</code> cũng có thể làm hỏng bộ nhớ.</p>
+</aside>
+
+<h2>Các thiết lập trong tệp Bazel</h2>
+
+<table>
+<tr><th>Bạn viết</th><th>Bạn nhận được</th></tr>
+<tr><td><code>o3 = True</code></td><td>Một chương trình đã được tối ưu hóa</td></tr>
+<tr><td><code>proved = False</code></td><td>Không chứng minh crate này và các crate nó dùng. Một crate được xác minh không thể phụ thuộc vào nó.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Quyền sử dụng các tiên đề mà bạn liệt kê. <a href="#axioms-and-ffi">Sẽ nói rõ hơn ở phần sau</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> không hiển thị mục tiêu mở nào. Bạn đã xong chưa?</question>
+<wrong>Rồi, crate đã được xác minh.</wrong>
+<right>Chưa, hãy chạy <code>bazel build</code> để có kết luận thực sự.</right>
+<wrong>Chưa, bạn phải chạy chương trình với <code>--unproved</code> trước đã.</wrong>
+<why><code>.dev</code> dùng để làm việc nhanh. Bản thân nó cũng nói rằng nó không đưa ra phán quyết cuối cùng. Lần dựng bình thường mới kiểm tra mọi thứ.</why>
+</quiz>

@@ -1,0 +1,75 @@
+<p class="goal">tạo một định nghĩa trong <code>specs/</code> và dùng nó trong một hợp đồng.</p>
+
+<p>Quay lại với <code>max</code>. Đây là đặc tả của nó một lần nữa, kèm các dòng nhập mà trước đó ta đã bỏ qua:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Phần nhập</h2>
+
+<p>Một tệp <code>.antt</code> bắt đầu từ con số không. <strong>Ngay cả <code>ℕ</code> cũng phải được nhập vào.</strong> Dòng <code>from A use b, c</code> lấy <code>b</code> và <code>c</code> từ thư viện <code>A</code>.</p>
+
+<p>Hợp đồng trong một tệp <code>.rt</code> thì khác. Nó tự có sẵn các tên thông dụng nhất như <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> và <code>cond</code>. Các tên khác, chẳng hạn <code>item_at</code>, cần một dòng <code>ghost { from … use … };</code> ở đầu tệp <code>.rt</code>. Bạn sẽ gặp một dòng như thế ở <a href="#capstone-code">dự án cuối khóa</a>.</p>
+
+<p>Quên nhập là lỗi phổ biến nhất, còn nhập dư thì chẳng hại gì. Vì thế nhiều người giữ sẵn một khối nhập lớn rồi dán vào mọi tệp. Kho mã nguồn có <a href="repo:skills/rattle/SKILL.md">một khối như vậy</a>.</p>
+
+<p>Toán tử cũng được nhập bằng tên của chúng. Ở đó, <code>◌</code> đánh dấu vị trí đặt đầu vào, nên dấu cộng là <code>◌+◌</code>.</p>
+
+<h2>Chọn nhánh với cond</h2>
+
+<p><code>cond test a b</code> trả về <code>a</code> nếu phép thử đúng, và <code>b</code> nếu sai. Đó là câu lệnh "if" của AnTT. Hãy chú ý thứ tự: <strong>điều kiện, nhánh đúng, nhánh sai</strong>.</p>
+
+<h2>Hai từ abbrev và pub</h2>
+
+<ul>
+<li><code>pub</code> làm cho cái tên hiển thị bên ngoài tệp. Không có nó, hợp đồng của bạn không dùng được.</li>
+<li><code>abbrev</code> cho phép chứng minh nhìn vào bên trong định nghĩa. Không có nó, <code>larger</code> sẽ là một chiếc hộp đóng kín: chứng minh chỉ biết nó tồn tại chứ không biết gì thêm.</li>
+</ul>
+
+<p>Với các đặc tả mà hợp đồng sử dụng, hãy bắt đầu bằng <code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>Bài tập: Viết hàm ngược lại</h2>
+
+<p>Hãy viết đặc tả <code>smaller</code>, cùng hợp đồng và thân hàm cho một hàm <code>min</code> trả về số nhỏ hơn trong hai số <code>u8</code>.</p>
+
+<hint>
+<p>Sao chép <code>larger</code> rồi nghĩ xem bạn muốn trả về số nào khi <code>x</code> nhỏ hơn <code>y</code>.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>Bạn sẽ chứng minh hàm này ở <a href="#prove-min">phần 6</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Chứng minh cho hàm của bạn bị kẹt, và mục tiêu mở vẫn ghi <code>specs.larger x y</code>. Định nghĩa của bạn bắt đầu bằng <code>pub larger : …</code>. Cách sửa nhiều khả năng nhất là gì?</question>
+<right>Viết <code>abbrev pub larger</code> để chứng minh có thể nhìn vào bên trong nó.</right>
+<wrong>Nhập <code>larger</code> theo tên ở đầu tệp chứng minh.</wrong>
+<wrong>Bỏ <code>pub</code> đi để chỉ crate này mới dùng được nó.</wrong>
+<why>Một định nghĩa thông thường bị đóng kín. Với <code>abbrev</code>, các công cụ có thể thay <code>larger x y</code> bằng chính ý nghĩa của nó.</why>
+</quiz>

@@ -1,0 +1,80 @@
+<p class="goal">задати для типу правило, що виконується завжди, і просте значення для контрактів.</p>
+
+<p>Деякі правила належать усьому типу, а не одній функції. «Початок діапазону ніколи не йде після його кінця». «Це число завжди парне». Можна повторювати правило в кожному контракті. Але краще сформулювати його один раз — на самому типі.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Інваріант</h2>
+
+<p><code>ghost even: { … }</code> має вигляд поля, але насправді це <strong>інваріант типу</strong>. <code>ghost</code> означає, що воно існує лише для доведень і не займає пам’яті.</p>
+
+<ul>
+<li><strong>Якщо ти створюєш або змінюєш</strong> <code>Even</code>, тобі потрібно довести, що <code>n</code> парне.</li>
+<li><strong>Якщо ти отримуєш</strong> <code>Even</code>, ти дістаєш факт парності <code>n</code> задарма. Rattle дізнається про нього, коли твій код звертається до поля <code>n</code>. Коду, який не бачить <code>n</code>, потрібна умова <code>ensures</code>, що про це говорить.</li>
+</ul>
+
+<h2>Модель</h2>
+
+<p>Модель каже, що <em>означає</em> значення, і приховує те, як воно зберігається. <code>Value = { ℕ }</code> означає: «у контрактах <code>Even</code> — це просто число». Наступний рядок описує, як отримати це число з полів.</p>
+
+<p>Саме тому контракт <code>new</code> може писати <code>result ≡ 0</code>, хоча насправді результат є структурою.</p>
+
+<p>Для <code>Even</code> це невелика зручність. А для більших типів саме вона робить контракти читабельними. Дерево пошуку може мати модель «множина чисел». Тоді його <code>insert</code> матиме контракт про множини, і нікому ззовні не потрібно знати, що всередині дерево.</p>
+
+<h2>Інваріанти окупаються</h2>
+
+<p>Тут правило задано для одного з варіантів переліку (enum). Поглянь на <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Віднімання потребує доведення, що результат не опуститься нижче нуля. Тут не потрібно ні <code>requires</code>, ні перевірки, бо кожен <code>Span</code> уже має <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Хто має доводити інваріант типу?</question>
+<wrong>Увесь код, який читає значення цього типу</wrong>
+<wrong>Ніхто, бо інваріант — це припущення</wrong>
+<right>Код, який створює або змінює значення цього типу</right>
+<why>Ті, хто читає, отримують цей факт задарма, бо кожен, хто записує, мусив його довести.</why>
+
+<question>Що бачить викликач у коді вище, коли читає контракт зі згадкою <code>Even</code>?</question>
+<right>Натуральне число</right>
+<wrong>Структуру з полем <code>n</code></wrong>
+<wrong>Байти в пам’яті</wrong>
+<why>Саме це визначає модель через <code>Value = { ℕ }</code>.</why>
+</quiz>

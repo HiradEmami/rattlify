@@ -1,0 +1,61 @@
+<p class="goal">να μετατρέψεις μια συνάρτηση που μπορεί να πανικοβληθεί σε μία που επιστρέφει <code>None</code>.</p>
+
+<p>Ώρα να γράψεις κάτι. Μπορείς να το κάνεις στο <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Άσκηση: Ένα σύνολο που δεν πανικοβάλλεται ποτέ</h2>
+
+<p>Αυτή η συνάρτηση προσθέτει ποσά σε σεντ. Με μεγάλα ποσά πανικοβάλλεται στη διάλεκτο Rust, γιατί το άθροισμα δεν χωράει σε έναν <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Άλλαξέ τη ώστε να επιστρέφει <code>Option&lt;u32&gt;</code>: το σύνολο αν χωράει, και <code>None</code> αν δεν χωράει.</p>
+
+<hint>
+<p>Οι ακέραιοι στη Rust έχουν μια μέθοδο <code>checked_add</code>. Το <code>a.checked_add(b)</code> δίνει <code>Some(a + b)</code> αν χωράει το άθροισμα, και <code>None</code> αν όχι. Και το <code>?</code> λειτουργεί και σε <code>Option</code>.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>Η κεφαλίδα τώρα λέει την αλήθεια: μπορεί να μην υπάρχει σύνολο. Αλλά ακόμα δεν λέει <em>ποιος</em> είναι ο αριθμός. Μια εκδοχή που επιστρέφει πάντα <code>None</code> έχει την ίδια κεφαλίδα. Το να πεις τι σημαίνει το αποτέλεσμα είναι δουλειά ενός συμβολαίου.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Τι υπόσχεται η κεφαλίδα <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code>;</question>
+<wrong>Ότι το αποτέλεσμα είναι το άθροισμα των ποσών</wrong>
+<wrong>Ότι επιστρέφει <code>None</code> μόνο όταν το άθροισμα είναι πολύ μεγάλο</wrong>
+<right>Μόνο τα είδη των τιμών που μπαίνουν και βγαίνουν</right>
+<why>Ένας τύπος λέει τι <em>είδους</em> τιμή παίρνεις. Ένα συμβόλαιο λέει <em>ποια</em> τιμή.</why>
+</quiz>

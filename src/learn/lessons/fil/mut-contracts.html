@@ -1,0 +1,52 @@
+<p class="goal">makasulat ng kontrata para sa isang method na may <code>&amp;mut self</code>.</p>
+
+<p>Karamihan sa mga totoong type ay may mga method na nagbabago sa kanila. Sumusunod sa isang pattern ang mga kontrata para sa mga ito, at nakita mo na ang pinakamagandang halimbawa nito:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>At ito ang kabilang direksyon, mula sa isang stack sa mga test ng repository (ang ganitong uri ng stack ay isang listahan kung saan sa dulo ka lang nagdaragdag at kumukuha ng mga item). Kinukuha ng <code>pop</code> ang huling item:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Basahin nang dalawang beses ang huling linya. Hindi nito sinasabi kung paano ikokompyut ang bagong listahan. Sinasabi nito na ang <strong>lumang</strong> listahan ay ang bago na may resulta sa dulo. Ibinibigay sa iyo ng nag-iisang equation na iyon pareho ang bagong listahan at ang resulta.</p>
+
+<h2>Puwede mong baligtarin ang mga equation</h2>
+
+<p>Ang isang kontrata ay isang pahayag at hindi isang recipe. Piliin ang anyong pinakamadaling basahin. Kung mahirap sabihin kung ano <em>ang</em> resulta, sabihin kung paano <em>magkatugma</em> ang resulta at ang input.</p>
+
+<p>Ganyan ang paghahati (division). Sa halip na ipaliwanag kung paano maghati, puwede mong sabihin: ang quotient na minultiply sa divisor, dagdag ang remainder, ay ang numerong pinagsimulan mo, at mas maliit ang remainder kaysa sa divisor.</p>
+
+<exercise>
+<h2>Pagsasanay: Kumuha mula sa unahan</h2>
+
+<p>Magsulat ng kontrata para sa <code>take_first</code>, na nag-aalis at nagbabalik ng unang item ng isang listahang hindi walang laman. Dapat nitong sabihin ang lahat ng maaaring gustong malaman ng tumatawag.</p>
+
+<hint>
+<p>Ang <code>x ∷ rest</code> ay isang listahang may <code>x</code> sa unahan.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>"Ang lumang listahan ay ang resulta, na sinusundan ng bagong listahan."</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ipinapangako ng <code>pop</code> ang <code>self.old ≡ self.new ++ [ result ]</code>. Nag-push ka ng 5 at pagkatapos ay nag-pop. Ano ang mapapatunayan mo tungkol sa na-pop na value?</question>
+<wrong>Na isa lang itong item ng stack</wrong>
+<right>5 ito, at ang stack ay tulad pa rin ng dati.</right>
+<wrong>Wala, dahil hindi binabanggit ng kontrata ang 5</wrong>
+<why>Tawaging <code>s</code> ang stack sa simula. Pagkatapos ng push, ang stack ay <code>s ++ [ 5 ]</code>. Sinasabi ng pangako ng <code>pop</code> na ang parehong listahang ito ay ang bagong stack na may <code>result</code> sa dulo. Kung magkatumbas ang dalawang listahan, magkatumbas ang huling item nila, pati na rin ang natitira. Kaya 5 ang <code>result</code>, at <code>s</code> ang bagong stack.</why>
+</quiz>

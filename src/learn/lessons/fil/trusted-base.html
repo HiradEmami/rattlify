@@ -1,0 +1,43 @@
+<p class="goal">mapangalanan ang mga bahagi ng Rattle na hindi napatunayan.</p>
+
+<p>Kasing-husay lang ng isang patunay ang bagay na sumusuri rito. Kaya bawat sistemang ganito ay may <strong>trusted base</strong>: ang mga bahagi kung saan maaaring magpalusot ng maling pahayag ang isang bug.</p>
+
+<table>
+<tr><th>Bahagi</th><th>Ang ginagawa nito</th><th>Napatunayan?</th></tr>
+<tr><td>Ang mga kontrata at spec mo</td><td>Sinasabi kung ano ang ibig sabihin ng "tama"</td><td>Hindi. <strong>Trabaho mo iyan.</strong></td></tr>
+<tr><td>Ang front end</td><td>Binabasa ang source mo at ginagawa itong mas simpleng code, na tinatawag na MIR</td><td>Hindi. Pinagkakatiwalaan ito, at may mga kilala itong bug.</td></tr>
+<tr><td>Ang proof generator, at ang borrow checker, na sumusuri sa mga tuntunin para sa <code>&amp;</code> at <code>&amp;mut</code></td><td>Gumagawa ng mga patunay</td><td>Hindi, pero hindi nila kailangan. Sinusuri ng AnTT ang ginagawa nila.</td></tr>
+<tr><td>AnTT</td><td>Sumusuri sa lahat ng patunay</td><td>Hindi. Pinagkakatiwalaan ito.</td></tr>
+<tr><td>Ang backend</td><td>Ginagawang machine code ang MIR</td><td>Napatunayan ang source nito. Pero ang compiler na pinapatakbo mo, ang file na <code>rattle</code>, ay binuo nang hindi sinusuri ang mga patunay. Kaya pinagkakatiwalaan ang file na iyon.</td></tr>
+<tr><td>Ang Bazel at ang code na nagpapatakbo sa AnTT</td><td>Nagpapatakbo ng bawat hakbang at kumikilos ayon sa sagot</td><td>Hindi. Pinagkakatiwalaan sila.</td></tr>
+<tr><td>Ang mga modelo ng processor at Linux</td><td>Sinasabi kung ano ang ginagawa ng bawat instruction at kahilingan</td><td>Hindi. Naka-test ang mga ito.</td></tr>
+</table>
+
+<h2>Ang pinakamahalagang linya sa talahanayang iyon</h2>
+
+<p>Tungkol sa <strong>MIR</strong> ang mga patunay, at hindi tungkol sa tekstong tinype mo. Kung mali ang pagkabasa ng front end sa source mo, nagpapatunay ang Rattle tungkol sa bahagyang naiibang program. Hayagang sinasabi ng mga may-akda nito na ito ay "tahimik na nagkaka-miscompile ng ilang program".</p>
+
+<h2>Ibig bang sabihin nito ay walang saysay ito?</h2>
+
+<p>Hindi. Ihambing ito sa karaniwang sitwasyon, kung saan pinagkakatiwalaan mo ang compiler, ang mga library, ang processor <em>at ang lahat ng sarili mong code</em>. Dito, natatanggal sa listahan ang mga katawan ng sarili mong mga function, at ang mga kontrata at spec mo lang ang natitira. Ang natitira ay pinagsasaluhan ng lahat ng gumagamit ng Rattle, kaya mas malamang na mahanap ang bug doon.</p>
+
+<p>Pero ibig sabihin nito na ang "beripikado" ay hindi kailanman "sigurado". Kaya:</p>
+
+<ul>
+<li><strong>Patakbuhin ang program mo.</strong> Ang isang program na agad na nauubusan ng stack ay nakakatugon sa bawat kontrata.</li>
+<li><strong>I-test pa rin ito.</strong> Sinusuri ng mga test ang mga bagay na ipinapalagay lang ng mga patunay.</li>
+</ul>
+
+<quiz>
+<question>May bug ang borrow checker sa Rattle at nakagawa ito ng maling patunay. Ano ang mangyayari?</question>
+<wrong>Tatanggaping tama ang maling program, at walang makakapansin.</wrong>
+<wrong>Mabubuo ang program, pero magka-crash ito kapag pinatakbo.</wrong>
+<right>Tinatanggihan ng AnTT ang patunay, at nabibigo ang build.</right>
+<why>Hindi kailangang pagkatiwalaan ang mga bahaging <em>gumagawa</em> lang ng mga patunay, dahil ibang bahagi ang sumusuri sa trabaho nila.</why>
+
+<question>Gusto mong malaman kung maaasahan mo ang isang beripikadong program. Ano ang kailangan mong basahin?</question>
+<right>Ang mga kontrata at spec nito, at ang mga ini-import nila</right>
+<wrong>Lahat ng patunay nito, mula una hanggang dulo</wrong>
+<wrong>Wala, dahil nasuri na ng build ang lahat</wrong>
+<why>Binabasa ng checker ang mga patunay. Tao lang ang makakapagsabi kung tamang bagay ang hinihingi ng kontrata.</why>
+</quiz>

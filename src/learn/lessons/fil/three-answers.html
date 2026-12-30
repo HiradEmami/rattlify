@@ -1,0 +1,59 @@
+<p class="goal">makapili sa pagitan ng paghingi sa tumatawag, pagsubok, at pag-wrap.</p>
+
+<p>Kapag nanatiling bukas ang isang layunin tungkol sa isang operator, mayroon kang tatlong tapat na pagpipilian. Tingnan ang function na ito:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Humingi sa tumatawag</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Ngayon, kailangang ipakita ng bawat tumatawag na kasya ang kabuuan. Piliin ito kapag dapat mas alam ng mga tumatawag, tulad ng sa loob ng sarili mong code.</p>
+
+<h2>Subukin ito</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Ngayon, gumagana ito para sa bawat input, at kailangang harapin ng tumatawag ang <code>None</code>. Piliin ito para sa datos mula sa labas, tulad ng mga file at mga user.</p>
+
+<h2>Palitan ang kahulugan</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p>Nagsisimulang muli sa 0 ang <code>wrapping_add</code> pagkatapos ng 255. Walang kailangang patunayan. Piliin lang ito kung pag-wrap talaga ang <em>gusto</em> mo, gaya sa mga checksum.</p>
+
+<aside class="warn">
+<p class="lead">Huwag piliin ang pag-wrap para lang patahimikin ang isang layunin</p>
+<p>Gamit ang <code>wrapping_add</code>, 4 ang 250 dagdagan ng 10. Mawawala ang layunin at mananatili ang bug. Ang bukas na layunin ay isang tanong tungkol sa disenyo mo, kaya sagutin ang tanong.</p>
+</aside>
+
+<h2>O gumamit ng mas malaking type</h2>
+
+<p>Minsan, ang pinakamabuting sagot ay isang type kung saan laging kasya ang resulta. Hindi puwedeng mag-overflow ang <code>score as u16 + bonus as u16</code>, dahil hanggang 510 lang ang pinakamataas na kabuuan ng dalawang <code>u8</code> na value.</p>
+
+<quiz>
+<question>Pinagsasama-sama mo ang mga laki ng mga file na pinili ng isang user. Aling sagot ang pinakaakma?</question>
+<right><code>checked_add</code>, at isang error kapag hindi ito kasya</right>
+<wrong><code>requires</code> na kasya ang kabuuan, para kailangang malaman ng tumatawag</wrong>
+<wrong><code>wrapping_add</code>, dahil hindi ito kailanman nagpa-panic at hindi kailanman nabibigo</wrong>
+<why>Galing sa labas ang datos, kaya walang tumatawag ang makapangangako ng kahit ano tungkol dito. Maling kabuuan ang ibibigay ng pag-wrap.</why>
+</quiz>

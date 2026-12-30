@@ -1,0 +1,44 @@
+<p class="goal">membaca klausa <code>canceled</code>.</p>
+
+<p>Fungsi <code>async</code> boleh berhenti seketika semasa menunggu dan membenarkan kerja lain berjalan. Itu membawa satu persoalan yang diabaikan oleh banyak bahasa: <strong>bagaimana jika program membuang kerja itu sebelum ia selesai?</strong> Kerja itu kemudiannya <em>digugurkan</em>, dan kita katakan ia <strong>dibatalkan</strong>.</p>
+
+<p>Rattle mempunyai klausa untuk perkara itu:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Jika ia selesai, anda mendapat tiket, dan pembilang bertambah satu.</li>
+<li>Jika ia dibatalkan, pembilang kekal seperti asal.</li>
+</ul>
+
+<p>Maka tiada kes ketiga di mana pembilang bertambah tetapi tiada sesiapa mendapat tiket. Lihat badannya untuk memahami sebabnya. Satu-satunya hentian seketika, <code>.await</code>, berlaku sebelum perubahan itu.</p>
+
+<exercise>
+<h2>Latihan: Rosakkannya</h2>
+
+<p>Andaikan seseorang memindahkan baris <code>*next += 1;</code> ke atas <code>.await</code>. Klausa manakah yang tidak dapat dibuktikan lagi?</p>
+
+<solution>
+<p><code>canceled</code>. Jika kerja dibatalkan semasa berhenti seketika, pembilang sudah pun bertambah, dan tiada sesiapa mendapat tiket. Dalam sistem sebenar, pepijat jenis ini menyebabkan kehilangan tempat duduk, stok atau wang, dan ujian hampir tidak pernah menemuinya.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Bilakah klausa <code>canceled</code> terpakai?</question>
+<wrong>Apabila fungsi panik sebelum selesai</wrong>
+<wrong>Apabila fungsi memulangkan ralat</wrong>
+<right>Apabila kerja digugurkan sebelum selesai</right>
+<why>Ia menyatakan apa yang benar jika kerja itu dibuang sebelum ia selesai, walaupun ia tidak pernah bermula.</why>
+</quiz>

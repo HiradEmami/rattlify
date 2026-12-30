@@ -1,0 +1,46 @@
+<p class="goal">makapili sa pagitan ng <code>omega</code>, <code>grind</code>, <code>refl</code> at ng mga kasama nito.</p>
+
+<p>Ang taktika ay isang tool na naghahanap ng patunay. Ito ang mga dapat mong makilala:</p>
+
+<table>
+<tr><th>Taktika</th><th>Magaling sa</th><th>Halimbawa ng layunin</th></tr>
+<tr><td><code>refl</code></td><td>Mga bagay na magkapareho na kapag kinuwenta</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Plus, minus, paghahambing, pagpaparami sa nakapirming numero</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Aritmetikang may halong equation, kaso at lemma</td><td>Karamihan sa mga layunin tungkol sa code</td></tr>
+<tr><td><code>grind_qf</code></td><td>Code na may mga sangay. Hindi ito naghahanap ng lemma nang mag-isa, kaya bigyan ito ng mga lemma na napunan na ang mga input.</td><td><code>max</code>, sa itaas</td></tr>
+<tr><td><code>rw lemma</code></td><td>Pagpapalit ng isang panig ng equation ng kabilang panig</td><td>Isang kilalang hakbang</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Paulit-ulit na paggawa niyan</td><td>Pag-aayos ng mahabang ekspresyon</td></tr>
+</table>
+
+<p>Naiiba ang <code>refl</code>: hindi ito taktika, at wala itong hinahanap. Isa itong handa nang patunay mula sa library ng AnTT na nagsasabing "parehong bagay ang dalawang panig". Ini-import ito ng file ng patunay gamit ang <code>from std.Path use refl</code>.</p>
+
+<p>Subukan ang mga ito sa ganitong pagkakasunod-sunod: <code>omega</code> kung aritmetika lang ito, pagkatapos ay <code>grind</code>. Ikaw na ang mag-isip pagkatapos noon.</p>
+
+<h2>Pagbibigay sa kanila ng mga katotohanan</h2>
+
+<p>Puwedeng tumanggap ang isang taktika ng listahan ng karagdagang katotohanan sa loob ng panaklong:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Galing ang linyang ito sa isang patunay tungkol sa mga tree. Ipinapakita nito na pareho ang laki ng isang tree at ng mirror image nito. Ang <code>l</code> at <code>r</code> ang kaliwa at kanang bahagi ng tree, at ang <code>size-mirror l</code> at <code>size-mirror r</code> ang parehong katotohanan para sa mas maliliit na bahaging ito. Natatanggap ng <code>omega</code> ang parehong katotohanan at ginagawa nito ang aritmetika gamit ang mga ito.</p>
+
+<h2>Mga term ang mga taktika</h2>
+
+<p>Sa Lean, sinisimulan ng salitang <code>by</code> ang isang proof script. Sa AnTT, walang mga script. Isinusulat ang taktika mismo kung saan inaasahan ang isang patunay, tulad ng anumang value. Pinupunan ng halimbawang ito ang tatlong bagay nang sabay, isang numero at dalawang patunay:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Sinasabi nito: "Kung mas malaki nang hindi bababa sa 2 ang <code>b</code> kaysa sa <code>a</code>, kung gayon may isang numerong <code>m</code> sa pagitan nila." Ibinibigay ng patunay ang numerong iyon, ang <code>a + 1</code>, at hinahayaan ang <code>omega</code> na ipakita ang parehong panig.</p>
+
+<quiz>
+<question>Aling taktika ang una mong susubukan para sa <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>Paghahambing lang ito at isang numerong pinarami sa nakapirming numero, na siyang para sa <code>omega</code>.</why>
+</quiz>

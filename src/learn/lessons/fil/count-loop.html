@@ -1,0 +1,92 @@
+<p class="goal">maisulat ang invariant ng isang loop na nagbibilang.</p>
+
+<p>Binibilang ng function na ito ang mga reading na mas mataas sa isang limit. Ang spec nito, ang <code>above</code>, ay ang mula sa <a href="#lists-recursion">seksyon 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Panoorin itong tumakbo</h2>
+
+<p>Kunin natin ang mga reading na 5, 12, 9 at 20 na may limit na 10. Ang <code>count</code> ay ang nabilang na natin sa ngayon. Masasabi ng spec sa atin kung ilan pa ang darating.</p>
+
+<table>
+<tr><th>Sandali</th><th><code>count</code></th><th>Ang natitira</th><th><code>above 10</code> ng natitira</th><th>Pinagsama</th></tr>
+<tr><td>Simula</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Pagkatapos ng 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Pagkatapos ng 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Pagkatapos ng 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Pagkatapos ng 20</td><td>2</td><td>wala</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Hindi kailanman nagbabago ang huling kolum. <strong>Iyan ang invariant:</strong> ang bilang sa ngayon, dagdag ang bilang ng natitira pa, ay ang bilang ng buong listahan.</p>
+
+<h2>Isulat ito</h2>
+
+<p>May sariling file ang mga invariant:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Ang pangalan ng crate ay <code>spikes</code>, kaya nasa mga import ang pangalan nito.</li>
+<li>Ang <code>count_above-given</code> ay isang pormularyong ginawa ng compiler, tulad ng <code>max-needs</code> sa <a href="#goals-and-answers">seksyon 6</a>. Ang <code>needs</code> ay ang kailangan mong patunayan. Ang <code>given</code> ay ang kailangan mong ibigay, dito ay isang invariant para sa loop. Kopyahin ang <code>{𝓁, _}</code> nang ganoon mismo.</li>
+<li>Ang <code>loop-x</code> ay ang pangalan ng loop. Ang isang <code>for</code> loop ay pinapangalanan batay sa variable nito, dito ay <code>x</code>.</li>
+<li>Ibinibigay sa iyo ng <code>λ now. …</code> ang mga variable sa anyo nila sa sandaling iyon: <code>now.count</code>, <code>now.limit</code> at iba pa.</li>
+<li>Dalawang beses lumilitaw ang salitang <code>now</code> sa <code>now.readings.now</code>, na may dalawang kahulugan. Ang una ay ang sandali sa loob ng loop. Ang pangalawa ay ang <code>.now</code> mula sa <a href="#old-new-now">seksyon 4</a>: isang reference ang <code>readings</code>, at ang <code>.now</code> ang listahang tinuturo nito.</li>
+<li>Ang <code>now.x-iterator</code> ay ang listahan ng mga natitira pa.</li>
+</ul>
+
+<p>Pagkatapos ng <code>×</code> ay may ikalawang bahagi: ang bilang, dagdag ang <em>dami</em> ng natitirang item, ay hindi lalampas sa haba ng listahan. Bakit ito kailangan? Dahil sa <code>count += 1</code>. Isa itong plus, kaya nagtatanong ang Rattle kung kasya ito. Laging kasya sa isang <code>usize</code> ang haba ng isang listahan, at sinasabi nitong hindi kailanman lalampas si <code>count</code> sa haba.</p>
+
+<p>Sa dalawang bahaging ito, pinapatunayan ng default na taktika ang bawat layunin.</p>
+
+<exercise>
+<h2>Pagsasanay: Paano kung may alisin ka?</h2>
+
+<ol>
+<li>Kung wala ang ikalawang bahagi, aling layunin ang mananatiling bukas?</li>
+<li>Kung wala ang unang bahagi, aling layunin ang mananatiling bukas?</li>
+</ol>
+
+<solution>
+<ol>
+<li>Ang layunin tungkol sa <code>count += 1</code>. Hindi na alam ng taktika na ang <code>count</code> ay hindi lalampas sa haba ng listahan.</li>
+<li>Ang layuning <code>returns</code>, dahil pagkatapos ng loop ay walang nakakaalam kung ano ang kinalaman ng <code>count</code> sa listahan.</li>
+</ol>
+
+<p>Kaya may kanya-kanyang trabaho ang bawat bahagi ng isang invariant. Kapag may bukas na layunin, itanong kung aling bahagi ang dapat sanang nakatulong dito.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Sa dulo ng loop, walang lamang listahan na ang <code>now.x-iterator</code>. Ano ang sinasabi ng unang bahagi ng invariant sa sandaling iyon?</question>
+<wrong>0 ang <code>count</code></wrong>
+<wrong>Wala. Para sa gitna lang ang invariant.</wrong>
+<right>Ang <code>count + 0</code> ay katumbas ng bilang ng buong listahan</right>
+<why>0 ang <code>above limit []</code> ayon sa unang linya ng spec. Kaya ang <code>count</code> ay eksaktong ang ipinapangako ng kontrata.</why>
+</quiz>

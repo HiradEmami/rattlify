@@ -1,0 +1,45 @@
+<p class="goal">đọc một trait đưa ra lời hứa cho tất cả các bản cài đặt của nó.</p>
+
+<p>Một <strong>trait</strong> là danh sách các phương thức mà một kiểu dữ liệu có thể cung cấp, giống như interface trong các ngôn ngữ khác. Trong Rattle, một trait còn có thể nói các phương thức của nó <em>có ý nghĩa gì</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Trait có một <strong>thành phần ghost</strong> là <code>value</code>. Nó là một hàm toán học đi từ kiểu dữ liệu sang một con số.</li>
+<li>Phương thức <code>score</code> hứa sẽ trả về đúng con số đó.</li>
+<li>Mỗi kiểu dữ liệu cài đặt trait này sẽ tự định nghĩa <code>value</code> của riêng mình. Với một lá bài, đó là hạng (rank) của nó.</li>
+</ul>
+
+<p>Giờ bạn có thể viết mã hoạt động cho <em>bất cứ thứ gì</em> có điểm số, và chỉ cần chứng minh một lần. Bạn không biết cụ thể điểm số là gì, nhưng bạn biết rằng <code>score()</code> trả về chính giá trị đó.</p>
+
+<h2>Các mệnh đề đặt ở đâu?</h2>
+
+<p>Đặt trên trait. Một khối <code>impl</code> của trait không thể tự thêm <code>requires</code> hay <code>ensures</code> riêng. Nó vẫn có thể thêm các nhãn nói về việc phương thức có kết thúc hay được làm những gì, chẳng hạn <code>#[total]</code> hoặc <code>#[unconfined]</code>. Nếu hai kiểu cần hứa những điều khác nhau, hãy đặt một thành phần ghost lên trait, rồi để mỗi kiểu tự điền vào.</p>
+
+<h2>Các định luật</h2>
+
+<p>Một số trait đi kèm với các quy tắc. Nếu bạn tự viết phép so sánh bằng <code>Ord</code>, bạn phải chứng minh nó có lý: nếu <code>a</code> nhỏ hơn hoặc bằng <code>b</code>, và <code>b</code> nhỏ hơn hoặc bằng <code>c</code>, thì <code>a</code> nhỏ hơn hoặc bằng <code>c</code>. Thuật toán sắp xếp phụ thuộc vào những quy tắc như vậy, và ở hầu hết các ngôn ngữ không ai kiểm tra chúng cả.</p>
+
+<quiz>
+<question>Một kiểu mới cài đặt <code>Score</code>, nhưng phương thức <code>score</code> của nó trả về sai con số. Chuyện gì xảy ra?</question>
+<wrong>Quá trình dựng vẫn qua, và lỗi chỉ lộ ra khi ai đó để ý thấy.</wrong>
+<right>Quá trình dựng thất bại, vì phương thức không đáp ứng mệnh đề <code>ensures</code> của trait.</right>
+<wrong>Thành phần <code>value</code> của trait tự đổi theo để khớp với giá trị <code>score</code> trả về.</wrong>
+<why>Khối impl phải chứng minh lời hứa của trait dựa trên <code>value</code> của chính nó.</why>
+</quiz>

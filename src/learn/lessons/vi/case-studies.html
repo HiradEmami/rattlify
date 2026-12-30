@@ -1,0 +1,46 @@
+<p class="goal">thấy được những ý tưởng tương tự mở rộng ra phần mềm lớn như thế nào.</p>
+
+<p>Kho mã nguồn có một vài chương trình lớn đã được xác minh. Hai trong số đó cho thấy các ý tưởng này có thể đi xa tới đâu. Lúc này bạn đã biết đủ để đọc các lời hứa chính của chúng.</p>
+
+<h2>Một trình biên dịch được xác minh</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> biến những công thức nhỏ thành chương trình Linux. Bạn đưa cho nó <code>1 2 add 7 mul neg</code>, và nó tạo ra một chương trình in ra <code>-21</code>. Toàn bộ lời hứa của nó là đây:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>“Tệp đầu ra, khi Linux chạy nó, sẽ in đúng giá trị mà trình thông dịch nói công thức đó có.” Trình thông dịch chỉ gồm vài dòng hiển nhiên. Nó được viết hai lần: một lần bằng Rattle, và một lần bằng AnTT như <strong>bản song sinh (twin)</strong> của nó, vì hợp đồng không thể gọi các hàm Rattle. Một chứng minh chỉ ra rằng hai bản này khớp nhau. Trình biên dịch tạo ra mã máy thô, và hợp đồng này ràng buộc nó với bản song sinh đó.</p>
+
+<h2>Một bản zlib được xác minh</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> nén và giải nén dữ liệu, như trong các tệp <code>.zip</code> và <code>.png</code>. Hãy nhìn hợp đồng này:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>“Nén một thứ gì đó rồi giải nén nó, bạn nhận lại chính xác thứ mình đã có.” Cho <em>mọi</em> đầu vào.</p>
+
+<p>Có ba phiên bản của nó: một bản trực tiếp, một bản nhanh hơn, và một bản có mã máy viết tay. Cả ba đều đáp ứng cùng một bản đặc tả dài 500 dòng. Các tác giả đo tốc độ giải nén nhanh khoảng 1,5 lần libdeflate — một thư viện thông thường vốn rất nhanh — và họ gọi kết quả đó là kết quả sơ bộ.</p>
+
+<h2>Bài học rút ra từ chúng</h2>
+
+<ul>
+<li><strong>Viết phiên bản chậm và hiển nhiên trước.</strong> Dùng nó làm đặc tả, hoặc để tìm ra các bổ đề.</li>
+<li><strong>Hợp đồng không thay đổi khi mã chạy nhanh hơn.</strong> Vì thế bạn có thể tối ưu khéo léo tùy thích, và chứng minh sẽ báo ngay nếu bạn đi quá đà.</li>
+<li><strong>Chia nhỏ công việc thành các hàm nhỏ,</strong> mỗi hàm có hợp đồng riêng. Không chứng minh nào nên phải nhìn toàn bộ mọi thứ cùng một lúc.</li>
+</ul>
+
+<quiz>
+<question>Các phiên bản của zlib hoạt động theo những cách khác nhau ở bên trong. Điều gì là giống nhau ở cả ba?</question>
+<wrong>Các chứng minh của chúng</wrong>
+<right>Hợp đồng của chúng</right>
+<wrong>Tốc độ của chúng</wrong>
+<why>Người sử dụng thư viện chỉ đọc một hợp đồng. Sau đó họ có thể đổi sang phiên bản khác, mà lời hứa vẫn giữ nguyên. (Phiên bản dùng mã máy còn cần một bộ xử lý hỗ trợ AVX-512.)</why>
+</quiz>

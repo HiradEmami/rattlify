@@ -1,0 +1,43 @@
+<p class="goal">dùng tiền điều kiện và biết ai phải chứng minh nó.</p>
+
+<p>Một số hàm chỉ hoạt động với một số đầu vào nhất định. <code>requires</code> cho biết đó là những đầu vào nào. Đoạn mã này lấy từ các phép thử trong kho mã nguồn:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>Nói thành lời: "Để gọi <code>pick</code>, bạn phải đưa một chỉ mục nằm bên trong danh sách." <code>length all.now</code> là độ dài của danh sách. Bạn sẽ gặp <code>.now</code> ở bài học tiếp theo.</p>
+
+<p>Lúc này công việc được chia làm hai phần:</p>
+
+<ul>
+<li><strong>Bên trong <code>pick</code>,</strong> bạn có thể coi việc <code>index</code> nằm trong phạm vi là một dữ kiện có sẵn. Vì vậy <code>all[index]</code> là ổn.</li>
+<li><strong>Mọi nơi gọi <code>pick</code></strong> phải chứng minh rằng chỉ mục của họ nằm trong phạm vi.</li>
+</ul>
+
+<h2>Nó không được kiểm tra khi chạy</h2>
+
+<p>Ở nhiều ngôn ngữ, bạn sẽ viết một phép kiểm tra để dừng chương trình khi đầu vào xấu. <code>requires</code> thì khác. Không có gì kiểm tra nó lúc chạy cả, vì mọi bên gọi đã được xác minh đều đã chứng minh điều đó rồi.</p>
+
+<aside class="warn">
+<p class="lead">Những bên gọi chưa được xác minh</p>
+<p>Nếu mã không có chứng minh gọi <code>pick</code> với một chỉ mục xấu, không có gì ngăn cản nó, và chương trình có thể đọc vùng nhớ không được phép. Vì vậy một mệnh đề <code>requires</code> chỉ bảo vệ bạn nếu toàn bộ mã gọi hàm đó cũng được xác minh. Một crate được xác minh không được phép phụ thuộc vào một crate chưa chứng minh, nhưng một crate chưa chứng minh vẫn có thể gọi crate của bạn.</p>
+</aside>
+
+<h2>Đòi hỏi ít, hứa hẹn nhiều</h2>
+
+<p>Một <code>requires</code> yếu giúp hàm dễ gọi. Một <code>ensures</code> mạnh giúp hàm hữu ích với bên gọi. Nếu bạn thấy mình phải đòi hỏi ngày càng nhiều trong <code>requires</code>, có thể hàm đó đang làm quá nhiều việc.</p>
+
+<p>Cũng có một cái bẫy. Nếu bạn đòi hỏi một điều <em>bất khả thi</em>, chẳng hạn <code>requires { 2 &lt; 1 }</code>, thì bên trong hàm bạn có thể chứng minh bất cứ điều gì. Sẽ chẳng ai gọi được hàm đó bao giờ, nên chứng minh trở nên vô nghĩa. Nếu một chứng minh khó bỗng dưng trở nên dễ dàng, hãy kiểm tra lại <code>requires</code> của bạn.</p>
+
+<quiz>
+<question><code>pick</code> được gọi với một chỉ mục đến từ người dùng. Bước kiểm tra thuộc về đâu?</question>
+<wrong>Bên trong <code>pick</code>, bằng một lệnh panic khi chỉ mục quá lớn</wrong>
+<wrong>Không ở đâu cả, vì Rattle kiểm tra từng chỉ mục khi chương trình chạy</wrong>
+<right>Ở bên gọi, với một câu lệnh <code>if index &lt; items.len()</code> trước lời gọi</right>
+<why>Bên gọi phải chứng minh mệnh đề <code>requires</code>. Câu lệnh <code>if</code> cung cấp dữ kiện đó: bên trong <code>if</code>, Rattle biết rằng chỉ mục nằm trong phạm vi.</why>
+</quiz>

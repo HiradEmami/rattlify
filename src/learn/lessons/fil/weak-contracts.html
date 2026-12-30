@@ -1,0 +1,92 @@
+<p class="goal">masubok ang isang kontrata sa pamamagitan ng pag-iisip sa pinakatamad na function na tumutupad pa rin dito.</p>
+
+<p>Maaaring ito ang pinakakapaki-pakinabang na aralin sa kurso, kahit sa labas ng Rattle.</p>
+
+<p>Hindi masasabi ng isang patunay na masyadong mahina ang kontrata mo. Papasa lang ito. Kaya bago ka magpatunay ng kahit ano, itanong: <strong>ano ang pinakatamad o pinakamasamang code na tumutupad pa rin sa kontratang ito?</strong></p>
+
+<h2>Isang halimbawa</h2>
+
+<p>Hinahanap ng <code>find</code> ang isang numero sa isang listahan at ibinabalik ang posisyon nito. Heto ang unang subok sa isang kontrata:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>Sa salita: "Para sa bawat <code>i</code>: kung ang resulta ay <code>Some i</code>, ang item sa <code>i</code> ay <code>key</code>." (Hinahanap ng <code>item_at</code> ang isang posisyon sa listahan. Nagbibigay ito ng <code>Some</code> item, o <code>None</code> kung lampas sa dulo ang posisyon. Kaya ang ibig sabihin ng <code>≡ Some key</code> ay "may item, at ito ay <code>key</code>".) Mukhang tama iyon. Ngayon, maging tamad:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+{
+    None
+}
+</pre>
+
+<p>Papasa ito. Hindi ito kailanman nagsasabing <code>Some</code>, kaya hindi kailanman nasusubukan ang pangako tungkol sa <code>Some</code>. Kailangan natin ng pangalawang clause para sa kabilang kaso. Ito ang totoong kontrata mula sa repository:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>"At kung <code>None</code> ang resulta, walang posisyon ang naglalaman ng <code>key</code>." Ngayon ay mabibigo na ang tamad na bersyon.</p>
+
+<h2>Isang checklist</h2>
+
+<ol>
+<li>Nasaklaw mo ba ang <strong>bawat kaso</strong> ng resulta? <code>Some</code> at <code>None</code>, <code>Ok</code> at <code>Err</code>, <code>true</code> at <code>false</code>.</li>
+<li>Nasabi mo ba kung ano ang nangyayari sa <strong>lahat ng puwedeng magbago</strong>?</li>
+<li>Kailangan ba nitong matapos? Kung oo, isulat ang <code>#[total]</code>.</li>
+<li>Posible ba ang <code>requires</code>? Mag-isip ng isang totoong input na tumutugon dito.</li>
+<li>Kapag pumasa na ang lahat, <strong>sirain nang sadya ang katawan</strong>, para magbigay ito ng maling sagot, at mag-build ulit. Kung pumasa pa rin ito, masyadong mahina ang kontrata.</li>
+</ol>
+
+<p>Mahalaga ang maling sagot. Sa <code>if x &lt; y { y } else { x }</code>, puwede kang magsulat ng <code>&lt;=</code> sa halip na <code>&lt;</code>, at makukuha mo pa rin ang mas malaking numero sa bawat pagkakataon. Pinapayagan ng isang magandang kontrata na pumasa ang pagbabagong iyon.</p>
+
+<exercise>
+<h2>Pagsasanay: Maging ang tamad na programmer</h2>
+
+<p>Dapat ibalik ng isang function ang pinakamalaking numero ng isang listahan na hindi walang laman. Sinasabi ng kontrata nito: "bawat item sa listahan ay hindi hihigit sa <code>result</code>." Magsulat ng tamad na katawan na tumutupad dito. Pagkatapos ay sabihin kung ano ang kulang.</p>
+
+<solution>
+<p>Ibinabalik ng tamad na katawan ang pinakamalaking <code>u32</code> na umiiral, ang <code>u32::MAX</code>. Walang item na hihigit doon.</p>
+
+<p>Ang kulang ay: "isa sa mga item sa listahan ang <code>result</code>." Kailangan mo ang parehong kalahati. Pinipigilan ng isa ang sagot na maging masyadong maliit, at pinipigilan ng isa pa na gawa-gawa lang ito.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Pagsasanay: Eksakto sa hangganan</h2>
+
+<p>Tumatanggap lang ng order ang isang tindahan kung ang kabuuan nito ay hindi hihigit sa isang hangganan:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>May nagpalit sa <code>&lt;=</code> ng <code>&lt;</code>. Papasa pa rin ba ito? Aling order ang magpapakita ng pagkakamali? At ano ang kulang sa kontrata?</p>
+
+<solution>
+<p>Papasa pa rin ito. Ang kabuuang mas mababa sa hangganan ay hindi rin hihigit sa hangganan, kaya natutupad pa rin ang pangako.</p>
+
+<p>Lalabas ang pagkakamali kapag tumama nang eksakto sa hangganan ang isang order, tulad ng kabuuang 100 na may hangganang 100. Dapat itong tanggapin ng tindahan, at ngayon ay tinatanggihan na nito.</p>
+
+<p>Ang kulang ay ang kabilang direksyon: <code>(total ≤ limit) → (result ≡ true)</code>. Sa salita: "Kung pasok ito, tanggapin ito." Kung wala iyon, kahit ang tindahang tumatanggi sa bawat order ay tumutupad pa rin sa pangako nito.</p>
+
+<p>Sinubukan ang parehong pagbabago sa <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">isang totoong eksperimento sa Rattle</a>. Napansin ito ng mga test. Pumasa ang patunay, dahil hindi sinabi ng kontrata kung kailan dapat tanggapin ang isang order.</p>
+</solution>
+
+<p>Gusto mo pa ba ng pagsasanay? Sa <a href="page:puzzles">Utakan ang tamad na katulong</a>, walong maiikling palaisipan, pipili ka ng mga pangako at isang napakatamad na katulong ang tutupad sa mga ito.</p>
+</exercise>
+
+<quiz>
+<question>Nangangako ang isang sort function na "naka-sort ang resulta" at "kasinghaba ng input ang resulta". Ano ang pinakatamad na katawan na pumapasa pa rin?</question>
+<wrong>Magbalik ng walang lamang listahan, anuman ang input</wrong>
+<right>Magbalik ng listahan ng mga zero na kasinghaba ng input</right>
+<wrong>Wala, dahil kumpleto na ang kontrata</wrong>
+<why>Naka-sort ang listahan ng mga zero at tama ang haba nito. Kailangan ding sabihin ng kontrata na naglalaman ang resulta ng parehong mga item sa ibang pagkakasunod-sunod.</why>
+</quiz>

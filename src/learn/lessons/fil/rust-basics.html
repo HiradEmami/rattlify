@@ -1,0 +1,118 @@
+<p class="goal">makabasa ng simpleng mga function, struct, enum at loop ng Rust.</p>
+
+<p>Kahawig ng Rust ang code ng Rattle. Mabilis na paglilibot ang araling ito para sa mga galing sa ibang wika. Kung marunong ka ng Rust, pumunta sa <a href="#rust-dialect">diyalektong Rust</a>.</p>
+
+<h2>Mga function, kondisyon at loop</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li>Tumatanggap ang <code>fn grade(score: u32) -&gt; char</code> ng isang numero at nagbabalik ng isang karakter. Bahagi ng header ang mga type.</li>
+<li>Ang huling linya ng isang function, na walang semicolon, ang ibinabalik nito. Kaya ang ibig sabihin ng <code>'A'</code> dito ay "ibalik ang A".</li>
+<li>Gumagawa ng variable ang <code>let</code>. Hindi ito mababago maliban kung isusulat mo ang <code>let mut</code>.</li>
+<li>Nagpi-print ang <code>println!</code>. Pinupunan ang mga <code>{}</code>.</li>
+</ul>
+
+<h2>Mga type ng numero</h2>
+
+<p>Sinasabi ng pangalan ng isang type ng numero kung gaano ito kalaki. Ang <code>u8</code> ay isang buong numero na may 8 bit, mula 0 hanggang 255. Mas malaki ang <code>u32</code> at <code>u64</code>. Puwede ring maging negatibo ang <code>i32</code>. Para sa mga haba at posisyon ang <code>usize</code>. May mga decimal ang <code>f64</code>.</p>
+
+<p><strong>Napakahalaga nito sa Rattle.</strong> Kung magdaragdag ka ng 1 sa isang <code>u8</code> na may hawak na 255, hindi kasya ang resulta, na tinatawag na <strong>overflow</strong>. Gustong malaman ng Rattle kung bakit hindi iyon mangyayari.</p>
+
+<h2>Mga struct at enum</h2>
+
+<p>Pinagsasama-sama ng <strong>struct</strong> ang mga value. Ang <strong>enum</strong> ay isa sa ilang hugis, at tinitingnan ng <code>match</code> kung alin ito.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p>Ang <code>Option</code> ay isang enum na kasama sa wika. Ito ay maaaring <code>Some(value)</code> o <code>None</code>, at lagi mo itong makikita. Ang kapatid nitong <code>Result</code> ay maaaring <code>Ok(value)</code> o <code>Err(problem)</code>.</p>
+
+<h2>Ilang karagdagang bahagi</h2>
+
+<p>Hindi mo kailangang sauluhin ang talahanayang ito. Balikan mo ito kapag lumitaw ang isa sa mga ito.</p>
+
+<table>
+<tr><th>Ang makikita mo</th><th>Basahin ito bilang</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>Isang listahan ng <code>u32</code> na puwedeng lumaki</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>Isang listahan, o bahagi ng isa, na puwede mo lang tingnan</td></tr>
+<tr><td><code>T</code>, gaya sa <code>Vec&lt;T&gt;</code></td><td>Anumang type. Tinatawag na <strong>generic</strong> ang code na may ganitong <code>T</code>.</td></tr>
+<tr><td><code>impl Bank { … }</code></td><td>Ang mga function na kabilang sa type na <code>Bank</code>. Karamihan sa mga ito ay tinatawag na <strong>mga method</strong>.</td></tr>
+<tr><td><code>self</code></td><td>Ang value kung saan tinawag ang method, gaya sa Python</td></tr>
+<tr><td><code>*x</code></td><td>Ang value na tinuturo ng <code>x</code>. Ang ganitong <code>x</code>, na ginawa gamit ang <code>&amp;</code> o <code>&amp;mut</code>, ay tinatawag na <strong>reference</strong>. Ipinapaliwanag ito sa susunod na aralin.</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>Daanan ang isang listahan na tinitingnan mo lang. Ang <code>n</code> ay bawat item mismo, at hindi reference dito.</td></tr>
+<tr><td><code>1..5</code></td><td>Ang mga numerong 1, 2, 3 at 4, tulad ng <code>range(1, 5)</code> sa Python</td></tr>
+<tr><td><code>n as u64</code></td><td>Ang numerong <code>n</code>, na ginawang type na <code>u64</code></td></tr>
+<tr><td><code>()</code></td><td>"Walang laman dito", tulad ng <code>None</code> sa Python</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>Humihiling sa compiler na magsulat ng ilang karaniwang code para sa isang type</td></tr>
+<tr><td><code>{:?}</code> sa <code>println!</code></td><td>Nagpi-print ng value sa paraang isinusulat mo ito sa code, tulad ng <code>Some(4)</code></td></tr>
+</table>
+
+<quiz>
+<question>Ano ang ibinabalik ng <code>first_even(&amp;[3, 8, 4])</code>?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>Nagbabalik ang loop sa unang pares na numero, na 8, at binabalot ito ng function sa <code>Some</code>.</why>
+</quiz>

@@ -1,0 +1,63 @@
+<p class="goal">makabasa ng mga may pangalang clause, kondisyon ng panic at ghost parameter.</p>
+
+<p>Alam mo na ngayon ang mga pangunahing clause. Pinapadali ng iilang ito na basahin at patunayan ang mga kontrata. Galing lahat ang mga ito sa <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">isang test crate</a>.</p>
+
+<h2>Bigyan ng pangalan ang mga clause</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p>Mga pangalan lang ang <code>small</code>, <code>sum</code> at <code>ordered</code>. Puwede kang magkaroon ng ilang clause, at dapat maging totoo ang lahat ng mga ito. Sa isang patunay, puwede mong hingin ang isang katotohanan gamit ang pangalan nito. Ang <code>result.0</code> at <code>result.1</code> ay ang dalawang bahagi ng pares.</p>
+
+<h2>Sabihin kung kailan ito puwedeng mag-panic, at kung kailan ito natatapos</h2>
+
+<p>Ang ibig sabihin ng <code>#[total]</code> ay "laging natatapos at hindi kailanman nagpa-panic". Minsan, totoo lang iyon para sa ilang input. Sinasabi ng <code>total_if</code> kung kailan sigurado itong matatapos. Sinasabi ng <code>panics_only_if</code> kung kailan lang ito puwedeng mag-panic:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p>Siguradong matatapos ang <code>wait</code> kung false ang <code>forever</code>. Ang ibig sabihin ng tandang <code>⊥</code> ay "hindi kailanman totoo", kaya hindi ito kailanman nagpa-panic. Puwede lang mag-panic ang <code>checked</code> para sa 0.</p>
+
+<h2>Mga ghost parameter</h2>
+
+<p>Ang <strong>ghost</strong> ay isang value na umiiral lang sa mga patunay. Wala nito sa tumatakbong program.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>"Pumili ng kahit anong numerong <code>limit</code>. Kung mas mababa rito ang value mo, mas mababa rin dito ang resulta." Pinipili ng tumatawag ang <code>limit</code> sa patunay nito, at hindi kailanman ito nagbabayad ng gastos sa tumatakbong program.</p>
+
+<quiz>
+<question>Ano ang masasabi mo tungkol sa tawag na <code>checked(5)</code>?</question>
+<right>Hindi ito nagpa-panic.</right>
+<wrong>Puwede itong mag-panic, dahil may <code>assert!</code> ang function.</wrong>
+<wrong>Nagbabalik ito ng 5.</wrong>
+<why>Nagpa-panic lang ito kung 0 ang <code>n</code>. Pero tingnan ulit: walang <code>ensures</code>, kaya hindi rin alam ng tumatawag ang resulta, kahit na malinaw na 4 ang ibinibigay ng katawan nito.</why>
+</quiz>

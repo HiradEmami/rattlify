@@ -1,0 +1,52 @@
+<p class="goal">menulis kontrak bagi kaedah dengan <code>&amp;mut self</code>.</p>
+
+<p>Kebanyakan jenis sebenar mempunyai kaedah yang mengubahnya. Kontrak bagi kaedah sebegini mengikut satu corak, dan anda sudah melihat contoh terbaiknya:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>Dan ini pula arah sebaliknya, daripada satu tindanan dalam ujian repositori (tindanan jenis ini ialah senarai yang hanya membenarkan anda menambah dan mengambil item di hujungnya). <code>pop</code> mengeluarkan item terakhir:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Baca baris terakhir dua kali. Ia tidak menyatakan cara mengira senarai baharu. Ia menyatakan bahawa senarai <strong>lama</strong> ialah senarai baharu dengan hasilnya di hujung. Satu persamaan itu memberikan kedua-dua senarai baharu dan hasilnya sekali gus.</p>
+
+<h2>Anda boleh menterbalikkan persamaan</h2>
+
+<p>Kontrak ialah pernyataan dan bukan resipi. Pilih bentuk yang paling mudah dibaca. Jika sukar untuk menyatakan <em>apakah</em> hasilnya, nyatakan bagaimana hasil dan input itu <em>saling sepadan</em>.</p>
+
+<p>Pembahagian juga begitu. Daripada menerangkan cara membahagi, anda boleh menyatakan: hasil bahagi didarab dengan pembahagi, ditambah dengan baki, ialah nombor asal anda, dan bakinya lebih kecil daripada pembahagi.</p>
+
+<exercise>
+<h2>Latihan: Ambil dari hadapan</h2>
+
+<p>Tulis kontrak untuk <code>take_first</code>, yang mengeluarkan dan memulangkan item pertama daripada senarai yang tidak kosong. Ia patut menyatakan segala yang mungkin ingin diketahui oleh pemanggil.</p>
+
+<hint>
+<p><code>x ∷ rest</code> ialah senarai dengan <code>x</code> di hadapan.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“Senarai lama ialah hasilnya, diikuti oleh senarai baharu.”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> menjanjikan <code>self.old ≡ self.new ++ [ result ]</code>. Anda memasukkan 5 dengan push kemudian memanggil pop. Apakah yang boleh anda buktikan tentang nilai yang dikeluarkan?</question>
+<wrong>Hanya bahawa ia adalah salah satu item dalam tindanan</wrong>
+<right>Ia ialah 5, dan tindanan kembali seperti sebelumnya.</right>
+<wrong>Tiada apa-apa, kerana kontrak itu tidak menyebut 5</wrong>
+<why>Namakan tindanan pada permulaan sebagai <code>s</code>. Selepas push, tindanan itu ialah <code>s ++ [ 5 ]</code>. Janji <code>pop</code> menyatakan bahawa senarai yang sama ini ialah tindanan baharu dengan <code>result</code> di hujungnya. Jika dua senarai sama, item terakhirnya sama, dan selebihnya juga sama. Maka <code>result</code> ialah 5, dan tindanan baharu ialah <code>s</code>.</why>
+</quiz>

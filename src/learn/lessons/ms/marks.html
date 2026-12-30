@@ -1,0 +1,58 @@
+<p class="goal">memilih tanda yang betul bagi cara sesuatu fungsi boleh berakhir.</p>
+
+<p><code>ensures</code> memperkatakan fungsi yang memulangkan nilai. Tetapi adakah ia akan memulangkan nilai? Untuk itulah tanda di atas sesuatu fungsi digunakan.</p>
+
+<table>
+<tr><th>Anda menulis</th><th>Fungsi itu…</th></tr>
+<tr><td>tiada apa-apa</td><td>boleh panik, dan boleh berjalan tanpa henti. Ia masih selamat dari segi memori.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>tidak panik. Ia boleh berjalan tanpa henti.</td></tr>
+<tr><td><code>#[total]</code></td><td>tidak panik, dan ia tamat.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>boleh mencetak, membaca fail, atau menamatkan program.</td></tr>
+</table>
+
+<p><code>#[total]</code> bersama <code>ensures</code> yang baik ialah janji terkuat: <em>fungsi itu kembali, dengan jawapan yang betul.</em></p>
+
+<h2>Tetapkannya untuk keseluruhan crate</h2>
+
+<p>Letakkan <code>#![total]</code> di bahagian atas fail kod utama crate, iaitu <code>src/main.rt</code> untuk program dan <code>src/lib.rt</code> untuk pustaka. Perhatikan tanda <code>!</code> tambahan itu. Kini setiap fungsi mestilah total. Kemudian <code>#[partial]</code> di atas satu fungsi memberi pengecualian kepada fungsi itu sahaja.</p>
+
+<h2>Mengapa fungsi total tidak boleh mencetak?</h2>
+
+<p>Mencetak meminta sistem pengendalian melakukan sesuatu, dan sistem itu mungkin membuat program menunggu, barangkali buat selama-lamanya. Jadi Rattle tidak dapat menjanjikan bahawa ia akan tamat. Kod total tidak melakukan sebarang input atau output.</p>
+
+<p>Dan <code>println!</code> memerlukan <code>#[unconfined]</code>. Fungsi <code>main</code> dengan tanda itu boleh melakukan apa-apa sahaja, jadi ia juga tidak boleh menjanjikan apa-apa. Jawapan lazimnya adalah membahagikan program kepada dua bahagian:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>Bahagian yang penting mempunyai kontrak. Bahagian yang mencetak cukup nipis dan ringkas untuk disemak dengan mata kasar.</p>
+
+<aside class="note">
+<p class="lead">Kehabisan tindanan</p>
+<p>Malah fungsi total pun boleh terhenti kerana tindanan atau memori penuh. (<strong>Tindanan</strong> ialah bahagian memori bagi panggilan fungsi yang masih berjalan. Terlalu banyak panggilan di dalam panggilan akan memenuhkannya.) Tiada kontrak yang dapat menolak kemungkinan tindanan penuh.</p>
+</aside>
+
+<quiz>
+<question>Satu fungsi mempunyai <code>#[never_panics]</code> dan <code>ensures</code> yang kuat, tetapi gelungnya tidak pernah tamat. Bolehkah ia lulus?</question>
+<wrong>Tidak. <code>ensures</code> bermakna ia memulangkan nilai.</wrong>
+<wrong>Tidak. Gelung tanpa henti sentiasa ditolak.</wrong>
+<right>Ya. Tiada apa yang menjanjikan bahawa ia akan tamat.</right>
+<why><code>ensures</code> hanya dikira jika fungsi itu memulangkan nilai. Gunakan <code>#[total]</code> jika anda mahukan bukti bahawa ia berbuat demikian.</why>
+
+<question>Mengapakah fungsi <code>#[total]</code> tidak boleh membaca fail?</question>
+<wrong>Fail itu mungkin mengandungi data yang rosak atau tidak elok.</wrong>
+<right>Sistem pengendalian mungkin tidak pernah memberi jawapan.</right>
+<wrong>Rattle tiada pustaka untuk membaca fail.</wrong>
+<why>Panggilan sistem boleh menunggu selama-lamanya, jadi tiada siapa dapat membuktikan bahawa fungsi itu tamat.</why>
+</quiz>

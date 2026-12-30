@@ -1,0 +1,61 @@
+<p class="goal">описувати в контракті зміну позичених даних.</p>
+
+<p>Посилання вказує на певне значення, а це значення може змінюватися. Тому контракт має уточнювати, <em>у який саме момент</em> він на нього дивиться.</p>
+
+<table>
+<tr><th>Параметр</th><th>У контракті</th><th>Значення</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Саме значення</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Те, на що воно вказує</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Те, на що воно вказувало в момент виклику функції</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Те, що там буде, коли позичання завершиться</td></tr>
+</table>
+
+<p>Ось функція, яка змінює один елемент у масиві:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>«Ти маєш передати індекс у межах поточного списку. Після виклику список дорівнює старому списку, в якому на позицію <code>index</code> записано <code>value</code>».</p>
+
+<h2>Кажи, що залишається незмінним</h2>
+
+<p>Подивися, чого умова <code>ensures</code> <em>не</em> каже. Вона не каже «елемент за індексом <code>index</code> дорівнює <code>value</code>». Це було б правдою, але слабкою обіцянкою: вона дозволила б функції стерти всі інші елементи.</p>
+
+<p>Стверджуючи, що <strong>увесь</strong> новий список дорівнює певному виразу, контракт водночас фіксує все, що не змінилося. Це корисна звичка. Коли функція щось змінює, описуй увесь новий стан, а не лише ту частину, про яку ти думав.</p>
+
+<exercise>
+<h2>Вправа: знайди прогалину</h2>
+
+<p>Хтось написав контракт для функції, яка очищає список і повертає кількість елементів, що в ньому були.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Про що автор забув?</p>
+
+<solution>
+<p>Він нічого не сказав про <code>items.new</code>. Функція, яка повертає довжину й залишає список повним, пройшла б перевірку. Друга умова це виправляє:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Що з цього можна використати в <code>requires</code> для параметра <code>&amp;mut</code> із назвою <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> стосується моменту виклику, тому сенс має лише <code>old</code>. <code>new</code> ще невідоме, а <code>now</code> використовується для звичайного <code>&amp;</code>.</why>
+</quiz>

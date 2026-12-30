@@ -1,0 +1,67 @@
+<p class="goal">mai-set up ang mga file ng isang maliit na proyektong Rattle.</p>
+
+<p>Nasa mga <strong>crate</strong> ang code ng Rattle, gaya sa Rust. Ang isang crate ay isang folder na may sariling code, mga spec at mga patunay, at puwedeng magkaroon ng ilan ang isang proyekto. Heto ang isang proyektong may isang crate, na tinatawag na <code>hello</code>:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p>Puwedeng maghintay ang <code>specs</code> at <code>proofs</code> hanggang kailanganin mo na ang mga ito. Magsimula sa tatlong maliliit na file.</p>
+
+<p>Sinasabi ng <strong><code>MODULE.bazel</code></strong> sa Bazel kung nasaan ang kopya mo ng Rattle. Palitan ang path para tumugma sa makina mo.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p>Inilalarawan ng <strong><code>hello/BUILD.bazel</code></strong> ang crate:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>Gamitin ang <code>rattle_binary</code> para sa isang program at <code>rattle_library</code> para sa code na ginagamit ng ibang crate. Ang pangalang ibibigay mo rito ang pangalan ng crate, at makikita mo itong muli sa mga patunay.</p>
+
+<p>Ang <strong><code>hello/src/main.rt</code></strong> ang program. Galing ang isang ito sa mga test ng repository:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>Panghuli, kopyahin ang file na <code>.bazelversion</code> mula sa folder na <code>rattle</code> papunta sa <code>my-project</code>. Pagkatapos ay patakbuhin ito:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>Ang folder na <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> sa repository ay isang maliit na proyekto na eksaktong ganito ang uri. Kung hindi mag-build ang sa iyo, paghambingin ang dalawa.</p>
+
+<quiz>
+<question>Gustong malaman ng isang kasamahan kung ano ang ipinapangako ng crate mo, nang hindi binabasa ang mga patunay mo. Ano ang dapat niyang basahin?</question>
+<right>Ang mga kontrata sa <code>src/</code>, ang mga depinisyon sa <code>specs/</code>, at ang Bazel file</right>
+<wrong>Lahat ng nasa <code>proofs/</code>, simula sa pinakamahabang file, at pagkatapos ay ang mga invariant</wrong>
+<wrong>Mga pangalan lang ng mga function sa <code>src/</code>, dahil sinusuri naman ng build ang iba pa</wrong>
+<why>Sinusuri ng AnTT ang mga patunay, kaya hindi na kailangan ng mga tao. Pero tao lang ang makapaghahatol kung tama ba ang pangako.</why>
+</quiz>

@@ -1,0 +1,74 @@
+<p class="goal">прочитати 90-рядкову програму й сказати, що про неї доведено.</p>
+
+<p>Це банківська програма з тестів репозиторію. Вона написана в діалекті Rust. Ми розглянемо її серцевину, а <a href="repo:rattle/tests/first_programs/bank/src/main.rt">прочитати її повністю можна тут</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>Гроші зберігаються в центах як ціле число. Це дозволяє уникнути проблем з округленням дробових чисел.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> означає, що метод може змінювати банк.</li>
+<li><code>self.account_mut(id)</code> — інший метод банку. Він знаходить рахунок із таким номером і позичає його для змін. Якщо такого рахунку немає, він повертає помилку.</li>
+<li><code>?</code> означає «якщо тут сталася помилка, зупинись і поверни її».</li>
+<li>Умова <code>if</code> перевіряє, чи вистачає грошей, перш ніж щось списувати.</li>
+</ul>
+
+<p>Набір тестів запускає програму й очікує такого виводу:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>То що ж доведено?</h2>
+
+<p>Лише те, що програма безпечна щодо пам’яті. Ніщо не забороняє грошам з’являтися з нічого або зникати. Якби хтось видалив рядок із <code>+= cents</code>, програма губила б гроші, але Rattle усе одно прийняв би її.</p>
+
+<p>Щоб виключити це, потрібно написати контракт на кшталт «сума на всіх рахунках однакова до і після». Наступний розділ саме з цього й починається.</p>
+
+<exercise>
+<h2>Вправа: знайди, що все ще може піти не так</h2>
+
+<p>Подивися на <code>transfer</code> ще раз. Є один рядок, який усе ще може запанікувати вже після того, як гроші списано з рахунку-відправника. Який саме і коли?</p>
+
+<hint>
+<p>Яка операція може дати число, що не вміщається в <code>u64</code>?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>Якщо на цільовому рахунку вже майже максимальне значення <code>u64</code>, сума не вміститься. Тоді діалект запанікує, і програма зупиниться між списанням грошей і їх зарахуванням. З реальними сумами такого ніколи не трапляється, але ніщо в коді про це не говорить. У звичайному Rattle цей <code>+</code> був би відкритою ціллю, і тобі довелося б її опрацювати.</p>
+
+<p>Віднімання вище не може спричинити помилку завдяки перевірці <code>if</code>.</p>
+</solution>
+</exercise>

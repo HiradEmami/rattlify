@@ -1,0 +1,61 @@
+<p class="goal">menerangkan perubahan pada data yang dipinjam di dalam kontrak.</p>
+
+<p>Rujukan menunjuk kepada sesuatu, dan sesuatu itu boleh berubah. Jadi kontrak perlu menyatakan <em>bila</em> ia melihat nilai itu.</p>
+
+<table>
+<tr><th>Parameter</th><th>Dalam kontrak</th><th>Maksud</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Nilai itu sendiri</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Apa yang ditunjuknya</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Apa yang ditunjuknya semasa fungsi dipanggil</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Apa yang ada di situ apabila peminjaman tamat</td></tr>
+</table>
+
+<p>Ini ialah fungsi yang mengubah satu kedudukan dalam tatasusunan:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>“Anda mesti memberikan indeks yang berada dalam julat senarai seperti keadaannya sekarang. Selepas itu, senarai tersebut ialah senarai lama dengan <code>value</code> diletakkan pada <code>index</code>.”</p>
+
+<h2>Nyatakan apa yang kekal sama</h2>
+
+<p>Lihat apa yang <em>tidak</em> dinyatakan oleh <code>ensures</code> itu. Ia tidak menyatakan “item pada <code>index</code> ialah <code>value</code>”. Itu memang benar, tetapi lemah. Ia akan membenarkan fungsi memadam setiap item lain.</p>
+
+<p>Dengan menyatakan bahawa <strong>keseluruhan</strong> senarai baharu sama dengan sesuatu, kontrak itu juga mengunci setiap bahagian yang tidak berubah. Ini tabiat yang baik. Apabila fungsi mengubah sesuatu, terangkan keseluruhan keadaan baharu dan bukan hanya bahagian yang anda fikirkan.</p>
+
+<exercise>
+<h2>Latihan: Cari jurangnya</h2>
+
+<p>Seseorang menulis kontrak untuk fungsi yang mengosongkan senarai dan memulangkan bilangan item yang ada padanya.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Apakah yang mereka terlupa?</p>
+
+<solution>
+<p>Mereka tidak menyatakan apa-apa tentang <code>items.new</code>. Fungsi yang memulangkan panjangnya dan membiarkan senarai itu penuh akan lulus. Klausa kedua membetulkannya:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Dalam <code>requires</code>, yang manakah boleh anda gunakan untuk parameter <code>&amp;mut</code> bernama <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> adalah tentang saat panggilan berlaku, jadi hanya <code>old</code> yang masuk akal. <code>new</code> belum diketahui lagi, dan <code>now</code> adalah untuk <code>&amp;</code> biasa.</why>
+</quiz>

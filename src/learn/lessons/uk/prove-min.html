@@ -1,0 +1,54 @@
+<p class="goal">зібрати разом код, специфікацію та доведення для цілого крейта.</p>
+
+<p>У тебе вже є всі частини для повного верифікованого крейта. У <a href="#first-spec">розділі 5</a> ти написав специфікацію, контракт і тіло для <code>min</code>.</p>
+
+<exercise>
+<h2>Вправа: напиши відсутні файли</h2>
+
+<p>Крейт називається <code>least</code>. Напиши для нього файл Bazel і файл доведень. Зроби доведення двома способами: один раз за допомогою типової тактики й один раз вручну, як у доведенні <code>max</code>.</p>
+
+<hint>
+<p>Для ручного доведення візьми за основу доведення <code>max</code> з уроку <a href="#goals-and-answers">Цілі, факти й відповіді</a>. Які імена потрібно змінити?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Із типовою тактикою файл доведень складається з одного рядка:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>У ручному варіанті зміни назву крейта й назву функції. Решта лишається такою самою, як для <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>А тепер зламай його</h2>
+
+<p>Якщо в тебе встановлено Rattle, зроби ще й ось що. Зміни тіло на <code>if x &lt; y { y } else { x }</code> і знову запусти <code>.dev</code>. Ціль <code>returns</code> має залишитися відкритою, бо тепер код повертає більше число.</p>
+
+<p><strong>Роби так із кожним доведенням, яке пишеш.</strong> Коли бачиш, що доведення падає на хибному коді, ти переконуєшся, що воно справді має сенс.</p>
+
+<quiz>
+<question>Ти міняєш місцями дві гілки в <code>min</code>, а крейт усе одно збирається. Про що це свідчить?</question>
+<wrong>Тактика достатньо розумна, щоб довести обидві версії.</wrong>
+<right>Контракт надто слабкий або це не той контракт, про який ти думаєш.</right>
+<wrong>Ні про що, бо <code>min</code> симетрична щодо своїх двох входів.</wrong>
+<why>Контракт, який приймає і правильний, і хибний код, не виражає того, що ти хотів.</why>
+</quiz>

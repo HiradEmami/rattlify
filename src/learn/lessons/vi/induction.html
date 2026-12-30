@@ -1,0 +1,91 @@
+<p class="goal">chứng minh một dữ kiện về mọi danh sách bằng một hàm tự gọi chính nó.</p>
+
+<p>Đôi khi một mục tiêu cần một dữ kiện về chính đặc tả của bạn mà không chiến thuật nào biết. Khi đó bạn chứng minh dữ kiện ấy một lần dưới dạng một <strong>bổ đề</strong>, rồi đưa nó cho chiến thuật dùng.</p>
+
+<p>Hãy xét <code>below</code>, hàm giữ lại các số nhỏ hơn một ngưỡng. Điều này phải đúng: lọc hai danh sách nối với nhau cũng giống như lọc từng danh sách rồi nối hai kết quả lại.</p>
+
+<p>Vì sao nó đúng với các danh sách có độ dài <em>bất kỳ</em>? Lập luận này được gọi là <strong>quy nạp</strong>:</p>
+
+<ol>
+<li>Nó đúng nếu danh sách thứ nhất rỗng.</li>
+<li>Nếu nó đúng với một danh sách nào đó, thì nó cũng đúng khi thêm một phần tử nữa vào đầu.</li>
+</ol>
+
+<p>Vậy là nó đúng cho độ dài 0, rồi 1, rồi 2, và cứ thế mãi. Trong AnTT, một chứng minh bằng quy nạp là một hàm tự gọi chính nó:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>Dòng đầu tiên là phát biểu: “với mọi ngưỡng và mọi danh sách <code>xs</code>, <code>ys</code>, …”.</li>
+<li>Dòng thứ hai là trường hợp danh sách rỗng. Cả hai vế đều tính ra cùng một kết quả, nên <code>refl</code> là đủ.</li>
+<li>Dòng thứ ba là bước quy nạp. <code>below-append limit xs ys</code> là chính bổ đề đó cho danh sách ngắn hơn <code>xs</code>. <code>grind</code> nhận dữ kiện ấy và lo phần còn lại.</li>
+</ul>
+
+<p><strong>Khuôn mẫu này gần như lúc nào cũng giống nhau:</strong> một dòng cho mỗi trường hợp trong đặc tả của bạn, và ở bước quy nạp thì gọi lại chính bổ đề đó trên <code>rest</code>.</p>
+
+<h2>Sử dụng nó</h2>
+
+<p>Đặt bổ đề vào tệp <code>proofs/Lib.antt</code>, phía trên dòng khai báo chiến thuật mặc định, rồi thêm nó vào tập quy tắc:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Bài tập: Tự chứng minh một bổ đề</h2>
+
+<p>Ở phần 5 bạn đã viết hàm <code>sum</code>. Hãy phát biểu và chứng minh điều này: tổng của hai danh sách nối lại bằng tổng của danh sách thứ nhất cộng với tổng của danh sách thứ hai.</p>
+
+<hint>
+<p>Hãy sao chép hình dạng của <code>below-append</code>. Ở đây không có ngưỡng, và dấu <code>++</code> ở vế phải trở thành dấu <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>Tài liệu hướng dẫn AnTT có đúng bổ đề này, cho phiên bản <code>sum</code> của riêng nó:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>Dòng <code>unfolding sum</code> mở định nghĩa ra. Bạn cần nó ở đó vì hàm <code>sum</code> đó không phải là một <code>abbrev</code>. Cách này chạy được vì <code>sum</code> nằm trong cùng một tệp. Từ tệp khác, <code>unfolding</code> không thể mở một định nghĩa <code>pub</code> thông thường, nên hãy viết <code>abbrev pub</code> trong các đặc tả của bạn. </p>
+
+<p>Bạn có viết <code>refl</code> cho trường hợp đầu tiên như trong <code>below-append</code> không? Ở đây như vậy là chưa đủ. Một vế là <code>sum ys</code> còn vế kia là <code>0 + sum ys</code>, và AnTT không tự thấy hai thứ đó giống nhau. Vì thế chứng minh dùng một dữ kiện thư viện nhỏ là <code>zero-add</code>, nói rằng <code>0 + n</code> bằng <code>n</code>. <code>sym</code> đảo ngược một đẳng thức lại.</p>
+
+<p>Bài làm của bạn có thể trông khác, chẳng hạn dùng <code>grind</code> ở cả hai trường hợp. Nếu AnTT chấp nhận nó, thì nó đúng.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Thử mà không cần trình biên dịch Rattle</p>
+<p>Bạn chỉ cần AnTT cho việc này. Hãy tạo một thư mục với tệp <code>antt-project.json</code> như sau, trong đó <code>ANTT</code> là đường dẫn tới thư mục <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Đặt mã của bạn vào <code>src/Lib.antt</code>. Bắt đầu tệp bằng những dòng này để nhập những thứ mà <code>sum</code> và <code>sum-append</code> sử dụng:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Nếu bạn chưa có bản AnTT đứng riêng, hãy chạy <code>cargo build --release -p antt</code> trong thư mục <code>antt</code>. Lệnh đó đặt chương trình <code>antt</code> vào thư mục <code>ANTT/target/release</code>. (Bản dựng lớn của Rattle đặt nó ở một chỗ khác.) Lệnh kiểm tra là <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Trong bước quy nạp của một chứng minh quy nạp, việc gọi lại chính bổ đề cho bạn điều gì?</question>
+<wrong>Dữ kiện cho cùng danh sách đó, điều này là ăn gian</wrong>
+<right>Dữ kiện cho danh sách ngắn hơn</right>
+<wrong>Danh sách rỗng</wrong>
+<why>Lời gọi phải thực hiện trên một thứ nhỏ hơn, ở đây là <code>xs</code> thay vì <code>x ∷ xs</code>. AnTT từ chối bất kỳ chứng minh nào tự gọi chính mình trên một thứ không nhỏ hơn.</why>
+</quiz>

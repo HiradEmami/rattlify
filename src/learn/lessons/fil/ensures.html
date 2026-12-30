@@ -1,0 +1,36 @@
+<p class="goal">makasulat ng pangako tungkol sa resulta ng isang function.</p>
+
+<p>Mula rito, gagamitin natin ang <strong>payak na Rattle</strong>, na isang <code>.rt</code> file na walang <code>#![dialect(Rust)]</code>.</p>
+
+<p>Nasa pagitan ng header ng function at katawan nito ang <code>ensures</code>. Sinasabi nito kung ano ang totoo kapag nagbalik ang function.</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Tatlong tuntunin ang nagpapaliwanag sa karamihan ng makikita mo:</p>
+
+<ol>
+<li><strong>Tungkol lang ito sa mangyayari kung magbabalik ang function.</strong> Tinutupad ng isang function na tumatakbo nang walang katapusan ang bawat pangakong <code>ensures</code>, dahil hindi ito kailanman umaabot sa puntong mahalaga ang pangako. Para alisin iyon, tingnan ang <a href="#marks">Mga panic at walang katapusang loop</a>.</li>
+<li><strong>Totoong matematika ang gamit nito.</strong> Sa kontrata, karaniwang pagdaragdag sa mga natural na numero ang <code>n + 10</code>. Hindi ito puwedeng mag-overflow. Tanging ang <code>+</code> sa katawan ng function ang puwedeng mag-overflow.</li>
+<li><strong>Hindi ito puwedeng tumawag ng mga function ng Rattle.</strong> Mga depinisyon lang ng AnTT ang puwedeng gamitin ng kontrata, tulad ng mga nasa folder mong <code>specs</code>.</li>
+</ol>
+
+<p>Ang pangalawang tuntunin ang nagpapanatiling tapat sa mga kontrata. Sinasabi ng kontrata kung ano ang <em>dapat</em> maging sagot, sa isang mundong walang hangganan. Kailangang makibagay ng code sa mga hangganan at makarating pa rin doon.</p>
+
+<aside class="note">
+<p class="lead">Pribado ang katawan ng isang function</p>
+<p>Kapag tinawag ng ibang function ang <code>add_ten</code>, ang kontrata lang ang nakikita ng patunay nito. Hindi ito kailanman sumisilip sa loob ng katawan. Kaya puwede mong isulat muli ang katawan sa paraang gusto mo, at hangga't totoo pa rin ang kontrata, walang ibang patunay na masisira. Ibig sabihin din nito na anumang nakalimutan mong ipangako ay hindi alam ng mga tumatawag sa iyo.</p>
+</aside>
+
+<quiz>
+<question>Walang anumang kontrata ang isang function. Ano ang pinapatunayan ng Rattle tungkol dito?</question>
+<right>Na wala itong undefined behavior</right>
+<wrong>Wala, hanggang magsulat ka ng isa</wrong>
+<wrong>Na ibinabalik nito ang tamang value</wrong>
+<why>Laging pinapatunayan ang kaligtasan sa memory. Nang walang kontrata, puwede pa ring mag-panic o hindi kailanman magbalik ang function, at walang alam ang mga tumatawag tungkol sa resulta nito.</why>
+</quiz>

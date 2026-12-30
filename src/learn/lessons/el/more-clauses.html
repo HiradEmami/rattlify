@@ -1,0 +1,63 @@
+<p class="goal">να διαβάζεις επώνυμες ρήτρες, συνθήκες πανικού και ghost παραμέτρους.</p>
+
+<p>Τώρα ξέρεις τις βασικές ρήτρες. Αυτές οι λίγες κάνουν τα συμβόλαια πιο εύκολα στο διάβασμα και στην απόδειξη. Όλες προέρχονται από <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">ένα δοκιμαστικό crate</a>.</p>
+
+<h2>Δώσε όνομα στις ρήτρες</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p>Τα <code>small</code>, <code>sum</code> και <code>ordered</code> είναι απλώς ονόματα. Μπορείς να έχεις πολλές ρήτρες, και όλες πρέπει να ισχύουν. Σε μια απόδειξη μπορείς μετά να ζητήσεις ένα γεγονός με το όνομά του. Τα <code>result.0</code> και <code>result.1</code> είναι τα δύο μέρη του ζεύγους.</p>
+
+<h2>Πες πότε μπορεί να πανικοβληθεί και πότε τελειώνει</h2>
+
+<p>Το <code>#[total]</code> σημαίνει «τελειώνει πάντα και δεν πανικοβάλλεται ποτέ». Μερικές φορές αυτό ισχύει μόνο για μερικές εισόδους. Το <code>total_if</code> λέει πότε είναι σίγουρο ότι τελειώνει. Το <code>panics_only_if</code> λέει πότε μπορεί να πανικοβληθεί:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p>Η <code>wait</code> είναι σίγουρο ότι τελειώνει αν το <code>forever</code> είναι false. Το σύμβολο <code>⊥</code> σημαίνει «ποτέ αληθές», οπότε δεν πανικοβάλλεται ποτέ. Η <code>checked</code> μπορεί να πανικοβληθεί μόνο για το 0.</p>
+
+<h2>Ghost παράμετροι</h2>
+
+<p>Μια <strong>ghost</strong> τιμή είναι μια τιμή που υπάρχει μόνο στις αποδείξεις. Το πρόγραμμα που τρέχει δεν την έχει.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>«Διάλεξε οποιονδήποτε αριθμό <code>limit</code>. Αν η τιμή σου είναι κάτω από αυτόν, το αποτέλεσμα είναι κι αυτό κάτω από αυτόν.» Ο καλών διαλέγει το <code>limit</code> στην απόδειξή του, και το πρόγραμμα δεν πληρώνει ποτέ γι’ αυτό.</p>
+
+<quiz>
+<question>Τι μπορείς να πεις για μια κλήση της <code>checked(5)</code>;</question>
+<right>Δεν πανικοβάλλεται.</right>
+<wrong>Μπορεί να πανικοβληθεί, γιατί η συνάρτηση έχει ένα <code>assert!</code>.</wrong>
+<wrong>Επιστρέφει 5.</wrong>
+<why>Πανικοβάλλεται μόνο αν το <code>n</code> είναι 0. Αλλά κοίτα ξανά: δεν υπάρχει <code>ensures</code>, οπότε ένας καλών δεν ξέρει ούτε το αποτέλεσμα, παρόλο που το σώμα δίνει φανερά 4.</why>
+</quiz>

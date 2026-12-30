@@ -1,0 +1,47 @@
+<p class="goal">menggunakan <code>?</code> untuk melihat apa yang tertinggal dalam bukti yang separuh siap.</p>
+
+<p>Anda tidak menulis bukti sekali gus. Anda menulis sebahagiannya, bertanya apa yang tertinggal, kemudian meneruskannya.</p>
+
+<p>Letakkan <code>?</code> di mana-mana tempat anda tidak tahu apa yang hendak ditulis. Ia dipanggil <strong>lubang</strong>. Proses binaan akan memberitahu anda apa yang diperlukannya di situ. Anda boleh memberinya nama, seperti <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Ini bermakna: “Gunakan fakta <code>p</code> untuk menggantikan <code>a</code> dengan <code>b</code>. Selepas itu saya tidak tahu.” Semakan kini mencetak apa yang masih perlu ditunjukkan pada <code>?rest</code>.</p>
+
+<h2>Rupa matlamat terbuka</h2>
+
+<p>Ini ialah matlamat daripada sebuah program sebenar dalam repositori, yang dipendekkan oleh penulisnya. Program itu ialah sebuah pengkompil kecil. Matlamat ini milik fungsinya <code>interpret</code>, yang mengira nilai sesuatu rumus:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Bacanya sebagai: “Masih perlu dibuktikan: hasilnya sama dengan apa yang diberikan oleh <code>twin.interpret</code> bagi <code>expr</code>.” Pernyataan itu berada di antara <code>⟦</code> dan <code>⟧</code>. <code>twin.interpret</code> ialah fungsi yang sama, ditulis kali kedua dalam AnTT. Penulisnya memerlukan kembar itu kerana kontrak tidak boleh memanggil fungsi Rattle.</p>
+
+<p>Di atas baris itu, output menyenaraikan fakta mengikut turutan, satu bagi setiap langkah fungsi: input, kemudian apa yang dipulangkan dan dijanjikan oleh setiap panggilan. Sesuatu matlamat boleh menggunakan setiap fakta yang dicetak di atasnya.</p>
+
+<h2>Gelung kerja</h2>
+
+<ol>
+<li>Jalankan <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Cari matlamat terbuka yang pertama. Baca apa yang dimintanya.</li>
+<li>Baca fakta-fakta di atasnya. Adakah matlamat itu terhasil daripadanya, jika anda berhujah di atas kertas?</li>
+<li><strong>Ya:</strong> bantu taktik dengan satu lema, atau jawab matlamat itu sendiri.</li>
+<li><strong>Tidak:</strong> ada sesuatu yang tertinggal. Tambahkan fakta pada kontrak atau invarian gelung, atau betulkan pepijat yang baru anda temui.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Salin nama, jangan menekanya</p>
+<p>Fakta mempunyai nama seperti <code>known.loop-i.invariant</code>. Pengkompil menghasilkannya daripada kod anda. Salinnya daripada outputnya. Jika anda menulis nama yang salah dengan sengaja, seperti <code>known.zzz</code>, mesej ralat akan menyenaraikan semua nama yang betul.</p>
+</aside>
+
+<quiz>
+<question>Anda membaca satu matlamat terbuka, dan ia tidak terhasil daripada fakta-fakta yang dicetak, walaupun di atas kertas. Apa sekarang?</question>
+<wrong>Cuba satu taktik demi satu taktik sehingga salah satunya menutup matlamat itu.</wrong>
+<right>Cari fakta yang tertinggal, dan tambahkannya pada kontrak atau invarian, atau betulkan kodnya.</right>
+<wrong>Tambahkan matlamat itu sebagai aksiom, dan tulis ulasan yang menerangkan mengapa ia benar.</wrong>
+<why>Tiada taktik yang boleh membuktikan sesuatu yang tidak terhasil daripadanya. Langkah di atas kertas ini menjimatkan lebih banyak masa berbanding langkah lain.</why>
+</quiz>

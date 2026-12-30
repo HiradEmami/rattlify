@@ -1,0 +1,54 @@
+<p class="goal">mapagsama ang code, spec at patunay para sa isang buong crate.</p>
+
+<p>Nasa iyo na ang lahat ng piraso para sa isang kumpletong beripikadong crate. Sa <a href="#first-spec">seksyon 5</a>, nagsulat ka ng spec, kontrata at katawan para sa <code>min</code>.</p>
+
+<exercise>
+<h2>Pagsasanay: Isulat ang mga kulang na file</h2>
+
+<p>Pinangalanang <code>least</code> ang crate. Isulat ang Bazel file nito at ang file ng patunay nito. Gawin ang patunay sa dalawang paraan: isa gamit ang default na taktika, at isa nang mano-mano tulad ng patunay ng <code>max</code>.</p>
+
+<hint>
+<p>Para sa mano-manong patunay, magsimula sa patunay ng <code>max</code> sa <a href="#goals-and-answers">Mga layunin, katotohanan, at sagot</a>. Aling mga pangalan ang kailangang palitan?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Gamit ang default na taktika, isang linya lang ang file ng patunay:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Nang mano-mano, palitan ang pangalan ng crate at ang pangalan ng function. Nananatiling pareho ang natitira gaya sa <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Ngayon ay sirain ito</h2>
+
+<p>Kung naka-install sa iyo ang Rattle, gawin mo rin ito. Palitan ang katawan sa <code>if x &lt; y { y } else { x }</code> at patakbuhin ulit ang <code>.dev</code>. Dapat manatiling bukas ang layuning <code>returns</code>, dahil mas malaking numero na ang ibinibigay ng code ngayon.</p>
+
+<p><strong>Gawin ito sa bawat patunay na isinusulat mo.</strong> Ang pagkakita na nabibigo ang patunay kapag mali ang code ang paraan para malaman mong may kabuluhan ito.</p>
+
+<quiz>
+<question>Pinagpalit mo ang dalawang sangay ng <code>min</code>, at nagbi-build pa rin ang crate. Ano ang sinasabi nito sa iyo?</question>
+<wrong>Sapat na matalino ang taktika para patunayan ang parehong bersyon.</wrong>
+<right>Masyadong mahina ang kontrata, o hindi ito ang inaakala mong kontrata.</right>
+<wrong>Wala, dahil simetriko ang <code>min</code> sa dalawang input nito.</wrong>
+<why>Hindi sinasabi ng kontratang tumatanggap sa parehong tama at maling code ang talagang gusto mo.</why>
+</quiz>
