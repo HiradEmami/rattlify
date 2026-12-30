@@ -3,6 +3,7 @@ import {
   ICON,
   PAGES,
   about,
+  credit,
   fonts,
   htmlTag,
   languageMenu,
@@ -149,6 +150,7 @@ ${inline('break', 'rounds.js')}
 ${inline('fix', 'repairs.js')}
 ${read('fix', 'page.js')}
 </script>
+${credit('fix', lang)}
 </body>
 </html>
 `;

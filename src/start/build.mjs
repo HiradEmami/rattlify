@@ -1,9 +1,11 @@
 // The start page: a first screen with four pictures that lead to the pages, and below it how Rattle works.
 import { lessons } from '../learn/lessons.mjs';
+import { compilerNotice } from '../shared/compiler.mjs';
 import { startAgain } from '../shared/figures.mjs';
 import {
   ICON,
   about,
+  credit,
   fonts,
   htmlTag,
   languageMenu,
@@ -71,6 +73,7 @@ const step = ({ title, text }, i) =>
 
 export default async function build(lang) {
   const text = await words('start', lang);
+  const course = await words('learn', speaks('learn', lang) ? lang : 'en');
   const passport = speaks('passport', lang) ? await words('passport', lang) : null;
   const detective = speaks('detective', lang) ? await words('detective', lang) : null;
   const repair = speaks('fix', lang) ? await words('fix', lang) : null;
@@ -111,7 +114,7 @@ ${fonts(FONTS, lang)}
 ${FONT_FOR_SAME}
 <style>
 ${colours}${olderDark(colours, true)}
-${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('projects')}${css('christmas')}</style>${languageStyle(lang)}
+${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('projects')}${css('christmas')}${read('shared', 'compiler.css')}</style>${languageStyle(lang)}
 <script>
 ${read('start', 'head.js')}</script>
 </head>
@@ -121,7 +124,7 @@ ${read('start', 'head.js')}</script>
 <header class="top dawn">
 ${shortcuts(lang, text)}
 <div class="sky">${sunrise()}<h1${fitHeading(first.heading, hasOwnTitleFont)}>${first.heading}</h1>${host()}</div>
-<div class="ground"><p>${first.about}</p>
+<div class="ground"><p>${first.about} <a href="#compiler">${first.compiler}</a></p>
 <div class="go"><a class="button" href="${to('bridge')}">${first.bridge}</a><a class="how" href="#how">${first.how}</a></div></div>
 </header>
 <div class="ways"${fitTiles(fourTiles, hasOwnTitleFont)}>
@@ -137,6 +140,7 @@ ${introduction.steps.map(step).join('\n')}
 <figure class="try">${guide()}<figcaption>src/lib.rt <small>${introduction.example}</small></figcaption><pre><code>${EXAMPLE}</code></pre>
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
+${compilerNotice(course.home.compiler)}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 <div class="activities">
 ${daily ? `<a class="break-game daily-game" href="${to('daily')}"><span><strong>${badge('calendar')} ${daily.title}</strong>${daily.description}</span><b>${daily.play}</b></a>` : ''}
@@ -156,6 +160,7 @@ ${projects(text.projects)}
 <script>
 ${wordsForScript(script)}
 ${read('start', 'page.js')}</script>
+${credit('start', lang)}
 </body>
 </html>
 `;

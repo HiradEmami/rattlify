@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   ICON,
   about,
+  credit,
   ROOT,
   fonts,
   htmlTag,
@@ -24,8 +25,8 @@ import { lessonArticle, readLesson } from './lesson.mjs';
 import { sectionsOf } from './lessons.mjs';
 
 // The version of Rattle that the course is about. Lessons link to its files with href="repo:rattle/docs/GUIDE.md".
-const REPOSITORY = 'https://github.com/anthropics/rattle';
-const VERSION = '3237c1496bb7566637d2bacf51c67d8c984d4e56';
+export const REPOSITORY = 'https://github.com/anthropics/rattle';
+export const VERSION = '3237c1496bb7566637d2bacf51c67d8c984d4e56';
 
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&family=Fira+Code:wght@500;700&display=swap';
@@ -57,7 +58,8 @@ export async function lessonsOf(lang, text, sections) {
       throw new Error(`lessons/${translated ? lang : 'en'}/${lesson.id}.html: ${error.message}`);
     }
     const marks = translated ? {} : { foreign: attributes('en'), own: attributes(lang) };
-    return lessonArticle({ lesson, before: list[i - 1], after: list[i + 1], content, text, ...marks });
+    const byline = credit('learn', lang, lesson.id);
+    return lessonArticle({ lesson, before: list[i - 1], after: list[i + 1], content, text, byline, ...marks });
   });
   return articles.join('\n\n');
 }
@@ -103,6 +105,8 @@ ${plain}
 </style>
 <style>
 ${read('learn', 'style/code.css').trim()}
+${read('shared', 'compiler.css').trim()}
+${read('learn', 'style/citation.css').trim()}
 </style>`;
 }
 
@@ -137,7 +141,7 @@ export default async function build(lang) {
 
   const main = `<main id="main">
 <!-- Course overview -->
-${overview({ text, sections, exercises, languageMenu: languageMenu('learn', lang, text.language) })}
+${overview({ text, sections, exercises, languageMenu: languageMenu('learn', lang, text.language), byline: credit('learn', lang) })}
 
 ${lessons}
 </main>`;

@@ -83,6 +83,7 @@ const SAMPLES = ${site.toScript(OTHERS)};
 
 ${scripts}}
 </script>
+${site.credit('bridge', lang)}
 </body>
 </html>
 `;

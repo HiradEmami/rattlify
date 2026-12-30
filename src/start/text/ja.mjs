@@ -24,8 +24,8 @@ export default {
 
   first: {
     heading: 'Rattle 入門',
-    about:
-      'Anthropic の新しいプログラミング言語 Rattle の非公式ガイドです。コードの約束を書くと、その約束が証明されたときだけプログラムになります。',
+    about: 'コードが約束を守ることを証明する Anthropic の言語、Rattle の非公式ガイド。',
+    compiler: 'コンパイラの確認とダウンロード',
     bridge: 'まずは橋から',
     how: 'どんな仕組み？',
   },

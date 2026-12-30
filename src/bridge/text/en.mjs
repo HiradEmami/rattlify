@@ -209,7 +209,7 @@ export default {
     others:
       'We picked three mistakes that usually slip past. TypeScript and Rust do catch many others before the program runs, such as mixing up text and numbers. And if you type the bad number straight into the code, Rust refuses to build it too.',
     honest:
-      'We ran the other four languages ourselves. We did not run Rattle, so its part comes from its own guide. Rattle is made by Anthropic.',
+      'We ran all five languages ourselves. For Rattle, we built its compiler from Anthropic’s source and gave it the three mistakes. It refused each one. Rattle is made by Anthropic.',
   },
 
   // What Rattle costs, and the same small program in five languages
@@ -219,7 +219,8 @@ export default {
       'Because proof is work, and because Rattle is an experiment. Its makers say it has known holes, that they do not maintain it, and that nobody should use it for real products. Below is the code that picks the bigger number. The Rattle version is the example from its own guide, sorted here into its four parts.',
     // three large numbers with a text next to each. hours is the first number, the others are 1 and 0
     hours: '4–6 h',
-    hoursText: 'to get Rattle ready to use, even on a strong computer. The other four install in minutes.',
+    hoursText:
+      'to build Rattle from source. You can skip that step with <a href="compiler">Rattlify’s download for x86-64 Linux</a>.',
     computersText:
       'kind of computer its programs run on: a 64-bit PC with Linux. No Windows, no Mac, no phones. The others run nearly everywhere.',
     packagesText:
@@ -254,7 +255,7 @@ export default {
     title: 'How this was checked',
     notes: [
       'We ran the mistakes for real on 18 December 2026, with Python 3.12, Node 24 (for TypeScript), Rust 1.100 and clang 19 (for C). The bad number came in from outside while each program was running. The results on this page are what came out. In C, reading past the end can do anything: here it returned the number stored next door, and on another day it might crash.',
-      'We did not run Rattle. It needs Linux and hours of building, so its part comes from <a href="guide">its guide</a>, <a href="reference">its reference</a> and <a href="trust">its list of what you have to trust</a>.',
+      'We ran Rattle for real on 29 December 2026, with a compiler that we built from Anthropic’s source. We wrote each of the three mistakes as a small program in Rattle. The compiler refused all three, and it built each one once the mistake was put right. <a href="checked">The report</a> has the compiler’s own words. The rest of what this page says about Rattle comes from <a href="guide">its guide</a>, <a href="reference">its reference</a> and <a href="trust">its list of what you have to trust</a>.',
       'Everything here uses each language’s built-in settings. Stricter options exist. TypeScript can flag missing list items before the program runs, and the settings file it writes for new projects now switches that on. The tools that build C have checking modes. Rust’s test version (debug) stops at a full counter, and its finished version (release) can be told to do the same.',
       'Rattle also has a looser, Rust-like mode. There, a missing list item or a full counter only stops the program while it runs.',
       'Separate proof tools exist for Rust (Verus, Kani) and for C (Frama-C).',

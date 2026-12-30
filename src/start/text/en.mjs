@@ -30,8 +30,8 @@ export default {
   first: {
     // The very big letters, best not more than 15. On a phone they break into two lines.
     heading: 'Meet Rattle',
-    about:
-      'An unofficial guide to Rattle, Anthropic’s new programming language. You write down what your code promises, and it only becomes a program once those promises are proved.',
+    about: 'An unofficial guide to Rattle, Anthropic’s language for proving that code keeps its promises.',
+    compiler: 'Compiler checks and download',
     bridge: 'Start with the bridge',
     how: 'How does it work?',
   },

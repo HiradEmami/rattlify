@@ -27,6 +27,14 @@ export default {
 
   // The first page of the course
   home: {
+    compiler: {
+      title: 'How we checked the code',
+      scope:
+        'We checked the course’s own examples with the Rattle compiler, the Rust compiler or AnTT. Some are meant to fail. We compared documentation excerpts as text only.',
+      report: 'Read the report',
+      download: 'Download the compiler',
+      source: 'Rattlify built it from Anthropic’s unchanged source.',
+    },
     title: 'A test checks one input. A proof covers them all.',
     // Two paragraphs under the title
     rattle:
@@ -79,7 +87,7 @@ export default {
 
     about: {
       title: 'About this course',
-      text: 'This is an unofficial course, written from <a href="repo:">Anthropic\'s public repository</a> in the version of 17 December 2026. Each code sample says where it comes from. Samples marked "From the repository" were compared with it, word for word. Samples marked "not compiled" have not been through the Rattle compiler. <a href="#how-to-use">More about that</a>',
+      text: 'This is an unofficial course based on <a href="repo:">Anthropic\'s public repository</a> as it stood on 17 December 2026. We compared excerpts with the original files. An ellipsis marks lines we left out. For our own examples we used the Rattle compiler built from that source, the Rust compiler or AnTT. Each label tells you what happened. <a href="#how-to-use">More about that</a>',
       startPage: 'Go to the start page',
     },
   },
@@ -263,6 +271,8 @@ export default {
     answer: 'Answer',
     done: 'Mark this goal as closed',
     // Two links at the end of a lesson. Each is a small line and the title of the other lesson below it.
+    cite: 'Copy citation',
+    credit: 'Include credit when copying long passages',
     links: 'Previous and next lesson',
     previous: 'Previous',
     next: 'Next',
@@ -285,6 +295,28 @@ export default {
       more: 'Compiled and run as ordinary Rust, not with the Rattle compiler.',
     },
     rustRefuses: { line: 'Rust refuses this one' },
+    // The six below stand above code that the real tools have checked. verification/REPORT.md lists each check.
+    checkedByRattle: {
+      line: 'Checked with the Rattle compiler',
+      more: 'Written for this course. The Rattle compiler built it with its proofs.',
+    },
+    checkedByRattleInContext: {
+      line: 'Checked with the Rattle compiler, in context',
+      more: 'Written for this course. The Rattle compiler built it with its proofs, inside a small crate that adds what this piece leaves out.',
+    },
+    rattleRefuses: {
+      line: 'Rattle refuses this one',
+      more: 'Written for this course. The Rattle compiler refuses it, for the reason that the lesson gives.',
+    },
+    checkedByAntt: { line: 'Checked with AnTT', more: 'Written for this course. AnTT accepts it.' },
+    checkedByAnttInContext: {
+      line: 'Checked with AnTT, in context',
+      more: 'Written for this course. AnTT accepts it, under the imports that it needs.',
+    },
+    builtByBazel: {
+      line: 'Built with Bazel and the Rattle compiler',
+      more: 'Written for this course. Bazel built the project that this file is part of, with the Rattle compiler.',
+    },
   },
 
   // What the page says while you use it

@@ -10,9 +10,13 @@ export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 // BUILD_TO is for tests: they build into a folder of their own
 export const SITE = path.resolve(ROOT, process.env.BUILD_TO || 'site');
 
-// Where the site is online, with a slash at the end. Only shared links need it, because chats and social networks want
-// whole addresses. A copy of the site has an address of its own.
-export const ADDRESS = 'https://hirademami.github.io/rattlify/';
+// A mirror can change ADDRESS for sharing. Credits still point to the source, including from offline files.
+const ORIGINAL = 'https://hirademami.github.io/rattlify/';
+export const ADDRESS = ORIGINAL;
+const CONTENT = 'https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md';
+const CC = 'https://creativecommons.org/licenses/by/4.0/';
+const AUTHOR = 'HiradEmami';
+const COPYRIGHT = `© 2026 ${AUTHOR}`;
 
 // The pages, in the order they are built, and their folders on the site
 export const PAGES = {
@@ -56,6 +60,11 @@ export const readWords = (page, folder, lang, file) =>
   lang in PSEUDO ? pseudoHtml(read(page, `${folder}/en/${file}`)) : read(page, `${folder}/${lang}/${file}`);
 
 const folderOf = (page, lang) => (lang === 'en' ? '' : lang + '/') + PAGES[page];
+
+export function credit(page, lang, id = '') {
+  const source = ORIGINAL + folderOf(page, lang) + (id ? '#' + id : '');
+  return `<div class="byline" dir="ltr"><a class="original" href="${source}">Rattlify</a> <a class="author" href="${CONTENT}">${COPYRIGHT}</a> <a href="${CC}" rel="license">CC BY 4.0</a></div>`;
+}
 const relative = (from, to) => path.posix.relative('/' + from, '/' + to) || '.';
 
 // Links from one page. They all end in index.html, so that the site also works straight from a folder, without a server.
@@ -98,6 +107,11 @@ export const SHARED_PICTURE = {
 // The name of a page and what it is about, for the browser, for search engines, and for everybody who shares the link
 export const about = (page, lang, { title, description }) => `<title>${title}</title>
 <meta name="description" content="${description}">
+<meta name="author" content="${AUTHOR}">
+<meta name="copyright" content="${COPYRIGHT} · Rattlify text and illustrations · CC BY 4.0">
+<meta name="dcterms.source" content="${ORIGINAL}${folderOf(page, lang)}">
+<link rel="license" href="${CONTENT}">
+<link rel="canonical" href="${ADDRESS}${folderOf(page, lang)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rattlify">
 <meta property="og:title" content="${title}">
@@ -115,7 +129,7 @@ export const htmlTag = (lang) => {
   return `<html lang="${tag}"${dir === 'rtl' ? ' dir="rtl"' : ''}>`;
 };
 
-const menuStyle = read('shared', 'languages.css');
+const menuStyle = read('shared', 'languages.css') + read('shared', 'credit.css');
 
 // All pages share the menu's touch targets. Some languages also need their own fonts.
 export const languageStyle = (lang) => {

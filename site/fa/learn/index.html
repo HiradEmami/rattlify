@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>یادگیری Rattle</title>
 <meta name="description" content="دورهٔ رایگان Rattle، زبان برنامه‌نویسی که ساخت آن تا اثبات قول‌هایت انجام نمی‌شود. برای مبتدیان، با تمرین و آزمونک.">
+<meta name="author" content="HiradEmami">
+<meta name="copyright" content="© 2026 HiradEmami · Rattlify text and illustrations · CC BY 4.0">
+<meta name="dcterms.source" content="https://hirademami.github.io/rattlify/fa/learn/">
+<link rel="license" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">
+<link rel="canonical" href="https://hirademami.github.io/rattlify/fa/learn/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rattlify">
 <meta property="og:title" content="یادگیری Rattle">
@@ -2922,13 +2927,14 @@ pre .cl.on {
     border-radius: 0;
     box-shadow: none;
   }
-  /* "Copy" keeps its corner, and what doesn't fit beside the name goes under it */
+  /* Let the translated Copy button size its column. Give the source or check its own line. */
   .code figcaption {
-    position: relative;
-    background: inherit;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(55%);
     padding-block: 4px 8px;
-    padding-inline: var(--edge, 16px) 62px;
+    padding-inline: var(--edge, 16px);
     gap: 0 10px;
+    overflow-wrap: anywhere;
   }
   .code figcaption > span:first-child {
     display: flex;
@@ -2937,16 +2943,16 @@ pre .cl.on {
     margin-inline-end: 0;
   }
   .code figcaption > :not(:first-child, .copy) {
-    margin-block: -6px;
+    grid-column: 1 / -1;
+    justify-self: start;
   }
   :root .code .copy {
-    position: absolute;
-    top: 2px;
-    inset-inline-end: calc(var(--edge, 16px) - 10px);
+    grid-column: 2;
+    grid-row: 1;
     min-height: 44px;
     padding: 4px 10px;
     margin: 0;
-    background: inherit;
+    margin-inline-end: -10px;
   }
 }
 @media print {
@@ -2977,12 +2983,283 @@ pre .cl.on {
     font-size: 10.5pt;
   }
 }
+/* The report and download on the start page and the course overview. */
+.compiler {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(14em, 26%);
+  gap: 6px clamp(16px, 2vw, 32px);
+  align-items: center;
+  margin-block: 10px;
+  padding: clamp(18px, 2vw, 30px);
+  background: #281343;
+  color: #fff8f1;
+  border-radius: 24px;
+  font: 400 17px/1.4 var(--text);
+  overflow-wrap: anywhere;
+  scroll-margin-block: 20vh;
+}
+.compiler-sheet {
+  width: clamp(62px, 6vw, 90px);
+  grid-row: 1 / 3;
+}
+.compiler h2 {
+  margin: 0;
+  align-self: end;
+  font: 900 clamp(24px, 2.2vw, 34px) / 1.12 var(--head);
+  color: inherit;
+  text-wrap: balance;
+}
+.compiler p {
+  margin: 0;
+  color: inherit;
+}
+.compiler > p {
+  align-self: start;
+  max-width: 68ch;
+}
+.compiler p a {
+  color: #ffda69;
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+.compiler a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.compiler-get {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.compiler-get a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #ffc633;
+  color: #2b1038;
+  box-shadow: 0 4px #d77913;
+  padding: 10px 12px;
+  border-radius: 15px;
+  text-decoration: none;
+  line-height: 1.2;
+  font-weight: 800;
+}
+.compiler-get a:hover {
+  background: #ffe085;
+}
+.compiler-get a:focus-visible {
+  outline-color: #fff;
+}
+.compiler-get svg {
+  flex: none;
+}
+.compiler-get small {
+  display: block;
+  font-size: 14px;
+  margin-top: 3px;
+  font-weight: 600;
+}
+.compiler-get p {
+  font-size: 15px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+/* The plain course uses paper and ink in place of the canyon illustrations. */
+:root[data-look="plain"] .compiler {
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 1.8rem;
+}
+:root[data-look="plain"] .compiler-sheet {
+  display: none;
+}
+:root[data-look="plain"] .compiler p a {
+  color: var(--proved);
+}
+:root[data-look="plain"] .compiler-get a {
+  background: var(--proved);
+  color: var(--on-proved);
+  box-shadow: none;
+  border-radius: 5px;
+  outline-color: var(--ink);
+}
+@media (max-width: 850px) {
+  .compiler {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .compiler-sheet {
+    width: 48px;
+    grid-row: auto;
+  }
+  .compiler h2 {
+    align-self: center;
+  }
+  .compiler > p,
+  .compiler-get {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+:root[data-look="plain"] .compiler {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+:root[data-look="plain"] .compiler-get {
+  grid-area: auto;
+}
+@media print {
+  .compiler {
+    display: none;
+  }
+}
+.citation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  margin-block: 18px 26px;
+  border-block: 1px solid var(--line, #ab98ae);
+  font: 600 15px/1.35 var(--text);
+}
+.lesson .citation .byline {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+.lesson .citation .byline .original {
+  color: inherit;
+}
+.citation button.cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ground, var(--lilac));
+  border-radius: 12px;
+  border: none;
+  color: var(--proved, var(--ink));
+  box-shadow: none;
+  text-decoration: none;
+  padding: 6px 12px;
+  margin-block: 4px;
+  font: 800 16px/1.3 var(--text);
+  cursor: pointer;
+  min-height: 44px;
+}
+.citation .cite::before {
+  content: "“";
+  font:
+    bold 32px/1 Georgia,
+    serif;
+  height: 20px;
+}
+.citation button.cite:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.citation button.cite:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.citation label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.citation input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--proved, var(--pink));
+}
+.citation textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  margin-bottom: 12px;
+}
+:root:not(.js) .citation :is(button.cite, label) {
+  display: none;
+}
+@media print {
+  .citation :is(button.cite, label, textarea) {
+    display: none;
+  }
+}
 </style><style>/* Short language names need the same room for a finger as the longer ones. */
 .languages > * {
   display: flex;
   align-items: center;
   min-inline-size: 44px;
   min-block-size: 44px;
+}
+/* Keep the original and the terms visible on mirrors, offline copies and paper. */
+.byline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 10px 12px;
+  color: #eadeef;
+  background: #291437;
+  font:
+    600 15px/1.35 var(--text, system-ui),
+    sans-serif;
+}
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.byline .original {
+  color: #ffda69;
+  font-weight: 800;
+}
+.byline a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .byline {
+    font-size: 14px;
+    column-gap: 8px;
+    padding-inline: 5px;
+  }
+}
+@media print {
+  .byline {
+    flex-wrap: wrap;
+    background: white;
+    color: black;
+    font: 10pt/1.3 sans-serif;
+    break-inside: avoid;
+  }
+  .byline .original {
+    color: black;
+  }
+  .byline a {
+    min-height: auto;
+  }
+  .byline::after {
+    content: "hirademami.github.io/rattlify/ · creativecommons.org/licenses/by/4.0/";
+    flex-basis: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
 }
 :root{--head:"Bagel Fat One","Lalezar",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Vazirmatn",system-ui,sans-serif}</style>
 <script>
@@ -3043,6 +3320,23 @@ pre .cl.on {
 <h1 tabindex="-1">آزمون یک ورودی را بررسی می‌کند. اثبات همهٔ آن‌ها را.</h1>
 <div class="lead"><p>Rattle زبان برنامه‌نویسی تازهٔ Anthropic است. می‌نویسی کدت چه قولی می‌دهد و برنامه فقط وقتی ساخته می‌شود که آن قول‌ها اثبات شوند.</p><p>این دورهٔ رایگان از صفر شروع می‌شود و با یک برنامهٔ اثبات‌شدهٔ خودت به پایان می‌رسد. 65 درس کوتاه، 23 تمرین و بدون ویدیو. خواندنش حدود ۳ ساعت وقت می‌برد.</p></div>
 <p class="go"><a class="button" href="#what-is-rattle" data-continue>شروع اولین درس</a></p>
+<section class="compiler" id="compiler" aria-labelledby="compiler-title">
+<svg class="compiler-sheet" viewBox="0 0 84 86" fill="none" stroke="#2b1038" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" aria-hidden="true">
+<g transform="rotate(-9 40 43)">
+<rect x="11" y="12" width="54" height="65" rx="8" fill="#ff962e"/>
+<rect x="11" y="7" width="54" height="65" rx="8" fill="#fffdf4"/>
+<path d="M29 22l-7 6 7 6m17-12 7 6-7 6m-5-15-6 18" stroke="#b21055"/>
+<path d="M23 47h22m-22 10h13"/>
+</g>
+<circle cx="60" cy="61" r="20" fill="#12805a"/><path d="m51 61 6 6 12-13" stroke="white" stroke-width="5"/>
+</svg>
+<h2 id="compiler-title">چطور کدها را بررسی کردیم</h2>
+<p>مثال‌های خود دوره را با کامپایلر Rattle، کامپایلر Rust یا AnTT بررسی کردیم. بعضی از آن‌ها قرار است خطا بدهند. بریده‌های مستندات فقط به‌صورت متنی مقایسه شده‌اند. <a href="https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md">گزارش را بخوان</a></p>
+<div class="compiler-get">
+<a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>دانلود کامپایلر<small dir="ltr">x86-64 Linux · 3237c14</small></span></a>
+<p>ساخته‌شده توسط Rattlify از کد منبع دست‌نخوردهٔ Anthropic.</p>
+</div>
+</section>
 </div>
 <svg class="pan" aria-hidden="true"></svg>
 </div>
@@ -3105,10 +3399,11 @@ pre .cl.on {
 <p class="again" hidden><button type="button" data-reset>شروع دوباره و باز کردن همهٔ هدف‌ها</button></p>
 </section>
 <section class="about"><h2>دربارهٔ این دوره</h2>
-<p>این یک دورهٔ غیررسمی است که از روی <a href="https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56">مخزن عمومی Anthropic</a> در نسخهٔ ۱۷ دسامبر ۲۰۲۶ نوشته شده است. منبع هر نمونه کد کنارش آمده: نمونه‌های «از مخزن» کلمه‌به‌کلمه با آن سنجیده شده‌اند و نمونه‌های «کامپایل‌نشده» از کامپایلر Rattle نگذشته‌اند. <a href="#how-to-use">بیشتر در این باره</a></p>
+<p>این یک دورهٔ غیررسمی بر پایهٔ <a href="https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56">مخزن عمومی Anthropic</a> در نسخهٔ ۱۷ دسامبر ۲۰۲۶ است. بریده‌ها را با پرونده‌های اصلی مقایسه کردیم و سه‌نقطه نشان‌دهندهٔ خط‌های حذف‌شده است. برای مثال‌های خودمان از کامپایلر Rattle ساخته‌شده از همان منبع، کامپایلر Rust یا AnTT استفاده کردیم. هر برچسب می‌گوید چه اتفاقی افتاده است. <a href="#how-to-use">بیشتر در این باره</a></p>
 <p class="start"><a href="../index.html">بازگشت به صفحهٔ شروع</a></p><nav class="languages" aria-label="زبان"><a lang="en" hreflang="en" dir="ltr" href="../../learn/index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../../nl/learn/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/learn/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/learn/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/learn/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../../ru/learn/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../../ar/learn/index.html">العربية</a> <span lang="fa" dir="rtl" aria-current="true">فارسی</span> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/learn/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/learn/index.html">日本語</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/learn/index.html">简体中文</a></nav>
 </section>
 </div>
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
 </section>
 
 <!-- بخش 1: از اینجا شروع کن / Rattle چیست -->
@@ -3116,6 +3411,11 @@ pre .cl.on {
 <header><p class="where">بخش 1: از اینجا شروع کن</p>
 <h1 tabindex="-1">Rattle چیست</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> برای یک دوست توضیح بدهی که Rattle چه فرقی با یک زبان معمولی دارد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#what-is-rattle">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>بیشتر برنامه‌ها با آزمون بررسی می‌شوند. چند ورودی انتخاب می‌کنی، کد را اجرا می‌کنی و می‌بینی چه خروجی‌ای می‌دهد. اگر همهٔ آزمون‌ها قبول شوند، می‌دانی کد <em>برای همان ورودی‌ها</em> درست کار می‌کند.</p>
 <p>Rattle بررسی قوی‌تری اضافه می‌کند. تو می‌نویسی یک تابع چه قولی می‌دهد و ساخت برنامه فقط وقتی موفق می‌شود که یک <strong>اثبات</strong> وجود داشته باشد که نشان دهد آن قول برای هر ورودی‌ای که تابع می‌پذیرد برقرار است. اگر اثباتی نباشد یا نادرست باشد، ساخت برنامه شکست می‌خورد.</p>
 <p>Rattle زبان برنامه‌نویسی Anthropic است. این زبان در ۱۷ دسامبر ۲۰۲۶ به‌صورت پیش‌نمایش پژوهشی منتشر شد. ظاهر و حس‌وحالش شبیه Rust است؛ بنابراین به برنامه‌های بومی سریع کامپایل می‌شود و زباله‌روب (garbage collector) ندارد.</p>
@@ -3147,6 +3447,11 @@ pre .cl.on {
 <header><p class="where">بخش 1: از اینجا شروع کن</p>
 <h1 tabindex="-1">اولین قراردادت را بخوان</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> یک تابع کوچک Rattle و قراردادش را با صدای بلند بخوانی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#first-contract">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>اینجا یک تابع کامل Rattle از مخزن رسمی آمده است. این تابع بزرگ‌ترین عدد از بین دو عدد را برمی‌گرداند.</p>
 <figure class="code rattle"><figcaption><span>src/lib.rt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/separate/a/src/lib.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">max</span><span class="cp">(</span><wbr>x<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> y<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span>
@@ -3189,6 +3494,11 @@ pre .cl.on {
 <header><p class="where">بخش 1: از اینجا شروع کن</p>
 <h1 tabindex="-1">«اثبات‌شده» چه معنایی ندارد</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> بگویی یک برنامهٔ اثبات‌شده هنوز چه قول‌هایی نمی‌تواند به تو بدهد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#honest-limits">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>اثبات‌ها قدرتمندند و خیلی راحت ممکن است از آن‌ها انتظار بیش‌ازحد داشته باشی. همین الان انتظارت را تنظیم کن تا بقیهٔ دوره برایت روشن‌تر شود. <a href="#trusted-base">بخش ۱۳</a> عمیق‌تر به این موضوع می‌پردازد.</p>
 <h2>چه چیزی به دست می‌آوری</h2>
 <p>اگر خود ابزارها درست باشند، هر بار اجرای یک برنامهٔ اثبات‌شده:</p>
@@ -3218,6 +3528,11 @@ pre .cl.on {
 <header><p class="where">بخش 1: از اینجا شروع کن</p>
 <h1 tabindex="-1">چطور این دوره را بخوانی</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> مسیر مناسب خودت را انتخاب کنی و بدانی کدهای اینجا چطور بررسی شده‌اند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#how-to-use">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>کافی است قبلاً به یک زبان کمی کد نوشته باشی. نیازی به Rust نداری و ریاضیاتی فراتر از مدرسه لازم نیست. بخش ۳ آن مقدار Rust را که لازم داری به تو می‌دهد، و بخش ۵ AnTT را از صفر شروع می‌کند.</p>
 <h2>سه مسیر</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">اگر تو…</th><th scope="col">این کار را بکن</th></tr></thead><tbody><tr><td>می‌خواهی اصل ایده را بفهمی</td><td>بخش‌های ۱، ۳، ۴، ۵ و ۱۳ را بخوان. اگر Rust بلدی، بخش ۳ را از <a href="#rust-dialect">ایمنی حافظه بدون اثبات</a> شروع کن. نیازی نیست چیزی نصب کنی.</td></tr>
@@ -3232,7 +3547,12 @@ pre .cl.on {
 <p>به برچسب بالای هر قطعه کد نگاه کن:</p>
 <ul><li><strong>از مخزن</strong> یعنی کلمه‌به‌کلمه از مخزن عمومی Anthropic کپی شده است و پیوندش تو را به همان پرونده می‌برد. بیشتر کدهای اینجا این‌طوری هستند. هر جا خط‌هایی حذف شده باشد، <code>…</code> می‌بینی.</li>
 <li><strong>اجراشده به‌صورت Rust برای این دوره</strong> یعنی Rust معمولی است که با کامپایلر عادی Rust کامپایل و اجرا شده است.</li>
-<li><strong>مثال دوره، کامپایل‌نشده</strong> یعنی برای این دوره نوشته شده و از کامپایلر Rattle عبور <em>نکرده</em> است. آن را به‌عنوان یک طرح اولیه در نظر بگیر.</li></ul>
+<li><strong>بررسی‌شده با کامپایلر Rattle</strong> یعنی برای این دوره نوشته شده است و کامپایلر Rattle که از کد منبع Anthropic ساخته شده آن را همراه با اثبات‌هایش ساخته است.</li>
+<li><strong>Rattle این را نمی‌پذیرد</strong> یعنی همان کامپایلر آن را با هدف‌های بازی که درس نام می‌برد رد می‌کند.</li>
+<li><strong>بررسی‌شده با AnTT</strong> یعنی AnTT به‌تنهایی و بدون کامپایلر Rattle آن را می‌پذیرد.</li>
+<li><strong>ساخته‌شده با Bazel و کامپایلر Rattle</strong> یعنی این پرونده بخشی از پروژه‌ای است که Bazel ساخته است.</li>
+<li><strong>در بافت</strong> پس از یکی از این برچسب‌ها یعنی این قطعه درون یک بسته یا پروندهٔ کوچک قرار داشته که بخش‌های حذف‌شده مانند بدنه یا ایمپورت را اضافه می‌کند.</li></ul>
+<p>در مخزن دوره <a href="https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md">گزارشی از هر بررسی</a> همراه با نسخهٔ کامپایلر و متن خود آن آمده است.</p>
 <p>این یک دورهٔ غیررسمی است. Anthropic آن را نساخته و بررسی نکرده است. این دوره از روی <a href="https://github.com/anthropics/rattle">مخزن عمومی</a>، به همان شکلی که در روز انتشار مخزن بود، نوشته شده است. هر جا بین این دو اختلاف بود، به مخزن اعتماد کن.</p>
 <section class="quiz"><h2>خودت را بسنج</h2>
 <form class="q" data-right="1"><fieldset><legend>درون یک قطعه کد Rattle متن سبز می‌بینی. این متن چیست؟</legend><label><input type="radio" name="q5" value="0"> <span>توضیحی (comment) که کامپایلر آن را دور می‌ریزد</span></label>
@@ -3247,6 +3567,11 @@ pre .cl.on {
 <header><p class="where">بخش 2: آماده‌سازی دستگاه</p>
 <h1 tabindex="-1">به چه چیزهایی نیاز داری</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> تصمیم بگیری Rattle را نصب کنی یا فقط با خواندن پیش بروی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#what-you-need">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>در این دوره از نسخهٔ Rattle شرکت Anthropic استفاده می‌کنیم. ساختن آن از روی کد منبع زمان می‌برد. پیش از شروع، این جدول را ببین.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col"></th><th scope="col">برای استفاده از Rattle</th><th scope="col">برای ساخت اولیهٔ آن</th></tr></thead><tbody><tr><td>سیستم</td><td>Linux با معماری x86-64 و پردازنده‌ای با پشتیبانی AVX2</td><td>همین</td></tr>
 <tr><td>حافظه</td><td>۱۶ گیگابایت</td><td>۳۲ گیگابایت</td></tr>
@@ -3276,10 +3601,17 @@ pre .cl.on {
 <header><p class="where">بخش 2: آماده‌سازی دستگاه</p>
 <h1 tabindex="-1">ساخت کامپایلر</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> یک کامپایلر آماده به کار در <code>build/rattle</code> داشته باشی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#build-compiler">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>اول مخزن را بگیر:</p>
 <figure class="code sh"><figcaption><span>ترمینال</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="cf">git</span> clone https://github.com/<wbr>anthropics/<wbr>rattle.git
 </span></span><span class="l"><span style="--i:2"><span class="cf">cd</span> rattle/rattle</span></span></code></pre></figure>
 <p>بله، دو بار <code>rattle</code>. این مخزن سه بخش دارد: <code>rattle/</code> خود زبان است، <code>antt/</code> دستیار اثبات است، و <code>x86-model/</code> پردازنده را توصیف می‌کند.</p>
+<aside class="note"><p class="lead">برای ساختن وقت نداری؟</p><p>کامپایلری که کدهای این دوره را بررسی کرده برای دانلود آماده است: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">کامپایلر Rattle برای x86-64 Linux</a>. این نسخه از کد منبع دست‌نخوردهٔ Anthropic است و توسط Rattlify ساخته شده، نه Anthropic. به یک کامیت مشخص از Rattle تعلق دارد و در صفحه‌اش دستورهایی هست که آن کامیت را می‌گیرند و کامپایلر را در <code>build/rattle</code> می‌گذارند. پس از آن، بقیهٔ این درس را رد کن.</p>
+</aside>
 <p>حالا این دو خط را از درون همان پوشهٔ داخلی اجرا کن:</p>
 <figure class="code sh"><figcaption><span>ترمینال</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2">(<span class="cf">cd</span> ../antt &amp;&amp; <span class="cf">rustup</span> target add <span class="nb">x86_64-unknown-linux-musl</span>)
 </span></span><span class="l"><span style="--i:2"><span class="cf">./bootstrap.sh</span></span></span></code></pre></figure>
@@ -3300,6 +3632,11 @@ pre .cl.on {
 <header><p class="where">بخش 2: آماده‌سازی دستگاه</p>
 <h1 tabindex="-1">اجرای اولین برنامهٔ اثبات‌شده</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> یک برنامه را اثبات کنی، آن را اجرا کنی و بدانی چطور بفهمی اثبات موفق بوده است.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#first-run">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>در پوشهٔ درونی <code>rattle</code> بمان و این دستورها را اجرا کن:</p>
 <figure class="code sh"><figcaption><span>ترمینال</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="cf">echo</span> hello | <span class="cf">bazel</span> run //tests/programs/cat   <span class="cn"># prove a program that copies its input, and run it</span>
 </span></span><span class="l"><span style="--i:2"><span class="cf">bazel</span> test //tests/runner/stack:stack_test    <span class="cn"># run a crate's <span class="nb">#[test]</span> functions</span></span></span></code></pre></figure>
@@ -3321,6 +3658,11 @@ pre .cl.on {
 <header><p class="where">بخش 2: آماده‌سازی دستگاه</p>
 <h1 tabindex="-1">ساخت پروژهٔ خودت</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> فایل‌های یک پروژهٔ کوچک Rattle را بچینی و آماده کنی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#new-project">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>کدهای Rattle، درست مثل Rust، در قالب <strong>بسته‌ها (crates)</strong> سازمان‌دهی می‌شوند. هر بسته یک پوشه است با کد، مشخصه‌ها و اثبات‌های خودش، و یک پروژه می‌تواند چند بسته داشته باشد. اینجا یک پروژه با یک بسته به نام <code>hello</code> می‌بینی:</p>
 <figure class="code text"><figcaption><span></span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:0">my-project/
 </span></span><span class="l"><span style="--i:22">  MODULE.bazel        <span class="cn">where to find Rattle</span>
@@ -3332,10 +3674,10 @@ pre .cl.on {
 </span></span><span class="l"><span style="--i:22">    proofs/Lib.antt   <span class="cn">the proofs</span></span></span></code></pre></figure>
 <p><code>specs</code> و <code>proofs</code> می‌توانند صبر کنند تا وقتی به آن‌ها نیاز پیدا کنی. با سه فایل کوچک شروع کن.</p>
 <p><strong><code>MODULE.bazel</code></strong> به Bazel می‌گوید نسخهٔ Rattle تو کجاست. مسیر را طوری تغییر بده که با رایانهٔ خودت هماهنگ باشد.</p>
-<figure class="code bazel"><figcaption><span>MODULE.bazel</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">bazel_dep</span><span class="cp">(</span><wbr>name <span class="cp">=</span> <span class="cs nb">&quot;rattle&quot;</span><span class="cp">)</span>
+<figure class="code bazel"><figcaption><span>MODULE.bazel</span><span class="own" title="برای این دوره نوشته شده است. Bazel پروژه‌ای را که این پرونده بخشی از آن است با کامپایلر Rattle ساخته است.">ساخته‌شده با Bazel و کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">bazel_dep</span><span class="cp">(</span><wbr>name <span class="cp">=</span> <span class="cs nb">&quot;rattle&quot;</span><span class="cp">)</span>
 </span></span><span class="l"><span style="--i:2"><span class="cf">local_path_override</span><span class="cp">(</span><wbr>module_name <span class="cp">=</span> <span class="cs nb">&quot;rattle&quot;</span><span class="cp">,</span> path <span class="cp">=</span> <span class="cs nb">&quot;/home/you/rattle/rattle&quot;</span><span class="cp">)</span></span></span></code></pre></figure>
 <p><strong><code>hello/BUILD.bazel</code></strong> بسته را توصیف می‌کند:</p>
-<figure class="code bazel"><figcaption><span>hello/BUILD.bazel</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">load</span><span class="cp">(</span><wbr><span class="cs nb">&quot;@rattle//bazel:rules.bzl&quot;</span><span class="cp">,</span> <span class="cs nb">&quot;rattle_binary&quot;</span><span class="cp">)</span>
+<figure class="code bazel"><figcaption><span>hello/BUILD.bazel</span><span class="own" title="برای این دوره نوشته شده است. Bazel پروژه‌ای را که این پرونده بخشی از آن است با کامپایلر Rattle ساخته است.">ساخته‌شده با Bazel و کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">load</span><span class="cp">(</span><wbr><span class="cs nb">&quot;@rattle//bazel:rules.bzl&quot;</span><span class="cp">,</span> <span class="cs nb">&quot;rattle_binary&quot;</span><span class="cp">)</span>
 </span></span><span class="l"><span style="--i:2">
 </span></span><span class="l"><span style="--i:2"><span class="cf">rattle_binary</span><span class="cp">(</span>
 </span></span><span class="l"><span style="--i:6">    name <span class="cp">=</span> <span class="cs nb">&quot;hello&quot;</span><span class="cp">,</span>
@@ -3369,6 +3711,11 @@ pre .cl.on {
 <header><p class="where">بخش 2: آماده‌سازی دستگاه</p>
 <h1 tabindex="-1">دستورهای روزمره</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> برای هر کار دستور درست را انتخاب کنی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#daily-commands">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>یک ساخت کامل، بعد از هر ویرایش کل بسته را از نو اثبات می‌کند. این کار حین نوشتن کد خیلی کند است، پس دستورهای سبک‌تری هم وجود دارند.</p>
 <p>در جدول زیر، <code>PACKAGE</code> پوشهٔ بسته است و <code>NAME</code> نامی که در فایل Bazel آن آمده است. بنابراین برای بستهٔ درس قبلی، اولین دستور می‌شود <code>bazel run //hello:hello.dev</code>. آن را در پوشه‌ای اجرا کن که <code>MODULE.bazel</code> در آن قرار دارد.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">دستور</th><th scope="col">چه کار می‌کند</th><th scope="col">چه قولی می‌دهد</th></tr></thead><tbody><tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>فقط چیزهایی را که تغییر داده‌ای دوباره بررسی می‌کند و هدف‌های باز را نشان می‌دهد</td><td>هیچ چیز قطعی نیست</td></tr>
@@ -3398,6 +3745,11 @@ pre .cl.on {
 <header><p class="where">بخش 3: شروع با Rust معمولی</p>
 <h1 tabindex="-1">مقدار Rust مورد نیازت</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> تابع‌ها، ساختارها (struct)، شمارشی‌ها (enum) و حلقه‌های سادهٔ Rust را بخوانی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#rust-basics">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>کدهای Rattle شبیه Rust هستند. این درس یک گشت سریع برای کسانی است که از زبان دیگری می‌آیند. اگر Rust بلدی، مستقیم برو سراغ <a href="#rust-dialect">گویش Rust</a>.</p>
 <h2>تابع‌ها، شرط‌ها و حلقه‌ها</h2>
 <figure class="code rust"><figcaption><span>Rust</span><span class="own" title="به‌عنوان Rust معمولی کامپایل و اجرا شده، نه با کامپایلر Rattle.">اجراشده به‌صورت Rust برای این دوره</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">grade</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">char</span><span class="nb"> </span><span class="cp">{</span>
@@ -3491,6 +3843,11 @@ pre .cl.on {
 <header><p class="where">بخش 3: شروع با Rust معمولی</p>
 <h1 tabindex="-1">مالکیت و قرض گرفتن</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> تشخیص بدهی مالک یک مقدار کیست، و چه زمانی به <code>&amp;</code> یا <code>&amp;mut</code> نیاز است.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#ownership">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>این همان ایده‌ای در Rust است که بیشتر زبان‌های دیگر ندارند. Rattle هم از آن استفاده می‌کند.</p>
 <p><strong>هر مقدار فقط یک مالک دارد.</strong> وقتی مقداری مانند یک <code>String</code> یا یک فهرست را به تابعی می‌دهی، آن را تحویل می‌دهی و دیگر نمی‌توانی از آن استفاده کنی. مقدارهای کوچک مانند عددها استثنا هستند؛ آن‌ها کپی می‌شوند، پس همچنان می‌توانی از نسخهٔ خودت استفاده کنی.</p>
 <figure class="code rust"><figcaption><span>Rust</span><span class="own">Rust این را نمی‌پذیرد</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">shout</span><span class="cp">(</span><wbr>text<span class="cp">:</span> <span class="ct">String</span><span class="cp">)</span><span class="nb"> </span><span class="cp">{</span>
@@ -3539,6 +3896,11 @@ pre .cl.on {
 <header><p class="where">بخش 3: شروع با Rust معمولی</p>
 <h1 tabindex="-1">ایمنی حافظه بدون اثبات</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> از گویش Rust استفاده کنی و دقیقاً بگویی چه چیزی را اثبات می‌کند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#rust-dialect">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>لازم نیست از همان اول با اثبات‌ها شروع کنی. Rattle حالتی به نام <strong>گویش Rust</strong> دارد. به یکی از این دو راه به آن می‌رسی:</p>
 <ul><li><code>#![dialect(Rust)]</code> را در بالای یک فایل <code>.rt</code> بگذار، یا</li>
 <li>نام فایل را با پسوند <code>.rs</code> بگذار.</li></ul>
@@ -3563,6 +3925,7 @@ pre .cl.on {
 <h2>قدم بعدی از اینجا</h2>
 <p>این دو حالت می‌توانند یکدیگر را صدا بزنند. پس می‌توانی یک برنامهٔ کوچک Rust را، اغلب با تغییرهای کم، به اینجا بیاوری و بعد هر بار یک تابع مهم را با یک قرارداد واقعی به Rattle خالص منتقل کنی. البته هر برنامهٔ Rust کار نخواهد کرد. بعضی قابلیت‌ها هنوز وجود ندارند، و همین‌طور بخش‌هایی از کتابخانهٔ استاندارد و همهٔ بسته‌های ساخته‌شده توسط دیگران.</p>
 <p>یک قانون را به خاطر بسپار: فایل <code>.rs</code> نمی‌تواند قرارداد داشته باشد. هر وقت خواستی قراردادی اضافه کنی، نامش را به <code>.rt</code> تغییر بده و <code>#![dialect(Rust)]</code> را به آن اضافه کن.</p>
+<p>و قانون دوم: فایل‌هایی که یک فایل <code>.rt</code> دارای <code>#![dialect(Rust)]</code> با <code>mod</code> به خود اضافه می‌کند هم در همین گویش‌اند. چنین فایلی وقتی دوباره Rattle خالص است که با <code>#![dialect(Rattle)]</code> شروع شود.</p>
 <section class="quiz"><h2>خودت را بسنج</h2>
 <form class="q" data-right="1"><fieldset><legend>در گویش Rust، روی فهرستی با ۳ عضو از <code>items[10]</code> استفاده می‌شود. چه اتفاقی می‌افتد؟</legend><label><input type="radio" name="q12" value="0"> <span>ساخت با یک هدف باز شکست می‌خورد.</span></label>
 <label><input type="radio" name="q12" value="1"> <span>برنامه وقتی به آنجا می‌رسد پنیک می‌کند.</span></label>
@@ -3579,6 +3942,11 @@ pre .cl.on {
 <header><p class="where">بخش 3: شروع با Rust معمولی</p>
 <h1 tabindex="-1">خواندن یک برنامهٔ کامل</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> دنبال کردن یک برنامهٔ ۹۰ خطی و گفتن این‌که چه چیزی دربارهٔ آن اثبات شده است.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#bank-program">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>این برنامهٔ بانک از آزمون‌های مخزن است و در گویش Rust نوشته شده است. ما به هستهٔ اصلی آن نگاه می‌کنیم و تو می‌توانی <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/first_programs/bank/src/main.rt">همهٔ آن را اینجا بخوانی</a>.</p>
 <figure class="code rattle"><figcaption><span>Rattle</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/first_programs/bank/src/main.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">struct</span> <span class="ct">Account</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    id<span class="cp">:</span> <span class="ct">u32</span><span class="cp">,</span>
@@ -3632,6 +4000,11 @@ pre .cl.on {
 <header><p class="where">بخش 3: شروع با Rust معمولی</p>
 <h1 tabindex="-1">تمرین: بدون پنیک</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> تبدیل کردن تابعی که می‌تواند پنیک کند به تابعی که <code>None</code> برمی‌گرداند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#rust-practice">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>وقت نوشتن است. می‌توانی این تمرین را در <a href="https://play.rust-lang.org">Rust Playground</a> انجام دهی.</p>
 <section class="try"><h2>تمرین: مجموعی که هرگز پنیک نمی‌کند</h2>
 <p>این تابع مبلغ‌ها را بر حسب سنت با هم جمع می‌کند. با مبلغ‌های بزرگ، در گویش Rust پنیک می‌کند، چون حاصل جمع در یک <code>u32</code> جا نمی‌شود.</p>
@@ -3677,9 +4050,14 @@ pre .cl.on {
 <header><p class="where">بخش 4: قراردادها</p>
 <h1 tabindex="-1">قولِ تابع: ensures</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> نوشتن قولی دربارهٔ نتیجهٔ یک تابع.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#ensures">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>از اینجا به بعد از <strong>Rattle معمولی</strong> استفاده می‌کنیم؛ یعنی یک پروندهٔ <code>.rt</code> بدون <code>#![dialect(Rust)]</code>.</p>
 <p><code>ensures</code> پس از سرآیند تابع و پیش از بدنهٔ آن می‌آید و می‌گوید وقتی تابع برمی‌گردد چه چیزی درست است.</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_ten</span><span class="cp">(</span><wbr>n<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u64</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_ten</span><span class="cp">(</span><wbr>n<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u64</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ n + 10<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    n <span class="ck">as</span> <span class="ct">u64</span> <span class="cp">+</span> <span class="cs">10</span>
@@ -3704,6 +4082,11 @@ pre .cl.on {
 <header><p class="where">بخش 4: قراردادها</p>
 <h1 tabindex="-1">نیازِ تابع: requires</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> استفاده از پیش‌شرط و دانستن این‌که چه کسی باید آن را اثبات کند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#requires">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>بعضی تابع‌ها فقط برای بخشی از ورودی‌ها کار می‌کنند. <code>requires</code> می‌گوید کدام‌ها. این نمونه از آزمون‌های مخزن است:</p>
 <figure class="code rattle"><figcaption><span>Rattle</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">pick</span><span class="cp">(</span><wbr>all<span class="cp">:</span> <span class="cp nb">&amp;[</span><span class="ct">u8</span><span class="cp nb">],</span> index<span class="cp">:</span> <span class="ct">usize</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="cp">&amp;</span><span class="ct">u8</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">requires</span> <span class="cl">{<span class="nb"> </span>index &lt; length all.now<span class="nb"> </span>}</span>
@@ -3734,6 +4117,11 @@ pre .cl.on {
 <header><p class="where">بخش 4: قراردادها</p>
 <h1 tabindex="-1">قبل و بعد: now، old و new</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> توصیف کردن تغییر در داده‌های قرض‌گرفته‌شده در یک قرارداد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#old-new-now">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>یک ارجاع به چیزی اشاره می‌کند و آن چیز می‌تواند تغییر کند. پس قرارداد باید بگوید <em>چه زمانی</em> دارد به آن نگاه می‌کند.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">پارامتر</th><th scope="col">در قرارداد</th><th scope="col">معنا</th></tr></thead><tbody><tr><td><code>x: u8</code></td><td><code class="short">x</code></td><td>خود مقدار</td></tr>
 <tr><td><code>x: &amp;T</code></td><td><code class="short">x.now</code></td><td>چیزی که به آن اشاره می‌کند</td></tr>
@@ -3752,11 +4140,11 @@ pre .cl.on {
 <p>با گفتن این‌که <strong>کل</strong> فهرست جدید برابر با چیزی است، قرارداد هر چیزی را که تغییر نکرده هم قفل و مشخص می‌کند. این عادت خوبی است. وقتی تابعی چیزی را تغییر می‌دهد، تمام وضعیت جدید را توصیف کن و نه فقط بخشی را که در ذهن داشتی.</p>
 <section class="try"><h2>تمرین: جای خالی را پیدا کن</h2>
 <p>کسی قراردادی برای تابعی می‌نویسد که یک فهرست را خالی می‌کند و برمی‌گرداند چند عضو داشته است.</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">clear</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp">&amp;</span><span class="ck">mut</span> <span class="ct">Vec</span><span class="cp">&lt;</span><span class="ct">u32</span><span class="cp nb">&gt;)</span> <span class="cp nb">-&gt;</span> <span class="ct">usize</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">clear</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp">&amp;</span><span class="ck">mut</span> <span class="ct">Vec</span><span class="cp">&lt;</span><span class="ct">u32</span><span class="cp nb">&gt;)</span> <span class="cp nb">-&gt;</span> <span class="ct">usize</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ length items.old<span class="nb"> </span>}</span></span></span></code></pre></figure>
 <p>چه چیزی را فراموش کرده است؟</p>
 <details><summary>نمایش پاسخ</summary><div class="sheet"><p>هیچ چیزی دربارهٔ <code>items.new</code> نگفته است. تابعی که طول را برگرداند و فهرست را پر رها کند، قبول می‌شود. یک بند دوم مشکل را حل می‌کند:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">clear</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp">&amp;</span><span class="ck">mut</span> <span class="ct">Vec</span><span class="cp">&lt;</span><span class="ct">u32</span><span class="cp nb">&gt;)</span> <span class="cp nb">-&gt;</span> <span class="ct">usize</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">clear</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp">&amp;</span><span class="ck">mut</span> <span class="ct">Vec</span><span class="cp">&lt;</span><span class="ct">u32</span><span class="cp nb">&gt;)</span> <span class="cp nb">-&gt;</span> <span class="ct">usize</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> count <span class="cl">{<span class="nb"> </span>result ≡ length items.old<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> emptied <span class="cl">{<span class="nb"> </span>items.new ≡ []<span class="nb"> </span>}</span></span></span></code></pre></figure>
 </div></details></section>
@@ -3773,6 +4161,11 @@ pre .cl.on {
 <header><p class="where">بخش 4: قراردادها</p>
 <h1 tabindex="-1">پنیک‌ها و حلقه‌های بی‌پایان</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> انتخاب کردن نشانهٔ درست برای نحوهٔ پایان یافتن یک تابع.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#marks">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p><code>ensures</code> دربارهٔ تابعی صحبت می‌کند که برمی‌گردد. اما آیا واقعاً برمی‌گردد؟ نشانه‌های بالای تابع برای همین هستند.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">تو می‌نویسی</th><th scope="col">تابع…</th></tr></thead><tbody><tr><td>هیچ‌چیز</td><td>ممکن است پنیک کند و ممکن است تا ابد اجرا شود. همچنان از نظر حافظه ایمن است.</td></tr>
 <tr><td><code>#[never_panics]</code></td><td>پنیک نمی‌کند. ممکن است تا ابد اجرا شود.</td></tr>
@@ -3784,7 +4177,7 @@ pre .cl.on {
 <h2>چرا یک تابع کامل (total) نمی‌تواند چاپ کند؟</h2>
 <p>چاپ کردن از سیستم‌عامل می‌خواهد کاری انجام دهد و سیستم‌عامل ممکن است برنامه را منتظر نگه دارد، شاید تا ابد. بنابراین Rattle نمی‌تواند قول بدهد که کار تمام می‌شود. کد کامل (total) هیچ ورودی یا خروجی انجام نمی‌دهد.</p>
 <p>علاوه بر این، <code>println!</code> به <code>#[unconfined]</code> نیاز دارد. یک <code>main</code> با این نشانه می‌تواند هر کاری بکند، پس هیچ قولی هم نمی‌تواند بدهد. راه‌حل معمول این است که برنامه را دو تکه کنی:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">answer</span><span class="cp nb">()</span> <span class="cp nb">-&gt;</span> <span class="ct">u64</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ 6 * 7<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
@@ -3814,6 +4207,11 @@ pre .cl.on {
 <header><p class="where">بخش 4: قراردادها</p>
 <h1 tabindex="-1">انواع دیگر بندها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> خواندن بندهای نام‌دار، شرط‌های پنیک و پارامترهای شبح.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#more-clauses">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>حالا بندهای اصلی را می‌شناسی. این چند موردِ دیگر خواندن و اثبات کردن قراردادها را آسان‌تر می‌کنند. همهٔ آن‌ها از <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/by_hand/clauses/src/lib.rt">یک بستهٔ (crate) آزمونی</a> هستند.</p>
 <h2>به بندها نام بده</h2>
 <figure class="code rattle"><figcaption><span>Rattle</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/by_hand/clauses/src/lib.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">halves</span><span class="cp">(</span><wbr>n<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="cp">(</span><span class="ct">u8</span><span class="cp">,</span> <span class="ct">u8</span><span class="cp">)</span>
@@ -3863,14 +4261,19 @@ pre .cl.on {
 <header><p class="where">بخش 4: قراردادها</p>
 <h1 tabindex="-1">قراردادهای ضعیف</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> آزمودن یک قرارداد با تصور تنبل‌ترین تابعی که هنوز به آن عمل می‌کند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#weak-contracts">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>این شاید مفیدترین درس کل دوره باشد، حتی بیرون از Rattle.</p>
 <p>اثبات نمی‌تواند به تو بگوید که قراردادت زیادی ضعیف است؛ فقط قبول می‌شود. پس پیش از آنکه چیزی را اثبات کنی، از خودت بپرس: <strong>تنبل‌ترین یا بدجنس‌ترین کدی که هنوز به این قرارداد عمل می‌کند چیست؟</strong></p>
 <h2>یک مثال</h2>
 <p>تابع <code>find</code> دنبال عددی در یک فهرست می‌گردد و جایگاهش را برمی‌گرداند. این اولین تلاش برای قرارداد آن است:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">find</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp nb">&amp;[</span><span class="ct">u32</span><span class="cp nb">],</span> key<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">Option</span><span class="cp">&lt;</span><span class="ct">usize</span><span class="cp">&gt;</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">find</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp nb">&amp;[</span><span class="ct">u32</span><span class="cp nb">],</span> key<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">Option</span><span class="cp">&lt;</span><span class="ct">usize</span><span class="cp">&gt;</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> hit <span class="cl">{<span class="nb"> </span>(i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key<span class="nb"> </span>}</span></span></span></code></pre></figure>
 <p>به زبان ساده: «برای هر <code>i</code>: اگر نتیجه <code>Some i</code> باشد، آن‌گاه عضو در جایگاه <code>i</code> برابر <code>key</code> است.» (<code>item_at</code> جایگاهی را در یک فهرست جست‌وجو می‌کند. یا <code>Some</code> از آن عضو را می‌دهد، یا اگر جایگاه از انتهای فهرست گذشته باشد <code>None</code> می‌دهد. پس <code>≡ Some key</code> یعنی «عضوی وجود دارد و برابر <code>key</code> است».) درست به نظر می‌رسد. حالا تنبل باش:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cp">{</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    <span class="ct">None</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">}</span></span></span></code></pre></figure>
 <p>این کد قبول می‌شود. هیچ‌وقت <code>Some</code> برنمی‌گرداند، پس قول مربوط به <code>Some</code> اصلاً سنجیده نمی‌شود. برای حالت دیگر به بند دومی نیاز داریم. این قرارداد واقعی از مخزن است:</p>
@@ -3892,7 +4295,7 @@ pre .cl.on {
 </div></details></section>
 <section class="try"><h2>تمرین: درست روی مرز</h2>
 <p>یک فروشگاه سفارش را فقط وقتی می‌پذیرد که جمع آن از یک سقف بیشتر نباشد:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">accept</span><span class="cp">(</span><wbr>total<span class="cp">:</span> <span class="ct">u64</span><span class="cp">,</span> limit<span class="cp">:</span> <span class="ct">u64</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">bool</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">accept</span><span class="cp">(</span><wbr>total<span class="cp">:</span> <span class="ct">u64</span><span class="cp">,</span> limit<span class="cp">:</span> <span class="ct">u64</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">bool</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> within <span class="cl">{<span class="nb"> </span>(result ≡ true) → (total ≤ limit)<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    total <span class="cp nb">&lt;=</span> limit
@@ -3917,9 +4320,14 @@ pre .cl.on {
 <header><p class="where">بخش 5: نوشتن مشخصه در AnTT</p>
 <h1 tabindex="-1">AnTT از صفر</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> خواندن و نوشتن یک تابع کوچک در AnTT.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#antt-basics">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>AnTT زبان هر آن چیزی است که سبز رنگ است. با بخش کوچکی از آن هم می‌توانی راه درازی بروی.</p>
 <h2>تابع‌ها</h2>
-<figure class="code antt"><figcaption><span>AnTT</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">double</span> <span class="cp">:</span> <span class="ct">ℕ</span> <span class="cp">→</span> <span class="ct">ℕ</span>
+<figure class="code antt"><figcaption><span>AnTT</span><span class="own" title="برای این دوره نوشته شده است. AnTT آن را با ایمپورت‌هایی که لازم دارد می‌پذیرد.">بررسی‌شده با AnTT، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">double</span> <span class="cp">:</span> <span class="ct">ℕ</span> <span class="cp">→</span> <span class="ct">ℕ</span>
 </span></span><span class="l"><span style="--i:2"><span class="cf">double</span> n <span class="cp">=</span> n <span class="cp">+</span> n
 </span></span><span class="l"><span style="--i:2">
 </span></span><span class="l"><span style="--i:2"><span class="cf">scale</span> <span class="cp">:</span> <span class="ct">ℕ</span> <span class="cp">→</span> <span class="ct">ℕ</span> <span class="cp">→</span> <span class="ct">ℕ</span>
@@ -3957,6 +4365,11 @@ pre .cl.on {
 <header><p class="where">بخش 5: نوشتن مشخصه در AnTT</p>
 <h1 tabindex="-1">مقدارهای Rattle در قرارداد چطورند</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> تبدیل نوع‌های Rattle به همتای آن‌ها در AnTT.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#values-in-clauses">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>یک قرارداد، بایت‌ها و اشاره‌گرها را نمی‌بیند؛ بلکه مقدار ریاضیِ پشت آن‌ها را می‌بیند.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">در کد</th><th scope="col">در قرارداد</th><th scope="col">مراقب باش</th></tr></thead><tbody><tr><td><code class="short">u8</code>، <code class="short">u32</code>، <code class="short">u64</code>، <code class="short">usize</code></td><td>یک عدد طبیعی، <code class="short">ℕ</code></td><td><code class="short">-</code> در ۰ متوقف می‌شود، پس <code>3 - 5</code> برابر <code class="short">0</code> است</td></tr>
 <tr><td><code class="short">i32</code>، <code class="short">i64</code></td><td>یک عدد صحیح، <code class="short">ℤ</code></td><td>نشانه‌های خودش را دارد: <code>x &lt;ℤ pos 100</code>، <code>x +ℤ pos 1</code></td></tr>
@@ -3968,12 +4381,12 @@ pre .cl.on {
 <tr><td><code class="short">f64</code></td><td><code class="short">Float</code></td><td>ابزارهای کمی اینجا کمک می‌کنند. ببین: <a href="#floats-simd">اعشاری‌ها</a>.</td></tr></tbody></table></div>
 <h2>تفریق در صفر متوقف می‌شود</h2>
 <p>این یکی سرِ همه کلاه می‌گذارد. اعداد طبیعی نمی‌توانند منفی باشند، پس AnTT حاصل <code>3 - 5</code> را <code>0</code> تعریف می‌کند. تقسیم بر صفر هم <code>0</code> می‌دهد. به این قرارداد نگاه کن:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">withdraw</span><span class="cp">(</span><wbr>balance<span class="cp">:</span> <span class="ct">u64</span><span class="cp">,</span> amount<span class="cp">:</span> <span class="ct">u64</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u64</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">withdraw</span><span class="cp">(</span><wbr>balance<span class="cp">:</span> <span class="ct">u64</span><span class="cp">,</span> amount<span class="cp">:</span> <span class="ct">u64</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u64</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ balance - amount<span class="nb"> </span>}</span></span></span></code></pre></figure>
 <p>خوب به نظر می‌رسد. اما اگر <code>amount</code> از <code>balance</code> بزرگ‌تر باشد، قولِ <code>0</code> می‌دهد و مشتری پول مجانی می‌گیرد. اگر این چیزی نیست که می‌خواهی، صریح بگو: با <code>requires { amount ≤ balance }</code> یا با نتیجه‌ای که بتواند خطا برگرداند.</p>
 <h2>یک <code>bool</code> گزاره نیست</h2>
 <p>عبارت <code>a &lt; 3</code> در یک قرارداد یک <strong>گزاره</strong> است، چیزی که می‌توان اثباتش کرد. اما <code>true</code> در کد یک <strong>مقدار</strong> است. برای پیوند دادن آن‌ها، از مقایسه‌ای استفاده کن که <code>Bool</code> برمی‌گرداند:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">is_small</span><span class="cp">(</span><wbr>a<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">bool</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">is_small</span><span class="cp">(</span><wbr>a<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">bool</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ ltb a 3<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    a <span class="cp">&lt;</span> <span class="cs">3</span>
@@ -3995,6 +4408,11 @@ pre .cl.on {
 <header><p class="where">بخش 5: نوشتن مشخصه در AnTT</p>
 <h1 tabindex="-1">اولین پروندهٔ مشخصه‌ات را بنویس</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> ساختن یک تعریف در <code>specs/</code> و به کار بردن آن در یک قرارداد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#first-spec">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>برگردیم به <code>max</code>. این دوباره همان مشخصهٔ آن است، این بار با خط‌های import که پیش‌تر از آن‌ها گذشتیم:</p>
 <figure class="code antt"><figcaption><span>specs/Lib.antt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/separate/a/specs/Lib.antt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Prim</span><span class="cp">.</span><span class="ct">Native</span><span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> <span class="ct">ℕ</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">from</span> native<span class="cp">.</span><span class="ct">Bool</span> <span class="ck">use</span> ltb
@@ -4016,13 +4434,13 @@ pre .cl.on {
 <section class="try"><h2>تمرین: برعکسش را بنویس</h2>
 <p>مشخصهٔ <code>smaller</code> و همچنین قرارداد و بدنهٔ تابعی به نام <code>min</code> را بنویس که کوچک‌ترِ دو عدد <code>u8</code> را برمی‌گرداند.</p>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p>از روی <code>larger</code> کپی کن و فکر کن وقتی <code>x</code> از <code>y</code> کوچک‌تر است، کدام‌یک از این دو را می‌خواهی.</p>
-</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code antt"><figcaption><span>specs/Lib.antt</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Prim</span><span class="cp">.</span><span class="ct">Native</span><span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> <span class="ct">ℕ</span>
+</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code antt"><figcaption><span>specs/Lib.antt</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Prim</span><span class="cp">.</span><span class="ct">Native</span><span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> <span class="ct">ℕ</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">from</span> native<span class="cp">.</span><span class="ct">Bool</span> <span class="ck">use</span> ltb
 </span></span><span class="l"><span style="--i:2"><span class="ck">from</span> std<span class="cp">.</span><span class="ct">Bool</span> <span class="ck">use</span> cond
 </span></span><span class="l"><span style="--i:2">
 </span></span><span class="l"><span style="--i:2"><span class="ck">abbrev</span> <span class="ck">pub</span> <span class="cf">smaller</span> <span class="cp">:</span> <span class="ct">ℕ</span> <span class="cp">→</span> <span class="ct">ℕ</span> <span class="cp">→</span> <span class="ct">ℕ</span>
 </span></span><span class="l"><span style="--i:2"><span class="cf">smaller</span> x y <span class="cp">=</span> cond <span class="cp">(</span>ltb x y<span class="cp">)</span> x y</span></span></code></pre></figure>
-<figure class="code rattle"><figcaption><span>src/lib.rt</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
+<figure class="code rattle"><figcaption><span>src/lib.rt</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">min</span><span class="cp">(</span><wbr>x<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> y<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ specs.smaller x y<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
@@ -4043,6 +4461,11 @@ pre .cl.on {
 <header><p class="where">بخش 5: نوشتن مشخصه در AnTT</p>
 <h1 tabindex="-1">مشخصه‌ها دربارهٔ فهرست‌ها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> نوشتن مشخصه‌ای که در طول یک فهرست قدم می‌زند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#lists-recursion">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>بیشتر مشخصه‌های جالب دربارهٔ فهرست‌ها هستند. در AnTT، یک فهرست یکی از این دو حالت را دارد:</p>
 <ul><li><code>[]</code>، فهرست خالی، یا</li>
 <li><code>x ∷ rest</code>، یک عضو اول <code>x</code> و به دنبالش بقیهٔ فهرست.</li></ul>
@@ -4070,7 +4493,7 @@ pre .cl.on {
 <section class="try"><h2>تمرین: نوشتن یک مشخصه: جمع یک فهرست</h2>
 <p>تابع <code>sum</code> را بنویس که همهٔ عددهای یک فهرست را با هم جمع می‌کند.</p>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p>جمع یک فهرست خالی چند است؟ و اگر جمع <code>rest</code> را بدانی، چطور جمع <code>x ∷ rest</code> را به دست می‌آوری؟</p>
-</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code antt"><figcaption><span>AnTT</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">abbrev</span> <span class="ck">pub</span> <span class="cf">sum</span> <span class="cp">:</span> <span class="ct">List</span> <span class="ct">ℕ</span> <span class="cp">→</span> <span class="ct">ℕ</span>
+</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code antt"><figcaption><span>AnTT</span><span class="own" title="برای این دوره نوشته شده است. AnTT آن را با ایمپورت‌هایی که لازم دارد می‌پذیرد.">بررسی‌شده با AnTT، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">abbrev</span> <span class="ck">pub</span> <span class="cf">sum</span> <span class="cp">:</span> <span class="ct">List</span> <span class="ct">ℕ</span> <span class="cp">→</span> <span class="ct">ℕ</span>
 </span></span><span class="l"><span style="--i:2"><span class="cf">sum</span> <span class="cp nb">[]</span> <span class="cp">=</span> <span class="cs">0</span>
 </span></span><span class="l"><span style="--i:2"><span class="cf">sum</span> <span class="cp">(</span>x <span class="cp">∷</span> rest<span class="cp">)</span> <span class="cp">=</span> x <span class="cp">+</span> sum rest</span></span></code></pre></figure>
 <p>می‌توانی این را روی رایانه‌ای که فقط AnTT دارد بررسی کنی. یادداشتِ پایان درس <a href="#induction">لم‌ها با استقرا</a> روشش را نشان می‌دهد.</p>
@@ -4090,6 +4513,11 @@ pre .cl.on {
 <header><p class="where">بخش 5: نوشتن مشخصه در AnTT</p>
 <h1 tabindex="-1">بیان گزاره‌های درست</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> ترکیب گزاره‌ها با «و»، «یا»، «اگر» و «برای هر».</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#propositions">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>بند یک قرارداد، یک <strong>گزاره</strong> در خود دارد؛ یعنی جمله‌ای که می‌توان اثباتش کرد. گزاره‌های بزرگ را از گزاره‌های کوچک می‌سازی.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">می‌خواهی بگویی</th><th scope="col">می‌نویسی</th></tr></thead><tbody><tr><td>A و B</td><td><code>A × B</code></td></tr>
 <tr><td>A یا B</td><td><code>A ⊎ B</code></td></tr>
@@ -4107,16 +4535,16 @@ pre .cl.on {
 <p>اگر <code>i</code> از انتهای فهرست گذشته باشد چه؟ <code>item_at</code> آنجا <code>None</code> می‌دهد و <code>None</code> برابر <code>Some key</code> نیست، پس گزاره همچنان برقرار است.</p>
 <h2>دامی در الگوها</h2>
 <p>گاهی می‌خواهی به شکل یک نتیجه نگاه کنی. <code>elim</code> این کار را انجام می‌دهد، شبیه <code>match</code> در Rattle. اما با نام‌ها احتیاط کن:</p>
-<figure class="code antt"><figcaption><span>AnTT</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">elim</span> result <span class="cp">[</span><span class="nb"> </span><span class="ct">Some</span> <span class="ct">LIMIT</span> <span class="cp">↦</span> <span class="cp">⊤</span> <span class="cp">|</span> <span class="ct">None</span> <span class="cp">↦</span> <span class="cp">⊥</span><span class="nb"> </span><span class="cp">]</span></span></span></code></pre></figure>
+<figure class="code antt"><figcaption><span>AnTT</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">elim</span> result <span class="cp">[</span><span class="nb"> </span><span class="ct">Some</span> <span class="ct">LIMIT</span> <span class="cp">↦</span> <span class="cp">⊤</span> <span class="cp">|</span> <span class="ct">None</span> <span class="cp">↦</span> <span class="cp">⊥</span><span class="nb"> </span><span class="cp">]</span></span></span></code></pre></figure>
 <p>شبیه این است که «نتیجه برابر <code>Some</code> از ثابتِ <code>LIMIT</code> من است». اما یک نام ساده در الگو یک <strong>متغیر جدید</strong> است، پس این الگو <em>هر</em> مقدار <code>Some</code> را می‌پذیرد و هیچ هشداری هم نمی‌دهد. به‌جایش معادله را بنویس. (<code>types.</code> راهی است که قرارداد با آن نوع‌ها و ثابت‌های کد تو را نام می‌برد، همان‌طور که <code>specs.</code> برای تعریف‌های خودت است.)</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ Some types.LIMIT<span class="nb"> </span>}</span></span></span></code></pre></figure>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ Some types.LIMIT<span class="nb"> </span>}</span></span></span></code></pre></figure>
 <section class="try"><h2>تمرین: ترجمه به AnTT</h2>
 <p>این‌ها را به‌صورت گزاره بنویس. <code>xs</code> فهرستی از عددهاست و <code>item_at xs i</code> یا <code>Some</code> از آن عضو را می‌دهد یا <code>None</code>.</p>
 <ol><li><code>a</code> از ۱۰ کوچک‌تر است، یا <code>b</code> برابر ۰ است.</li>
 <li>اگر <code>n</code> از ۵ بیشتر باشد، آن‌گاه <code>m</code> دست‌کم برابر <code>n</code> است.</li>
 <li>هر عضوی در <code>xs</code> از ۱۰۰ کوچک‌تر است.</li></ol>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p>برای سومی، این‌طور شروع کن: «برای هر جایگاه <code>i</code> و هر مقدار <code>v</code>: اگر عضو در جایگاه <code>i</code> برابر <code>v</code> باشد، آن‌گاه …».</p>
-</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code antt"><figcaption><span>AnTT</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cp">(</span>a <span class="cp">&lt;</span> <span class="cs">10</span><span class="cp">)</span> <span class="cp">⊎</span> <span class="cp">(</span>b <span class="cp">≡</span> <span class="cs">0</span><span class="cp">)</span>
+</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code antt"><figcaption><span>AnTT</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cp">(</span>a <span class="cp">&lt;</span> <span class="cs">10</span><span class="cp">)</span> <span class="cp">⊎</span> <span class="cp">(</span>b <span class="cp">≡</span> <span class="cs">0</span><span class="cp">)</span>
 </span></span><span class="l"><span style="--i:2">
 </span></span><span class="l"><span style="--i:2"><span class="cs">5</span> <span class="cp">&lt;</span> n <span class="cp">→</span> n <span class="cp">≤</span> m
 </span></span><span class="l"><span style="--i:2">
@@ -4135,6 +4563,11 @@ pre .cl.on {
 <header><p class="where">بخش 6: اولین اثبات‌هایت</p>
 <h1 tabindex="-1">هدف‌ها، حقیقت‌ها و پاسخ‌ها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> یک پروندهٔ اثبات را بخوانی و بگویی هر بخش آن چه کاری انجام می‌دهد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#goals-and-answers">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>وقتی یک بسته (crate) را می‌سازی، کامپایلر فهرستی از حقیقت‌هایی که نیاز دارد تهیه می‌کند. هرکدام یک <strong>هدف</strong> با نام خودش است. تو برای هر هدف یک <strong>پاسخ</strong> می‌دهی که همان اثبات است.</p>
 <p>تابع <code>max</code> یک هدف به نام <code>returns</code> دارد: نتیجه باید با بند <code>ensures</code> مطابقت داشته باشد. پروندهٔ اثبات آن، همان‌طور که در راهنمای رسمی آمده، این است:</p>
 <figure class="code antt"><figcaption><span>proofs/Lib.antt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">RattleGenerated</span><span class="cp">.</span><span class="ct">Prelude</span> <span class="ck">use</span> <span class="ct">ThisTarget</span>
@@ -4172,6 +4605,11 @@ pre .cl.on {
 <header><p class="where">بخش 6: اولین اثبات‌هایت</p>
 <h1 tabindex="-1">بگذار رایانه انجامش دهد</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> یک تاکتیک پیش‌فرض تنظیم کنی تا هدف‌های ساده نیازی به نوشتن اثبات نداشته باشند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#default-tactic">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>مسلماً نمی‌خواهی برای هر تابع اثباتی شبیه درس قبل بنویسی. همین یک خط در <code>proofs/Lib.antt</code> از یک تاکتیک می‌خواهد هر هدفی را که به آن پاسخ نداده‌ای امتحان کند:</p>
 <figure class="code antt"><figcaption><span>proofs/Lib.antt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">from</span> <span class="ct">Rattle</span><wbr><span class="cp">.</span>core<wbr><span class="cp">.</span>specs<wbr><span class="cp">.</span><span class="ct">Lemmas</span><wbr><span class="cp">.</span><span class="ct">Auto</span> <span class="ck">use</span> auto <span class="ck">as</span> default_tactic</span></span></code></pre></figure>
 <p>برای بسیاری از بسته‌ها، <strong>کل پروندهٔ اثبات همین یک خط است.</strong> آن را در هر بستهٔ تازه‌ای بگذار.</p>
@@ -4196,13 +4634,19 @@ pre .cl.on {
 <header><p class="where">بخش 6: اولین اثبات‌هایت</p>
 <h1 tabindex="-1">کدام تاکتیک، چه زمانی</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> از میان <code>omega</code>، <code>grind</code>، <code>refl</code> و دوستانشان انتخاب درست را انجام دهی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#which-tactic">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>تاکتیک ابزاری است که به دنبال اثبات می‌گردد. این‌ها مهم‌ترین تاکتیک‌هایی هستند که باید بشناسی:</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">تاکتیک</th><th scope="col">در چه کاری خوب است</th><th scope="col">نمونه‌ای از یک هدف</th></tr></thead><tbody><tr><td><code class="short">refl</code></td><td>چیزهایی که پس از محاسبه دقیقاً یکسان‌اند</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
 <tr><td><code class="short">omega</code></td><td>جمع، تفریق، مقایسه‌ها، و ضرب در یک عدد ثابت</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
 <tr><td><code class="short">grind</code></td><td>حساب همراه با معادله‌ها، حالت‌ها و لم‌ها</td><td>بیشتر هدف‌های مربوط به کد</td></tr>
-<tr><td><code class="short">grind_qf</code></td><td>کدهای دارای انشعاب. سریع‌تر است و لم‌هایی می‌خواهد که ورودی‌هایشان پر شده باشد.</td><td><code class="short">max</code> در درس پیش</td></tr>
+<tr><td><code class="short">grind_qf</code></td><td>کدهای دارای انشعاب. خودش دنبال لم نمی‌گردد، پس لم‌هایی به آن بده که ورودی‌هایشان پر شده باشد.</td><td><code class="short">max</code> در درس پیش</td></tr>
 <tr><td><code>rw lemma</code></td><td>جایگزین کردن یک سمت تساوی با سمت دیگر</td><td>یک گام مشخص</td></tr>
 <tr><td><code>simp (a, b)</code></td><td>تکرار پشت‌سرهم همان جایگزینی‌ها</td><td>مرتب و ساده کردن یک عبارت طولانی</td></tr></tbody></table></div>
+<p><code>refl</code> استثناست: تاکتیک نیست و دنبال چیزی نمی‌گردد. اثباتی آماده از کتابخانهٔ AnTT است که می‌گوید «دو طرف یک چیزند». فایل اثبات آن را با <code>from std.Path use refl</code> وارد می‌کند.</p>
 <p>به این ترتیب امتحانشان کن: اگر فقط حساب است <code>omega</code>، سپس <code>grind</code>. بعد از آن دیگر خودت دست‌به‌کار شو و فکر کن.</p>
 <h2>دادن حقیقت‌ها به تاکتیک‌ها</h2>
 <p>یک تاکتیک می‌تواند فهرستی از حقیقت‌های اضافه را درون پرانتز بگیرد:</p>
@@ -4226,6 +4670,11 @@ pre .cl.on {
 <header><p class="where">بخش 6: اولین اثبات‌هایت</p>
 <h1 tabindex="-1">همکاری با کامپایلر: حفره‌ها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> از <code>?</code> استفاده کنی تا ببینی در یک اثبات نیمه‌تمام چه چیزی کم است.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#holes">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>اثبات‌ها را یک‌نفس و یکجا نمی‌نویسی. بخشی را می‌نویسی، می‌پرسی چه چیزی کم است، و ادامه می‌دهی.</p>
 <p>هر جا نمی‌دانی چه بنویسی، یک <code>?</code> بگذار. به آن <strong>حفره</strong> می‌گویند. فرایند ساخت به تو می‌گوید در آن نقطه چه چیزی می‌خواهد. می‌توانی برایش نام هم بگذاری، مثل <code>?rest</code>.</p>
 <figure class="code antt"><figcaption><span>AnTT</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">todo</span> <span class="cp">:</span> <span class="cp">(</span>a b <span class="cp">:</span> <span class="ct">ℕ</span><span class="cp">)</span> <span class="cp">→</span> a <span class="cp">≡</span> b <span class="cp">→</span> a <span class="cp">+</span> a <span class="cp">≡</span> b <span class="cp">+</span> b
@@ -4257,6 +4706,11 @@ pre .cl.on {
 <header><p class="where">بخش 6: اولین اثبات‌هایت</p>
 <h1 tabindex="-1">یک بار اثبات کن: prove!</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> یک حقیقت کمکی در میانهٔ یک تابع قرار دهی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#prove-macro">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>گاهی چند هدف به یک حقیقت کوچکِ یکسان نیاز دارند. آن را با <code>prove!</code> درون بدنهٔ تابع بنویس. این نمونه از آزمون‌های خود کامپایلر است:</p>
 <figure class="code rattle"><figcaption><span>Rattle</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">average</span><span class="cp">(</span><wbr>a<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> b<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    <span class="ck">let</span> <span class="cp">(</span>left<span class="cp">,</span> right<span class="cp">)</span> <span class="cp">=</span> <span class="cp">(</span>a <span class="cp">/</span> <span class="cs">2</span><span class="cp">,</span> b <span class="cp">/</span> <span class="cs">2</span><span class="cp nb">);</span>
@@ -4287,17 +4741,22 @@ pre .cl.on {
 <header><p class="where">بخش 6: اولین اثبات‌هایت</p>
 <h1 tabindex="-1">تمرین: اثبات min</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> کد، مشخصه و اثبات را برای یک بستهٔ کامل کنار هم بگذاری.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#prove-min">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>حالا همهٔ تکه‌های یک بستهٔ اثبات‌شدهٔ کامل را در دست داری. در <a href="#first-spec">بخش ۵</a> یک مشخصه، یک قرارداد و یک بدنه برای <code>min</code> نوشتی.</p>
 <section class="try"><h2>تمرین: پرونده‌های جاافتاده را بنویس</h2>
 <p>نام بسته <code>least</code> است. پروندهٔ Bazel و پروندهٔ اثبات آن را بنویس. اثبات را به دو روش انجام بده: یک بار با تاکتیک پیش‌فرض، و یک بار به صورت دستی مانند اثبات <code>max</code>.</p>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p>برای اثبات دستی، از اثبات <code>max</code> در <a href="#goals-and-answers">هدف‌ها، حقیقت‌ها و پاسخ‌ها</a> شروع کن. کدام نام‌ها باید تغییر کنند؟</p>
-</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code bazel"><figcaption><span>BUILD.bazel</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">load</span><span class="cp">(</span><wbr><span class="cs nb">&quot;@rattle//bazel:rules.bzl&quot;</span><span class="cp">,</span> <span class="cs nb">&quot;rattle_library&quot;</span><span class="cp">)</span>
+</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code bazel"><figcaption><span>BUILD.bazel</span><span class="own" title="برای این دوره نوشته شده است. Bazel پروژه‌ای را که این پرونده بخشی از آن است با کامپایلر Rattle ساخته است.">ساخته‌شده با Bazel و کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">load</span><span class="cp">(</span><wbr><span class="cs nb">&quot;@rattle//bazel:rules.bzl&quot;</span><span class="cp">,</span> <span class="cs nb">&quot;rattle_library&quot;</span><span class="cp">)</span>
 </span></span><span class="l"><span style="--i:2">
 </span></span><span class="l"><span style="--i:2"><span class="cf">rattle_library</span><span class="cp">(</span><wbr>name <span class="cp">=</span> <span class="cs nb">&quot;least&quot;</span><span class="cp">)</span></span></span></code></pre></figure>
 <p>با تاکتیک پیش‌فرض، پروندهٔ اثبات فقط یک خط است:</p>
-<figure class="code antt"><figcaption><span>proofs/Lib.antt</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">from</span> <span class="ct">Rattle</span><wbr><span class="cp">.</span>core<wbr><span class="cp">.</span>specs<wbr><span class="cp">.</span><span class="ct">Lemmas</span><wbr><span class="cp">.</span><span class="ct">Auto</span> <span class="ck">use</span> auto <span class="ck">as</span> default_tactic</span></span></code></pre></figure>
+<figure class="code antt"><figcaption><span>proofs/Lib.antt</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">from</span> <span class="ct">Rattle</span><wbr><span class="cp">.</span>core<wbr><span class="cp">.</span>specs<wbr><span class="cp">.</span><span class="ct">Lemmas</span><wbr><span class="cp">.</span><span class="ct">Auto</span> <span class="ck">use</span> auto <span class="ck">as</span> default_tactic</span></span></code></pre></figure>
 <p>به صورت دستی، نام بسته و نام تابع را عوض کن. بقیه‌اش دقیقاً همان‌طور می‌ماند که برای <code>max</code> بود:</p>
-<figure class="code antt"><figcaption><span>proofs/Lib.antt</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">RattleGenerated</span><span class="cp">.</span><span class="ct">Prelude</span> <span class="ck">use</span> <span class="ct">ThisTarget</span>
+<figure class="code antt"><figcaption><span>proofs/Lib.antt</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">RattleGenerated</span><span class="cp">.</span><span class="ct">Prelude</span> <span class="ck">use</span> <span class="ct">ThisTarget</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">mod</span> proofs <span class="cp">⦃</span>this_target <span class="cp">:</span> <span class="ct">ThisTarget</span><span class="cp">⦄</span> <span class="ck">where</span>
 </span></span><span class="l"><span style="--i:2">
 </span></span><span class="l"><span style="--i:2"><span class="ck">use</span> <span class="ct">Rattle</span><span class="cp">.</span>least<span class="cp">.</span>crate<span class="cp">.</span>needs <span class="ck">as</span> needs
@@ -4322,6 +4781,11 @@ pre .cl.on {
 <header><p class="where">بخش 7: حساب بدون غافلگیری</p>
 <h1 tabindex="-1">هر جمع یک پرسش است</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> فهرست کنی Rattle دربارهٔ یک خط حساب چه می‌پرسد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#every-plus">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>در بیشتر زبان‌ها، <code>a + b</code> می‌تواند بی‌سروصدا خراب شود. ممکن است نتیجه جا نشود، و آن‌وقت عدد از اول می‌چرخد یا برنامه متوقف می‌شود.</p>
 <p>Rattle معمولی راه دیگری در پیش می‌گیرد. هنگام اجرای برنامه هیچ چیزی را بررسی نمی‌کند و <strong>به‌جایش از تو اثبات می‌خواهد</strong>.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">تو می‌نویسی</th><th scope="col">باید نشان دهی</th></tr></thead><tbody><tr><td><code>a + b</code>، <code>a - b</code>، <code>a * b</code>، <code class="short">-a</code></td><td>نتیجه در این نوع جا می‌شود</td></tr>
@@ -4345,7 +4809,7 @@ pre .cl.on {
 <p>پرسش‌ها را بشمار: <code>i - 1</code> نباید زیر صفر برود، و <code>i - 1</code> و <code>i</code> هر دو باید درون فهرست باشند. هر سه از خود حلقه نتیجه می‌شوند. <code>1..bytes.len()</code> مثل <code>range(1, len(bytes))</code> در Python است: <code>i</code> از ۱ شروع می‌شود و درست پیش از طول فهرست متوقف می‌شود. یک <code>for</code> روی یک بازه خودش حدهای شمارنده‌اش را می‌داند.</p>
 <section class="try"><h2>تمرین: هدف‌ها را بشمار</h2>
 <p>کدام عملگرها در این تابع به دلیل نیاز دارند، و دلیلِ هر کدام چیست؟</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">share</span><span class="cp">(</span><wbr>total<span class="cp">:</span> <span class="ct">u32</span><span class="cp">,</span> people<span class="cp">:</span> <span class="ct">u32</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u32</span><span class="nb"> </span><span class="cp">{</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را به همان دلیلی که درس توضیح می‌دهد نمی‌پذیرد.">Rattle این را نمی‌پذیرد</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">share</span><span class="cp">(</span><wbr>total<span class="cp">:</span> <span class="ct">u32</span><span class="cp">,</span> people<span class="cp">:</span> <span class="ct">u32</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u32</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    total <span class="cp">/</span> people <span class="cp">+</span> bonus
 </span></span><span class="l"><span style="--i:2"><span class="cp">}</span></span></span></code></pre></figure>
 <details><summary>نمایش پاسخ</summary><div class="sheet"><p>دو تا از آن‌ها:</p>
@@ -4366,12 +4830,17 @@ pre .cl.on {
 <header><p class="where">بخش 7: حساب بدون غافلگیری</p>
 <h1 tabindex="-1">سه راه برای پاسخ</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> بین درخواست از فراخواننده، بررسی و چرخیدن (wrapping) انتخاب کنی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#three-answers">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>وقتی هدفی دربارهٔ یک عملگر باز می‌ماند، سه گزینهٔ صادقانه داری. این تابع را در نظر بگیر:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_bonus</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span><span class="nb"> </span><span class="cp">{</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را به همان دلیلی که درس توضیح می‌دهد نمی‌پذیرد.">Rattle این را نمی‌پذیرد</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_bonus</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    score <span class="cp">+</span> bonus
 </span></span><span class="l"><span style="--i:2"><span class="cp">}</span></span></span></code></pre></figure>
 <h2>از فراخواننده بخواه</h2>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_bonus</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_bonus</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">requires</span> <span class="cl">{<span class="nb"> </span>score + bonus &lt; 256<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ score + bonus<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
@@ -4379,12 +4848,12 @@ pre .cl.on {
 </span></span><span class="l"><span style="--i:2"><span class="cp">}</span></span></span></code></pre></figure>
 <p>حالا هر فراخواننده‌ای باید نشان دهد که مجموع جا می‌شود. وقتی فراخواننده‌ها خودشان باید مراقب باشند، مثل درون کدِ خودت، این راه را انتخاب کن.</p>
 <h2>بررسی‌اش کن</h2>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_bonus</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">Option</span><span class="cp">&lt;</span><span class="ct">u8</span><span class="cp">&gt;</span><span class="nb"> </span><span class="cp">{</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_bonus</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">Option</span><span class="cp">&lt;</span><span class="ct">u8</span><span class="cp">&gt;</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    score<wbr><span class="cp">.</span>checked_add<span class="cp">(</span><wbr>bonus<span class="cp">)</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">}</span></span></span></code></pre></figure>
 <p>حالا برای هر ورودی کار می‌کند و فراخواننده باید با <code>None</code> کنار بیاید. این راه را برای داده‌هایی که از بیرون می‌آیند، مثل پرونده‌ها و کاربران، انتخاب کن.</p>
 <h2>معنایش را عوض کن</h2>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_bonus</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span><span class="nb"> </span><span class="cp">{</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">add_bonus</span><span class="cp">(</span><wbr>score<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> bonus<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    score<wbr><span class="cp">.</span>wrapping_add<span class="cp">(</span><wbr>bonus<span class="cp">)</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">}</span></span></span></code></pre></figure>
 <p><code>wrapping_add</code> پس از ۲۵۵ دوباره از ۰ شروع می‌شود. چیزی برای اثبات وجود ندارد. این راه را فقط وقتی انتخاب کن که چرخیدن همان چیزی است که <em>می‌خواهی</em>، مثل جمع‌های کنترلی (checksum).</p>
@@ -4405,6 +4874,11 @@ pre .cl.on {
 <header><p class="where">بخش 7: حساب بدون غافلگیری</p>
 <h1 tabindex="-1">تمرین: میانگین درست</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> تابعی را که ایمن اما اشتباه است اصلاح کنی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#average-practice">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>تابع <code>average</code> را از <a href="#prove-macro">بخش قبل</a> به یاد داری؟ ایمن است، اما <code>average(1, 1)</code> مقدار ۰ می‌دهد.</p>
 <section class="try"><h2>تمرین: اول قراردادش را بنویس، بعد بدنه‌اش را اصلاح کن</h2>
 <ol><li>یک <code>ensures</code> بنویس که بگوید میانگین با گرد کردن به پایین چیست.</li>
@@ -4412,14 +4886,14 @@ pre .cl.on {
 <li>بدنه‌ای بنویس که فقط از <code>u8</code> استفاده کند و هرگز سرریز (overflow) نکند.</li></ol>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p>وقتی هر دو عدد را اول نصف می‌کنی، برای هر عدد فرد یک نیمه از دست می‌دهی. مقدار <code>a % 2</code> در صورتی ۱ است که <code>a</code> فرد باشد. چه زمانی دو نیمهٔ ازدست‌رفته یک واحد کامل می‌سازند؟</p>
 </div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><p>قرارداد از ریاضیات بدون محدودیت استفاده می‌کند، پس فرمول ساده آنجا مشکلی ندارد:</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">average</span><span class="cp">(</span><wbr>a<span class="cp">:</span> <span class="ct">u8</span><span class="cp">,</span> b<span class="cp">:</span> <span class="ct">u8</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ (a + b) / 2<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    a <span class="cp">/</span> <span class="cs">2</span> <span class="cp">+</span> b <span class="cp">/</span> <span class="cs">2</span> <span class="cp">+</span> <span class="cp">(</span>a <span class="cp">%</span> <span class="cs">2</span> <span class="cp">+</span> b <span class="cp">%</span> <span class="cs">2</span><span class="cp">)</span> <span class="cp">/</span> <span class="cs">2</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">}</span></span></span></code></pre></figure>
 <p>در بدنه، <code>(a + b) / 2</code> این هدف را باز می‌گذارد که <code>a + b</code> سرریز نکند. این درست نیست: ۲۰۰ + ۱۰۰ در یک <code>u8</code> جا نمی‌شود.</p>
-<p>بدنهٔ بالا اول نصف می‌کند و بعد اگر هر دو عدد فرد بودند ۱ را برمی‌گرداند. بزرگ‌ترین مقدارش ۱۲۷ + ۱۲۷ + ۱ = ۲۵۵ است، پس همیشه جا می‌شود. این فرمول هنگام نوشتن این دوره با همهٔ ۶۵٬۵۳۶ جفت بررسی شد، اما اثبات Rattle نه.</p>
+<p>بدنهٔ بالا اول نصف می‌کند و بعد اگر هر دو عدد فرد بودند ۱ را برمی‌گرداند. بزرگ‌ترین مقدارش ۱۲۷ + ۱۲۷ + ۱ = ۲۵۵ است، پس همیشه جا می‌شود. و Rattle هم موافق است: تاکتیک پیش‌فرضش این بدنه را در برابر قرارداد بدون هیچ اثبات دستی اثبات می‌کند.</p>
 </div></details></section>
 <p>ببین حالا کار چطور تقسیم شده است. قرارداد فرمولی است که هر کسی می‌تواند بخواند. بدنه ترفندی است که باید رویش فکر کنی. و اثبات این دو را به هم گره می‌زند، تا هیچ خواننده‌ای مجبور نباشد به آن ترفند اعتماد کند.</p>
 <section class="quiz"><h2>خودت را بسنج</h2>
@@ -4435,6 +4909,11 @@ pre .cl.on {
 <header><p class="where">بخش 8: حلقه‌ها</p>
 <h1 tabindex="-1">چرا حلقه‌ها به کمک تو نیاز دارند</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> توضیح دهی ناوردای حلقه چیست و چرا Rattle نمی‌تواند آن را حدس بزند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#why-invariants">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>استدلال کردن دربارهٔ کد بدون حلقه ساده است. از بالا به پایین دنبالش می‌کنی و هر خط یک حقیقت اضافه می‌کند.</p>
 <p>حلقه فرق دارد. ممکن است ۳ بار اجرا شود یا ۳ میلیارد بار. هیچ‌کس نمی‌تواند هر دور را دنبال کند، پس به یک جمله نیاز داریم که <strong>همهٔ</strong> دورها را یک‌جا پوشش دهد. به آن <strong>ناوردای حلقه</strong> می‌گویند: چیزی که پیش از شروع حلقه درست است، و پس از هر دور همچنان درست می‌ماند.</p>
 <h2>یک مثال روزمره</h2>
@@ -4461,6 +4940,11 @@ pre .cl.on {
 <header><p class="where">بخش 8: حلقه‌ها</p>
 <h1 tabindex="-1">حلقهٔ for، گام‌به‌گام</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> ناوردای یک حلقهٔ شمارشی را بنویسی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#count-loop">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>این تابع عددهای خوانده‌شده‌ای را می‌شمارد که از یک حد بیشترند. مشخصه‌اش، <code>above</code>، همان است که در <a href="#lists-recursion">بخش ۵</a> دیدی.</p>
 <figure class="code rattle"><figcaption><span>src/lib.rt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/REFERENCE.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">count_above</span><span class="cp">(</span><wbr>readings<span class="cp">:</span> <span class="cp nb">&amp;[</span><span class="ct">u32</span><span class="cp nb">],</span> limit<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">usize</span>
@@ -4525,6 +5009,11 @@ pre .cl.on {
 <header><p class="where">بخش 8: حلقه‌ها</p>
 <h1 tabindex="-1">حلقه‌های while و معیارها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> با دادن عددی که کوچک می‌شود اثبات کنی یک حلقه پایان می‌یابد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#while-measure">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>یک حلقهٔ <code>for</code> روی فهرست، وقتی فهرست تمام شود پایان می‌یابد. اما حلقهٔ <code>while</code> می‌تواند تا ابد ادامه پیدا کند. اگر تابع <code>#[total]</code> باشد، باید نشان دهی که این‌طور نیست.</p>
 <p>این کار را با یک <strong>معیار</strong> انجام می‌دهی: یک عدد طبیعی که در هر دور کوچک‌تر می‌شود. یک عدد طبیعی نمی‌تواند تا ابد کوچک شود، پس حلقه ناچار است متوقف شود.</p>
 <p>این همان تابع جست‌وجو از <a href="#weak-contracts">قراردادهای ضعیف</a> است، همراه با بدنه‌اش:</p>
@@ -4571,6 +5060,11 @@ pre .cl.on {
 <header><p class="where">بخش 8: حلقه‌ها</p>
 <h1 tabindex="-1">لم‌ها با استقرا</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> اثبات یک حقیقت دربارهٔ همهٔ فهرست‌ها با تابعی که خودش را صدا می‌زند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#induction">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>گاهی یک هدف به حقیقتی دربارهٔ مشخصهٔ خودت نیاز دارد که هیچ تاکتیکی آن را نمی‌داند. در این حالت آن حقیقت را یک بار به‌عنوان یک <strong>لم (lemma)</strong> اثبات می‌کنی و آن را به تاکتیک می‌دهی.</p>
 <p>تابع <code>below</code> را در نظر بگیر که عددهای کمتر از یک حد را نگه می‌دارد. این گزاره باید درست باشد: پالایش دو فهرستِ به‌هم‌چسبیده همان نتیجه را می‌دهد که هرکدام را جداگانه پالایش کنی و نتیجه‌ها را به هم بچسبانی.</p>
 <p>چرا این گزاره برای فهرست‌هایی با <em>هر</em> طولی درست است؟ به این استدلال <strong>استقرا</strong> می‌گویند:</p>
@@ -4586,7 +5080,7 @@ pre .cl.on {
 <p><strong>الگو تقریباً همیشه یکسان است:</strong> یک خط برای هر حالتِ مشخصه‌ات، و در گام استقرا، صدا زدن خود لم روی <code>rest</code>.</p>
 <h2>استفاده از آن</h2>
 <p>لم را در <code>proofs/Lib.antt</code>، بالای خطِ تاکتیک پیش‌فرض بگذار و به مجموعه اضافه کن:</p>
-<figure class="code antt"><figcaption><span>proofs/Lib.antt</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">ruleset</span> <span class="cf">default_tactic</span> <span class="cp">=</span> <span class="cp">(</span>auto<span class="cp">,</span> <span class="nb">append-nil</span><span class="cp">,</span> append_assoc<span class="cp">,</span> <span class="nb">below-append</span><span class="cp">)</span></span></span></code></pre></figure>
+<figure class="code antt"><figcaption><span>proofs/Lib.antt</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">ruleset</span> <span class="cf">default_tactic</span> <span class="cp">=</span> <span class="cp">(</span>auto<span class="cp">,</span> <span class="nb">append-nil</span><span class="cp">,</span> append_assoc<span class="cp">,</span> <span class="nb">below-append</span><span class="cp">)</span></span></span></code></pre></figure>
 <section class="try"><h2>تمرین: لم خودت را اثبات کن</h2>
 <p>در بخش ۵ تابع <code>sum</code> را نوشتی. این گزاره را بیان و اثبات کن: جمعِ دو فهرستِ به‌هم‌چسبیده برابر است با جمع اولی به علاوهٔ جمع دومی.</p>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p>از شکل <code>below-append</code> الگو بگیر. اینجا حدی وجود ندارد و <code>++</code> در سمت راست به <code>+</code> تبدیل می‌شود.</p>
@@ -4602,7 +5096,7 @@ pre .cl.on {
 <aside class="note"><p class="lead">بدون کامپایلر Rattle امتحانش کن</p><p>برای این کار فقط به AnTT نیاز داری. یک پوشه با پرونده‌ای به نام <code>antt-project.json</code> مانند زیر بساز، که در آن <code>ANTT</code> مسیر پوشهٔ <code>antt</code> است:</p>
 <figure class="code text"><figcaption><span>antt-project.json</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="cp">{</span><span class="ct nb">&quot;name&quot;</span><span class="cp">:</span> <span class="cs nb">&quot;demo&quot;</span><span class="cp">,</span> <span class="ct nb">&quot;mounts&quot;</span><span class="cp">:</span> <span class="cp">{</span><span class="ct nb">&quot;std&quot;</span><span class="cp">:</span> <span class="cs nb">&quot;ANTT/lib&quot;</span><span class="cp">,</span> <span class="ct nb">&quot;native&quot;</span><span class="cp">:</span> <span class="cs nb">&quot;ANTT/lib/native&quot;</span><span class="cp">},</span> <span class="ct nb">&quot;native-extensions&quot;</span><span class="cp">:</span> <span class="cp">[</span><span class="cs nb">&quot;nat&quot;</span><span class="cp">]}</span></span></span></code></pre></figure>
 <p>کدت را در <code>src/Lib.antt</code> بگذار. پرونده را با این خط‌ها شروع کن که چیزهایی را که <code>sum</code> و <code>sum-append</code> استفاده می‌کنند وارد می‌کند:</p>
-<figure class="code antt"><figcaption><span>src/Lib.antt</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Prim</span><span class="cp">.</span><span class="ct">Native</span><span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> <span class="ct">ℕ</span><span class="cp">,</span> <span class="cp nb">◌+◌</span>
+<figure class="code antt"><figcaption><span>src/Lib.antt</span><span class="own" title="برای این دوره نوشته شده است. AnTT آن را با ایمپورت‌هایی که لازم دارد می‌پذیرد.">بررسی‌شده با AnTT، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">Prim</span><span class="cp">.</span><span class="ct">Native</span><span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> <span class="ct">ℕ</span><span class="cp">,</span> <span class="cp nb">◌+◌</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">from</span> native<span class="cp">.</span><span class="ct">Nat</span> <span class="ck">use</span> add_assoc<span class="cp">,</span> <span class="nb">zero-add</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">from</span> std<span class="cp">.</span><span class="ct">List</span> <span class="ck">use</span> <span class="ct">List</span><span class="cp">,</span> <span class="cp nb">[],</span> <span class="cp nb">◌++◌,</span> <span class="cp nb">◌∷◌</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">from</span> std<span class="cp">.</span><span class="ct">Path</span> <span class="ck">use</span> <span class="ck">refl</span><span class="cp">,</span> sym<span class="cp">,</span> <span class="cp nb">◌≡◌</span></span></span></code></pre></figure>
@@ -4621,13 +5115,18 @@ pre .cl.on {
 <header><p class="where">بخش 8: حلقه‌ها</p>
 <h1 tabindex="-1">تمرین: ناوردای حلقه را بیاب</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> پیدا کردن ناورداهای حلقه روی کاغذ پیش از نوشتن هر خط AnTT.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#loop-practice">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>بخش سخت ماجرا ایده است، نه نحو زبان. پس این تمرین با زبان ساده است.</p>
 <h2>روشی که جواب می‌دهد</h2>
 <ol><li>حلقه را با ۳ یا ۴ عضو روی کاغذ اجرا کن و بعد از هر دور، مقدار متغیرها را یادداشت کن.</li>
 <li>با زبان ساده بگو چه معنایی دارند: «<code>best</code> بزرگ‌ترین عضو <em>تا این لحظه</em> است».</li>
 <li>بررسی کن: آیا پیش از دور اول درست است؟ آیا پس از یک دور هم همچنان درست می‌ماند؟ آیا در پایان نتیجه را به دست می‌دهد؟</li></ol>
 <section class="try"><h2>تمرین: بزرگ‌ترین عضو</h2>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">largest</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp nb">&amp;[</span><span class="ct">u32</span><span class="cp nb">])</span> <span class="cp nb">-&gt;</span> <span class="ct">u32</span><span class="nb"> </span><span class="cp">{</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش ساخته است.">بررسی‌شده با کامپایلر Rattle</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">largest</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp nb">&amp;[</span><span class="ct">u32</span><span class="cp nb">])</span> <span class="cp nb">-&gt;</span> <span class="ct">u32</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    <span class="ck">let</span> <span class="ck">mut</span> best <span class="cp">=</span> <span class="cs">0</span><span class="cp">;</span>
 </span></span><span class="l"><span style="--i:6">    <span class="ck">for</span> <span class="cp">&amp;</span>x <span class="ck">in</span> items<span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:10">        <span class="ck">if</span> x <span class="cp">&gt;</span> best<span class="nb"> </span><span class="cp">{</span>
@@ -4644,7 +5143,7 @@ pre .cl.on {
 <p>یک اشتباه رایج این است که بگویی «هر عضوی حداکثر برابر <code>best</code> است». این چیزی است که در پایان می‌خواهیم، اما در میانهٔ حلقه نادرست است.</p>
 </div></details></section>
 <section class="try"><h2>تمرین: نصف کردن</h2>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">digits</span><span class="cp">(</span><wbr>start<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u32</span><span class="nb"> </span><span class="cp">{</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را به همان دلیلی که درس توضیح می‌دهد نمی‌پذیرد.">Rattle این را نمی‌پذیرد</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">digits</span><span class="cp">(</span><wbr>start<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u32</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    <span class="ck">let</span> <span class="ck">mut</span> n <span class="cp">=</span> start<span class="cp">;</span>
 </span></span><span class="l"><span style="--i:6">    <span class="ck">let</span> <span class="ck">mut</span> count <span class="cp">=</span> <span class="cs">0</span><span class="cp">;</span>
 </span></span><span class="l"><span style="--i:6">    <span class="ck">while</span> n <span class="cp">&gt;</span> <span class="cs">0</span><span class="nb"> </span><span class="cp">{</span>
@@ -4656,6 +5155,7 @@ pre .cl.on {
 <p>این تابع می‌شمارد یک عدد چند رقم دودویی دارد (و برای ۰ مقدار ۰ برمی‌گرداند). معیار این حلقه چیست؟</p>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p>کدام متغیر تا زمانی که شرط حلقه برقرار است، در هر دور کوچک‌تر می‌شود؟</p>
 </div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><p>خود <code>n</code>. تا وقتی <code>n</code> بزرگ‌تر از ۰ است، نصف آن (گردشده به پایین) از <code>n</code> کوچک‌تر است. شرط حلقه اینجا مهم است: برای ۰، نصف آن ۰ است که دیگر کوچک‌تر نیست؛ اما در آن لحظه حلقه تمام شده است.</p>
+<p>در شکل فعلی، Rattle این تابع را به دلیلی که هیچ ربطی به معیار ندارد رد می‌کند. هر دور ۱ به <code>count</code> اضافه می‌کند و هیچ چیزی نمی‌گوید که این مجموع در یک <code>u32</code> جا می‌شود، بنابراین هدف <code>overflow_add-count</code> باز می‌ماند. با <code>#[total]</code>، این معیار و این ناوردا که <code>count + n</code> حداکثر برابر با <code>start</code> است، ساخت با موفقیت انجام می‌شود.</p>
 </div></details></section>
 <section class="quiz"><h2>خودت را بسنج</h2>
 <form class="q" data-right="2"><fieldset><legend>هدف <code>loop-i-preserved</code> باز مانده و مطمئنی که کد درست است. کدام‌یک می‌تواند علتش باشد؟</legend><label><input type="radio" name="q42" value="0"> <span>معیار اشتباه است، پس ممکن است حلقه تا ابد بچرخد.</span></label>
@@ -4670,6 +5170,11 @@ pre .cl.on {
 <header><p class="where">بخش 9: مالکیت به عمق</p>
 <h1 tabindex="-1">خطی، Drop و Copy</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> پیش‌بینی اینکه آیا یک مقدار اجازه دارد از حوزه خارج شود یا نه.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#linear-types">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>یک متغیر تا پایان بلوک <code>{ … }</code> که در آن ساخته شده وجود دارد. در آن نقطه <strong>از حوزه خارج می‌شود</strong>. در Rust، می‌توانی آن موقع مقدارش را فراموش کنی، چون Rust آن را پاک‌سازی می‌کند. در Rattle معمولی <strong>نمی‌توانی، مگر اینکه نوعش اجازه بدهد</strong>.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">گونه</th><th scope="col">چطور به دست می‌آید</th><th scope="col">با مقدارش چه کارهایی می‌توانی بکنی</th></tr></thead><tbody><tr><td><strong>خطی (Linear)</strong></td><td>پیش‌فرض برای نوع‌های خودت</td><td>دقیقاً یک بار مصرفش کن. از دست دادنش خطاست.</td></tr>
 <tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>بگذار از حوزه خارج شود. مثل Rust پاک‌سازی می‌شود.</td></tr>
@@ -4705,6 +5210,11 @@ pre .cl.on {
 <header><p class="where">بخش 9: مالکیت به عمق</p>
 <h1 tabindex="-1">مصرف کامل یک مقدار</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> مصرف یک مقدار خطی و شناخت کاری که یک مخرب (destructor) انجام می‌دهد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#consuming">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>چطور به‌درستی از شر یک مقدار خطی خلاص شوی؟ آن را از هم باز کن. الگویی که نام <strong>همهٔ</strong> فیلدهایش را می‌آورد، آن را کاملاً مصرف می‌کند:</p>
 <figure class="code rattle"><figcaption><span>src/main.rt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/linear/src/main.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">struct</span> <span class="ct">Ticket</span><span class="cp">(</span><wbr><span class="ct">u8</span><span class="cp nb">);</span>
 </span></span><span class="l"><span style="--i:2">
@@ -4744,6 +5254,11 @@ pre .cl.on {
 <header><p class="where">بخش 9: مالکیت به عمق</p>
 <h1 tabindex="-1">قرارداد برای چیزهایی که تغییر می‌کنند</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> نوشتن قرارداد برای متدی با <code>&amp;mut self</code>.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#mut-contracts">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>بیشتر نوع‌های واقعی متدهایی دارند که آن‌ها را تغییر می‌دهند. قرارداد این متدها از یک الگو پیروی می‌کند و بهترین نمونه‌اش را قبلاً دیده‌ای:</p>
 <figure class="code rattle"><figcaption><span>Rattle</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">push</span><span class="cp nb">(&amp;</span><span class="ck">mut</span> <span class="ck">self</span><span class="cp">,</span> value<span class="cp">:</span> <span class="ct">T</span><span class="cp">)</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>self.new ≡ self.old ++ [<span class="nb"> </span>value<span class="nb"> </span>]<span class="nb"> </span>}</span></span></span></code></pre></figure>
@@ -4758,7 +5273,7 @@ pre .cl.on {
 <section class="try"><h2>تمرین: برداشتن از ابتدا</h2>
 <p>برای <code>take_first</code> قراردادی بنویس که اولین عضو یک فهرستِ غیرخالی را حذف و برمی‌گرداند. باید هر چیزی را که فراخواننده ممکن است بخواهد بداند بگوید.</p>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p><code>x ∷ rest</code> فهرستی است که <code>x</code> در ابتدای آن است.</p>
-</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">take_first</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp">&amp;</span><span class="ck">mut</span> <span class="ct">Vec</span><span class="cp">&lt;</span><span class="ct">u32</span><span class="cp nb">&gt;)</span> <span class="cp nb">-&gt;</span> <span class="ct">u32</span>
+</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">take_first</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp">&amp;</span><span class="ck">mut</span> <span class="ct">Vec</span><span class="cp">&lt;</span><span class="ct">u32</span><span class="cp nb">&gt;)</span> <span class="cp nb">-&gt;</span> <span class="ct">u32</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">requires</span> <span class="cl">{<span class="nb"> </span>0 &lt; length items.old<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>items.old ≡ result ∷ items.new<span class="nb"> </span>}</span></span></span></code></pre></figure>
 <p>«فهرست قدیمی برابر است با نتیجه، و به دنبالش فهرست جدید.»</p>
@@ -4776,6 +5291,11 @@ pre .cl.on {
 <header><p class="where">بخش 10: نوع‌هایی که به قولشان وفا می‌کنند</p>
 <h1 tabindex="-1">ناورداها و مدل‌ها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> دادن قانونی به یک نوع که همیشه برقرار است، و یک مقدار ساده برای قراردادها.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#invariants-models">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>بعضی قانون‌ها متعلق به یک نوع‌اند، نه به یک تابع. «شروع یک بازه هیچ‌وقت بعد از پایانش نیست.» «این عدد همیشه زوج است.» می‌توانی این قانون را در هر قرارداد تکرار کنی؛ اما بهتر است یک بار، روی خود نوع بگویی.</p>
 <figure class="code rattle"><figcaption><span>Rattle</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">use</span> std<span class="cp nb">::</span><wbr>marker<span class="cp nb">::</span><wbr><span class="ct">Model</span><span class="cp">;</span>
 </span></span><span class="l"><span style="--i:2">
@@ -4838,6 +5358,11 @@ pre .cl.on {
 <header><p class="where">بخش 10: نوع‌هایی که به قولشان وفا می‌کنند</p>
 <h1 tabindex="-1">صفت‌ها با مشخصه</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> خواندن صفتی که دربارهٔ همهٔ پیاده‌سازی‌هایش قولی می‌دهد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#ghost-traits">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p><strong>صفت (trait)</strong> فهرستی از متدهاست که یک نوع می‌تواند ارائه دهد، شبیه رابط (interface) در زبان‌های دیگر. در Rattle، یک صفت می‌تواند بگوید متدهایش چه <em>معنایی</em> دارند.</p>
 <figure class="code rattle"><figcaption><span>Rattle</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/impl_trait/cards/src/lib.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">trait</span> <span class="ct">Score</span><span class="nb"> </span><span class="cp">{</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ghost</span> value<span class="cp">:</span> <span class="cl on">{<span class="nb"> </span>Self → ℕ<span class="nb"> </span>}</span><span class="cp">;</span>
@@ -4875,6 +5400,11 @@ pre .cl.on {
 <header><p class="where">بخش 10: نوع‌هایی که به قولشان وفا می‌کنند</p>
 <h1 tabindex="-1">جنریک‌ها و بستارها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> فراخوانی بستار در Rattle معمولی و دانستن معنای قیدهای آن.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#generics-closures">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <h2>کد جنریک یک بار اثبات می‌شود</h2>
 <p>یک تابع جنریک برای نوع‌های گوناگونی کار می‌کند. Rattle آن را <strong>یک بار</strong> برای همهٔ نوع‌هایی که صفت‌های مناسب را دارند اثبات می‌کند و معمولاً یک بار هم کامپایل می‌کند. در مقابل، Rust برای هر نوع یک نسخهٔ تازه می‌سازد.</p>
 <p>از درس <a href="#linear-types">خطی، Drop و Copy</a> به یاد بیاور که یک نوع جنریک <code>T</code> ممکن است خطی باشد. اگر تابعت مقداری از آن را رها می‌کند، بنویس <code>T: Drop</code>.</p>
@@ -4908,6 +5438,11 @@ pre .cl.on {
 <header><p class="where">بخش 11: گشتی در بخش‌های پیشرفته</p>
 <h1 tabindex="-1">قول‌ها دربارهٔ ورودی و خروجی</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> خواندن اینکه یک قرارداد دربارهٔ پرونده‌ها و بایت‌هایی که برنامه با آن‌ها سر و کار دارد چه می‌تواند بگوید.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#io-contracts">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>تا اینجا قراردادها دربارهٔ مقدارها حرف می‌زدند. اما یک قرارداد می‌تواند دربارهٔ کاری که برنامه <em>انجام می‌دهد</em> هم بگوید. برنامهٔ <code>cat</code> را یادت هست که ورودی‌اش را در خروجی کپی می‌کند؟ این تابع <code>main</code> آن است:</p>
 <figure class="code rattle"><figcaption><span>src/main.rt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/cat/src/main.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[never_panics]</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">main</span><span class="cp nb">()</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span>
@@ -4919,7 +5454,7 @@ pre .cl.on {
 </span></span><span class="l"><span style="--i:10">        <span class="ct">Err</span><span class="cp">(</span><wbr>_<span class="cp">)</span> <span class="cp nb">=&gt;</span> <span class="cs">1</span><span class="cp">,</span>
 </span></span><span class="l"><span style="--i:6">   <span class="nb"> </span><span class="cp">}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">}</span></span></span></code></pre></figure>
-<p>در <a href="#marks">بخش ۴</a>، تابع برای ورودی و خروجی به <code>#[unconfined]</code> نیاز داشت. آن نشانه اجازهٔ همه‌چیز را می‌دهد و بنابراین هیچ قولی نمی‌دهد. راه دومی هم هست، برای برنامه‌هایی که می‌خواهند قولی بدهند. آن‌ها از <code>println!</code> استفاده نمی‌کنند و بندهای <code>io</code> آن‌ها دقیقاً می‌گویند چه درخواست‌هایی مجازند بدهند.</p>
+<p>در <a href="#marks">بخش ۴</a>، تابع برای ورودی و خروجی به <code>#[unconfined]</code> نیاز داشت. تابع <code>main</code> با آن نشانه اجازهٔ هر کاری را دارد و بنابراین نمی‌تواند هیچ قولی بدهد. راه دومی هم هست، برای برنامه‌هایی که می‌خواهند قولی بدهند. آن‌ها از <code>println!</code> استفاده نمی‌کنند و بندهای <code>io</code> آن‌ها دقیقاً می‌گویند چه درخواست‌هایی مجازند بدهند.</p>
 <p>Rattle یک <strong>گزارش (log)</strong> از هر درخواستی که برنامه به سیستم‌عامل می‌دهد نگه می‌دارد. این گزارش فقط در اثبات‌ها وجود دارد. قراردادها می‌توانند این گزارش را توصیف کنند:</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">بند</th><th scope="col">چه زمانی برقرار است</th></tr></thead><tbody><tr><td><code>requires io</code></td><td>پیش از فراخوانی</td></tr>
 <tr><td><code>always io</code></td><td>پس از <strong>هر</strong> درخواست، حتی در میانهٔ کار</td></tr>
@@ -4943,6 +5478,11 @@ pre .cl.on {
 <header><p class="where">بخش 11: گشتی در بخش‌های پیشرفته</p>
 <h1 tabindex="-1">نخ‌ها و قفل‌ها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> گفتن اینکه Rattle چه چیزی را دربارهٔ نخ‌ها به‌طور رایگان اثبات می‌کند و چه چیزی به کار بیشتری نیاز دارد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#threads-locks">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>نخ‌ها به برنامه اجازه می‌دهند چند کار را هم‌زمان انجام دهد. دو خطای کلاسیک همراه آن‌ها می‌آید:</p>
 <ul><li><strong>رقابت داده (data race)</strong>: دو نخ هم‌زمان به یک بخش از حافظه دست می‌زنند و دست‌کم یکی از آن‌ها می‌نویسد. در Rattle یک برنامهٔ اثبات‌شده نمی‌تواند چنین خطایی داشته باشد. این را به‌طور رایگان به دست می‌آوری.</li>
 <li><strong>بن‌بست (deadlock)</strong>: دو نخ تا ابد منتظر یکدیگر می‌مانند. جلوگیری از این یکی کار بیشتری می‌طلبد.</li></ul>
@@ -4978,6 +5518,11 @@ pre .cl.on {
 <header><p class="where">بخش 11: گشتی در بخش‌های پیشرفته</p>
 <h1 tabindex="-1">Async و لغو کردن</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> خواندن بند <code>canceled</code>.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#async-cancel">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>یک تابع <code>async</code> می‌تواند هنگام انتظار مکث کند و بگذارد کارهای دیگر اجرا شوند. این یک پرسش به میان می‌آورد که بسیاری از زبان‌ها نادیده‌اش می‌گیرند: <strong>اگر برنامه پیش از تمام شدن کار آن را کنار بگذارد چه می‌شود؟</strong> در این حالت کار <em>رها</em> می‌شود و می‌گوییم <strong>لغو شده</strong> است.</p>
 <p>Rattle برای این حالت بندی دارد:</p>
 <figure class="code rattle"><figcaption><span>Rattle</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/cancel/src/main.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cn">/// Takes the next ticket. Canceling it takes none.</span>
@@ -5011,6 +5556,11 @@ pre .cl.on {
 <header><p class="where">بخش 11: گشتی در بخش‌های پیشرفته</p>
 <h1 tabindex="-1">اعشاری‌ها و بردارهای سریع</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> دانستن اینکه هنگام اثبات دربارهٔ <code>f64</code> باید منتظر چه چیزی باشی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#floats-simd">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <h2>اعداد اعشاری</h2>
 <p>اعداد اعشاری، مثل <code>f64</code>، اغلب فقط به مقدار واقعی نزدیک‌اند. برای مثال، ۲٫۰ دقیق ذخیره می‌شود، اما ۰٫۱ نه. آن‌ها یک مهمان عجیب هم دارند به نام <strong>NaN</strong>، یعنی «عدد نیست»، که از کارهایی مثل تقسیم صفر بر صفر به دست می‌آید.</p>
 <p>در Rattle معمولی، هر <code>+</code>، <code>-</code>، <code>*</code> و <code>/</code> روی اعداد اعشاری از تو می‌خواهد نشان دهی نتیجه NaN نیست. و یک ورودی خودش ممکن است NaN <em>باشد</em>، پس حتی <code>a * 2.0</code> در ابتدا یک هدف باز است. دو راه چاره داری:</p>
@@ -5018,7 +5568,7 @@ pre .cl.on {
 <li>از نوع <code>MaybeNan&lt;f64&gt;</code> استفاده کن، که اجازهٔ NaN را می‌دهد و هیچ پرسشی نمی‌کند.</li></ul>
 <p>تاکتیک پیش‌فرض هیچ چیزی دربارهٔ اعداد اعشاری نمی‌داند، بنابراین اثبات دربارهٔ آن‌ها سخت است. هر جا می‌توانی، با اعداد صحیح بشمار، مثل بانکی که پولش را به سنت نگه می‌داشت.</p>
 <h2>بردارها</h2>
-<p>نوع <code>Simd&lt;T, N&gt;</code> تعداد <code>N</code> عدد را نگه می‌دارد و با یک عملیات روی همهٔ آن‌ها کار می‌کنی. پردازنده اغلب می‌تواند چند عدد را در یک دستورالعمل پردازش کند و این کد را سریع می‌کند. عملگرهای آن هیچ پرسشی نمی‌کنند: اعداد صحیح دور می‌زنند و اعداد اعشاری ممکن است NaN شوند. در یک قرارداد، چنین برداری همان فهرست اجزای آن است.</p>
+<p>نوع <code>Simd&lt;T, N&gt;</code> تعداد <code>N</code> عدد را نگه می‌دارد و با یک عملیات روی همهٔ آن‌ها کار می‌کنی. پردازنده اغلب می‌تواند چند عدد را در یک دستورالعمل پردازش کند و این کد را سریع می‌کند. عملگرهای آن هیچ پرسشی نمی‌کنند: اعداد صحیح دور می‌زنند، اعداد اعشاری ممکن است NaN شوند و تقسیم اعداد صحیح بر صفر پنیک می‌کند. در یک قرارداد، چنین برداری همان فهرست اجزای آن است.</p>
 <section class="quiz"><h2>خودت را بسنج</h2>
 <form class="q" data-right="1"><fieldset><legend>چرا <code>a * 2.0</code> برای <code>a: f64</code> یک هدف باز است؟</legend><label><input type="radio" name="q53" value="0"> <span>نتیجه ممکن است بیش از حد بزرگ شود.</span></label>
 <label><input type="radio" name="q53" value="1"> <span><code>a</code> ممکن است از قبل NaN باشد.</span></label>
@@ -5032,6 +5582,11 @@ pre .cl.on {
 <header><p class="where">بخش 11: گشتی در بخش‌های پیشرفته</p>
 <h1 tabindex="-1">اشاره‌گرهای خام و اثبات دستی</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> تشخیص زمانی که از بخش سادهٔ Rattle خارج می‌شوی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#unsafe-code">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>گاهی کد به یک <strong>اشاره‌گر خام</strong> نیاز دارد، یعنی یک نشانی خام در حافظه. کامپایلر نمی‌تواند این‌ها را دنبال کند، پس در Rust کد را با <code>unsafe</code> نشانه‌گذاری می‌کنی و قول می‌دهی مراقب باشی.</p>
 <p>در Rattle، ایمنی کد <code>unsafe</code> هم باید <em>اثبات</em> شود. این برنامهٔ کوچک از طریق یک اشاره‌گر می‌نویسد و از طریق اشاره‌گری دیگر می‌خواند:</p>
 <figure class="code rattle"><figcaption><span>src/main.rt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/programs/operations/src/main.rt">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">main</span><span class="cp nb">()</span> <span class="cp nb">-&gt;</span> <span class="ct">u8</span>
@@ -5064,6 +5619,11 @@ pre .cl.on {
 <header><p class="where">بخش 12: وقتی کار نمی‌کند</p>
 <h1 tabindex="-1">خواندن پیام خطا</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> پیدا کردن علت یک خطا از روی سطرهای اول آن.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#read-errors">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>خطاهای زیادی خواهی دید. همه می‌بینند. خبر خوب این است که وقتی با شکل خطاهای Rattle آشنا شوی، پیام‌هایش خیلی دوستانه‌اند.</p>
 <figure class="code text"><figcaption><span>پیام خطا</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/errors/bodies.stderr">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="ck">error</span>: a borrowed value doesn't live long enough
 </span></span><span class="l keep"><span style="--i:4"><span class="cn">  --&gt;</span> bodies.rt:23:1
@@ -5110,6 +5670,11 @@ pre .cl.on {
 <header><p class="where">بخش 12: وقتی کار نمی‌کند</p>
 <h1 tabindex="-1">روشی برای هدف‌های باز</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> بستن یک هدف سرسخت، گام‌به‌گام و با آرامش.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#open-goals">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>هدف باز به معنای شکست نیست. حالت عادی کار در حین نوشتن است. این یک روش آرام برای روبه‌رو شدن با آن است.</p>
 <h2>۱. هدف را بخوان و به زبان ساده بگو</h2>
 <p>«نتیجه باید برابر با شمارنده باشد.» «این جمع باید در یک <code>u32</code> جا بگیرد.»</p>
@@ -5144,6 +5709,11 @@ pre .cl.on {
 <header><p class="where">بخش 12: وقتی کار نمی‌کند</p>
 <h1 tabindex="-1">مشکل‌های رایج و راه‌حل‌ها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> پیدا کردن علت رایج هر نشانهٔ خطا در یک نگاه.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#error-table">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>این صفحه را برای بعد نگه دار. مخزن <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/errors.md">فهرست بلندتری</a> هم دارد.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">چه می‌بینی</th><th scope="col">علت رایج</th><th scope="col">چه کار کنی</th></tr></thead><tbody><tr><td>یک هدف بازِ <code>result ≡ specs.f a</code> که بدیهی به نظر می‌رسد</td><td><code class="short">f</code> برای اثبات‌ها بسته است</td><td><code>abbrev pub f</code> را در <code>specs/Lib.antt</code> بنویس</td></tr>
 <tr><td>نامی پیدا نمی‌شود، حتی <code class="short">ℕ</code> یا <code class="short">≡</code></td><td>وارد (import) نشده است</td><td>یک سطر <code>from … use …</code> اضافه کن</td></tr>
@@ -5152,7 +5722,7 @@ pre .cl.on {
 <tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>عددهای علامت‌دار و بی‌علامت قاطی شده‌اند</td><td>برای عددهای علامت‌دار از <code class="short">&lt;ℤ</code>، <code class="short">+ℤ</code> و <code>pos 5</code> استفاده کن</td></tr>
 <tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>یک <code class="short">Bool</code> به‌جای گزاره به کار رفته است</td><td>بنویس <code>b ≡ true</code></td></tr>
 <tr><td><code>a value that can't be dropped is lost here</code></td><td>مقدار خطی است</td><td><code>#[derive(Drop)]</code>، یا <code>T: Drop</code></td></tr>
-<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>از <code class="short">println!</code> استفاده کرده‌ای</td><td>نشانه را اضافه کن و قرارداد را به تابع دیگری ببر</td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>از <code class="short">println!</code> استفاده کرده‌ای</td><td>نشانه را اضافه کن. اگر تابع <code class="short">main</code> است، قراردادش را به تابعی ببر که خودش آن را صدا می‌زند</td></tr>
 <tr><td><code class="short">omega</code>: <code>the goal does not follow from what it read</code></td><td>حقیقتی جا افتاده، یا فقط حساب ساده نیست</td><td>مقدارهایی را که چاپ می‌کند بخوان، یا <code class="short">grind</code> را امتحان کن</td></tr>
 <tr><td>هدف‌های مربوط به فهرست‌ها بعد از اضافه کردن عنصر باز می‌مانند</td><td><code class="short">auto</code> فقط طول‌ها را می‌شناسد</td><td><code>append-nil</code> و <code>append_assoc</code> را اضافه کن</td></tr>
 <tr><td>ساختی که با کد اشتباه قبول می‌شود</td><td>قرارداد خیلی ضعیف است</td><td>ببین: <a href="#misleading">قراردادهای گمراه‌کننده</a></td></tr></tbody></table></div>
@@ -5173,6 +5743,11 @@ pre .cl.on {
 <header><p class="where">بخش 13: «اثبات‌شده» واقعاً یعنی چه</p>
 <h1 tabindex="-1">چیزهایی که هنوز باید به آن‌ها اعتماد کنی</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> نام بردن از بخش‌هایی از Rattle که اثبات نشده‌اند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#trusted-base">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>یک اثبات فقط به اندازهٔ چیزی اعتبار دارد که آن را بررسی می‌کند. پس هر سامانه‌ای از این دست یک <strong>پایهٔ مورد اعتماد</strong> دارد: بخش‌هایی که وجود باگ در آن‌ها می‌تواند باعث شود گزاره‌ای نادرست قبول شود.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">بخش</th><th scope="col">چه کار می‌کند</th><th scope="col">اثبات‌شده است؟</th></tr></thead><tbody><tr><td>قراردادها و مشخصه‌های تو</td><td>می‌گویند «درست» یعنی چه</td><td>نه. <strong>این کار خودِ توست.</strong></td></tr>
 <tr><td>بخش جلویی (front end)</td><td>کد منبع تو را می‌خواند و به کد ساده‌تری به نام MIR تبدیل می‌کند</td><td>نه. به آن اعتماد می‌شود و باگ‌های شناخته‌شده هم دارد.</td></tr>
@@ -5204,9 +5779,14 @@ pre .cl.on {
 <header><p class="where">بخش 13: «اثبات‌شده» واقعاً یعنی چه</p>
 <h1 tabindex="-1">قراردادهای گمراه‌کننده</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> تشخیص قراردادی که کمتر از آنچه به نظر می‌رسد قول می‌دهد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#misleading">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>همهٔ این‌ها واقعی‌اند. Rattle هر کدام را <strong>بدون هیچ هشداری</strong> می‌پذیرد.</p>
 <h2>۱. نامی که با همه‌چیز تطبیق می‌یابد</h2>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span><b>elim</b> result [<span class="nb"> </span>Some LIMIT ↦ ⊤ | None ↦ ⊥<span class="nb"> </span>]<span class="nb"> </span>}</span></span></span></code></pre></figure>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span><b>elim</b> result [<span class="nb"> </span>Some LIMIT ↦ ⊤ | None ↦ ⊥<span class="nb"> </span>]<span class="nb"> </span>}</span></span></span></code></pre></figure>
 <p>منظور از این خط این بوده که «نتیجه <code>Some</code> با مقدار ثابت <code>LIMIT</code> است». اما <code>LIMIT</code> در یک الگو متغیر تازه‌ای است، پس هر <code>Some</code> قبول می‌شود. بنویس <code>result ≡ Some types.LIMIT</code>.</p>
 <h2>۲. تفریقی که در صفر می‌ایستد</h2>
 <p><code>result ≡ a - b</code> قول <code>0</code> می‌دهد، وقتی <code>b</code> بزرگ‌تر باشد. ببین: <a href="#values-in-clauses">مقدارهای Rattle در قرارداد چطورند</a>.</p>
@@ -5224,7 +5804,7 @@ pre .cl.on {
 <li>بگذار نفر دیگری پوشهٔ <code>specs</code> تو را بخواند. کوتاه است، و نکته هم همین است.</li></ul>
 <section class="try"><h2>تمرین: مشکل را پیدا کن</h2>
 <p>اشکال این قرارداد برای تابعی که پولی را بین چند نفر تقسیم می‌کند چیست؟</p>
-<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">share</span><span class="cp">(</span><wbr>total<span class="cp">:</span> <span class="ct">u64</span><span class="cp">,</span> people<span class="cp">:</span> <span class="ct">u64</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u64</span>
+<figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">fn</span> <span class="cf">share</span><span class="cp">(</span><wbr>total<span class="cp">:</span> <span class="ct">u64</span><span class="cp">,</span> people<span class="cp">:</span> <span class="ct">u64</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">u64</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ total / people<span class="nb"> </span>}</span></span></span></code></pre></figure>
 <details><summary>نمایش پاسخ</summary><div class="sheet"><p>برای <code>people = 0</code>، قرارداد می‌گوید نتیجه <code>0</code> است، چون تقسیم بر صفر در AnTT برابر با ۰ می‌شود. کسی که تابع را بدون هیچ نفری برای تقسیم صدا بزند ۰ می‌گیرد، انگار همه‌چیز مرتب است، و پول بی‌حساب‌کتاب می‌ماند.</p>
 <p>همچنین، باقی‌مانده بی‌هیچ حرفی گم می‌شود: ۱۰ که بین ۳ نفر تقسیم شود به هر نفر ۳ می‌رسد و ۱ باقی می‌ماند. قرارداد بهتر <code>requires { 0 &lt; people }</code> دارد و باقی‌مانده را هم برمی‌گرداند.</p>
@@ -5242,6 +5822,11 @@ pre .cl.on {
 <header><p class="where">بخش 13: «اثبات‌شده» واقعاً یعنی چه</p>
 <h1 tabindex="-1">اصول موضوع و کد خارجی</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> فهمیدن اینکه یک برنامهٔ اثبات‌شده چه فرض‌هایی می‌گیرد.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#axioms-and-ffi">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <h2>اصول موضوع</h2>
 <p><strong>اصل موضوع</strong> گزاره‌ای است که بدون اثبات، درست فرض می‌شود. به‌طور پیش‌فرض، Rattle اجازهٔ هیچ اصلی را نمی‌دهد. بعضی شاخه‌های ریاضیات به یکی دو اصل معروف نیاز دارند و آن وقت آن‌ها را در پروندهٔ Bazel فهرست می‌کنی:</p>
 <figure class="code bazel"><figcaption><span>BUILD.bazel</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre><code><span class="l"><span style="--i:2"><span class="cf">rattle_library</span><span class="cp">(</span><wbr>name <span class="cp">=</span> <span class="cs nb">&quot;shapes&quot;</span><span class="cp">,</span> axioms <span class="cp">=</span> <span class="cp">[</span><span class="cs nb">&quot;Prim.Axiom.lem&quot;</span><span class="cp">,</span> <span class="cs nb">&quot;Prim.Axiom.ac&quot;</span><span class="cp">])</span></span></span></code></pre></figure>
@@ -5267,6 +5852,11 @@ pre .cl.on {
 <header><p class="where">بخش 14: پروژهٔ پایانی: sift</p>
 <h1 tabindex="-1">شرح کار و نقشه</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> پیش از نوشتن هر خط کد، برای یک بستهٔ اثبات‌شده برنامه‌ریزی کنی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#capstone-brief">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>حالا همه‌چیز را در یک بستهٔ کوچک به نام <code>sift</code> کنار هم می‌گذاری. این بسته دو تابع روی فهرستِ عددها دارد:</p>
 <ul><li><code>small(items, limit)</code> فهرست تازه‌ای برمی‌گرداند با عددهایی که از <code>limit</code> کمترند، با همان ترتیب.</li>
 <li><code>find(items, key)</code> جایگاه <code>key</code> را در فهرست برمی‌گرداند، یا <code>None</code>.</li></ul>
@@ -5298,6 +5888,11 @@ pre .cl.on {
 <header><p class="where">بخش 14: پروژهٔ پایانی: sift</p>
 <h1 tabindex="-1">قراردادها، مشخصه و کد</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> نیمهٔ اول بسته را بنویسی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#capstone-code">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <h2>توضیح بسته</h2>
 <figure class="code bazel"><figcaption><span>BUILD.bazel</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="cf">load</span><span class="cp">(</span><wbr><span class="cs nb">&quot;@rattle//bazel:rules.bzl&quot;</span><span class="cp">,</span> <span class="cs nb">&quot;rattle_library&quot;</span><span class="cp">)</span>
 </span></span><span class="l"><span style="--i:2">
@@ -5358,6 +5953,11 @@ pre .cl.on {
 <header><p class="where">بخش 14: پروژهٔ پایانی: sift</p>
 <h1 tabindex="-1">ناورداها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> ناوردا را برای هر دو حلقه پیدا کنی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#capstone-invariants">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>به دو حلقه نگاه کن و اول خودت امتحان کن.</p>
 <section class="try"><h2>تمرین: آن‌ها را به زبان ساده پیدا کن</h2>
 <ol><li>در <code>small</code>، تا وقتی حلقه در حال اجراست دربارهٔ <code>kept</code> چه می‌توانی بگویی؟</li>
@@ -5408,6 +6008,11 @@ pre .cl.on {
 <header><p class="where">بخش 14: پروژهٔ پایانی: sift</p>
 <h1 tabindex="-1">اثبات‌ها، و شکستن عمدی آن‌ها</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> بسته را تمام کنی و بسنجی که اثبات‌هایش واقعاً معنا دارند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#capstone-proof">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>این کل فایل اثبات است:</p>
 <figure class="code antt"><figcaption><span>proofs/Lib.antt</span><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md">از مخزن</a><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ck">from</span> <span class="ct">RattleGenerated</span><span class="cp">.</span><span class="ct">Prelude</span> <span class="ck">use</span> <span class="ct">ThisTarget</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">mod</span> proofs <span class="cp">⦃</span>this_target <span class="cp">:</span> <span class="ct">ThisTarget</span><span class="cp">⦄</span> <span class="ck">where</span>
@@ -5437,7 +6042,7 @@ pre .cl.on {
 <section class="try"><h2>تمرین: بسته را گسترش بده</h2>
 <p>تابع سومی به نام <code>count_small</code> اضافه کن که برمی‌گرداند <em>چند</em> عدد کمتر از حد هستند. قراردادش را بدون هیچ مشخصهٔ تازه‌ای بنویس. بعد به ناوردایش فکر کن.</p>
 <details><summary>نمایش راهنمایی</summary><div class="sheet"><p>از قبل <code>below</code> را داری. طولِ نتیجه‌اش چقدر است؟</p>
-</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده و کامپایل نشده است.">مثال دوره، کامپایل‌نشده</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
+</div></details><details><summary>نمایش پاسخ</summary><div class="sheet"><figure class="code rattle"><figcaption><span>Rattle</span><span class="own" title="برای این دوره نوشته شده است. کامپایلر Rattle آن را همراه با اثبات‌هایش درون یک بستهٔ کوچک که بخش‌های حذف‌شده را اضافه می‌کند ساخته است.">بررسی‌شده با کامپایلر Rattle، در بافت</span><button type="button" class="copy">کپی</button></figcaption><pre class="num"><code><span class="l"><span style="--i:2"><span class="ca nb">#[total]</span>
 </span></span><span class="l"><span style="--i:2"><span class="ck">pub</span> <span class="ck">fn</span> <span class="cf">count_small</span><span class="cp">(</span><wbr>items<span class="cp">:</span> <span class="cp nb">&amp;[</span><span class="ct">u32</span><span class="cp nb">],</span> limit<span class="cp">:</span> <span class="ct">u32</span><span class="cp">)</span> <span class="cp nb">-&gt;</span> <span class="ct">usize</span>
 </span></span><span class="l"><span style="--i:6">    <span class="cg">ensures</span> <span class="cl">{<span class="nb"> </span>result ≡ length (specs.below limit items.now)<span class="nb"> </span>}</span>
 </span></span><span class="l"><span style="--i:2"><span class="cp">{</span>
@@ -5465,6 +6070,11 @@ pre .cl.on {
 <header><p class="where">بخش 14: پروژهٔ پایانی: sift</p>
 <h1 tabindex="-1">دو برنامهٔ واقعی</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> ببینی همین ایده‌ها چطور به نرم‌افزارهای بزرگ مقیاس می‌گیرند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#case-studies">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>مخزن چندین برنامهٔ اثبات‌شدهٔ بزرگ دارد. دو تای آن‌ها نشان می‌دهند این ایده‌ها تا کجا پیش می‌روند. الان به اندازهٔ کافی بلدی که قول‌های اصلی آن‌ها را بخوانی.</p>
 <h2>یک کامپایلر اثبات‌شده</h2>
 <p><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/exprc/README.md"><code>exprc</code></a> فرمول‌های کوچک را به برنامه‌های Linux تبدیل می‌کند. به آن <code>1 2 add 7 mul neg</code> می‌دهی و برنامه‌ای می‌سازد که <code>-21</code> را چاپ می‌کند. تمام قولش همین است:</p>
@@ -5497,6 +6107,11 @@ pre .cl.on {
 <header><p class="where">بخش 15: پایان</p>
 <h1 tabindex="-1">آزمون پایانی</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> دست‌کم ۱۲ پرسش از ۱۵ پرسش را بدون نگاه کردن به عقب پاسخ دهی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#final-quiz">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>عجله نکن. هر پاسخ را همان موقع بررسی کن. امتیازت در پایان می‌آید.</p>
 <section class="quiz" data-final><h2>پرسش‌ها</h2>
 <form class="q" data-right="2"><fieldset><legend>یک اثبات در Rattle چه چیزی به تو می‌گوید که آزمون نمی‌تواند بگوید؟</legend><label><input type="radio" name="q66" value="0"> <span>اینکه برنامه سریع است</span></label>
@@ -5553,6 +6168,11 @@ pre .cl.on {
 <header><p class="where">بخش 15: پایان</p>
 <h1 tabindex="-1">برگهٔ راهنما</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> هر تکه از نحو را در چند ثانیه پیدا کنی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#cheat-sheet">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>این نسخهٔ کوتاه است. یک <a href="../cheatsheet/index.html">برگهٔ راهنمای بزرگ‌تر</a> هم در صفحه‌ای جداگانه هست که می‌توانی در آن جستجو کنی، چاپش کنی و بارگیری‌اش کنی.</p>
 <h2>بندها و نشانه‌ها</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">بنویس</th><th scope="col">معنا</th></tr></thead><tbody><tr><td><code>requires { P }</code></td><td>فراخواننده‌ها باید <code class="short">P</code> را اثبات کنند</td></tr>
@@ -5612,6 +6232,11 @@ pre .cl.on {
 <header><p class="where">بخش 15: پایان</p>
 <h1 tabindex="-1">واژه‌نامه</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> هر واژه‌ای را که این دوره به کار می‌برد پیدا کنی.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#glossary">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <div class="scroll" tabindex="0" role="region" aria-label="جدول"><table><thead><tr><th scope="col">واژه</th><th scope="col">معنا</th></tr></thead><tbody><tr><td>AnTT</td><td>زبان و بررسی‌کننده برای مشخصه‌ها و اثبات‌ها</td></tr>
 <tr><td>Bazel</td><td>ابزار ساختی که کامپایلر و بررسی‌کنندهٔ اثبات را اجرا می‌کند</td></tr>
 <tr><td>MIR</td><td>شکل سادهٔ کد تو که اثبات‌ها دربارهٔ آن هستند</td></tr>
@@ -5663,6 +6288,11 @@ pre .cl.on {
 <header><p class="where">بخش 15: پایان</p>
 <h1 tabindex="-1">از اینجا به کجا</h1>
 <p class="goal"><span class="box" aria-hidden="true"></span><span><b>هدف:</b> قدم بعدی‌ات را انتخاب کنی و بدانی مستندات رسمی کجا هستند.</span></p></header>
+<div class="citation">
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/fa/learn/#next-steps">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<button type="button" class="cite" aria-live="polite">کپی ارجاع</button>
+<label><input type="checkbox" checked> هنگام کپی متن‌های طولانی، منبع را هم اضافه کن</label>
+</div>
 <p>به پایانش رسیدی. می‌توانی قرارداد بخوانی، مشخصه بنویسی، ناوردا پیدا کنی و بگویی یک اثبات چه چیزی را نشان می‌دهد و چه چیزی را نه. این هستهٔ اصلیِ درستی‌سنجی برنامه است، در هر زبانی.</p>
 <h2>ایده‌هایی برای پروژهٔ بعدی‌ات</h2>
 <p>از کوچک شروع کن. هر کدام از این‌ها یک چیز تازه به تو یاد می‌دهد:</p>
@@ -6245,6 +6875,75 @@ function copyBySelecting(text) {
   field.remove();
   return worked;
 }
+
+// Use the original lesson URL even on a mirror or in an offline course. Never copy a local path or user parameters.
+function citationFor(lesson) {
+  const credit = $('.byline', lesson);
+  const source = $('.original', credit);
+  const author = $('.author', credit);
+  const license = $('[rel="license"]', credit);
+  return `${lesson.dataset.title} — ${source.textContent} · ${author.textContent}\n${source.href}\n${license.textContent} ${license.href}`;
+}
+
+for (const button of $$('.cite')) {
+  const label = button.textContent;
+  button.addEventListener('click', async () => {
+    const box = button.closest('.citation');
+    const text = citationFor(button.closest('.lesson'));
+    $('textarea', box)?.remove();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.readOnly = true;
+      field.rows = 4;
+      field.setAttribute('aria-label', label);
+      box.append(field);
+      field.focus();
+      field.select();
+      return;
+    }
+    button.textContent = T.copied;
+    setTimeout(() => {
+      button.textContent = label;
+    }, 1600);
+  });
+}
+
+// One choice across lessons for this visit. A reader can turn it off without changing their saved progress.
+const creditOptions = $$('.citation input');
+for (const option of creditOptions) {
+  option.addEventListener('change', () => {
+    for (const other of creditOptions) other.checked = option.checked;
+  });
+}
+
+// Add a source only to long selections of lesson prose. Keep code, answers and ordinary controls unchanged.
+document.addEventListener('copy', (event) => {
+  const selection = getSelection();
+  if (!event.clipboardData || event.defaultPrevented || !selection || selection.rangeCount !== 1) return;
+  if (document.activeElement.matches('input, textarea, [contenteditable]')) return;
+  const range = selection.getRangeAt(0);
+  const ancestor = range.commonAncestorContainer;
+  const element = ancestor.nodeType === Node.ELEMENT_NODE ? ancestor : ancestor.parentElement;
+  const lesson = element?.closest('.lesson');
+  if (!lesson || !$('.citation input', lesson).checked) return;
+  const skip = 'pre, figure, button, input, textarea, select, [contenteditable], .citation, .quiz, .try, footer';
+  if (element.closest(skip + ', code') || $$(skip, lesson).some((item) => range.intersectsNode(item))) return;
+  const text = selection.toString();
+  if (Array.from(text.trim()).length < 120) return;
+  const credit = citationFor(lesson);
+  const rich = document.createElement('div');
+  rich.append(range.cloneContents());
+  const source = document.createElement('p');
+  source.textContent = credit;
+  source.style.whiteSpace = 'pre-line';
+  rich.append(source);
+  event.clipboardData.setData('text/plain', text + '\n\n' + credit);
+  event.clipboardData.setData('text/html', rich.innerHTML);
+  event.preventDefault();
+});
 
 // The scenes of the canyon look: the poster at the top of a lesson, the bridge on the overview, its planks at the end of
 // a lesson, and the sign next to the quiz. The figures and mountains come from src/shared/canyon.mjs, which stands in

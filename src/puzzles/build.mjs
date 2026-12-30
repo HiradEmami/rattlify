@@ -4,6 +4,7 @@ import { LAZY } from '../shared/figures.mjs';
 import {
   ICON,
   about,
+  credit,
   fonts,
   htmlTag,
   languageMenu,
@@ -94,6 +95,7 @@ ${wordsForScript(text.script)}
 const LESSONS = ${JSON.stringify(await lessonLinks(lang))};
 
 ${script}</script>
+${credit('puzzles', lang)}
 </body>
 </html>
 `;

@@ -13,7 +13,7 @@
 <exercise>
 <h2>练习：最大的元素</h2>
 
-<pre class="rattle" note="not compiled">
+<pre class="rattle" note="checked by Rattle">
 <b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
     <b>let</b> <b>mut</b> best = 0;
     <b>for</b> &amp;x <b>in</b> items {
@@ -43,7 +43,7 @@
 <exercise>
 <h2>练习：不断折半</h2>
 
-<pre class="rattle" note="not compiled">
+<pre class="rattle" note="Rattle refuses it">
 <b>fn</b> digits(start: u32) -&gt; u32 {
     <b>let</b> <b>mut</b> n = start;
     <b>let</b> <b>mut</b> count = 0;
@@ -63,6 +63,7 @@
 
 <solution>
 <p>就是 <code>n</code> 本身。当 <code>n</code> 大于 0 时，它的一半（向下取整）一定小于 <code>n</code>。这里的循环条件很关键：对于 0 来说，它的一半还是 0，并没有变小。但那时循环已经结束了。</p>
+<p>按现在这样写，Rattle 会拒绝这个函数，而且原因和度量毫无关系。每一轮都会给 <code>count</code> 加 1，但没有任何条件说明它们的和放得进 <code>u32</code>，所以目标 <code>overflow_add-count</code> 一直保持打开状态。加上 <code>#[total]</code>、这个度量以及 <code>count + n</code> 不大于 <code>start</code> 的不变式之后，构建就能通过。</p>
 </solution>
 </exercise>
 

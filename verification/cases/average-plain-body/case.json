@@ -1,0 +1,18 @@
+{
+  "about": "What the lesson \"Practice: the average\" says of the natural body: (a + b) / 2 leaves the goal that a + b doesn't overflow. The file is written out here, because the lesson shows only the body that works.",
+  "establishes": {},
+  "steps": [
+    {
+      "check": "refusal",
+      "tool": "bazel",
+      "args": ["build", "//average-plain-body:average"],
+      "expect": "fail",
+      "says": [
+        "^error: `average` has goals that its tactic doesn't prove$",
+        "^    goal overflow_add-result, line 5 : \\(args\\.a \\+ args\\.b\\) < \\(2 \\^ 8\\)$",
+        "^found 1 error$"
+      ],
+      "never": ["^    goal (?!(?:overflow_add-result,))"]
+    }
+  ]
+}

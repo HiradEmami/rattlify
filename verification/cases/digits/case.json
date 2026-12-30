@@ -1,0 +1,18 @@
+{
+  "about": "The function of the exercise \"Halving\", as the lesson shows it: no contract, no measure and no invariant yet. Rattle refuses it as it stands, for one reason: nothing says that count + 1 fits in a u32.",
+  "establishes": { "loop-practice-2": "refused" },
+  "steps": [
+    {
+      "check": "refusal",
+      "tool": "bazel",
+      "args": ["build", "//digits:digits"],
+      "expect": "fail",
+      "says": [
+        "^error: `digits` has goals that its tactic doesn't prove$",
+        "^    goal overflow_add-count, line 6 : \\(loop-n\\.count \\+ 1\\) < \\(2 \\^ 32\\)$",
+        "^found 1 error$"
+      ],
+      "never": ["^    goal (?!(?:overflow_add-count,))"]
+    }
+  ]
+}

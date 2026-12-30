@@ -17,6 +17,14 @@ export default {
   },
 
   home: {
+    compiler: {
+      title: '코드를 확인한 방법',
+      scope:
+        '강좌의 자체 예제는 Rattle 컴파일러, Rust 컴파일러 또는 AnTT로 확인했어요. 일부는 의도적으로 실패하는 예제예요. 문서 발췌본은 텍스트로만 대조했어요.',
+      report: '보고서 읽기',
+      download: '컴파일러 다운로드',
+      source: 'Anthropic의 원본 소스 그대로 Rattlify가 빌드했어요.',
+    },
     title: '테스트는 입력 하나를 검사해요. 증명은 모든 입력을 다뤄요.',
     rattle:
       'Rattle은 Anthropic의 새 프로그래밍 언어예요. 코드가 지킬 약속을 적어 두면, 그 약속이 증명된 뒤에야 프로그램이 빌드돼요.',
@@ -66,7 +74,7 @@ export default {
 
     about: {
       title: '이 강좌에 대해',
-      text: '이 강좌는 비공식 자료예요. 2026년 12월 17일 기준 <a href="repo:">Anthropic 공개 저장소</a>를 바탕으로 작성했어요. 모든 코드 예제에는 출처가 적혀 있어요. “저장소 출처” 표시는 원문과 글자 하나까지 대조했고, “컴파일 안 됨” 표시는 Rattle 컴파일러를 거치지 않았어요. <a href="#how-to-use">자세히 보기</a>',
+      text: '이 강좌는 2026년 12월 17일 기준 <a href="repo:">Anthropic 공개 저장소</a>를 바탕으로 한 비공식 강좌예요. 발췌본은 원본 파일과 대조했고, 생략된 줄은 말줄임표로 표시했어요. 강좌의 자체 예제는 그 소스로 빌드한 Rattle 컴파일러, Rust 컴파일러 또는 AnTT로 확인했어요. 각 표시가 어떤 검사를 거쳤는지 알려 줘요. <a href="#how-to-use">자세히 보기</a>',
       startPage: '시작 페이지로 가기',
     },
   },
@@ -236,6 +244,8 @@ export default {
     check: '정답 확인',
     answer: '정답',
     done: '이 목표를 닫힘으로 표시',
+    cite: '출처 복사',
+    credit: '긴 문단을 복사할 때 출처 포함',
     links: '이전 및 다음 강의',
     previous: '이전',
     next: '다음',
@@ -256,6 +266,28 @@ export default {
       more: 'Rattle 컴파일러가 아니라 일반 Rust로 컴파일하고 실행했습니다.',
     },
     rustRefuses: { line: 'Rust가 거부하는 코드' },
+    // The six below stand above code that the real tools have checked. verification/REPORT.md lists each check.
+    checkedByRattle: {
+      line: 'Rattle 컴파일러로 확인됨',
+      more: '이 강좌를 위해 작성했습니다. Rattle 컴파일러가 증명과 함께 빌드했습니다.',
+    },
+    checkedByRattleInContext: {
+      line: 'Rattle 컴파일러로 확인됨(문맥 포함)',
+      more: '이 강좌를 위해 작성했습니다. 생략된 부분을 보충한 작은 크레이트 안에서 Rattle 컴파일러가 증명과 함께 빌드했습니다.',
+    },
+    rattleRefuses: {
+      line: 'Rattle이 거부하는 코드',
+      more: '이 강좌를 위해 작성했습니다. 수업에서 설명하는 이유로 Rattle 컴파일러가 거부합니다.',
+    },
+    checkedByAntt: { line: 'AnTT로 확인됨', more: '이 강좌를 위해 작성했습니다. AnTT가 허용합니다.' },
+    checkedByAnttInContext: {
+      line: 'AnTT로 확인됨(문맥 포함)',
+      more: '이 강좌를 위해 작성했습니다. 필요한 임포트와 함께 AnTT가 허용합니다.',
+    },
+    builtByBazel: {
+      line: 'Bazel과 Rattle 컴파일러로 빌드됨',
+      more: '이 강좌를 위해 작성했습니다. 이 파일이 속한 프로젝트를 Bazel이 Rattle 컴파일러로 빌드했습니다.',
+    },
   },
 
   script: {

@@ -16,6 +16,14 @@ export default {
   },
 
   home: {
+    compiler: {
+      title: '我们如何检查这些代码',
+      scope:
+        '本课程自己编写的示例经过了 Rattle 编译器、Rust 编译器或 AnTT 的检查，其中一部分本就设计为会失败。来自文档的摘录仅按文本进行了比对。',
+      report: '阅读报告',
+      download: '下载编译器',
+      source: '由 Rattlify 基于 Anthropic 未修改的源码构建。',
+    },
     title: '测试检查一个输入，证明覆盖所有输入。',
     rattle: 'Rattle 是 Anthropic 推出的新编程语言。你写下代码的承诺，只有这些承诺得到证明，程序才会构建成功。',
     course: (lessons, exercises) =>
@@ -63,7 +71,7 @@ export default {
 
     about: {
       title: '关于本课程',
-      text: '这是一门非官方课程，根据 2026 年 12 月 17 日的 <a href="repo:">Anthropic 公开仓库</a>编写。每个代码示例都标明了来源：标着“来自仓库”的示例逐字比对过，标着“未编译”的示例没有经过 Rattle 编译器。<a href="#how-to-use">了解更多</a>',
+      text: '这是一门非官方课程，基于 2026 年 12 月 17 日的 <a href="repo:">Anthropic 公开仓库</a>编写。我们把摘录与原文件逐一比对，省略掉的行用省略号标出。对于我们自己编写的示例，我们使用了从该源码构建的 Rattle 编译器、Rust 编译器或 AnTT，每个标签都会说明检查结果。<a href="#how-to-use">了解更多</a>',
       startPage: '回到首页',
     },
   },
@@ -229,6 +237,8 @@ export default {
     check: '检查答案',
     answer: '参考答案',
     done: '将此目标标为已关闭',
+    cite: '复制引用信息',
+    credit: '复制较长段落时附上出处',
     links: '上一节和下一节课',
     previous: '上一节',
     next: '下一节',
@@ -246,6 +256,25 @@ export default {
     notCompiled: { line: '课程示例，未编译', more: '专为本课程编写，未经编译器编译。' },
     runsAsRust: { line: '本课程以 Rust 运行', more: '按普通 Rust 编译并运行，未使用 Rattle 编译器。' },
     rustRefuses: { line: 'Rust 会拒绝这段代码' },
+    // The six below stand above code that the real tools have checked. verification/REPORT.md lists each check.
+    checkedByRattle: { line: '已用 Rattle 编译器检查', more: '专为本课程编写。Rattle 编译器已连同证明一并构建通过。' },
+    checkedByRattleInContext: {
+      line: '已用 Rattle 编译器检查（含上下文）',
+      more: '专为本课程编写。在补全省略内容的小型 crate 中，Rattle 编译器已连同证明一并构建通过。',
+    },
+    rattleRefuses: {
+      line: 'Rattle 会拒绝这段代码',
+      more: '专为本课程编写。Rattle 编译器会按本课说明的原因拒绝这段代码。',
+    },
+    checkedByAntt: { line: '已用 AnTT 检查', more: '专为本课程编写。AnTT 接受这段代码。' },
+    checkedByAnttInContext: {
+      line: '已用 AnTT 检查（含上下文）',
+      more: '专为本课程编写。在加上所需导入后，AnTT 接受这段代码。',
+    },
+    builtByBazel: {
+      line: '已用 Bazel 和 Rattle 编译器构建',
+      more: '专为本课程编写。Bazel 已用 Rattle 编译器构建了包含该文件的项目。',
+    },
   },
 
   script: {

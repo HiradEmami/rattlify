@@ -138,6 +138,7 @@ ${groups}
 <p>${end.unofficial}</p>
 <p>${license}</p>
 <p class="start"><a href="${to('start')}">${end.startPage}</a></p>${site.languageMenu('cheatsheet', lang, text.languages)}
+${site.credit('cheatsheet', lang)}
 </footer>
 <p class="sr" role="status" id="say"></p>
 <script>

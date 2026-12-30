@@ -25,8 +25,8 @@ export default {
 
   first: {
     heading: 'Conoce Rattle',
-    about:
-      'Una guía no oficial de Rattle, el nuevo lenguaje de programación de Anthropic. Escribes lo que promete tu código y solo se convierte en programa cuando esas promesas se demuestran.',
+    about: 'Una guía no oficial de Rattle, el lenguaje de Anthropic para demostrar que el código cumple sus promesas.',
+    compiler: 'Comprobaciones y descarga del compilador',
     bridge: 'Empezar por el puente',
     how: '¿Cómo funciona?',
   },

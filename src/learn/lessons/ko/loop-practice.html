@@ -13,7 +13,7 @@
 <exercise>
 <h2>연습: 가장 큰 항목</h2>
 
-<pre class="rattle" note="not compiled">
+<pre class="rattle" note="checked by Rattle">
 <b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
     <b>let</b> <b>mut</b> best = 0;
     <b>for</b> &amp;x <b>in</b> items {
@@ -43,7 +43,7 @@
 <exercise>
 <h2>연습: 반으로 나누기</h2>
 
-<pre class="rattle" note="not compiled">
+<pre class="rattle" note="Rattle refuses it">
 <b>fn</b> digits(start: u32) -&gt; u32 {
     <b>let</b> <b>mut</b> n = start;
     <b>let</b> <b>mut</b> count = 0;
@@ -63,6 +63,7 @@
 
 <solution>
 <p><code>n</code> 그 자체예요. <code>n</code>이 0보다 큰 동안에는 절반으로 나눈 값(소수점 버림)이 <code>n</code>보다 작아요. 여기서 조건이 중요해요. 0의 절반은 0이라서 더 작아지지 않거든요. 하지만 그때는 이미 반복문이 끝나요.</p>
+<p>이 함수는 이 상태 그대로는 Rattle이 거부하는데, 측도와는 전혀 다른 이유 때문이에요. 매 바퀴마다 <code>count</code>에 1을 더하지만 그 합이 <code>u32</code> 안에 들어간다는 근거가 없어서 <code>overflow_add-count</code> 목표가 열린 채로 남아요. <code>#[total]</code>과 이 측도, 그리고 <code>count + n</code>이 <code>start</code> 이하라는 불변식을 함께 두면 빌드가 통과해요.</p>
 </solution>
 </exercise>
 

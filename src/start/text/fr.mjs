@@ -28,8 +28,8 @@ export default {
   first: {
     // Très grandes lettres, au plus 15 caractères idéalement.
     heading: 'Voici Rattle',
-    about:
-      'Un guide non officiel de Rattle, le nouveau langage d’Anthropic. Tu écris ce que ton code promet, et il ne devient un programme qu’une fois ces promesses prouvées.',
+    about: 'Un guide non officiel de Rattle, le langage d’Anthropic pour prouver que le code tient ses promesses.',
+    compiler: 'Vérifications et téléchargement du compilateur',
     bridge: 'Commencer par le pont',
     how: 'Comment ça marche ?',
   },

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {
   ICON,
   about,
+  credit,
   fonts,
   htmlTag,
   languageMenu,
@@ -170,6 +171,7 @@ ${list(
 </footer>
 <script>
 ${read('prints', 'theme-changes.js')}</script>
+${credit('prints', lang)}
 </body>
 </html>
 `;

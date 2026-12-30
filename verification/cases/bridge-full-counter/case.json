@@ -1,0 +1,18 @@
+{
+  "about": "The second mistake of the page \"The bridge\", for which the page shows no code of Rattle: a counter in a u8 gets one more, and nothing says that it is below 255. The page says that Rattle refuses.",
+  "establishes": {},
+  "steps": [
+    {
+      "check": "refusal",
+      "tool": "bazel",
+      "args": ["build", "//bridge-full-counter:bridge"],
+      "expect": "fail",
+      "says": [
+        "^error: `one_more` has goals that its tactic doesn't prove$",
+        "^    goal overflow_add-result, line 2 : \\(args\\.count \\+ 1\\) < \\(2 \\^ 8\\)$",
+        "^found 1 error$"
+      ],
+      "never": ["^    goal (?!(?:overflow_add-result,))"]
+    }
+  ]
+}

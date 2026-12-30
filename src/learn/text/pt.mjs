@@ -18,6 +18,14 @@ export default {
   },
 
   home: {
+    compiler: {
+      title: 'Como verificamos o código',
+      scope:
+        'Verificamos os exemplos próprios do curso com o compilador de Rattle, o compilador de Rust ou o AnTT. Alguns são feitos para falhar. Trechos da documentação foram comparados apenas como texto.',
+      report: 'Ler o relatório',
+      download: 'Baixar o compilador',
+      source: 'Compilado pelo Rattlify a partir do código-fonte inalterado da Anthropic.',
+    },
     title: 'Um teste confere uma entrada. Uma prova cobre todas.',
     rattle:
       'Rattle é uma nova linguagem de programação da Anthropic. Você escreve o que seu código promete, e o programa só compila depois que essas promessas são provadas.',
@@ -68,7 +76,7 @@ export default {
 
     about: {
       title: 'Sobre este curso',
-      text: 'Este curso não é oficial. Foi escrito com base no <a href="repo:">repositório público da Anthropic</a> na versão de 17 de dezembro de 2026. Cada exemplo diz de onde vem. Os marcados “Do repositório” foram comparados palavra por palavra. Os marcados “não compilado” não passaram pelo compilador de Rattle. <a href="#how-to-use">Saiba mais</a>',
+      text: 'Este é um curso não oficial baseado no <a href="repo:">repositório público da Anthropic</a> em sua versão de 17 de dezembro de 2026. Comparamos os trechos com os arquivos originais; reticências marcam as linhas omitidas. Para nossos próprios exemplos, usamos o compilador de Rattle compilado a partir dessa fonte, o compilador de Rust ou o AnTT. Cada rótulo diz o que aconteceu. <a href="#how-to-use">Saiba mais</a>',
       startPage: 'Ir para a página inicial',
     },
   },
@@ -243,6 +251,8 @@ export default {
     check: 'Conferir resposta',
     answer: 'Resposta',
     done: 'Marcar meta como fechada',
+    cite: 'Copiar referência',
+    credit: 'Incluir a fonte ao copiar trechos longos',
     links: 'Lição anterior e próxima',
     previous: 'Anterior',
     next: 'Próxima',
@@ -263,6 +273,28 @@ export default {
       more: 'Compilado e rodado como Rust comum, não com o compilador de Rattle.',
     },
     rustRefuses: { line: 'Rust recusa isto' },
+    // The six below stand above code that the real tools have checked. verification/REPORT.md lists each check.
+    checkedByRattle: {
+      line: 'Verificado com o compilador de Rattle',
+      more: 'Escrito para este curso. O compilador de Rattle o compilou com suas provas.',
+    },
+    checkedByRattleInContext: {
+      line: 'Verificado com o compilador de Rattle, em contexto',
+      more: 'Escrito para este curso. O compilador de Rattle o compilou com suas provas, dentro de uma pequena crate que adiciona o que este trecho deixa de fora.',
+    },
+    rattleRefuses: {
+      line: 'Rattle recusa isto',
+      more: 'Escrito para este curso. O compilador de Rattle o recusa, pelo motivo explicado na lição.',
+    },
+    checkedByAntt: { line: 'Verificado com AnTT', more: 'Escrito para este curso. O AnTT o aceita.' },
+    checkedByAnttInContext: {
+      line: 'Verificado com AnTT, em contexto',
+      more: 'Escrito para este curso. O AnTT o aceita, com as importações de que precisa.',
+    },
+    builtByBazel: {
+      line: 'Compilado com Bazel e o compilador de Rattle',
+      more: 'Escrito para este curso. O Bazel compilou o projeto do qual este arquivo faz parte, com o compilador de Rattle.',
+    },
   },
 
   script: {

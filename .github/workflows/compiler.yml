@@ -1,0 +1,288 @@
+# Builds Rattle's compiler from Rattle's own source, at the commit that the course is about.
+#
+# Rattle's README asks for 12 cores, 32 GiB of memory and four to six hours. A runner has 4 cores and 16 GB,
+# and a job ends after six hours. So the build runs in parts, one after another. Each part restores what the
+# parts before it built, builds on for a while and saves the result for the next one. A part that finds the
+# compiler built has nothing to do. .github/compiler-bootstrap/README.md says what is the same as in Rattle's
+# ./bootstrap.sh, and what is not.
+name: Build the compiler
+
+# It starts by hand, under Actions, "Build the compiler", "Run workflow". It takes more than six hours, so nothing
+# else starts it. The compiler that the records are about was built by this workflow on 29 December 2026, from the
+# branch ci/compiler-bootstrap: verification/compiler/RECORD.txt.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: compiler
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The commit of https://github.com/anthropics/rattle that the course is about. src/learn/build.mjs names it too.
+  REVISION: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  # The number of an earlier run of this workflow. The first part goes on from what that run saved. Usually empty.
+  SEED_RUN: ''
+  # One step of the build takes 17 GB of memory, so the runner gets swap: this many GB, if its disk has the room.
+  SWAP: 24
+
+jobs:
+  build:
+    name: Part ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      max-parallel: 1
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: rattlify
+
+      - name: Is the compiler built already? If not, what is there to go on from?
+        id: before
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The names of a run's artifacts, the newest last.
+          artifacts() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$1/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.expired | not) | "\(.created_at) \(.name)"' | sort | cut -d ' ' -f 2
+          }
+          mine=$(artifacts "$GITHUB_RUN_ID")
+          if grep -qx rattle-compiler <<< "$mine"; then
+            echo "The compiler is built. This part has nothing to do."
+            echo "built=yes" >> "$GITHUB_OUTPUT"
+            exit
+          fi
+          run=$GITHUB_RUN_ID
+          state=$(grep '^build-state-' <<< "$mine" | tail -n 1 || true)
+          if [ -z "$state" ] && [ "$SEED_RUN" ]; then
+            run=$SEED_RUN
+            state=$(artifacts "$run" | grep '^build-state-' | tail -n 1 || true)
+            [ "$state" ] || { echo "Run $SEED_RUN has saved nothing to go on from."; exit 1; }
+          fi
+          echo "This part goes on from: ${state:-nothing, it is the start} (run $run)"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+
+      - name: Rattle's source
+        if: steps.before.outputs.built != 'yes'
+        uses: actions/checkout@v7
+        with:
+          repository: anthropics/rattle
+          ref: ${{ env.REVISION }}
+          path: rattle
+          persist-credentials: false
+
+      - name: It is the commit that the course names, with nothing changed
+        if: steps.before.outputs.built != 'yes'
+        run: |
+          [ "$(git -C rattle rev-parse HEAD)" = "$REVISION" ] || { echo "This is another commit."; exit 1; }
+          [ -z "$(git -C rattle status --porcelain)" ] || { echo "A file differs from the commit."; exit 1; }
+          grep -q "$REVISION" rattlify/src/learn/build.mjs || { echo "The course names another commit."; exit 1; }
+
+      - name: Room on the disk, and swap
+        if: steps.before.outputs.built != 'yes'
+        run: |
+          # Tools that come with the runner and that this build doesn't use.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache /opt/microsoft /opt/google /opt/az /usr/local/share/powershell /usr/local/share/chromium
+          room() { df --output=avail --block-size=1G "$1" 2> /dev/null | tail -n 1 | tr -d ' G' || true; }
+          place=/
+          if [ -d /mnt ] && [ "$(room /mnt)" -gt "$(room /)" ]; then place=/mnt; fi
+          # The build and its saved copy get 30 GB of the disk at least, and the swap gets the rest, up to $SWAP.
+          swap=$(($(room $place) - 30))
+          [ $swap -le "$SWAP" ] || swap=$SWAP
+          [ $swap -ge 8 ] || { echo "There are only $(room $place) GB on $place, too few for the swap."; df -h; exit 1; }
+          sudo fallocate --length "${swap}G" "$place/build.swap"
+          sudo chmod 600 "$place/build.swap"
+          sudo mkswap "$place/build.swap" > /dev/null
+          sudo swapon "$place/build.swap"
+          df -h / /mnt 2> /dev/null || df -h /
+          free -g
+          swapon --show
+
+      - name: The Rust that AnTT asks for
+        if: steps.before.outputs.built != 'yes'
+        working-directory: rattle/antt
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component clippy --component rustfmt --no-self-update
+          # The command that Rattle's README gives.
+          rustup target add x86_64-unknown-linux-musl
+          rustc --version
+          cargo --version
+
+      - name: Fetch what the parts before this one built
+        if: steps.before.outputs.state
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.before.outputs.state }}
+          run-id: ${{ steps.before.outputs.run }}
+          github-token: ${{ github.token }}
+          path: state
+
+      - name: Put it back in its place
+        if: steps.before.outputs.state
+        run: |
+          tar --use-compress-program=zstd -xf state/build.tar.zst -C rattle/rattle
+          crates=${CARGO_HOME:-$HOME/.cargo}
+          mkdir -p "$crates"
+          [ ! -e state/registry.tar.zst ] || tar --use-compress-program=zstd -xf state/registry.tar.zst -C "$crates"
+          rm -rf state
+          echo "Done so far: $(ls rattle/rattle/build/resume/parts 2> /dev/null | xargs)"
+
+      - name: Build
+        id: build
+        if: steps.before.outputs.built != 'yes'
+        env:
+          RATTLE_HOME: ${{ github.workspace }}/rattle
+          # Minutes of building. The first part is short, so that saving and going on are tried early.
+          BUDGET: ${{ matrix.part == 1 && 45 || 300 }}
+        run: |
+          notes=rattle/rattle/build/resume
+          mkdir -p $notes
+          log=$notes/part-$GITHUB_RUN_ATTEMPT-${{ matrix.part }}.log
+          {
+            echo "part ${{ matrix.part }} of attempt $GITHUB_RUN_ATTEMPT of run $GITHUB_RUN_ID, started $(date -u +%FT%TZ)"
+            echo "  runner: ${ImageOS:-?} ${ImageVersion:-?}, $(uname -sr)"
+            echo "  processor: $(grep -m 1 'model name' /proc/cpuinfo | cut -d : -f 2 | xargs), $(nproc) threads"
+            echo "  memory: $(awk '/^MemTotal/ { printf "%.1f GiB", $2 / 1048576 }' /proc/meminfo)," \
+              "swap: $(awk '/^SwapTotal/ { printf "%.1f GiB", $2 / 1048576 }' /proc/meminfo)"
+            echo "  tools: $(cd rattle/antt && rustc --version), $(cd rattle/antt && cargo --version)," \
+              "$(gcc --version | head -n 1), bash $BASH_VERSION, $(sort --version | head -n 1)"
+          } | tee -a $notes/parts.log
+
+          : > "$log"
+          tail -f "$log" &
+          reader=$!
+          (while sleep 600; do
+            echo "  $(date -u +%T) $(free -m | awk 'NR == 2 { printf "memory: %d of %d MiB used", $3, $2 } NR == 3 { printf ", swap: %d of %d MiB", $3, $2 }')"
+          done) &
+          watcher=$!
+
+          # timeout ends the build and every process that it started when the minutes are over.
+          status=0 began=$SECONDS
+          timeout --kill-after=60 "${BUDGET}m" rattlify/.github/compiler-bootstrap/stages.sh >> "$log" 2>&1 || status=$?
+          spent=$((SECONDS - began))
+          sleep 3
+          kill $reader $watcher 2> /dev/null || true
+
+          if [ $status = 0 ]; then
+            result=built
+          elif [ $spent -ge $((BUDGET * 60)) ] && { [ $status = 124 ] || [ $status = 137 ]; }; then
+            result=paused
+          else
+            result=failed
+          fi
+          echo "  ended $(date -u +%FT%TZ) after $((spent / 60)) minutes: $result, status $status." \
+            "Done so far: $(ls $notes/parts 2> /dev/null | xargs)" | tee -a $notes/parts.log
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Part ${{ matrix.part }}: $result after $((spent / 60)) minutes"
+            echo
+            echo "Done so far: $(ls $notes/parts 2> /dev/null | xargs)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pack what is built, for the next part
+        if: steps.build.outputs.result
+        run: |
+          du -sh rattle/rattle/build/* | sort -h | tail -n 15
+          mkdir state notes
+          tar --use-compress-program='zstd -T0' -cf state/build.tar.zst -C rattle/rattle build
+          crates=${CARGO_HOME:-$HOME/.cargo}
+          [ ! -d "$crates/registry" ] || tar --use-compress-program='zstd -T0' -cf state/registry.tar.zst -C "$crates" registry
+          cp rattle/rattle/build/resume/*.log notes/
+          ls -lh state
+          df -h /
+
+      - name: Save it
+        if: steps.build.outputs.result
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-state-${{ github.run_attempt }}-${{ matrix.part }}
+          path: state
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Save the notes of this part
+        if: steps.build.outputs.result
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-notes-${{ github.run_attempt }}-${{ matrix.part }}
+          path: notes
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: The compiler, and the record of how it was built
+        if: steps.build.outputs.result == 'built'
+        working-directory: rattle/rattle
+        run: |
+          out=$GITHUB_WORKSPACE/compiler
+          mkdir "$out"
+          cp build/rattle build/cargo/release/antt build/resume/parts.log build/resume/steps.log "$out"
+          sum() { sha256sum < "$1" | cut -d ' ' -f 1; }
+          equal=$(diff --recursive --brief build/stage4 build/stage5 && echo "equal, byte for byte")
+          {
+            echo "Rattle's compiler, built from Rattle's source"
+            echo
+            echo "source:            https://github.com/anthropics/rattle at $REVISION"
+            echo "built by:          $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT"
+            echo "workflow:          $GITHUB_WORKFLOW_REF at $GITHUB_SHA"
+            echo "went on from run:  ${SEED_RUN:-no earlier run}"
+            echo "finished:          $(date -u +%FT%TZ)"
+            echo
+            echo "sha256 of rattle:           $(sum build/rattle)"
+            echo "sha256 of stage 4's rattle: $(sum build/stage4/rattle)"
+            echo "sha256 of stage 5's rattle: $(sum build/stage5/rattle)"
+            echo "stages 4 and 5:             $equal"
+            echo "sha256 of antt:             $(sum build/cargo/release/antt)"
+            echo
+            echo "The parts of the build:"
+            echo
+            cat build/resume/parts.log
+          } > "$out/RECORD.txt"
+          cat "$out/RECORD.txt"
+          { echo '```'; cat "$out/RECORD.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the compiler
+        if: steps.build.outputs.result == 'built'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rattle-compiler
+          path: compiler
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Did the build fail?
+        if: steps.build.outputs.result == 'failed'
+        run: |
+          tail -n 80 rattle/rattle/build/resume/part-$GITHUB_RUN_ATTEMPT-${{ matrix.part }}.log
+          echo "The build failed. The lines above are the end of its output."
+          exit 1
+
+  compiler:
+    name: Is there a compiler?
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # This fails if the parts above were not enough to finish the build.
+      - uses: actions/download-artifact@v8
+        with:
+          name: rattle-compiler
+          path: compiler
+      - run: |
+          cat compiler/RECORD.txt
+          echo "$(sed -n 's/^sha256 of rattle: *//p' compiler/RECORD.txt)  compiler/rattle" | sha256sum --check
