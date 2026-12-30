@@ -1,0 +1,92 @@
+<p class="goal">scrivere l’invariante di un ciclo che conta.</p>
+
+<p>Questa funzione conta le letture superiori a un limite. La sua specifica, <code>above</code>, è quella della <a href="#lists-recursion">sezione 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Guardiamola in azione</h2>
+
+<p>Prendi le letture 5, 12, 9 e 20 con limite 10. <code>count</code> è ciò che abbiamo finora. La specifica ci può dire quante devono ancora arrivare.</p>
+
+<table>
+<tr><th>Momento</th><th><code>count</code></th><th>Cosa resta</th><th><code>above 10</code> di ciò che resta</th><th>Insieme</th></tr>
+<tr><td>Inizio</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Dopo 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Dopo 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Dopo 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Dopo 20</td><td>2</td><td>niente</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>L’ultima colonna non cambia mai. <strong>Questo è l’invariante:</strong> il conteggio finora, più il conteggio di ciò che resta, è il conteggio dell’intera lista.</p>
+
+<h2>Scriviamolo</h2>
+
+<p>Gli invarianti vanno in un file dedicato:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Il crate si chiama <code>spikes</code>, quindi il suo nome compare negli import.</li>
+<li><code>count_above-given</code> è un modulo che il compilatore ha generato, come <code>max-needs</code> nella <a href="#goals-and-answers">sezione 6</a>. <code>needs</code> è ciò che devi dimostrare. <code>given</code> è ciò che devi fornire, qui un invariante per il ciclo. Copia <code>{𝓁, _}</code> così com’è.</li>
+<li><code>loop-x</code> è il nome del ciclo. Un ciclo <code>for</code> prende il nome dalla sua variabile, qui <code>x</code>.</li>
+<li><code>λ now. …</code> ti dà le variabili così come sono in quel momento: <code>now.count</code>, <code>now.limit</code> e così via.</li>
+<li><code>now.readings.now</code> contiene la parola <code>now</code> due volte, con due significati. Il primo è il momento nel ciclo. Il secondo è il <code>.now</code> della <a href="#old-new-now">sezione 4</a>: <code>readings</code> è un riferimento e <code>.now</code> è la lista a cui punta.</li>
+<li><code>now.x-iterator</code> è la lista di ciò che resta.</li>
+</ul>
+
+<p>Dopo il <code>×</code> c’è una seconda parte: il conteggio, più il <em>numero</em> di elementi rimasti, è al massimo la lunghezza della lista. Perché serve? Per via di <code>count += 1</code>. È un più, quindi Rattle chiede se ci sta. La lunghezza di una lista entra sempre in un <code>usize</code>, e questa parte dice che <code>count</code> non supera mai la lunghezza.</p>
+
+<p>Con queste due parti, la tattica predefinita dimostra ogni obiettivo.</p>
+
+<exercise>
+<h2>Esercizio: E se ne ometti una?</h2>
+
+<ol>
+<li>Senza la seconda parte, quale obiettivo resta aperto?</li>
+<li>Senza la prima parte, quale obiettivo resta aperto?</li>
+</ol>
+
+<solution>
+<ol>
+<li>L’obiettivo su <code>count += 1</code>. La tattica non sa più che <code>count</code> è al massimo uguale alla lunghezza della lista.</li>
+<li>L’obiettivo <code>returns</code>, perché dopo il ciclo nessuno sa cosa c’entri <code>count</code> con la lista.</li>
+</ol>
+
+<p>Quindi ogni parte di un invariante ha un compito. Quando un obiettivo resta aperto, chiediti quale parte avrebbe dovuto aiutarlo.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Alla fine del ciclo, <code>now.x-iterator</code> è la lista vuota. Cosa dice allora la prima parte dell’invariante?</question>
+<wrong><code>count</code> è 0</wrong>
+<wrong>Niente. L’invariante serve solo nel mezzo.</wrong>
+<right><code>count + 0</code> è uguale al conteggio dell’intera lista</right>
+<why><code>above limit []</code> vale 0 per la prima riga della specifica. Quindi <code>count</code> è esattamente ciò che il contratto promette.</why>
+</quiz>

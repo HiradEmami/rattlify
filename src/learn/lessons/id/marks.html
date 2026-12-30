@@ -1,0 +1,58 @@
+<p class="goal">memilih tanda yang tepat untuk cara sebuah fungsi boleh berakhir.</p>
+
+<p><code>ensures</code> berbicara tentang fungsi yang kembali. Namun apakah ia akan kembali? Untuk itulah tanda-tanda di atas fungsi digunakan.</p>
+
+<table>
+<tr><th>Yang kamu tulis</th><th>Fungsinya…</th></tr>
+<tr><td>tidak ada</td><td>boleh panic, dan boleh berjalan selamanya. Tetap aman secara memori.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>tidak panic. Boleh berjalan selamanya.</td></tr>
+<tr><td><code>#[total]</code></td><td>tidak panic, dan pasti selesai.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>boleh mencetak, membaca berkas, atau keluar dari program.</td></tr>
+</table>
+
+<p><code>#[total]</code> dengan <code>ensures</code> yang baik adalah janji terkuat: <em>fungsi ini kembali, dengan jawaban yang benar.</em></p>
+
+<h2>Atur untuk seluruh crate</h2>
+
+<p>Letakkan <code>#![total]</code> di bagian paling atas berkas kode utama crate, yaitu <code>src/main.rt</code> untuk program dan <code>src/lib.rt</code> untuk pustaka. Perhatikan tambahan <code>!</code>-nya. Sekarang setiap fungsi harus bersifat total. Lalu <code>#[partial]</code> di atas satu fungsi mengecualikan fungsi itu saja.</p>
+
+<h2>Mengapa fungsi total tidak bisa mencetak?</h2>
+
+<p>Mencetak meminta sistem operasi melakukan sesuatu, dan sistem bisa membuat program menunggu, mungkin selamanya. Jadi Rattle tidak bisa menjanjikan ia akan selesai. Kode total tidak melakukan masukan atau keluaran.</p>
+
+<p>Dan <code>println!</code> memerlukan <code>#[unconfined]</code>. Sebuah <code>main</code> dengan tanda itu boleh melakukan apa saja, jadi ia juga tidak bisa menjanjikan apa-apa. Solusi yang umum adalah membagi program menjadi dua:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>Bagian yang penting punya kontrak. Bagian yang mencetak tetap tipis dan cukup sederhana untuk diperiksa dengan mata.</p>
+
+<aside class="note">
+<p class="lead">Kehabisan stack</p>
+<p>Bahkan fungsi total tetap bisa berhenti karena stack atau memori penuh. (<strong>Stack</strong> adalah bagian memori untuk pemanggilan fungsi yang masih berjalan. Terlalu banyak pemanggilan di dalam pemanggilan akan memenuhinya.) Tidak ada kontrak yang bisa menyingkirkan stack penuh.</p>
+</aside>
+
+<quiz>
+<question>Sebuah fungsi punya <code>#[never_panics]</code> dan <code>ensures</code> yang kuat, tetapi perulangannya tidak pernah berhenti. Apakah bisa lolos?</question>
+<wrong>Tidak. <code>ensures</code> berarti fungsi itu pasti kembali.</wrong>
+<wrong>Tidak. Perulangan tanpa akhir selalu ditolak.</wrong>
+<right>Ya. Tidak ada yang menjanjikan bahwa fungsi itu selesai.</right>
+<why><code>ensures</code> hanya berlaku jika fungsi kembali. Pakai <code>#[total]</code> jika kamu menginginkan bukti bahwa ia selesai.</why>
+
+<question>Mengapa fungsi <code>#[total]</code> tidak bisa membaca berkas?</question>
+<wrong>Berkas itu mungkin berisi data yang buruk atau rusak.</wrong>
+<right>Sistem operasi mungkin tidak pernah menjawab.</right>
+<wrong>Rattle tidak punya pustaka untuk membaca berkas.</wrong>
+<why>Pemanggilan sistem bisa menunggu selamanya, sehingga tidak ada yang bisa membuktikan bahwa fungsinya selesai.</why>
+</quiz>

@@ -1,0 +1,26 @@
+<p class="goal">wiedzieć, czego się spodziewać przy dowodzeniu własności dla <code>f64</code>.</p>
+
+<h2>Liczby zmiennoprzecinkowe</h2>
+
+<p>Liczby z częścią ułamkową, takie jak <code>f64</code>, często są tylko przybliżeniem prawdziwej wartości. Na przykład 2,0 zapisywane jest dokładnie, ale 0,1 już nie. Mają też osobliwego gościa o nazwie <strong>NaN</strong> („nie liczba”), który powstaje na przykład z dzielenia zera przez zero.</p>
+
+<p>W zwykłym Rattle każde <code>+</code>, <code>-</code>, <code>*</code> i <code>/</code> na liczbach zmiennoprzecinkowych wymaga pokazania, że wynik nie jest NaN. A przecież już samo wejście może <em>być</em> NaN, więc nawet <code>a * 2.0</code> na starcie tworzy otwarty cel. Masz dwa wyjścia:</p>
+
+<ul>
+<li>Zapisać w <code>requires</code>, co wiesz o wejściach.</li>
+<li>Użyć typu <code>MaybeNan&lt;f64&gt;</code>, który dopuszcza NaN i o nic nie pyta.</li>
+</ul>
+
+<p>Domyślna taktyka nic nie wie o liczbach zmiennoprzecinkowych, więc dowody dla nich są trudne. Gdzie tylko możesz, licz w liczbach całkowitych — jak bank, który trzymał pieniądze w groszach.</p>
+
+<h2>Wektory</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> przechowuje <code>N</code> liczb i pozwala działać na wszystkich jedną operacją. Procesor często potrafi obsłużyć wiele z nich w jednej instrukcji, co przyspiesza kod. Jego operatory nie zadają żadnych pytań: liczby całkowite zawijają się, zmiennoprzecinkowe mogą stać się NaN, a dzielenie liczb całkowitych przez zero wywołuje panikę. W kontrakcie taki wektor jest listą swoich składowych.</p>
+
+<quiz>
+<question>Dlaczego <code>a * 2.0</code> daje otwarty cel dla <code>a: f64</code>?</question>
+<wrong>Wynik może być zbyt duży.</wrong>
+<right><code>a</code> może już być NaN.</right>
+<wrong>2,0 nie da się zapisać dokładnie.</wrong>
+<why>Nic nie mówi, że wejście jest prawidłową liczbą. Zbyt duży wynik nie jest tu problemem, ponieważ liczby zmiennoprzecinkowe stają się „nieskończonością”, a ta nie jest NaN.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">küçülen bir sayı vererek bir döngünün bittiğini kanıtla.</p>
+
+<p>Bir liste üzerindeki <code>for</code> döngüsü liste bittiğinde biter. Bir <code>while</code> döngüsü ise sonsuza dek sürebilir. Fonksiyon <code>#[total]</code> ise bunun olmadığını göstermen gerekir.</p>
+
+<p>Bunu bir <strong>ölçüt</strong> ile yaparsın: her turda küçülen bir doğal sayı. Bir doğal sayı sonsuza kadar küçülemeyeceğinden döngü durmak zorundadır.</p>
+
+<p>İşte <a href="#weak-contracts">Zayıf sözleşmeler</a> dersindeki arama fonksiyonu, bu kez gövdesiyle birlikte:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>İki soru sor:</p>
+
+<ol>
+<li><strong>Her turda ne doğrudur?</strong> <code>i</code> konumundan önceki hiçbir öğe anahtar değildir. Aksi hâlde çoktan geri dönmüş olurduk.</li>
+<li><strong>Ne küçülür?</strong> Henüz bakmadığımız öğelerin sayısı: uzunluk eksi <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Döngü, koşulundaki ilk değişkenden sonra <code>loop-i</code> adını alır. Ölçütü de aynı adın sonuna <code>-measure</code> eklenerek adlandırılır. <code>get_elem?</code>, kütüphanenin <code>item_at</code> için kendi adıdır: belirli bir konumdaki öğeyi ya da <code>None</code> verir. <code>?</code> adın bir parçasıdır, boşluk değildir.</p>
+
+<aside class="note">
+<p class="lead">Küçük bir tuzak</p>
+<p>Değişmezde liste <code>now.items.now</code> olarak yazılır. Ölçütte ise yalnızca <code>now.items</code> olur. Ölçüt, bir referansın işaret ettiği şeyi doğrudan görür.</p>
+</aside>
+
+<h2>Döngüye kendi adını ver</h2>
+
+<p>Birden fazla döngüsü olan bir fonksiyonda etiketler işe yarar. <code>'scan: while …</code> yazarsan alanlar <code>scan</code> ve <code>scan-measure</code> olarak adlandırılır.</p>
+
+<quiz>
+<question>Her turda <code>low</code> değerini büyüten veya <code>high</code> değerini küçülten <code>while low &lt; high</code> döngüsü için hangi ölçüt işe yarar?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Aralarındaki mesafe her turda küçülür. <code>low</code> büyüyebilir veya aynı kalabilir, toplam ise iki yöne de gidebilir.</why>
+
+<question>Fonksiyonun <code>#[total]</code> değil ve bir <code>while</code> döngüsü içeriyor. Ölçüte ihtiyacın var mı?</question>
+<wrong>Evet, çünkü her <code>while</code> döngüsü bir ölçüt gerektirir</wrong>
+<wrong>Yalnızca fonksiyonun bir <code>ensures</code> maddesi varsa</wrong>
+<right>Hayır, çünkü hiçbir şey döngünün bittiğine söz vermiyor</right>
+<why><code>#[total]</code> olmadan bir fonksiyon sonsuza dek çalışabilir. Sonucu hakkında bir şey kanıtlamak istiyorsan yine de bir değişmeze ihtiyaç duyar.</why>
+</quiz>

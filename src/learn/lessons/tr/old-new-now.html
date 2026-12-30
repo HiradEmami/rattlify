@@ -1,0 +1,61 @@
+<p class="goal">Ödünç alınmış verideki bir değişikliği sözleşmede anlat.</p>
+
+<p>Bir referans bir şeyi gösterir ve o şey değişebilir. Bu yüzden bir sözleşmenin <em>ne zaman</em> baktığını söylemesi gerekir.</p>
+
+<table>
+<tr><th>Parametre</th><th>Sözleşmede</th><th>Anlamı</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Değerin kendisi</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Gösterdiği değer</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Fonksiyon çağrıldığında gösterdiği değer</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Ödünç alma bittiğinde orada olan değer</td></tr>
+</table>
+
+<p>İşte bir dizideki tek bir yeri değiştiren bir fonksiyon:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>“Listenin şimdiki hâlinin aralığında kalan bir indeks vermelisin. Sonrasında liste, <code>index</code> konumuna <code>value</code> konulmuş eski listedir.”</p>
+
+<h2>Aynı kalanı da söyle</h2>
+
+<p><code>ensures</code> maddesinin <em>söylemediği</em> şeye bak. “<code>index</code> konumundaki öğe <code>value</code> olur” demiyor. Bu doğru ama zayıf olurdu. Fonksiyonun diğer tüm öğeleri silmesine izin verirdi.</p>
+
+<p><strong>Bütün</strong> yeni listenin bir şeye eşit olduğunu söyleyerek sözleşme değişmeyen her şeyi de sabitler. Bu iyi bir alışkanlıktır. Bir fonksiyon bir şeyi değiştirdiğinde yalnızca aklındaki parçayı değil, yeni durumun tamamını anlat.</p>
+
+<exercise>
+<h2>Alıştırma: Boşluğu bul</h2>
+
+<p>Birisi bir listeyi boşaltan ve kaç öğesi olduğunu döndüren bir fonksiyon için sözleşme yazıyor.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Neyi unuttu?</p>
+
+<solution>
+<p><code>items.new</code> hakkında hiçbir şey söylemedi. Uzunluğu döndürüp listeyi dolu bırakan bir fonksiyon geçerdi. İkinci bir madde bunu düzeltir:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>requires</code> içinde, <code>list</code> adlı bir <code>&amp;mut</code> parametresi için hangisini kullanabilirsin?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> çağrı anıyla ilgilidir, bu yüzden yalnızca <code>old</code> anlamlıdır. <code>new</code> henüz bilinmez ve <code>now</code> düz bir <code>&amp;</code> içindir.</why>
+</quiz>

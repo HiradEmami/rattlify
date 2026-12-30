@@ -1,0 +1,26 @@
+<p class="goal">sapere cosa aspettarti quando dimostri qualcosa su <code>f64</code>.</p>
+
+<h2>Decimali in virgola mobile</h2>
+
+<p>I numeri con decimali, come <code>f64</code>, spesso sono solo vicini al valore reale. Per esempio, 2,0 viene memorizzato esattamente, ma 0,1 no. Hanno anche uno strano ospite chiamato <strong>NaN</strong>, “not a number”, che ottieni da operazioni come zero diviso zero.</p>
+
+<p>In Rattle normale, ogni <code>+</code>, <code>-</code>, <code>*</code> e <code>/</code> sui decimali ti chiede di mostrare che il risultato non sia NaN. E un ingresso potrebbe <em>essere</em> NaN, quindi persino <code>a * 2.0</code> all’inizio è un obiettivo aperto. Hai due vie d’uscita:</p>
+
+<ul>
+<li>Dire in un <code>requires</code> ciò che sai sugli ingressi.</li>
+<li>Usare il tipo <code>MaybeNan&lt;f64&gt;</code>, che ammette NaN e non chiede nulla.</li>
+</ul>
+
+<p>La tattica predefinita non sa nulla dei decimali, quindi le dimostrazioni su di essi sono difficili. Dove puoi, conta con numeri interi, come la banca che teneva il proprio denaro in centesimi.</p>
+
+<h2>Vettori</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> contiene <code>N</code> numeri, e lavori su tutti con una sola operazione. Il processore spesso riesce a gestirne molti in una singola istruzione. Questo rende il codice veloce. I suoi operatori non fanno domande: i numeri interi vanno in wrap, i decimali possono diventare NaN e dividere numeri interi per zero manda in panic. In un contratto, un vettore del genere è la lista delle sue parti.</p>
+
+<quiz>
+<question>Perché <code>a * 2.0</code> è un obiettivo aperto per <code>a: f64</code>?</question>
+<wrong>Il risultato potrebbe essere troppo grande.</wrong>
+<right><code>a</code> potrebbe già essere NaN.</right>
+<wrong>2,0 non può essere memorizzato esattamente.</wrong>
+<why>Nulla dice che l’ingresso sia un vero numero. Essere troppo grande qui non è un problema, perché i decimali diventano “infinito” e quello non è NaN.</why>
+</quiz>

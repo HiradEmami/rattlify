@@ -1,0 +1,64 @@
+<p class="goal">udowodnić, że pętla się kończy, podając malejącą liczbę.</p>
+
+<p>Pętla <code>for</code> po liście kończy się wraz z listą. Pętla <code>while</code> może działać bez końca. Jeśli funkcja ma znacznik <code>#[total]</code>, musisz pokazać, że tak się nie stanie.</p>
+
+<p>Robisz to za pomocą <strong>miary</strong>: liczby naturalnej, która maleje w każdym obrocie pętli. Liczba naturalna nie może maleć w nieskończoność, więc pętla musi się zatrzymać.</p>
+
+<p>Oto funkcja wyszukująca z lekcji <a href="#weak-contracts">Słabe kontrakty</a>, tym razem wraz z treścią:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Zadaj dwa pytania:</p>
+
+<ol>
+<li><strong>Co jest prawdą w każdym obrocie?</strong> Żaden element przed pozycją <code>i</code> nie jest szukanym kluczem. W przeciwnym razie funkcja już by wróciła.</li>
+<li><strong>Co maleje?</strong> Liczba elementów, których jeszcze nie sprawdziliśmy: długość minus <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Pętla nazywa się <code>loop-i</code> — od pierwszej zmiennej w jej warunku. Jej miara ma tę samą nazwę z dopiskiem <code>-measure</code>. <code>get_elem?</code> to biblioteczna nazwa dla <code>item_at</code>: zwraca element na danej pozycji albo <code>None</code>. Znak <code>?</code> jest częścią nazwy, a nie dziurą.</p>
+
+<aside class="note">
+<p class="lead">Drobna pułapka</p>
+<p>W niezmienniku lista to <code>now.items.now</code>. W mierze to po prostu <code>now.items</code>. Miara widzi bezpośrednio to, na co wskazuje referencja.</p>
+</aside>
+
+<h2>Nadaj pętli własną nazwę</h2>
+
+<p>W funkcji z kilkoma pętlami pomagają etykiety. Jeśli napiszesz <code>'scan: while …</code>, to pola będą nazywać się <code>scan</code> oraz <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Która miara zadziała dla <code>while low &lt; high</code>, gdzie każdy krok zwiększa <code>low</code> albo zmniejsza <code>high</code>?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Odległość między nimi maleje w każdym kroku. <code>low</code> może rosnąć albo pozostać bez zmian, a suma może pójść w dowolną stronę.</why>
+
+<question>Twoja funkcja nie ma <code>#[total]</code> i zawiera pętlę <code>while</code>. Czy potrzebujesz miary?</question>
+<wrong>Tak, bo każda pętla <code>while</code> jej wymaga</wrong>
+<wrong>Tylko jeśli funkcja ma klauzulę <code>ensures</code></wrong>
+<right>Nie, bo nic nie obiecuje, że pętla się zakończy</right>
+<why>Bez <code>#[total]</code> funkcja może działać w nieskończoność. Nadal jednak potrzebuje niezmiennika, jeśli chcesz coś udowodnić o jej wyniku.</why>
+</quiz>

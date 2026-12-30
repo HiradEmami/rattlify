@@ -1,0 +1,53 @@
+<p class="goal">ein hartnäckiges Ziel Schritt für Schritt in Ruhe schließen.</p>
+
+<p>Ein offenes Ziel ist kein Misserfolg. Es ist der normale Zustand, während du arbeitest. Hier ist eine Routine dafür.</p>
+
+<h2>1. Lies das Ziel und sag es in einfachen Worten</h2>
+
+<p>„Das Ergebnis muss gleich der Anzahl sein.“ „Diese Summe muss in ein <code>u32</code> passen.“</p>
+
+<h2>2. Frag dich, ob es wahr ist</h2>
+
+<p>Lies die Fakten, die dazu ausgegeben werden. Würdest du dem Ziel auf Papier allein aufgrund dieser Fakten glauben?</p>
+
+<h2>3a. Wenn nicht, finde heraus, was fehlt</h2>
+
+<table>
+<tr><th>Der fehlende Fakt betrifft…</th><th>Schreib ihn in…</th></tr>
+<tr><td>etwas vor einer Schleife oder aus einem früheren Durchlauf</td><td>die Invariante der Schleife</td></tr>
+<tr><td>das Ergebnis einer Funktion, die du aufrufst</td><td>das <code>ensures</code> dieser Funktion</td></tr>
+<tr><td>eine Eingabe</td><td>dein eigenes <code>requires</code></td></tr>
+<tr><td>einen Wert deines eigenen Typs</td><td>die Invariante des Typs</td></tr>
+</table>
+
+<p>Und manchmal fehlt gar kein Fakt. Der Code ist falsch, und du hast gerade einen Fehler gefunden, ohne irgendetwas auszuführen.</p>
+
+<h2>3b. Wenn es wahr ist, hilf der Taktik</h2>
+
+<ul>
+<li>Füge ein Lemma zur Regelmenge der Standardtaktik hinzu.</li>
+<li>Teile in Fälle auf, wenn der Code Verzweigungen hat.</li>
+<li>Halte den Zwischenfakt mit <code>prove!</code> fest.</li>
+</ul>
+
+<h2>4. Lies die Zahlen</h2>
+
+<p>Wenn <code>omega</code> oder <code>grind_qf</code> scheitert, gibt es oft Werte aus, für die das Ziel falsch ist. Setz sie im Kopf in deine Funktion ein.</p>
+
+<ul>
+<li><strong>Könnten diese Werte wirklich vorkommen?</strong> Dann hast du einen Fehler im Code, oder dein Vertrag verlangt zu wenig.</li>
+<li><strong>Sind sie unmöglich?</strong> Dann fehlt ein Fakt, der sie ausschließen würde.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Betrüg dich nicht selbst</p>
+<p>Es gibt Wege, ein Ziel verschwinden zu lassen: ein schwächeres Versprechen, ein stärkeres <code>requires</code> oder <code>proved = False</code>. Jeder davon ändert, <em>was über dein Programm bewiesen ist</em>. Mit <code>proved = False</code> ist gar nichts mehr bewiesen. Tu das nur, wenn du genau das willst.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> gibt für ein offenes Ziel <code>count = 900, length = 3</code> aus. Ein Wert von 900 bei 3 Elementen ist in deiner Schleife unmöglich. Was bedeutet das?</question>
+<right>Der Beweis weiß nicht, dass <code>count</code> höchstens so groß wie die Länge ist. Füge das zur Invariante hinzu.</right>
+<wrong>Der Code hat einen Fehler. Irgendwo wird <code>count</code> bei einer Liste der Länge 3 tatsächlich 900.</wrong>
+<wrong><code>omega</code> hat einen Fehler gemacht. Nutze <code>grind</code> für dieses Ziel, weil es mehr über Listen weiß.</wrong>
+<why>Du weißt, dass es unmöglich ist, aber niemand hat es dem Beweis gesagt.</why>
+</quiz>

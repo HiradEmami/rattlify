@@ -1,0 +1,44 @@
+<p class="goal">membaca klausa <code>canceled</code>.</p>
+
+<p>Fungsi <code>async</code> dapat berhenti sejenak saat menunggu dan membiarkan pekerjaan lain berjalan. Hal itu memunculkan pertanyaan yang diabaikan banyak bahasa: <strong>bagaimana jika program membuang pekerjaan itu sebelum selesai?</strong> Pekerjaan itu lalu <em>di-drop</em>, dan kita menyebutnya <strong>dibatalkan</strong>.</p>
+
+<p>Rattle memiliki klausa khusus untuk itu:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Jika selesai, kamu mendapat satu tiket, dan penghitungnya bertambah satu.</li>
+<li>Jika dibatalkan, penghitungnya tetap seperti semula.</li>
+</ul>
+
+<p>Jadi tidak ada kasus ketiga di mana penghitung sudah naik tetapi tidak seorang pun mendapat tiket. Lihat isi fungsinya untuk memahami alasannya. Satu-satunya jeda, <code>.await</code>, berada sebelum perubahan dilakukan.</p>
+
+<exercise>
+<h2>Latihan: Coba rusak kodenya</h2>
+
+<p>Misalkan seseorang memindahkan baris <code>*next += 1;</code> ke atas <code>.await</code>. Klausa mana yang tidak bisa dibuktikan lagi?</p>
+
+<solution>
+<p><code>canceled</code>. Jika pekerjaan dibatalkan saat jeda, penghitungnya sudah terlanjur naik, dan tidak seorang pun mendapatkan tiketnya. Di sistem nyata, bug semacam ini membuat kursi, stok, atau uang lenyap, dan uji coba hampir tidak pernah menemukannya.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kapan klausa <code>canceled</code> berlaku?</question>
+<wrong>Ketika fungsi mengalami panic sebelum selesai</wrong>
+<wrong>Ketika fungsi mengembalikan galat</wrong>
+<right>Ketika pekerjaan di-drop sebelum selesai</right>
+<why>Klausa ini menyatakan apa yang benar jika pekerjaan dibuang sebelum selesai, bahkan jika belum pernah mulai berjalan.</why>
+</quiz>

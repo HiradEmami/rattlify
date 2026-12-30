@@ -1,0 +1,47 @@
+<p class="goal">memakai <code>?</code> untuk melihat apa yang masih kurang pada bukti setengah jadi.</p>
+
+<p>Kamu tidak menulis bukti sekaligus jadi. Kamu menulis sebagian, bertanya apa yang masih kurang, lalu melanjutkan.</p>
+
+<p>Taruh <code>?</code> di mana pun kamu belum tahu harus menulis apa. Itu disebut <strong>lubang</strong>. Proses bangun akan memberi tahu apa yang dibutuhkannya di sana. Kamu bisa memberinya nama, seperti <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Artinya: “Pakai fakta <code>p</code> untuk mengganti <code>a</code> dengan <code>b</code>. Setelah itu aku belum tahu.” Pemeriksaan lalu mencetak apa yang tersisa untuk dibuktikan pada <code>?rest</code>.</p>
+
+<h2>Seperti apa tampilan target terbuka</h2>
+
+<p>Ini adalah target dari program nyata di repositori, yang dipersingkat oleh pembuatnya. Programnya adalah kompiler kecil. Target ini milik fungsi <code>interpret</code>, yang menghitung nilai suatu rumus:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Bacalah sebagai: “Masih harus dibuktikan: hasilnya sama dengan yang diberikan <code>twin.interpret</code> untuk <code>expr</code>.” Pernyataannya berada di antara <code>⟦</code> dan <code>⟧</code>. <code>twin.interpret</code> adalah fungsi yang sama, ditulis kedua kalinya di AnTT. Pembuatnya butuh versi kembaran itu karena kontrak tidak bisa memanggil fungsi Rattle.</p>
+
+<p>Di atas baris tersebut, keluarannya mendaftarkan fakta secara berurutan, satu untuk setiap langkah fungsi: masukan-masukannya, lalu apa yang dikembalikan dan dijanjikan setiap pemanggilan. Sebuah target boleh memakai setiap fakta yang tercetak di atasnya.</p>
+
+<h2>Alurnya</h2>
+
+<ol>
+<li>Jalankan <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Temukan target terbuka pertama. Baca apa yang dimintanya.</li>
+<li>Baca fakta-fakta di atasnya. Apakah target itu mengikuti secara logis jika kamu berargumen di atas kertas?</li>
+<li><strong>Ya:</strong> bantu taktik dengan lema, atau jawab target itu sendiri.</li>
+<li><strong>Tidak:</strong> ada sesuatu yang kurang. Tambahkan fakta ke kontrak atau invarian perulangan, atau perbaiki bug yang baru saja kamu temukan.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Salin nama, jangan menebaknya</p>
+<p>Fakta punya nama seperti <code>known.loop-i.invariant</code>. Kompiler membuatnya dari kodemu. Salin dari keluarannya. Jika kamu sengaja menulis nama yang salah, seperti <code>known.zzz</code>, pesan galatnya akan mendaftarkan semua nama yang benar.</p>
+</aside>
+
+<quiz>
+<question>Kamu membaca target terbuka, dan target itu tidak mengikuti dari fakta yang tercetak, bahkan di atas kertas. Apa langkah berikutnya?</question>
+<wrong>Coba satu taktik demi satu taktik sampai ada yang menutup target tersebut.</wrong>
+<right>Temukan fakta yang kurang, lalu tambahkan ke kontrak atau invarian, atau perbaiki kodenya.</right>
+<wrong>Tambahkan target itu sebagai aksioma, lalu tulis komentar mengapa ia benar.</wrong>
+<why>Tidak ada taktik yang bisa membuktikan sesuatu yang tidak mengikuti secara logis. Langkah di atas kertas ini menghemat lebih banyak waktu dibanding langkah lainnya.</why>
+</quiz>

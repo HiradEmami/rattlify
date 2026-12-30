@@ -1,0 +1,26 @@
+<p class="goal"><code>f64</code> hakkında kanıt yaparken ne beklemen gerektiğini bil.</p>
+
+<h2>Ondalık sayılar</h2>
+
+<p><code>f64</code> gibi ondalıklı sayılar çoğu zaman gerçek değere yalnızca yakındır. Örneğin 2,0 tam olarak saklanır, ama 0,1 saklanmaz. Ayrıca sıfırın sıfıra bölünmesi gibi işlemlerden elde edilen ve “sayı değil” anlamına gelen <strong>NaN</strong> adında tuhaf bir konukları vardır.</p>
+
+<p>Yalın Rattle’da ondalık sayılar üzerindeki her <code>+</code>, <code>-</code>, <code>*</code> ve <code>/</code> işlemi senden sonucun NaN olmadığını göstermeni ister. Üstelik bir girdi zaten NaN <em>olabilir</em>; bu yüzden <code>a * 2.0</code> bile başlangıçta açık bir hedeftir. İki çıkış yolun vardır:</p>
+
+<ul>
+<li>Girdiler hakkında bildiklerini bir <code>requires</code> maddesinde söyle.</li>
+<li>NaN’a izin veren ve hiçbir şey sormayan <code>MaybeNan&lt;f64&gt;</code> türünü kullan.</li>
+</ul>
+
+<p>Varsayılan taktik ondalık sayılar hakkında hiçbir şey bilmez; bu yüzden onlar hakkında kanıt yapmak zordur. Mümkün olan her yerde, parasını sent cinsinden tutan banka gibi tam sayılarla say.</p>
+
+<h2>Vektörler</h2>
+
+<p><code>Simd&lt;T, N&gt;</code> türü <code>N</code> tane sayı tutar ve tek bir işlemle hepsi üzerinde çalışırsın. İşlemci çoğu zaman bunların çoğunu tek bir komutta işleyebilir. Bu da kodu hızlı yapar. İşleçleri soru sormaz: tam sayılar başa sarar, ondalık sayılar NaN olabilir ve tam sayıları sıfıra bölmek panikler. Bir sözleşmede böyle bir vektör, parçalarının listesidir.</p>
+
+<quiz>
+<question><code>a: f64</code> için <code>a * 2.0</code> neden açık bir hedeftir?</question>
+<wrong>Sonuç çok büyük olabilir.</wrong>
+<right><code>a</code> zaten NaN olabilir.</right>
+<wrong>2,0 tam olarak saklanamaz.</wrong>
+<why>Hiçbir şey girdinin düzgün bir sayı olduğunu söylemiyor. Çok büyük olması burada sorun değildir, çünkü ondalık sayılar “sonsuz” olur ve o NaN değildir.</why>
+</quiz>

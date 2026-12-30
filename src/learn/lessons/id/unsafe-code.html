@@ -1,0 +1,39 @@
+<p class="goal">mengenali kapan kamu meninggalkan bagian Rattle yang mudah.</p>
+
+<p>Terkadang kode membutuhkan <strong>pointer mentah</strong>, yaitu alamat memori telanjang. Kompiler tidak bisa melacaknya, sehingga di Rust kamu menandai kode itu <code>unsafe</code> dan berjanji untuk berhati-hati.</p>
+
+<p>Di Rattle, kode <code>unsafe</code> juga harus <em>dibuktikan</em> aman. Program kecil ini menulis melalui satu pointer dan membaca melalui pointer lainnya:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Buktinya dikerjakan <strong>secara manual</strong>, dengan gaya yang disebut <em>logika pemisahan</em> (separation logic). Simbol utamanya adalah <code>∗</code>, yang berarti “dan ini adalah potongan memori yang terpisah”. Bukti menelusuri kode langkah demi langkah dan mencatat potongan mana milik siapa. Untuk program kecil di atas saja, sudah butuh 14 langkah.</p>
+
+<p>Itu jauh lebih banyak pekerjaan dibandingkan semua yang ada di kursus ini sejauh ini. Saat ini, sebagian kode aman juga membutuhkan bukti manual, seperti menunggu sebuah thread di dalam fungsi yang wajib selesai.</p>
+
+<h2>Yang sebaiknya dilakukan</h2>
+
+<ul>
+<li>Hindari pointer mentah jika bisa. Posisi dalam daftar, atau membelah slice menjadi dua, sering kali sudah cukup.</li>
+<li>Jika kamu membutuhkannya, kumpulkan di dalam satu crate kecil dengan kontrak yang jelas, lalu gunakan crate itu dari mana saja.</li>
+<li>Saat kamu siap, baca <a href="repo:rattle/docs/BY_HAND.md">Bukti secara manual</a>.</li>
+</ul>
+
+<quiz>
+<question>Apa arti <code>unsafe</code> dalam program Rattle yang terverifikasi?</question>
+<wrong>Build melewati bagian ini, jadi tidak ada yang memeriksanya. Kamu harus mengujinya dengan hati-hati.</wrong>
+<wrong>Bagian ini boleh macet, dan sisa program dilindungi darinya.</wrong>
+<right>Aturan biasa milik kompiler tidak cukup di sini, sehingga bagian ini memerlukan bukti keamanannya sendiri.</right>
+<why>Di Rust, kompiler memercayaimu pada bagian <code>unsafe</code>. Di Rattle, bagian itu juga butuh bukti. Jadi <code>unsafe</code> hanya mengubah cara keamanannya ditunjukkan.</why>
+</quiz>

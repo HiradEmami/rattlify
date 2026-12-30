@@ -1,0 +1,43 @@
+<p class="goal">wybrać właściwe polecenie do danego zadania.</p>
+
+<p>Pełne budowanie udowadnia cały crate od nowa po każdej zmianie. Podczas pracy jest to zbyt wolne, dlatego istnieją lżejsze polecenia.</p>
+
+<p>W tabeli <code>PACKAGE</code> to folder crate’u, a <code>NAME</code> to nazwa w jego pliku Bazela. Dla crate’u z poprzedniej lekcji pierwsze polecenie brzmi więc <code>bazel run //hello:hello.dev</code>. Uruchamiaj je w folderze z plikiem <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>Polecenie</th><th>Co robi</th><th>Co obiecuje</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Sprawdza ponownie tylko to, co zostało zmienione, i pokazuje otwarte cele</td><td>Nic ostatecznego</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>To samo, ale tylko dla funkcji o nazwach zaczynających się od <code>PREFIX</code></td><td>Nic ostatecznego</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Udowadnia wszystko</td><td><strong>Prawdziwą odpowiedź</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Sprawdza twoje funkcje <code>#[test]</code></td><td>Nic ostatecznego</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Pomija wszystkie dowody i działa bez Bazela</td><td>Absolutnie nic</td></tr>
+</table>
+
+<p>Dobry rytm pracy wygląda tak:</p>
+
+<ol>
+<li>Wprowadź zmianę, a potem uruchom <code>.dev</code>. Powtarzaj, aż przestanie pokazywać otwarte cele.</li>
+<li>Uruchom <code>bazel build</code>. Dopiero teraz wszystko jest naprawdę udowodnione.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Nieudowodnione budowania są naprawdę niebezpieczne</p>
+<p>W zwykłym Ruście bezpieczny kod pozostaje bezpieczny w każdym budowaniu. W Rattle jest inaczej. Zwykłe Rattle <em>nie ma</em> w czasie działania sprawdzeń przepełnienia ani błędnych indeksów, ponieważ mają je wykluczyć dowody. Jeśli więc pominiesz dowody, nawet kod bez <code>unsafe</code> może uszkodzić pamięć.</p>
+</aside>
+
+<h2>Ustawienia w pliku Bazela</h2>
+
+<table>
+<tr><th>Piszesz</th><th>Dostajesz</th></tr>
+<tr><td><code>o3 = True</code></td><td>Zoptymalizowany program</td></tr>
+<tr><td><code>proved = False</code></td><td>Brak dowodów dla tego crate’u i crate’ów, z których korzysta. Zweryfikowany crate nie może od niego zależeć.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Zgodę na użycie wymienionych aksjomatów. <a href="#axioms-and-ffi">Więcej o tym później</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> nie pokazuje żadnych otwartych celów. Czy to już koniec?</question>
+<wrong>Tak, crate jest zweryfikowany.</wrong>
+<right>Nie, uruchom <code>bazel build</code>, aby uzyskać prawdziwą odpowiedź.</right>
+<wrong>Nie, musisz najpierw uruchomić program z flagą <code>--unproved</code>.</wrong>
+<why><code>.dev</code> służy do szybkiej pracy. Samo zaznacza, że nie wydaje ostatecznego werdyktu. Dopiero zwykłe budowanie sprawdza wszystko.</why>
+</quiz>

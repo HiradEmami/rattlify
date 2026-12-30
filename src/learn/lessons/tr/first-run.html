@@ -1,0 +1,28 @@
+<p class="goal">Bir programı kanıtla, çalıştır ve kanıtın geçtiğini nasıl anlayacağını bil.</p>
+
+<p>İçteki <code>rattle</code> klasöründe kal ve şunu çalıştır:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>İlk komut girdisini çıktısına kopyalayan bir program derler, bu yüzden <code>hello</code> görmelisin. İlk çalıştırmada Bazel ayrıca mantığı ve standart kütüphaneyi de denetler; bu, 12 çekirdekte yaklaşık 5 dakika sürer. Sonraki çalıştırmalar çok daha hızlıdır.</p>
+
+<h2>“Kanıtlandı” diyen ileti nerede?</h2>
+
+<p>Öyle bir ileti yoktur ve bu insanları şaşırtır. Başarılı bir derleme genellikle kanıtları hakkında hiçbir şey yazdırmaz. Her şeyin kanıtlandığının işareti, <strong><code>bazel build</code> komutunun hatasız bitmesidir</strong>; programcılar buna çıkış kodu 0 der.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>İşaret olarak çalıştırılabilir dosyaya bakma. Başarısız bir derlemeden sonra son iyi derlemenden kalan dosya hâlâ orada duruyor olabilir.</p>
+
+<quiz>
+<question>Tüm kanıtların geçtiğini nasıl anlarsın?</question>
+<wrong>Derleme “verified” sözcüğünü yazdırır.</wrong>
+<right>Derleme çıkış kodu 0 ile biter.</right>
+<wrong>Bir çalıştırılabilir dosya vardır.</wrong>
+<why>Eski bir çalıştırılabilir dosya önceki bir derlemeden kalmış olabilir ve başarılı bir derleme sessizdir. Çıkış koduna bak.</why>
+</quiz>

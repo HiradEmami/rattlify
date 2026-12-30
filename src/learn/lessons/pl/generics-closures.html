@@ -1,0 +1,49 @@
+<p class="goal">wywołać domknięcie w zwykłym Rattle i zrozumieć znaczenie jego ograniczeń.</p>
+
+<h2>Kod generyczny udowadnia się raz</h2>
+
+<p>Funkcja generyczna działa dla wielu typów. Rattle udowadnia ją <strong>raz</strong> — dla każdego typu spełniającego wymagane traity. Zwykle jest też kompilowana raz. Rust tworzy zamiast tego osobną kopię dla każdego typu.</p>
+
+<p>Pamiętaj z lekcji <a href="#linear-types">Typy liniowe, Drop i Copy</a>, że generyczne <code>T</code> może być liniowe. Jeśli twoja funkcja taką wartość usuwa, napisz <code>T: Drop</code>.</p>
+
+<h2>Domknięcie też ma kontrakt</h2>
+
+<p>Domknięcie to niewielka funkcja zapisana w środku innego kodu. Może mieć własne klauzule:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Jeśli więc funkcja przyjmuje domknięcie i je wywołuje, musi udowodnić jego <code>requires</code>, którego nie zna. Są dwa wyjścia:</p>
+
+<ul>
+<li>Zażądać domknięcia, które można wywołać <strong>zawsze</strong>, za pomocą ograniczenia <code>Unconditional</code>.</li>
+<li>Albo przekazać pytanie dalej, dopisując <code>requires</code> dotyczące tego domknięcia.</li>
+</ul>
+
+<p>Pierwszy sposób jest prostszy. Oto przykład z testów repozytorium:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> oznacza, że domknięcie wywołuje się bez argumentów i zwraca ono <code>u8</code>. <code>Unconditional</code> znaczy, że nie stawia ono żadnych wymagań. <code>Drop</code> znaczy, że wolno nam o nim na końcu zapomnieć.</p>
+
+<aside class="note">
+<p class="lead">Pisz pętle, gdy chcesz coś udowodnić</p>
+<p>Łańcuchy w rodzaju <code>.iter().map(…).filter(…)</code> świetnie się czyta, ale trudno o nich dowodzić. Mają wprawdzie kontrakty, lecz domyślna taktyka często nie potrafi ich wykorzystać. W kodzie z silnym kontraktem wybieraj raczej zwykłą pętlę <code>for</code>.</p>
+</aside>
+
+<quiz>
+<question>Co mówi o domknięciu ograniczenie <code>Unconditional</code>?</question>
+<right>Że można je wywołać w dowolnym momencie, z dowolnym wejściem odpowiedniego typu</right>
+<wrong>Że nigdy nie panikuje, o ile spełnione jest jego własne <code>requires</code></wrong>
+<wrong>Że przy każdym wywołaniu zwraca tę samą wartość</wrong>
+<why>Nie ma ono żadnego <code>requires</code>, które wywołujący musiałby udowodnić. Wciąż może jednak spanikować, jeśli jego kontrakt tego nie wyklucza.</why>
+</quiz>

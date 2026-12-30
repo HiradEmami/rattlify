@@ -1,0 +1,61 @@
+<p class="goal">eine Änderung an ausgeliehenen Daten in einem Vertrag beschreiben.</p>
+
+<p>Eine Referenz zeigt auf etwas, und dieses Etwas kann sich ändern. Deshalb muss ein Vertrag sagen, <em>wann</em> er hinschaut.</p>
+
+<table>
+<tr><th>Der Parameter</th><th>Im Vertrag</th><th>Bedeutung</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>Der Wert selbst</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>Worauf er zeigt</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>Worauf er beim Aufruf der Funktion zeigte</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>Was dort steht, wenn die Ausleihe endet</td></tr>
+</table>
+
+<p>Hier ist eine Funktion, die eine Stelle in einem Array ändert:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>„Du musst einen Index angeben, der im Bereich der Liste liegt, so wie sie jetzt ist. Danach ist die Liste die alte Liste mit <code>value</code> an der Stelle <code>index</code>.“</p>
+
+<h2>Sag, was gleich bleibt</h2>
+
+<p>Schau, was das <code>ensures</code> <em>nicht</em> sagt. Es sagt nicht „das Element an der Stelle <code>index</code> ist <code>value</code>“. Das wäre wahr, aber schwach. Es würde der Funktion erlauben, jedes andere Element zu löschen.</p>
+
+<p>Indem der Vertrag sagt, dass die <strong>gesamte</strong> neue Liste gleich etwas ist, legt er zugleich alles fest, was sich nicht geändert hat. Das ist eine gute Gewohnheit. Wenn eine Funktion etwas ändert, beschreibe den gesamten neuen Zustand und nicht nur den Teil, an den du gerade denkst.</p>
+
+<exercise>
+<h2>Übung: Finde die Lücke</h2>
+
+<p>Jemand schreibt einen Vertrag für eine Funktion, die eine Liste leert und zurückgibt, wie viele Elemente sie hatte.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>Was wurde vergessen?</p>
+
+<solution>
+<p>Über <code>items.new</code> wurde nichts gesagt. Eine Funktion, die die Länge zurückgibt und die Liste voll lässt, würde bestehen. Eine zweite Klausel behebt das:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Welchen Ausdruck kannst du in <code>requires</code> für einen <code>&amp;mut</code>-Parameter namens <code>list</code> verwenden?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> bezieht sich auf den Moment des Aufrufs, daher ergibt nur <code>old</code> Sinn. <code>new</code> ist noch nicht bekannt, und <code>now</code> gehört zu einem einfachen <code>&amp;</code>.</why>
+</quiz>

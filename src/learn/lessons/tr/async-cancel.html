@@ -1,0 +1,44 @@
+<p class="goal"><code>canceled</code> maddesini oku.</p>
+
+<p>Bir <code>async</code> fonksiyon beklerken duraklayabilir ve başka işlerin çalışmasına izin verebilir. Bu da birçok dilin görmezden geldiği bir soruyu getirir: <strong>ya program iş bitmeden onu çöpe atarsa?</strong> İş o zaman <em>bırakılır</em> ve <strong>iptal edildi</strong> deriz.</p>
+
+<p>Rattle’da bunun için bir madde vardır:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Biterse elinde bir bilet olur ve sayaç bir artmıştır.</li>
+<li>İptal edilirse sayaç olduğu gibi kalır.</li>
+</ul>
+
+<p>Dolayısıyla sayacın arttığı ama kimsenin bilet almadığı üçüncü bir durum yoktur. Nedenini görmek için gövdeye bak. Tek duraklama olan <code>.await</code>, değişiklikten önce gelir.</p>
+
+<exercise>
+<h2>Alıştırma: Onu boz</h2>
+
+<p>Birinin <code>*next += 1;</code> satırını <code>.await</code> satırının üstüne taşıdığını varsay. Hangi madde artık kanıtlanamaz?</p>
+
+<solution>
+<p><code>canceled</code>. İş duraklama sırasında iptal edilirse sayaç çoktan artmıştır ve kimsede bilet yoktur. Gerçek sistemlerde bu tür hatalar koltuk, stok ya da para kaybettirir ve testler bunları neredeyse hiç bulamaz.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>canceled</code> maddesi ne zaman geçerlidir?</question>
+<wrong>Fonksiyon bitmeden paniklediğinde</wrong>
+<wrong>Fonksiyon bir hata döndürdüğünde</wrong>
+<right>İş bitmeden bırakıldığında</right>
+<why>İş bitmeden, hatta hiç başlamadan çöpe atılırsa neyin doğru olduğunu söyler.</why>
+</quiz>

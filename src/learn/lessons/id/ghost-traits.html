@@ -1,0 +1,45 @@
+<p class="goal">membaca trait yang menjanjikan sesuatu tentang semua implementasinya.</p>
+
+<p>Sebuah <strong>trait</strong> adalah daftar metode yang bisa ditawarkan suatu tipe, seperti antarmuka (interface) di bahasa lain. Di Rattle, trait juga bisa menyatakan apa <em>arti</em> metode-metodenya.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Trait ini punya <strong>anggota ghost</strong>, yaitu <code>value</code>. Itu adalah fungsi matematika dari tipe tersebut ke sebuah angka.</li>
+<li>Metode <code>score</code> menjanjikan pengembalian tepat angka tersebut.</li>
+<li>Setiap tipe yang mengimplementasikan trait menentukan sendiri apa <code>value</code> miliknya. Untuk kartu, nilainya adalah peringkatnya.</li>
+</ul>
+
+<p>Sekarang kamu bisa menulis kode yang bekerja untuk <em>apa pun</em> yang punya skor, lalu membuktikannya sekali saja. Kamu tidak tahu skornya berapa, tetapi kamu tahu bahwa <code>score()</code> mengembalikannya.</p>
+
+<h2>Di mana klausa diletakkan?</h2>
+
+<p>Pada trait-nya. Sebuah <code>impl</code> dari trait tidak boleh menambahkan <code>requires</code> atau <code>ensures</code> sendiri. Namun ia tetap boleh menambahkan tanda yang menyatakan kapan metode berakhir dan apa yang boleh dilakukannya, seperti <code>#[total]</code> atau <code>#[unconfined]</code>. Jika dua tipe perlu menjanjikan hal yang berbeda, taruh anggota ghost pada trait, lalu biarkan setiap tipe mengisinya.</p>
+
+<h2>Hukum-hukum</h2>
+
+<p>Beberapa trait membawa aturan bawaan. Jika kamu menulis perbandinganmu sendiri dengan <code>Ord</code>, kamu harus membuktikan bahwa perbandingannya masuk akal: jika <code>a</code> paling besar sama dengan <code>b</code>, dan <code>b</code> paling besar sama dengan <code>c</code>, maka <code>a</code> paling besar sama dengan <code>c</code>. Pengurutan bergantung pada aturan semacam ini, dan di kebanyakan bahasa tidak ada yang memeriksanya.</p>
+
+<quiz>
+<question>Sebuah tipe baru mengimplementasikan <code>Score</code>, tetapi metode <code>score</code> miliknya mengembalikan angka yang salah. Apa yang terjadi?</question>
+<wrong>Build lolos, dan kesalahan baru tampak saat seseorang menyadarinya.</wrong>
+<right>Build gagal, karena metode itu tidak memenuhi <code>ensures</code> milik trait.</right>
+<wrong><code>value</code> milik trait berubah agar cocok dengan yang dikembalikan <code>score</code>.</wrong>
+<why>Implementasi harus membuktikan janji trait menggunakan <code>value</code> miliknya sendiri.</why>
+</quiz>

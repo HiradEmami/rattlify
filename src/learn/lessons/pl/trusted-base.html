@@ -1,0 +1,43 @@
+<p class="goal">wymienić części Rattle, które nie są udowodnione.</p>
+
+<p>Dowód jest wart tylko tyle, ile mechanizm, który go sprawdza. Każdy taki system ma więc <strong>zaufaną bazę</strong>: te części, w których błąd mógłby przepuścić fałszywe twierdzenie.</p>
+
+<table>
+<tr><th>Część</th><th>Co robi</th><th>Udowodniona?</th></tr>
+<tr><td>Twoje kontrakty i specyfikacje</td><td>Mówią, co oznacza „poprawnie”</td><td>Nie. <strong>To twoje zadanie.</strong></td></tr>
+<tr><td>Frontend</td><td>Czyta twój kod źródłowy i zamienia go w prostszy kod zwany MIR</td><td>Nie. Jest zaufany i ma znane błędy.</td></tr>
+<tr><td>Generator dowodów oraz borrow checker, który sprawdza reguły dla <code>&amp;</code> i <code>&amp;mut</code></td><td>Tworzą dowody</td><td>Nie, ale nie muszą być. AnTT sprawdza to, co wyprodukują.</td></tr>
+<tr><td>AnTT</td><td>Sprawdza wszystkie dowody</td><td>Nie. Jest zaufane.</td></tr>
+<tr><td>Backend</td><td>Zamienia MIR na kod maszynowy</td><td>Jego kod źródłowy jest udowodniony. Jednak uruchamiany przez ciebie kompilator — plik <code>rattle</code> — zbudowano bez sprawdzania dowodów. Ten plik jest więc zaufany.</td></tr>
+<tr><td>Bazel oraz kod uruchamiający AnTT</td><td>Wykonują kolejne kroki i reagują na wynik</td><td>Nie. Są zaufane.</td></tr>
+<tr><td>Modele procesora i Linuksa</td><td>Określają, co robi każda instrukcja i każde żądanie</td><td>Nie. Są testowane.</td></tr>
+</table>
+
+<h2>Najważniejszy wiersz w tej tabeli</h2>
+
+<p>Dowody dotyczą <strong>MIR</strong>, a nie tekstu, który wpisujesz w edytorze. Jeśli frontend źle odczyta twój kod źródłowy, Rattle udowodni własności nieco innego programu. Autorzy otwarcie przyznają, że „po cichu błędnie kompiluje niektóre programy”.</p>
+
+<h2>Czy to odbiera temu sens?</h2>
+
+<p>Nie. Porównaj to ze zwykłą sytuacją, w której ufasz kompilatorowi, bibliotekom, procesorowi <em>oraz całemu własnemu kodowi</em>. Tutaj ciała twoich własnych funkcji znikają z tej listy, a zostają na niej tylko twoje kontrakty i specyfikacje. Resztę współdzielą wszyscy użytkownicy Rattle, więc błąd w tych elementach ma większą szansę zostać wykryty.</p>
+
+<p>Oznacza to jednak, że „zweryfikowany” nigdy nie znaczy „pewny na sto procent”. Dlatego:</p>
+
+<ul>
+<li><strong>Uruchamiaj swój program.</strong> Program, któremu od razu kończy się stos, spełnia każdy kontrakt.</li>
+<li><strong>I tak go testuj.</strong> Testy sprawdzają to, co dowody przyjmują jako założenie.</li>
+</ul>
+
+<quiz>
+<question>Borrow checker w Rattle ma błąd i generuje niepoprawny dowód. Co się stanie?</question>
+<wrong>Błędny program zostanie zaakceptowany i nikt tego nie zauważy.</wrong>
+<wrong>Program się zbuduje, ale wywali się podczas uruchomienia.</wrong>
+<right>AnTT odrzuci dowód i kompilacja zakończy się błędem.</right>
+<why>Częściom, które jedynie <em>wytwarzają</em> dowody, nie trzeba ufać, ponieważ ktoś inny sprawdza ich pracę.</why>
+
+<question>Chcesz wiedzieć, czy możesz polegać na zweryfikowanym programie. Co musisz przeczytać?</question>
+<right>Jego kontrakty i specyfikacje oraz to, co importują</right>
+<wrong>Wszystkie jego dowody, od pierwszego do ostatniego</wrong>
+<wrong>Nic, ponieważ kompilacja wszystko sprawdziła</wrong>
+<why>Dowody czyta mechanizm sprawdzający. Tylko człowiek może ocenić, czy kontrakt żąda właściwej rzeczy.</why>
+</quiz>

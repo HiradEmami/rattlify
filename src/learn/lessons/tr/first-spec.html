@@ -1,0 +1,75 @@
+<p class="goal"><code>specs/</code> içinde bir tanım oluştur ve onu bir sözleşmede kullan.</p>
+
+<p><code>max</code> fonksiyonuna dönelim. İşte onun belirtimi, bu kez daha önce atladığımız içe aktarma satırlarıyla birlikte:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>İçe aktarmalar</h2>
+
+<p>Bir <code>.antt</code> dosyası hiçbir şey olmadan başlar. <strong><code>ℕ</code> bile içe aktarılmalıdır.</strong> <code>from A use b, c</code> satırı <code>A</code> kütüphanesinden <code>b</code> ve <code>c</code> adlarını alır.</p>
+
+<p>Bir <code>.rt</code> dosyasındaki sözleşme farklıdır. <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> ve <code>cond</code> gibi en yaygın adları kendiliğinden alır. <code>item_at</code> gibi diğer adlar için <code>.rt</code> dosyasının en üstünde <code>ghost { from … use … };</code> satırı gerekir. Bunun bir örneğini <a href="#capstone-code">bitirme projesinde</a> göreceksin.</p>
+
+<p>Unutulan bir içe aktarma en sık karşılaşılan hatadır ve fazladan bir içe aktarma hiçbir zarar vermez. Bu yüzden birçok kişi büyük bir içe aktarma bloğu tutup her dosyaya yapıştırır. Depoda <a href="repo:skills/rattle/SKILL.md">böyle bir blok</a> var.</p>
+
+<p>İşleçler de adlarıyla içe aktarılır. Orada <code>◌</code> girdilerin geleceği yerleri gösterir, dolayısıyla artı işareti <code>◌+◌</code> şeklindedir.</p>
+
+<h2>cond ile seçim yapmak</h2>
+
+<p><code>cond test a b</code>, sınama doğruysa <code>a</code>, değilse <code>b</code> verir. AnTT’nin “if” ifadesidir. Sıraya dikkat et: <strong>sınama, doğruysa, değilse</strong>.</p>
+
+<h2>abbrev ve pub sözcükleri</h2>
+
+<ul>
+<li><code>pub</code> adı dosyanın dışında görünür kılar. O olmadan sözleşmen bu adı kullanamaz.</li>
+<li><code>abbrev</code> kanıtların tanımın içine bakmasına izin verir. O olmadan <code>larger</code> kapalı bir kutu olurdu: kanıtlar onun var olduğunu bilir ama başka hiçbir şey bilmezdi.</li>
+</ul>
+
+<p>Sözleşmelerin kullandığı belirtimler için <code>abbrev pub</code> ile başla.</p>
+
+<exercise>
+<h2>Alıştırma: Tersini yaz</h2>
+
+<p><code>smaller</code> belirtimini ve iki <code>u8</code> sayıdan küçük olanı döndüren <code>min</code> fonksiyonunun sözleşmesini ve gövdesini yaz.</p>
+
+<hint>
+<p><code>larger</code> tanımını kopyala ve <code>x</code>, <code>y</code>’den küçük olduğunda ikisinden hangisini istediğini düşün.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>Bunu <a href="#prove-min">6. bölümde</a> kanıtlayacaksın.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Fonksiyonun hakkındaki bir kanıt takıldı ve açık hedef hâlâ <code>specs.larger x y</code> diyor. Tanımın <code>pub larger : …</code> ile başlıyor. Olası düzeltme nedir?</question>
+<right>Kanıtların içini görebilmesi için <code>abbrev pub larger</code> yazmak.</right>
+<wrong><code>larger</code> adını kanıt dosyasının en üstünde adıyla içe aktarmak.</wrong>
+<wrong>Yalnızca bu sandığın kullanabilmesi için <code>pub</code> sözcüğünü kaldırmak.</wrong>
+<why>Düz bir tanım kapalıdır. <code>abbrev</code> ile araçlar <code>larger x y</code> ifadesini onun anlamıyla değiştirebilir.</why>
+</quiz>

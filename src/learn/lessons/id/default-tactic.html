@@ -1,0 +1,36 @@
+<p class="goal">mengatur taktik bawaan, agar target yang mudah tidak butuh teks bukti.</p>
+
+<p>Kamu tentu tidak mau menulis bukti seperti di pelajaran lalu untuk setiap fungsi. Satu baris di <code>proofs/Lib.antt</code> ini meminta sebuah taktik mencoba menyelesaikan setiap target yang belum kamu jawab:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Untuk banyak crate, <strong>itulah keseluruhan berkas buktinya.</strong> Taruh baris ini di setiap crate baru.</p>
+
+<h2>Ajari ia lebih banyak</h2>
+
+<p><code>auto</code> memahami bilangan bulat, panjang daftar, dan bit. Namun ia tidak tahu semua fakta. Saat ia membutuhkan fakta tambahan, hapus baris di atas, lalu tulis himpunan buatanmu sendiri sebagai gantinya:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Himpunan ini juga memuat <code>append-nil</code>, “daftar yang digabung dengan daftar kosong adalah daftar yang sama”, dan <code>append_assoc</code>, “ketika menggabungkan tiga daftar, tidak masalah dua daftar mana yang digabung lebih dulu”. Setiap nama dalam himpunan harus diimpor dulu, termasuk <code>auto</code>. Kamu bisa melihat berkas lengkapnya di <a href="#capstone-proof">proyek akhir</a>, tempat kamu akan membutuhkan tepat dua lema ini.</p>
+
+<p>Tersedia juga himpunan siap pakai yang lebih besar. Misalnya, <code>with_elements</code> membantu untuk posisi dalam daftar, dan <code>with_powers</code> untuk pergeseran bit seperti <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Yang tidak bisa dilakukannya</h2>
+
+<ul>
+<li>Ia tidak bisa <strong>menemukan</strong> gagasan baru. Perulangan membutuhkan satu fakta darimu, yang dibahas di <a href="#why-invariants">bagian 8</a>.</li>
+<li>Ia tidak melakukan <strong>induksi</strong>, yaitu argumen untuk daftar dengan panjang sembarang. Kamu menulis bukti kecil itu sendiri, seperti yang akan kamu lihat di <a href="#induction">bagian 8</a>. Fakta kecil terbukti yang membantu membuktikan fakta lain disebut <strong>lema</strong>.</li>
+</ul>
+
+<quiz>
+<question>Crate-mu sudah memakai taktik bawaan, dan satu target masih terbuka. Apa langkah pertama yang paling baik?</question>
+<wrong>Hapus taktik bawaan, lalu tulis semua bukti secara manual untuk melihat mana yang sulit.</wrong>
+<right>Baca target itu dan tanyakan apakah ia mengikuti dari fakta-fakta yang dicetak bersamanya.</right>
+<wrong>Beri taktik lebih banyak waktu, karena pada akhirnya ia akan berhasil.</wrong>
+<why>Target yang sudah tertutup tetap tertutup. Fokuslah pada satu target yang tersisa. Sering kali ada fakta yang kurang, atau kodenya memang mengandung bug.</why>
+</quiz>

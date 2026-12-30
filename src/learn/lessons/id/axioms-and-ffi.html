@@ -1,0 +1,36 @@
+<p class="goal">mengetahui apa saja yang diasumsikan oleh sebuah program terverifikasi.</p>
+
+<h2>Aksioma</h2>
+
+<p><strong>Aksioma</strong> adalah pernyataan yang dianggap benar tanpa bukti. Secara bawaan, Rattle tidak mengizinkan satu pun. Sebagian cabang matematika memerlukan satu atau dua aksioma yang sudah terkenal, lalu kamu mendaftarkannya di berkas Bazel:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>Yang pertama menyatakan bahwa setiap pernyataan pasti benar atau salah. Yang kedua adalah aksioma pilihan. Setiap pihak yang memakai crate-mu harus mendaftarkannya juga, sehingga aksioma tidak bisa menyusup diam-diam. Ketika sebuah program diverifikasi, semua aksiomanya dicetak.</p>
+
+<h2>Kode dari bahasa lain</h2>
+
+<p>Kamu bisa memanggil fungsi yang ditulis dalam bahasa C. Rattle tidak bisa melihat isinya, sehingga ia mengambil kontrak fungsi tersebut <strong>sebagai aksioma</strong>. Ia memercayai apa yang kamu tulis.</p>
+
+<aside class="warn">
+<p class="lead">Satu baris salah sudah cukup</p>
+<p>Jika kontrak satu saja fungsi asing ternyata salah, maka setiap janji di seluruh program menjadi batal, termasuk keamanan memori. Buat kontrak-kontrak itu sesedikit, sesingkat, dan sesederhana mungkin.</p>
+</aside>
+
+<p>Selain itu, dengan kode asing, bukti hanya menjangkau sampai MIR. Langkah-langkah dari sana hingga program jadi juga ikut dipercaya.</p>
+
+<h2>Tempat memeriksa</h2>
+
+<p>Setelah build selesai, berkas <code>NAME.verdict.axioms</code> mencantumkan seluruh aksioma dari sebuah program. Jika program tidak memiliki kode asing dan berkas Bazel-nya tidak mencantumkan aksioma apa pun, berkas tersebut tidak ada.</p>
+
+<p>Jika seseorang memberimu program “terverifikasi”, jangan langsung percaya pada daftar yang disertakannya. Bangun ulang programnya sendiri, lalu baca daftarnya.</p>
+
+<quiz>
+<question>Sebuah program terverifikasi memanggil pustaka C untuk membongkar gambar. Apa yang kamu ketahui tentang program itu?</question>
+<right>Program itu tidak memiliki bug memori, <em>jika</em> kontrak yang ditulis untuk pustaka C itu benar.</right>
+<wrong>Program itu tidak memiliki bug memori, karena seluruh program lolos build, termasuk pustakanya.</wrong>
+<wrong>Tidak ada sama sekali. Satu pemanggilan kode C membuat setiap bukti dalam program tidak berguna.</wrong>
+<why>Kode C-nya sendiri tidak pernah diperiksa. Kontraknya adalah asumsi yang menjadi tumpuan segala hal lainnya.</why>
+</quiz>

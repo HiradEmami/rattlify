@@ -1,0 +1,39 @@
+<p class="goal">einen funktionierenden Compiler in <code>build/rattle</code> zu haben.</p>
+
+<p>Hol dir zuerst das Repository:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Ja, zweimal <code>rattle</code>. Das Repository besteht aus drei Teilen: <code>rattle/</code> ist die Sprache, <code>antt/</code> ist der Beweisassistent und <code>x86-model/</code> beschreibt den Prozessor.</p>
+
+<aside class="note">
+<p class="lead">Keine Zeit für den Build?</p>
+<p>Der Compiler, der den Code dieses Kurses geprüft hat, steht zum Herunterladen bereit: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">Rattles Compiler für x86-64 Linux</a>. Das ist Anthropics unveränderter Quellcode, gebaut von Rattlify und nicht von Anthropic. Er gehört zu einem bestimmten Commit von Rattle, und auf seiner Seite stehen die Befehle, um diesen Commit zu holen und den Compiler in <code>build/rattle</code> abzulegen. Danach kannst du den Rest dieser Lektion überspringen.</p>
+</aside>
+
+<p>Führe nun diese beiden Zeilen in diesem inneren Ordner aus:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Lass ihn dann ein paar Stunden in Ruhe arbeiten. <strong>Er kann eine Stunde lang still bleiben und trotzdem in Ordnung sein.</strong> Er gibt außerdem einen Hinweis aus, dass manche Funktionen nicht kompiliert werden – das ist harmlos.</p>
+
+<p>Wenn er fertig ist, liegt der Compiler in <code>build/rattle</code>.</p>
+
+<h2>Wenn etwas schiefgeht</h2>
+
+<ul>
+<li><strong>Er bricht mit einem Speichermangel-Fehler ab.</strong> Der Build braucht 32 GB. Schließe andere Programme oder nutze einen größeren Rechner.</li>
+<li><strong>Er findet ein Werkzeug nicht.</strong> Prüfe, ob <code>gcc</code>, <code>bazel</code> und <code>rustup</code> im selben Terminal funktionieren.</li>
+<li><strong>Du hast den eigenen Code des Compilers geändert.</strong> Führe <code>./bootstrap.sh build/rattle</code> aus. Das startet vom bereits vorhandenen Compiler und dauert etwa 45 Minuten.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Du willst nur Beweise ausprobieren?</p>
+<p>AnTT funktioniert auch ohne den Rest. Es baut in etwa 15 Minuten mit <code>cargo build --release -p antt</code> im Ordner <code>antt</code> und braucht dafür etwa 9 GB Arbeitsspeicher. Die Abschnitte 5 und 8 enthalten Übungen, die nur AnTT benötigen.</p>
+</aside>

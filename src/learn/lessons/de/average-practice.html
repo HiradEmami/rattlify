@@ -1,0 +1,44 @@
+<p class="goal">eine Funktion reparieren, die sicher, aber falsch ist.</p>
+
+<p>Erinnerst du dich an <code>average</code> aus <a href="#prove-macro">dem letzten Abschnitt</a>? Es ist sicher, aber <code>average(1, 1)</code> ergibt 0.</p>
+
+<exercise>
+<h2>Übung: Gib ihr einen Vertrag, dann repariere den Rumpf</h2>
+
+<ol>
+<li>Schreibe ein <code>ensures</code>, das sagt, was der abgerundete Durchschnitt ist.</li>
+<li>Der natürliche Rumpf <code>(a + b) / 2</code> hat in reinem Rattle ein offenes Ziel. Welches?</li>
+<li>Schreibe einen Rumpf, der nur <code>u8</code> verwendet und niemals überläuft.</li>
+</ol>
+
+<hint>
+<p>Wenn du beide Zahlen zuerst halbierst, verlierst du für jede ungerade Zahl eine Hälfte. <code>a % 2</code> ist 1, wenn <code>a</code> ungerade ist. Wann ergeben zwei verlorene Hälften ein Ganzes?</p>
+</hint>
+
+<solution>
+<p>Der Vertrag nutzt Mathematik ohne Grenzen, daher ist die einfache Formel dort in Ordnung:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>In einem Rumpf lässt <code>(a + b) / 2</code> das Ziel offen, dass <code>a + b</code> nicht überläuft. Das stimmt nicht: 200 + 100 passt nicht in ein <code>u8</code>.</p>
+
+<p>Der Rumpf oben halbiert zuerst und addiert dann 1 zurück, wenn beide Zahlen ungerade waren. Sein größter Wert ist 127 + 127 + 1 = 255, er passt also immer. Und Rattle stimmt zu: Seine Standardtaktik beweist diesen Rumpf gegen den Vertrag, ganz ohne Beweis von Hand.</p>
+</solution>
+</exercise>
+
+<p>Schau, wie die Arbeit jetzt verteilt ist. Der Vertrag ist eine Formel, die jeder lesen kann. Der Rumpf ist ein Trick, über den man nachdenken muss. Und der Beweis verbindet beides miteinander, sodass kein Leser dem Trick einfach vertrauen muss.</p>
+
+<quiz>
+<question>Warum darf im Vertrag <code>(a + b) / 2</code> stehen, im Rumpf aber nicht?</question>
+<wrong>Verträge werden mit größeren Typen ausgeführt.</wrong>
+<right>Der Vertrag verwendet natürliche Zahlen, die keine Obergrenze haben.</right>
+<wrong>Verträge ignorieren Überläufe, daher darf es dort falsch sein.</wrong>
+<why>Im Vertrag ist <code>a + b</code> die echte Summe. Sie wird vom Programm niemals berechnet.</why>
+</quiz>

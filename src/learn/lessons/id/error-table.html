@@ -1,0 +1,34 @@
+<p class="goal">mencari gejala masalah dan menemukan penyebab yang paling umum.</p>
+
+<p>Simpan halaman ini untuk nanti. Repositori memiliki <a href="repo:skills/rattle/references/errors.md">daftar yang lebih panjang</a>.</p>
+
+<table>
+<tr><th>Yang kamu lihat</th><th>Penyebab umum</th><th>Yang harus dilakukan</th></tr>
+<tr><td>Target terbuka <code>result ≡ specs.f a</code> yang tampak jelas</td><td><code>f</code> tertutup bagi bukti</td><td>Tulis <code>abbrev pub f</code> di <code>specs/Lib.antt</code></td></tr>
+<tr><td>Nama tidak ditemukan, bahkan <code>ℕ</code> atau <code>≡</code></td><td>Belum diimpor</td><td>Tambahkan baris <code>from … use …</code></td></tr>
+<tr><td><code>a+b</code> tidak ditemukan</td><td>Kurang spasi</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> bukan sebuah bidang</td><td>Perulangan punya nama lain</td><td>Lihat target yang dicetak, atau beri perulangan label sendiri</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Angka bertanda dan tak bertanda tercampur</td><td>Gunakan <code>&lt;ℤ</code>, <code>+ℤ</code>, dan <code>pos 5</code> untuk angka bertanda</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td><code>Bool</code> dipakai sebagai pernyataan logika</td><td>Tulis <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>Nilainya bersifat linear</td><td><code>#[derive(Drop)]</code>, atau <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Kamu memakai <code>println!</code></td><td>Tambahkan tandanya. Jika itu <code>main</code>, pindahkan kontraknya ke fungsi yang dipanggilnya</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>Ada fakta yang kurang, atau bukan aritmetika sederhana</td><td>Baca nilai yang dicetaknya, atau coba <code>grind</code></td></tr>
+<tr><td>Target tentang daftar tetap terbuka setelah push</td><td><code>auto</code> hanya mengetahui panjang daftar</td><td>Tambahkan <code>append-nil</code> dan <code>append_assoc</code></td></tr>
+<tr><td>Build lolos padahal kodenya salah</td><td>Kontraknya terlalu lemah</td><td>Lihat <a href="#misleading">Kontrak yang menyesatkan</a></td></tr>
+</table>
+
+<h2>Beberapa kebiasaan Rust yang perlu ditinggalkan</h2>
+
+<ul>
+<li>Di dalam kontrak, tulis <code>max a b</code> dan bukan <code>max(a, b)</code>, serta <code>length xs.now</code> dan bukan <code>xs.len()</code>.</li>
+<li>Sebutkan tipe angka di perulangan: <code>let mut i = 0</code> bisa menjadi <code>i32</code> jika tidak ada yang menentukan sebaliknya.</li>
+<li>Di dalam <code>impl</code> milik sebuah trait, kamu tidak boleh menambahkan <code>requires</code> atau <code>ensures</code>. Letakkan pada trait-nya. Di dalam <code>impl</code> milik tipe itu sendiri, kamu boleh.</li>
+</ul>
+
+<quiz>
+<question>Sebuah bukti tentang fungsi spesifikasi macet. <code>f</code> dideklarasikan sebagai <code>pub f : ℕ → ℕ</code>. Apa yang kamu coba pertama kali?</question>
+<wrong>Menghapus <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Menulis ulang <code>f</code> di berkas bukti</wrong>
+<why>Tanpa <code>abbrev</code>, bukti di luar berkas itu tidak bisa melihat ke dalam definisi <code>f</code>.</why>
+</quiz>

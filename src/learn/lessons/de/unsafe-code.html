@@ -1,0 +1,39 @@
+<p class="goal">erkennen, wann du den leichten Teil von Rattle verlässt.</p>
+
+<p>Manchmal braucht Code einen <strong>rohen Zeiger</strong>, also eine nackte Speicheradresse. Der Compiler kann solchen Zeigern nicht folgen, deshalb markierst du den Code in Rust mit <code>unsafe</code> und versprichst, vorsichtig zu sein.</p>
+
+<p>In Rattle muss auch <code>unsafe</code>-Code als sicher <em>bewiesen</em> werden. Dieses kleine Programm schreibt über einen Zeiger und liest über einen anderen:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Der Beweis erfolgt <strong>von Hand</strong>, in einem Stil namens <em>Separationslogik</em>. Sein wichtigstes Zeichen ist <code>∗</code>, das bedeutet „und das sind getrennte Stücke Speicher“. Der Beweis geht den Code Schritt für Schritt durch und hält fest, welches Stück wem gehört. Für das kleine Programm oben braucht er bereits 14 Schritte.</p>
+
+<p>Das ist viel mehr Arbeit als alles bisher in diesem Kurs. Derzeit braucht auch mancher sichere Code einen Beweis von Hand, etwa das Warten auf einen Thread in einer Funktion, die enden muss.</p>
+
+<h2>Was du tun solltest</h2>
+
+<ul>
+<li>Vermeide rohe Zeiger, wenn du kannst. Positionen in einer Liste oder das Aufteilen eines Slices in zwei Hälften reichen oft aus.</li>
+<li>Wenn du sie brauchst, pack sie in ein kleines Crate mit einem klaren Vertrag und nutze es von überall sonst.</li>
+<li>Wenn du bereit bist, lies <a href="repo:rattle/docs/BY_HAND.md">A proof by hand</a>.</li>
+</ul>
+
+<quiz>
+<question>Was bedeutet <code>unsafe</code> in einem verifizierten Rattle-Programm?</question>
+<wrong>Der Build überspringt diesen Teil, sodass niemand ihn geprüft hat. Du solltest ihn sorgfältig testen.</wrong>
+<wrong>Dieser Teil kann abstürzen, und der Rest des Programms ist davor geschützt.</wrong>
+<right>Die üblichen Regeln des Compilers reichen hier nicht aus, daher braucht dieser Teil seinen eigenen Sicherheitsbeweis.</right>
+<why>In Rust vertraut dir der Compiler beim <code>unsafe</code>-Teil. In Rattle braucht auch dieser Teil einen Beweis. <code>unsafe</code> ändert also nur, wie die Sicherheit gezeigt wird.</why>
+</quiz>

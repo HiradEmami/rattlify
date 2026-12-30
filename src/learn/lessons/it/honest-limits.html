@@ -1,0 +1,40 @@
+<p class="goal">dire che cosa un programma verificato continua a non poterti promettere.</p>
+
+<p>Le dimostrazioni sono potenti, ed è facile aspettarsi troppo da loro. Fissa subito le giuste aspettative, e il resto del corso avrà molto più senso. La <a href="#trusted-base">sezione 13</a> entra più nel dettaglio.</p>
+
+<h2>Cosa ottieni</h2>
+
+<p>Se gli strumenti stessi sono corretti, allora ogni esecuzione di un programma verificato:</p>
+
+<ul>
+<li>non ha comportamenti indefiniti, cioè non legge né scrive mai memoria che non dovrebbe toccare, come fanno i programmi C con bug (ma potrebbe comunque dimenticare di liberare della memoria);</li>
+<li>fa ciò che dice il contratto di <code>main</code>;</li>
+<li>non va mai in panic, se il contratto lo stabilisce;</li>
+<li>termina, se il contratto lo stabilisce.</li>
+</ul>
+
+<h2>Cosa non ottieni</h2>
+
+<ul>
+<li><strong>Protezione da un contratto sbagliato.</strong> Se prometti la cosa sbagliata, Rattle dimostrerà felicemente la cosa sbagliata.</li>
+<li><strong>Protezione dall’esaurimento della memoria o dello stack.</strong> Un programma verificato può comunque fermarsi prima del previsto per questo motivo.</li>
+<li><strong>Nessuna promessa su velocità o uso della memoria,</strong> né sulla fuga di segreti attraverso i tempi di esecuzione.</li>
+<li><strong>Fiducia cieca in nulla.</strong> Alcuni strumenti sono considerati affidabili senza essere dimostrati. La parte che legge il tuo codice sorgente è una di queste, e i suoi autori dicono che compila silenziosamente in modo errato alcuni programmi.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Questa è un’anteprima di ricerca</p>
+<p>Il repository dice che non è mantenuto e non accetta contributi. Nessuno ne ha svolto un audit di sicurezza. Impara da esso e divertiti, ma non usarlo in produzione.</p>
+</aside>
+
+<h2>Vale la pena impararlo, allora?</h2>
+
+<p>Sì, se sei curioso di vedere dove potrebbe andare la programmazione. Le idee qui sono più antiche e più grandi di Rattle: contratti, invarianti, misure e dimostrazione per induzione. Le ritroverai in strumenti come Lean, Dafny e Verus. E scrivere una promessa precisa ti rende migliore anche nella programmazione ordinaria.</p>
+
+<quiz>
+<question>La tua funzione di ordinamento verificata ha il contratto “il risultato è ordinato”. Un collega la modifica perché restituisca ogni volta una lista vuota. Continuerà a essere verificata?</question>
+<wrong>No. Rattle si accorge che mancano gli elementi.</wrong>
+<wrong>No. Restituire una lista vuota è un comportamento indefinito.</wrong>
+<right>Sì. Una lista vuota è ordinata.</right>
+<why>La dimostrazione mostra che il codice rispetta il contratto, e una lista vuota rispetta davvero questo contratto. Il contratto ha dimenticato di dire che gli elementi devono restare gli stessi. Scegliere buoni contratti è compito tuo, e ti ci eserciterai in <a href="#weak-contracts">Contratti deboli</a>.</why>
+</quiz>

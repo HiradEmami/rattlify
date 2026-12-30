@@ -1,0 +1,95 @@
+<p class="goal">mindestens 12 von 15 Fragen ohne Nachschlagen beantworten.</p>
+
+<p>Lass dir Zeit. Prüfe jede Antwort direkt im Anschluss. Dein Ergebnis steht am Ende.</p>
+
+<quiz final>
+<question>Was sagt dir ein Beweis in Rattle, das ein Test nicht sagen kann?</question>
+<wrong>Dass das Programm schnell ist</wrong>
+<wrong>Dass der Vertrag der richtige ist</wrong>
+<right>Dass ein Versprechen für jede Eingabe gilt</right>
+<why>Ein Test deckt die Eingaben ab, die du ausprobiert hast. Weder ein Beweis noch ein Test kann dir sagen, ob du das Richtige verlangt hast.</why>
+
+<question>Was passiert im fertigen Programm mit <code>requires { n &lt; 100 }</code>?</question>
+<wrong>Es wird zu einem <code>if</code>, das das Programm anhält, wenn <code>n</code> zu groß ist.</wrong>
+<right>Nichts. Es wurde bei jedem Aufruf schon beim Bauen bewiesen.</right>
+<wrong>Es wird zu einer Warnung in einer Protokolldatei, und das Programm läuft weiter.</wrong>
+<why>Verträge existieren zur Laufzeit nicht.</why>
+
+<question>In einem Vertrag ist <code>items</code> ein <code>&amp;mut Vec&lt;u32&gt;</code>. Wie schreibst du seine Länge nach dem Aufruf?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> steht für vorher und <code>new</code> für nachher bei einem <code>&amp;mut</code>. <code>now</code> ist für ein einfaches <code>&amp;</code>.</why>
+
+<question>Was ist in einem Vertrag <code>4 - 9</code> für natürliche Zahlen?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>Ein Fehler</wrong>
+<why>Die Subtraktion stoppt bei 0. Das ist eine klassische Falle.</why>
+
+<question>Welche Markierung brauchst du, um sicher zu sein, dass eine Funktion zurückkehrt?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Nur <code>#[total]</code> sagt, dass sie endet. <code>#[never_panics]</code> erlaubt weiterhin eine Endlosschleife.</why>
+
+<question>Wie schreibst du <code>f(a + 1, b)</code> in AnTT?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>Eingaben folgen der Funktion durch Leerzeichen getrennt, und Operatoren brauchen Leerzeichen um sich herum.</why>
+
+<question>Du hast <code>pub larger : …</code> in deinen Spezifikationen geschrieben, und Beweise können nicht hineinschauen. Was fehlt?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> macht eine Definition daraus, die Beweise überall öffnen können.</why>
+
+<question>Was steckt in <code>known</code>?</question>
+<right>Die Fakten, die an dieser Stelle im Code gelten</right>
+<wrong>Alle Lemmas, die die Bibliothek bewiesen hat</wrong>
+<wrong>Deine eigenen Invarianten und sonst nichts</wrong>
+<why>Darin stehen die <code>requires</code>, die genommenen Verzweigungen und die Versprechen der aufgerufenen Funktionen.</why>
+
+<question>Eine Schleife multipliziert <code>result</code> mit <code>base</code> und zählt <code>n</code> bis 0 herunter. Was ist eine gute Invariante, wenn das Ziel <code>base</code> hoch <code>start</code> ist?</question>
+<wrong><code>result</code> ist in jedem Durchlauf der Schleife gleich <code>base</code> hoch <code>start</code></wrong>
+<wrong><code>n</code> wird in jedem Durchlauf kleiner, und <code>result</code> wird größer oder bleibt gleich</wrong>
+<right><code>result</code> mal <code>base</code> hoch <code>n</code> ist gleich <code>base</code> hoch <code>start</code></right>
+<why>Das, was wir schon haben, zusammen mit dem, was noch zu tun ist, ergibt die endgültige Antwort. Wieder genau wie beim Münzglas.</why>
+
+<question>Was ist ein Maß?</question>
+<right>Eine natürliche Zahl, die in jedem Durchlauf einer Schleife kleiner wird</right>
+<wrong>Die längste Zeit, die eine Schleife brauchen darf</wrong>
+<wrong>Die Anzahl der Ziele, die eine Schleife zum Beweis hinzufügt</wrong>
+<why>Es zeigt, dass die Schleife enden muss.</why>
+
+<question>Ein eigenes Struct von dir verlässt in reinem Rattle seinen Geltungsbereich, und der Build schlägt fehl. Was ist die übliche Lösung?</question>
+<wrong><code>#[total]</code> hinzufügen</wrong>
+<wrong><code>unsafe</code> hinzufügen</wrong>
+<right><code>#[derive(Drop)]</code> hinzufügen</right>
+<why>Deine eigenen Typen sind standardmäßig linear, sodass sie nicht einfach verloren gehen dürfen.</why>
+
+<question>Wer muss die Invariante eines Typs beweisen?</question>
+<wrong>Code, der einen Wert liest oder ausgibt</wrong>
+<right>Code, der einen Wert erzeugt oder ändert</right>
+<wrong>Code, der einen Wert von einem Aufrufer erhält</wrong>
+<why>Deshalb können sich Lesende darauf verlassen.</why>
+
+<question>Was tut reines Rattle zur Laufzeit bei <code>a[i]</code> mit einem ungültigen <code>i</code>?</question>
+<wrong>Es gerät in Panik und nennt dir die Zeile, in der es passiert ist.</wrong>
+<wrong>Es gibt 0 oder einen leeren Wert des passenden Typs zurück.</wrong>
+<right>Es prüft überhaupt nicht, weil ein Beweis gezeigt hat, dass das nicht passieren kann.</right>
+<why>Genau deshalb sind unbewiesene Builds gefährlich.</why>
+
+<question>Was davon ist <em>nicht</em> bewiesen, sondern gehört zur Vertrauensbasis?</question>
+<wrong>Der Rumpf jeder Funktion, die du schreibst</wrong>
+<right>Das Frontend, das deinen Quellcode liest</right>
+<wrong>Das, was der Borrow-Checker über deinen Code sagt</wrong>
+<why>Das Frontend gehört zur Vertrauensbasis und hat bekannte Fehler. Die Ergebnisse des Borrow-Checkers werden von AnTT geprüft.</why>
+
+<question>Dein Crate besteht den Build. Was ist der beste letzte Schritt?</question>
+<right>Mach den Code absichtlich kaputt und prüfe, ob der Build fehlschlägt.</right>
+<wrong>Lösche die Beweise, weil das Programm sie nicht mehr braucht.</wrong>
+<wrong>Füge die schwierigen Ziele als Axiome hinzu, damit der Build schneller wird.</wrong>
+<why>Wenn kaputter Code trotzdem durchgeht, sagt der Vertrag nicht genug aus.</why>
+</quiz>

@@ -1,0 +1,47 @@
+<p class="goal">usare <code>?</code> per vedere cosa manca in una dimostrazione a metà.</p>
+
+<p>Le dimostrazioni non si scrivono tutte d’un fiato. Ne scrivi una parte, chiedi che cosa manca e vai avanti.</p>
+
+<p>Metti un <code>?</code> ovunque non sai cosa scrivere. Si chiama <strong>buco</strong>. La compilazione ti dice che cosa vuole lì. Puoi dargli un nome, per esempio <code>?rest</code>.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Questo dice: “Usa il fatto <code>p</code> per sostituire <code>a</code> con <code>b</code>. Poi non lo so.” Il controllo ora stampa ciò che resta da mostrare al posto di <code>?rest</code>.</p>
+
+<h2>Che aspetto ha un obiettivo aperto</h2>
+
+<p>Questo è un obiettivo preso da un programma reale del repository, abbreviato dai suoi autori. Il programma è un piccolo compilatore. L’obiettivo appartiene alla sua funzione <code>interpret</code>, che calcola quanto vale una formula:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Leggilo così: “Ancora da dimostrare: il risultato è uguale a ciò che <code>twin.interpret</code> restituisce per <code>expr</code>.” L’enunciato sta tra <code>⟦</code> e <code>⟧</code>. <code>twin.interpret</code> è la stessa funzione, scritta una seconda volta in AnTT. Gli autori avevano bisogno di quel gemello perché un contratto non può chiamare funzioni Rattle.</p>
+
+<p>Sopra quella riga, l’uscita elenca i fatti in ordine, uno per ciascun passo della funzione: gli ingressi, poi ciò che ogni chiamata ha restituito e promesso. Un obiettivo può usare tutti i fatti stampati sopra di esso.</p>
+
+<h2>Il ciclo di lavoro</h2>
+
+<ol>
+<li>Esegui <code>bazel run //PACKAGE:NAME.dev</code>.</li>
+<li>Trova il primo obiettivo aperto. Leggi che cosa vuole.</li>
+<li>Leggi i fatti sopra di esso. L’obiettivo segue da quelli, se ragioni su carta?</li>
+<li><strong>Sì:</strong> aiuta la tattica con un lemma, oppure rispondi tu a quell’obiettivo.</li>
+<li><strong>No:</strong> manca qualcosa. Aggiungi un fatto a un contratto o a un invariante di ciclo, oppure correggi il bug che hai appena trovato.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Copia i nomi, non indovinarli</p>
+<p>I fatti hanno nomi come <code>known.loop-i.invariant</code>. Il compilatore li ricava dal tuo codice. Copiali dal suo output. Se scrivi apposta un nome sbagliato, per esempio <code>known.zzz</code>, l’errore elenca tutti quelli giusti.</p>
+</aside>
+
+<quiz>
+<question>Leggi un obiettivo aperto, e non segue dai fatti stampati, nemmeno su carta. Cosa fai ora?</question>
+<wrong>Provi una tattica dopo l’altra finché una non chiude l’obiettivo.</wrong>
+<right>Trovi il fatto mancante e lo aggiungi a un contratto o a un invariante, oppure correggi il codice.</right>
+<wrong>Aggiungi l’obiettivo come assioma e scrivi un commento che spiega perché è vero.</wrong>
+<why>Nessuna tattica può dimostrare qualcosa che non consegue. Questo passo su carta fa risparmiare più tempo di qualsiasi altro.</why>
+</quiz>

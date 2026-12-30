@@ -1,0 +1,58 @@
+<p class="goal">die richtige Markierung dafür wählen, wie eine Funktion enden darf.</p>
+
+<p><code>ensures</code> spricht über eine Funktion, die zurückkehrt. Aber kehrt sie auch zurück? Dafür gibt es die Markierungen über einer Funktion.</p>
+
+<table>
+<tr><th>Du schreibst</th><th>Die Funktion…</th></tr>
+<tr><td>nichts</td><td>darf in Panik geraten und darf ewig laufen. Sie ist trotzdem speichersicher.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>gerät nicht in Panik. Sie darf ewig laufen.</td></tr>
+<tr><td><code>#[total]</code></td><td>gerät nicht in Panik, und sie endet.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>darf Text ausgeben, Dateien lesen oder das Programm beenden.</td></tr>
+</table>
+
+<p><code>#[total]</code> zusammen mit einem guten <code>ensures</code> ist das stärkste Versprechen: <em>Die Funktion kehrt zurück, mit der richtigen Antwort.</em></p>
+
+<h2>Für das ganze Crate festlegen</h2>
+
+<p>Setze <code>#![total]</code> an den Anfang der Hauptcodedatei des Crates, also <code>src/main.rt</code> bei einem Programm und <code>src/lib.rt</code> bei einer Bibliothek. Achte auf das zusätzliche <code>!</code>. Nun muss jede Funktion total sein. Mit <code>#[partial]</code> über einer einzelnen Funktion kannst du diese eine davon ausnehmen.</p>
+
+<h2>Warum darf eine totale Funktion nichts ausgeben?</h2>
+
+<p>Ausgeben bittet das Betriebssystem um eine Aktion, und das System könnte das Programm warten lassen – vielleicht für immer. Daher kann Rattle nicht versprechen, dass es endet. Totaler Code macht keine Ein- oder Ausgabe.</p>
+
+<p>Und <code>println!</code> braucht <code>#[unconfined]</code>. Ein <code>main</code> mit dieser Markierung darf alles tun und kann daher auch nichts versprechen. Die übliche Lösung ist, das Programm in zwei Teile zu trennen:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>Der wichtige Teil hat einen Vertrag. Der Teil, der ausgibt, ist dünn und einfach genug, um ihn mit bloßem Auge zu prüfen.</p>
+
+<aside class="note">
+<p class="lead">Wenn der Stack voll läuft</p>
+<p>Selbst eine totale Funktion kann anhalten, weil der Stack oder der Speicher voll ist. (<strong>Der Stack</strong> ist der Teil des Speichers für die noch laufenden Funktionsaufrufe. Zu viele verschachtelte Aufrufe füllen ihn.) Kein Vertrag kann einen vollen Stack ausschließen.</p>
+</aside>
+
+<quiz>
+<question>Eine Funktion hat <code>#[never_panics]</code> und ein starkes <code>ensures</code>, aber ihre Schleife endet nie. Kann sie bestehen?</question>
+<wrong>Nein. <code>ensures</code> bedeutet, dass sie zurückkehrt.</wrong>
+<wrong>Nein. Endlosschleifen werden immer abgelehnt.</wrong>
+<right>Ja. Nichts hat versprochen, dass sie endet.</right>
+<why><code>ensures</code> zählt nur, wenn die Funktion zurückkehrt. Nutze <code>#[total]</code>, wenn du den Beweis willst, dass sie das tut.</why>
+
+<question>Warum kann eine <code>#[total]</code>-Funktion keine Datei lesen?</question>
+<wrong>Die Datei könnte fehlerhafte oder beschädigte Daten enthalten.</wrong>
+<right>Das Betriebssystem antwortet möglicherweise nie.</right>
+<wrong>Rattle hat keine Bibliothek zum Lesen von Dateien.</wrong>
+<why>Ein Systemaufruf kann ewig warten, daher kann niemand beweisen, dass die Funktion endet.</why>
+</quiz>

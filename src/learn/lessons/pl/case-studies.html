@@ -1,0 +1,46 @@
+<p class="goal">zobaczyć, jak te same idee skalują się do dużego oprogramowania.</p>
+
+<p>W repozytorium znajduje się kilka dużych zweryfikowanych programów. Dwa z nich pokazują, jak daleko sięgają te idee. Wiesz już wystarczająco dużo, by przeczytać ich główne obietnice.</p>
+
+<h2>Zweryfikowany kompilator</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> zamienia proste wyrażenia na programy dla Linuksa. Podajesz mu <code>1 2 add 7 mul neg</code>, a on tworzy program wypisujący <code>-21</code>. Cała jego obietnica brzmi tak:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>„Plik, który powstaje, po uruchomieniu na Linuksie wypisuje to, co według interpretera jest wartością wyrażenia.” Interpreter to kilka oczywistych wierszy. Jest napisany dwukrotnie: raz w Rattle, a raz w AnTT jako jego <strong>bliźniak (twin)</strong>, ponieważ kontrakt nie może wywoływać funkcji Rattle. Dowód pokazuje, że oba się ze sobą zgadzają. Kompilator wytwarza surowy kod maszynowy, a ten kontrakt wiąże go z bliźniakiem.</p>
+
+<h2>Zweryfikowane zlib</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> kompresuje i rozpakowuje dane, tak jak w plikach <code>.zip</code> i <code>.png</code>. Spójrz na ten kontrakt:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>„Skompresuj coś i rozpakuj, a dostaniesz z powrotem dokładnie to, co było na wejściu.” Dla <em>każdego</em> wejścia.</p>
+
+<p>Istnieją trzy jego wersje: bezpośrednia, szybsza oraz taka z ręcznie pisanym kodem maszynowym. Wszystkie trzy spełniają tę samą 500-wierszową specyfikację. Autorzy zmierzyli prędkość rozpakowywania na około 1,5 razy wyższą niż w libdeflate — bardzo szybkiej zwykłej bibliotece — i określają ten wynik jako wstępny.</p>
+
+<h2>Czego się z nich nauczyć</h2>
+
+<ul>
+<li><strong>Najpierw napisz wolną, oczywistą wersję.</strong> Użyj jej jako specyfikacji albo do znalezienia lematów.</li>
+<li><strong>Kontrakt nie zmienia się, gdy kod przyspiesza.</strong> Możesz więc stosować dowolnie sprytne optymalizacje, a dowód powie ci, jeśli posuniesz się za daleko.</li>
+<li><strong>Podziel pracę na małe funkcje,</strong> każdą z własnym kontraktem. Żaden dowód nie powinien musieć ogarniać wszystkiego naraz.</li>
+</ul>
+
+<quiz>
+<question>Poszczególne wersje zlib działają wewnątrz na różne sposoby. Co jest wspólne dla wszystkich trzech?</question>
+<wrong>Ich dowody</wrong>
+<right>Ich kontrakt</right>
+<wrong>Ich szybkość</wrong>
+<why>Ktoś, kto korzysta z biblioteki, czyta jeden kontrakt. Potem może przełączyć się na inną wersję, a obietnica pozostaje taka sama. (Wersja z kodem maszynowym wymaga ponadto procesora z AVX-512.)</why>
+</quiz>

@@ -1,0 +1,82 @@
+<p class="goal">Bir listenin üzerinde yürüyen bir belirtim yaz.</p>
+
+<p>En ilginç belirtimlerin çoğu listeler hakkındadır. AnTT’de bir liste iki şeyden biridir:</p>
+
+<ul>
+<li><code>[]</code>, yani boş liste veya</li>
+<li><code>x ∷ rest</code>, yani ilk öğe <code>x</code> ve ardından listenin geri kalanı.</li>
+</ul>
+
+<p>Bu yüzden listeler üzerinde çalışan bir fonksiyonun ilk satırının altında her durum için bir tane olmak üzere iki satır daha bulunur. Bu belirtim bir sınırın üstünde kaç sayı olduğunu sayar:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Boş bir listede böyle 0 sayı vardır. <code>_</code> “bu girdi umurumda değil” demektir.</li>
+<li>Aksi hâlde ilk öğe sınırın üstündeyse 1, değilse 0 say ve geri kalanın sayısını buna ekle.</li>
+<li>AnTT önce bir fonksiyona girdilerini verir, <code>+</code> işlemini ancak bundan sonra yapar. Yani son satır <code>(cond (ltb limit x) 1 0) + (above limit rest)</code> demektir. Aynısı <code>++</code> için de geçerlidir.</li>
+</ul>
+
+<p>Fonksiyon kendini daha kısa bir liste üzerinde çağırır. Buna <strong>özyineleme</strong> denir. Her çağrıda bir öğe azaldığı için durur.</p>
+
+<h2>Elle takip et</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> şu şekilde açılır:</p>
+
+<table>
+<tr><th>Adım</th><th>Değer</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Hepsi birlikte</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Liste oluşturan bir örnek</h2>
+
+<p>Bu belirtim bir sınırın altındaki sayıları tutar. <code>++</code> iki listeyi birleştirir.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Bunu aklında tut. <a href="#capstone-brief">Bitirme projesinde</a> geri dönecek.</p>
+
+<exercise>
+<h2>Alıştırma: Bir belirtim yaz: bir listenin toplamı</h2>
+
+<p>Bir listedeki tüm sayıları toplayan <code>sum</code> belirtimini yaz.</p>
+
+<hint>
+<p>Boş bir listenin toplamı nedir? Ve <code>rest</code> listesinin toplamını biliyorsan <code>x ∷ rest</code> listesinin toplamını nasıl bulursun?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Bunu yalnızca AnTT kurulu bir bilgisayarda denetleyebilirsin. <a href="#induction">Tümevarımla yardımcı teoremler</a> dersinin sonundaki not bunu nasıl yapacağını gösterir.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Basit olan hızlı olandan iyidir</p>
+<p>Bir belirtim asla çalışmaz, dolayısıyla hızlı olması gerekmez. Onu yapabileceğin en açık biçimde yaz. Belirtim de kod kadar kurnaz olursa bir okuyucu onu denetleyemez; o zaman bütün bunların anlamı ne kalır?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> nedir?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7, 5’in altında değildir, bu yüzden hiçbir şey eklemez. 2 ve 4 kendi sıralarıyla tutulur.</why>
+</quiz>

@@ -1,0 +1,95 @@
+<p class="goal">menjawab setidaknya 12 dari 15 pertanyaan tanpa melihat kembali.</p>
+
+<p>Jangan terburu-buru. Periksa setiap jawaban satu per satu. Skormu akan muncul di akhir.</p>
+
+<quiz final>
+<question>Apa yang diberikan bukti di Rattle yang tidak bisa diberikan oleh uji coba?</question>
+<wrong>Bahwa program berjalan cepat</wrong>
+<wrong>Bahwa kontraknya sudah tepat</wrong>
+<right>Bahwa sebuah janji berlaku untuk setiap masukan</right>
+<why>Uji coba hanya mencakup masukan yang kamu coba. Baik bukti maupun uji coba tidak bisa memastikan apakah kamu meminta hal yang tepat.</why>
+
+<question>Apa yang terjadi pada <code>requires { n &lt; 100 }</code> di dalam program jadi?</question>
+<wrong>Klausa itu menjadi <code>if</code> yang menghentikan program jika <code>n</code> terlalu besar.</wrong>
+<right>Tidak ada. Klausa itu sudah dibuktikan di setiap pemanggilan saat build.</right>
+<wrong>Klausa itu menjadi peringatan di berkas log, lalu program terus berjalan.</wrong>
+<why>Kontrak tidak ada saat program dijalankan.</why>
+
+<question>Di dalam kontrak, <code>items</code> bertipe <code>&amp;mut Vec&lt;u32&gt;</code>. Bagaimana cara menulis panjangnya setelah pemanggilan?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> berarti sebelum dan <code>new</code> berarti sesudah untuk <code>&amp;mut</code>. <code>now</code> digunakan untuk <code>&amp;</code> biasa.</why>
+
+<question>Di dalam kontrak, berapa hasil <code>4 - 9</code> untuk bilangan asli?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>Galat</wrong>
+<why>Pengurangan bilangan asli berhenti di 0. Ini adalah jebakan klasik.</why>
+
+<question>Tanda mana yang kamu butuhkan agar yakin bahwa sebuah fungsi pasti kembali?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Hanya <code>#[total]</code> yang menyatakan bahwa fungsi selesai. <code>#[never_panics]</code> masih mengizinkan perulangan tanpa akhir.</why>
+
+<question>Bagaimana cara menulis <code>f(a + 1, b)</code> di AnTT?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>Masukan mengikuti fungsi dengan pemisah spasi, dan operator membutuhkan spasi di kedua sisinya.</why>
+
+<question>Kamu menulis <code>pub larger : …</code> di spesifikasimu, dan bukti tidak bisa melihat ke dalamnya. Apa yang kurang?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> membuat definisi yang bisa dibuka oleh bukti di mana saja.</why>
+
+<question>Apa isi dari <code>known</code>?</question>
+<right>Fakta-fakta yang berlaku pada titik tersebut di dalam kode</right>
+<wrong>Semua lema yang telah dibuktikan oleh pustaka</wrong>
+<wrong>Invarian milikmu sendiri, dan tidak ada yang lain</wrong>
+<why>Di dalamnya ada <code>requires</code>, cabang yang diambil, dan janji dari fungsi-fungsi yang dipanggil.</why>
+
+<question>Sebuah perulangan mengalikan <code>result</code> dengan <code>base</code> dan menghitung mundur <code>n</code> sampai 0. Mana invarian yang baik, jika targetnya adalah <code>base</code> pangkat <code>start</code>?</question>
+<wrong><code>result</code> sama dengan <code>base</code> pangkat <code>start</code> pada setiap putaran perulangan</wrong>
+<wrong><code>n</code> mengecil pada setiap putaran, dan <code>result</code> membesar atau tetap sama</wrong>
+<right><code>result</code> dikali <code>base</code> pangkat <code>n</code> sama dengan <code>base</code> pangkat <code>start</code></right>
+<why>Apa yang sudah kita punya, digabungkan dengan yang masih harus dikerjakan, adalah jawaban akhirnya. Ini kembali ke contoh toples koin.</why>
+
+<question>Apa itu ukuran?</question>
+<right>Bilangan asli yang mengecil pada setiap putaran perulangan</right>
+<wrong>Waktu terlama yang boleh dibutuhkan perulangan untuk selesai</wrong>
+<wrong>Jumlah target yang ditambahkan perulangan ke dalam bukti</wrong>
+<why>Ukuran menunjukkan bahwa perulangan pasti berakhir.</why>
+
+<question>Sebuah struct buatanmu keluar dari lingkup di Rattle murni, lalu build gagal. Apa perbaikan yang paling umum?</question>
+<wrong>Tambahkan <code>#[total]</code></wrong>
+<wrong>Tambahkan <code>unsafe</code></wrong>
+<right>Tambahkan <code>#[derive(Drop)]</code></right>
+<why>Tipemu sendiri bersifat linear secara bawaan, sehingga tidak boleh hilang begitu saja.</why>
+
+<question>Siapa yang harus membuktikan invarian sebuah tipe?</question>
+<wrong>Kode yang membaca atau mencetak sebuah nilai</wrong>
+<right>Kode yang membuat atau mengubah sebuah nilai</right>
+<wrong>Kode yang menerima sebuah nilai dari pemanggil</wrong>
+<why>Itulah mengapa para pembaca bisa mengandalkannya.</why>
+
+<question>Apa yang dilakukan Rattle murni terhadap <code>a[i]</code> dengan <code>i</code> yang salah saat program berjalan?</question>
+<wrong>Ia mengalami panic, dan memberi tahu baris tempat itu terjadi.</wrong>
+<wrong>Ia mengembalikan 0, atau nilai kosong dengan tipe yang sesuai.</wrong>
+<right>Tidak ada pemeriksaan, karena bukti telah menunjukkan bahwa hal itu tidak mungkin terjadi.</right>
+<why>Itulah juga mengapa build tanpa bukti sangat berbahaya.</why>
+
+<question>Mana di antara bagian berikut yang <em>tidak</em> dibuktikan, melainkan dipercaya?</question>
+<wrong>Isi setiap fungsi yang kamu tulis</wrong>
+<right>Front end, yang membaca kode sumbermu</right>
+<wrong>Apa yang dinyatakan borrow checker tentang kodemu</wrong>
+<why>Front end dipercaya, dan diketahui memiliki bug. Hasil kerja borrow checker diperiksa oleh AnTT.</why>
+
+<question>Crate milikmu lolos build. Apa langkah terakhir terbaik?</question>
+<right>Rusak kodenya dengan sengaja, lalu pastikan build-nya gagal.</right>
+<wrong>Hapus bukti-buktinya, karena program tidak membutuhkannya lagi.</wrong>
+<wrong>Tambahkan target-target yang sulit sebagai aksioma agar build lebih cepat.</wrong>
+<why>Jika kode yang rusak tetap lolos, kontraknya belum menyatakan cukup banyak.</why>
+</quiz>

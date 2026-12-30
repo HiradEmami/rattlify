@@ -1,0 +1,34 @@
+<p class="goal">cercare un sintomo e trovare la causa più comune.</p>
+
+<p>Tieni questa pagina per dopo. Il repository ha <a href="repo:skills/rattle/references/errors.md">una lista più lunga</a>.</p>
+
+<table>
+<tr><th>Cosa vedi</th><th>La causa più comune</th><th>Cosa fare</th></tr>
+<tr><td>Un obiettivo aperto <code>result ≡ specs.f a</code> che sembra ovvio</td><td><code>f</code> è chiusa alle dimostrazioni</td><td>Scrivi <code>abbrev pub f</code> in <code>specs/Lib.antt</code></td></tr>
+<tr><td>Un nome non trovato, perfino <code>ℕ</code> o <code>≡</code></td><td>Non è importato</td><td>Aggiungi una riga <code>from … use …</code></td></tr>
+<tr><td><code>a+b</code> non viene trovato</td><td>Spazi mancanti</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> non è un campo</td><td>Il ciclo ha un altro nome</td><td>Guarda gli obiettivi stampati, oppure dai un’etichetta al ciclo</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Numeri con segno e senza segno sono mescolati</td><td>Usa <code>&lt;ℤ</code>, <code>+ℤ</code> e <code>pos 5</code> per quelli con segno</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>Un <code>Bool</code> è usato come enunciato</td><td>Scrivi <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>Il valore è lineare</td><td><code>#[derive(Drop)]</code>, oppure <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Hai usato <code>println!</code></td><td>Aggiungi il marcatore. Se è <code>main</code>, sposta il suo contratto in una funzione che chiama</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>Manca un fatto, oppure non è semplice aritmetica</td><td>Leggi i valori che stampa, oppure prova <code>grind</code></td></tr>
+<tr><td>Gli obiettivi sulle liste restano aperti dopo un inserimento in fondo</td><td><code>auto</code> conosce solo le lunghezze</td><td>Aggiungi <code>append-nil</code> e <code>append_assoc</code></td></tr>
+<tr><td>Una compilazione che riesce con codice sbagliato</td><td>Il contratto è troppo debole</td><td>Vedi <a href="#misleading">Contratti fuorvianti</a></td></tr>
+</table>
+
+<h2>Qualche abitudine di Rust da abbandonare</h2>
+
+<ul>
+<li>In un contratto, scrivi <code>max a b</code> e non <code>max(a, b)</code>, e <code>length xs.now</code> e non <code>xs.len()</code>.</li>
+<li>Indica i tipi dei numeri nei cicli: <code>let mut i = 0</code> può diventare un <code>i32</code> se nulla dice il contrario.</li>
+<li>In un <code>impl</code> di un trait, non puoi aggiungere <code>requires</code> o <code>ensures</code>. Mettili sul trait. Nell’<code>impl</code> proprio di un tipo, invece, puoi.</li>
+</ul>
+
+<quiz>
+<question>Una dimostrazione su una funzione di specifica è bloccata. <code>f</code> è dichiarata come <code>pub f : ℕ → ℕ</code>. Cosa provi per prima cosa?</question>
+<wrong>Togliere <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Riscrivere <code>f</code> nel file delle dimostrazioni</wrong>
+<why>Senza <code>abbrev</code>, le dimostrazioni fuori dal file non possono guardare dentro <code>f</code>.</why>
+</quiz>

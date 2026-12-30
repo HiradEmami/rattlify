@@ -1,0 +1,52 @@
+<p class="goal"><code>&amp;mut self</code> alan bir metot için sözleşme yaz.</p>
+
+<p>Gerçek türlerin çoğunda türü değiştiren metotlar vardır. Bunların sözleşmeleri belirli bir örüntüyü izler ve en iyi örneğini daha önce gördün:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>Bu da deponun testlerindeki bir yığından diğer yönüdür (bu tür bir yığın, yalnızca sonundan öğe ekleyip çıkardığın bir listedir). <code>pop</code> son öğeyi çıkarır:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Son satırı iki kez oku. Yeni listenin nasıl hesaplanacağını söylemez. <strong>Eski</strong> listenin, sonuna sonuç eklenmiş yeni liste olduğunu söyler. Bu tek eşitlik sana hem yeni listeyi hem de sonucu verir.</p>
+
+<h2>Eşitlikleri ters çevirebilirsin</h2>
+
+<p>Bir sözleşme yemek tarifi değil, bir ifadedir. Okuması en kolay olan biçimi seç. Sonucun ne <em>olduğunu</em> söylemek zorsa, sonuç ile girdinin birbirine nasıl <em>uyduğunu</em> söyle.</p>
+
+<p>Bölme işlemi de böyledir. Nasıl bölüneceğini anlatmak yerine şöyle diyebilirsin: bölüm çarpı bölen artı kalan, başlangıçtaki sayıdır ve kalan bölenden küçüktür.</p>
+
+<exercise>
+<h2>Alıştırma: Baştan al</h2>
+
+<p>Boş olmayan bir listenin ilk öğesini çıkarıp döndüren <code>take_first</code> için bir sözleşme yaz. Çağıranın bilmek isteyebileceği her şeyi söylemelidir.</p>
+
+<hint>
+<p><code>x ∷ rest</code>, başında <code>x</code> bulunan bir listedir.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“Eski liste, sonuç ve ardından yeni listedir.”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> metodu <code>self.old ≡ self.new ++ [ result ]</code> sözünü veriyor. 5 ekleyip ardından bir değer çıkarıyorsun. Çıkarılan değer hakkında ne kanıtlayabilirsin?</question>
+<wrong>Yalnızca yığının bir öğesi olduğunu</wrong>
+<right>Değerin 5 olduğunu ve yığının eskisi gibi kaldığını.</right>
+<wrong>Hiçbir şey, çünkü sözleşme 5’ten söz etmiyor</wrong>
+<why>Başlangıçtaki yığına <code>s</code> de. Eklemeden sonra yığın <code>s ++ [ 5 ]</code> olur. <code>pop</code> sözü, aynı bu listenin sonunda <code>result</code> olan yeni yığın olduğunu söyler. İki liste eşitse son öğeleri ve geri kalanları da eşittir. Dolayısıyla <code>result</code> 5’tir ve yeni yığın <code>s</code> olur.</why>
+</quiz>

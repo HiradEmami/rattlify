@@ -1,0 +1,53 @@
+<p class="goal">inatçı bir hedefi sakin adımlarla kapat.</p>
+
+<p>Açık bir hedef başarısızlık değildir. Çalışırken olağan durum budur. İşte bunun için bir yöntem.</p>
+
+<h2>1. Hedefi oku ve düz sözcüklerle söyle</h2>
+
+<p>“Sonuç sayıma eşit olmalı.” “Bu toplam bir <code>u32</code> içine sığmalı.”</p>
+
+<h2>2. Doğru olup olmadığını sor</h2>
+
+<p>Onunla birlikte yazdırılan olguları oku. Yalnızca bu olgulardan yola çıkarak kâğıt üzerinde hedefe inanır mıydın?</p>
+
+<h2>3a. İnanmıyorsan neyin eksik olduğunu bul</h2>
+
+<table>
+<tr><th>Eksik gerçek şununla ilgiliyse…</th><th>Şuraya koy…</th></tr>
+<tr><td>döngüden önceki veya daha önceki bir turdaki bir şey</td><td>döngünün değişmezi</td></tr>
+<tr><td>çağırdığın bir fonksiyonun sonucu</td><td>o fonksiyonun <code>ensures</code> maddesi</td></tr>
+<tr><td>bir girdi</td><td>kendi <code>requires</code> madden</td></tr>
+<tr><td>kendi türünden bir değer</td><td>türün değişmezi</td></tr>
+</table>
+
+<p>Ve bazen eksik bir gerçek yoktur. Kod yanlıştır ve hiçbir şey çalıştırmadan bir hata yakalamışsındır.</p>
+
+<h2>3b. Doğruysa taktiğe yardım et</h2>
+
+<ul>
+<li>Varsayılan taktiğin kümesine bir yardımcı teorem ekle.</li>
+<li>Kodda dallar varsa durumlara ayır.</li>
+<li>Aradaki gerçeği <code>prove!</code> ile ifade et.</li>
+</ul>
+
+<h2>4. Sayıları oku</h2>
+
+<p><code>omega</code> veya <code>grind_qf</code> başarısız olduğunda çoğu zaman hedefin yanlış olduğu değerleri yazdırır. Bunları kafandan fonksiyonuna koy.</p>
+
+<ul>
+<li><strong>Bu değerler gerçekten ortaya çıkabilir mi?</strong> O zaman bir hatan vardır ya da sözleşmen çok az şey istiyordur.</li>
+<li><strong>Bunlar imkânsız mı?</strong> O zaman bunları dışlayacak bir gerçek eksiktir.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Kendini kandırma</p>
+<p>Bir hedefi ortadan kaldırmanın yolları vardır: daha zayıf bir söz, daha güçlü bir <code>requires</code> veya <code>proved = False</code>. Bunların her biri <em>programın hakkında neyin kanıtlandığını</em> değiştirir. <code>proved = False</code> ile artık hiçbir şey kanıtlanmaz. Bunu yalnızca gerçekten istediğin şey buysa yap.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> açık bir hedef için <code>count = 900, length = 3</code> yazdırıyor. 3 öğe için 900 sayımı döngünde imkânsız. Bu ne anlama gelir?</question>
+<right>Kanıt <code>count</code> değerinin en fazla uzunluk kadar olduğunu bilmiyor. Bunu değişmeze ekle.</right>
+<wrong>Kodda bir hata var. Bir yerlerde <code>count</code>, 3 öğelik bir liste için gerçekten 900’e ulaşıyor.</wrong>
+<wrong><code>omega</code> hata yaptı. Bu hedef için <code>grind</code> kullan, çünkü listeler hakkında daha çok şey biliyor.</wrong>
+<why>Bunun imkânsız olduğunu sen biliyorsun, ama kanıta kimse söylemedi.</why>
+</quiz>

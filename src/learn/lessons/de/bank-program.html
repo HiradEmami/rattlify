@@ -1,0 +1,74 @@
+<p class="goal">ein 90-zeiliges Programm nachvollziehen und sagen, was darüber bewiesen ist.</p>
+
+<p>Dies ist das Bankprogramm aus den Tests des Repositorys. Es ist im Rust-Dialekt geschrieben. Wir schauen uns seinen Kern an, und du kannst <a href="repo:rattle/tests/first_programs/bank/src/main.rt">hier alles davon lesen</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>Geld wird in Cent als ganze Zahl gespeichert. Das vermeidet die Rundungsprobleme von Kommazahlen.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> bedeutet, dass die Methode die Bank verändern darf.</li>
+<li><code>self.account_mut(id)</code> ist eine weitere Methode der Bank. Sie findet das Konto mit dieser Nummer und leiht es für Änderungen aus. Gibt es kein solches Konto, liefert sie einen Fehler.</li>
+<li><code>?</code> bedeutet „wenn dies fehlgeschlagen ist, hör hier auf und gib den Fehler zurück“.</li>
+<li>Das <code>if</code> stellt sicher, dass genug Geld vorhanden ist, bevor etwas abgebucht wird.</li>
+</ul>
+
+<p>Die Testsuite führt es aus und erwartet diese Ausgabe:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>Was ist also bewiesen?</h2>
+
+<p>Nur, dass das Programm speichersicher ist. Nichts sagt, dass kein Geld auftauchen oder verschwinden darf. Wenn jemand die Zeile mit <code>+= cents</code> löschen würde, verlöre das Programm Geld, und Rattle würde es trotzdem akzeptieren.</p>
+
+<p>Um das auszuschließen, würdest du einen Vertrag schreiben wie „die Summe aller Konten ist vorher und nachher gleich“. Der nächste Abschnitt beginnt damit.</p>
+
+<exercise>
+<h2>Übung: Finde heraus, was noch schiefgehen kann</h2>
+
+<p>Schau dir <code>transfer</code> noch einmal an. Es gibt eine Zeile, die noch in Panik geraten kann, nachdem das Geld das Quellkonto bereits verlassen hat. Welche ist es, und wann?</p>
+
+<hint>
+<p>Welche Operation kann eine Zahl ergeben, die nicht in ein <code>u64</code> passt?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>Wenn auf dem Zielkonto fast der größte mögliche <code>u64</code>-Wert liegt, passt die Summe nicht mehr hinein. Der Dialekt gerät dann in Panik, und das Programm bricht zwischen dem Abbuchen und dem Gutschreiben ab. Bei echten Beträgen passiert das nie, aber nichts im Code sagt das. In reinem Rattle wäre dieses <code>+</code> ein offenes Ziel, um das du dich kümmern müsstest.</p>
+
+<p>Die Subtraktion darüber kann wegen des <code>if</code> nicht schiefgehen.</p>
+</solution>
+</exercise>

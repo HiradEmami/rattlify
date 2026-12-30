@@ -1,0 +1,64 @@
+<p class="goal">capire chi possiede un valore e quando servono <code>&amp;</code> o <code>&amp;mut</code>.</p>
+
+<p>Questa è l’unica idea di Rust che la maggior parte degli altri linguaggi non ha. Anche Rattle la usa.</p>
+
+<p><strong>Ogni valore ha un solo proprietario.</strong> Quando passi un valore come una <code>String</code> o una lista a una funzione, glielo consegni e non puoi più usarlo. I valori piccoli come i numeri fanno eccezione: vengono copiati, così puoi continuare a usare il tuo.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust rifiuta questo programma. <code>shout(name)</code> ha ceduto la stringa, quindi l’ultima riga non ha più nulla da stampare.</p>
+
+<h2>Piuttosto, prestalo</h2>
+
+<p>Il più delle volte vuoi solo prestare un valore. Questo meccanismo si chiama <strong>prestito</strong>, e ne esistono due tipi:</p>
+
+<ul>
+<li><code>&amp;</code> permette a qualcuno di <strong>guardare</strong>. Puoi prestarlo a molti osservatori contemporaneamente.</li>
+<li><code>&amp;mut</code> permette a qualcuno di <strong>modificarlo</strong>. Uno solo alla volta, e nessun altro può guardare nel frattempo.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>Pensa a un documento di carta. Molte persone possono leggerlo insieme. Ma se qualcuno lo sta modificando, vuoi che ce l’abbia da solo.</p>
+
+<h2>Perché questo aiuta le dimostrazioni</h2>
+
+<p>Mentre hai un <code>&amp;mut</code>, nessun altro può modificare il valore. Così, quando Rattle dimostra qualcosa sulla tua funzione, non deve preoccuparsi del resto del programma. È per questo che gran parte dei fatti sulla memoria può essere dimostrata senza il tuo aiuto.</p>
+
+<quiz>
+<question>Una funzione deve ordinare una lista sul posto. Come dovrebbe ricevere la lista?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>, senza restituire nulla</wrong>
+<why>Ordinare modifica la lista, quindi la funzione ha bisogno di un <code>&amp;mut</code>. Con <code>&amp;</code> può solo guardarla. Se prende la lista e non restituisce nulla, chi la chiama l’ha persa.</why>
+</quiz>

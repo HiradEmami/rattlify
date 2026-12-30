@@ -1,0 +1,92 @@
+<p class="goal">die Invariante einer Zählschleife schreiben.</p>
+
+<p>Diese Funktion zählt die Messwerte, die über einer Grenze liegen. Ihre Spezifikation <code>above</code> stammt aus <a href="#lists-recursion">Abschnitt 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Schau ihr beim Laufen zu</h2>
+
+<p>Nimm die Messwerte 5, 12, 9 und 20 mit der Grenze 10. <code>count</code> ist das, was wir bisher haben. Die Spezifikation verrät uns, wie viele noch kommen.</p>
+
+<table>
+<tr><th>Moment</th><th><code>count</code></th><th>Was noch übrig ist</th><th><code>above 10</code> vom Rest</th><th>Zusammen</th></tr>
+<tr><td>Start</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Nach 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Nach 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Nach 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Nach 20</td><td>2</td><td>nichts</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Die letzte Spalte ändert sich nie. <strong>Das ist die Invariante:</strong> die bisherige Anzahl plus die Anzahl dessen, was noch übrig ist, ergibt die Anzahl in der ganzen Liste.</p>
+
+<h2>Schreib sie auf</h2>
+
+<p>Invarianten kommen in eine eigene Datei:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Das Crate heißt <code>spikes</code>, deshalb steht sein Name in den Imports.</li>
+<li><code>count_above-given</code> ist eine Vorlage, die der Compiler erzeugt hat, wie <code>max-needs</code> in <a href="#goals-and-answers">Abschnitt 6</a>. <code>needs</code> ist das, was du beweisen musst. <code>given</code> ist das, was du angeben musst, hier eine Invariante für die Schleife. Übernimm <code>{𝓁, _}</code> einfach so, wie es steht.</li>
+<li><code>loop-x</code> ist der Name der Schleife. Eine <code>for</code>-Schleife wird nach ihrer Variablen benannt, hier <code>x</code>.</li>
+<li><code>λ now. …</code> gibt dir die Variablen in ihrem Zustand in diesem Moment: <code>now.count</code>, <code>now.limit</code> und so weiter.</li>
+<li>In <code>now.readings.now</code> kommt das Wort <code>now</code> zweimal mit zwei verschiedenen Bedeutungen vor. Das erste bezeichnet den Moment in der Schleife. Das zweite ist das <code>.now</code> aus <a href="#old-new-now">Abschnitt 4</a>: <code>readings</code> ist eine Referenz, und <code>.now</code> ist die Liste, auf die sie zeigt.</li>
+<li><code>now.x-iterator</code> ist die Liste der noch übrigen Elemente.</li>
+</ul>
+
+<p>Nach dem <code>×</code> steht ein zweiter Teil: die bisherige Anzahl plus die <em>Anzahl</em> der übrigen Elemente ist höchstens so groß wie die Länge der Liste. Warum ist das nötig? Wegen <code>count += 1</code>. Das ist ein Plus, also fragt Rattle, ob das Ergebnis hineinpasst. Die Länge einer Liste passt immer in ein <code>usize</code>, und dieser Teil sagt, dass <code>count</code> nie über die Länge hinauswächst.</p>
+
+<p>Mit diesen beiden Teilen beweist die Standardtaktik jedes Ziel.</p>
+
+<exercise>
+<h2>Übung: Was, wenn du einen Teil weglässt?</h2>
+
+<ol>
+<li>Welches Ziel bleibt ohne den zweiten Teil offen?</li>
+<li>Welches Ziel bleibt ohne den ersten Teil offen?</li>
+</ol>
+
+<solution>
+<ol>
+<li>Das Ziel zu <code>count += 1</code>. Die Taktik weiß nicht mehr, dass <code>count</code> höchstens so groß ist wie die Länge der Liste.</li>
+<li>Das Ziel <code>returns</code>, denn nach der Schleife weiß niemand mehr, was <code>count</code> mit der Liste zu tun hat.</li>
+</ol>
+
+<p>Jeder Teil einer Invariante hat also eine Aufgabe. Wenn ein Ziel offen bleibt, frag dich, welcher Teil ihm hätte helfen sollen.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Am Ende der Schleife ist <code>now.x-iterator</code> die leere Liste. Was sagt der erste Teil der Invariante dann aus?</question>
+<wrong><code>count</code> ist 0</wrong>
+<wrong>Nichts. Die Invariante gilt nur zwischendurch.</wrong>
+<right><code>count + 0</code> ist gleich der Anzahl in der ganzen Liste</right>
+<why><code>above limit []</code> ist nach der ersten Zeile der Spezifikation gleich 0. Damit ist <code>count</code> genau das, was der Vertrag verspricht.</why>
+</quiz>

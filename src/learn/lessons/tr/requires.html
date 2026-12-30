@@ -1,0 +1,43 @@
+<p class="goal">Bir önkoşul kullan ve onu kimin kanıtlaması gerektiğini bil.</p>
+
+<p>Bazı fonksiyonlar yalnızca belirli girdiler için çalışır. <code>requires</code> bunların hangileri olduğunu söyler. Bu örnek deponun testlerinden:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>Sözle: “<code>pick</code> fonksiyonunu çağırmak için listenin içinde kalan bir indeks vermelisin.” <code>length all.now</code> listenin uzunluğudur. <code>.now</code> ile bir sonraki derste tanışacaksın.</p>
+
+<p>Artık iş ikiye bölünür:</p>
+
+<ul>
+<li><strong><code>pick</code> içinde,</strong> <code>index</code> değerinin aralıkta olduğunu bir olgu olarak kabul edebilirsin. Bu yüzden <code>all[index]</code> sorunsuzdur.</li>
+<li><strong><code>pick</code> fonksiyonunu çağıran herkes</strong> kendi indeksinin aralıkta olduğunu kanıtlamak zorundadır.</li>
+</ul>
+
+<h2>Çalışırken denetlenmez</h2>
+
+<p>Birçok dilde girdi kötüyse programı durduran bir denetim yazarsın. <code>requires</code> farklıdır. Çalışma zamanında hiçbir şey onu denetlemez, çünkü her doğrulanmış çağıran bunu zaten kanıtlamıştır.</p>
+
+<aside class="warn">
+<p class="lead">Doğrulanmamış çağıranlar</p>
+<p>Kanıtsız bir kod <code>pick</code> fonksiyonunu hatalı bir indeksle çağırırsa onu hiçbir şey durdurmaz ve program okumaması gereken belleği okuyabilir. Dolayısıyla bir <code>requires</code> seni ancak fonksiyonu çağıran tüm kod da doğrulanmışsa korur. Doğrulanmış bir sandığın kanıtsız bir sandığa bağımlı olmasına izin verilmez, ama kanıtsız bir sandık yine de seninkini çağırabilir.</p>
+</aside>
+
+<h2>Az iste, çok söz ver</h2>
+
+<p>Zayıf bir <code>requires</code> kolay çağrılır. Güçlü bir <code>ensures</code> çağıranlar için yararlıdır. Kendini <code>requires</code> içinde giderek daha fazla şey isterken buluyorsan fonksiyon fazla iş yapıyor olabilir.</p>
+
+<p>Bir tuzak da var. <code>requires { 2 &lt; 1 }</code> gibi <em>imkânsız</em> bir şey istersen fonksiyonun içinde her şeyi kanıtlayabilirsin. Onu kimse hiç çağıramaz, dolayısıyla kanıt değersizdir. Zor bir kanıt bir anda kolaylaşırsa <code>requires</code> maddeni denetle.</p>
+
+<quiz>
+<question><code>pick</code> kullanıcıdan gelen bir indeksle çağrılıyor. Denetim nereye ait?</question>
+<wrong><code>pick</code> içine, indeks fazla büyük olduğunda panikleyecek şekilde</wrong>
+<wrong>Hiçbir yere, çünkü Rattle her indeksi program çalışırken denetler</wrong>
+<right>Çağıran tarafa, çağrıdan önce bir <code>if index &lt; items.len()</code> ile</right>
+<why><code>requires</code> maddesini çağıranın kanıtlaması gerekir. Bir <code>if</code> ona bu olguyu verir: <code>if</code> içinde Rattle indeksin aralıkta olduğunu bilir.</why>
+</quiz>

@@ -1,0 +1,36 @@
+<p class="goal">herausfinden, was ein verifiziertes Programm voraussetzt.</p>
+
+<h2>Axiome</h2>
+
+<p>Ein <strong>Axiom</strong> ist eine Aussage, die ohne Beweis als wahr angenommen wird. Standardmäßig erlaubt Rattle gar keine. Manche Bereiche der Mathematik brauchen ein oder zwei bekannte Axiome, und dann listest du sie in der Bazel-Datei auf:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>Das erste besagt, dass jede Aussage entweder wahr oder falsch ist. Das zweite ist das Auswahlaxiom. Alle, die dein Crate nutzen, müssen sie ebenfalls auflisten, damit sie sich nicht einschleichen können. Wenn ein Programm verifiziert wird, werden alle seine Axiome ausgegeben.</p>
+
+<h2>Code aus anderen Sprachen</h2>
+
+<p>Du kannst eine Funktion aufrufen, die in C geschrieben ist. Rattle kann nicht in sie hineinschauen, also übernimmt es den Vertrag dieser Funktion <strong>als Axiom</strong>. Es glaubt, was du geschrieben hast.</p>
+
+<aside class="warn">
+<p class="lead">Eine falsche Zeile genügt</p>
+<p>Wenn der Vertrag einer einzigen fremden Funktion falsch ist, ist jedes Versprechen des gesamten Programms hinfällig, einschließlich der Speichersicherheit. Halte solche Verträge selten, kurz und bescheiden.</p>
+</aside>
+
+<p>Außerdem reicht der Beweis bei fremdem Code nur bis hinunter zu MIR. Die Schritte von dort bis zum fertigen Programm gehören ebenfalls zur Vertrauensbasis.</p>
+
+<h2>Wo du nachschaust</h2>
+
+<p>Nach einem Build listet die Datei <code>NAME.verdict.axioms</code> alle Axiome eines Programms auf. Wenn das Programm keinen fremden Code hat und seine Bazel-Datei keine Axiome aufführt, gibt es eine solche Datei nicht.</p>
+
+<p>Wenn dir jemand ein „verifiziertes“ Programm gibt, vertraue keiner mitgelieferten Liste. Bau das Programm selbst noch einmal und lies die Liste dann.</p>
+
+<quiz>
+<question>Ein verifiziertes Programm ruft eine C-Bibliothek auf, um Bilder zu entpacken. Was weißt du darüber?</question>
+<right>Es hat keine Speicherfehler, <em>sofern</em> der für die C-Bibliothek geschriebene Vertrag stimmt.</right>
+<wrong>Es hat keine Speicherfehler, weil das gesamte Programm den Build bestanden hat, und das schließt die Bibliothek ein.</wrong>
+<wrong>Überhaupt nichts. Ein einziger Aufruf von C-Code macht jeden Beweis im Programm wertlos.</wrong>
+<why>Der C-Code selbst wird nie geprüft. Sein Vertrag ist eine Annahme, auf der alles andere beruht.</why>
+</quiz>

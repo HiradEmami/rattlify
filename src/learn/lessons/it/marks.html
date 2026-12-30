@@ -1,0 +1,58 @@
+<p class="goal">scegliere il marcatore giusto per il modo in cui una funzione può terminare.</p>
+
+<p><code>ensures</code> parla di una funzione che ritorna. Ma ritornerà davvero? A questo servono i marcatori sopra una funzione.</p>
+
+<table>
+<tr><th>Tu scrivi</th><th>La funzione…</th></tr>
+<tr><td>niente</td><td>può andare in panic e può girare all’infinito. È comunque sicura per la memoria.</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>non va in panic. Può girare all’infinito.</td></tr>
+<tr><td><code>#[total]</code></td><td>non va in panic e termina.</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>può stampare, leggere file o terminare il programma.</td></tr>
+</table>
+
+<p><code>#[total]</code> insieme a un buon <code>ensures</code> è la promessa più forte: <em>la funzione ritorna, con la risposta giusta.</em></p>
+
+<h2>Impostalo per l’intero crate</h2>
+
+<p>Metti <code>#![total]</code> all’inizio del file di codice principale del crate, cioè <code>src/main.rt</code> per un programma e <code>src/lib.rt</code> per una libreria. Nota il <code>!</code> in più. Ora ogni funzione deve essere totale. Poi <code>#[partial]</code> sopra una singola funzione esenta quella funzione.</p>
+
+<h2>Perché una funzione totale non può stampare?</h2>
+
+<p>Stampare chiede al sistema operativo di fare qualcosa, e il sistema può far aspettare il programma, magari per sempre. Quindi Rattle non può promettere che termini. Il codice totale non fa ingresso né uscita.</p>
+
+<p>E <code>println!</code> richiede <code>#[unconfined]</code>. Un <code>main</code> con quel marcatore può fare qualsiasi cosa, quindi non può nemmeno promettere nulla. La risposta abituale è dividere il programma in due:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> answer() -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 6 * 7 }</span>
+{
+    42
+}
+
+<i class="a">#[unconfined]</i>
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, answer());
+}
+</pre>
+
+<p>La parte importante ha un contratto. La parte che stampa è sottile e abbastanza semplice da controllarla a occhio.</p>
+
+<aside class="note">
+<p class="lead">Esaurire lo stack</p>
+<p>Anche una funzione totale può fermarsi perché lo stack o la memoria sono pieni. (<strong>Lo stack</strong> è la parte di memoria usata per le chiamate di funzione ancora in corso. Troppe chiamate dentro chiamate lo riempiono.) Nessun contratto può escludere uno stack pieno.</p>
+</aside>
+
+<quiz>
+<question>Una funzione ha <code>#[never_panics]</code> e un forte <code>ensures</code>, ma il suo ciclo non finisce mai. Può passare?</question>
+<wrong>No. <code>ensures</code> significa che ritorna.</wrong>
+<wrong>No. I cicli infiniti vengono sempre rifiutati.</wrong>
+<right>Sì. Nulla ha promesso che termini.</right>
+<why><code>ensures</code> conta solo se la funzione ritorna. Usa <code>#[total]</code> se vuoi la dimostrazione che lo faccia.</why>
+
+<question>Perché una funzione <code>#[total]</code> non può leggere un file?</question>
+<wrong>Il file potrebbe contenere dati errati o danneggiati.</wrong>
+<right>Il sistema operativo potrebbe non rispondere mai.</right>
+<wrong>Rattle non ha una libreria per leggere file.</wrong>
+<why>Una chiamata di sistema può aspettare all’infinito, quindi nessuno può dimostrare che la funzione termini.</why>
+</quiz>

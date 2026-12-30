@@ -1,0 +1,36 @@
+<p class="goal">impostare una tattica predefinita, così che gli obiettivi facili non richiedano testo di dimostrazione.</p>
+
+<p>Non vorrai scrivere una dimostrazione come l’ultima per ogni funzione. Questa singola riga in <code>proofs/Lib.antt</code> chiede a una tattica di provare ogni obiettivo a cui non hai risposto:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Per molti crate, <strong>questo è l’intero file di dimostrazione.</strong> Mettilo in ogni nuovo crate.</p>
+
+<h2>Insegnale di più</h2>
+
+<p><code>auto</code> conosce i numeri interi, le lunghezze delle liste e i bit. Non conosce però tutti i fatti. Quando gliene serve un altro, togli la riga sopra e scrivi al suo posto un insieme tuo:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Questo insieme include anche <code>append-nil</code>, “una lista unita alla lista vuota è la stessa lista”, e <code>append_assoc</code>, “quando unisci tre liste, non importa quali due unisci per prime”. Ogni nome nell’insieme va prima importato, compreso <code>auto</code>. Puoi vedere un file intero nel <a href="#capstone-proof">progetto finale</a>, dove ti serviranno esattamente questi due.</p>
+
+<p>Esistono insiemi più grandi già pronti. Per esempio, <code>with_elements</code> aiuta con le posizioni nelle liste, e <code>with_powers</code> con gli scorrimenti di bit come <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Cosa non sa fare</h2>
+
+<ul>
+<li>Non <strong>inventa</strong> nulla. I cicli hanno bisogno di un fatto da parte tua, che è l’argomento della <a href="#why-invariants">sezione 8</a>.</li>
+<li>Non fa <strong>induzione</strong>, che è il ragionamento per liste di qualsiasi lunghezza. Quelle brevi dimostrazioni le scrivi tu, come vedrai nella <a href="#induction">sezione 8</a>. Un piccolo fatto dimostrato che aiuta a dimostrarne altri si chiama <strong>lemma</strong>.</li>
+</ul>
+
+<quiz>
+<question>Il tuo crate ha la tattica predefinita, e un obiettivo resta ancora aperto. Qual è il miglior primo passo?</question>
+<wrong>Togliere la tattica predefinita e scrivere tutte le dimostrazioni a mano per vedere qual è difficile.</wrong>
+<right>Leggere quell’obiettivo e chiederti se segue dai fatti stampati insieme a esso.</right>
+<wrong>Dare più tempo alla tattica, perché alla fine ci arriverà.</wrong>
+<why>Gli obiettivi chiusi restano chiusi. Lavora su quello rimasto. Spesso manca un fatto, oppure il codice ha davvero un bug.</why>
+</quiz>

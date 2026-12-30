@@ -1,0 +1,79 @@
+<p class="goal">combinare enunciati con e, o, se e per ogni.</p>
+
+<p>La clausola di un contratto contiene una <strong>proposizione</strong>, cioè un enunciato che si può dimostrare. Costruisci quelle grandi a partire da quelle piccole.</p>
+
+<table>
+<tr><th>Vuoi dire</th><th>Scrivi</th></tr>
+<tr><td>A e B</td><td><code>A × B</code></td></tr>
+<tr><td>A o B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Se A, allora B</td><td><code>A → B</code></td></tr>
+<tr><td>A è falso</td><td><code>¬ A</code></td></tr>
+<tr><td>Per ogni numero <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Esiste un numero <code>i</code> tale che …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“Per ogni” assomiglia a una funzione che prende una <code>i</code>. Non è un caso. Una dimostrazione di “per ogni <code>i</code>, vale questo” è davvero una funzione: dalle una <code>i</code> qualsiasi, e lei ti restituisce la dimostrazione per quella <code>i</code>. Allo stesso modo, una dimostrazione di “A e B” è una coppia di dimostrazioni.</p>
+
+<h2>Leggi questo con calma</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Parte</th><th>Significato</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Se il risultato è <code>None</code>, allora</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>per ogni posizione <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>l’elemento alla posizione <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>non è <code>key</code></td></tr>
+</table>
+
+<p>E se <code>i</code> è oltre la fine della lista? Lì <code>item_at</code> restituisce <code>None</code>, e <code>None</code> non è <code>Some key</code>, quindi l’enunciato continua a valere.</p>
+
+<h2>Una trappola nei pattern</h2>
+
+<p>A volte vuoi guardare la forma di un risultato. <code>elim</code> fa questo, come <code>match</code> in Rattle. Fai attenzione ai nomi:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Sembra dire “il risultato è <code>Some</code> della mia costante <code>LIMIT</code>”. Ma un semplice nome in un pattern è una <strong>nuova variabile</strong>, quindi questo accetta <em>qualsiasi</em> <code>Some</code>. Non c’è alcun avviso. Scrivi piuttosto l’equazione. (<code>types.</code> è il modo in cui un contratto nomina i tipi e le costanti del tuo codice, così come <code>specs.</code> serve per le tue definizioni.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Esercizio: Traduci in AnTT</h2>
+
+<p>Scrivi questi enunciati come proposizioni. <code>xs</code> è una lista di numeri, e <code>item_at xs i</code> restituisce <code>Some</code> elemento oppure <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> è minore di 10, oppure <code>b</code> è 0.</li>
+<li>Se <code>n</code> è maggiore di 5, allora <code>m</code> è almeno <code>n</code>.</li>
+<li>Ogni elemento in <code>xs</code> è minore di 100.</li>
+</ol>
+
+<hint>
+<p>Per il terzo, parti con “per ogni posizione <code>i</code> e ogni valore <code>v</code>: se l’elemento in <code>i</code> è <code>v</code>, allora …”.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Quando è vero l’enunciato <code>n &lt; 0 → result ≡ 5</code> per un numero naturale <code>n</code>?</question>
+<right>Sempre, perché <code>n &lt; 0</code> non succede mai</right>
+<wrong>Solo se la funzione restituisce 5</wrong>
+<wrong>Mai, perché <code>n &lt; 0</code> è falso</wrong>
+<why>“Se A allora B” non dice nulla quando A è falso. Un contratto pieno di condizioni che non possono verificarsi non promette nulla, quindi controlla che le tue possano accadere.</why>
+</quiz>

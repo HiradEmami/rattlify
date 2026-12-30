@@ -1,0 +1,49 @@
+<p class="goal">leggere ciò che un contratto può dire sui file e sui byte che un programma tocca.</p>
+
+<p>Finora i contratti hanno parlato di valori. Ma un contratto può parlare anche di ciò che un programma <em>fa</em>. Ricordi <code>cat</code>, che copia il proprio ingresso nell’uscita? Questo è il suo <code>main</code>:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>Nella <a href="#marks">sezione 4</a>, una funzione aveva bisogno di <code>#[unconfined]</code> per ingresso e uscita. Un <code>main</code> con quel marcatore può fare qualsiasi cosa, e quindi non può promettere nulla. Esiste una seconda strada, per i programmi che vogliono promettere qualcosa. Non usano <code>println!</code>, e le loro clausole <code>io</code> dicono esattamente quali richieste possono fare.</p>
+
+<p>Rattle tiene un <strong>registro</strong> di ogni richiesta che un programma rivolge al sistema operativo. Esiste solo nelle dimostrazioni. I contratti possono descrivere quel registro:</p>
+
+<table>
+<tr><th>Clausola</th><th>Quando vale</th></tr>
+<tr><td><code>requires io</code></td><td>Prima della chiamata</td></tr>
+<tr><td><code>always io</code></td><td>Dopo <strong>ogni</strong> richiesta, anche nel mezzo</td></tr>
+<tr><td><code>ensures io</code></td><td>Quando la funzione ritorna</td></tr>
+</table>
+
+<p>Qui quella speciale è <code>always io</code>. L’ingresso di <code>cat</code> potrebbe non finire mai, quindi una promessa sulla fine non aiuterebbe. <code>always</code> dice che, in ogni momento, l’uscita finora è corretta.</p>
+
+<p>I nomi <code>Copying</code> ed <code>Exits</code> vengono dalla cartella <code>specs</code> del programma. A parole, il contratto di <code>cat</code> dice:</p>
+
+<ul>
+<li><code>always io</code>: in ogni momento, ciò che è stato scritto è l’inizio di ciò che è stato letto.</li>
+<li><code>ensures io</code>: se <code>main</code> restituisce 0, è stato copiato l’intero ingresso. Se restituisce 1, una richiesta è fallita.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Cosa copre</p>
+<p>Un contratto del genere riguarda le richieste che il programma fa. Non dimostra che i byte arrivino davvero sul disco. Quello dipende dal sistema operativo e dall’hardware.</p>
+</aside>
+
+<quiz>
+<question>Perché <code>always io</code> è utile per un programma che potrebbe non terminare mai?</question>
+<wrong>Garantisce che prima o poi il programma termini.</wrong>
+<wrong>Permette al programma di scrivere la propria uscita in blocchi più grandi.</wrong>
+<right>La sua promessa vale in ogni momento, e non solo alla fine.</right>
+<why><code>ensures</code> conta solo quando la funzione ritorna. Per un server o una copia senza fine, vuoi sapere che tutto sia corretto <em>finora</em>.</why>
+</quiz>

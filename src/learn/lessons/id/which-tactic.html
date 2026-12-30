@@ -1,0 +1,46 @@
+<p class="goal">memilih antara <code>omega</code>, <code>grind</code>, <code>refl</code>, dan kawan-kawannya.</p>
+
+<p>Taktik adalah alat yang mencari bukti. Inilah taktik-taktik yang perlu kamu kenal:</p>
+
+<table>
+<tr><th>Taktik</th><th>Andal untuk</th><th>Contoh target</th></tr>
+<tr><td><code>refl</code></td><td>Hal yang sama begitu dihitung</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Tambah, kurang, perbandingan, perkalian dengan angka tetap</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Aritmetika bercampur persamaan, kasus, dan lema</td><td>Sebagian besar target tentang kode</td></tr>
+<tr><td><code>grind_qf</code></td><td>Kode dengan percabangan. Ia tidak mencari lema sendiri, jadi berikan lema dengan masukan yang sudah diisi.</td><td><code>max</code>, di atas</td></tr>
+<tr><td><code>rw lemma</code></td><td>Mengganti satu sisi persamaan dengan sisi lainnya</td><td>Satu langkah yang sudah diketahui</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Melakukan penggantian itu berulang kali</td><td>Merapikan ekspresi panjang</td></tr>
+</table>
+
+<p><code>refl</code> sedikit berbeda: ia bukan taktik, dan tidak mencari apa pun. Ia adalah bukti siap pakai dari pustaka AnTT yang menyatakan “kedua sisi adalah hal yang sama”. Berkas bukti mengimpornya dengan <code>from std.Path use refl</code>.</p>
+
+<p>Coba dalam urutan ini: <code>omega</code> jika hanya aritmetika, lalu <code>grind</code>. Setelah itu baru pikirkan sendiri.</p>
+
+<h2>Memberinya fakta tambahan</h2>
+
+<p>Taktik bisa menerima daftar fakta tambahan di dalam tanda kurung:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Baris ini berasal dari bukti tentang pohon. Ia menunjukkan bahwa sebuah pohon dan bayangan cerminnya punya ukuran yang sama. <code>l</code> dan <code>r</code> adalah bagian kiri dan kanan pohon, dan <code>size-mirror l</code> serta <code>size-mirror r</code> adalah fakta yang sama untuk bagian-bagian yang lebih kecil tersebut. <code>omega</code> menerima kedua fakta itu lalu mengerjakan aritmetikanya.</p>
+
+<h2>Taktik adalah ekspresi</h2>
+
+<p>Di Lean, kata <code>by</code> memulai skrip bukti. Di AnTT tidak ada skrip. Taktik ditulis langsung di tempat bukti diharapkan, seperti nilai biasa. Contoh ini mengisi tiga hal sekaligus, satu angka dan dua bukti:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Artinya: “Jika <code>b</code> setidaknya lebih besar 2 daripada <code>a</code>, maka ada angka <code>m</code> di antara keduanya.” Buktinya memberikan angka tersebut, <code>a + 1</code>, lalu membiarkan <code>omega</code> membuktikan kedua sisinya.</p>
+
+<quiz>
+<question>Taktik mana yang akan kamu coba pertama kali untuk <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>Itu hanya perbandingan dan perkalian variabel dengan angka tetap, tepat untuk tugas <code>omega</code>.</why>
+</quiz>

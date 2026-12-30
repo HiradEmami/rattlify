@@ -1,0 +1,64 @@
+<p class="goal">mengenali kontrak yang menjanjikan lebih sedikit daripada kelihatannya.</p>
+
+<p>Semua kasus ini nyata. Rattle menerima masing-masing <strong>tanpa peringatan</strong>.</p>
+
+<h2>1. Nama yang cocok dengan apa saja</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Maksudnya adalah “hasilnya berupa <code>Some</code> dari konstanta <code>LIMIT</code>”. Namun <code>LIMIT</code> di dalam pola adalah variabel baru, sehingga <code>Some</code> apa pun akan cocok. Tulis <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Pengurangan yang berhenti di nol</h2>
+
+<p><code>result ≡ a - b</code> menjanjikan <code>0</code> saat <code>b</code> lebih besar. Lihat <a href="#values-in-clauses">Tampilan nilai Rattle dalam kontrak</a>.</p>
+
+<h2>3. Pembagian dengan nol</h2>
+
+<p>Di dalam kontrak, <code>n / 0</code> bernilai <code>0</code>. Jadi pernyataan tentang rata-rata daftar kosong bisa “benar” dengan cara yang tidak kamu maksudkan.</p>
+
+<h2>4. Dua tanda hubung</h2>
+
+<p><code>--</code> memulai komentar di AnTT. Semua yang tertulis setelahnya pada baris itu lenyap.</p>
+
+<h2>5. Nilai yang tidak bisa dilihat isinya oleh kontrak</h2>
+
+<p>Rust punya beberapa tipe yang isinya bisa berubah meskipun kamu hanya memegang <code>&amp;</code> biasa. <code>Cell</code> dan <code>RefCell</code> adalah dua di antaranya. <code>Mutex</code>, yaitu kunci di sekitar sebuah nilai, adalah contoh lainnya. Kontrak tidak bisa mengintip ke dalam tipe-tipe ini. Dua nilainya tampak sama, apa pun isinya. Jadi <code>result ≡ a</code> tidak membuktikan apa pun tentang isinya. (<code>Box&lt;T&gt;</code> aman. Kontrak bisa melihat <code>T</code> di dalamnya.)</p>
+
+<h2>6. Syarat yang mustahil dipenuhi</h2>
+
+<p>Jika tidak ada yang bisa memenuhi suatu <code>requires</code>, segala sesuatu menjadi benar di dalam fungsi itu.</p>
+
+<h2>Cara melindungi diri</h2>
+
+<ul>
+<li>Untuk setiap klausa, ucapkan dengan lantang apa yang bisa dilakukan oleh kode paling malas. (<a href="#weak-contracts">Kamu sudah kenal cara ini.</a>)</li>
+<li>Rusak isi fungsi dengan sengaja, lalu pastikan build-nya gagal.</li>
+<li>Minta orang lain membaca folder <code>specs</code> milikmu. Isinya singkat, dan memang itulah tujuannya.</li>
+</ul>
+
+<exercise>
+<h2>Latihan: Temukan masalahnya</h2>
+
+<p>Apa yang salah dari kontrak ini untuk fungsi yang membagi uang secara merata kepada beberapa orang?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Untuk <code>people = 0</code>, kontraknya menyatakan bahwa hasilnya <code>0</code>, karena pembagian dengan nol menghasilkan 0 di AnTT. Seseorang yang memanggilnya tanpa ada orang untuk dibagi akan menerima 0, seolah-olah semuanya beres, dan uangnya hilang tanpa jejak.</p>
+
+<p>Selain itu, sisa pembagiannya hilang tanpa kabar: 10 dibagi 3 menghasilkan 3 per orang, dan tersisa 1. Kontrak yang lebih baik memiliki <code>requires { 0 &lt; people }</code> dan juga mengembalikan sisanya.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Mana di antara hal-hal berikut yang diberi peringatan oleh Rattle?</question>
+<wrong>Nama konstanta di dalam pola</wrong>
+<wrong>Kontrak yang terlalu lemah</wrong>
+<right>Tidak satu pun, karena ia tetap diam</right>
+<why>Rattle menerima nama konstanta di dalam pola, dan juga kontrak yang terlalu lemah, tanpa peringatan apa pun. Itulah mengapa daftar periksa itu penting.</why>
+</quiz>

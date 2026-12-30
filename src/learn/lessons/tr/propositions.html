@@ -1,0 +1,79 @@
+<p class="goal">İfadeleri ve, veya, ise ve her biriyle birleştir.</p>
+
+<p>Bir sözleşmenin maddesi bir <strong>önerme</strong>, yani kanıtlanabilecek bir ifade taşır. Büyük önermeleri küçüklerden kurarsın.</p>
+
+<table>
+<tr><th>Söylemek istediğin</th><th>Yazdığın</th></tr>
+<tr><td>A ve B</td><td><code>A × B</code></td></tr>
+<tr><td>A veya B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Eğer A ise B</td><td><code>A → B</code></td></tr>
+<tr><td>A yanlıştır</td><td><code>¬ A</code></td></tr>
+<tr><td>Her <code>i</code> sayısı için …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>… sağlayan bir <code>i</code> sayısı vardır</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“Her … için”, bir <code>i</code> alan bir fonksiyona benzer. Bu tesadüf değildir. “Her <code>i</code> için bu geçerlidir” önermesinin kanıtı gerçekten de bir fonksiyondur: ona herhangi bir <code>i</code> ver, sana o <code>i</code> için kanıtı versin. Aynı şekilde “A ve B” önermesinin kanıtı da bir kanıt ikilisidir.</p>
+
+<h2>Bunu yavaşça oku</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Parça</th><th>Anlamı</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Sonuç <code>None</code> ise,</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>her <code>i</code> konumu için</td></tr>
+<tr><td><code>item_at items.now i</code></td><td><code>i</code> konumundaki öğe</td></tr>
+<tr><td><code>≢ Some key</code></td><td><code>key</code> değildir</td></tr>
+</table>
+
+<p>Peki <code>i</code> listenin sonunun ötesindeyse? <code>item_at</code> orada <code>None</code> verir ve <code>None</code>, <code>Some key</code> değildir; dolayısıyla ifade yine de geçerlidir.</p>
+
+<h2>Örüntülerde bir tuzak</h2>
+
+<p>Bazen bir sonucun biçimine bakmak istersin. Rattle’daki <code>match</code> gibi, bunu <code>elim</code> yapar. Adlara dikkat et:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>“Sonuç benim <code>LIMIT</code> sabitimin <code>Some</code> hâlidir” gibi görünür. Ama bir örüntüdeki yalın bir ad <strong>yeni bir değişkendir</strong>, dolayısıyla bu ifade <em>herhangi bir</em> <code>Some</code> değerini kabul eder. Hiç uyarı vermez. Bunun yerine eşitliği yaz. (<code>specs.</code> kendi tanımların için neyse, <code>types.</code> de sözleşmenin kodundaki türleri ve sabitleri adlandırma yoludur.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Alıştırma: AnTT’ye çevir</h2>
+
+<p>Bunları önerme olarak yaz. <code>xs</code> bir sayı listesidir ve <code>item_at xs i</code> sonucu <code>Some</code> öğe veya <code>None</code> verir.</p>
+
+<ol>
+<li><code>a</code> 10’dan küçüktür veya <code>b</code> 0’dır.</li>
+<li><code>n</code> 5’ten büyükse <code>m</code> en az <code>n</code> kadardır.</li>
+<li><code>xs</code> içindeki her öğe 100’den küçüktür.</li>
+</ol>
+
+<hint>
+<p>Üçüncüsü için “her <code>i</code> konumu ve her <code>v</code> değeri için: <code>i</code> konumundaki öğe <code>v</code> ise …” diye başla.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Bir doğal sayı olan <code>n</code> için <code>n &lt; 0 → result ≡ 5</code> ifadesi ne zaman doğrudur?</question>
+<right>Her zaman, çünkü <code>n &lt; 0</code> asla gerçekleşmez</right>
+<wrong>Yalnızca fonksiyon 5 döndürüyorsa</wrong>
+<wrong>Asla, çünkü <code>n &lt; 0</code> yanlıştır</wrong>
+<why>“Eğer A ise B”, A yanlış olduğunda hiçbir şey söylemez. Gerçekleşemeyecek koşullarla dolu bir sözleşme hiçbir şeye söz vermez, bu yüzden koşullarının gerçekleşebildiğini denetle.</why>
+</quiz>

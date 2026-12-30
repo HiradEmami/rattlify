@@ -1,0 +1,44 @@
+<p class="goal">odczytać klauzulę <code>canceled</code>.</p>
+
+<p>Funkcja <code>async</code> może się zatrzymać podczas oczekiwania i pozwolić wykonywać inną pracę. Rodzi to pytanie, które wiele języków ignoruje: <strong>co, jeśli program wyrzuci tę pracę, zanim się skończy?</strong> Praca zostaje wtedy <em>usunięta (dropped)</em> i mówimy, że została <strong>anulowana</strong>.</p>
+
+<p>Rattle ma na to osobną klauzulę:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Jeśli się zakończy, masz bilet, a licznik jest o jeden większy.</li>
+<li>Jeśli zostanie anulowana, licznik jest taki sam jak wcześniej.</li>
+</ul>
+
+<p>Nie ma więc trzeciego przypadku, w którym licznik wzrósł, a nikt nie dostał biletu. Spójrz na treść funkcji, żeby zobaczyć dlaczego. Jedyna pauza, <code>.await</code>, następuje przed zmianą.</p>
+
+<exercise>
+<h2>Ćwiczenie: Zepsuj ją</h2>
+
+<p>Załóżmy, że ktoś przenosi wiersz <code>*next += 1;</code> powyżej <code>.await</code>. Której klauzuli nie da się już udowodnić?</p>
+
+<solution>
+<p><code>canceled</code>. Jeśli praca zostanie anulowana podczas pauzy, licznik już wzrósł, a nikt nie ma biletu. W prawdziwych systemach ten rodzaj błędu powoduje utratę miejsc, towaru albo pieniędzy, a testy prawie nigdy go nie znajdują.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kiedy obowiązuje klauzula <code>canceled</code>?</question>
+<wrong>Gdy funkcja spanikuje przed zakończeniem</wrong>
+<wrong>Gdy funkcja zwróci błąd</wrong>
+<right>Gdy praca zostanie usunięta (dropped) przed zakończeniem</right>
+<why>Mówi ona, co jest prawdą, jeśli praca zostanie porzucona przed ukończeniem — nawet jeśli w ogóle jeszcze nie ruszyła.</why>
+</quiz>

@@ -1,0 +1,69 @@
+<p class="goal">Küçük bir Rattle fonksiyonunu ve sözleşmesini sesli oku.</p>
+
+<p>İşte resmî depodan eksiksiz bir Rattle fonksiyonu. İki sayıdan büyük olanı döndürür.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Satır satır inceleyelim.</p>
+
+<table>
+<tr><th>Satır</th><th>Şöyle oku</th></tr>
+<tr><td><code>#[total]</code></td><td>Bu fonksiyon her zaman biter ve asla panikle çökmez.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td><code>max</code> adında herkese açık bir fonksiyon. 0 ile 255 arasında iki tam sayı alır ve bir tane döndürür.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>Döndüğünde aşağıdakiler doğrudur.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>Sonuç, <code>x</code> ile <code>y</code>’den büyük olanına eşittir.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>Çalışan kod.</td></tr>
+</table>
+
+<p>Yeşil kısım sözleşmenin metnidir. <strong>Bu kurs boyunca yeşil kod asla çalışmayan matematiktir.</strong></p>
+
+<p>Burada üç yeni işaret var. <code>≡</code> “eşittir” anlamına gelir. <code>result</code>, fonksiyonun döndürdüğü değerdir. <code>specs.larger x y</code> ise <code>larger</code> adlı fonksiyonu <code>x</code> ve <code>y</code> ile çağırır: çoğu dilin <code>f(x, y)</code> yazdığı yerde AnTT <code>f x y</code> yazar.</p>
+
+<h2>“Büyük” olanın ne demek olduğunu kim söylüyor?</h2>
+
+<p>Sen söylüyorsun. <code>larger</code>, projenin <code>specs</code> klasöründe yaşar:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> doğal sayılar kümesidir: 0, 1, 2 ve üst sınırı olmadan devam eder. İlk satır <code>larger</code> fonksiyonunun bunlardan iki tane alıp bir tane geri verdiğini söyler. İkincisi ise şunu söyler: <code>x</code>, <code>y</code>’den küçükse cevap <code>y</code>, değilse <code>x</code>’tir.</p>
+
+<p>Kodla belirtimin neredeyse aynı şeyi söylediğini düşünebilirsin. Bu kadar küçük bir fonksiyonda öyledir. Aradaki fark, belirtimin birkaç satırda kalıp kodun hızlı olmak için uzayıp kurnazlaştığı gerçek programlarda açılır.</p>
+
+<exercise>
+<h2>Alıştırma: Kendi sözcüklerinle söyle</h2>
+
+<p>Bu sözleşmeyi tek bir Türkçe cümle olarak sesli oku. Bir listeye değer ekleyen bir metot için yazılmış.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> iki listeyi birleştirir ve <code>[ value ]</code> içinde tek bir öğe bulunan bir listedir. <code>old</code> çağrıdan önceyi, <code>new</code> ise sonrayı gösterir.</p>
+</hint>
+
+<solution>
+<p>“<code>push</code> çağrısından sonra liste, sonuna <code>value</code> eklenmiş eski listedir.”</p>
+
+<p>Bu tek satırın ne kadar çok şeyi dışladığına dikkat et. Metot listenin sırasını değiştiremez, bir öğeyi kaybedemez ya da değeri iki kez ekleyemez.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>ensures { result ≡ specs.larger x y }</code> program çalışırken ne yapar?</question>
+<right>Hiçbir şey. Derleme sırasında denetlendi.</right>
+<wrong>Sonucu denetler ve yanlışsa programı durdurur.</wrong>
+<wrong>Sonuç yanlışsa bir uyarı yazdırır.</wrong>
+<why>Sözleşmelerin çalışma zamanında hiçbir maliyeti yoktur. Derlediğinde bir kez kanıtlanırlar.</why>
+</quiz>

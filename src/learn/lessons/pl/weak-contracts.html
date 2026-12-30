@@ -1,0 +1,92 @@
+<p class="goal">przetestować kontrakt, wyobrażając sobie najbardziej leniwą funkcję, która wciąż go spełnia.</p>
+
+<p>To być może najbardziej użyteczna lekcja w całym kursie — także poza Rattle.</p>
+
+<p>Dowód nie powie ci, że twój kontrakt jest zbyt słaby. Po prostu przejdzie. Zanim więc cokolwiek udowodnisz, zapytaj: <strong>jaki jest najbardziej leniwy albo złośliwy kod, który wciąż spełnia ten kontrakt?</strong></p>
+
+<h2>Przykład</h2>
+
+<p><code>find</code> szuka liczby na liście i zwraca jej pozycję. Oto pierwsza próba napisania kontraktu:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>Słowami: „Dla każdego <code>i</code>: jeśli wynik to <code>Some i</code>, to element pod indeksem <code>i</code> wynosi <code>key</code>.” (<code>item_at</code> odczytuje element z danej pozycji na liście: zwraca <code>Some</code> z elementem albo <code>None</code>, gdy indeks wykracza poza koniec. Zapis <code>≡ Some key</code> oznacza więc „istnieje taki element i jest równy <code>key</code>”.) Brzmi dobrze. Teraz wykaż się lenistwem:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+{
+    None
+}
+</pre>
+
+<p>To przechodzi. Funkcja nigdy nie zwraca <code>Some</code>, więc obietnica dotycząca <code>Some</code> nigdy nie zostaje sprawdzona. Potrzebujemy drugiej klauzuli dla drugiego przypadku. Oto prawdziwy kontrakt z repozytorium:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>„A jeśli wynik to <code>None</code>, to żadna pozycja nie zawiera <code>key</code>.” Teraz leniwa wersja nie przechodzi.</p>
+
+<h2>Lista kontrolna</h2>
+
+<ol>
+<li>Czy uwzględniono <strong>każdy przypadek</strong> wyniku? <code>Some</code> i <code>None</code>, <code>Ok</code> i <code>Err</code>, <code>true</code> i <code>false</code>.</li>
+<li>Czy opisano, co dzieje się ze <strong>wszystkim, co może się zmienić</strong>?</li>
+<li>Czy funkcja musi się zakończyć? Jeśli tak, dopisz <code>#[total]</code>.</li>
+<li>Czy <code>requires</code> da się w ogóle spełnić? Pomyśl o jednym prawdziwym wejściu, które je spełnia.</li>
+<li>Gdy wszystko przejdzie, <strong>celowo zepsuj ciało funkcji</strong> tak, żeby dawało błędną odpowiedź, i zbuduj ponownie. Jeśli nadal przechodzi, kontrakt jest za słaby.</li>
+</ol>
+
+<p>Błędna odpowiedź ma znaczenie. W <code>if x &lt; y { y } else { x }</code> możesz zamienić <code>&lt;</code> na <code>&lt;=</code> i nadal za każdym razem dostaniesz większą liczbę. Dobry kontrakt pozwala takiej zmianie przejść.</p>
+
+<exercise>
+<h2>Ćwiczenie: Zostań leniwą osobą programującą</h2>
+
+<p>Funkcja ma zwracać największą liczbę z niepustej listy. Jej kontrakt mówi: „każdy element listy jest co najwyżej równy <code>result</code>”. Napisz leniwe ciało, które go spełnia. Potem powiedz, czego brakuje.</p>
+
+<solution>
+<p>Leniwe ciało zwraca największą istniejącą liczbę typu <code>u32</code>, czyli <code>u32::MAX</code>. Każdy element jest od niej co najwyżej równy.</p>
+
+<p>Brakuje zdania: „<code>result</code> jest jednym z elementów listy”. Potrzebujesz obu połówek: jedna nie pozwala odpowiedzi być za małą, a druga nie pozwala jej zmyślić.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Ćwiczenie: Dokładnie na limicie</h2>
+
+<p>Sklep przyjmuje zamówienie tylko wtedy, gdy jego wartość jest mniejsza lub równa limitowi:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Ktoś zmienia <code>&lt;=</code> na <code>&lt;</code>. Czy kod nadal przechodzi weryfikację? Które zamówienie ujawnia pomyłkę? I czego brakuje w kontrakcie?</p>
+
+<solution>
+<p>Nadal przechodzi. Kwota mniejsza od limitu jest też mniejsza lub równa limitowi, więc obietnica jest dotrzymana.</p>
+
+<p>Pomyłka wychodzi na jaw dla zamówienia dokładnie na granicy limitu, na przykład o wartości 100 przy limicie 100. Sklep powinien je przyjąć, a teraz je odrzuca.</p>
+
+<p>Brakuje drugiej strony implikacji: <code>(total ≤ limit) → (result ≡ true)</code>. Słowami: „Jeśli się mieści, przyjmij je.” Bez tego nawet sklep odrzucający każde zamówienie dotrzymuje obietnicy.</p>
+
+<p>Tę samą zmianę wypróbowano w <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">prawdziwym eksperymencie z Rattle</a>. Testy ją wychwyciły. Dowód przeszedł, ponieważ kontrakt nie określał, kiedy zamówienie musi zostać przyjęte.</p>
+</solution>
+
+<p>Chcesz więcej praktyki? W łamigłówkach <a href="page:puzzles">Przechytrz leniwego pomocnika</a> — ośmiu krótkich zadaniach — wybierasz obietnice, a ktoś bardzo leniwy ich dotrzymuje.</p>
+</exercise>
+
+<quiz>
+<question>Funkcja sortująca obiecuje „wynik jest posortowany” oraz „wynik ma taką samą długość jak wejście”. Jakie jest najbardziej leniwe ciało, które wciąż przechodzi?</question>
+<wrong>Zwrócić pustą listę niezależnie od wejścia</wrong>
+<right>Zwrócić listę samych zer o tej samej długości co wejście</right>
+<wrong>Nie ma takiego, bo kontrakt jest kompletny</wrong>
+<why>Lista samych zer jest posortowana i ma właściwą długość. Kontrakt musi jeszcze powiedzieć, że wynik zawiera te same elementy w innej kolejności.</why>
+</quiz>

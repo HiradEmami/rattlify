@@ -1,0 +1,54 @@
+<p class="goal">Code, Spezifikation und Beweis für ein ganzes Crate zusammenfügen.</p>
+
+<p>Du hast alle Teile für ein vollständig verifiziertes Crate. In <a href="#first-spec">Abschnitt 5</a> hast du eine Spezifikation, einen Vertrag und einen Rumpf für <code>min</code> geschrieben.</p>
+
+<exercise>
+<h2>Übung: Schreibe die fehlenden Dateien</h2>
+
+<p>Das Crate heißt <code>least</code>. Schreibe seine Bazel-Datei und seine Beweisdatei. Mache den Beweis auf zwei Arten: einmal mit der Standardtaktik und einmal von Hand wie beim Beweis von <code>max</code>.</p>
+
+<hint>
+<p>Für den Beweis von Hand beginne beim Beweis von <code>max</code> in <a href="#goals-and-answers">Ziele, Fakten und Antworten</a>. Welche Namen müssen sich ändern?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Mit der Standardtaktik besteht die Beweisdatei aus einer einzigen Zeile:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Von Hand änderst du den Namen des Crates und den Namen der Funktion. Der Rest bleibt wie bei <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Jetzt mach es kaputt</h2>
+
+<p>Wenn du Rattle installiert hast, tu auch dies. Ändere den Rumpf zu <code>if x &lt; y { y } else { x }</code> und führe <code>.dev</code> erneut aus. Das Ziel <code>returns</code> sollte offen bleiben, weil der Code jetzt die größere Zahl liefert.</p>
+
+<p><strong>Mach das bei jedem Beweis, den du schreibst.</strong> Zu sehen, dass ein Beweis scheitert, wenn der Code falsch ist, zeigt dir, dass er etwas bedeutet.</p>
+
+<quiz>
+<question>Du vertauschst die beiden Zweige von <code>min</code>, und das Crate baut trotzdem. Was sagt dir das?</question>
+<wrong>Die Taktik ist schlau genug, beide Versionen zu beweisen.</wrong>
+<right>Der Vertrag ist zu schwach oder nicht der, für den du ihn hältst.</right>
+<wrong>Nichts, weil <code>min</code> in seinen beiden Eingaben symmetrisch ist.</wrong>
+<why>Ein Vertrag, der sowohl den richtigen als auch den falschen Code akzeptiert, sagt nicht das, was du wolltest.</why>
+</quiz>

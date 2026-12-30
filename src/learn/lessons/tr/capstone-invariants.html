@@ -1,0 +1,72 @@
+<p class="goal">her iki döngü için değişmezi bul.</p>
+
+<p>İki döngüye bak ve önce kendin dene.</p>
+
+<exercise>
+<h2>Alıştırma: Onları düz sözcüklerle bul</h2>
+
+<ol>
+<li><code>small</code> içinde, döngü çalışırken <code>kept</code> hakkında ne söyleyebilirsin?</li>
+<li><code>find</code> içinde, <code>i</code> konumundan önceki konumlar hakkında ne biliyorsun?</li>
+<li><code>find</code> içinde ne küçülür?</li>
+</ol>
+
+<hint>
+<p>İlki için para kavanozunu düşün: şimdiye kadar elinde olanlar, daha gelecek olanlarla birlikte.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code> ve ardından geriye kalanlar içindeki sınırın altındaki sayılar, eksiksiz cevaptır.</li>
+<li>Hiçbiri anahtarı tutmaz.</li>
+<li>Geriye kalan konumların sayısı: uzunluk eksi <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Şimdi AnTT içinde. Her satırı kendi sözcüklerinle karşılaştır:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> uzun içe aktarma bloğunu temsil eder.)</p>
+
+<h2>İlkini elle denetle</h2>
+
+<p>5 sınırıyla birlikte 7, 2, 9, 4 listesini ele al. Eksiksiz cevap <code>[ 2, 4 ]</code> olur.</p>
+
+<table>
+<tr><th>An</th><th><code>kept</code></th><th>Geriye kalanlarda 5’in altındakiler</th><th>Birleştirilmiş</th></tr>
+<tr><td>Başlangıç</td><td>boş</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>7’den sonra</td><td>boş</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>2’den sonra</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>9’dan sonra</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>4’ten sonra</td><td>2, 4</td><td>boş</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Son sütun hiç değişmez; dolayısıyla değişmez her turda geçerlidir. Sonda ise <code>kept</code> cevabın kendisidir.</p>
+
+<quiz>
+<question><code>small</code> neden ölçüt içermez?</question>
+<right>Bir liste üzerinde <code>for</code> döngüsüdür ve kendi kendine biter.</right>
+<wrong><code>#[total]</code> değildir, bu yüzden kimse bitip bitmediğini sormaz.</wrong>
+<wrong>Bir <code>Vec</code> döndürür ve <code>Vec</code> döndüren bir fonksiyon her zaman biter.</wrong>
+<why>Bir <code>for</code> döngüsü genellikle ölçüt gerektirmez. Toplam bir fonksiyondaki <code>while</code> döngüsü ise her zaman gerektirir.</why>
+</quiz>

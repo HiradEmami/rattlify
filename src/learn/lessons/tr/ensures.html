@@ -1,0 +1,36 @@
+<p class="goal">Bir fonksiyonun sonucu hakkında bir söz yaz.</p>
+
+<p>Buradan itibaren <strong>düz Rattle</strong> kullanıyoruz; yani <code>#![dialect(Rust)]</code> içermeyen bir <code>.rt</code> dosyası.</p>
+
+<p><code>ensures</code>, fonksiyonun başlığından sonra ve gövdesinden önce gelir. Fonksiyon döndüğünde neyin doğru olduğunu söyler.</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Göreceğin şeylerin çoğunu üç kural açıklar:</p>
+
+<ol>
+<li><strong>Yalnızca fonksiyon dönerse ne olacağından söz eder.</strong> Sonsuza dek çalışan bir fonksiyon her <code>ensures</code> sözünü tutar, çünkü sözün geçerli olduğu noktaya asla ulaşmaz. Bunu dışlamak için <a href="#marks">Panikler ve sonsuz döngüler</a> dersine bak.</li>
+<li><strong>Gerçek matematik kullanır.</strong> Sözleşmede <code>n + 10</code> doğal sayılar üzerinde sıradan toplamadır. Taşma yapamaz. Yalnızca gövdedeki <code>+</code> taşma yapabilir.</li>
+<li><strong>Rattle fonksiyonlarını çağıramaz.</strong> Sözleşme yalnızca <code>specs</code> klasöründekiler gibi AnTT tanımlarını kullanabilir.</li>
+</ol>
+
+<p>Sözleşmeleri dürüst kılan şey ikinci kuraldır. Sözleşme, sınırları olmayan bir dünyada cevabın ne <em>olması gerektiğini</em> söyler. Kodun ise sınırlarla yaşayıp yine de oraya ulaşması gerekir.</p>
+
+<aside class="note">
+<p class="lead">Bir fonksiyonun gövdesi gizlidir</p>
+<p>Başka bir fonksiyon <code>add_ten</code> fonksiyonunu çağırdığında, onun kanıtı yalnızca sözleşmeyi görür. Gövdenin içine asla bakmaz. Bu yüzden gövdeyi istediğin gibi yeniden yazabilirsin; sözleşme geçerli kaldığı sürece başka hiçbir kanıt bozulmaz. Bu aynı zamanda söz vermeyi unuttuğun her şeyin çağıranlar için bilinmez olduğu anlamına gelir.</p>
+</aside>
+
+<quiz>
+<question>Bir fonksiyonun hiç sözleşmesi yok. Rattle onun hakkında neyi kanıtlar?</question>
+<right>Tanımsız davranışı olmadığını</right>
+<wrong>Bir sözleşme yazana kadar hiçbir şeyi</wrong>
+<wrong>Doğru değeri döndürdüğünü</wrong>
+<why>Bellek güvenliği her zaman kanıtlanır. Sözleşme olmadan fonksiyon yine de panikleyebilir ya da hiç dönmeyebilir ve çağıranlar sonucu hakkında hiçbir şey bilmez.</why>
+</quiz>

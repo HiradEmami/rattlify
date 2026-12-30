@@ -1,0 +1,55 @@
+<p class="goal">doğrusal bir değeri tüket ve bir yıkıcının ne yaptığını bil.</p>
+
+<p>Doğrusal bir değerden doğru biçimde nasıl kurtulursun? Onu parçalarına ayırarak. <strong>Tüm</strong> alanlarını adlandıran bir örüntü onu tüketir:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Bir <code>u8</code> döndüren <code>main</code>, o sayıyı çıkış durumu olarak işletim sistemine verir. <code>let Ticket(number) = …</code> bileti açar ve içindeki sayıyı çıkarır. Bilet düzenli bir biçimde ortadan kalkmıştır.</p>
+
+<p>Sonraki satıra bak. <code>ring</code>, doğrusal öğeler tutabilen bir kaptır. Onu öylece unutamazsın, çünkü içinde hâlâ biletler olabilir. Bu yüzden onu sonlandıran bir metodu vardır ve bu metot boş olduğuna dair bir kanıt ister:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Yıkıcılar</h2>
+
+<p>Bir tür, değeri bırakıldığında çalışan bir koda sahip olabilir. Buna yıkıcı denir:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Bu çalıştıktan sonra derleyici her bir alanı bırakır. Dolayısıyla doğrusal alanı olan bir türün yıkıcısı olamaz.</p>
+
+<aside class="note">
+<p class="lead">Doğrusal tür sızıntılara karşı garanti değildir</p>
+<p>Güvenli kod yine de bir değeri kimsenin bakmadığı bir yere, örneğin program yaşadığı sürece yaşayan bir <code>static</code> değişkenine park edebilir. Doğrusal türler hataları yakalar; ama her biletin mutlaka teslim edildiğini kanıtlamaz.</p>
+</aside>
+
+<h2>Panikler hiçbir şeyi temizlemez</h2>
+
+<p>Rust’ta bir panik çıkarken genellikle yıkıcıları çalıştırır. Rattle’da ise panik süreci anında sonlandırır ve hiçbir yıkıcı çalışmaz. Mutlaka gerçekleşmesi gereken bir iş için yıkıcıya güvenme.</p>
+
+<quiz>
+<question><code>destroy_empty</code> neden bir <code>requires</code> maddesine sahiptir?</question>
+<right>İçeride kalan öğeler kaybolur ve bunlar doğrusal olabilir.</right>
+<wrong>Boş bir listeyi serbest bırakmak daha hızlıdır ve metodun hızlı olması gerekir.</wrong>
+<wrong><code>self</code> değerini sahiplenerek alan her metot bir <code>requires</code> gerektirir.</wrong>
+<why>Çağıran, geride hiçbir şey kalmadığını göstermek zorundadır; böylece hiçbir doğrusal öğe kapla birlikte yok olamaz.</why>
+</quiz>

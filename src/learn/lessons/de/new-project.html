@@ -1,0 +1,67 @@
+<p class="goal">die Dateien eines kleinen Rattle-Projekts anlegen.</p>
+
+<p>Rattle-Code steckt in <strong>Crates</strong>, genau wie in Rust. Ein Crate ist ein Ordner mit eigenem Code, Spezifikationen und Beweisen, und ein Projekt kann mehrere davon haben. Hier ist ein Projekt mit einem Crate namens <code>hello</code>:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p><code>specs</code> und <code>proofs</code> können warten, bis du sie brauchst. Fang mit drei kleinen Dateien an.</p>
+
+<p><strong><code>MODULE.bazel</code></strong> sagt Bazel, wo deine Kopie von Rattle liegt. Passe den Pfad an deinen Rechner an.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> beschreibt das Crate:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>Nutze <code>rattle_binary</code> für ein Programm und <code>rattle_library</code> für Code, den andere Crates nutzen. Der Name, den du hier vergibst, ist der Name des Crates, und du wirst ihm in Beweisen wiederbegegnen.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> ist das Programm. Dieses hier stammt aus den Tests des Repositorys:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>Kopiere zum Schluss die Datei <code>.bazelversion</code> aus dem Ordner <code>rattle</code> nach <code>my-project</code>. Führe es dann aus:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>Der Ordner <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> im Repository ist genau so ein kleines Projekt. Wenn deines nicht baut, vergleiche die beiden.</p>
+
+<quiz>
+<question>Ein Kollege will wissen, was dein Crate verspricht, ohne deine Beweise zu lesen. Was sollte er lesen?</question>
+<right>Die Verträge in <code>src/</code>, die Definitionen in <code>specs/</code> und die Bazel-Datei</right>
+<wrong>Alles in <code>proofs/</code>, angefangen mit der längsten Datei, und dann die Invarianten</wrong>
+<wrong>Nur die Funktionsnamen in <code>src/</code>, denn der Rest wird beim Build geprüft</wrong>
+<why>AnTT prüft die Beweise, sodass Menschen das nicht müssen. Aber nur ein Mensch kann beurteilen, ob das Versprechen das richtige ist.</why>
+</quiz>

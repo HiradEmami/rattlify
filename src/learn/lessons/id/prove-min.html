@@ -1,0 +1,54 @@
+<p class="goal">menyatukan kode, spesifikasi, dan bukti untuk satu crate utuh.</p>
+
+<p>Kamu sudah punya semua potongan untuk satu crate terverifikasi yang lengkap. Di <a href="#first-spec">bagian 5</a> kamu menulis spesifikasi, kontrak, dan isi fungsi untuk <code>min</code>.</p>
+
+<exercise>
+<h2>Latihan: Tulis berkas yang kurang</h2>
+
+<p>Crate-nya bernama <code>least</code>. Tulis berkas Bazel dan berkas buktinya. Buat buktinya dengan dua cara: sekali dengan taktik bawaan, dan sekali secara manual seperti bukti <code>max</code>.</p>
+
+<hint>
+<p>Untuk bukti manual, mulai dari bukti <code>max</code> di <a href="#goals-and-answers">Target, fakta, dan jawaban</a>. Nama mana saja yang harus diubah?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Dengan taktik bawaan, berkas buktinya cukup satu baris:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Secara manual, ubah nama crate dan nama fungsinya. Sisanya tetap sama seperti pada <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Sekarang coba rusak kodenya</h2>
+
+<p>Jika Rattle terpasang di komputermu, lakukan ini juga. Ubah isi fungsinya menjadi <code>if x &lt; y { y } else { x }</code> lalu jalankan <code>.dev</code> lagi. Target <code>returns</code> seharusnya tetap terbuka, karena kodenya kini memberikan angka yang lebih besar.</p>
+
+<p><strong>Lakukan ini untuk setiap bukti yang kamu tulis.</strong> Melihat bukti gagal saat kodenya salah adalah cara memastikan bahwa bukti itu benar-benar bermakna.</p>
+
+<quiz>
+<question>Kamu menukar dua cabang <code>min</code>, dan crate-nya masih berhasil dibangun. Apa artinya?</question>
+<wrong>Taktiknya cukup pintar untuk membuktikan kedua versi.</wrong>
+<right>Kontraknya terlalu lemah, atau bukan seperti yang kamu kira.</right>
+<wrong>Tidak ada, karena <code>min</code> bersifat simetris terhadap kedua masukannya.</wrong>
+<why>Kontrak yang menerima kode benar maupun kode salah tidak menyatakan apa yang kamu inginkan.</why>
+</quiz>

@@ -1,0 +1,51 @@
+<p class="goal">przeczytać plik dowodów i powiedzieć, do czego służy każda jego część.</p>
+
+<p>Gdy budujesz crate, kompilator układa listę potrzebnych faktów. Każdy z nich to <strong>cel</strong> mający swoją nazwę. Każdemu celowi dajesz <strong>odpowiedź</strong>, czyli dowód.</p>
+
+<p>Funkcja <code>max</code> ma jeden cel o nazwie <code>returns</code>: wynik musi spełniać <code>ensures</code>. Oto jej plik dowodów w postaci pokazanej w oficjalnym przewodniku:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Wygląda groźnie. Większość z tego powtarza się jednak w każdym pliku.</p>
+
+<h2>Części, które kopiujesz</h2>
+
+<ul>
+<li>Pierwsze dwa wiersze otwierają każdy plik dowodów odpowiadający na cele po nazwie (taki jak ten) oraz plik z niezmiennikami. Po prostu je skopiuj. Słowo po <code>mod</code> to <code>proofs</code> w pliku <code>proofs/Lib.antt</code> oraz <code>invariants</code> (małą literą „i”) w pliku <code>proofs/Invariants.antt</code>. W pozostałych plikach jest to zwykle nazwa samego pliku.</li>
+<li><code>{𝓁}</code> to techniczna formalność. Kopiuj ją wszędzie tam, gdzie ją widzisz.</li>
+<li><code>needs.max-needs</code> to lista celów funkcji <code>max</code> wygenerowana przez kompilator. Litera <code>a</code> w <code>Rattle.a.crate.needs</code> to nazwa crate’u.</li>
+</ul>
+
+<h2>Części, nad którymi myślisz</h2>
+
+<ul>
+<li><code>record { returns = … }</code> przypomina wypełnianie formularza. Na każdy cel przypada jedno pole, a <code>max</code> ma jedno pole.</li>
+<li><code>λ known. …</code> daje ci <strong>wszystko, co jest znane</strong> w tym miejscu kodu. Możesz nazwać tę zmienną dowolnie, ale zwyczajowo używa się <code>known</code>.</li>
+<li><code>known.if-x-y.branch</code> mówi, którą gałęzią poszedł <code>if</code>.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> obsługuje obie ścieżki, jak <code>match</code> z dwoma ramionami. <code>inl</code> oznacza pierwszą ścieżkę, a <code>inr</code> — drugą. <code>way</code> to wybrana przez nas nazwa dla faktów z danej ścieżki. Znak <code>↦</code> oddziela przypadek od jego dowodu, jak <code>=&gt;</code> w <code>match</code>.</li>
+<li><code>grind_qf</code> to <strong>taktyka</strong>. Sama szuka dowodu, korzystając z równości i arytmetyki.</li>
+</ul>
+
+<p>Prostymi słowami: <em>„Aby pokazać, że wynik jest poprawny, sprawdź, którą gałęzią poszedł <code>if</code>. W pierwszym przypadku wylicz to. W drugim przypadku wylicz to.”</em></p>
+
+<aside class="note">
+<p class="lead">Po co w ogóle dzielić na przypadki?</p>
+<p>W jednej gałęzi wynikiem jest <code>y</code>, a w drugiej <code>x</code>. Każdy z tych przypadków z osobna jest prosty i taktyka sobie z nim radzi. Podział problemu na łatwe przypadki to połowa całego dowodzenia.</p>
+</aside>
+
+<quiz>
+<question>Czym jest <code>known</code> w dowodzie?</question>
+<wrong>Wszystkimi twierdzeniami udowodnionymi w bibliotece</wrong>
+<wrong>Kontraktem funkcji, którą udowadniasz</wrong>
+<right>Faktami prawdziwymi w tym miejscu kodu</right>
+<why>Zawiera na przykład to, co mówi <code>requires</code>, którą gałęzią poszedł <code>if</code> oraz co obiecały wywołane wcześniej funkcje.</why>
+</quiz>

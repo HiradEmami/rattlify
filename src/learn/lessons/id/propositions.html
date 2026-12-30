@@ -1,0 +1,79 @@
+<p class="goal">menggabungkan pernyataan dengan dan, atau, jika, dan untuk semua.</p>
+
+<p>Sebuah klausa kontrak berisi <strong>proposisi</strong>, yaitu pernyataan yang dapat dibuktikan. Kamu membangun pernyataan besar dari pernyataan-pernyataan kecil.</p>
+
+<table>
+<tr><th>Yang ingin kamu katakan</th><th>Yang kamu tulis</th></tr>
+<tr><td>A dan B</td><td><code>A × B</code></td></tr>
+<tr><td>A atau B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Jika A, maka B</td><td><code>A → B</code></td></tr>
+<tr><td>A salah</td><td><code>¬ A</code></td></tr>
+<tr><td>Untuk setiap angka <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Ada suatu angka <code>i</code> dengan …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“Untuk setiap” tampak seperti fungsi yang menerima sebuah <code>i</code>. Itu bukan kebetulan. Bukti dari “untuk setiap <code>i</code>, ini berlaku” memang sungguh-sungguh sebuah fungsi: beri ia sembarang <code>i</code>, dan ia memberimu bukti untuk <code>i</code> tersebut. Dengan cara yang sama, bukti dari “A dan B” adalah pasangan dua bukti.</p>
+
+<h2>Baca yang ini pelan-pelan</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Bagian</th><th>Artinya</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Jika hasilnya adalah <code>None</code>, maka</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>untuk setiap posisi <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>item di posisi <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>bukan <code>key</code></td></tr>
+</table>
+
+<p>Bagaimana jika <code>i</code> melewati akhir daftar? <code>item_at</code> mengembalikan <code>None</code> di sana, dan <code>None</code> bukan <code>Some key</code>, jadi pernyataannya tetap berlaku.</p>
+
+<h2>Jebakan dalam pola</h2>
+
+<p>Kadang kamu ingin melihat bentuk sebuah hasil. <code>elim</code> melakukan itu, seperti <code>match</code> di Rattle. Hati-hati dengan nama:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Ini terlihat seperti “hasilnya adalah <code>Some</code> dari konstantaku <code>LIMIT</code>”. Namun nama biasa di dalam pola adalah <strong>variabel baru</strong>, jadi ini menerima <em>sembarang</em> <code>Some</code>. Tidak ada peringatan apa pun. Tulis persamaannya sebagai gantinya. (<code>types.</code> adalah cara kontrak menyebut tipe dan konstanta dari kodemu, seperti halnya <code>specs.</code> untuk definisimu sendiri.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Latihan: Terjemahkan ke AnTT</h2>
+
+<p>Tulis pernyataan-pernyataan ini sebagai proposisi. <code>xs</code> adalah daftar angka, dan <code>item_at xs i</code> mengembalikan <code>Some</code> item atau <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> lebih kecil dari 10, atau <code>b</code> adalah 0.</li>
+<li>Jika <code>n</code> di atas 5, maka <code>m</code> paling kecil sama dengan <code>n</code>.</li>
+<li>Setiap item di dalam <code>xs</code> lebih kecil dari 100.</li>
+</ol>
+
+<hint>
+<p>Untuk yang ketiga, mulai dengan “untuk setiap posisi <code>i</code> dan setiap nilai <code>v</code>: jika item di posisi <code>i</code> adalah <code>v</code>, maka …”.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kapan pernyataan <code>n &lt; 0 → result ≡ 5</code> bernilai benar untuk bilangan asli <code>n</code>?</question>
+<right>Selalu, karena <code>n &lt; 0</code> tidak pernah terjadi</right>
+<wrong>Hanya jika fungsi mengembalikan 5</wrong>
+<wrong>Tidak pernah, karena <code>n &lt; 0</code> salah</wrong>
+<why>“Jika A maka B” tidak mengatakan apa-apa ketika A salah. Kontrak yang penuh dengan kondisi mustahil tidak menjanjikan apa-apa, jadi periksa apakah kondisimu bisa terjadi.</why>
+</quiz>

@@ -1,0 +1,92 @@
+<p class="goal">menulis invarian untuk perulangan penghitungan.</p>
+
+<p>Fungsi ini menghitung hasil pembacaan yang berada di atas suatu batas. Spesifikasinya, <code>above</code>, adalah spesifikasi dari <a href="#lists-recursion">bagian 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Amati jalannya</h2>
+
+<p>Ambil nilai pembacaan 5, 12, 9, dan 20 dengan batas 10. <code>count</code> adalah jumlah yang sudah kita dapatkan sejauh ini. Spesifikasi bisa memberi tahu kita berapa banyak lagi yang masih tersisa.</p>
+
+<table>
+<tr><th>Momen</th><th><code>count</code></th><th>Yang tersisa</th><th><code>above 10</code> dari yang tersisa</th><th>Jumlah gabungan</th></tr>
+<tr><td>Awal</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Setelah 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Setelah 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Setelah 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Setelah 20</td><td>2</td><td>kosong</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Kolom terakhir tidak pernah berubah. <strong>Itulah invariannya:</strong> hitungan sejauh ini, ditambah hitungan dari yang tersisa, sama dengan hitungan seluruh daftar.</p>
+
+<h2>Tuliskan</h2>
+
+<p>Invarian diletakkan di berkasnya sendiri:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Crate-nya bernama <code>spikes</code>, jadi namanya muncul di daftar impor.</li>
+<li><code>count_above-given</code> adalah formulir yang dibuat kompiler, seperti <code>max-needs</code> di <a href="#goals-and-answers">bagian 6</a>. <code>needs</code> adalah hal yang harus kamu buktikan. <code>given</code> adalah hal yang harus kamu berikan, di sini berupa invarian untuk perulangan. Salin <code>{𝓁, _}</code> apa adanya.</li>
+<li><code>loop-x</code> adalah nama perulangannya. Perulangan <code>for</code> dinamai berdasarkan variabelnya, di sini <code>x</code>.</li>
+<li><code>λ now. …</code> memberimu variabel-variabel sebagaimana keadaannya pada momen tersebut: <code>now.count</code>, <code>now.limit</code>, dan seterusnya.</li>
+<li><code>now.readings.now</code> memuat kata <code>now</code> dua kali, dengan dua arti. Yang pertama adalah momen di dalam perulangan. Yang kedua adalah <code>.now</code> dari <a href="#old-new-now">bagian 4</a>: <code>readings</code> adalah referensi, dan <code>.now</code> adalah daftar yang ditunjuknya.</li>
+<li><code>now.x-iterator</code> adalah daftar item yang masih tersisa.</li>
+</ul>
+
+<p>Setelah tanda <code>×</code> ada bagian kedua: hitungan sejauh ini, ditambah <em>banyaknya</em> item yang tersisa, paling banyak sama dengan panjang daftar. Mengapa itu diperlukan? Karena <code>count += 1</code>. Itu adalah penjumlahan, jadi Rattle bertanya apakah hasilnya muat. Panjang daftar selalu muat di dalam <code>usize</code>, dan bagian ini menyatakan bahwa <code>count</code> tidak pernah melampaui panjang daftar.</p>
+
+<p>Dengan dua bagian ini, taktik bawaan membuktikan setiap target.</p>
+
+<exercise>
+<h2>Latihan: Bagaimana jika salah satunya dihilangkan?</h2>
+
+<ol>
+<li>Tanpa bagian kedua, target mana yang tetap terbuka?</li>
+<li>Tanpa bagian pertama, target mana yang tetap terbuka?</li>
+</ol>
+
+<solution>
+<ol>
+<li>Target tentang <code>count += 1</code>. Taktik tidak lagi tahu bahwa <code>count</code> paling banyak sama dengan panjang daftar.</li>
+<li>Target <code>returns</code>, karena setelah perulangan selesai, tidak ada yang tahu hubungan antara <code>count</code> dan daftarnya.</li>
+</ol>
+
+<p>Jadi setiap bagian dari invarian punya tugasnya sendiri. Saat ada target yang terbuka, tanyakan bagian mana yang seharusnya membantunya.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Di akhir perulangan, <code>now.x-iterator</code> adalah daftar kosong. Apa yang dinyatakan bagian pertama invarian saat itu?</question>
+<wrong><code>count</code> bernilai 0</wrong>
+<wrong>Tidak ada. Invarian hanya berlaku di tengah perulangan.</wrong>
+<right><code>count + 0</code> sama dengan hitungan seluruh daftar</right>
+<why><code>above limit []</code> bernilai 0 menurut baris pertama spesifikasi. Jadi <code>count</code> persis sama dengan yang dijanjikan kontrak.</why>
+</quiz>

@@ -1,0 +1,79 @@
+<p class="goal">łączyć zdania logiczne za pomocą „i”, „lub”, „jeśli” oraz „dla każdego”.</p>
+
+<p>Klauzula kontraktu zawiera <strong>zdanie logiczne</strong>, czyli twierdzenie, które można udowodnić. Większe zdania budujesz z mniejszych.</p>
+
+<table>
+<tr><th>Chcesz powiedzieć</th><th>Piszesz</th></tr>
+<tr><td>A i B</td><td><code>A × B</code></td></tr>
+<tr><td>A lub B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Jeśli A, to B</td><td><code>A → B</code></td></tr>
+<tr><td>A jest fałszywe</td><td><code>¬ A</code></td></tr>
+<tr><td>Dla każdej liczby <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Istnieje liczba <code>i</code> taka, że …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>„Dla każdego” wygląda jak funkcja przyjmująca <code>i</code>. To nie przypadek. Dowód zdania „dla każdego <code>i</code> zachodzi to” naprawdę jest funkcją: dajesz jej dowolne <code>i</code>, a ona oddaje ci dowód dla tego <code>i</code>. W ten sam sposób dowód „A i B” jest parą dowodów.</p>
+
+<h2>Przeczytaj to powoli</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Fragment</th><th>Znaczenie</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Jeśli wynik to <code>None</code>, to</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>dla każdej pozycji <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>element na pozycji <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>nie jest równy <code>key</code></td></tr>
+</table>
+
+<p>A co, jeśli <code>i</code> wykracza poza koniec listy? Wtedy <code>item_at</code> daje <code>None</code>, a <code>None</code> to nie <code>Some key</code>, więc zdanie nadal jest prawdziwe.</p>
+
+<h2>Pułapka we wzorcach</h2>
+
+<p>Czasem chcesz sprawdzić kształt wyniku. Służy do tego <code>elim</code>, jak <code>match</code> w Rattle. Uważaj jednak na nazwy:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Wygląda to jak „wynik to <code>Some</code> z mojej stałej <code>LIMIT</code>”. Ale zwykła nazwa we wzorcu jest <strong>nową zmienną</strong>, więc ten zapis akceptuje <em>dowolne</em> <code>Some</code>. Nie pojawia się żadne ostrzeżenie. Zamiast tego napisz równość. (Prefiks <code>types.</code> służy w kontrakcie do odwoływania się do typów i stałych z kodu, podobnie jak <code>specs.</code> do twoich własnych definicji.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Ćwiczenie: Przetłumacz na AnTT</h2>
+
+<p>Zapisz poniższe warunki jako zdania logiczne. <code>xs</code> to lista liczb, a <code>item_at xs i</code> zwraca <code>Some</code> z elementem albo <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> jest mniejsze od 10 lub <code>b</code> wynosi 0.</li>
+<li>Jeśli <code>n</code> jest większe od 5, to <code>m</code> jest co najmniej równe <code>n</code>.</li>
+<li>Każdy element w <code>xs</code> jest mniejszy od 100.</li>
+</ol>
+
+<hint>
+<p>W trzecim zacznij od: „dla każdej pozycji <code>i</code> i każdej wartości <code>v</code>: jeśli element na pozycji <code>i</code> to <code>v</code>, to …”.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kiedy zdanie <code>n &lt; 0 → result ≡ 5</code> jest prawdziwe dla liczby naturalnej <code>n</code>?</question>
+<right>Zawsze, bo <code>n &lt; 0</code> nigdy nie zachodzi</right>
+<wrong>Tylko wtedy, gdy funkcja zwraca 5</wrong>
+<wrong>Nigdy, bo <code>n &lt; 0</code> jest fałszywe</wrong>
+<why>„Jeśli A, to B” nic nie mówi, gdy A jest fałszywe. Kontrakt pełen niemożliwych warunków niczego nie obiecuje, więc sprawdzaj, czy twoje warunki mogą zajść.</why>
+</quiz>

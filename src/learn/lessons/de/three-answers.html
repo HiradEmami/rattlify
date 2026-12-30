@@ -1,0 +1,59 @@
+<p class="goal">zwischen Aufrufer fragen, Prüfen und Umbruch wählen.</p>
+
+<p>Wenn ein Ziel zu einem Operator offen bleibt, hast du drei ehrliche Möglichkeiten. Nimm diese Funktion:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Den Aufrufer fragen</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Nun muss jeder Aufrufer zeigen, dass die Summe passt. Wähle das, wenn Aufrufer es besser wissen sollten, etwa innerhalb deines eigenen Codes.</p>
+
+<h2>Prüfen</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Nun funktioniert es für jede Eingabe, und der Aufrufer muss mit <code>None</code> umgehen. Wähle das für Daten von außen, wie Dateien und Benutzer.</p>
+
+<h2>Die Bedeutung ändern</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> beginnt nach 255 wieder bei 0. Es gibt nichts zu beweisen. Wähle das nur, wenn Umbruch genau das ist, was du <em>willst</em>, wie bei Prüfsummen.</p>
+
+<aside class="warn">
+<p class="lead">Wähle Umbruch nicht nur, um ein Ziel zum Schweigen zu bringen</p>
+<p>Mit <code>wrapping_add</code> ergibt 250 plus 10 gleich 4. Das Ziel verschwindet und der Fehler bleibt. Ein offenes Ziel ist eine Frage an deinen Entwurf – also beantworte die Frage.</p>
+</aside>
+
+<h2>Oder einen größeren Typ verwenden</h2>
+
+<p>Manchmal ist die beste Antwort ein Typ, in den das Ergebnis immer passt. <code>score as u16 + bonus as u16</code> kann nicht überlaufen, da zwei <code>u8</code>-Werte zusammen höchstens 510 ergeben.</p>
+
+<quiz>
+<question>Du addierst die Größen von Dateien, die ein Benutzer ausgewählt hat. Welche Antwort passt am besten?</question>
+<right><code>checked_add</code> und ein Fehler, wenn es nicht passt</right>
+<wrong><code>requires</code>, dass die Summe passt, sodass der Aufrufer es wissen muss</wrong>
+<wrong><code>wrapping_add</code>, weil es nie in Panik gerät und nie fehlschlägt</wrong>
+<why>Die Daten kommen von außen, daher kann kein Aufrufer etwas über sie versprechen. Umbruch würde eine falsche Gesamtsumme liefern.</why>
+</quiz>

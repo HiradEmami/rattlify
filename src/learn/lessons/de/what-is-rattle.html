@@ -1,0 +1,46 @@
+<p class="goal">einem Freund erklären, wie sich Rattle von einer gewöhnlichen Sprache unterscheidet.</p>
+
+<p>Die meisten Programme werden durch Tests geprüft. Du wählst ein paar Eingaben, führst den Code aus und schaust, was herauskommt. Wenn jeder Test besteht, weißt du, dass der Code <em>für diese Eingaben</em> funktioniert.</p>
+
+<p>Rattle fügt eine stärkere Prüfung hinzu. Du schreibst auf, was eine Funktion verspricht, und der Build gelingt erst, wenn es einen <strong>Beweis</strong> dafür gibt, dass das Versprechen für jede Eingabe gilt, die die Funktion akzeptiert. Fehlt der Beweis oder stimmt er nicht, schlägt der Build fehl.</p>
+
+<p>Rattle ist eine Programmiersprache von Anthropic. Sie wurde am 17. Dezember 2026 als Forschungsvorschau veröffentlicht. Sie sieht aus und fühlt sich an wie Rust, kompiliert also zu schnellen nativen Programmen und kommt ohne Garbage Collector aus.</p>
+
+<h2>Zwei Sprachen Seite an Seite</h2>
+
+<p>Ein Rattle-Projekt enthält zwei Arten von Text:</p>
+
+<ul>
+<li><strong>Rattle-Code</strong> in <code>.rt</code>-Dateien. Das ist der Teil, der ausgeführt wird. Wenn du Rust kennst, kannst du das meiste davon schon lesen.</li>
+<li><strong>AnTT-Text</strong> in <code>.antt</code>-Dateien und innerhalb der geschweiften Klammern eines Vertrags. Das ist die Mathematik: was der Code tun soll und warum er es tut. Sie wird beim Build geprüft und nie ausgeführt.</li>
+</ul>
+
+<p>AnTT ist ein <em>Beweisassistent</em>, also ein Programm, das Beweise Schritt für Schritt prüft. Du sprichst es wie ein Wort aus, und es liegt im selben Repository wie Rattle.</p>
+
+<h2>Von deinem Code zum Programm</h2>
+
+<ol>
+<li>Du schreibst Code mit Verträgen.</li>
+<li>Der Compiler stellt eine Liste von Tatsachen zusammen, die wahr sein müssen. Jede davon heißt ein <strong>Ziel</strong>. Die Routinefälle beweist er selbst, etwa die meisten Tatsachen über Speicher.</li>
+<li>Du beweist den Rest. Sehr oft bittet eine einzige Zeile eine <strong>Taktik</strong> darum, das zu erledigen. Das ist ein Werkzeug, das selbstständig nach einem Beweis sucht.</li>
+<li>AnTT prüft jeden Beweis. Halten alle stand, erhältst du ein ausführbares Programm für Linux.</li>
+</ol>
+
+<aside class="note">
+<p class="lead">Warum sollte jemand das wollen?</p>
+<p>Anthropic hat es mit Blick auf KI-geschriebenen Code entwickelt. Wenn eine Maschine Tausende Zeilen schreibt, will niemand sie alle lesen. Mit Verträgen liest du das kurze Versprechen und überlässt dem Beweisprüfer den langen Code.</p>
+</aside>
+
+<quiz>
+<question>Eine Funktion besteht 1.000 Zufallstests. Was weißt du?</question>
+<right>Sie hat für diese 1.000 Eingaben die richtige Antwort geliefert.</right>
+<wrong>Sie wird auch für jede andere Eingabe korrekt sein.</wrong>
+<wrong>Sie hat keine Speicherfehler, denn 1.000 sind viele.</wrong>
+<why>Ein Test sagt dir nur etwas über die Eingabe, die er verwendet hat. Ein Beweis ist ein Argument, das alle Eingaben auf einmal abdeckt.</why>
+
+<question>Welcher Teil eines Rattle-Projekts wird niemals ausgeführt?</question>
+<wrong>Der Rumpf einer Funktion in einer <code>.rt</code>-Datei</wrong>
+<wrong>Die Funktion <code>main</code></wrong>
+<right>Der Text innerhalb der geschweiften Klammern eines Vertrags</right>
+<why>Verträge sind AnTT-Text. Der Build prüft sie, und im fertigen Programm bleibt nichts davon übrig.</why>
+</quiz>

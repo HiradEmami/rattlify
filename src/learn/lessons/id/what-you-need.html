@@ -1,0 +1,43 @@
+<p class="goal">memutuskan apakah akan memasang Rattle atau mengikuti kursus hanya dengan membaca.</p>
+
+<p>Kursus ini memakai versi Rattle dari Anthropic. Membangunnya dari kode sumber memakan waktu. Periksa tabel ini sebelum kamu mulai.</p>
+
+<table>
+<tr><th></th><th>Untuk memakai Rattle</th><th>Untuk membangunnya dulu</th></tr>
+<tr><td>Sistem</td><td>x86-64 Linux, dengan prosesor yang mendukung AVX2</td><td>Sama</td></tr>
+<tr><td>Memori</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Disk</td><td>Sekitar 10 GB</td><td>README tidak menyebut angka terpisah, jadi sisakan ruang ekstra</td></tr>
+<tr><td>Program</td><td>gcc, dan <a href="https://bazel.build/install/bazelisk">Bazelisk</a> terpasang sebagai <code>bazel</code></td><td>Juga <a href="https://rustup.rs">rustup</a>, Bash 4.4 atau lebih baru, dan alat baris perintah GNU</td></tr>
+<tr><td>Waktu</td><td>Sekitar 5 menit untuk pemeriksaan pertama, pada 12 core</td><td>Empat sampai enam jam, pada 12 core</td></tr>
+</table>
+
+<p><strong>Bazel</strong> adalah alat bantu bangun proyek. Kamu memberi tahunya isi proyekmu lewat berkas-berkas kecil bernama <code>BUILD.bazel</code>, lalu ia menjalankan kompiler dan pemeriksa bukti untukmu. Bazelisk adalah program kecil yang mengunduh versi Bazel yang tepat.</p>
+
+<p>Tidak yakin soal AVX2? Di Linux, perintah ini mencetak <code>avx2</code> jika komputermu mendukungnya:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows dan Mac</p>
+<p>Dokumentasinya hanya membahas x86-64 Linux. Mesin cloud atau komputer Linux adalah pilihan yang aman. Windows punya WSL yang menjalankan program Linux, tetapi dokumentasinya tidak menyebutkannya, jadi anggap saja belum teruji. Mac dengan cip Apple memakai jenis prosesor yang berbeda, jadi tidak bisa digunakan.</p>
+</aside>
+
+<aside class="note">
+<p class="lead">Jalan pintas tidak resmi</p>
+<p>Sejak Desember 2026 sebuah proyek komunitas, <a href="https://github.com/rattle-foundation/rattle">Rattle Foundation</a>, menyediakan kompiler siap pakai untuk Linux dan Windows, sehingga kamu bisa melewati proses bangun yang lama. Ini bukan dari Anthropic, masih pratinjau awal, dan belum ada yang mengauditnya. Kami sudah melihatnya, tetapi belum mengujinya secara penuh. Kursus ini mengikuti rilis Anthropic, jadi beberapa hal mungkin berperilaku berbeda.</p>
+<p>Proyek itu bersifat sumber terbuka, seperti kursus ini. Jika itu membantumu, pertimbangkan untuk memberi kontribusi balik: laporan bug atau bintang sangat membantu proyek yang masih muda.</p>
+</aside>
+
+<h2>Mengapa memakan waktu begitu lama?</h2>
+
+<p>Kompiler Rattle ditulis dalam Rattle. Jadi sesuatu yang lain harus mengompilasinya pertama kali. AnTT melakukan tugas itu dengan <em>menjalankan</em> kompiler Rattle kecil yang ditulis dalam AnTT. Langkah pertama itu sangat lambat. Setelahnya, kompiler baru tersebut mengompilasi dirinya sendiri beberapa kali, dan dua hasil terakhirnya harus cocok byte demi byte.</p>
+
+<quiz>
+<question>Kamu punya laptop dengan Linux, AVX2, dan memori 16 GB. Apa yang bisa kamu lakukan?</question>
+<wrong>Tidak ada. Rattle menolak berjalan dengan memori kurang dari 64 GB.</wrong>
+<wrong>Membangun kompiler dari sumber semalaman, lalu memakainya.</wrong>
+<right>Memakai Rattle, jika kamu mendapatkan kompiler yang dibangun di mesin lebih besar.</right>
+<why>Memakai Rattle butuh 16 GB. Membangun kompilernya butuh 32 GB. Mesin cloud sewaan bisa mengerjakan proses bangun yang besar itu.</why>
+</quiz>

@@ -1,0 +1,53 @@
+<p class="goal">zamknąć uparty cel krok po kroku i bez pośpiechu.</p>
+
+<p>Otwarty cel to nie porażka. To normalny stan w trakcie pracy. Oto spokojny schemat działania.</p>
+
+<h2>1. Przeczytaj cel i wypowiedz go zwykłymi słowami</h2>
+
+<p>„Wynik musi być równy licznikowi.” „Ta suma musi zmieścić się w <code>u32</code>.”</p>
+
+<h2>2. Zapytaj, czy to w ogóle prawda</h2>
+
+<p>Przeczytaj fakty wypisane razem z celem. Czy na kartce dałoby się uwierzyć w ten cel wyłącznie na podstawie tych faktów?</p>
+
+<h2>3a. Jeśli nie, znajdź brakujący fakt</h2>
+
+<table>
+<tr><th>Brakujący fakt dotyczy…</th><th>Wpisz go w…</th></tr>
+<tr><td>czegoś sprzed pętli lub z wcześniejszego obrotu</td><td>niezmiennik pętli</td></tr>
+<tr><td>wyniku wywoływanej funkcji</td><td>klauzulę <code>ensures</code> tej funkcji</td></tr>
+<tr><td>wejścia</td><td>własną klauzulę <code>requires</code></td></tr>
+<tr><td>wartości twojego własnego typu</td><td>niezmiennik typu</td></tr>
+</table>
+
+<p>A czasami nie brakuje żadnego faktu. To kod jest błędny — właśnie udało się znaleźć błąd bez uruchamiania czegokolwiek.</p>
+
+<h2>3b. Jeśli to prawda, pomóż taktyce</h2>
+
+<ul>
+<li>Dodaj lemat do zestawu domyślnej taktyki.</li>
+<li>Podziel dowód na przypadki, jeśli kod ma rozgałęzienia.</li>
+<li>Zapisz pośredni fakt za pomocą <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Przeczytaj liczby</h2>
+
+<p>Gdy <code>omega</code> lub <code>grind_qf</code> zawiedzie, często wypisuje wartości, dla których cel jest fałszywy. Podstaw je w głowie do swojej funkcji.</p>
+
+<ul>
+<li><strong>Czy te wartości naprawdę mogą się zdarzyć?</strong> Wtedy masz błąd w kodzie albo twój kontrakt wymaga zbyt mało.</li>
+<li><strong>Czy są niemożliwe?</strong> Wtedy brakuje faktu, który by je wykluczał.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Nie oszukuj siebie</p>
+<p>Są sposoby, żeby cel zniknął: słabsza obietnica, silniejsze <code>requires</code> albo <code>proved = False</code>. Każdy z nich zmienia <em>to, co jest udowodnione o twoim programie</em>. Przy <code>proved = False</code> nic już nie jest udowodnione. Rób tak tylko wtedy, gdy naprawdę właśnie tego chcesz.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> wypisuje <code>count = 900, length = 3</code> dla otwartego celu. Wartość 900 dla 3 elementów jest w twojej pętli niemożliwa. Co to oznacza?</question>
+<right>Dowód nie wie, że <code>count</code> jest co najwyżej równe długości. Dopisz to do niezmiennika.</right>
+<wrong>Kod ma błąd. Gdzieś <code>count</code> naprawdę dochodzi do 900 dla listy 3-elementowej.</wrong>
+<wrong><code>omega</code> popełniła błąd. Użyj <code>grind</code> dla tego celu, bo wie więcej o listach.</wrong>
+<why>Ty wiesz, że to niemożliwe, ale nikt nie powiedział o tym dowodowi.</why>
+</quiz>

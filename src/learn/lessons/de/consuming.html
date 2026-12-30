@@ -1,0 +1,55 @@
+<p class="goal">einen linearen Wert aufbrauchen und wissen, was ein Destruktor tut.</p>
+
+<p>Wie wirst du einen linearen Wert auf die richtige Art los? Nimm ihn auseinander. Ein Muster, das <strong>alle</strong> seine Felder benennt, braucht ihn auf:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Ein <code>main</code>, das ein <code>u8</code> zurückgibt, übergibt diese Zahl als Exit-Status an das Betriebssystem. <code>let Ticket(number) = …</code> öffnet das Ticket und holt die Zahl heraus. Das Ticket ist ordentlich verbraucht.</p>
+
+<p>Schau auf die Zeile danach. <code>ring</code> ist ein Container, der lineare Elemente enthalten kann. Du kannst ihn nicht einfach vergessen, weil noch Tickets darin sein könnten. Deshalb hat er eine Methode, die ihn beendet, und diese Methode verlangt einen Beweis, dass er leer ist:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destruktoren</h2>
+
+<p>Ein Typ kann Code haben, der läuft, wenn ein Wert verworfen wird. Das heißt Destruktor:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Nachdem er gelaufen ist, verwirft der Compiler jedes Feld. Deshalb kann ein Typ mit einem linearen Feld keinen Destruktor haben.</p>
+
+<aside class="note">
+<p class="lead">Linear ist keine Garantie gegen Leaks</p>
+<p>Sicherer Code kann einen Wert trotzdem irgendwo parken, wo niemand hinschaut, etwa in einer <code>static</code>-Variablen, die so lange lebt wie das Programm. Lineare Typen fangen Fehler ab. Sie beweisen nicht, dass jedes Ticket abgegeben wird.</p>
+</aside>
+
+<h2>Paniks räumen nichts auf</h2>
+
+<p>In Rust führt eine Panik auf dem Weg nach draußen normalerweise die Destruktoren aus. In Rattle beendet eine Panik den Prozess auf der Stelle, und kein Destruktor läuft. Verlass dich für etwas, das unbedingt passieren muss, nicht auf einen Destruktor.</p>
+
+<quiz>
+<question>Warum hat <code>destroy_empty</code> ein <code>requires</code>?</question>
+<right>Elemente, die noch darin liegen, gingen sonst verloren, und sie könnten linear sein.</right>
+<wrong>Eine leere Liste lässt sich schneller freigeben, und die Methode muss schnell sein.</wrong>
+<wrong>Jede Methode, die <code>self</code> per Wert übernimmt, braucht ein <code>requires</code>.</wrong>
+<why>Der Aufrufer muss zeigen, dass nichts mehr übrig ist, damit kein lineares Element zusammen mit dem Container verschwinden kann.</why>
+</quiz>

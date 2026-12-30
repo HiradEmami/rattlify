@@ -1,0 +1,53 @@
+<p class="goal">menutup target yang membandel satu langkah tenang demi satu langkah.</p>
+
+<p>Target terbuka bukanlah kegagalan. Itu adalah kondisi normal saat kamu bekerja. Berikut rutinitas untuk menghadapinya.</p>
+
+<h2>1. Baca targetnya, lalu ucapkan dengan kata-kata biasa</h2>
+
+<p>“Hasilnya harus sama dengan hitungannya.” “Jumlah ini harus muat dalam <code>u32</code>.”</p>
+
+<h2>2. Tanyakan apakah pernyataan itu benar</h2>
+
+<p>Baca fakta-fakta yang dicetak bersamanya. Di atas kertas, apakah kamu percaya target itu terbukti hanya dari fakta-fakta tersebut?</p>
+
+<h2>3a. Jika tidak, cari fakta yang kurang</h2>
+
+<table>
+<tr><th>Fakta yang kurang adalah tentang…</th><th>Masukkan ke dalam…</th></tr>
+<tr><td>sesuatu sebelum perulangan atau dari putaran sebelumnya</td><td>invarian perulangan</td></tr>
+<tr><td>hasil dari fungsi yang kamu panggil</td><td><code>ensures</code> milik fungsi itu</td></tr>
+<tr><td>sebuah masukan</td><td><code>requires</code> milikmu sendiri</td></tr>
+<tr><td>nilai dari tipemu sendiri</td><td>invarian tipe</td></tr>
+</table>
+
+<p>Dan terkadang tidak ada fakta yang kurang. Kodenya memang salah, dan kamu baru saja menemukan bug tanpa menjalankan apa pun.</p>
+
+<h2>3b. Jika benar, bantu taktiknya</h2>
+
+<ul>
+<li>Tambahkan sebuah lema ke himpunan taktik bawaan.</li>
+<li>Pecah menjadi beberapa kasus, jika kodemu memiliki percabangan.</li>
+<li>Nyatakan fakta perantaranya dengan <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Baca angka-angkanya</h2>
+
+<p>Saat <code>omega</code> atau <code>grind_qf</code> gagal, keduanya sering mencetak nilai-nilai yang membuat target menjadi salah. Masukkan nilai-nilai itu ke dalam fungsimu di kepalamu.</p>
+
+<ul>
+<li><strong>Mungkinkah nilai-nilai ini benar-benar terjadi?</strong> Berarti kamu punya bug, atau kontrakmu meminta syarat terlalu sedikit.</li>
+<li><strong>Apakah nilai-nilai itu mustahil?</strong> Berarti ada fakta yang kurang untuk menyingkirkannya.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Jangan menipu diri sendiri</p>
+<p>Ada cara-cara untuk membuat target lenyap: janji yang lebih lemah, <code>requires</code> yang lebih kuat, atau <code>proved = False</code>. Masing-masing mengubah <em>apa yang terbukti tentang programmu</em>. Dengan <code>proved = False</code>, tidak ada lagi yang terbukti. Lakukan itu hanya jika memang itu yang kamu inginkan.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> mencetak <code>count = 900, length = 3</code> untuk sebuah target terbuka. Hitungan 900 untuk 3 item mustahil terjadi di perulanganmu. Apa artinya?</question>
+<right>Bukti tidak tahu bahwa <code>count</code> paling banyak sama dengan panjang daftar. Tambahkan itu ke invarian.</right>
+<wrong>Kodenya punya bug. Di suatu tempat, <code>count</code> benar-benar mencapai 900 untuk daftar berisi 3 item.</wrong>
+<wrong><code>omega</code> melakukan kesalahan. Gunakan <code>grind</code> untuk target ini, karena ia lebih paham tentang daftar.</wrong>
+<why>Kamu tahu itu mustahil, tetapi belum ada yang memberi tahu buktinya.</why>
+</quiz>

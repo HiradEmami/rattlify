@@ -1,0 +1,64 @@
+<p class="goal">membuktikan bahwa perulangan berakhir dengan memberikan angka yang terus mengecil.</p>
+
+<p>Perulangan <code>for</code> atas sebuah daftar berakhir saat daftarnya habis. Perulangan <code>while</code> bisa berjalan selamanya. Jika fungsinya bertanda <code>#[total]</code>, kamu harus menunjukkan bahwa perulangan itu tidak akan berjalan selamanya.</p>
+
+<p>Kamu melakukannya dengan <strong>ukuran</strong>: sebuah bilangan asli yang mengecil pada setiap putaran. Bilangan asli tidak bisa terus mengecil selamanya, sehingga perulangan pasti berhenti.</p>
+
+<p>Berikut fungsi pencarian dari <a href="#weak-contracts">Kontrak lemah</a>, lengkap dengan isinya:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Ajukan dua pertanyaan:</p>
+
+<ol>
+<li><strong>Apa yang benar pada setiap putaran?</strong> Tidak ada item sebelum posisi <code>i</code> yang sama dengan kunci. Kalau ada, kita pasti sudah mengembalikannya lebih awal.</li>
+<li><strong>Apa yang mengecil?</strong> Banyaknya item yang belum kita periksa: panjang daftar dikurangi <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Perulangan ini dinamai <code>loop-i</code> sesuai variabel pertama di dalam kondisinya. Ukurannya punya nama yang sama dengan tambahan <code>-measure</code>. <code>get_elem?</code> adalah nama bawaan pustaka untuk <code>item_at</code>: ia mengembalikan item pada suatu posisi, atau <code>None</code>. Tanda <code>?</code> di sini adalah bagian dari nama, bukan lubang.</p>
+
+<aside class="note">
+<p class="lead">Jebakan kecil</p>
+<p>Di dalam invarian, daftarnya ditulis <code>now.items.now</code>. Di dalam ukuran, cukup <code>now.items</code>. Ukuran melihat langsung nilai yang ditunjuk referensi.</p>
+</aside>
+
+<h2>Beri perulangan namamu sendiri</h2>
+
+<p>Di fungsi yang punya beberapa perulangan, label sangat membantu. Jika kamu menulis <code>'scan: while …</code>, maka bidang-bidangnya bernama <code>scan</code> dan <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Ukuran mana yang cocok untuk <code>while low &lt; high</code>, saat setiap putaran membuat <code>low</code> lebih besar atau <code>high</code> lebih kecil?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>Jarak di antara keduanya mengecil di setiap putaran. <code>low</code> bisa bertambah atau tetap sama, sedangkan jumlah keduanya bisa naik atau turun.</why>
+
+<question>Fungsimu tidak memakai <code>#[total]</code> dan memiliki perulangan <code>while</code>. Apakah kamu butuh ukuran?</question>
+<wrong>Ya, karena setiap perulangan <code>while</code> membutuhkannya</wrong>
+<wrong>Hanya jika fungsinya punya <code>ensures</code></wrong>
+<right>Tidak, karena tidak ada yang menjanjikan fungsi itu berakhir</right>
+<why>Tanpa <code>#[total]</code>, sebuah fungsi boleh berjalan selamanya. Ia tetap membutuhkan invarian jika kamu ingin membuktikan sesuatu tentang hasilnya.</why>
+</quiz>

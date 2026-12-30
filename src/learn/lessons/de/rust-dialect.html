@@ -1,0 +1,63 @@
+<p class="goal">den Rust-Dialekt nutzen und genau sagen, was er beweist.</p>
+
+<p>Du musst nicht mit Beweisen anfangen. Rattle hat einen Modus namens <strong>Rust-Dialekt</strong>. Du bekommst ihn auf einem von zwei Wegen:</p>
+
+<ul>
+<li>Setze <code>#![dialect(Rust)]</code> an den Anfang einer <code>.rt</code>-Datei, oder</li>
+<li>nenne die Datei <code>.rs</code>.</li>
+</ul>
+
+<p>In diesem Modus schreibst du normales Rust, und Rattle beweist, dass es speichersicher ist – meist ganz ohne deine Hilfe. Hier ist eine Funktion aus einem der Testprogramme des Repositorys. Sie hat keinen Vertrag und keinen Beweis:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Sie nimmt ein Wort, behält die Buchstaben und wandelt sie in Kleinbuchstaben um.</p>
+
+<h2>Wie funktioniert das ohne Beweise?</h2>
+
+<p>Der Dialekt fügt Prüfungen hinzu, die zur Laufzeit des Programms stattfinden. Reines Rattle hat keine.</p>
+
+<table>
+<tr><th>Was schiefgehen kann</th><th>Im Rust-Dialekt</th><th>In reinem Rattle</th></tr>
+<tr><td>Eine Summe ist zu groß für ihren Typ</td><td>Das Programm gerät in Panik</td><td>Du beweist, dass das nicht passieren kann</td></tr>
+<tr><td>Ein Index liegt hinter dem Ende</td><td>Das Programm gerät in Panik</td><td>Du beweist, dass das nicht passieren kann</td></tr>
+<tr><td>Eine ganze Zahl passt nicht in <code>as u8</code></td><td>Die überschüssigen Bits werden abgeschnitten</td><td>Du beweist, dass sie passt</td></tr>
+<tr><td>Eine Dezimalrechnung ergibt NaN („keine Zahl“)</td><td>Das ist erlaubt</td><td>Du beweist, dass das nicht passieren kann</td></tr>
+<tr><td>Ein Wert verlässt seinen Geltungsbereich</td><td>Er wird aufgeräumt</td><td>Nur, wenn sein Typ das erlaubt. Siehe <a href="#linear-types">Abschnitt 9</a>.</td></tr>
+</table>
+
+<p>In <strong>Panik</strong> zu geraten bedeutet, das gesamte Programm sofort anzuhalten, weil etwas nicht stimmt. Das ist lästig, aber es ist <em>sicher</em>. Das Programm liest niemals Speicher, den es nicht lesen dürfte.</p>
+
+<aside class="warn">
+<p class="lead">Sicher ist nicht dasselbe wie korrekt</p>
+<p>Der Dialekt beweist nur Sicherheit. Dein Programm kann trotzdem in Panik geraten, ewig weiterlaufen oder die falsche Antwort ausgeben.</p>
+</aside>
+
+<h2>Wie es von hier weitergeht</h2>
+
+<p>Die beiden Modi können einander aufrufen. Du kannst also ein kleines Rust-Programm mit oft nur wenigen Änderungen herüberholen und dann nach und nach eine wichtige Funktion nach der anderen in reines Rattle mit einem echten Vertrag überführen. Nicht jedes Rust-Programm funktioniert. Manche Sprachmerkmale fehlen, ebenso Teile der Standardbibliothek und sämtliche Pakete von Dritten.</p>
+
+<p>Eine Regel zum Merken: Eine <code>.rs</code>-Datei kann keine Verträge enthalten. Benenne sie in <code>.rt</code> um und füge <code>#![dialect(Rust)]</code> hinzu, wenn du einen ergänzen willst.</p>
+
+<p>Und eine zweite: Die Dateien, die eine <code>.rt</code>-Datei mit <code>#![dialect(Rust)]</code> über <code>mod</code> einbindet, sind ebenfalls in diesem Dialekt. Eine solche Datei wird erst wieder reines Rattle, wenn sie mit <code>#![dialect(Rattle)]</code> beginnt.</p>
+
+<quiz>
+<question>Im Rust-Dialekt wird <code>items[10]</code> auf einer Liste mit 3 Elementen verwendet. Was passiert?</question>
+<wrong>Der Build schlägt mit einem offenen Ziel fehl.</wrong>
+<right>Das Programm gerät in Panik, sobald es dort ankommt.</right>
+<wrong>Das Programm liest, was auch immer im Speicher steht.</wrong>
+<why>Der Dialekt prüft Indizes zur Laufzeit. In reinem Rattle würde der Build fehlschlagen, weil du nicht beweisen könntest, dass 10 im gültigen Bereich liegt.</why>
+
+<question>Rattle akzeptiert dein Programm im Rust-Dialekt. Was wurde bewiesen?</question>
+<right>Es hat kein undefiniertes Verhalten.</right>
+<wrong>Es gerät niemals in Panik.</wrong>
+<wrong>Es gibt die richtige Antwort aus.</wrong>
+<why>Nur Speichersicherheit. Für alles Weitere brauchst du einen Vertrag.</why>
+</quiz>

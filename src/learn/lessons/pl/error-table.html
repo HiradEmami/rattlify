@@ -1,0 +1,34 @@
+<p class="goal">odszukać objaw i znaleźć najczęstszą przyczynę.</p>
+
+<p>Zachowaj tę stronę na później. Repozytorium zawiera <a href="repo:skills/rattle/references/errors.md">dłuższą listę</a>.</p>
+
+<table>
+<tr><th>Co widzisz</th><th>Zwykła przyczyna</th><th>Co zrobić</th></tr>
+<tr><td>Otwarty cel <code>result ≡ specs.f a</code>, który wygląda na oczywisty</td><td><code>f</code> jest zamknięte dla dowodów</td><td>Napisz <code>abbrev pub f</code> w <code>specs/Lib.antt</code></td></tr>
+<tr><td>Nie znaleziono nazwy, nawet <code>ℕ</code> czy <code>≡</code></td><td>Nie została zaimportowana</td><td>Dodaj wiersz <code>from … use …</code></td></tr>
+<tr><td>Nie znaleziono <code>a+b</code></td><td>Brakujące spacje</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> nie jest polem</td><td>Pętla ma inną nazwę</td><td>Sprawdź wypisane cele albo nadaj pętli etykietę</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Pomieszano liczby ze znakiem i bez znaku</td><td>Użyj <code>&lt;ℤ</code>, <code>+ℤ</code> i <code>pos 5</code> dla liczb ze znakiem</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>Wartość <code>Bool</code> użyta jako zdanie logiczne</td><td>Napisz <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>Wartość jest liniowa</td><td><code>#[derive(Drop)]</code> albo <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Użyto <code>println!</code></td><td>Dodaj ten znacznik. Jeśli to <code>main</code>, przenieś kontrakt do wywoływanej funkcji</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>Brakuje faktu albo to nie jest prosta arytmetyka</td><td>Przeczytaj wypisane wartości albo spróbuj <code>grind</code></td></tr>
+<tr><td>Cele dotyczące list pozostają otwarte po push</td><td><code>auto</code> zna tylko długości</td><td>Dodaj <code>append-nil</code> i <code>append_assoc</code></td></tr>
+<tr><td>Kompilacja przechodzi z błędnym kodem</td><td>Kontrakt jest zbyt słaby</td><td>Zobacz <a href="#misleading">Mylące kontrakty</a></td></tr>
+</table>
+
+<h2>Kilka nawyków z Rusta, które warto porzucić</h2>
+
+<ul>
+<li>W kontrakcie pisz <code>max a b</code>, a nie <code>max(a, b)</code>, oraz <code>length xs.now</code>, a nie <code>xs.len()</code>.</li>
+<li>Podaj typy liczbowe w pętlach: <code>let mut i = 0</code> może stać się <code>i32</code>, jeśli nic nie mówi inaczej.</li>
+<li>W bloku <code>impl</code> traitu nie możesz dodawać <code>requires</code> ani <code>ensures</code>. Umieść je na traicie. We własnym bloku <code>impl</code> typu możesz to zrobić.</li>
+</ul>
+
+<quiz>
+<question>Dowód dotyczący funkcji ze specyfikacji utknął. <code>f</code> jest zadeklarowane jako <code>pub f : ℕ → ℕ</code>. Czego spróbujesz najpierw?</question>
+<wrong>Usunięcia <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Ponownego zapisania <code>f</code> w pliku z dowodem</wrong>
+<why>Bez <code>abbrev</code> dowody spoza tego pliku nie mogą zajrzeć do wnętrza <code>f</code>.</why>
+</quiz>

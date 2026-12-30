@@ -1,0 +1,43 @@
+<p class="goal">memakai prakondisi, dan mengetahui siapa yang harus membuktikannya.</p>
+
+<p>Sebagian fungsi hanya bekerja untuk masukan tertentu. <code>requires</code> menyatakan masukan mana saja yang dimaksud. Ini dari pengujian di repositori:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>Dengan kata-kata: “Untuk memanggil <code>pick</code>, kamu harus memberi indeks yang berada di dalam daftar.” <code>length all.now</code> adalah panjang daftar. Kamu akan mengenal <code>.now</code> di pelajaran berikutnya.</p>
+
+<p>Sekarang tugasnya terbagi dua:</p>
+
+<ul>
+<li><strong>Di dalam <code>pick</code>,</strong> kamu boleh menganggap sebagai fakta bahwa <code>index</code> berada dalam rentang. Jadi <code>all[index]</code> aman.</li>
+<li><strong>Setiap pihak yang memanggil <code>pick</code></strong> harus membuktikan bahwa indeksnya berada dalam rentang.</li>
+</ul>
+
+<h2>Klausa ini tidak diperiksa saat berjalan</h2>
+
+<p>Di banyak bahasa, kamu akan menulis pemeriksaan yang menghentikan program saat masukannya buruk. <code>requires</code> berbeda. Tidak ada yang memeriksanya saat program berjalan, karena setiap pemanggil terverifikasi sudah membuktikannya lebih dulu.</p>
+
+<aside class="warn">
+<p class="lead">Pemanggil yang tidak terverifikasi</p>
+<p>Jika kode tanpa bukti memanggil <code>pick</code> dengan indeks yang keliru, tidak ada yang menghentikannya, dan program bisa membaca memori yang bukan haknya. Jadi <code>requires</code> hanya melindungimu jika semua kode yang memanggil fungsi tersebut juga terverifikasi. Crate terverifikasi tidak diizinkan bergantung pada crate yang tidak terbukti, tetapi crate yang tidak terbukti tetap bisa memanggil crate milikmu.</p>
+</aside>
+
+<h2>Minta sedikit, janjikan banyak</h2>
+
+<p><code>requires</code> yang lemah mudah dipanggil. <code>ensures</code> yang kuat berguna bagi pemanggil. Jika kamu merasa terus menambahkan syarat di <code>requires</code>, mungkin fungsinya mengerjakan terlalu banyak hal.</p>
+
+<p>Ada juga jebakan. Jika kamu meminta sesuatu yang <em>mustahil</em>, seperti <code>requires { 2 &lt; 1 }</code>, maka kamu bisa membuktikan apa saja di dalam fungsi. Tidak ada yang pernah bisa memanggilnya, jadi buktinya tidak berguna. Jika bukti yang sulit tiba-tiba menjadi mudah, periksa <code>requires</code> milikmu.</p>
+
+<quiz>
+<question><code>pick</code> dipanggil dengan indeks yang berasal dari pengguna. Di mana pemeriksaan seharusnya diletakkan?</question>
+<wrong>Di dalam <code>pick</code>, dengan panic jika indeksnya terlalu besar</wrong>
+<wrong>Tidak di mana-mana, karena Rattle memeriksa setiap indeks saat program berjalan</wrong>
+<right>Di pemanggil, dengan <code>if index &lt; items.len()</code> sebelum pemanggilan</right>
+<why>Pemanggil harus membuktikan <code>requires</code>. Blok <code>if</code> memberinya fakta itu: di dalam <code>if</code>, Rattle tahu bahwa indeksnya berada dalam rentang.</why>
+</quiz>
