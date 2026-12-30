@@ -1,0 +1,21 @@
+export default {
+  title: 'Verstopte eieren',
+  description: 'Er zijn zes eieren verstopt in Rattlify. Kies er een voor een hint en tik erop zodra het verschijnt.',
+  open: 'Ga op jacht',
+  hint: 'Bekijk hint',
+  hatch: 'Laat uitkomen!',
+  found: 'Uitgekomen!',
+  bonus: 'Vind ze alle zes voor een gouden sticker',
+  complete: 'Alle zes zijn uitgekomen! Je gouden sticker ligt klaar.',
+  share: 'Resultaat kopiëren',
+  temporary: 'Tijdelijke verzameling. Download je stickers voor je weggaat.',
+  names: ['Omloop', 'Vonk', 'Sterrenstof', 'Spruit', 'Maanstraal', 'Sheriff', 'Gouden Ra'],
+  clues: [
+    'Typ 42 in de zoekbalk van Overal zoeken.',
+    'Maak het voorbeeld op de startpagina stuk en herstel het. Doe dit twee keer.',
+    'Geef Ra een tovenaarshoed en een toverstaf in de mascottestudio.',
+    'Tik in deze volgorde op de puzzelnummers. 1 → 3 → 2 → 1.',
+    'Wissel in deze les twee keer tussen licht en donker.',
+    'Open en sluit eerst de eerste en daarna de laatste stempel in je paspoort.',
+  ],
+};

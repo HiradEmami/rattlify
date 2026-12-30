@@ -1,0 +1,21 @@
+export default {
+  title: 'Mayai yaliyofichwa',
+  description: 'Mayai sita yamefichwa katika Rattlify. Chagua moja upate kidokezo, kisha liguse likionekana.',
+  open: 'Anza kutafuta',
+  hint: 'Kidokezo',
+  hatch: 'Angua!',
+  found: 'Limeanguliwa!',
+  bonus: 'Pata yote sita ili upate kibandiko cha dhahabu',
+  complete: 'Yote sita yameanguliwa! Kibandiko chako cha dhahabu kiko tayari.',
+  share: 'Nakili matokeo',
+  temporary: 'Mkusanyiko wa muda. Pakua vibandiko vyako kabla ya kuondoka.',
+  names: ['Obiti', 'Cheche', 'Vumbi la nyota', 'Chipukizi', 'Mwangaza wa mwezi', 'Sherifu', 'Ra wa dhahabu'],
+  clues: [
+    'Andika 42 katika kisanduku cha kutafuta kila mahali.',
+    'Haribu mfano kwenye ukurasa wa mwanzo kisha urekebishe. Fanya hivyo mara mbili.',
+    'Kwenye Studio ya Mascot, mpe Ra kofia ya mchawi na fimbo ya uchawi.',
+    'Gusa namba za mafumbo kwa mpangilio huu. 1 → 3 → 2 → 1.',
+    'Katika somo hili, badili kati ya hali ya mwanga na giza mara mbili.',
+    'Fungua kisha ufunge muhuri wa kwanza katika pasipoti yako, halafu ufanye hivyo kwa wa mwisho.',
+  ],
+};

@@ -43,6 +43,13 @@ const pins = (colour, width) =>
     width,
   );
 const art = {
+  eggs:
+    path('M17 60C17 35 36 7 50 7S83 34 83 60C83 105 17 105 17 60Z', gold) +
+    path('M20 43 34 53 50 40 66 53 80 43 83 61 66 72 50 59 34 72 17 61Z', pink) +
+    dot(51, 26, 6, milk, 'none') +
+    dot(50, 77, 6, mint, violet, 3) +
+    glint(89, 22, gold) +
+    glint(10, 33, mint),
   search: lens + glint(39, 44, '#008b96') + glint(81, 27, gold),
   learn:
     path('M7 23Q30 12 50 28Q73 12 94 23V80Q70 70 50 85Q25 70 7 80Z', mint) +

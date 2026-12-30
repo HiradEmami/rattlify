@@ -1,0 +1,21 @@
+export default {
+  title: 'Caça aos ovos',
+  description: 'Há seis ovos escondidos no Rattlify. Escolha um para ver uma dica e toque nele quando aparecer.',
+  open: 'Começar a caça',
+  hint: 'Ver dica',
+  hatch: 'Chocar o ovo',
+  found: 'Nasceu!',
+  bonus: 'Encontre os seis para ganhar uma figurinha dourada',
+  complete: 'Os seis nasceram! Sua figurinha dourada está pronta.',
+  share: 'Copiar resultado',
+  temporary: 'Coleção temporária. Baixe suas figurinhas antes de sair.',
+  names: ['Órbita', 'Faísca', 'Poeira estelar', 'Broto', 'Raio de luar', 'Xerife', 'Ra dourado'],
+  clues: [
+    'Digite 42 na busca global.',
+    'Quebre o exemplo da página inicial e conserte-o. Faça isso duas vezes.',
+    'No estúdio da mascote, dê a Ra um chapéu de feiticeiro e uma varinha.',
+    'Toque nos números dos desafios nesta ordem. 1 → 3 → 2 → 1.',
+    'Nesta aula, alterne duas vezes entre o modo claro e o escuro.',
+    'Abra e feche o primeiro carimbo do passaporte e depois faça o mesmo com o último.',
+  ],
+};

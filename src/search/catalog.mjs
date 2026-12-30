@@ -7,6 +7,7 @@ import { buildParts, searchWords } from '../cheatsheet/parts.mjs';
 import { library } from '../explorer/library.mjs';
 import { exhibits, shareHash } from '../museum/model.js';
 import { featured } from '../start/projects.mjs';
+import { certificateWords } from '../graduate/course.mjs';
 
 const examples = library().cases;
 
@@ -51,7 +52,7 @@ export async function catalog(lang) {
   for (const page of Object.keys(PAGES)) {
     if (page === 'search' || page === 'start') continue;
     const source = speaks(page, lang) ? lang : 'en';
-    const t = (texts[page] = await words(page, source));
+    const t = (texts[page] = page === 'graduate' ? await certificateWords(source) : await words(page, source));
     const en = (english[page] = await words(page, 'en'));
     pages[page] = {
       title: plain(t.title),

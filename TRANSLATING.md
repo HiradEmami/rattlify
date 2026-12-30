@@ -4,7 +4,9 @@ You can start with one page. This example uses `fr`. Replace it with your code e
 commands and the browser address. Use the folder name `zh` for Simplified Chinese and `fil` for Filipino. The build supplies `zh-Hans`
 in the HTML and sets the direction for Arabic, Persian, Urdu and Hebrew.
 
-The full site — all 12 pages and all 65 course lessons — is available in English (`en`) and the 29 languages below.
+All 65 course lessons and 16 pages, including Search and Easter Eggs, are available in English (`en`) and the 29
+languages below. For the 11 English-only pages and the home page Spotlight, see the
+[coverage report and translation checklist](docs/language-coverage.md).
 
 | Language   | Code | Language           | Code | Language   | Code  |
 | ---------- | ---- | ------------------ | ---- | ---------- | ----- |
@@ -64,6 +66,10 @@ To add a new language, register it in `src/shared/languages.mjs` first, then tra
    | `src/fix/text/en.mjs`        | `src/fix/text/fr.mjs`        | Too weak, too strict and successful repairs              |
    | `src/detective/text/en.mjs`  | `src/detective/text/fr.mjs`  | Keep each case’s three theories in the original order    |
    | `src/passport/text/en.mjs`   | `src/passport/text/fr.mjs`   | Stamp names, progress and the shared view                |
+   | `src/graduate/text/en.mjs`   | `src/graduate/text/fr.mjs`   | Certificate and lesson count placeholders                |
+   | `src/studio/text/en.mjs`     | `src/studio/text/fr.mjs`     | Preserve the order of all design choices                 |
+   | `src/search/text/en.mjs`     | `src/search/text/fr.mjs`     | Search filters, shortcuts and result counts              |
+   | `src/eggs/text/en.mjs`       | `src/eggs/text/fr.mjs`       | Keep the seven names and six clues in order              |
    | `src/prints/text/en.mjs`     | `src/prints/text/fr.mjs`     | Captions, file sizes and image descriptions              |
    | `src/bridge/text/en.mjs`     | `src/bridge/text/fr.mjs`     | Controls, results and spoken descriptions                |
 

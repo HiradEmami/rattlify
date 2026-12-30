@@ -1,0 +1,21 @@
+export default {
+  title: 'Telur tersembunyi',
+  description: 'Enam telur tersembunyi di Rattlify. Pilih satu untuk melihat petunjuk, lalu ketuk telur saat muncul.',
+  open: 'Mulai berburu',
+  hint: 'Petunjuk',
+  hatch: 'Tetaskan!',
+  found: 'Menetas!',
+  bonus: 'Temukan keenamnya untuk mendapat stiker emas',
+  complete: 'Semuanya menetas! Stiker emasmu sudah siap.',
+  share: 'Salin hasil',
+  temporary: 'Koleksi sementara. Unduh stikermu sebelum pergi.',
+  names: ['Orbit', 'Percikan', 'Debu bintang', 'Tunas', 'Sinar bulan', 'Sherif', 'Ra emas'],
+  clues: [
+    'Ketik 42 di pencarian menyeluruh.',
+    'Rusak contoh di beranda lalu perbaiki. Lakukan dua kali.',
+    'Beri Ra topi penyihir dan tongkat sihir di Studio Maskot.',
+    'Ketuk nomor teka-teki sesuai urutan ini. 1 → 3 → 2 → 1.',
+    'Di pelajaran ini, beralihlah antara mode terang dan gelap dua kali.',
+    'Buka dan tutup stempel pertama di paspormu, lalu lakukan hal yang sama pada stempel terakhir.',
+  ],
+};

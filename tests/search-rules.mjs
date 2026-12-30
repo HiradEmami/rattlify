@@ -63,6 +63,12 @@ for (const lang of Object.keys(languages())) {
     find(sheet.parts.promises.title, 'reference').some((r) => r.anchor === 'promises' && r.page === 'cheatsheet'),
   );
   const studio = await words('studio', lang);
+  const eggs = await words('eggs', lang);
+  is(lang + ' localized egg hunt', find(eggs.title)[0]?.page === 'eggs');
+  is(
+    lang + ' graduation lists the actual lesson count',
+    !data.records.find((p) => p.page === 'graduate').description.includes('#'),
+  );
   is(lang + ' localized studio', find(studio.title)[0]?.page === 'studio');
   is(lang + ' localized lesson', find(lessons[0].record.title)[0]?.anchor === 'what-is-rattle');
   is(

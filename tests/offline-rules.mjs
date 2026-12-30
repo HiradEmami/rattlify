@@ -36,6 +36,9 @@ is(
     !!base.entries['learn/index.html'],
 );
 is('no duplicating shared files', matches(french, plan(data, ['en', 'fr'], false)));
+for (const name of ['cheatsheet/rattle-cheat-sheet-fr.pdf', 'prints/poster-bright-fr.webp', 'fr/eggs/index.html']) {
+  is(name + ' is included only with French', !!french.entries[name] && !base.entries[name]);
+}
 is(
   'large print downloads are optional',
   data.prints.length > 0 && data.prints.every((name) => full.entries[name] && !base.entries[name]),

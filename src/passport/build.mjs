@@ -35,6 +35,7 @@ export default async function build(lang) {
   const { to } = linksFrom('passport', lang);
   const text = await words('passport', lang);
   const studio = await words('studio', lang);
+  const eggs = await words('eggs', lang);
   const certificate = await words('graduate', speaks('graduate', lang) ? lang : 'en');
   const daily = await words('daily', lang);
   const { close, send, copy, copied, manual, private: privacy } = daily.script;
@@ -91,6 +92,7 @@ ${menu ? `<details class="picker"><summary aria-label="${daily.language} · ${la
 <p class="footnote" id="note"></p>
 <a class="diploma" href="${to('graduate')}">${badgeArt('graduate')}${certificate.title}</a>
 <a class="diploma" href="${to('studio')}">${badgeArt('studio')}${studio.title}</a>
+<a class="diploma" href="${to('eggs')}">${badgeArt('eggs')}${eggs.title}</a>
 </main>
 <dialog id="detail" aria-labelledby="stamp-name" aria-describedby="requirement">
 ${dismiss}

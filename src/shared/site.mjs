@@ -46,6 +46,7 @@ export const PAGES = {
   graduate: 'graduate/',
   studio: 'studio/',
   search: 'search/',
+  eggs: 'eggs/',
 };
 
 // BUILD_LANGS=en,xx builds only these. xx and xr are not real languages, see pseudo.mjs.

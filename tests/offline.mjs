@@ -170,6 +170,19 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
       'offline result opens the French lesson',
       await run("location.hash==='#ensures'&&document.querySelector('#ensures')?.checkVisibility()"),
     );
+    is(
+      'French cheat sheet is cached',
+      await run("fetch('../../cheatsheet/rattle-cheat-sheet-fr.pdf').then(r=>r.text()).then(s=>s.startsWith('%PDF-'))"),
+    );
+    await go(site + 'fr/search/');
+    await run("const q=document.querySelector('#query');q.value='42';q.dispatchEvent(new Event('input'))");
+    await run("document.querySelector('.egg-offer').shadowRoot.querySelector('.crack').click()");
+    await go(site + 'fr/eggs/');
+    is(
+      'collecting a French sticker works offline',
+      await run("document.documentElement.lang==='fr'&&document.querySelector('#orbit').classList.contains('earned')"),
+    );
+    await run("localStorage.removeItem('rattlify.eggs.v1.orbit')");
     await go(site + 'world/index.html#lagoon');
     is(
       'world map opens offline on the selected island',

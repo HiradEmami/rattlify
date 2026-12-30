@@ -62,6 +62,7 @@ export default {
     graduate: 'Graduation certificate',
     studio: 'Mascot Studio',
     search: 'Universal Search',
+    eggs: 'Easter Eggs',
     learn: 'Lessons',
     daily: 'Daily Rattle',
     cinema: 'Cinema',

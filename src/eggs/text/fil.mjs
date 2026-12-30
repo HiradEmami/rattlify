@@ -1,0 +1,21 @@
+export default {
+  title: 'Mga nakatagong itlog',
+  description: 'May anim na itlog na nakatago sa Rattlify. Pumili ng isa para sa pahiwatig at i-tap ito kapag lumitaw.',
+  open: 'Simulan ang paghahanap',
+  hint: 'Pahiwatig',
+  hatch: 'Papisiin!',
+  found: 'Napisa na!',
+  bonus: 'Hanapin ang anim para sa gintong sticker',
+  complete: 'Napisa na ang anim! Handa na ang gintong sticker mo.',
+  share: 'Kopyahin ang resulta',
+  temporary: 'Pansamantalang koleksiyon. I-download ang mga sticker bago umalis.',
+  names: ['Orbita', 'Kislap', 'Alikabok ng bituin', 'Sibol', 'Sinag ng buwan', 'Serip', 'Gintong Ra'],
+  clues: [
+    'I-type ang 42 sa paghahanap sa buong site.',
+    'Sirain ang halimbawa sa unang pahina at ayusin ito. Gawin ito nang dalawang beses.',
+    'Sa Istudio ng Maskot, bigyan si Ra ng sumbrero ng salamangkero at patpat na mahika.',
+    'I-tap ang mga numero ng palaisipan sa ganitong ayos. 1 → 3 → 2 → 1.',
+    'Sa araling ito, magpalipat-lipat nang dalawang beses sa maliwanag at madilim na mode.',
+    'Buksan at isara ang unang tatak sa pasaporte, saka gawin din ito sa huling tatak.',
+  ],
+};

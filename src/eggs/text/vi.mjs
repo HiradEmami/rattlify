@@ -1,0 +1,21 @@
+export default {
+  title: 'Trứng bí mật',
+  description: 'Sáu quả trứng đang ẩn trong Rattlify. Chọn một quả để xem gợi ý rồi chạm vào trứng khi nó xuất hiện.',
+  open: 'Bắt đầu tìm',
+  hint: 'Xem gợi ý',
+  hatch: 'Ấp trứng',
+  found: 'Đã nở!',
+  bonus: 'Tìm đủ sáu quả để nhận nhãn dán vàng',
+  complete: 'Cả sáu quả đã nở! Nhãn dán vàng đã sẵn sàng.',
+  share: 'Sao chép kết quả',
+  temporary: 'Bộ sưu tập tạm thời. Hãy tải nhãn dán xuống trước khi rời đi.',
+  names: ['Quỹ đạo', 'Tia lửa', 'Bụi sao', 'Mầm non', 'Ánh trăng', 'Cảnh sát trưởng', 'Ra vàng'],
+  clues: [
+    'Nhập 42 vào ô tìm kiếm toàn trang.',
+    'Làm hỏng ví dụ ở trang chủ rồi sửa lại. Lặp lại hai lần.',
+    'Trong Xưởng linh vật, cho Ra đội mũ phù thủy và cầm đũa phép.',
+    'Chạm vào các số câu đố theo thứ tự này. 1 → 3 → 2 → 1.',
+    'Trong bài học này, chuyển đổi giữa chế độ sáng và tối hai lần.',
+    'Mở rồi đóng con dấu đầu tiên trong hộ chiếu, sau đó làm tương tự với con dấu cuối cùng.',
+  ],
+};

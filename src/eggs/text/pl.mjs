@@ -1,0 +1,21 @@
+export default {
+  title: 'Ukryte jajka',
+  description: 'W Rattlify ukryło się sześć jajek. Wybierz jajko, by dostać wskazówkę, i dotknij go, gdy się pojawi.',
+  open: 'Zacznij szukać',
+  hint: 'Wskazówka',
+  hatch: 'Wykluj!',
+  found: 'Wyklute!',
+  bonus: 'Znajdź całą szóstkę i zdobądź złotą naklejkę',
+  complete: 'Wszystkie się wykluły! Złota naklejka jest gotowa.',
+  share: 'Kopiuj wynik',
+  temporary: 'Kolekcja tymczasowa. Pobierz naklejki przed wyjściem.',
+  names: ['Orbita', 'Iskra', 'Gwiezdny pył', 'Kiełek', 'Blask księżyca', 'Szeryf', 'Złoty Ra'],
+  clues: [
+    'Wpisz 42 w wyszukiwarce serwisu.',
+    'Zepsuj przykład na stronie głównej i go napraw. Zrób to dwa razy.',
+    'W pracowni maskotki daj Ra kapelusz czarodzieja i różdżkę.',
+    'Dotykaj numerów zagadek w tej kolejności. 1 → 3 → 2 → 1.',
+    'Na tej lekcji dwukrotnie przełącz motyw między jasnym i ciemnym.',
+    'Otwórz i zamknij pierwszą pieczątkę w paszporcie, a potem ostatnią.',
+  ],
+};

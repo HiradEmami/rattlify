@@ -21,6 +21,11 @@ await test('spotlight', async ({ go, is, cdp, size, run, click, key, tap, audit,
       (await run("!!document.querySelector('.activities .studio-game .sticker')")),
   );
   is(
+    'Easter Eggs has an illustrated card and headline',
+    links[0].some(([href]) => href.endsWith('/eggs/index.html')) &&
+      (await run("!!document.querySelector('.activities .eggs-game .sticker')")),
+  );
+  is(
     'Graduation appears on the homepage and in the news',
     links[0].some(([href]) => href.endsWith('/graduate/index.html')) &&
       (await run("!!document.querySelector('.activities .graduate-game .sticker')")),
