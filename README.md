@@ -1,6 +1,6 @@
 # Rattlify
 
-[![Start learning Rattle in your browser. Open Rattlify, with 65 lessons in 11 languages.](docs/start-learning.svg)](https://hirademami.github.io/rattlify/)
+[![Start learning Rattle in your browser. Open Rattlify, with 65 lessons in 30 languages.](docs/start-learning.svg)](https://hirademami.github.io/rattlify/)
 
 **[Open Rattlify](https://hirademami.github.io/rattlify/)** · [Try a puzzle](https://hirademami.github.io/rattlify/puzzles/#biggest) · [Start the course](https://hirademami.github.io/rattlify/learn/) · [Download for offline use](https://github.com/HiradEmami/rattlify/releases/latest)
 
@@ -131,13 +131,13 @@ Share a challenge or copy your result. Result links include a score or a snapsho
 
 ## Learn in your language
 
-[English](https://hirademami.github.io/rattlify/) · [Nederlands](https://hirademami.github.io/rattlify/nl/) · [Français](https://hirademami.github.io/rattlify/fr/) · [Español](https://hirademami.github.io/rattlify/es/) · [Português](https://hirademami.github.io/rattlify/pt/) · [Русский](https://hirademami.github.io/rattlify/ru/) · [العربية](https://hirademami.github.io/rattlify/ar/) · [فارسی](https://hirademami.github.io/rattlify/fa/) · [한국어](https://hirademami.github.io/rattlify/ko/) · [日本語](https://hirademami.github.io/rattlify/ja/) · [简体中文](https://hirademami.github.io/rattlify/zh/)
+The full site — all 12 pages, including the 65-lesson course, Stampede!, the quiet puzzles, the cheat sheet, prints, the bridge and all five activities — is available in all 30 languages:
 
-The full course is available in 11 languages. All five activities above are available in 30. For the 19 additional languages below, open Passport and choose a challenge stamp. Course lessons, Stampede! and the quiet puzzles open in English for these languages.
+[English](https://hirademami.github.io/rattlify/) · [Nederlands](https://hirademami.github.io/rattlify/nl/) · [Français](https://hirademami.github.io/rattlify/fr/) · [Español](https://hirademami.github.io/rattlify/es/) · [Português](https://hirademami.github.io/rattlify/pt/) · [Русский](https://hirademami.github.io/rattlify/ru/) · [العربية](https://hirademami.github.io/rattlify/ar/) · [فارسی](https://hirademami.github.io/rattlify/fa/) · [한국어](https://hirademami.github.io/rattlify/ko/) · [日本語](https://hirademami.github.io/rattlify/ja/)
 
-[Deutsch](https://hirademami.github.io/rattlify/de/passport/) · [Italiano](https://hirademami.github.io/rattlify/it/passport/) · [Bahasa Indonesia](https://hirademami.github.io/rattlify/id/passport/) · [Türkçe](https://hirademami.github.io/rattlify/tr/passport/) · [Polski](https://hirademami.github.io/rattlify/pl/passport/) · [Tiếng Việt](https://hirademami.github.io/rattlify/vi/passport/) · [اردو](https://hirademami.github.io/rattlify/ur/passport/) · [हिन्दी](https://hirademami.github.io/rattlify/hi/passport/) · [বাংলা](https://hirademami.github.io/rattlify/bn/passport/) · [ไทย](https://hirademami.github.io/rattlify/th/passport/)
+[Deutsch](https://hirademami.github.io/rattlify/de/) · [Italiano](https://hirademami.github.io/rattlify/it/) · [Bahasa Indonesia](https://hirademami.github.io/rattlify/id/) · [Türkçe](https://hirademami.github.io/rattlify/tr/) · [Polski](https://hirademami.github.io/rattlify/pl/) · [Tiếng Việt](https://hirademami.github.io/rattlify/vi/) · [اردو](https://hirademami.github.io/rattlify/ur/) · [हिन्दी](https://hirademami.github.io/rattlify/hi/) · [বাংলা](https://hirademami.github.io/rattlify/bn/) · [ไทย](https://hirademami.github.io/rattlify/th/)
 
-[Українська](https://hirademami.github.io/rattlify/uk/passport/) · [Ελληνικά](https://hirademami.github.io/rattlify/el/passport/) · [עברית](https://hirademami.github.io/rattlify/he/passport/) · [Bahasa Melayu](https://hirademami.github.io/rattlify/ms/passport/) · [Filipino](https://hirademami.github.io/rattlify/fil/passport/) · [Kiswahili](https://hirademami.github.io/rattlify/sw/passport/) · [मराठी](https://hirademami.github.io/rattlify/mr/passport/) · [தமிழ்](https://hirademami.github.io/rattlify/ta/passport/) · [తెలుగు](https://hirademami.github.io/rattlify/te/passport/)
+[Українська](https://hirademami.github.io/rattlify/uk/) · [Ελληνικά](https://hirademami.github.io/rattlify/el/) · [עברית](https://hirademami.github.io/rattlify/he/) · [Bahasa Melayu](https://hirademami.github.io/rattlify/ms/) · [Filipino](https://hirademami.github.io/rattlify/fil/) · [Kiswahili](https://hirademami.github.io/rattlify/sw/) · [मराठी](https://hirademami.github.io/rattlify/mr/) · [தமிழ்](https://hirademami.github.io/rattlify/ta/) · [తెలుగు](https://hirademami.github.io/rattlify/te/) · [简体中文](https://hirademami.github.io/rattlify/zh/)
 
 To use Rattlify offline, extract the download and open [`site/index.html`](site/index.html) in a browser.
 Browsers can keep local files in separate storage. For Passport to see progress across activities, use the same site address and browser profile, or run `npm start` locally.

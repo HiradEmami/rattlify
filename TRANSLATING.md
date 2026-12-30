@@ -4,19 +4,22 @@ You can start with one page. This example uses `fr`. Replace it with your code e
 commands and the browser address. Use the folder name `zh` for Simplified Chinese and `fil` for Filipino. The build supplies `zh-Hans`
 in the HTML and sets the direction for Arabic, Persian, Urdu and Hebrew.
 
-The full course is available in English and the ten languages below.
+The full site — all 12 pages and all 65 course lessons — is available in English (`en`) and the 29 languages below.
 
-| Language           | Code | Language   | Code |
-| ------------------ | ---- | ---------- | ---- |
-| Dutch              | `nl` | French     | `fr` |
-| Arabic             | `ar` | Persian    | `fa` |
-| Korean             | `ko` | Japanese   | `ja` |
-| Simplified Chinese | `zh` | Russian    | `ru` |
-| Spanish            | `es` | Portuguese | `pt` |
+| Language   | Code | Language           | Code | Language   | Code  |
+| ---------- | ---- | ------------------ | ---- | ---------- | ----- |
+| Dutch      | `nl` | French             | `fr` | Spanish    | `es`  |
+| Portuguese | `pt` | Russian            | `ru` | Arabic     | `ar`  |
+| Persian    | `fa` | Korean             | `ko` | Japanese   | `ja`  |
+| German     | `de` | Italian            | `it` | Indonesian | `id`  |
+| Turkish    | `tr` | Polish             | `pl` | Vietnamese | `vi`  |
+| Urdu       | `ur` | Hindi              | `hi` | Bengali    | `bn`  |
+| Thai       | `th` | Ukrainian          | `uk` | Greek      | `el`  |
+| Hebrew     | `he` | Malay              | `ms` | Filipino   | `fil` |
+| Swahili    | `sw` | Marathi            | `mr` | Tamil      | `ta`  |
+| Telugu     | `te` | Simplified Chinese | `zh` |            |       |
 
-The five activities also support 19 more languages. Their codes are
-`de`, `it`, `id`, `tr`, `pl`, `vi`, `ur`, `hi`, `bn`, `th`, `uk`, `el`, `he`, `ms`, `fil`, `sw`, `mr`, `ta` and `te`.
-For any of these languages, start with the existing activity translations for terminology. Pages without a translation open in English.
+To add a new language, register it in `src/shared/languages.mjs` first, then translate the files below. Pages without a translation open in English.
 
 ## Translate the start page
 
@@ -92,7 +95,7 @@ For any of these languages, start with the existing activity translations for te
 ## Before handing it over
 
 1. Check each page at 390 × 844 and 1366 × 768. Watch for cut-off words and labels covering drawings.
-   In Arabic, Persian and Urdu, check that navigation reads from right to left while code, formulas and line numbers
+   In Arabic, Persian, Urdu and Hebrew, check that navigation reads from right to left while code, formulas and line numbers
    read from left to right. Check search, keyboard navigation and links to other lessons.
 2. Format only the copies you edited. For example, run
    `node node_modules/prettier/bin/prettier.cjs --write src/start/text/fr.mjs`.

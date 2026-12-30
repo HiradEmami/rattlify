@@ -274,7 +274,7 @@ no other goal may match.
   a whole, and the excerpt as a part of it.
 - That a fragment is right by itself. "In context" means that the crate around it built. The report shows each such
   crate, so that a reader can judge whether the context is a fair one.
-- Anything about the translations beyond their code, which is the same in all eleven languages.
+- Anything about the translations beyond their code, which is the same in all thirty languages.
 - Anything about the game, the puzzles and the other activities. They are small simulations in the browser, and none
   of them runs Rattle. Only the page "The bridge" has cases behind what it says about Rattle, and its drawings are
   a simulation too.
