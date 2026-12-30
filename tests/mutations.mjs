@@ -19,7 +19,7 @@ await test('mutations', async ({ go, size, site, run, click, tap, wait, until, a
   };
   await size(1366, 800);
   await go('index.html');
-  await click('a[href="mutations/index.html"]');
+  await click('.activities a[href="mutations/index.html"]');
   await until(
     'location.pathname.endsWith("/mutations/index.html") && document.querySelector("main")?.dataset.phase === "study"',
   );

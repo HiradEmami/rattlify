@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rattle compiler</title>
+<meta name="description" content="See how Rattlify built Anthropic’s Rattle compiler from source, repeat the build on Linux and make a tiny compiler of your own.">
+<meta name="author" content="HiradEmami">
+<meta name="copyright" content="© 2026 HiradEmami · Rattlify text and illustrations · CC BY 4.0">
+<meta name="dcterms.source" content="https://hirademami.github.io/rattlify/compiler/">
+<link rel="license" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">
+<link rel="canonical" href="https://hirademami.github.io/rattlify/compiler/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rattlify">
+<meta property="og:title" content="The Rattle compiler">
+<meta property="og:description" content="See how Rattlify built Anthropic’s Rattle compiler from source, repeat the build on Linux and make a tiny compiler of your own.">
+<meta property="og:url" content="https://hirademami.github.io/rattlify/compiler/">
+<meta property="og:image" content="https://hirademami.github.io/rattlify/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Rattlify in big letters, with five little figures on top of them. Below it says: Learn Rattle in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&display=swap"></noscript>
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #fff8e9;
+  --panel: #fffdf6;
+  --surface: #fff1d9;
+  --ink: #30143e;
+  --frame: #30143e;
+  --soft: #664961;
+  --rule: #e6d6c6;
+  --accent: #ac1359;
+  --teal: #086353;
+  --mint: #d6f8e9;
+  --sky: #b1f3ea;
+  --dusk: #fff4bb;
+  --shade: #e9c691;
+  --plum: #32173e;
+  --gold: #ffcf42;
+  --code: "Fira Code", Consolas, monospace;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --head: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#fff8e9, #150e23);
+    --panel: light-dark(#fffdf6, #311d40);
+    --surface: light-dark(#fff1d9, #442750);
+    --ink: light-dark(#30143e, #fff4e5);
+    --soft: light-dark(#654761, #e3c9e6);
+    --frame: light-dark(#30143e, #875780);
+    --rule: light-dark(#e6d6c6, #684970);
+    --accent: light-dark(#ac1359, #ffa5c9);
+    --teal: light-dark(#086353, #83f7d8);
+    --mint: light-dark(#d6f8e9, #134640);
+    --sky: light-dark(#b1f3ea, #141734);
+    --dusk: light-dark(#fff4bb, #305257);
+    --shade: light-dark(#e9c691, #090512);
+  }
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 17px/1.35 var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p,
+pre {
+  margin: 0;
+}
+button,
+textarea,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a,
+summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 13px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+svg {
+  flex: none;
+}
+:focus-visible {
+  outline: 3px solid #3476dd;
+  outline-offset: 3px;
+}
+button:active {
+  transform: translateY(2px);
+}
+code {
+  font: 600 0.94em var(--code);
+}
+.wrap {
+  width: min(1136px, 92%);
+  margin-inline: auto;
+}
+header {
+  background: linear-gradient(180deg, var(--sky), var(--dusk));
+  position: relative;
+}
+.top,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+}
+.top {
+  position: relative;
+  min-height: 68px;
+  z-index: 3;
+  gap: 12px;
+}
+.tools {
+  gap: 12px;
+}
+.home {
+  font: 700 23px/1.15 var(--head);
+  font-synthesis: none;
+  text-decoration: none;
+  flex: none;
+}
+#theme,
+#share,
+.picker summary {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#theme {
+  width: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+#theme svg + svg,
+[data-theme="dark"] #theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] #theme svg + svg {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #theme svg:first-child {
+    display: none;
+  }
+  :root:not([data-theme]) #theme svg + svg {
+    display: block;
+  }
+}
+#share,
+.picker summary {
+  padding: 0 16px;
+}
+.picker summary {
+  list-style: none;
+  border-radius: 14px;
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker .languages {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  max-height: 70vh;
+  overflow: auto;
+  width: min(320px, 100%);
+  background: var(--panel);
+  border: 2px solid;
+  border-radius: 16px;
+  box-shadow: 0 4px var(--ink);
+  margin-top: 8px;
+  padding: 8px;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.picker[open] .languages {
+  display: grid;
+}
+.picker .languages > * {
+  padding: 7px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px;
+}
+.picker span[aria-current],
+.picker .languages a:hover,
+#theme:hover,
+#share:hover,
+.picker summary:hover {
+  color: var(--plum);
+  background: var(--gold);
+}
+.intro {
+  position: relative;
+  width: 65%;
+  min-height: 170px;
+  padding: 8px 0 61px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 {
+  font: 800 clamp(40px, 5vw, 68px)/1.07 var(--head);
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+  word-spacing: 0.02em;
+  text-shadow: 0 4px var(--shade);
+  padding-bottom: 10px;
+}
+.intro p {
+  font-size: clamp(17px, 1.58vw, 22px);
+  font-weight: 600;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 46%;
+  height: min(18vw, 178px);
+  pointer-events: none;
+  overflow: hidden;
+}
+[dir="rtl"] :is(.scene, .home svg) {
+  transform: scaleX(-1);
+}
+header {
+  border-bottom: 5px solid var(--plum);
+}
+.bench {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+.bench > div {
+  padding-block: 26px 42px;
+}
+.bench > svg {
+  width: 100%;
+  display: block;
+}
+.bench p {
+  font-size: clamp(18px, 1.55vw, 22px);
+  max-width: 54ch;
+}
+.w [class|="e"],
+.w .m {
+  display: none;
+}
+.w .e-open,
+.w .m1 {
+  display: inline;
+}
+.ra {
+  --c: #d01c6e;
+  --cd: #97104d;
+  --cl: #ff7db0;
+}
+nav,
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  margin-top: 16px;
+}
+.action,
+.copy,
+#another {
+  padding: 10px 18px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 2px solid var(--plum);
+  border-radius: 15px;
+  box-shadow: 0 4px var(--plum);
+  background: var(--gold);
+  color: var(--plum);
+}
+.action:hover,
+.copy:hover,
+#another:hover {
+  background: #ffe287;
+}
+main {
+  padding-bottom: 60px;
+}
+section {
+  margin-top: 42px;
+  scroll-margin-top: 22px;
+}
+h2 {
+  font: 400 clamp(30px, 3.8vw, 48px)/1.1 var(--head);
+  margin-bottom: 20px;
+  text-wrap: balance;
+}
+h3 {
+  font-size: clamp(21px, 1.8vw, 26px);
+  line-height: 1.12;
+  margin-bottom: 8px;
+}
+ol {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+li,
+.requirements,
+.record,
+.evidence {
+  background: var(--panel);
+  border: 2px solid var(--frame);
+  box-shadow: 0 4px var(--frame);
+  border-radius: 22px;
+  padding: clamp(18px, 2vw, 28px);
+}
+li b {
+  display: inline-block;
+  background: var(--mint);
+  color: var(--teal);
+  font-size: 15px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+li:nth-child(2n) b {
+  background: #ffe5ef;
+  color: #931245;
+}
+li:last-child b {
+  background: var(--gold);
+  color: var(--plum);
+}
+.record,
+article {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 24px;
+  align-items: center;
+}
+.record,
+.evidence {
+  background: #301746;
+  color: white;
+  margin-top: 28px;
+}
+.record h3,
+.evidence h2 {
+  color: #ffdc7f;
+}
+.record p + p,
+.requirements p {
+  margin-block: 10px;
+}
+.receipt {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  justify-items: start;
+}
+.receipt code {
+  display: block;
+  color: #a6f7dd;
+  font-size: 15px;
+  max-width: 100%;
+}
+.requirements,
+.answer {
+  background: var(--mint);
+}
+.requirements nav {
+  margin-top: 4px;
+}
+article {
+  margin-top: 18px;
+  padding-block: 8px;
+}
+article > div,
+li {
+  min-width: 0;
+}
+.terminal,
+#machine pre {
+  background: #21122e;
+  color: #a4f6db;
+  padding: 18px;
+  border-radius: 16px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 500 clamp(14px, 1.25vw, 17px)/1.55 var(--code);
+  user-select: all;
+  text-align: left;
+}
+pre code {
+  font: inherit;
+}
+.copy {
+  margin: 14px 10px 0 0;
+  background: #ffe4a8;
+}
+.terminal span {
+  color: white;
+  display: inline;
+}
+form {
+  gap: 12px;
+  background: var(--surface);
+  padding: 16px;
+  border-radius: 16px;
+}
+input {
+  flex: 1 1 11em;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  color: var(--ink);
+  font: 600 19px var(--code);
+  padding: 12px;
+}
+#another {
+  background: #ffdded;
+}
+#error {
+  color: var(--accent);
+  font-weight: 800;
+}
+#error:not(:empty) {
+  margin: 12px 0;
+}
+#machine ol {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#machine li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#machine pre {
+  margin-top: auto;
+  font-size: 15px;
+  padding: 12px;
+}
+#machine p:not(.answer) {
+  margin-bottom: 8px;
+}
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 18px;
+  margin-block: 22px;
+  border-radius: 15px;
+  font-weight: 800;
+}
+output {
+  font: 600 20px var(--code);
+  color: var(--teal);
+}
+.evidence {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.evidence .sticker {
+  width: 122px;
+}
+.evidence h2 {
+  margin-bottom: 10px;
+}
+a:hover {
+  text-decoration-thickness: 3px;
+}
+@media (max-width: 980px) {
+  #machine ol,
+  ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bench {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .record,
+  article,
+  .bench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .bench > div {
+    padding-block: 8px;
+  }
+  .bench > svg {
+    width: min(80%, 320px);
+    justify-self: center;
+  }
+  .evidence {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .evidence .sticker {
+    width: 78px;
+  }
+  .picker summary span {
+    display: none;
+  }
+  .picker summary {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 560px) {
+  #machine ol,
+  ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  section {
+    margin-top: 30px;
+  }
+  form label {
+    flex-basis: 100%;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .home {
+    font-size: 20px;
+  }
+}
+@media print {
+  .top,
+  form,
+  .copy,
+  .bench > svg,
+  nav {
+    display: none;
+  }
+  section {
+    margin: 16px 0;
+  }
+  article,
+  li {
+    break-inside: avoid;
+  }
+  .record,
+  .evidence,
+  .terminal,
+  #machine pre,
+  .receipt code,
+  .record h3,
+  .evidence h2 {
+    background: white;
+    color: black;
+  }
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512}}}</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+/* Keep the original and the terms visible on mirrors, offline copies and paper. */
+.byline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 10px 12px;
+  color: #eadeef;
+  background: #291437;
+  font:
+    600 15px/1.35 var(--text, system-ui),
+    sans-serif;
+}
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.byline .original {
+  color: #ffda69;
+  font-weight: 800;
+}
+.byline a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .byline {
+    font-size: 14px;
+    column-gap: 8px;
+    padding-inline: 5px;
+  }
+}
+@media print {
+  .byline {
+    flex-wrap: wrap;
+    background: white;
+    color: black;
+    font: 10pt/1.3 sans-serif;
+    break-inside: avoid;
+  }
+  .byline .original {
+    color: black;
+  }
+  .byline a {
+    min-height: auto;
+  }
+  .byline::after {
+    content: "hirademami.github.io/rattlify/ · creativecommons.org/licenses/by/4.0/";
+    flex-basis: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+<script>
+try{const mode=JSON.parse(localStorage.getItem('learn-rattle.theme'));if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode;}catch{}
+</script>
+</head>
+<body>
+<header><div class="wrap"><div class="top">
+<a class="home" aria-label="Back to Rattlify" href="../index.html"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Rattlify</a>
+<div class="tools">
+<button hidden id="theme" aria-label="Switch light or dark mode" title="Switch light or dark mode"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg></button></div></div>
+<div class="bench"><div><h1>The Rattle compiler</h1>
+<p><strong>The compiler is written in Rattle. So who compiled it first?</strong> We built Anthropic’s compiler from source to check the course. Follow the build from the first tools to two identical executables.</p>
+<nav><a class="action" href="#build"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg>Build from source</a><a href="#tiny">Make a tiny compiler <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></nav></div><svg viewBox="0 0 450 250" aria-hidden="true">
+<path transform="translate(83 68) scale(1.3)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(355 38) scale(1.1)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/>
+<path d="M-36 238C-17.4 209.5 1.2000000000000028 198.1 6.780000000000001 188.6L12.36 143Q57 139 101.63999999999999 143L107.22 188.6C112.80000000000001 198.1 131.4 209.5 150 238z" fill="#ee9869"/><path d="M68.16000000000001 141Q84.9 141.5 101.63999999999999 143L107.22 188.6C112.80000000000001 198.1 131.4 209.5 150 238H57C79.32 200 60.72 181 68.16000000000001 141z" fill="#ae4860" opacity=".45"/><path d="M302 238C319.7 195.4 337.4 178.36 342.71 164.16L348.02 96Q390.5 92 432.98 96L438.28999999999996 164.16C443.6 178.36 461.3 195.4 479 238z" fill="#e97776"/><path d="M401.12 94Q417.05 94.5 432.98 96L438.28999999999996 164.16C443.6 178.36 461.3 195.4 479 238H390.5C411.74 181.2 394.04 152.8 401.12 94z" fill="#a24265" opacity=".45"/>
+<path d="M0 213q100-42 230 1t220-20v70H0Z" fill="#ca5456"/><path d="M0 230h450v28H0z" fill="#8e3753"/>
+<g transform="translate(95 230) scale(2.4)"><g class="w ra" data-eye="open" data-m="smile" stroke-linecap="round" fill="none"><g class="tail"><g transform="translate(5 0)"><path d="M-12-15q-14 3-16-13" stroke="var(--cd)" stroke-width="7"/><g fill="#ffd98f" stroke="#9b5b12" stroke-width="1.500"><rect x="-33" y="-35" width="11" height="8" rx="4"/><rect x="-33" y="-41" width="10" height="7.500" rx="3.700"/><rect x="-32" y="-47" width="8.500" height="7" rx="3.500"/><rect x="-31" y="-52" width="6.500" height="6" rx="3"/></g></g></g>
+      <path class="leg" d="M-5-13V-2" stroke="var(--cd)" stroke-width="6"/><ellipse class="ft" cx="-3" cy="-2" rx="6.500" ry="3.500" fill="var(--cd)"/>
+      <path class="leg" d="M6-13V-2" stroke="var(--c)" stroke-width="6"/><ellipse class="ft" cx="8" cy="-2" rx="6.500" ry="3.500" fill="var(--c)"/>
+      <g class="bod"><clipPath id="skin1"><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z"/></clipPath><path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="var(--c)"/><g clip-path="url(#skin1)"><path d="M-20-12Q10-8 12-50H30V0H-20z" fill="var(--cd)" opacity=".55"/></g>
+      <path d="M-12.500-27a13 13 0 0 1 6-13" stroke="var(--cl)" stroke-width="3.500"/>
+      <g class="e-open"><circle cx="3" cy="-31" r="5.500" fill="#fff"/><circle cx="14" cy="-31" r="4.800" fill="#fff"/><circle cx="4.600" cy="-30.500" r="2.500" fill="#1b0a24"/><circle cx="15" cy="-30.500" r="2.400" fill="#1b0a24"/></g>
+      <g class="e-wide"><circle cx="3" cy="-32" r="7.500" fill="#fff"/><circle cx="15" cy="-32" r="6.500" fill="#fff"/><circle cx="4" cy="-29" r="2.200" fill="#1b0a24"/><circle cx="15.500" cy="-29" r="2.200" fill="#1b0a24"/></g>
+      <path class="e-shut" d="M-2-31q5 5 9 0M11-31q4 4 7 0" stroke="#241f63" stroke-width="2.500"/>
+      <path class="m m1" d="M4-21q4 4 8 0" stroke="#1b0a24" stroke-width="2.500"/><ellipse class="m m2" cx="9" cy="-19" rx="3" ry="4" fill="#1b0a24"/><path class="m m3" d="M4-19h8" stroke="#1b0a24" stroke-width="2.500"/>
+      <path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.500h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/><rect x="10" y="-33" width="17" height="22" rx="2" fill="#8a5a2b" transform="rotate(8 18 -22)"/><path d="m13-29 13 2-2 14-13-2z" fill="#fff"/><path d="m15-25 8 1m-9 3 8 1m-9 3 5 1" stroke="#551040" stroke-width="1.500"/><path d="M-1-21q5 7 13 3" stroke="var(--cl)" stroke-width="6" fill="none"/></g></g></g>
+<g transform="translate(164 16) scale(2.1)"><g stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-9 50 50)"><path d="M26 22v-9m16 9v-9m16 9v-9m16 9v-9M26 78v9m16-9v9m16-9v9m16-9v9M22 26H13m9 16H13m9 16H13m9 16H13m65-48h9m-9 16h9m-9 16h9m-9 16h9" fill="none" stroke="#31143f" stroke-width="9"/><path d="M26 22v-9m16 9v-9m16 9v-9m16 9v-9M26 78v9m16-9v9m16-9v9m16-9v9M22 26H13m9 16H13m9 16H13m9 16H13m65-48h9m-9 16h9m-9 16h9m-9 16h9" fill="none" stroke="#ffcf42" stroke-width="4"/><rect x="17" y="17" width="66" height="66" rx="11" fill="#49e8c1" stroke="#31143f" stroke-width="4"/><rect x="25" y="25" width="50" height="50" rx="8" fill="#31143f" stroke="#31143f" stroke-width="4"/><path d="M40 40 31 50l9 10m20-20 9 10-9 10m-7-24-6 28" fill="none" stroke="#fff8e4" stroke-width="5"/><circle cx="72" cy="73" r="4" fill="#ffcf42" stroke="#31143f" stroke-width="4"/></g><path transform="translate(9 20)" d="M0-10Q1-1 9 0 1 1 0 10-1 1-9 0-1-1 0-10" fill="#fff8e4"/><path transform="translate(90 73)" d="M0-10Q1-1 9 0 1 1 0 10-1 1-9 0-1-1 0-10" fill="#fff8e4"/><path transform="translate(80 8)" d="M0-10Q1-1 9 0 1 1 0 10-1 1-9 0-1-1 0-10" fill="#ffcf42"/></g></g>
+<g fill="#4a2142" stroke="#32173e" stroke-width="5"><rect x="163" y="188" width="228" height="41" rx="19" fill="#ffc939"/><path d="M184 207h187" stroke-width="14" stroke-linecap="round"/></g>
+<circle cx="184" cy="207" r="10" fill="#fff3d4" stroke="#32173e" stroke-width="5"/><circle cx="215" cy="207" r="10" fill="#fff3d4" stroke="#32173e" stroke-width="5"/><circle cx="246" cy="207" r="10" fill="#fff3d4" stroke="#32173e" stroke-width="5"/><circle cx="277" cy="207" r="10" fill="#fff3d4" stroke="#32173e" stroke-width="5"/><circle cx="308" cy="207" r="10" fill="#fff3d4" stroke="#32173e" stroke-width="5"/><circle cx="339" cy="207" r="10" fill="#fff3d4" stroke="#32173e" stroke-width="5"/><circle cx="370" cy="207" r="10" fill="#fff3d4" stroke="#32173e" stroke-width="5"/></svg></div></div></header>
+<main class="wrap">
+<section class="story"><h2>How it builds itself</h2>
+<ol><li><b>Stage <bdi>0</bdi></b><h3>Start with Rust</h3><p>Cargo builds AnTT, a proof assistant that can also run programs. That gives us a way to start without a Rattle executable.</p></li><li><b>Stage <bdi>1</bdi></b><h3>The first compiler</h3><p>AnTT runs a small compiler written in AnTT. It translates Rattle’s own compiler source into a slow executable without the prover.</p></li><li><b>Stage <bdi>2</bdi></b><h3>The full compiler</h3><p>The first executable compiles that source again. This time the result includes the prover. Rattle is now building itself.</p></li><li><b>Stage <bdi>3</bdi></b><h3>Pick up speed</h3><p>The full compiler makes a faster development build. It can handle the expensive optimizations in the next step.</p></li><li><b>Stage <bdi>4</bdi></b><h3>Turn on optimization</h3><p>The development compiler builds the same source with O3 optimizations. Keep these bytes for the final comparison.</p></li><li><b>Stage <bdi>5</bdi></b><h3>Compare every byte</h3><p>The optimized compiler repeats that build. In our run, stages 4 and 5 produced exactly the same bytes.</p></li></ol>
+<div class="record"><div><h3>Our build record</h3><p>Our four-thread GitHub runner couldn’t finish in one job. We limited parallel work and saved completed steps across three jobs. The build took about 6 hours and 25 minutes.</p><p>Both copies came from one run. A separate machine may produce different bytes. This check alone can’t establish that the compiler is correct.</p></div>
+<div class="receipt"><code dir="ltr">x86-64 Linux · 3237c14</code><code dir="ltr">sha256 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0</code><a class="action" href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Get our Linux build</a></div></div>
+<nav><a href="https://github.com/HiradEmami/rattlify/blob/main/verification/compiler/RECORD.txt">Build log <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a><a href="https://github.com/HiradEmami/rattlify/blob/main/.github/compiler-bootstrap/README.md">Workflow notes <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bootstrap/README.md">Bootstrap stages <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md">Trust assumptions <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></nav></section>
+<section id="build"><h2>Build from source</h2>
+<div class="requirements"><h3>What you’ll need</h3><p>Use x86-64 Linux with AVX2. For the source build, plan for 32 GiB of RAM and 4–6 hours on 12 cores. Have network access and room for the toolchain and build files.</p><p>Install Git, GCC, rustup, Bash 4.4 or newer and GNU coreutils 8.31 or newer. For the example, install Bazelisk as bazel. The repository pins the Bazel version.</p><strong>Rattle is a research preview. Work in a sandbox with trusted examples. Keep it away from production and untrusted code.</strong><nav><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source">Upstream build instructions <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a><a href="https://bazel.build/install/bazelisk">Get Bazelisk <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></nav></div>
+<article><div><h3><bdi>1.</bdi> Get the exact source</h3><p>Start in a fresh directory. Clone the whole repository so the sibling antt and x86-model folders stay in place. Run all three blocks in the same Bash session.</p></div>
+<div class="terminal"><pre dir="ltr"><code>git clone https://github.com/anthropics/rattle.git rattle-src
+cd rattle-src
+git checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
+cd rattle</code></pre><button hidden class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2ZM4 16H3V5q0-2 2-2h10v2"/></svg>Copy commands</button><span role="status"></span></div></article><article><div><h3><bdi>2.</bdi> Run the bootstrap</h3><p>The subshell installs the target for AnTT’s Rust toolchain. The build can be quiet for an hour. Wait for it to finish successfully. Your compiler will be in build/rattle.</p></div>
+<div class="terminal"><pre dir="ltr"><code>(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh</code></pre><button hidden class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2ZM4 16H3V5q0-2 2-2h10v2"/></svg>Copy commands</button><span role="status"></span></div></article><article><div><h3><bdi>3.</bdi> Prove a program and run it</h3><p>Stay in the rattle subfolder. Bazel checks the logic and standard library on the first run. The cat program should print hello back to you.</p></div>
+<div class="terminal"><pre dir="ltr"><code>echo hello | bazel run //tests/programs/cat</code></pre><button hidden class="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2ZM4 16H3V5q0-2 2-2h10v2"/></svg>Copy commands</button><span role="status"></span></div></article>
+</section>
+<section id="tiny"><h2>Make a tiny compiler</h2><p>Try a language with just single digits, addition and multiplication. This teaching model runs here in your browser. The real Rattle compiler runs on Linux.</p>
+<form hidden><label for="expression">Expression</label><input id="expression" value="2 + 3 * 4" maxlength="64" dir="ltr" autocomplete="off" spellcheck="false">
+<button class="action"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l13-8z" fill="currentColor"/></svg>Compile</button><button type="button" id="another"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM8 8v.3m4 3.5v.3m4 3.5v.3"/></svg>Try another</button></form>
+<p role="alert" id="error"></p>
+<div id="machine"><ol><li><h3>Read the source</h3><p>Split it into digits and operators. Ignore spaces.</p><pre dir="ltr">2 + 3 * 4</pre></li><li><h3>Group the terms</h3><p>Multiply before adding. Parentheses show which operations belong together.</p><pre dir="ltr">(2 + (3 * 4))</pre></li><li><h3>Emit instructions</h3><p>Write each pair of inputs before its operator. PUSH puts a number on the stack.</p><pre dir="ltr">PUSH 2
+PUSH 3
+PUSH 4
+MUL
+ADD</pre></li><li><h3>Run the instructions</h3><p>ADD or MUL takes the last two numbers and puts their sum or product back. The last number is the answer.</p><pre dir="ltr">[2]
+[2, 3]
+[2, 3, 4]
+[2, 12]
+[14]</pre></li></ol>
+<p class="answer">Result <output for="expression">14</output></p></div>
+<p>Try changing the order of the operators. Which instruction moves? To build your own version, start by writing the numbers and operators on separate cards, then arrange them in execution order.</p><a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/exprc/README.md">See a real expression compiler in Rattle <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></section>
+<section class="evidence"><svg class="sticker" aria-hidden="true" viewBox="-4 -5 109 111"><g stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-9 50 50)"><rect x="30" y="11" width="54" height="71" rx="7" fill="#ffcf42" stroke="#31143f" stroke-width="4"/><rect x="36" y="18" width="42" height="59" rx="5" fill="#fff8e4" stroke="#31143f" stroke-width="4"/><path d="M45 31h22M48 43h19M48 55h13" fill="none" stroke="#31143f" stroke-width="4"/><g transform="translate(66 22) scale(-.76 .76)"><circle cx="40" cy="39" r="28" fill="#77ceff" stroke="#31143f" stroke-width="4"/><circle cx="40" cy="39" r="21" fill="#c7fcff" stroke="#31143f" stroke-width="4"/><path d="M26 37q1-8 9-11" fill="none" stroke="white" stroke-width="5"/><path d="M59 60l9 9" fill="none" stroke="#31143f" stroke-width="10"/><path d="M63 74q-5-5 5-12l5 1 15 15q5 6-4 11h-5z" fill="#ffcf42" stroke="#31143f" stroke-width="4"/><path d="M30 41l7 7 14-17" fill="none" stroke="#0f6f63" stroke-width="6"/></g></g><path transform="translate(9 20)" d="M0-10Q1-1 9 0 1 1 0 10-1 1-9 0-1-1 0-10" fill="#fff8e4"/><path transform="translate(90 73)" d="M0-10Q1-1 9 0 1 1 0 10-1 1-9 0-1-1 0-10" fill="#fff8e4"/><path transform="translate(80 8)" d="M0-10Q1-1 9 0 1 1 0 10-1 1-9 0-1-1 0-10" fill="#ffcf42"/></g></svg><div><h2>Check the evidence</h2><p>Explore 73 recorded cases from the course, including examples the tools should reject. Open a case to see the inputs, the expected result and what actually happened.</p><nav><a class="action" href="../explorer/index.html">Open Proof Explorer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a href="https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md">Read the report <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg></a></nav></div></section>
+</main>
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/compiler/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<script>
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+invalid: "Alternate a digit and an operator. Use + or *, with up to 12 digits in all.",
+copied: "Copied",
+manual: "Commands selected. Use your device’s Copy action."
+};
+// Compile a small expression to stack instructions, then run those instructions.
+// Limiting each term to digits and the input to 12 digits keeps every result exact.
+function compile(source) {
+  const input = source.replace(/\s/g, '');
+  if (input.length > 23 || !/^\d(?:[+*]\d)*$/.test(input)) return null;
+  const tokens = [...input];
+  const ops = [];
+  let at = 0;
+  function atom() {
+    const value = tokens[at++];
+    ops.push(['PUSH', Number(value)]);
+    return value;
+  }
+  // Parse the tighter multiplication groups before joining them with additions.
+  function group(symbol, instruction, operand) {
+    let left = operand();
+    while (tokens[at] === symbol) {
+      at++;
+      const right = operand();
+      left = `(${left} ${symbol} ${right})`;
+      ops.push([instruction]);
+    }
+    return left;
+  }
+  const structure = group('+', 'ADD', () => group('*', 'MUL', atom));
+  const stack = [];
+  const trace = ops.map(([op, n]) => {
+    if (op === 'PUSH') stack.push(n);
+    else {
+      const right = stack.pop(),
+        left = stack.pop();
+      stack.push(op === 'MUL' ? left * right : left + right);
+    }
+    return '[' + stack.join(', ') + ']';
+  });
+  return {
+    tokens: tokens.join(' '),
+    structure,
+    code: ops.map((row) => row.join(' ')).join('\n'),
+    trace: trace.join('\n'),
+    answer: stack[0],
+  };
+}
+
+const $ = (selector) => document.querySelector(selector);
+const theme = $('#theme');
+theme.hidden = false;
+theme.onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+};
+const picker = $('.picker');
+if (picker) {
+  document.addEventListener('click', (e) => {
+    if (!picker.contains(e.target)) picker.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+  });
+}
+for (const button of document.querySelectorAll('.copy')) {
+  button.hidden = false;
+  button.onclick = async () => {
+    const cmd = button.previousElementSibling;
+    const status = button.nextElementSibling;
+    try {
+      await navigator.clipboard.writeText(cmd.textContent);
+      status.textContent = T.copied;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(cmd);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = T.manual;
+    }
+  };
+}
+const input = $('#expression');
+function run() {
+  const result = compile(input.value);
+  $('#machine').hidden = !result;
+  input.setAttribute('aria-invalid', !result);
+  $('#error').textContent = result ? '' : T.invalid;
+  if (!result) {
+    input.focus();
+    return;
+  }
+  const { tokens, structure, code, trace, answer } = result;
+  document
+    .querySelectorAll('#machine pre')
+    .forEach((pre, i) => (pre.textContent = [tokens, structure, code, trace][i]));
+  $('output').textContent = answer;
+}
+input.form.hidden = false;
+input.form.onsubmit = (e) => {
+  e.preventDefault();
+  run();
+};
+input.oninput = () => {
+  $('#machine').hidden = true;
+  $('#error').textContent = '';
+  input.removeAttribute('aria-invalid');
+};
+$('#another').onclick = () => {
+  input.value = input.value === '2 + 3 * 4' ? '2 * 3 + 4' : '2 + 3 * 4';
+  run();
+};
+
+</script>
+</body>
+</html>

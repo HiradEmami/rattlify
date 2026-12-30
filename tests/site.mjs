@@ -13,6 +13,7 @@ import { ROUNDS } from '../src/puzzles/rounds.js';
 import { decode as decodeTrace } from '../src/xray/model.js';
 import { encode } from '../src/playground/links.js';
 import { exhibits } from '../src/museum/model.js';
+import { caseNames } from '../scripts/cases.mjs';
 import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
@@ -43,6 +44,7 @@ const KNOWN_BY_SCRIPTS = {
   break: CONTRACTS.map(({ id }) => id),
   fix: CONTRACTS.map(({ id }) => id),
   detective: CASES.map(({ id }) => id),
+  explorer: caseNames(),
 };
 
 // ---------- the files ----------
@@ -287,6 +289,23 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  academy: () => {
+    document.querySelector('#share').click();
+    return document.querySelector('#sheet').open && document.querySelector('#link').value.includes('academy/#a1/');
+  },
+  explorer: () => {
+    const box = document.querySelector('#query');
+    box.value = 'rust-moved-value';
+    box.dispatchEvent(new Event('input'));
+    return (
+      document.querySelector('#case-id').textContent === 'rust-moved-value' &&
+      document.querySelector('#steps').textContent.includes('E0382')
+    );
+  },
+  compiler: () => {
+    document.querySelector('#another').click();
+    return document.querySelector('output').textContent === '10';
+  },
   duels: () => {
     document.querySelector('[data-side="1"]').click();
     document.querySelector('#start').click();

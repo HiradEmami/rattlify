@@ -225,77 +225,162 @@
   }
 }
 
-/* A way into the contract game after the example, without changing the first screen. */
+/* A separate illustration for every activity, including those outside the rotating tour. */
+.guides {
+  grid-column: 2/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+.guides a {
+  min-height: 44px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: #ffdc79;
+  text-underline-offset: 4px;
+  font-weight: 800;
+}
+.guides .sticker {
+  width: 44px;
+  flex: none;
+}
+.more .group-title {
+  margin-block: clamp(22px, 2.4vw, 36px) 6px;
+}
 .activities {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(22rem, 40%)), 1fr));
-  gap: 18px;
-}
-.break-game.daily-game {
-  background: linear-gradient(115deg, #113e4a, #105d63);
-}
-.activities .fix-game {
-  background: linear-gradient(115deg, #203268, #493483);
-}
-.activities .detective-game {
-  background: linear-gradient(115deg, #372047, #703729);
-}
-.break-game.passport-link {
-  background: linear-gradient(112deg, #183755, #196063);
-}
-.passport-link .icon {
-  display: inline;
-  vertical-align: baseline;
-}
-.activities svg {
-  vertical-align: baseline;
-  display: inline;
-}
-.activities .break-game {
-  align-items: stretch;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.activities .break-game span {
-  flex: auto;
-}
-.activities .break-game b {
-  align-self: flex-start;
+  gap: 22px;
+  margin-top: 8px;
 }
 .break-game {
-  display: flex;
+  --from: #4c195d;
+  --to: #832550;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr clamp(100px, 10.8vw, 182px);
+  grid-template-rows: 1fr auto;
+  gap: 14px 12px;
   align-items: center;
-  gap: 16px 32px;
-  flex-wrap: wrap;
-  padding: clamp(18px, 2.4vw, 36px);
-  margin-block-start: 18px;
-  background: linear-gradient(115deg, #351049, #66174e);
+  background: linear-gradient(118deg, var(--from), var(--to));
   color: #fff;
-  border-radius: 22px;
+  border-radius: 24px;
+  padding: clamp(20px, 2.1vw, 36px);
   text-decoration: none;
+  font-size: clamp(17px, 1.43vw, 23px);
   line-height: 1.35;
+  border: 3px solid var(--plum);
+  box-shadow: 0 5px var(--plum);
+  overflow-wrap: anywhere;
+}
+.break-game:only-child,
+.activities .break-game:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.break-game .sticker {
+  grid-area: 1/2/3/3;
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 0 #200c314a);
+  background: radial-gradient(circle, #fff2 0 52%, transparent 53%);
 }
 .break-game span {
-  flex: 1 1 24em;
+  grid-area: 1/1;
+  align-self: start;
+  max-width: 60ch;
 }
 .break-game strong {
   display: block;
-  font: 900 clamp(28px, 2.4vw, 42px)/1.15 var(--head);
-  color: #ffdb73;
+  font: 400 clamp(27px, 2.4vw, 44px)/1.12 var(--head);
+  color: #ffdc7f;
   margin-bottom: 8px;
+  text-wrap: balance;
+  font-synthesis: none;
 }
 .break-game b {
-  padding: 12px 26px;
-  font-weight: 800;
-  border-radius: 16px;
+  grid-area: 2/1;
+  justify-self: start;
   background: var(--gold);
   color: var(--plum);
-  box-shadow: 0 5px #ad5c1f;
+  border-radius: 15px;
+  box-shadow: 0 4px #a65423;
+  padding: 10px 20px;
+  font-weight: 800;
+}
+.activities .playground-game,
+.activities .daily-game {
+  --from: #103851;
+  --to: #07625b;
+}
+.activities .mutations-game,
+.activities .fix-game {
+  --from: #292354;
+  --to: #5a338a;
+}
+.activities .museum-game,
+.activities .detective-game {
+  --from: #682339;
+  --to: #8e391f;
+}
+.activities .duels-game {
+  --from: #7b1847;
+  --to: #39295f;
+}
+.activities .academy-game,
+.activities .passport-link {
+  --from: #193a6b;
+  --to: #1e5465;
 }
 .break-game:hover b {
-  translate: 0 -2px;
+  background: #ffdf72;
 }
 .break-game:focus-visible {
   outline: 4px solid var(--ink);
-  outline-offset: 4px;
+  outline-offset: 5px;
+}
+@media (min-width: 1050px) {
+  .activities .break-game:last-child:nth-child(odd) {
+    grid-template-columns: 125px 1fr auto;
+    grid-template-rows: auto;
+    gap: 24px;
+  }
+  .activities .break-game:last-child:nth-child(odd) .sticker {
+    grid-area: 1/1;
+  }
+  .activities .break-game:last-child:nth-child(odd) span {
+    grid-area: 1/2;
+    align-self: center;
+  }
+  .activities .break-game:last-child:nth-child(odd) b {
+    grid-area: 1/3;
+    max-width: 20vw;
+  }
+}
+@media (max-width: 1049px) {
+  .break-game {
+    grid-template-columns: 1fr 84px;
+    gap: 16px 6px;
+  }
+  .break-game .sticker {
+    grid-area: 2/2;
+  }
+  .break-game span {
+    grid-area: 1/1/2/3;
+  }
+}
+@media (max-width: 650px) {
+  .compiler .guides {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .break-game .sticker {
+    transition: transform 0.22s;
+  }
+  .break-game:is(:hover, :focus-visible) .sticker {
+    transform: rotate(8deg) translateY(-4px);
+  }
 }

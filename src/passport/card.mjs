@@ -1,6 +1,6 @@
-import { booklet } from './scene.mjs';
+import { badgeArt } from '../shared/stickers.mjs';
 
-// Sits just below the activities grid, spanning both columns.
+// The final card spans both columns of the activities grid.
 export function passportLink(to, text) {
-  return `<a class="break-game passport-link" href="${to('passport')}"><span><strong>${booklet()} ${text.title}</strong>${text.description}</span><b>${text.open}</b></a>`;
+  return `<a class="break-game passport-link" href="${to('passport')}">${badgeArt('passport')}<span><strong>${text.title}</strong>${text.description}</span><b>${text.open}</b></a>`;
 }

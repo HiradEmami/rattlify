@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattlify Academy</title>
+<meta name="description" content="Build a lesson playlist, share a Rattle assignment with your class and print exercises or a completion report.">
+<meta name="author" content="HiradEmami">
+<meta name="copyright" content="© 2026 HiradEmami · Rattlify text and illustrations · CC BY 4.0">
+<meta name="dcterms.source" content="https://hirademami.github.io/rattlify/academy/">
+<link rel="license" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">
+<link rel="canonical" href="https://hirademami.github.io/rattlify/academy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rattlify">
+<meta property="og:title" content="Rattlify Academy">
+<meta property="og:description" content="Build a lesson playlist, share a Rattle assignment with your class and print exercises or a completion report.">
+<meta property="og:url" content="https://hirademami.github.io/rattlify/academy/">
+<meta property="og:image" content="https://hirademami.github.io/rattlify/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Rattlify in big letters, with five little figures on top of them. Below it says: Learn Rattle in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&display=swap"></noscript>
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #fff8e9;
+  --panel: #fffdf6;
+  --surface: #fff1d9;
+  --ink: #30143e;
+  --frame: #30143e;
+  --soft: #664961;
+  --rule: #e6d6c6;
+  --accent: #ac1359;
+  --teal: #086353;
+  --mint: #d6f8e9;
+  --sky: #b1f3ea;
+  --dusk: #fff4bb;
+  --shade: #e9c691;
+  --plum: #32173e;
+  --gold: #ffcf42;
+  --code: "Fira Code", Consolas, monospace;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --head: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#fff8e9, #150e23);
+    --panel: light-dark(#fffdf6, #311d40);
+    --surface: light-dark(#fff1d9, #442750);
+    --ink: light-dark(#30143e, #fff4e5);
+    --soft: light-dark(#654761, #e3c9e6);
+    --frame: light-dark(#30143e, #875780);
+    --rule: light-dark(#e6d6c6, #684970);
+    --accent: light-dark(#ac1359, #ffa5c9);
+    --teal: light-dark(#086353, #83f7d8);
+    --mint: light-dark(#d6f8e9, #134640);
+    --sky: light-dark(#b1f3ea, #141734);
+    --dusk: light-dark(#fff4bb, #305257);
+    --shade: light-dark(#e9c691, #090512);
+  }
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 17px/1.35 var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p,
+pre {
+  margin: 0;
+}
+button,
+textarea,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a,
+summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 13px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+svg {
+  flex: none;
+}
+:focus-visible {
+  outline: 3px solid #3476dd;
+  outline-offset: 3px;
+}
+button:active {
+  transform: translateY(2px);
+}
+code {
+  font: 600 0.94em var(--code);
+}
+.wrap {
+  width: min(1136px, 92%);
+  margin-inline: auto;
+}
+header {
+  background: linear-gradient(180deg, var(--sky), var(--dusk));
+  position: relative;
+}
+.top,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+}
+.top {
+  position: relative;
+  min-height: 68px;
+  z-index: 3;
+  gap: 12px;
+}
+.tools {
+  gap: 12px;
+}
+.home {
+  font: 700 23px/1.15 var(--head);
+  font-synthesis: none;
+  text-decoration: none;
+  flex: none;
+}
+#theme,
+#share,
+.picker summary {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#theme {
+  width: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+#theme svg + svg,
+[data-theme="dark"] #theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] #theme svg + svg {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #theme svg:first-child {
+    display: none;
+  }
+  :root:not([data-theme]) #theme svg + svg {
+    display: block;
+  }
+}
+#share,
+.picker summary {
+  padding: 0 16px;
+}
+.picker summary {
+  list-style: none;
+  border-radius: 14px;
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker .languages {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  max-height: 70vh;
+  overflow: auto;
+  width: min(320px, 100%);
+  background: var(--panel);
+  border: 2px solid;
+  border-radius: 16px;
+  box-shadow: 0 4px var(--ink);
+  margin-top: 8px;
+  padding: 8px;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.picker[open] .languages {
+  display: grid;
+}
+.picker .languages > * {
+  padding: 7px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px;
+}
+.picker span[aria-current],
+.picker .languages a:hover,
+#theme:hover,
+#share:hover,
+.picker summary:hover {
+  color: var(--plum);
+  background: var(--gold);
+}
+.intro {
+  position: relative;
+  width: 65%;
+  min-height: 170px;
+  padding: 8px 0 61px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 {
+  font: 800 clamp(40px, 5vw, 68px)/1.07 var(--head);
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+  word-spacing: 0.02em;
+  text-shadow: 0 4px var(--shade);
+  padding-bottom: 10px;
+}
+.intro p {
+  font-size: clamp(17px, 1.58vw, 22px);
+  font-weight: 600;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 46%;
+  height: min(18vw, 178px);
+  pointer-events: none;
+  overflow: hidden;
+}
+[dir="rtl"] :is(.scene, .home svg) {
+  transform: scaleX(-1);
+}
+header .wrap {
+  position: relative;
+}
+.intro {
+  padding: 2px 0 46px;
+  min-height: 158px;
+}
+h1 {
+  font-size: clamp(35px, 4.25vw, 58px);
+  text-wrap: balance;
+}
+.intro p {
+  font-size: clamp(17px, 1.55vw, 21px);
+  text-wrap: balance;
+}
+.scene {
+  width: 36%;
+  height: auto;
+  bottom: 9px;
+}
+main {
+  position: relative;
+  flex: 1;
+  margin-top: -28px;
+  margin-bottom: 20px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#bad {
+  background: var(--panel);
+  padding: 14px;
+  margin-bottom: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+}
+h2 {
+  font-size: clamp(24px, 2.45vw, 31px);
+  font-weight: 800;
+  line-height: 1.13;
+}
+h3 {
+  font-size: 21px;
+  line-height: 1.2;
+}
+p {
+  line-height: 1.4;
+}
+button,
+a {
+  line-height: 1.2;
+}
+button {
+  min-width: 44px;
+  padding: 7px 12px;
+}
+button:disabled {
+  cursor: default;
+  transform: none;
+}
+.outline,
+.gold,
+#share {
+  min-height: 46px;
+  padding: 9px 16px;
+}
+.outline {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#help {
+  min-height: 44px;
+}
+.gold,
+#share,
+#share:hover {
+  background: var(--gold);
+  color: var(--plum);
+  border: 2px solid var(--plum);
+  box-shadow: 0 3px var(--plum);
+}
+.subtle,
+#read {
+  color: var(--teal);
+}
+.outline:hover,
+.subtle:hover,
+#read:hover,
+#student-tools button:hover {
+  background: var(--mint);
+}
+.gold:hover,
+#share:hover {
+  background: #ffe57a;
+}
+:dir(rtl) #next svg {
+  transform: scaleX(-1);
+}
+.fine,
+#storage {
+  color: var(--soft);
+  font-size: 16px;
+}
+.note {
+  margin: 28px auto 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  background: var(--panel);
+  border: 2px solid var(--frame);
+  border-radius: 25px;
+  box-shadow:
+    0 5px var(--frame),
+    0 12px var(--shade);
+  isolation: isolate;
+}
+aside {
+  background: var(--surface);
+  padding: 27px 19px;
+  border-start-start-radius: 23px;
+  border-end-start-radius: 23px;
+  border-inline-end: 2px solid var(--frame);
+}
+aside h2 {
+  font-size: clamp(22px, 2.1vw, 26px);
+  margin-bottom: 18px;
+}
+#presets,
+#queue {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#presets button,
+#queue button,
+#choices button {
+  padding: 11px 13px;
+  text-align: start;
+  justify-content: start;
+  gap: 14px;
+  border: 2px solid var(--rule);
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 19px;
+}
+#presets small,
+#library small {
+  color: var(--soft);
+  display: block;
+  font-size: 16px;
+  margin-top: 3px;
+  font-weight: 600;
+}
+#presets button:hover,
+#queue button:hover,
+#choices button:enabled:hover {
+  border-color: var(--teal);
+}
+#presets [aria-pressed="true"],
+#presets [aria-pressed="true"]:hover {
+  color: var(--plum);
+  background: var(--gold);
+  border-color: var(--plum);
+  box-shadow: 0 3px var(--plum);
+}
+#presets [aria-pressed="true"] small {
+  color: #5e3241;
+}
+aside .fine {
+  margin-top: 20px;
+}
+.desk section {
+  padding: 19px 29px 26px;
+}
+.line,
+.actions,
+.heading,
+#student-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+}
+.summary {
+  color: var(--soft);
+  font-weight: 650;
+}
+#plan {
+  list-style: none;
+  margin: 15px 0 11px;
+  padding: 0;
+}
+#plan li {
+  border-top: 1px solid var(--rule);
+  display: flex;
+  gap: 15px;
+  padding: 10px 0 13px;
+  align-items: center;
+}
+#plan a {
+  font-size: 19px;
+  text-decoration-color: var(--rule);
+  justify-content: start;
+}
+#plan a:hover {
+  color: var(--teal);
+  text-decoration-color: currentColor;
+}
+#plan p {
+  color: var(--soft);
+  font-size: 16px;
+  margin-top: -4px;
+}
+.number,
+#choices b {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--mint);
+  color: var(--teal);
+  font-weight: 800;
+  font-size: 20px;
+}
+.move {
+  display: flex;
+  flex: none;
+  margin-inline-start: auto;
+  gap: 2px;
+}
+.move button,
+.heading button {
+  padding: 0;
+}
+.move button:disabled {
+  color: var(--soft);
+  opacity: 0.38;
+}
+.move button:enabled:hover,
+.heading button:hover {
+  background: var(--surface);
+}
+[data-action="remove"]:enabled {
+  color: var(--accent);
+}
+#add {
+  width: 100%;
+  background: var(--panel);
+  color: var(--teal);
+  border: 2px dashed var(--rule);
+}
+#add:hover {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+.actions {
+  margin-top: 22px;
+  justify-content: start;
+  gap: 14px;
+}
+#key {
+  margin-inline-start: auto;
+}
+
+/* Assignment view */
+#student aside {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+#progress {
+  margin-bottom: 18px;
+}
+#progress span,
+#progress i {
+  display: block;
+  height: 10px;
+  border-radius: 8px;
+}
+#progress span {
+  background: var(--rule);
+  margin-top: 9px;
+}
+#progress i {
+  background: var(--teal);
+}
+#queue button {
+  font-size: 17px;
+  padding: 13px;
+  font-weight: 700;
+  justify-content: space-between;
+  gap: 6px;
+}
+#queue b {
+  flex: none;
+  font-size: 15px;
+  color: var(--soft);
+}
+#queue .complete b {
+  color: var(--teal);
+}
+#queue [aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+#report {
+  margin-top: 21px;
+}
+#read {
+  padding: 0 10px;
+  border-radius: 12px;
+}
+#title,
+#assignment-title,
+#prompt {
+  scroll-margin-block: 100px;
+}
+#student pre {
+  padding: 17px 23px;
+  background: #193d3b;
+  color: #ffefa6;
+  border-radius: 16px;
+  border: 3px solid #342039;
+  margin: 16px 0 20px;
+  white-space: pre-wrap;
+  line-height: 1.62;
+}
+#student code {
+  font-size: 18px;
+}
+#steps {
+  display: flex;
+  gap: 9px;
+}
+#steps i {
+  display: inline-flex;
+}
+#steps button {
+  border: 2px solid var(--rule);
+  color: var(--soft);
+}
+#steps button:hover,
+#steps [aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--mint);
+  color: var(--teal);
+}
+#prompt {
+  margin: 17px 0;
+}
+#number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+#number label {
+  font-weight: 700;
+}
+input,
+textarea {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+#answer {
+  width: 7em;
+  max-width: 100%;
+  height: 46px;
+  font: 600 18px var(--code);
+}
+#answer:read-only {
+  color: var(--teal);
+  background: var(--mint);
+  border-color: var(--teal);
+}
+#choices {
+  display: grid;
+  gap: 10px;
+}
+#choices button {
+  font-size: 17px;
+  font-weight: 650;
+  padding: 8px 12px;
+  gap: 10px;
+}
+#choices b {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+#choices svg {
+  display: none;
+  margin-inline-start: auto;
+}
+#choices .right svg:first-of-type,
+#choices .miss svg:last-of-type {
+  display: block;
+}
+#choices .miss {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#feedback:not(:empty) {
+  padding: 12px 16px;
+  border-radius: 14px;
+  margin-top: 18px;
+  font-weight: 600;
+}
+#choices .right,
+#feedback.right {
+  color: var(--teal);
+  background: var(--mint);
+  border-color: var(--teal);
+}
+#feedback.hint {
+  color: var(--ink);
+  background: var(--surface);
+}
+#next {
+  margin-top: 18px;
+}
+#student-tools {
+  margin-top: 23px;
+}
+#storage {
+  flex: 1;
+  min-width: min(220px, 100%);
+  text-wrap: balance;
+  text-align: center;
+}
+#student-tools + .note {
+  margin-top: 16px;
+}
+#student-tools[hidden] + .note {
+  margin-top: 28px;
+}
+
+/* Class tools */
+dialog {
+  width: min(94%, 610px);
+  max-width: none;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 23px;
+  border: 2px solid var(--frame);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 22px 26px 26px;
+  box-shadow: 0 6px var(--frame);
+}
+dialog::backdrop {
+  background: rgb(25 8 41 / 65%);
+}
+.heading {
+  flex-wrap: nowrap;
+  margin-bottom: 15px;
+}
+.heading button {
+  flex: none;
+}
+dialog h2 {
+  font-size: 27px;
+}
+dialog h3 {
+  font-size: 19px;
+  margin: 15px 0 4px;
+}
+#guide h3,
+#library h3 {
+  color: var(--teal);
+}
+#library button {
+  width: 100%;
+  justify-content: start;
+  text-align: start;
+  padding: 10px;
+}
+#library button:hover {
+  background: var(--surface);
+}
+#library b {
+  margin-inline-start: auto;
+  flex: none;
+  color: var(--soft);
+  font-size: 15px;
+}
+#link {
+  width: 100%;
+  margin: 15px 0;
+  resize: vertical;
+  font-size: 16px;
+}
+#offline {
+  margin-top: 12px;
+}
+#results > div {
+  background: var(--mint);
+  padding: 15px;
+  border-radius: 15px;
+}
+#results > div h3 {
+  margin-top: 5px;
+  font-size: 25px;
+  color: var(--teal);
+}
+#results section,
+#solutions section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+#results section h3,
+#solutions h3 {
+  margin-top: 0;
+}
+#solutions b {
+  display: block;
+  margin-top: 10px;
+  color: var(--teal);
+}
+#record .fine {
+  margin-top: 18px;
+}
+
+@media (max-width: 1010px) {
+  .desk {
+    grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+  }
+  aside {
+    padding: 24px 12px;
+  }
+  .desk section {
+    padding: 17px 19px 23px;
+  }
+  #presets button {
+    font-size: 17px;
+    gap: 10px;
+    padding: 10px;
+  }
+  #presets svg {
+    width: 40px;
+    height: 40px;
+  }
+  #plan li {
+    gap: 11px;
+  }
+  #key {
+    margin-inline-start: 0;
+  }
+  .actions {
+    gap: 12px 9px;
+  }
+  .actions button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 800px) {
+  .intro {
+    min-height: 136px;
+    padding-bottom: 42px;
+  }
+  .desk {
+    display: flex;
+    flex-direction: column;
+  }
+  aside {
+    border: 0;
+    border-bottom: 2px solid var(--frame);
+    border-radius: 23px 23px 0 0;
+    padding: 16px 18px;
+  }
+  aside h2 {
+    margin-bottom: 12px;
+  }
+  #presets,
+  #queue {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  aside .fine {
+    margin-top: 14px;
+  }
+  #student {
+    flex-direction: column-reverse;
+  }
+  #student aside {
+    border-radius: 0 0 23px 23px;
+    border: 0;
+    border-top: 2px solid var(--frame);
+  }
+  #student-tools {
+    justify-content: center;
+  }
+  #storage {
+    flex-basis: 100%;
+    order: 3;
+  }
+  #plan li {
+    gap: 12px;
+  }
+  #student code {
+    font-size: 16px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .picker ~ #help {
+    width: 44px;
+    padding: 0;
+  }
+  .picker ~ #help span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .intro {
+    min-height: 120px;
+    padding-top: 5px;
+    width: 68%;
+  }
+  h1 {
+    font-size: 31px;
+  }
+  .intro p {
+    font-size: 16px;
+  }
+  .scene {
+    width: 34%;
+    bottom: 18px;
+  }
+  #help {
+    padding-inline: 9px;
+    font-size: 16px;
+  }
+  #presets button {
+    gap: 8px;
+    padding: 8px;
+    font-size: 16px;
+  }
+  #presets svg {
+    width: 34px;
+    height: 34px;
+  }
+  #presets small,
+  #library small {
+    font-size: 14px;
+  }
+  .fine,
+  #storage {
+    font-size: 15px;
+  }
+  #queue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .summary {
+    font-size: 16px;
+  }
+  #plan li {
+    display: grid;
+    grid-template-columns: 35px minmax(0, 1fr);
+    gap: 3px 9px;
+    padding: 9px 0;
+  }
+  #plan a {
+    font-size: 17px;
+  }
+  #plan p {
+    margin-top: 1px;
+  }
+  .number {
+    width: 35px;
+    height: 35px;
+    font-size: 17px;
+    align-self: start;
+    margin-top: 4px;
+  }
+  .move {
+    grid-column: 2;
+    gap: 7px;
+  }
+  .move button:enabled {
+    background: var(--surface);
+  }
+  #estimate {
+    margin-top: 4px;
+  }
+  #student pre {
+    padding: 13px;
+  }
+  #student h3 {
+    font-size: 19px;
+  }
+  #number label {
+    flex-basis: 100%;
+  }
+  #number {
+    gap: 8px;
+  }
+  #number button {
+    padding-inline: 10px;
+  }
+  #steps {
+    gap: 6px;
+  }
+  #steps button {
+    flex: 1;
+    font-size: 16px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  #steps svg {
+    width: 17px;
+  }
+  #preview,
+  #read {
+    padding-inline: 0;
+    font-size: 16px;
+  }
+  #choices button {
+    padding: 9px;
+  }
+  .actions button,
+  .actions form {
+    width: 100%;
+  }
+  .actions {
+    gap: 13px;
+  }
+  dialog {
+    padding: 13px 15px 21px;
+  }
+  dialog h2 {
+    font-size: 23px;
+  }
+  .picker summary {
+    padding: 0;
+    width: 44px;
+  }
+  .picker summary span {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .scene {
+    width: 45%;
+    bottom: auto;
+    top: 78px;
+  }
+  .intro {
+    width: auto;
+  }
+  h1 {
+    width: 54%;
+  }
+  #help {
+    width: 44px;
+    padding: 0;
+  }
+  #help span {
+    display: none;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .home {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .desk section,
+  aside {
+    padding-inline: 13px;
+  }
+  #presets button {
+    flex-direction: column;
+    gap: 3px;
+    text-align: center;
+  }
+  #presets {
+    gap: 8px;
+  }
+  #student code {
+    font-size: 15px;
+  }
+  #student pre {
+    padding: 11px;
+  }
+  #number button,
+  #number input {
+    width: 100%;
+  }
+  #library button {
+    padding: 10px 0;
+  }
+}
+
+#paper {
+  display: none;
+}
+@page {
+  margin: 14mm;
+}
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    display: block;
+    min-height: 0;
+    background: white;
+    color: black;
+    font: 11pt/1.26 sans-serif;
+  }
+  body > :not(#paper),
+  dialog[open] {
+    display: none !important;
+  }
+  dialog::backdrop {
+    display: none !important;
+    background: transparent;
+  }
+  #paper {
+    display: block;
+  }
+  #paper article + article {
+    break-before: page;
+  }
+  #paper section,
+  #paper article > div {
+    break-inside: avoid;
+    border-top: 1px solid;
+    margin: 3mm 0;
+    padding-top: 3mm;
+  }
+  #paper h2 {
+    font: bold 15pt/1.2 sans-serif;
+    margin-bottom: 3mm;
+  }
+  #paper h3 {
+    font: bold 12pt/1.2 sans-serif;
+    margin: 0 0 1.5mm;
+  }
+  #paper p {
+    margin: 1.5mm 0;
+    line-height: 1.24;
+  }
+  #paper pre {
+    font: 10pt/1.27 monospace;
+    white-space: pre-wrap;
+    border-inline-start: 2px solid;
+    padding-inline-start: 3mm;
+  }
+  #paper ol {
+    margin-block: 1mm;
+    padding-inline-start: 8mm;
+  }
+  #paper small {
+    display: block;
+    font-size: 9pt;
+    margin-top: 4mm;
+  }
+  #paper .ruled {
+    border-bottom: 1px solid;
+    padding-bottom: 8mm;
+    margin-top: 3mm;
+  }
+  #paper .ruled::before,
+  #paper .ruled::after {
+    content: "";
+    display: block;
+    height: 8mm;
+    border-bottom: 1px dotted;
+  }
+  #paper .byline {
+    padding: 3mm 0 0;
+  }
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512}}}</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+/* Keep the original and the terms visible on mirrors, offline copies and paper. */
+.byline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 10px 12px;
+  color: #eadeef;
+  background: #291437;
+  font:
+    600 15px/1.35 var(--text, system-ui),
+    sans-serif;
+}
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.byline .original {
+  color: #ffda69;
+  font-weight: 800;
+}
+.byline a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .byline {
+    font-size: 14px;
+    column-gap: 8px;
+    padding-inline: 5px;
+  }
+}
+@media print {
+  .byline {
+    flex-wrap: wrap;
+    background: white;
+    color: black;
+    font: 10pt/1.3 sans-serif;
+    break-inside: avoid;
+  }
+  .byline .original {
+    color: black;
+  }
+  .byline a {
+    min-height: auto;
+  }
+  .byline::after {
+    content: "hirademami.github.io/rattlify/ · creativecommons.org/licenses/by/4.0/";
+    flex-basis: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+<script>
+try{const mode=JSON.parse(localStorage.getItem('learn-rattle.theme'));if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode;}catch{}
+</script>
+</head>
+<body>
+<header>
+<div class="wrap">
+<svg class="scene" viewBox="0 0 440 183" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<circle cx="212" cy="121" r="117" fill="#ffcf42" opacity=".62"/>
+<path d="M2 173Q25 124 81 140T231 125Q389 85 436 174V183H0Z" fill="#45b79c"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M75 132l-13 40m164-40 16 40" stroke="#ab6743" stroke-width="13"/>
+<rect x="36" y="17" width="233" height="130" rx="9" fill="#a65642"/>
+<rect x="36" y="13" width="233" height="130" rx="9" fill="#f2a94f"/>
+<rect x="45" y="22" width="214" height="113" rx="4" fill="#154349"/>
+<rect x="45" y="27" width="214" height="108" rx="2" fill="#196052"/>
+<path d="M45 115 148 27h39L58 135H45Z" fill="#fff" opacity=".045"/>
+<path d="M35 140h235" stroke="#ffda87" stroke-width="9"/>
+<path d="M195 132h20" stroke="#fff9db" stroke-width="6"/>
+<rect x="61" y="122" width="39" height="13" rx="3" fill="#cb5656"/><path d="M61 132h39" stroke="#422744" stroke-width="5"/>
+<g stroke="#fff9db" stroke-width="4" fill="none">
+<path d="m69 60 15-14h28l15 14-15 14H84Z" stroke="#84eac9"/>
+<path d="M127 60h34m-8-8 8 8-8 8M98 74v26h63m-8-8 8 8-8 8"/>
+<path d="m99 54-7 6 7 6"/>
+<path d="m177 59 6 6 12-14" stroke="#ffd04a" stroke-width="5"/>
+<path d="M178 93l13 13m0-13-13 13" stroke="#ff94ac" stroke-width="5"/>
+</g>
+<g transform="translate(327 158) scale(-2.16 2.16)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-14-14Q-31-8-29-24" fill="none" stroke="#ab174e" stroke-width="7"/>
+<g fill="#ffc953" stroke="#a25729" stroke-width="1" transform="rotate(-12 -29 -31)">
+<rect x="-32" y="-40" width="7" height="8" rx="4"/><rect x="-33" y="-35" width="9" height="8" rx="4"/><rect x="-34" y="-30" width="11" height="8" rx="4"/></g>
+<path d="M-7-13v10h3M7-13v10h4" stroke="#971a4c" stroke-width="6" fill="none"/>
+<path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="#de1363"/><path d="M-15-25q-1-8 3-11" stroke="#ff78a2" stroke-width="3" fill="none"/>
+<path d="M-16-18q17 4 32 0l3 10h-38Z" fill="#15647a"/>
+<path d="m-4-17 6 8 6-8" fill="#fcfae0"/>
+<path d="m-4-19 6 2 6-2v6l-6-2-6 2z" fill="#ffcd3c" stroke="#714035" stroke-width=".8"/>
+<path d="M2-22q5 4 8-1" fill="none" stroke="#3a113b" stroke-width="2"/>
+<path d="m-16-33 16 1m5 0h10" stroke="#301338" stroke-width="2.5"/>
+<circle cx="1" cy="-32" r="6.5" fill="white" stroke="#31143d" stroke-width="1.7"/><circle cx="3" cy="-33" r="3" fill="#2a1339"/><circle cx="14" cy="-32" r="6.5" fill="white" stroke="#31143d" stroke-width="1.7"/><circle cx="16" cy="-33" r="3" fill="#2a1339"/>
+<path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.500h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/>
+<path d="M-12-17q-7 1-2 8M14-15q9 5 20-7" fill="none" stroke="#f54682" stroke-width="6"/>
+<path d="m30-17 30-28" stroke="#683638" stroke-width="2.5"/><path d="m57-42 3-3" stroke="#ffcd41" stroke-width="3.5"/>
+<circle cx="34" cy="-21" r="3" fill="#ff70a5"/>
+</g><g transform="translate(207 146)"><rect width="63" height="12" rx="4" fill="#5d4fb8"/><path d="M8 3h55v6H8z" fill="#fff7d2"/><path d="M48 3h6v13l-3-3-3 3z" fill="#5d4fb8"/></g><g transform="translate(199 133)"><rect width="63" height="12" rx="4" fill="#ff577d"/><path d="M8 3h55v6H8z" fill="#fff7d2"/><path d="M48 3h6v13l-3-3-3 3z" fill="#ff577d"/></g>
+<path transform="translate(20 65)" d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#ffae43"/><path transform="translate(292 19)" d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#fffdf4"/><path transform="translate(393 85)" d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#ffae43"/><path transform="translate(415 114)" d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#fffdf4"/></g></svg>
+<div class="top">
+<a class="home" aria-label="Back to Rattlify" href="../index.html"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Rattlify</a>
+<div class="tools">
+
+<button id="theme" title="Switch light and dark mode" aria-label="Switch light and dark mode"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg></button>
+<button id="help" class="outline" aria-haspopup="dialog" aria-label="Class guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.1"/></svg><span>Class guide</span></button>
+</div></div>
+<div class="intro"><h1>Rattlify Academy</h1><p>Pick a playlist, make it yours and give your class one link.</p></div>
+</div></header>
+<noscript><div class="wrap"><p>Turn on JavaScript to build an assignment or check answers. You can still read these lessons.</p>
+<ol><li><a href="../learn/index.html#first-contract">Read your first contract</a></li><li><a href="../learn/index.html#requires">What a function needs: requires</a></li><li><a href="../learn/index.html#weak-contracts">Weak contracts</a></li><li><a href="../learn/index.html#every-plus">Every plus is a question</a></li><li><a href="../learn/index.html#three-answers">Three ways to answer</a></li><li><a href="../learn/index.html#average-practice">Practice: a correct average</a></li><li><a href="../learn/index.html#why-invariants">Why loops need your help</a></li><li><a href="../learn/index.html#count-loop">A for loop, step by step</a></li><li><a href="../learn/index.html#while-measure">While loops and measures</a></li><li><a href="../learn/index.html#old-new-now">Before and after: now, old and new</a></li><li><a href="../learn/index.html#mut-contracts">Contracts for things that change</a></li><li><a href="../learn/index.html#invariants-models">Invariants and models</a></li></ol></div></noscript>
+<main class="wrap" hidden>
+<p id="bad" role="status" hidden>This assignment link is incomplete or invalid. Ask for a new link. Here is a starter playlist.</p>
+<p id="notice" role="status" class="sr"></p>
+
+<div id="teacher" class="desk">
+<aside aria-labelledby="playlist-title">
+<h2 id="playlist-title">Lesson playlists</h2>
+<div id="presets">
+<button data-preset="contracts"><svg width="48" height="48" aria-hidden="true" viewBox="0 0 52 52" stroke="#32173e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 26 26)"><rect x="11" y="6" width="31" height="42" rx="4" fill="#ec5282"/>
+    <rect x="15" y="12" width="23" height="32" fill="#fffdf3"/>
+    <rect x="20" y="4" width="13" height="9" rx="3" fill="#ffa62b"/>
+    <path d="M19 19h14m-14 5h8" stroke-width="2.5"/>
+    <circle cx="36" cy="37" r="11" fill="#56dfb6"/>
+    <path d="m31 37 4 4 6-8" fill="none" stroke-width="3"/></g></svg><span>First contracts<small>21 min</small></span></button>
+<button data-preset="arithmetic"><svg width="48" height="48" aria-hidden="true" viewBox="0 0 52 52" stroke="#32173e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 26 26)"><rect x="10" y="4" width="32" height="43" rx="5" fill="#9d8bff"/>
+    <rect x="14" y="9" width="24" height="10" rx="2" fill="#fffdf3"/>
+    <path d="M17 25h5m8 0h5m-18 7h5m-5 7h5" stroke-width="3.5"/>
+    <circle cx="36" cy="37" r="11" fill="#ffce40"/>
+    <path d="M31 37h10m-5-5v10" stroke-width="3"/></g></svg><span>Safe arithmetic<small>19 min</small></span></button>
+<button data-preset="loops"><svg width="48" height="48" aria-hidden="true" viewBox="0 0 52 52" stroke="#32173e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 26 26)"><path d="M4 20a21 21 0 0 1 36-8l5-6 2 17-17-2 5-4A14 14 0 0 0 11 22Z" fill="#51e1c0"/>
+    <path d="M48 32a21 21 0 0 1-36 8l-5 6-2-17 17 2-5 4a14 14 0 0 0 24-5Z" fill="#ff9e59"/>
+    <circle cx="26" cy="26" r="5" fill="#ffeb85"/></g></svg><span>Loop reasoning<small>22 min</small></span></button>
+<button data-preset="data"><svg width="48" height="48" aria-hidden="true" viewBox="0 0 52 52" stroke="#32173e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 26 26)"><path d="m4 32 22 10 22-10v7L26 49 4 39Z" fill="#d681ff"/>
+    <path d="M4 32 26 22 48 32 26 42Z" fill="#f3b4ff"/>
+    <path d="m4 22 22 10 22-10v7L26 39 4 29Z" fill="#ef5684"/>
+    <path d="M4 22 26 12 48 22 26 32Z" fill="#ff96ad"/>
+    <path d="m4 12 22 10 22-10v7L26 29 4 19Z" fill="#ff9b43"/>
+    <path d="M4 12 26 2 48 12 26 22Z" fill="#ffda54"/></g></svg><span>Changing data<small>20 min</small></span></button>
+</div>
+<p class="fine">Times include the reading and about four minutes for each pair of exercises.</p>
+</aside>
+<section aria-labelledby="assignment-title">
+<div class="line"><h2 id="assignment-title" tabindex="-1">Your assignment</h2>
+<button class="subtle" id="preview"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l13-8z" fill="currentColor"/></svg>Student view</button></div>
+<p id="estimate" class="summary" aria-live="polite"></p>
+<ol id="plan"></ol>
+<button id="add" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>Add a lesson</button>
+<div class="actions">
+<button id="share" class="gold" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg>Share assignment</button>
+<button id="worksheet" class="outline"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h1"/></svg>Print worksheet</button>
+<button id="key" class="subtle" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 9h10m-3 0v4m-3-4v3"/></svg>Answer key</button>
+</div>
+</section>
+</div>
+
+<template id="lesson">
+<li>
+<span class="number" aria-hidden="true"></span>
+<div><a target="_blank" rel="noopener"></a><p></p></div>
+<div class="move"><button data-action="up"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button><button data-action="down"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button><button data-action="remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+</li>
+</template>
+
+<div class="desk" id="student" hidden>
+<aside aria-labelledby="course-title">
+<h2 id="course-title"></h2>
+<div id="progress"><p class="summary"></p><span aria-hidden="true"><i></i></span></div>
+<div id="queue"></div>
+<button id="report" class="outline" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v16H5zM9 3h6v4H9zM8 16v-2m4 2v-5m4 5v-3"/></svg>Completion report</button>
+</aside>
+<section aria-labelledby="title">
+<div class="line"><p class="summary" id="part"></p>
+<a id="read" target="_blank" rel="noopener" aria-label="Read lesson in a new tab"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Read lesson<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></a></div>
+<h2 id="title" tabindex="-1"></h2>
+<pre dir="ltr"><code></code></pre>
+<div id="steps" role="group" aria-labelledby="title">
+<button data-step="0"><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></i>1. Trace</button><button data-step="1"><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></i>2. Explain</button>
+</div>
+<h3 id="prompt" tabindex="-1"></h3>
+<form id="number" autocomplete="off">
+<label for="answer">Your number</label>
+<input id="answer" inputmode="numeric" dir="ltr" aria-describedby="prompt feedback">
+<button id="check" class="gold"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Check answer</button>
+</form>
+<div id="choices" role="group" aria-labelledby="prompt">
+<button data-pick="0"><b>1</b><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><button data-pick="1"><b>2</b><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><button data-pick="2"><b>3</b><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+</div>
+<p id="feedback" aria-live="polite" aria-atomic="true"></p>
+<button id="next" class="gold"><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</section>
+</div>
+<div id="student-tools" hidden>
+<button id="edit"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 4 12 0v-6m3-1v6"/></svg>Teacher view</button>
+<p id="storage" role="status"></p>
+<button id="reset" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M5 10a8 8 0 1 1 1 7"/></svg>Reset progress</button>
+</div>
+<p class="fine note">Academy checks answers against a fixed key. The examples are for tracing by hand. No compiler runs here.</p>
+</main>
+
+<dialog id="guide" aria-labelledby="guide-title"><div class="heading"><h2 id="guide-title">Class guide</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<h3>For teachers</h3><p>Choose a playlist, then add, remove or move lessons. Bookmark the page to keep your plan. Share the assignment link with your class or print a worksheet. The answer key has a separate print button.</p><h3>For students</h3><p>Open your link and read the course lesson in a new tab. Solve the exercises in any order. A hint follows each miss. You can try again and revisit every explanation.</p><h3>Turning in work</h3><p>Open your report to print it or save a text file. Give it to your teacher yourself. Academy has no inbox or class roster. Anyone can see the answer key, so use these exercises for practice.</p><h3>Sharing a computer</h3><p>The same playlist in the same order opens the same progress in this browser when storage is available. Save your report and reset the assignment before handing over the computer.</p>
+</dialog>
+<dialog id="library" aria-labelledby="library-title"><div class="heading"><h2 id="library-title">Add a lesson</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<section><h3>First contracts</h3>
+<button data-add="first-contract"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Read your first contract<small>Trace a branch and read its promise.</small></span><b>8 min</b></button><button data-add="requires"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>What a function needs: requires<small>Find the last safe index.</small></span><b>6 min</b></button><button data-add="weak-contracts"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Weak contracts<small>Find a case the promise misses.</small></span><b>7 min</b></button></section><section><h3>Safe arithmetic</h3>
+<button data-add="every-plus"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Every plus is a question<small>Work backwards from a type limit.</small></span><b>7 min</b></button><button data-add="three-answers"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Three ways to answer<small>Choose how to handle overflow.</small></span><b>6 min</b></button><button data-add="average-practice"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Practice: a correct average<small>Recover a lost unit in an average.</small></span><b>6 min</b></button></section><section><h3>Loop reasoning</h3>
+<button data-add="why-invariants"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Why loops need your help<small>Identify what stays fixed.</small></span><b>6 min</b></button><button data-add="count-loop"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>A for loop, step by step<small>Track a count across a list.</small></span><b>9 min</b></button><button data-add="while-measure"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>While loops and measures<small>Show why a loop stops.</small></span><b>7 min</b></button></section><section><h3>Changing data</h3>
+<button data-add="old-new-now"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Before and after: now, old and new<small>Check that untouched data survives.</small></span><b>7 min</b></button><button data-add="mut-contracts"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Contracts for things that change<small>Read a stack operation backwards.</small></span><b>6 min</b></button><button data-add="invariants-models"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Invariants and models<small>Use a type’s ordering rule.</small></span><b>7 min</b></button></section>
+</dialog>
+<dialog id="sheet" aria-labelledby="share-title"><div class="heading"><h2 id="share-title">Share assignment</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<p>Send this link to your class. It includes the lessons in order. Progress stays in each student’s browser.</p>
+<p id="offline" hidden>This link opens the public site. To work offline, open Academy from a local copy of Rattlify and append the part starting with # to its address.</p>
+<textarea id="link" rows="3" dir="ltr" readonly aria-labelledby="share-title"></textarea>
+<div class="line"><button id="copy" class="gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2ZM4 16H3V5q0-2 2-2h10v2"/></svg><span>Copy link</span></button>
+<p id="status" role="status"></p></div>
+</dialog>
+<dialog id="answers" aria-labelledby="key-title"><div class="heading"><h2 id="key-title">Answer key</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<button id="print-key" class="gold"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h1"/></svg>Print answer key</button>
+<div id="solutions"></div>
+</dialog>
+<dialog id="record" aria-labelledby="report-title"><div class="heading"><h2 id="report-title">Completion report</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<div id="results"></div>
+<p class="fine">This report records practice in this browser. Save or print it to give to your teacher. Nothing is submitted automatically.</p>
+<div class="actions">
+<button id="print-report" class="gold"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h1"/></svg>Print report</button>
+<button id="download" class="outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Save as text</button>
+</div>
+</dialog>
+<dialog id="clear" aria-labelledby="reset-title"><div class="heading"><h2 id="reset-title">Reset progress</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<p>Clear all attempts for this assignment in this browser? Save your report first. Your other assignments will stay as they are.</p>
+<div class="actions">
+<form method="dialog"><button class="outline">Keep my work</button></form>
+<button id="confirm" class="gold"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M5 10a8 8 0 1 1 1 7"/></svg>Reset progress</button></div>
+</dialog>
+
+<div id="paper"></div>
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/academy/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<script>
+'use strict';
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+title: "Rattlify Academy",
+description: "Build a lesson playlist, share a Rattle assignment with your class and print exercises or a completion report.",
+open: "Plan a class",
+intro: "Pick a playlist, make it yours and give your class one link.",
+studentIntro: "Read each lesson and solve both exercises. Bring your report back to class.",
+home: "Back to Rattlify",
+language: "Language",
+theme: "Switch light and dark mode",
+help: "Class guide",
+close: "Close",
+noScript: "Turn on JavaScript to build an assignment or check answers. You can still read these lessons.",
+badLink: "This assignment link is incomplete or invalid. Ask for a new link. Here is a starter playlist.",
+guide: [["For teachers", "Choose a playlist, then add, remove or move lessons. Bookmark the page to keep your plan. Share the assignment link with your class or print a worksheet. The answer key has a separate print button."], ["For students", "Open your link and read the course lesson in a new tab. Solve the exercises in any order. A hint follows each miss. You can try again and revisit every explanation."], ["Turning in work", "Open your report to print it or save a text file. Give it to your teacher yourself. Academy has no inbox or class roster. Anyone can see the answer key, so use these exercises for practice."], ["Sharing a computer", "The same playlist in the same order opens the same progress in this browser when storage is available. Save your report and reset the assignment before handing over the computer."]],
+playlists: "Lesson playlists",
+topics: {
+contracts: "First contracts",
+arithmetic: "Safe arithmetic",
+loops: "Loop reasoning",
+data: "Changing data"
+},
+custom: "Custom playlist",
+assignment: "Your assignment",
+summary: ((lessons, minutes) =>
+    plural('en', lessons, { one: '1 lesson', other: lessons + ' lessons' }) +
+    ' · ' +
+    2 * lessons +
+    ' exercises · ~' +
+    minutes +
+    ' min'),
+minutes: ((n) => n + ' min'),
+planning: "Times include the reading and about four minutes for each pair of exercises.",
+add: "Add a lesson",
+earlier: ((name) => 'Move ' + name + ' earlier'),
+later: ((name) => 'Move ' + name + ' later'),
+remove: ((name) => 'Remove ' + name),
+moved: ((name, n) => name + ' is now lesson ' + n + '.'),
+removed: ((name) => 'Removed ' + name + '.'),
+added: ((name) => 'Added ' + name + '.'),
+preview: "Student view",
+teacher: "Teacher view",
+share: "Share assignment",
+shareNote: "Send this link to your class. It includes the lessons in order. Progress stays in each student’s browser.",
+offline: "This link opens the public site. To work offline, open Academy from a local copy of Rattlify and append the part starting with # to its address.",
+copy: "Copy link",
+copied: "Link copied",
+fallback: "Select and copy the link by hand.",
+worksheet: "Print worksheet",
+sheetTitle: "Practice sheet",
+key: "Answer key",
+printKey: "Print answer key",
+who: "Name",
+date: "Date",
+paperInstructions: "Write the number, circle one answer and show your reasoning.",
+working: "Reasoning",
+disclaimer: "Academy checks answers against a fixed key. The examples are for tracing by hand. No compiler runs here.",
+read: "Read lesson",
+readNewTab: "Read lesson in a new tab",
+progress: ((n, total) => n + ' of ' + total + ' exercises solved'),
+part: ((n, total) => 'Lesson ' + n + ' of ' + total),
+steps: ["1. Trace", "2. Explain"],
+solved: "Solved",
+answer: "Your number",
+check: "Check answer",
+invalid: "Enter a whole number using 1 to 8 digits.",
+wrong: "Try again.",
+correct: "Correct!",
+next: "Next exercise",
+report: "Completion report",
+printReport: "Print report",
+download: "Save as text",
+complete: "Assignment complete",
+underway: "In progress",
+first: ((n) => n + ' correct on the first try'),
+tries: ((n) => plural('en', n, { one: '1 attempt', other: n + ' attempts' })),
+reportNote: "This report records practice in this browser. Save or print it to give to your teacher. Nothing is submitted automatically.",
+reset: "Reset progress",
+confirm: "Clear all attempts for this assignment in this browser? Save your report first. Your other assignments will stay as they are.",
+cancel: "Keep my work",
+storage: "This browser could not save progress. Keep the tab open and save your report before leaving.",
+clearWarning: "This tab has been reset. Browser storage is blocked, so older progress could return later.",
+local: "Progress stays in this browser. On a shared computer, reset after saving your report.",
+exercises: {
+"first-contract": {
+goal: "Trace a branch and read its promise.",
+trace: "Which number does this expression return?",
+hint: "Is 14 smaller than 9? Follow the branch for that answer.",
+result: "14 is greater than 9, so the else branch returns x, which is 14.",
+ask: "Which promise describes the result for every pair of inputs?",
+choices: ["It always returns x.", "It returns the larger value, or their common value on a tie.", "It returns the smaller value."],
+clue: "Swap the inputs, then try two equal numbers. Which promise survives both tests?",
+why: "When x is smaller the branch picks y. Otherwise x is at least as large as y, so the result is always a maximum."
+},
+requires: {
+goal: "Find the last safe index.",
+trace: "Indices start at zero. What is the largest index a verified caller can supply here?",
+hint: "Count the items, then look closely at the strict inequality.",
+result: "The length is 4. The allowed indices are 0, 1, 2 and 3.",
+ask: "A new index comes from a user. Who has to establish the requirement?",
+choices: ["The function can wait until after it reads the item.", "The contract will test it at run time.", "The caller must establish the bound before the call."],
+clue: "The function can rely on the bound as soon as it starts.",
+why: "A verified caller can put the call inside a branch that tests the index. Then the branch condition supplies the fact it needs."
+},
+"weak-contracts": {
+goal: "Find a case the promise misses.",
+trace: "The shop should accept orders at or below the limit. A bug changes “at or below” to “below”. Which order total exposes it?",
+hint: "For a total above the limit, both versions refuse. Below the limit, both accept.",
+result: "Only equality separates the two rules. An order for 80 should pass and the new rule refuses it.",
+ask: "The arrow means “implies”. Which extra promise rules out a shop that refuses every order?",
+choices: ["Every order within the limit must be accepted.", "Every accepted order must fit the limit.", "Every order above the limit must be refused."],
+clue: "Imagine that accepted is always false. Which sentence would this shop break?",
+why: "The original rule only constrains accepted orders. The reverse implication also requires acceptance whenever the total fits."
+},
+"every-plus": {
+goal: "Work backwards from a type limit.",
+trace: "What is the largest starting value of points that leaves room for the bonus in a u8?",
+hint: "Subtract the bonus from the largest value the type can hold.",
+result: "238 + 17 reaches 255 exactly. One more point would take the result to 256.",
+ask: "Which condition admits every safe starting score and excludes every unsafe one?",
+choices: ["points is below 238.", "points is at most 238.", "points is at most 255."],
+clue: "Test your rule at 238 and 239.",
+why: "The first condition loses a safe score at the boundary. The last condition admits scores that would overflow."
+},
+"three-answers": {
+goal: "Choose how to handle overflow.",
+trace: "Wrapping a u8 starts again at 0 after 255. What number comes back?",
+hint: "A u8 has 256 possible values. Subtract one full cycle from the sum.",
+result: "249 + 12 is 261. Wrapping takes away 256 and leaves 5.",
+ask: "A teacher wants to flag a score that will not fit. Which strategy fits?",
+choices: ["Use checked_add and flag None.", "Use wrapping_add and keep the result.", "Discard the bonus every time."],
+clue: "The teacher needs to distinguish an overflow from a small, valid score.",
+why: "checked_add gives Some with the sum when it fits, and None signals that the teacher needs to intervene."
+},
+"average-practice": {
+goal: "Recover a lost unit in an average.",
+trace: "Integer division rounds down. What does the expression actually return?",
+hint: "Round each division down before adding.",
+result: "The halves round down to 4 and 6. Their sum is 10, one short of the true average of 11.",
+ask: "For nonnegative integers, when must you add 1 to this expression to get the average rounded down?",
+choices: ["Whenever either input is even.", "Whenever exactly one input is odd.", "Whenever both inputs are odd."],
+clue: "A single discarded half disappears when you round the average down. What happens to two halves?",
+why: "Each odd input loses half a unit. Two odd inputs lose a whole unit, which the rounded average should keep."
+},
+"why-invariants": {
+goal: "Identify what stays fixed.",
+trace: "A loop moves one coin from the tray to the box each turn. How many coins remain in the tray after five turns?",
+hint: "The tray starts with 12 coins and loses one each turn.",
+result: "The tray holds 12 − 5 = 7 coins and the box holds 5.",
+ask: "Which fact holds at the start and after every turn?",
+choices: ["The tray is empty.", "The box contains more than zero coins.", "The tray and box together hold 12 coins."],
+clue: "Check the start first. Then try the moment after moving just one coin.",
+why: "One count falls by 1 as the other rises by 1. Their sum stays at 12, even at the start and finish."
+},
+"count-loop": {
+goal: "Track a count across a list.",
+trace: "Start count at 0. What is count immediately after processing the first three readings?",
+hint: "A reading of 10 is exactly at the limit. Does it pass a strict greater-than test?",
+result: "Only 11 passes among 11, 10 and 4. The count is 1, with two more matches still to come.",
+ask: "What can you add to the current count to get the final count at every step?",
+choices: ["The number of unread values above 10.", "The number of unread values.", "The number of values already read."],
+clue: "Try it right at the start when the unread values include 10 and 4.",
+why: "Each matching value moves from the unread matches into count once. Reading a smaller or equal value changes neither part."
+},
+"while-measure": {
+goal: "Show why a loop stops.",
+trace: "How many turns remain just after the fourth increment?",
+hint: "The loop stops when i reaches 9. Find the distance from its current value.",
+result: "After four turns i is 4. It takes 9 − 4 = 5 more turns to reach 9.",
+ask: "Which natural number decreases on every turn?",
+choices: ["i", "n − i", "n + i"],
+clue: "Hold n fixed and imagine increasing i by one.",
+why: "The remaining distance starts at 9 and loses 1 on every turn. At 0 the loop condition is false."
+},
+"old-new-now": {
+goal: "Check that untouched data survives.",
+trace: "Indices start at zero. After this one write, what value is at index 2?",
+hint: "The write targets the middle item. Look at the last item in the old list.",
+result: "The list becomes [8, 4, 3]. The value at index 2 stays 3.",
+ask: "For this input, which promise also rules out overwriting the first and last items?",
+choices: ["The new list has length 3.", "The new middle item is 4.", "The new list is exactly [8, 4, 3]."],
+clue: "Could a program that wrote [0, 4, 0] keep your promise?",
+why: "An exact description of the new list protects the two untouched positions as well as the one that changes."
+},
+"mut-contracts": {
+goal: "Read a stack operation backwards.",
+trace: "The ++ operator joins two lists. What number must pop return?",
+hint: "Which item is at the very end of the old list?",
+result: "The result fills the last position in the old list, so it must be 6.",
+ask: "Which list must remain after pop?",
+choices: ["[8, 4]", "[4, 8]", "[4, 8, 6]"],
+clue: "Append the returned item to the list you chose. Do you recover the original order and length?",
+why: "Joining [4, 8] with [6] recovers the old list exactly. The equation fixes the order of the remaining items."
+},
+"invariants-models": {
+goal: "Use a type’s ordering rule.",
+trace: "The width of a span is high minus low. What is this span’s width?",
+hint: "Measure the distance between the endpoints. Equal endpoints would give zero.",
+result: "18 − 5 is 13. The ordering rule keeps this subtraction from going below zero.",
+ask: "A method leaves low at 5. Which new value of high would violate the rule?",
+choices: ["4", "5", "7"],
+clue: "The rule allows the endpoints to meet. What happens if high moves below low?",
+why: "A high of 4 would require 5 ≤ 4. Code that creates or changes a span must preserve the ordering rule."
+}
+},
+address: "https://hirademami.github.io/rattlify/academy/",
+lessons: {
+"first-contract": {
+title: "Read your first contract",
+minutes: 8,
+href: "../learn/index.html#first-contract"
+},
+requires: {
+title: "What a function needs: requires",
+minutes: 6,
+href: "../learn/index.html#requires"
+},
+"weak-contracts": {
+title: "Weak contracts",
+minutes: 7,
+href: "../learn/index.html#weak-contracts"
+},
+"every-plus": {
+title: "Every plus is a question",
+minutes: 7,
+href: "../learn/index.html#every-plus"
+},
+"three-answers": {
+title: "Three ways to answer",
+minutes: 6,
+href: "../learn/index.html#three-answers"
+},
+"average-practice": {
+title: "Practice: a correct average",
+minutes: 6,
+href: "../learn/index.html#average-practice"
+},
+"why-invariants": {
+title: "Why loops need your help",
+minutes: 6,
+href: "../learn/index.html#why-invariants"
+},
+"count-loop": {
+title: "A for loop, step by step",
+minutes: 9,
+href: "../learn/index.html#count-loop"
+},
+"while-measure": {
+title: "While loops and measures",
+minutes: 7,
+href: "../learn/index.html#while-measure"
+},
+"old-new-now": {
+title: "Before and after: now, old and new",
+minutes: 7,
+href: "../learn/index.html#old-new-now"
+},
+"mut-contracts": {
+title: "Contracts for things that change",
+minutes: 6,
+href: "../learn/index.html#mut-contracts"
+},
+"invariants-models": {
+title: "Invariants and models",
+minutes: 7,
+href: "../learn/index.html#invariants-models"
+}
+}
+};
+// Each task is a trace and a question about the same example. Keep the exercise
+// order and answer indices stable for the v1 links and saved progress.
+const playlists = {
+  contracts: ['first-contract', 'requires', 'weak-contracts'],
+  arithmetic: ['every-plus', 'three-answers', 'average-practice'],
+  loops: ['why-invariants', 'count-loop', 'while-measure'],
+  data: ['old-new-now', 'mut-contracts', 'invariants-models'],
+};
+
+// These are expressions, sample data and statements of the problems, not complete programs.
+const tasks = {
+  'first-contract': { example: 'x = 14, y = 9\nif x < y { y } else { x }', number: 14, choice: 1 },
+  requires: { example: 'items = [5, 6, 8, 3]\nrequires { index < length items.now }', number: 3, choice: 2 },
+  'weak-contracts': { example: 'limit = 80\naccepted → total ≤ limit', number: 80, choice: 0 },
+  'every-plus': { example: 'points + 17\nu8 ∈ [0, 255]', number: 238, choice: 1 },
+  'three-answers': { example: 'let score: u8 = 249;\nscore.wrapping_add(12)', number: 5, choice: 0 },
+  'average-practice': { example: 'a = 9, b = 13\na / 2 + b / 2', number: 10, choice: 2 },
+  'why-invariants': { example: 'tray = 12, box = 0\ntray -= 1\nbox += 1', number: 7, choice: 2 },
+  'count-loop': { example: 'readings = [11, 10, 4, 17, 15]\nif x > 10 { count += 1; }', number: 1, choice: 0 },
+  'while-measure': { example: 'n = 9, i = 0\nwhile i < n { i += 1; }', number: 5, choice: 1 },
+  'old-new-now': { example: 'items.old ≡ [8, 6, 3]\nitems[1] = 4', number: 3, choice: 2 },
+  'mut-contracts': { example: 'self.old ≡ [4, 8, 6]\nself.old ≡ self.new ++ [ result ]', number: 6, choice: 1 },
+  'invariants-models': { example: 'low = 5, high = 18\nghost ordered: { low ≤ high }', number: 13, choice: 0 },
+};
+
+function hashOf(ids, student = true) {
+  return (student ? '#a1/' : '#p1/') + ids.join(',');
+}
+
+function readHash(hash) {
+  if (typeof hash !== 'string' || hash.length > 256 || !/^#[ap]1\//.test(hash)) return null;
+  const ids = hash.slice(4).split(',');
+  if (ids.length !== new Set(ids).size || !ids.every((id) => Object.hasOwn(tasks, id))) return null;
+  return { ids, student: hash.startsWith('#a') };
+}
+
+// Only counts and completion flags are saved. Scope them to the complete, ordered assignment.
+function restore(ids, raw) {
+  const size = 2 * ids.length;
+  try {
+    const rows = JSON.parse(raw);
+    if (
+      Array.isArray(rows) &&
+      rows.length === size &&
+      rows.every(
+        (r) =>
+          r &&
+          typeof r.done === 'boolean' &&
+          Number.isSafeInteger(r.tries) &&
+          r.tries >= Number(r.done) &&
+          r.tries < Number.MAX_SAFE_INTEGER,
+      )
+    )
+      return rows.map(({ done, tries }) => ({ done, tries }));
+  } catch {}
+  return Array.from({ length: size }, () => ({ done: false, tries: 0 }));
+}
+
+function grade(state, ids, index, input) {
+  const row = state[index];
+  if (!row || row.done) return null;
+  const task = tasks[ids[Math.floor(index / 2)]];
+  const choice = index % 2;
+  if (choice ? ![0, 1, 2].includes(input) : typeof input !== 'string' || !/^[0-9]{1,8}$/.test(input.trim()))
+    return null;
+  row.tries++;
+  row.done = Number(input) === (choice ? task.choice : task.number);
+  return row.done;
+}
+
+function totals(state) {
+  return {
+    done: state.filter((row) => row.done).length,
+    first: state.filter((row) => row.done && row.tries === 1).length,
+    tries: state.reduce((sum, row) => sum + row.tries, 0),
+    size: state.length,
+  };
+}
+
+
+// Keep the worksheet, separate key and reports in sync with the on-screen exercises.
+// None of the three need an external service or a student record.
+function addTo(parent, tag, text) {
+  const part = document.createElement(tag);
+  if (text !== undefined) part.textContent = text;
+  parent.append(part);
+  return part;
+}
+
+function headingFor(id, position) {
+  return position + 1 + '. ' + T.lessons[id].title;
+}
+
+function exerciseSheet(ids, key) {
+  const root = document.createDocumentFragment();
+  ids.forEach((id, i) => {
+    const task = tasks[id];
+    const exercise = T.exercises[id];
+    const block = addTo(root, 'section');
+    addTo(block, 'h3', headingFor(id, i));
+    if (key) {
+      addTo(block, 'b', T.steps[0] + ' · ' + task.number);
+      addTo(block, 'p', exercise.result);
+      addTo(block, 'b', T.steps[1] + ' · ' + (task.choice + 1) + '. ' + exercise.choices[task.choice]);
+      addTo(block, 'p', exercise.why);
+    } else {
+      addTo(block, 'pre', task.example).dir = 'ltr';
+      addTo(block, 'p', exercise.trace + '  ________');
+      addTo(block, 'p', exercise.ask);
+      const list = addTo(block, 'ol');
+      for (const choice of exercise.choices) addTo(list, 'li', choice);
+      addTo(block, 'div', T.working).className = 'ruled';
+    }
+  });
+  return root;
+}
+
+function reportFor(ids, state, name) {
+  const summary = totals(state);
+  const title = summary.done === summary.size ? T.complete : T.underway;
+  const scores = ({ done, first, tries, size }) => [T.progress(done, size), T.first(first), T.tries(tries)].join(' · ');
+  const root = document.createDocumentFragment();
+  const header = addTo(root, 'div');
+  addTo(header, 'p', name + ' · ' + new Date().toLocaleDateString(document.documentElement.lang));
+  addTo(header, 'h3', title);
+  addTo(header, 'p', scores(summary));
+  ids.forEach((id, index) => {
+    const block = addTo(root, 'section');
+    addTo(block, 'h3', headingFor(id, index));
+    addTo(block, 'p', scores(totals(state.slice(index * 2, index * 2 + 2))));
+  });
+  return root;
+}
+
+// A plain-text report can be saved on a computer without a PDF printer.
+function downloadReport(report, url) {
+  const source = document.querySelector('body > .byline');
+  const lines = [
+    T.title + ' · ' + T.report,
+    ...Array.from(report.querySelectorAll('h3, p'), (el) => el.textContent),
+    '',
+    T.reportNote,
+    url,
+    '',
+    ...Array.from(source.querySelectorAll('a'), (el) => el.textContent + ' ' + el.href),
+  ];
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
+  link.download = 'rattlify-academy.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+// A regular flow container prints on as many sheets as needed, even from a modal.
+// Keep a credit on every handout and never put answers on student worksheets.
+function preparePaper(ids, mode, url) {
+  const paper = document.querySelector('#paper');
+  const credit = document.querySelector('body > .byline');
+  const results = mode === 'report';
+  const key = mode === 'key';
+  paper.replaceChildren();
+  const content = results ? document.querySelector('#results').cloneNode(true) : exerciseSheet(ids, key);
+  const sections = [...content.children];
+  const perPage = results ? 7 : key ? 3 : 2;
+  for (let i = 0; i < sections.length; i += perPage) {
+    const sheet = addTo(paper, 'article');
+    const page = 1 + i / perPage + ' / ' + Math.ceil(sections.length / perPage);
+    addTo(sheet, 'h2', [T.title, T[mode], page].join(' · '));
+    if (!key && !results) {
+      addTo(sheet, 'p', T.who + ' __________________________    ' + T.date + ' ____________');
+      addTo(sheet, 'p', T.paperInstructions);
+    }
+    sheet.append(...sections.slice(i, i + perPage));
+    if (results) addTo(sheet, 'p', T.reportNote);
+    addTo(sheet, 'small', url).dir = 'ltr';
+    sheet.append(credit.cloneNode(true));
+  }
+}
+
+
+const $ = (selector) => document.querySelector(selector);
+const all = (selector) => [...document.querySelectorAll(selector)];
+const put = (selector, value) => {
+  $(selector).textContent = value;
+};
+
+let ids, student, state, current;
+const preset = () => Object.keys(playlists).find((key) => playlists[key].join() === ids.join());
+const nameOf = () => T.topics[preset()] || T.custom;
+const keyOf = () => 'rattlify.academy.' + hashOf(ids);
+// When storage is unavailable or full, preserve attempts across view changes
+// in this document. Never let a stale saved copy overwrite newer practice.
+const unsaved = new Map();
+const offline = location.protocol === 'file:';
+const sharedURL = () => (offline ? T.address : location.origin + location.pathname) + hashOf(ids);
+
+// Teacher view. The bookmarkable plan and the student link contain only ordered lesson IDs.
+function plan() {
+  const name = preset();
+  for (const button of all('[data-preset]')) button.setAttribute('aria-pressed', button.dataset.preset === name);
+  put(
+    '#estimate',
+    T.summary(
+      ids.length,
+      ids.reduce((n, id) => n + T.lessons[id].minutes, 0),
+    ),
+  );
+  const list = $('#plan');
+  list.replaceChildren();
+  ids.forEach((id, i) => {
+    const { title, href } = T.lessons[id];
+    const row = $('#lesson').content.firstElementChild.cloneNode(true);
+    row.querySelector('.number').textContent = i + 1;
+    const link = row.querySelector('a');
+    link.textContent = title;
+    link.href = href;
+    link.setAttribute('aria-label', title + ' · ' + T.readNewTab);
+    row.querySelector('p').textContent = T.exercises[id].goal;
+    for (const button of row.querySelectorAll('button')) {
+      const action = button.dataset.action;
+      const label = { up: T.earlier, down: T.later, remove: T.remove }[action](title);
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.disabled = action === 'up' ? i === 0 : action === 'down' ? i === ids.length - 1 : ids.length === 1;
+      button.onclick = () => {
+        const remove = action === 'remove';
+        const target = remove ? Math.min(i, ids.length - 2) : action === 'up' ? i - 1 : i + 1;
+        ids.splice(i, 1);
+        if (!remove) ids.splice(target, 0, id);
+        changePlan(remove ? T.removed(title) : T.moved(title, target + 1));
+        const item = list.children[target];
+        const control = item.querySelector('[data-action="' + action + '"]');
+        (control.disabled ? item.querySelector('a') : control).focus();
+      };
+    }
+    list.append(row);
+  });
+  $('#add').hidden = ids.length === Object.keys(tasks).length;
+}
+
+function changePlan(message) {
+  $('#bad').hidden = true;
+  history.replaceState(null, '', hashOf(ids, false));
+  plan();
+  put('#notice', message);
+}
+
+for (const button of all('[data-preset]')) {
+  button.onclick = () => {
+    ids = [...playlists[button.dataset.preset]];
+    changePlan(nameOf());
+  };
+}
+$('#add').onclick = () => {
+  for (const button of all('[data-add]')) button.hidden = ids.includes(button.dataset.add);
+  for (const group of all('#library section')) group.hidden = !group.querySelector('button:not([hidden])');
+  $('#library').showModal();
+};
+for (const button of all('[data-add]')) {
+  button.onclick = () => {
+    const id = button.dataset.add;
+    ids.push(id);
+    $('#library').close();
+    changePlan(T.added(T.lessons[id].title));
+    $('#plan').lastElementChild.querySelector('a').focus();
+  };
+}
+$('#preview').onclick = () => {
+  location.hash = hashOf(ids);
+};
+$('#edit').onclick = () => {
+  location.hash = hashOf(ids, false);
+};
+
+$('#share').onclick = () => {
+  $('#link').value = sharedURL();
+  $('#offline').hidden = !offline;
+  put('#status', '');
+  put('#copy span', T.copy);
+  $('#sheet').showModal();
+  $('#link').select();
+};
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('#link').value);
+    put('#status', T.copied);
+  } catch {
+    put('#status', T.fallback);
+    $('#link').focus();
+    $('#link').select();
+  }
+};
+
+// Student view. Each pair of consecutive exercises belongs to one lesson.
+const stepButtons = all('[data-step]');
+const choices = all('[data-pick]');
+const input = $('#answer');
+const lessonIndex = () => Math.floor(current / 2);
+const finished = () => state.every((row) => row.done);
+const nextOpen = (start) => {
+  for (let i = 0; i < state.length; i++) {
+    const index = (start + i) % state.length;
+    if (!state[index].done) return index;
+  }
+  return 0;
+};
+
+function save(clear = false) {
+  const key = keyOf();
+  try {
+    if (clear) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(state));
+    if (unsaved.delete(key)) put('#storage', T.local);
+  } catch {
+    unsaved.set(key, state);
+    put('#storage', clear ? T.clearWarning : T.storage);
+  }
+}
+
+function progress() {
+  const { done, size } = totals(state);
+  put('#progress p', T.progress(done, size));
+  $('#progress i').style.width = (100 * done) / size + '%';
+  $('#report').classList.toggle('gold', finished());
+  for (const [i, button] of all('#queue button').entries()) {
+    const count = totals(state.slice(i * 2, i * 2 + 2)).done;
+    button.classList.toggle('complete', count === 2);
+    button.querySelector('b').textContent = count + '/2';
+    button.setAttribute('aria-label', T.lessons[ids[i]].title + ' · ' + T.progress(count, 2));
+    button.setAttribute('aria-pressed', i === lessonIndex());
+  }
+  stepButtons.forEach((button, i) => {
+    const solved = state[lessonIndex() * 2 + i].done;
+    button.setAttribute('aria-pressed', current % 2 === i);
+    button.setAttribute('aria-label', T.steps[i] + (solved ? ' · ' + T.solved : ''));
+    button.querySelector('i').hidden = !solved;
+  });
+}
+
+function feedback() {
+  const id = ids[lessonIndex()];
+  const exercise = T.exercises[id];
+  const choice = current % 2;
+  const { done, tries } = state[current];
+  $('#next').hidden = !done;
+  put('#next span', finished() ? T.report : T.next);
+  $('#feedback').className = done ? 'right' : 'hint';
+  const hint = choice ? exercise.clue : exercise.hint;
+  const explanation = choice ? exercise.why : exercise.result;
+  put('#feedback', done ? T.correct + ' ' + explanation : tries ? T.wrong + ' ' + hint : '');
+  if (!done) return;
+  if (choice) {
+    const right = choices[tasks[id].choice];
+    right.className = 'right';
+    right.setAttribute('aria-label', right.textContent + ' · ' + T.correct);
+    for (const button of choices) button.disabled = true;
+  } else {
+    input.value = tasks[id].number;
+    input.readOnly = true;
+    $('#check').hidden = true;
+  }
+}
+
+function show(index, focus = true) {
+  current = index;
+  const lesson = lessonIndex();
+  const id = ids[lesson];
+  const exercise = T.exercises[id];
+  put('#part', T.part(lesson + 1, ids.length));
+  put('#title', T.lessons[id].title);
+  $('#read').href = T.lessons[id].href;
+  put('#student code', tasks[id].example);
+  put('#prompt', current % 2 ? exercise.ask : exercise.trace);
+  $('#number').hidden = !!(current % 2);
+  $('#choices').hidden = !(current % 2);
+  input.value = '';
+  input.readOnly = false;
+  input.removeAttribute('aria-invalid');
+  $('#check').hidden = false;
+  choices.forEach((button, i) => {
+    button.disabled = false;
+    button.className = '';
+    button.removeAttribute('aria-label');
+    button.querySelector('span').textContent = exercise.choices[i];
+  });
+  progress();
+  feedback();
+  if (focus) $('#title').focus();
+}
+
+function check(value) {
+  const result = grade(state, ids, current, value);
+  if (result === null) {
+    if (!state[current].done) {
+      input.setAttribute('aria-invalid', 'true');
+      put('#feedback', T.invalid);
+      input.focus();
+    }
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  save();
+  progress();
+  feedback();
+  if (result) $('#next').focus();
+  else if (current % 2) choices[value].className = 'miss';
+  else {
+    input.focus();
+    input.select();
+  }
+}
+
+function start() {
+  const key = keyOf();
+  if (unsaved.has(key)) {
+    state = unsaved.get(key);
+    put('#storage', T.storage);
+  } else {
+    try {
+      state = restore(ids, localStorage.getItem(key));
+      put('#storage', T.local);
+    } catch {
+      state = restore(ids);
+      put('#storage', T.storage);
+    }
+  }
+  put('#course-title', nameOf());
+  const queue = $('#queue');
+  queue.replaceChildren();
+  ids.forEach((id, i) => {
+    const button = addTo(queue, 'button');
+    addTo(button, 'span', i + 1 + '. ' + T.lessons[id].title);
+    addTo(button, 'b');
+    button.onclick = () => {
+      const first = i * 2;
+      show(state[first].done && !state[first + 1].done ? first + 1 : first);
+    };
+  });
+  show(nextOpen(0), false);
+}
+
+stepButtons.forEach((button, i) => {
+  button.onclick = () => {
+    show(lessonIndex() * 2 + i, false);
+    $('#prompt').focus();
+  };
+});
+choices.forEach((button, i) => {
+  button.onclick = () => check(i);
+});
+$('#number').onsubmit = (event) => {
+  event.preventDefault();
+  check(input.value);
+};
+$('#next').onclick = () => {
+  if (finished()) $('#report').click();
+  else show(nextOpen(current + 1));
+};
+$('#reset').onclick = () => $('#clear').showModal();
+$('#confirm').onclick = () => {
+  $('#clear').close();
+  state = restore(ids);
+  save(true);
+  show(0);
+};
+
+// Print the worksheet by default. Opening a report or the key explicitly changes the print target.
+function printView() {
+  preparePaper(ids, $('#record').open ? 'report' : $('#answers').open ? 'key' : 'sheetTitle', sharedURL());
+}
+$('#key').onclick = () => {
+  $('#solutions').replaceChildren(exerciseSheet(ids, true));
+  $('#answers').showModal();
+};
+$('#report').onclick = () => {
+  $('#results').replaceChildren(reportFor(ids, state, nameOf()));
+  $('#record').showModal();
+};
+$('#download').onclick = () => downloadReport($('#results'), sharedURL());
+for (const button of all('#worksheet, #print-report, #print-key')) {
+  button.onclick = () => {
+    printView();
+    window.print();
+  };
+}
+window.addEventListener('beforeprint', printView);
+window.addEventListener('afterprint', () => $('#paper').replaceChildren());
+
+$('#help').onclick = () => $('#guide').showModal();
+$('#theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+};
+const picker = $('.picker');
+if (picker) {
+  picker.ontoggle = () => {
+    if (!picker.open) return;
+    for (const link of picker.querySelectorAll('a')) link.hash = hashOf(ids, student);
+  };
+  document.addEventListener('click', (event) => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+  });
+}
+
+function load() {
+  const assignment = readHash(location.hash);
+  ids = assignment?.ids || [...playlists.contracts];
+  student = assignment?.student || false;
+  for (const dialog of all('dialog[open]')) dialog.close();
+  $('#bad').hidden = !location.hash || !!assignment;
+  $('#teacher').hidden = student;
+  $('#student').hidden = $('#student-tools').hidden = !student;
+  put('.intro p', student ? T.studentIntro : T.intro);
+  if (student) start();
+  else plan();
+}
+window.addEventListener('hashchange', () => {
+  load();
+  $(student ? '#title' : '#assignment-title').focus();
+});
+load();
+$('main').hidden = false;
+
+</script>
+</body>
+</html>

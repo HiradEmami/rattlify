@@ -45,7 +45,7 @@ await test('duels', async ({ go, site, run, size, wait, until, audit, is, click,
   };
   await size(1366, 800);
   await go('index.html');
-  await click('a[href="duels/index.html"]');
+  await click('.activities a[href="duels/index.html"]');
   await until(
     'location.pathname.endsWith("/duels/index.html")&&document.querySelector("main")?.dataset.phase==="ready"',
   );

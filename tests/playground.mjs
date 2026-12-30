@@ -23,7 +23,7 @@ await test('playground', async ({ go, run, click, key, site, size, tap, wait, un
     'Daily Rattle has its own link',
     await run('document.querySelector(".daily-game").getAttribute("href")==="daily/index.html"'),
   );
-  await click('a[href="playground/index.html"]');
+  await click('.activities a[href="playground/index.html"]');
   await until('location.pathname.endsWith("/playground/index.html")');
   is('the homepage link opens the lab', (await source()) === catalog.guard.code);
   await go('xray/index.html#v1/guard/250/5/2');

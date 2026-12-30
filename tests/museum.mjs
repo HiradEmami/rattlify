@@ -17,7 +17,7 @@ await test('museum', async ({ go, site, run, size, wait, until, audit, is, click
   const count = () => run('document.querySelectorAll("#stamps .earned").length');
   await size(1366, 800);
   await go('index.html');
-  await click('a[href="museum/index.html"]');
+  await click('.activities a[href="museum/index.html"]');
   await until(
     'location.pathname.endsWith("/museum/index.html") && document.querySelector("#status")?.dataset.kind==="fail"',
   );

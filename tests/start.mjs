@@ -297,7 +297,8 @@ async function introduction({ is, go, layoutReady, size, tap, click, key, run, c
     'the next link goes to the project',
     await run(`document.activeElement.href === 'https://github.com/HiradEmami/rattlify'`),
   );
-  for (let i = 0; i < 8 && !(await run(`document.activeElement.matches('.try button')`)); i++) await key('Tab');
+  // Four new stops before the pictures: the news disclosure, pause, previous and next.
+  for (let i = 0; i < 12 && !(await run(`document.activeElement.matches('.try button')`)); i++) await key('Tab');
   await key('Enter');
   is('introduction with the keyboard', (await inPage(readExample)).says.startsWith('✗'));
 
