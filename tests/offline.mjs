@@ -145,6 +145,11 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
     );
     await go(site + 'daily/');
     is('daily challenge boots offline', await run("document.querySelector('h1')?.textContent.includes('Daily')"));
+    await go(site + 'world/index.html#lagoon');
+    is(
+      'world map opens offline on the selected island',
+      await run("document.querySelector('#resume')?.hash==='#every-plus'"),
+    );
     await go(site);
     is('bare project URL resolves', await run("!!document.querySelector('.offline-game')"));
     await go(site + 'es/learn/');

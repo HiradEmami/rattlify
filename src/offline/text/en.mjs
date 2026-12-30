@@ -58,6 +58,7 @@ export default {
   library: 'Start learning',
   savedLanguage: 'Open pages in',
   go: {
+    world: 'Learning World',
     learn: 'Lessons',
     daily: 'Daily Rattle',
     cinema: 'Cinema',

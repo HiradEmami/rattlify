@@ -43,6 +43,19 @@ const pins = (colour, width) =>
     width,
   );
 const art = {
+  world:
+    path('M7 25l26-10 33 11 25-8 3 58-26 10-34-10-26 9Z', milk) +
+    path('M11 28l20-8 1 52-20 7ZM68 30l20-7 2 50-21 8Z', mint, 'none') +
+    path('M35 21l28 9 2 51-29-9Z', gold, 'none') +
+    path('M16 62q0-30 20-9t23 5') +
+    path('M66 59Q28 21 55 10Q75 1 84 19Q90 33 66 59Z', pink) +
+    dot(66, 26, 8, milk),
+  bridge:
+    path('M6 76Q50 23 94 76M6 80h88M22 30v50M78 30v50M22 30Q49 69 78 30', 'none', violet, 7) +
+    path('M22 18l26 7-26 9z', pink) +
+    path('M78 18l-21 6 21 8z', gold) +
+    path('M9 85q9 8 19 0t21 0t21 0t20 0', 'none', blue, 6),
+  puzzles: path('M16 33h19Q23 9 48 9t12 24h21v18Q57 39 57 62t24 11v16H18V71Q-7 81 6 54q4-9 10-3z', mint) + eyes(35, 58),
   offline:
     box(36, 7, 28, 22, 10, milk) +
     box(7, 47, 86, 39, 10, blue) +

@@ -32,6 +32,7 @@ is(
   base.languages.join() === 'en' &&
     !!base.entries['index.html'] &&
     !!base.entries['cinema/index.html'] &&
+    !!base.entries['world/index.html'] &&
     !!base.entries['learn/index.html'],
 );
 is('no duplicating shared files', matches(french, plan(data, ['en', 'fr'], false)));

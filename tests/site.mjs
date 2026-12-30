@@ -289,6 +289,7 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  world: () => !document.querySelector('#world').hidden && document.querySelectorAll('[data-island]').length === 5,
   offline: () =>
     !document.querySelector('#local').hidden && !!document.querySelector('#shelf a[href="../learn/index.html"]'),
   cinema: () => {

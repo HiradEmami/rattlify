@@ -16,6 +16,11 @@ await test('spotlight', async ({ go, is, cdp, size, run, click, key, tap, audit,
  return [list('.headlines a'),list('.roll:first-child a')];
  })()`);
   is(
+    'Learning World has a headline and an illustrated card',
+    links[0].some(([href]) => href.endsWith('/world/index.html')) &&
+      (await run('!!document.querySelector(\'.activities .world-game[href="world/index.html"] .sticker\')')),
+  );
+  is(
     'Offline has a headline and a backpack card',
     links[0].some(([href]) => href.endsWith('/offline/index.html')) &&
       (await run('!!document.querySelector(\'.activities .offline-game[href="offline/index.html"] .sticker\')')),

@@ -42,6 +42,7 @@ export const PAGES = {
   compiler: 'compiler/',
   cinema: 'cinema/',
   offline: 'offline/',
+  world: 'world/',
 };
 
 // BUILD_LANGS=en,xx builds only these. xx and xr are not real languages, see pseudo.mjs.
