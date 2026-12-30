@@ -59,7 +59,7 @@ function shortcuts(lang, text) {
 ${choices}
 </details>`
     : '';
-  return `<div class="shortcuts">${picker}<a href="${repository}" aria-label="${text.community.star}" title="${text.community.star}" dir="ltr">${branch}GitHub${star}</a>${treeButton(text.christmas)}</div>`;
+  return `<div class="shortcuts">${picker}<a class="repository" href="${repository}" aria-label="${text.community.star}" title="${text.community.star}" dir="ltr">${branch}GitHub${star}</a><!-- universal search -->${treeButton(text.christmas)}</div>`;
 }
 
 // One of the four pictures. hour: its colours, and the id of its title

@@ -1,7 +1,7 @@
 // Community projects on the start page. Link to the maintainers, who keep the setup instructions up to date.
 import { butte, cloud, sun, tidy } from '../shared/figures.mjs';
 
-const featured = [
+export const featured = [
   { name: 'Rattle Foundation', repo: 'rattle-foundation/rattle', key: 'compiler', sky: 'night' },
   { name: 'rattlebell', repo: 'rattlebell/rattlebell', key: 'packages', sky: 'noon' },
   { name: 'rattlekit', repo: 'ohernandezdev/rattlekit', key: 'editor', sky: 'dawn' },

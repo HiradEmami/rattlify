@@ -4,6 +4,7 @@ import { LANGUAGES } from '../src/shared/languages.mjs';
 import { startAgain } from '../src/shared/figures.mjs';
 import { PAGES, languages, speaks, write } from '../src/shared/site.mjs';
 import { buildOffline } from '../src/offline/catalog.mjs';
+import { searchable } from '../src/search/entry.mjs';
 
 const asked = process.argv.slice(2);
 const wrong = asked.find((page) => !(page in PAGES));
@@ -15,7 +16,7 @@ for (const page of asked.length ? asked : Object.keys(PAGES)) {
   const { default: build } = await import(`../src/${page}/build.mjs`);
   for (const lang of Object.keys(languages())) {
     startAgain();
-    if (speaks(page, lang)) write(page, lang, await build(lang));
+    if (speaks(page, lang)) write(page, lang, await searchable(page, lang, await build(lang)));
     else (waiting[lang] ??= []).push(page);
   }
 }

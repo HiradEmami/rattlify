@@ -159,6 +159,17 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
         "document.documentElement.lang==='fr'&&document.querySelector('#portrait')?.naturalWidth===2048&&document.querySelector('#hat button:nth-child(3)').ariaPressed==='true'",
       ),
     );
+    await go(site + 'fr/search/#q=ensures');
+    is(
+      'French search works offline',
+      await run("document.documentElement.lang==='fr'&&document.querySelector('.hit')?.hash==='#ensures'"),
+    );
+    await click('.hit');
+    await until("location.pathname.includes('/fr/learn/')");
+    is(
+      'offline result opens the French lesson',
+      await run("location.hash==='#ensures'&&document.querySelector('#ensures')?.checkVisibility()"),
+    );
     await go(site + 'world/index.html#lagoon');
     is(
       'world map opens offline on the selected island',

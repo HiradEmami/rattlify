@@ -1,0 +1,17 @@
+export default {
+  title: 'Universal Search',
+  description: 'Find a lesson, look up a symbol or jump into a challenge.',
+  placeholder: 'Search Rattlify',
+  all: 'All',
+  lessons: 'Lessons',
+  reference: 'Reference',
+  practice: 'Practice',
+  explore: 'Explore',
+  featured: 'Start here',
+  results: 'Results',
+  empty: 'No matches',
+  hint: 'Try a shorter word or another category.',
+  more: 'Show more',
+  suggest: 'Did you mean',
+  clear: 'Clear search',
+};

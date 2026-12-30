@@ -165,6 +165,7 @@ ${bar(text, lessonCount)}
 
 <div class="frame">
 <nav id="lessons" class="side" aria-label="${text.bar.menu}">
+<!-- universal search -->
 ${sideList(sections)}
 </nav>
 

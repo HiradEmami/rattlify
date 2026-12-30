@@ -1,0 +1,17 @@
+export default {
+  title: 'חיפוש בכל האתר',
+  description: 'אפשר למצוא שיעור, לבדוק משמעות של סימן או לנסות אתגר.',
+  placeholder: 'חיפוש ב־Rattlify',
+  all: 'הכול',
+  lessons: 'שיעורים',
+  reference: 'עיון',
+  practice: 'תרגול',
+  explore: 'גילוי',
+  featured: 'כאן מתחילים',
+  results: 'תוצאות',
+  empty: 'לא נמצאו תוצאות',
+  hint: 'כדאי לנסות מילה קצרה יותר או קטגוריה אחרת.',
+  more: 'הצגת עוד',
+  suggest: 'אולי התכוונת ל',
+  clear: 'ניקוי החיפוש',
+};

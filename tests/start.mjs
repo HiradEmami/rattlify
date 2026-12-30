@@ -298,6 +298,8 @@ async function introduction({ is, go, layoutReady, size, tap, click, key, run, c
     await run(`document.activeElement.href === 'https://github.com/HiradEmami/rattlify'`),
   );
   // Four new stops before the pictures: the news disclosure, pause, previous and next.
+  await key('Tab');
+  is('search follows GitHub', await run("document.activeElement.matches('.shortcuts .find-site')"));
   for (let i = 0; i < 12 && !(await run(`document.activeElement.matches('.try button')`)); i++) await key('Tab');
   await key('Enter');
   is('introduction with the keyboard', (await inPage(readExample)).says.startsWith('✗'));
@@ -450,7 +452,7 @@ async function christmas(browser) {
         await size(width, height, scheme, still);
         await firstScreen(browser, screen);
         const row = await inPage(measureShortcuts);
-        is(`${screen}: three buttons in a row that touch nothing`, row.buttons === 3 && !row.problems.length, row);
+        is(`${screen}: four buttons in a row that touch nothing`, row.buttons === 4 && !row.problems.length, row);
       }
   }
 }

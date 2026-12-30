@@ -1,0 +1,17 @@
+export default {
+  title: 'Tafuta kila mahali',
+  description: 'Tafuta somo, angalia maana ya alama au jaribu changamoto.',
+  placeholder: 'Tafuta katika Rattlify',
+  all: 'Zote',
+  lessons: 'Masomo',
+  reference: 'Marejeo',
+  practice: 'Mazoezi',
+  explore: 'Gundua',
+  featured: 'Anza hapa',
+  results: 'Matokeo',
+  empty: 'Hakuna matokeo',
+  hint: 'Jaribu neno fupi au kategoria nyingine.',
+  more: 'Onyesha zaidi',
+  suggest: 'Je, ulimaanisha',
+  clear: 'Futa utafutaji',
+};

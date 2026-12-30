@@ -1,0 +1,17 @@
+export default {
+  title: 'Overal zoeken',
+  description: 'Vind een les, zoek een symbool op of ga een uitdaging aan.',
+  placeholder: 'Zoek in Rattlify',
+  all: 'Alles',
+  lessons: 'Lessen',
+  reference: 'Naslag',
+  practice: 'Oefenen',
+  explore: 'Ontdekken',
+  featured: 'Begin hier',
+  results: 'Resultaten',
+  empty: 'Geen resultaten',
+  hint: 'Probeer een korter woord of een andere categorie.',
+  more: 'Meer tonen',
+  suggest: 'Bedoelde je',
+  clear: 'Zoekopdracht wissen',
+};

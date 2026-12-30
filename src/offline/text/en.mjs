@@ -61,6 +61,7 @@ export default {
     world: 'Learning World',
     graduate: 'Graduation certificate',
     studio: 'Mascot Studio',
+    search: 'Universal Search',
     learn: 'Lessons',
     daily: 'Daily Rattle',
     cinema: 'Cinema',

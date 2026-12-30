@@ -1,0 +1,17 @@
+export default {
+  title: 'البحث الشامل',
+  description: 'اعثر على درس أو ابحث عن رمز أو خض تحديًا جديدًا.',
+  placeholder: 'ابحث في Rattlify',
+  all: 'الكل',
+  lessons: 'الدروس',
+  reference: 'المراجع',
+  practice: 'التمارين',
+  explore: 'استكشاف',
+  featured: 'ابدأ هنا',
+  results: 'النتائج',
+  empty: 'لا توجد نتائج',
+  hint: 'جرّب كلمة أقصر أو فئة أخرى.',
+  more: 'عرض المزيد',
+  suggest: 'هل تقصد',
+  clear: 'مسح البحث',
+};

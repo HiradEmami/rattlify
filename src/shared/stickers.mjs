@@ -43,6 +43,28 @@ const pins = (colour, width) =>
     width,
   );
 const art = {
+  search: lens + glint(39, 44, '#008b96') + glint(81, 27, gold),
+  learn:
+    path('M7 23Q30 12 50 28Q73 12 94 23V80Q70 70 50 85Q25 70 7 80Z', mint) +
+    path('M11 14Q32 9 50 20Q69 9 89 14V70Q70 64 50 77Q32 64 11 70Z', milk) +
+    path('M50 20V77M21 31l17 3M21 43l17 3M61 33l16-3M61 45l16-3') +
+    path('M65 15V37L72 31L79 36V13Z', pink, violet, 3),
+  cheatsheet:
+    box(18, 9, 65, 81, 8, milk) +
+    box(29, 21, 41, 13, 4, blue) +
+    path('M30 46H69M30 57H55M30 68H43') +
+    turn(18, path('M71 30H83V74L77 85L71 74Z', gold)),
+  game:
+    path('M27 27Q10 26 6 65T35 71L41 62H59L65 71Q97 97 94 65T73 27Z', pink) +
+    path('M29 37V55M20 46H38', 'none', violet, 7) +
+    dot(68, 51, 6, gold) +
+    dot(78, 39, 6, mint),
+  prints:
+    box(17, 7, 66, 85, 6, milk) +
+    box(26, 16, 48, 54, 4, blue) +
+    dot(58, 33, 10, gold) +
+    path('M26 56 41 36 58 57 66 49 74 61V69H26Z', mint) +
+    path('M37 81H62'),
   studio:
     turn(
       -12,

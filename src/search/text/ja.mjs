@@ -1,0 +1,17 @@
+export default {
+  title: 'サイト内検索',
+  description: 'レッスンや記号の意味を調べたり、問題に挑戦したりしよう。',
+  placeholder: 'Rattlify を検索',
+  all: 'すべて',
+  lessons: 'レッスン',
+  reference: '資料',
+  practice: '練習',
+  explore: '探検',
+  featured: 'ここから始めよう',
+  results: '検索結果',
+  empty: '該当する項目がありません',
+  hint: '短い単語や別のカテゴリーで試してみてください。',
+  more: 'もっと見る',
+  suggest: 'もしかして',
+  clear: '検索をクリア',
+};

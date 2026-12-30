@@ -878,7 +878,139 @@ dialog strong {
 <script>
 try { const mode = JSON.parse(localStorage.getItem('learn-rattle.theme')); if (mode) document.documentElement.dataset.theme = mode; } catch {}
 </script>
-</head>
+<style>a.find-site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 7px;
+  box-sizing: border-box;
+  font: 700 16px/1.25 var(--text, system-ui);
+  text-decoration: none;
+}
+a.find-site svg {
+  display: block;
+  flex: none;
+}
+a.find-site kbd {
+  font: bold 12px/1.35 system-ui;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+.byline a.find-site {
+  color: #ffdc76;
+  text-decoration: none;
+}
+.byline a.find-site:hover {
+  text-decoration: underline;
+}
+#lessons a.find-site {
+  margin: 4px 0 12px;
+  padding: 9px 10px;
+  width: 100%;
+  border-radius: 14px;
+  background: #ffdd78;
+  color: #31143f;
+  border: 2px solid #31143f;
+}
+#lessons a.find-site kbd,
+.shortcuts a.find-site span {
+  display: none;
+}
+.shortcuts a.find-site {
+  background: #ffda5c;
+  color: #301539;
+  padding-inline: 10px;
+}
+.shortcuts a.find-site svg:first-child {
+  display: block;
+}
+.shortcuts a.find-site:hover,
+#lessons a.find-site:hover {
+  background: #ffefb5;
+  color: #301539;
+}
+@media (max-width: 980px), (max-height: 640px) {
+  .shortcuts a.find-site kbd {
+    display: none;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts .repository svg {
+    display: none;
+  }
+  .shortcuts .repository {
+    padding-inline: 7px;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .shortcuts {
+    gap: 4px;
+    inset-inline-start: 8px;
+  }
+  .shortcuts .picker summary {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .shortcuts .picker summary svg {
+    display: none;
+  }
+}
+#rattlify-finder {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  border: 3px solid #301539;
+  border-radius: 24px;
+  width: min(940px, 94vw);
+  max-width: 100%;
+  height: min(820px, 90vh);
+  height: min(820px, 90dvh);
+  max-height: 100%;
+  box-sizing: border-box;
+  background: #fff3d9;
+  overflow: hidden;
+  box-shadow: 0 12px 55px #160a25aa;
+}
+#rattlify-finder iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#rattlify-finder::backdrop {
+  background: #21112cc7;
+}
+html:has(#rattlify-finder[open]) {
+  overflow: hidden;
+}
+@media (max-width: 620px) {
+  #rattlify-finder {
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    border: none;
+    border-radius: 0;
+  }
+}
+@media print {
+  a.find-site,
+  #rattlify-finder {
+    display: none !important;
+  }
+}
+</style></head>
 <body>
 <header>
 <div class="wrap">
@@ -1336,6 +1468,69 @@ window.addEventListener('hashchange', () => openRound(true));
 openRound(false);
 
 </script>
-<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/pt/break/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
-</body>
+<div class="byline" dir="ltr"><a class="find-site" aria-label="Busca global" title="Busca global (Ctrl / ⌘ K)" aria-keyshortcuts="Control+k Meta+k" href="../search/index.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span dir="auto">Busca global</span><kbd dir="ltr">Ctrl K</kbd></a><a class="original" href="https://hirademami.github.io/rattlify/pt/break/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<script>
+// Use a separate document so search never changes an activity's hash, input or history.
+(() => {
+  const link = document.querySelector('a.find-site');
+  if (!link || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+  const open = () => {
+    if (document.querySelector('dialog[open]')) return;
+    const dialog = document.createElement('dialog');
+    const label = link.getAttribute('aria-label');
+    dialog.id = 'rattlify-finder';
+    dialog.setAttribute('aria-label', label);
+    const frame = document.createElement('iframe');
+    frame.title = label;
+    frame.name = 'rattlify-search';
+    frame.src = link.href;
+    const dismiss = () => dialog.close();
+    const receive = (event) => {
+      if (event.source === frame.contentWindow && event.data === 'rattlify-close-search') dismiss();
+    };
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dismiss();
+    });
+    dialog.addEventListener(
+      'close',
+      () => {
+        window.removeEventListener('message', receive);
+        window.removeEventListener('hashchange', dismiss);
+        window.removeEventListener('pagehide', dismiss);
+        dialog.remove();
+      },
+      { once: true },
+    );
+    window.addEventListener('message', receive);
+    window.addEventListener('hashchange', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    dialog.append(frame);
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    open();
+  });
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.ctrlKey || event.metaKey)
+      )
+        return;
+      if (event.code !== 'KeyK' && event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (!event.repeat) open();
+    },
+    true,
+  );
+})();
+
+</script></body>
 </html>

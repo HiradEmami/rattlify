@@ -1,0 +1,17 @@
+export default {
+  title: 'Carian menyeluruh',
+  description: 'Cari pelajaran, semak makna simbol atau cuba cabaran.',
+  placeholder: 'Cari dalam Rattlify',
+  all: 'Semua',
+  lessons: 'Pelajaran',
+  reference: 'Rujukan',
+  practice: 'Latihan',
+  explore: 'Teroka',
+  featured: 'Mula di sini',
+  results: 'Hasil carian',
+  empty: 'Tiada hasil',
+  hint: 'Cuba perkataan lebih pendek atau kategori lain.',
+  more: 'Papar lagi',
+  suggest: 'Mungkin maksud anda',
+  clear: 'Kosongkan carian',
+};

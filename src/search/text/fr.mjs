@@ -1,0 +1,17 @@
+export default {
+  title: 'Recherche globale',
+  description: 'Trouve une leçon, cherche un symbole ou relève un défi.',
+  placeholder: 'Chercher dans Rattlify',
+  all: 'Tout',
+  lessons: 'Leçons',
+  reference: 'Référence',
+  practice: 'Exercices',
+  explore: 'Découvrir',
+  featured: 'Pour commencer',
+  results: 'Résultats',
+  empty: 'Aucun résultat',
+  hint: 'Essaie un mot plus court ou une autre catégorie.',
+  more: 'Afficher plus',
+  suggest: 'Tu voulais dire',
+  clear: 'Effacer la recherche',
+};
