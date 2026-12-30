@@ -22,7 +22,7 @@ const art = (key, i) => {
 const megaphone = `<svg aria-hidden="true" width="30" height="28" viewBox="0 0 34 31" stroke="#31143f" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4">
 <path d="M6 17 10 29h5l-4-12" fill="#ff77a5"/><path d="M11 8 24 2v22l-13-6H6a5 5 0 0 1 0-10Z" fill="#fff5e0"/><path d="M11 8v10H6A5 5 0 0 1 6 8Z" fill="#fd518b"/><path d="m28 7 3-3m-3 9h4m-4 6 3 3"/></svg>`;
 
-export function spotlight(t, labels, to, tile, ownFont) {
+export function spotlight(t, labels, to, tile, ownFont, cinema) {
   const href = (key) => (key === 'projects' ? '#projects' : to(key));
   const extra = boards
     .map((set, index) => {
@@ -33,7 +33,9 @@ export function spotlight(t, labels, to, tile, ownFont) {
       return `<template><div class="ways extra"${fitTiles(cells, ownFont)}>${cells.map(tile).join('')}</div></template>`;
     })
     .join('');
-  const links = Object.entries(t.news)
+  const news = Object.entries(t.news);
+  if (cinema) news.splice(1, 0, ['cinema', cinema]);
+  const links = news
     .map(([key, line]) => `<a href="${href(key)}"><strong>${labels[key]}</strong> <span>${line}</span></a>`)
     .join('');
   return `<div class="bulletin">

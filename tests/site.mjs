@@ -289,6 +289,11 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  cinema: () => {
+    document.querySelector('[data-film="bridge"]').click();
+    document.querySelector('#next').click();
+    return document.querySelector('#seek').value === '6' && document.querySelector('#stage svg.bridge') !== null;
+  },
   academy: () => {
     document.querySelector('#share').click();
     return document.querySelector('#sheet').open && document.querySelector('#link').value.includes('academy/#a1/');

@@ -20,6 +20,11 @@ await test('spotlight', async ({ go, is, cdp, size, run, click, key, tap, audit,
     links[0].length >= 8 && JSON.stringify(links[0]) === JSON.stringify(links[1]),
   );
   is(
+    'Cinema has a headline and an illustrated activity card',
+    links[0].some(([href]) => href.endsWith('/cinema/index.html')) &&
+      (await run('!!document.querySelector(\'.activities .cinema-game[href="cinema/index.html"] .sticker\')')),
+  );
+  is(
     'the moving copies add no tab stops',
     await run("Array.from(document.querySelectorAll('.wire a')).every(a=>a.tabIndex===-1)"),
   );

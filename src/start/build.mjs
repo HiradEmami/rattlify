@@ -97,6 +97,12 @@ export default async function build(lang) {
   for (const key of pages) if (speaks(key, lang)) translated[key] = await words(key, lang);
   const titles = Object.fromEntries(Object.entries(translated).map(([key, t]) => [key, t.title]));
   const tour = extra && pages.every((key) => translated[key]) ? extra : null;
+  // Cinema has its own strings. Adding an edition never blocks the existing tour.
+  if (speaks('cinema', lang)) {
+    const film = await words('cinema', lang);
+    translated.cinema = film;
+    titles.cinema = film.title;
+  }
   const card = (key) => {
     const t = translated[key];
     if (t && key === 'passport') return passportLink(to, t);
@@ -129,7 +135,9 @@ export default async function build(lang) {
   if (lang === 'en') startAgain();
   const hasOwnTitleFont = !!languages()[lang].fonts;
 
-  const bulletin = tour ? spotlight(tour, { ...titles, projects: tour.projects }, to, tile, hasOwnTitleFont) : '';
+  const bulletin = tour
+    ? spotlight(tour, { ...titles, projects: tour.projects }, to, tile, hasOwnTitleFont, translated.cinema?.headline)
+    : '';
   const guides = tour
     ? `<nav class="guides"><a href="${to('compiler')}">${badgeArt('compiler')}${tour.checks}</a><a href="${to('explorer')}">${badgeArt('explorer')}${titles.explorer}</a></nav>`
     : '';
@@ -173,7 +181,7 @@ ${introduction.steps.map(step).join('\n')}
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
 ${compilerNotice(course.home.compiler, guides)}
-${group(['xray', 'playground', 'mutations', 'museum', 'duels', 'academy'], tour?.activities)}
+${group(['xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema'], tour?.activities)}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 ${group(['daily', 'break', 'fix', 'detective', 'passport'], tour?.games)}
 ${projects(text.projects)}

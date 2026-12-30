@@ -40,6 +40,7 @@ export const PAGES = {
   academy: 'academy/',
   explorer: 'explorer/',
   compiler: 'compiler/',
+  cinema: 'cinema/',
 };
 
 // BUILD_LANGS=en,xx builds only these. xx and xr are not real languages, see pseudo.mjs.

@@ -43,6 +43,16 @@ const pins = (colour, width) =>
     width,
   );
 const art = {
+  cinema:
+    box(9, 33, 82, 55, 10, pink) +
+    box(9, 33, 82, 15, 3, violet) +
+    path('M17 46l9-11m10 11 9-11m10 11 9-11m10 11 9-11', 'none', milk, 6) +
+    '<g transform="rotate(-16 10 34)">' +
+    box(9, 18, 82, 15, 4, violet) +
+    path('M17 20l9 11m10-11 9 11m10-11 9 11m10-11 9 11', 'none', gold, 6) +
+    '</g>' +
+    path('M43 56v24l20-12Z', milk, violet, 3) +
+    glint(80, 71, gold),
   compiler:
     pins(violet, 9) +
     pins(gold, 4) +
