@@ -289,6 +289,8 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  offline: () =>
+    !document.querySelector('#local').hidden && !!document.querySelector('#shelf a[href="../learn/index.html"]'),
   cinema: () => {
     document.querySelector('[data-film="bridge"]').click();
     document.querySelector('#next').click();

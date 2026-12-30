@@ -3,6 +3,7 @@
 import { LANGUAGES } from '../src/shared/languages.mjs';
 import { startAgain } from '../src/shared/figures.mjs';
 import { PAGES, languages, speaks, write } from '../src/shared/site.mjs';
+import { buildOffline } from '../src/offline/catalog.mjs';
 
 const asked = process.argv.slice(2);
 const wrong = asked.find((page) => !(page in PAGES));
@@ -18,6 +19,7 @@ for (const page of asked.length ? asked : Object.keys(PAGES)) {
     else (waiting[lang] ??= []).push(page);
   }
 }
+buildOffline();
 for (const [lang, pages] of Object.entries(waiting)) {
   if (Object.keys(PAGES).some((page) => speaks(page, lang)))
     console.log(`Not in ${LANGUAGES[lang].name} yet: ${pages.join(', ')}`);

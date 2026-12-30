@@ -43,6 +43,13 @@ const pins = (colour, width) =>
     width,
   );
 const art = {
+  offline:
+    box(36, 7, 28, 22, 10, milk) +
+    box(7, 47, 86, 39, 10, blue) +
+    box(16, 16, 68, 78, 20, mint) +
+    box(23, 58, 54, 29, 8, gold) +
+    path('M24 69h52M64 70v7') +
+    path('M50 24v24m-11-10 11 11 11-11', 'none', violet, 6),
   cinema:
     box(9, 33, 82, 55, 10, pink) +
     box(9, 33, 82, 15, 3, violet) +

@@ -4,6 +4,7 @@ import { compilerNotice } from '../shared/compiler.mjs';
 import { badgeArt } from '../shared/stickers.mjs';
 import { passportLink } from '../passport/card.mjs';
 import { spotlight } from './spotlight/build.mjs';
+import { appLinks } from '../offline/manifest.mjs';
 import { startAgain } from '../shared/figures.mjs';
 import {
   ICON,
@@ -97,11 +98,14 @@ export default async function build(lang) {
   for (const key of pages) if (speaks(key, lang)) translated[key] = await words(key, lang);
   const titles = Object.fromEntries(Object.entries(translated).map(([key, t]) => [key, t.title]));
   const tour = extra && pages.every((key) => translated[key]) ? extra : null;
-  // Cinema has its own strings. Adding an edition never blocks the existing tour.
-  if (speaks('cinema', lang)) {
-    const film = await words('cinema', lang);
-    translated.cinema = film;
-    titles.cinema = film.title;
+  // Optional activities never block an existing tour.
+  const headlines = [];
+  for (const key of ['cinema', 'offline']) {
+    if (!speaks(key, lang)) continue;
+    const activity = await words(key, lang);
+    translated[key] = activity;
+    titles[key] = activity.title;
+    headlines.push([key, activity.headline]);
   }
   const card = (key) => {
     const t = translated[key];
@@ -136,7 +140,7 @@ export default async function build(lang) {
   const hasOwnTitleFont = !!languages()[lang].fonts;
 
   const bulletin = tour
-    ? spotlight(tour, { ...titles, projects: tour.projects }, to, tile, hasOwnTitleFont, translated.cinema?.headline)
+    ? spotlight(tour, { ...titles, projects: tour.projects }, to, tile, hasOwnTitleFont, headlines)
     : '';
   const guides = tour
     ? `<nav class="guides"><a href="${to('compiler')}">${badgeArt('compiler')}${tour.checks}</a><a href="${to('explorer')}">${badgeArt('explorer')}${titles.explorer}</a></nav>`
@@ -148,7 +152,7 @@ ${htmlTag(lang)}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${about('start', lang, text)}
-${ICON}
+${ICON}${translated.offline ? appLinks(linksFrom('start', lang).asset) : ''}
 ${fonts(FONTS, lang)}
 ${FONT_FOR_SAME}
 <style>
@@ -181,7 +185,7 @@ ${introduction.steps.map(step).join('\n')}
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
 ${compilerNotice(course.home.compiler, guides)}
-${group(['xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema'], tour?.activities)}
+${group(['xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema', 'offline'], tour?.activities)}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 ${group(['daily', 'break', 'fix', 'detective', 'passport'], tour?.games)}
 ${projects(text.projects)}

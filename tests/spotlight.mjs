@@ -16,6 +16,11 @@ await test('spotlight', async ({ go, is, cdp, size, run, click, key, tap, audit,
  return [list('.headlines a'),list('.roll:first-child a')];
  })()`);
   is(
+    'Offline has a headline and a backpack card',
+    links[0].some(([href]) => href.endsWith('/offline/index.html')) &&
+      (await run('!!document.querySelector(\'.activities .offline-game[href="offline/index.html"] .sticker\')')),
+  );
+  is(
     'each moving link has an equivalent in the stationary keyboard menu',
     links[0].length >= 8 && JSON.stringify(links[0]) === JSON.stringify(links[1]),
   );
