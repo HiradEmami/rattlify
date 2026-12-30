@@ -1,0 +1,43 @@
+<p class="goal">kutumia sharti la awali (precondition), na kujua ni nani anapaswa kulithibitisha.</p>
+
+<p>Baadhi ya vitendakazi hufanya kazi kwa baadhi ya maingizo pekee. <code>requires</code> husema ni yapi. Hii inatoka kwenye majaribio ya hazina:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>Kwa maneno: "Ili kuita <code>pick</code>, lazima utoe faharasa iliyo ndani ya orodha." <code>length all.now</code> ni urefu wa orodha. Utakutana na <code>.now</code> katika somo linalofuata.</p>
+
+<p>Sasa kazi imegawanywa mara mbili:</p>
+
+<ul>
+<li><strong>Ndani ya <code>pick</code>,</strong> unaweza kuchukulia kama ukweli kuwa <code>index</code> imo ndani ya mipaka. Kwa hivyo <code>all[index]</code> iko sawa.</li>
+<li><strong>Kila anayeita <code>pick</code></strong> lazima athibitishe kuwa faharasa yake imo ndani ya mipaka.</li>
+</ul>
+
+<h2>Haikaguliwi wakati wa uendeshaji</h2>
+
+<p>Katika lugha nyingi ungeandika ukaguzi unaosimamisha programu ingizo linapokuwa baya. <code>requires</code> ni tofauti. Hakuna kinachoikagua wakati wa uendeshaji, kwa sababu kila mwitaji aliyethibitishwa tayari ameithibitisha.</p>
+
+<aside class="warn">
+<p class="lead">Waitaji ambao hawajathibitishwa</p>
+<p>Ikiwa msimbo usio na uthibitisho unaita <code>pick</code> kwa faharasa mbaya, hakuna kinachousimamisha, na programu inaweza kusoma kumbukumbu isiyopaswa. Kwa hivyo <code>requires</code> inakulinda tu ikiwa msimbo wote unaoita kitendakazi hicho umethibitishwa pia. Kreti iliyothibitishwa hairuhusiwi kutegemea ile isiyothibitishwa, lakini kreti isiyothibitishwa bado inaweza kuita yako.</p>
+</aside>
+
+<h2>Omba kidogo, ahidi mengi</h2>
+
+<p><code>requires</code> dhaifu ni rahisi kuitwa. <code>ensures</code> imara ni muhimu kwa waitaji. Ukijikuta unaomba mambo mengi zaidi na zaidi katika <code>requires</code>, huenda kitendakazi kinafanya mambo mengi mno.</p>
+
+<p>Kuna mtego pia. Ukiomba kitu <em>kisichowezekana</em>, kama <code>requires { 2 &lt; 1 }</code>, basi unaweza kuthibitisha chochote ndani ya kitendakazi. Hakuna mtu anayeweza kukiita kamwe, kwa hivyo uthibitisho hauna thamani. Uthibitisho mgumu ukigeuka ghafla kuwa rahisi, kagua <code>requires</code> yako.</p>
+
+<quiz>
+<question><code>pick</code> inaitwa kwa faharasa iliyotoka kwa mtumiaji. Ukaguzi unapaswa kuwa wapi?</question>
+<wrong>Ndani ya <code>pick</code>, kwa mshtuko (panic) faharasa inapokuwa kubwa mno</wrong>
+<wrong>Mahali popote si lazima, kwa sababu Rattle hukagua kila faharasa programu inapoendeshwa</wrong>
+<right>Kwa mwitaji, kwa <code>if index &lt; items.len()</code> kabla ya wito</right>
+<why>Mwitaji lazima athibitishe <code>requires</code>. <code>if</code> inampa ukweli huo: ndani ya <code>if</code>, Rattle inajua kuwa faharasa imo ndani ya mipaka.</why>
+</quiz>

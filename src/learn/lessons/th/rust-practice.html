@@ -1,0 +1,61 @@
+<p class="goal">เปลี่ยนฟังก์ชันที่อาจแพนิกได้ให้เป็นฟังก์ชันที่คืนค่า <code>None</code> แทน</p>
+
+<p>ได้เวลาลองลงมือเขียนโค้ดแล้ว คุณสามารถทำแบบฝึกหัดนี้ได้ใน <a href="https://play.rust-lang.org">Rust Playground</a></p>
+
+<exercise>
+<h2>แบบฝึกหัด: ยอดรวมที่ไม่มีวันแพนิก</h2>
+
+<p>ฟังก์ชันนี้รวมยอดเงินในหน่วยเซนต์ แต่ถ้าตัวเลขมีค่ามาก มันจะแพนิกในโหมด Rust เพราะผลรวมเกินขนาดของ <code>u32</code></p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>ลองแก้ฟังก์ชันนี้ให้คืนค่า <code>Option&lt;u32&gt;</code> แทน โดยคืนยอดรวมถ้าไม่ล้น และคืน <code>None</code> ถ้าล้น</p>
+
+<hint>
+<p>ชนิดจำนวนเต็มใน Rust มีเมธอด <code>checked_add</code> โดย <code>a.checked_add(b)</code> จะคืนค่า <code>Some(a + b)</code> ถ้าผลบวกไม่ล้น และคืน <code>None</code> ถ้าล้น และเครื่องหมาย <code>?</code> ก็ใช้กับ <code>Option</code> ได้เหมือนกัน</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>ตอนนี้หัวฟังก์ชันพูดความจริงแล้วว่าอาจไม่มีผลรวมคืนมาได้ แต่มันก็ยังไม่ได้บอกว่าตัวเลขนั้นคือ<em>อะไร</em> ฟังก์ชันที่คืนค่า <code>None</code> ตลอดเวลาก็มีหัวฟังก์ชันแบบเดียวกันเป๊ะ การบอกว่าผลลัพธ์หมายถึงอะไรคือหน้าที่ของสัญญา</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>หัวฟังก์ชัน <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> สัญญาอะไรไว้?</question>
+<wrong>ผลลัพธ์คือผลรวมของจำนวนทั้งหมด</wrong>
+<wrong>จะคืนค่า <code>None</code> เฉพาะเมื่อผลรวมใหญ่เกินไปเท่านั้น</wrong>
+<right>บอกแค่ชนิดของค่าที่รับเข้ามาและค่าที่คืนออกไปเท่านั้น</right>
+<why>ชนิดข้อมูลบอกแค่ว่าคุณจะได้ค่า<em>ชนิดไหน</em> ส่วนสัญญาเป็นตัวบอกว่าคุณจะได้ค่า<em>ตัวไหน</em></why>
+</quiz>

@@ -1,0 +1,77 @@
+<p class="goal">క్రేట్ యొక్క మొదటి సగాన్ని రాయి.</p>
+
+<h2>క్రేట్ వివరణ</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>దీనికి స్టాండర్డ్ లైబ్రరీ కావాలి, ఎందుకంటే <code>small</code> ఒక <code>Vec</code> ను నిర్మిస్తుంది.</p>
+
+<h2>దాని ఒప్పందాలతో కోడ్</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>పైనున్న రెండు లైన్లు కొత్తవి:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> ఈ క్రేట్ కేవలం 64-bit Linux కోసమేనని చెబుతుంది. అది లేకపోతే, <code>usize</code> కు 32 బిట్లు ఉన్న కంప్యూటర్ల కోసమూ ప్రతి నిరూపణా పనిచేయాలి.</li>
+<li><code>ghost { from … use … };</code> ఈ ఫైల్‌లోని ఒప్పందాల కోసం ఒక పేరును ఇంపోర్ట్ చేస్తుంది. లైబ్రరీ దాన్ని <code>get_elem?</code> అని పిలుస్తుంది, ఇక్కడ దానికి <code>item_at</code> అనే స్నేహపూర్వక పేరు వస్తుంది.</li>
+</ul>
+
+<h2>స్పెక్</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>ఈ నిర్వచనం పైన, ఆ ఫైల్‌కు దాని ఇంపోర్ట్‌లు కావాలి. గైడ్‌లో ప్రతి ఫైల్‌కూ పనిచేసే ఒక పొడవైన బ్లాక్ ఉంది, నువ్వు దాన్ని ఉన్నది ఉన్నట్లుగా పేస్ట్ చేయవచ్చు.</p>
+
+<aside class="note">
+<p class="lead">రెండింటినీ పోల్చు</p>
+<p>కోడ్ ఒక ఖాళీ <code>Vec</code> తయారు చేసి, జాబితా ద్వారా నడిచి push చేస్తుంది. స్పెక్ ఫలితం <em>ఏమిటో</em> రెండు లైన్లలో చెబుతుంది. <code>small</code> ను వాడాలనుకునే వ్యక్తి స్పెక్‌ను మాత్రమే చదువుతాడు.</p>
+</aside>
+
+<quiz>
+<question><code>small</code> అనేది కేవలం "ఫలితంలోని ప్రతి అంశమూ పరిమితి కంటే తక్కువ" అని కాకుండా <code>result ≡ specs.below …</code> అని ఎందుకు వాగ్దానం చేస్తుంది?</question>
+<wrong>బలహీనమైనదాన్ని AnTT లో రాయలేము.</wrong>
+<wrong>ఇది చిన్నది.</wrong>
+<right>ఒక ఖాళీ జాబితా బలహీనమైన వాగ్దానాన్ని నెరవేరుస్తుంది.</right>
+<why>ఎప్పుడూ అత్యంత బద్ధకమైన కోడ్ గురించి ఆలోచించు. ఆ సమీకరణంతో, ఏమీ లోపించదు, అదనంగా చేరదు లేదా క్రమం తప్పదు.</why>
+</quiz>

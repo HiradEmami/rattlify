@@ -1,0 +1,92 @@
+<p class="goal">andika kisichobadilika cha kitanzi cha kuhesabu.</p>
+
+<p>Kitendakazi hiki huhesabu vipimo vilivyo juu ya kikomo fulani. Ubainishaji wake, <code>above</code>, ndio ule wa kutoka <a href="#lists-recursion">sehemu ya 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Kitazame kikiendeshwa</h2>
+
+<p>Chukua vipimo 5, 12, 9 na 20 pamoja na kikomo 10. <code>count</code> ni kile tulicho nacho kufikia sasa. Ubainishaji unaweza kutuambia ni vingapi bado vinakuja.</p>
+
+<table>
+<tr><th>Wakati</th><th><code>count</code></th><th>Kilichobaki</th><th><code>above 10</code> ya kilichobaki</th><th>Pamoja</th></tr>
+<tr><td>Mwanzo</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Baada ya 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Baada ya 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Baada ya 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Baada ya 20</td><td>2</td><td>hakuna</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Safu ya mwisho haibadiliki kamwe. <strong>Hicho ndicho kisichobadilika:</strong> idadi kufikia sasa, ukijumlisha na idadi ya vilivyobaki, ni idadi ya orodha nzima.</p>
+
+<h2>Kiandike chini</h2>
+
+<p>Visivyobadilika huwekwa kwenye faili yao wenyewe:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Kreti inaitwa <code>spikes</code>, kwa hivyo jina lake liko kwenye uingizaji (imports).</li>
+<li><code>count_above-given</code> ni fomu iliyotengenezwa na kikusanyaji, kama <code>max-needs</code> katika <a href="#goals-and-answers">sehemu ya 6</a>. <code>needs</code> ni kile unachopaswa kuthibitisha. <code>given</code> ni kile unachopaswa kutoa, hapa kisichobadilika kwa ajili ya kitanzi. Nakili <code>{𝓁, _}</code> kama ilivyo.</li>
+<li><code>loop-x</code> ni jina la kitanzi. Kitanzi cha <code>for</code> hupewa jina kutokana na kibadilishaji chake, hapa <code>x</code>.</li>
+<li><code>λ now. …</code> inakupa vibadilishaji kama vilivyo wakati huo: <code>now.count</code>, <code>now.limit</code> na kadhalika.</li>
+<li><code>now.readings.now</code> ina neno <code>now</code> mara mbili, likiwa na maana mbili. La kwanza ni wakati huo ndani ya kitanzi. La pili ni <code>.now</code> kutoka <a href="#old-new-now">sehemu ya 4</a>: <code>readings</code> ni rejea, na <code>.now</code> ni orodha inayoelekezwa nayo.</li>
+<li><code>now.x-iterator</code> ni orodha ya vilivyobaki.</li>
+</ul>
+
+<p>Baada ya <code>×</code> kuna sehemu ya pili: idadi, ukijumlisha na <em>idadi</em> ya vipengee vilivyobaki, ni angalau chini au sawa na urefu wa orodha. Kwa nini hilo linahitajika? Kwa sababu ya <code>count += 1</code>. Ni kujumlisha, kwa hivyo Rattle huuliza ikiwa inatoshea. Urefu wa orodha siku zote hutoshea kwenye <code>usize</code>, na hii inasema kwamba <code>count</code> kamwe haizidi urefu.</p>
+
+<p>Kwa sehemu hizi mbili, mbinu chaguo-msingi inathibitisha kila lengo.</p>
+
+<exercise>
+<h2>Zoezi: Itakuwaje ukiacha sehemu moja nje?</h2>
+
+<ol>
+<li>Bila sehemu ya pili, ni lengo lipi linalobaki wazi?</li>
+<li>Bila sehemu ya kwanza, ni lengo lipi linalobaki wazi?</li>
+</ol>
+
+<solution>
+<ol>
+<li>Lengo linalohusu <code>count += 1</code>. Mbinu haijui tena kwamba <code>count</code> ni angalau chini au sawa na urefu wa orodha.</li>
+<li>Lengo <code>returns</code>, kwa kuwa baada ya kitanzi hakuna anayejua <code>count</code> ina uhusiano gani na orodha.</li>
+</ol>
+
+<p>Kwa hivyo kila sehemu ya kisichobadilika ina kazi yake. Lengo linapokuwa wazi, jiulize ni sehemu ipi iliyopaswa kulisaidia.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Mwishoni mwa kitanzi, <code>now.x-iterator</code> ni orodha tupu. Sehemu ya kwanza ya kisichobadilika inasema nini wakati huo?</question>
+<wrong><code>count</code> ni 0</wrong>
+<wrong>Hakuna. Kisichobadilika ni kwa ajili ya katikati pekee.</wrong>
+<right><code>count + 0</code> ni sawa na idadi ya orodha nzima</right>
+<why><code>above limit []</code> ni 0 kwa mujibu wa mstari wa kwanza wa ubainishaji. Kwa hivyo <code>count</code> ni hasa kile ambacho mkataba unaahidi.</why>
+</quiz>

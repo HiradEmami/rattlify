@@ -1,0 +1,61 @@
+<p class="goal">பீதி அடையக்கூடிய ஒரு செயற்கூறை <code>None</code> திருப்பித் தரும் ஒன்றாக மாற்று.</p>
+
+<p>ஏதாவது எழுதும் நேரம். இதை நீ <a href="https://play.rust-lang.org">Rust Playground</a>-இல் செய்யலாம்.</p>
+
+<exercise>
+<h2>பயிற்சி: ஒருபோதும் பீதி அடையாத கூட்டுத்தொகை</h2>
+
+<p>இந்தச் செயற்கூறு சென்ட்களில் உள்ள தொகைகளைக் கூட்டுகிறது. பெரிய தொகைகளில் கூட்டுத்தொகை <code>u32</code>-இல் பொருந்தாததால், இது Rust பயன்முறையில் பீதி அடையும்.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>இது <code>Option&lt;u32&gt;</code> திருப்பித் தருமாறு மாற்று: பொருந்தினால் கூட்டுத்தொகை, பொருந்தாவிட்டால் <code>None</code>.</p>
+
+<hint>
+<p>Rust-இல் உள்ள முழு எண்களுக்கு <code>checked_add</code> என்ற முறை உண்டு. கூட்டுத்தொகை பொருந்தினால் <code>a.checked_add(b)</code> என்பது <code>Some(a + b)</code> தரும், இல்லையெனில் <code>None</code>. மேலும் <code>?</code> என்பது <code>Option</code> மீதும் வேலை செய்யும்.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>தலைப்பு இப்போது உண்மையைச் சொல்கிறது: கூட்டுத்தொகை இல்லாமலும் போகலாம். ஆனால் அந்த எண் <em>என்ன</em> என்பதை இது இன்னும் சொல்லவில்லை. எப்போதும் <code>None</code> திருப்பித் தரும் பதிப்பிற்கும் இதே தலைப்புதான் இருக்கும். விடையின் பொருளைச் சொல்வது ஓர் ஒப்பந்தத்தின் வேலை.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> என்ற தலைப்பு என்ன வாக்களிக்கிறது?</question>
+<wrong>விடை தொகைகளின் கூட்டுத்தொகை என்று</wrong>
+<wrong>கூட்டுத்தொகை மிகப் பெரியதாக இருக்கும்போது மட்டுமே அது <code>None</code> தரும் என்று</wrong>
+<right>உள்ளே செல்லும் மற்றும் வெளியே வரும் மதிப்புகளின் வகைகளை மட்டுமே</right>
+<why>ஒரு வகை உனக்கு <em>எந்த வகை</em> மதிப்பு கிடைக்கும் என்பதைச் சொல்லும். ஓர் ஒப்பந்தம் <em>எந்த</em> மதிப்பு என்பதைச் சொல்லும்.</why>
+</quiz>

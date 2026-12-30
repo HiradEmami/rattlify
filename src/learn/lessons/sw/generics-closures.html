@@ -1,0 +1,49 @@
+<p class="goal">ita closure katika Rattle ya kawaida, na ujue vikomo vyake vinamaanisha nini.</p>
+
+<h2>Msimbo wa aina za jumla huthibitishwa mara moja</h2>
+
+<p>Kitendakazi cha aina za jumla hufanya kazi kwa aina nyingi. Rattle hukithibitisha <strong>mara moja</strong>, kwa kila aina yenye sifa zinazofaa. Pia kawaida hukusanywa mara moja. Rust badala yake hutengeneza nakala mpya kwa kila aina.</p>
+
+<p>Kumbuka kutoka <a href="#linear-types">Linear, Drop na Copy</a> kwamba <code>T</code> ya jumla inaweza kuwa linear. Ikiwa kitendakazi chako kinaacha moja, sema <code>T: Drop</code>.</p>
+
+<h2>Closure ina mkataba pia</h2>
+
+<p>Closure ni kitendakazi kidogo unachokiandika katikati ya msimbo mwingine. Kinaweza kuwa na vifungu:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Kwa hivyo ikiwa kitendakazi kinapokea closure na kuiita, lazima kithibitishe <code>requires</code> ya closure hiyo, ambayo hakijui ni nini. Kuna njia mbili za kutatua hilo:</p>
+
+<ul>
+<li>Omba closure inayoweza kuitwa <strong>wakati wote</strong>, kwa kutumia kikomo <code>Unconditional</code>.</li>
+<li>Au pitisha swali hilo mbele, ukiwa na <code>requires</code> kuhusu closure hiyo.</li>
+</ul>
+
+<p>Ya kwanza ni rahisi zaidi. Huu unatoka kwenye majaribio ya hazina:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> inasema kwamba inaitwa bila chochote na inarudisha <code>u8</code>. <code>Unconditional</code> maana yake haina masharti yoyote. <code>Drop</code> maana yake tunaweza kuisahau mwishoni.</p>
+
+<aside class="note">
+<p class="lead">Andika vitanzi unapotaka kuthibitisha mambo</p>
+<p>Minyororo kama <code>.iter().map(…).filter(…)</code> ni mizuri kusoma, lakini ni migumu kuthibitisha mambo kuihusu. Ina mikataba kweli, lakini mbinu chaguo-msingi mara nyingi haiwezi kuitumia. Kwa msimbo wenye mkataba imara, pendelea kitanzi rahisi cha <code>for</code>.</p>
+</aside>
+
+<quiz>
+<question>Kikomo <code>Unconditional</code> kinasema nini kuhusu closure?</question>
+<right>Kwamba inaweza kuitwa wakati wowote, kwa ingizo lolote la aina sahihi</right>
+<wrong>Kwamba haipati mshtuko (panic) kamwe, mradi tu <code>requires</code> yake mwenyewe inashika</wrong>
+<wrong>Kwamba inarudisha thamani ileile kila mara inapoitwa</wrong>
+<why>Haina <code>requires</code> ambayo mwitaji angepaswa kuithibitisha. Bado inaweza kupata mshtuko (panic), isipokuwa mkataba wake uondoe uwezekano huo.</why>
+</quiz>

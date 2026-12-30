@@ -1,0 +1,74 @@
+<p class="goal">90-வரி நிரலைப் பின்தொடர்ந்து, அதைப் பற்றி என்ன நிரூபிக்கப்பட்டுள்ளது என்பதைச் சொல்.</p>
+
+<p>இது களஞ்சியத்தின் சோதனைகளில் உள்ள வங்கி நிரல். இது Rust பயன்முறையில் உள்ளது. அதன் மையப் பகுதியைப் பார்ப்போம்; <a href="repo:rattle/tests/first_programs/bank/src/main.rt">அனைத்தையும் இங்கே படிக்கலாம்</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>பணம் சென்ட்களில் முழு எண்ணாக வைக்கப்பட்டுள்ளது. இது தசமங்களின் முழுமையாக்கல் சிக்கல்களைத் தவிர்க்கிறது.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> என்றால் இந்த முறை வங்கியை மாற்றலாம்.</li>
+<li><code>self.account_mut(id)</code> என்பது வங்கியின் மற்றொரு முறை. அது அந்த எண் கொண்ட கணக்கைக் கண்டுபிடித்து மாற்றங்களுக்காகக் கடன் கொடுக்கும். அத்தகைய கணக்கு இல்லையெனில் பிழையைத் தரும்.</li>
+<li><code>?</code> என்றால் «இது தோல்வியடைந்தால் இங்கேயே நின்று பிழையைத் திருப்பித் தா».</li>
+<li>பணம் எடுப்பதற்கு முன்பு போதுமான பணம் இருக்கிறதா என்பதை <code>if</code> உறுதி செய்கிறது.</li>
+</ul>
+
+<p>சோதனைத் தொகுப்பு இதை இயக்கி இந்த வெளியீட்டை எதிர்பார்க்கிறது:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>அப்படியானால் என்ன நிரூபிக்கப்பட்டுள்ளது?</h2>
+
+<p>நிரல் நினைவகப் பாதுகாப்பு கொண்டது என்பது மட்டுமே. பணம் திடீரென்று தோன்றவோ மறையவோ முடியாது என்று எதுவும் சொல்லவில்லை. யாராவது <code>+= cents</code> உள்ள வரியை நீக்கினால், நிரல் பணத்தை இழக்கும், ஆனாலும் Rattle அதை ஏற்கும்.</p>
+
+<p>அதைத் தடுக்க, «எல்லா கணக்குகளின் மொத்தத் தொகை முன்பும் பின்பும் சமம்» போன்ற ஓர் ஒப்பந்தத்தை எழுத வேண்டும். அடுத்த பிரிவு அதில்தான் தொடங்குகிறது.</p>
+
+<exercise>
+<h2>பயிற்சி: இன்னும் என்ன தவறு நடக்கலாம் என்று கண்டுபிடி</h2>
+
+<p><code>transfer</code>-ஐ மீண்டும் பார். மூலக் கணக்கிலிருந்து பணம் வெளியேறிய பிறகும் பீதி அடையக்கூடிய ஒரு வரி உள்ளது. அது எது, எப்போது?</p>
+
+<hint>
+<p>எந்தச் செயல்பாடு <code>u64</code>-இல் பொருந்தாத எண்ணைத் தரக்கூடும்?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>இலக்குக் கணக்கில் மிகப்பெரிய <code>u64</code>-க்கு அருகிலான தொகை இருந்தால், கூட்டுத்தொகை பொருந்தாது. அப்போது இந்தப் பயன்முறை பீதி அடையும்; பணத்தை எடுப்பதற்கும் சேர்ப்பதற்கும் இடையில் நிரல் நின்றுவிடும். நிஜத் தொகைகளில் அது ஒருபோதும் நடக்காது, ஆனால் குறிமுறையில் அப்படி எதுவும் சொல்லப்படவில்லை. சாதாரண Rattle-இல், இந்த <code>+</code> ஒரு திறந்த இலக்காக இருக்கும்; நீ அதைக் கையாள வேண்டியிருக்கும்.</p>
+
+<p>அதற்கு மேலுள்ள கழித்தல் தவறாகப் போக முடியாது, ஏனெனில் <code>if</code> அதைத் தடுக்கிறது.</p>
+</solution>
+</exercise>

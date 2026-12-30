@@ -1,0 +1,67 @@
+<p class="goal">ఒక చిన్న Rattle ప్రాజెక్ట్ ఫైళ్ళను సిద్ధం చేయడం.</p>
+
+<p>Rust లో లాగే, Rattle కోడ్ <strong>క్రేట్‌లు</strong> గా వస్తుంది. క్రేట్ అంటే దాని స్వంత కోడ్, స్పెక్‌లు మరియు నిరూపణలు ఉన్న ఒక ఫోల్డర్, ఒక ప్రాజెక్ట్‌లో అవి చాలా ఉండవచ్చు. <code>hello</code> అనే ఒకే క్రేట్ ఉన్న ప్రాజెక్ట్ ఇక్కడ ఉంది:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p>నీకు అవసరమయ్యే వరకు <code>specs</code> మరియు <code>proofs</code> వేచి ఉండవచ్చు. మూడు చిన్న ఫైళ్ళతో మొదలుపెట్టు.</p>
+
+<p><strong><code>MODULE.bazel</code></strong> నీ Rattle కాపీ ఎక్కడ ఉందో Bazel కు చెబుతుంది. నీ కంప్యూటర్‌కు సరిపోయేలా పాత్ మార్చుకో.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> క్రేట్‌ను వివరిస్తుంది:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>ఒక ప్రోగ్రామ్ కోసం <code>rattle_binary</code> ను, ఇతర క్రేట్‌లు వాడే కోడ్ కోసం <code>rattle_library</code> ను వాడు. నువ్వు ఇక్కడ ఇచ్చే పేరే క్రేట్ పేరు, నిరూపణలలో నీకు ఇది మళ్ళీ కనిపిస్తుంది.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> అనేది ప్రోగ్రామ్. ఇది రిపోజిటరీ పరీక్షల నుండి తీసుకున్నది:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>చివరగా, <code>rattle</code> ఫోల్డర్ నుండి <code>.bazelversion</code> ఫైల్‌ను <code>my-project</code> లోకి కాపీ చేయి. ఆపై దాన్ని నడుపు:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>రిపోజిటరీలోని <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> ఫోల్డర్ సరిగ్గా ఇదే రకమైన చిన్న ప్రాజెక్ట్. నీది బిల్డ్ కాకపోతే, రెండింటినీ పోల్చి చూడు.</p>
+
+<quiz>
+<question>నీ నిరూపణలను చదవకుండానే నీ క్రేట్ ఏం వాగ్దానం చేస్తుందో తెలుసుకోవాలని ఒక సహోద్యోగి అనుకుంటున్నాడు. అతను ఏం చదవాలి?</question>
+<right><code>src/</code> లోని ఒప్పందాలు, <code>specs/</code> లోని నిర్వచనాలు, మరియు Bazel ఫైల్</right>
+<wrong><code>proofs/</code> లో ఉన్నదంతా, అత్యంత పొడవైన ఫైల్ నుండి మొదలుపెట్టి, ఆపై ఇన్వేరియంట్‌లు</wrong>
+<wrong>మిగతాదంతా బిల్డ్ తనిఖీ చేస్తుంది కాబట్టి, <code>src/</code> లోని ఫంక్షన్ల పేర్లు మాత్రమే</wrong>
+<why>నిరూపణలను AnTT తనిఖీ చేస్తుంది, కాబట్టి మనుషులు వాటిని చదవాల్సిన అవసరం లేదు. కానీ ఆ వాగ్దానం సరైనదా కాదా అని మాత్రం మనిషే నిర్ణయించగలడు.</why>
+</quiz>

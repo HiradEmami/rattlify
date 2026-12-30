@@ -1,0 +1,64 @@
+<p class="goal">tambua mkataba unaosema kidogo kuliko unavyoonekana kusema.</p>
+
+<p>Hizi zote ni za kweli. Rattle inakubali kila moja <strong>bila onyo lolote</strong>.</p>
+
+<h2>1. Jina linalolingana na kila kitu</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Hii ilikusudiwa kuwa "matokeo ni <code>Some</code> ya thamani isiyobadilika <code>LIMIT</code>". Lakini <code>LIMIT</code> katika muundo (pattern) ni kibadilishaji kipya, kwa hivyo <code>Some</code> yoyote itafaa. Andika <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Kutoa kunakosimama kwenye sifuri</h2>
+
+<p><code>result ≡ a - b</code> inaahidi <code>0</code> wakati <code>b</code> ni kubwa zaidi. Angalia <a href="#values-in-clauses">Thamani za Rattle ndani ya mkataba</a>.</p>
+
+<h2>3. Kugawanya kwa sifuri</h2>
+
+<p>Katika mkataba, <code>n / 0</code> ni <code>0</code>. Kwa hivyo kauli kuhusu wastani wa orodha tupu inaweza kuwa "kweli" kwa njia ambayo hukukusudia.</p>
+
+<h2>4. Dashi mbili</h2>
+
+<p><code>--</code> huanzisha maoni (comment) katika AnTT. Kila kitu baada yake kwenye mstari huo kinapotea.</p>
+
+<h2>5. Thamani ambazo mkataba hauwezi kuchungulia ndani yake</h2>
+
+<p>Rust ina aina chache ambazo maudhui yake yanaweza kubadilika hata wakati unashikilia <code>&amp;</code> ya kawaida pekee. <code>Cell</code> na <code>RefCell</code> ni mbili kati yake. <code>Mutex</code>, ambayo ni kufuli linalozunguka thamani, ni nyingine. Mkataba hauwezi kutazama ndani ya yoyote kati ya hizi. Mbili zake huonekana sawa, chochote kilichomo ndani. Kwa hivyo <code>result ≡ a</code> haithibitishi chochote kuhusu maudhui yao. (<code>Box&lt;T&gt;</code> iko sawa. Mkataba huona <code>T</code> iliyo ndani yake.)</p>
+
+<h2>6. Sharti lisilowezekana</h2>
+
+<p>Ikiwa hakuna anayeweza kutimiza <code>requires</code>, kila kitu ni kweli ndani ya kitendakazi.</p>
+
+<h2>Jinsi ya kujilinda</h2>
+
+<ul>
+<li>Kwa kila kifungu, sema kwa sauti kile msimbo mvivu zaidi unachoweza kufanya. (<a href="#weak-contracts">Unalijua hili.</a>)</li>
+<li>Vunja mwili makusudi, na uone ujenzi ukishindwa.</li>
+<li>Mruhusu mtu mwingine asome folda yako ya <code>specs</code>. Ni fupi, na hilo ndilo lengo.</li>
+</ul>
+
+<exercise>
+<h2>Zoezi: Tambua tatizo</h2>
+
+<p>Kuna kosa gani na mkataba huu wa kitendakazi kinachogawanya pesa kati ya watu?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Kwa <code>people = 0</code>, mkataba unasema kwamba matokeo ni <code>0</code>, kwa kuwa kugawanya kwa sifuri kunatoa 0 katika AnTT. Mtu anayekiita bila mtu yeyote wa kugawana naye anapata 0, kana kwamba kila kitu kiko sawa, na pesa hazijulikani zilikokwenda.</p>
+
+<p>Pia, baki inapotea bila neno lolote: 10 ikigawanywa kwa watu 3 inatoa 3 kwa kila mmoja, na 1 inabaki. Mkataba bora una <code>requires { 0 &lt; people }</code> na unarudisha baki pia.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Rattle inakuonya kuhusu kipi kati ya hivi?</question>
+<wrong>Jina la thamani isiyobadilika katika muundo (pattern)</wrong>
+<wrong>Mkataba ulio dhaifu mno</wrong>
+<right>Hakuna kati ya hivi, kwa sababu inabaki kimya</right>
+<why>Rattle inakubali jina la thamani isiyobadilika katika muundo, na pia mkataba ulio dhaifu mno, bila onyo. Ndiyo maana orodha ya ukaguzi ni muhimu.</why>
+</quiz>

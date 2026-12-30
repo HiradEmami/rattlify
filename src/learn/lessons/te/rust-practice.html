@@ -1,0 +1,61 @@
+<p class="goal">ప్యానిక్ కాగల ఫంక్షన్‌ను <code>None</code> తిరిగి ఇచ్చే ఫంక్షన్‌గా మార్చడం.</p>
+
+<p>ఏదైనా రాసే సమయం వచ్చింది. నువ్వు దీన్ని <a href="https://play.rust-lang.org">Rust Playground</a> లో చేయవచ్చు.</p>
+
+<exercise>
+<h2>అభ్యాసం: ఎప్పటికీ ప్యానిక్ కాని మొత్తం</h2>
+
+<p>ఈ ఫంక్షన్ సెంట్లలో ఉన్న మొత్తాలను కూడుతుంది. పెద్ద మొత్తాలతో ఇది Rust శైలిలో ప్యానిక్ అవుతుంది, ఎందుకంటే మొత్తం <code>u32</code> లో పట్టదు.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>ఇది <code>Option&lt;u32&gt;</code> తిరిగి ఇచ్చేలా మార్చు: మొత్తం పడితే అది, పట్టకపోతే <code>None</code>.</p>
+
+<hint>
+<p>Rust లో పూర్ణాంకాలకు <code>checked_add</code> అనే మెథడ్ ఉంటుంది. మొత్తం పడితే <code>a.checked_add(b)</code> అనేది <code>Some(a + b)</code> ఇస్తుంది, లేకపోతే <code>None</code> ఇస్తుంది. ఇంకా <code>?</code> అనేది <code>Option</code> పైనా పనిచేస్తుంది.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>హెడర్ ఇప్పుడు నిజాన్ని చెబుతోంది: మొత్తం లేకపోవచ్చు. కానీ ఆ సంఖ్య <em>ఏమిటో</em> అది ఇంకా చెప్పడం లేదు. ఎప్పుడూ <code>None</code> నే తిరిగి ఇచ్చే వెర్షన్‌కు కూడా ఇదే హెడర్ ఉంటుంది. ఫలితం అర్థం ఏమిటో చెప్పడం ఒప్పందం పని.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> అనే హెడర్ ఏం వాగ్దానం చేస్తుంది?</question>
+<wrong>ఫలితం ఆ మొత్తాల కూడిక అని</wrong>
+<wrong>మొత్తం మరీ పెద్దదైనప్పుడు మాత్రమే అది <code>None</code> తిరిగి ఇస్తుందని</wrong>
+<right>లోపలికి వెళ్ళే మరియు బయటకు వచ్చే విలువల రకాలను మాత్రమే</right>
+<why>టైప్ నీకు ఏ <em>రకం</em> విలువ వస్తుందో చెబుతుంది. ఒప్పందం <em>ఏ</em> విలువ వస్తుందో చెబుతుంది.</why>
+</quiz>

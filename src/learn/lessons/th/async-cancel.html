@@ -1,0 +1,44 @@
+<p class="goal">อ่านข้อสัญญา <code>canceled</code> ได้</p>
+
+<p>ฟังก์ชัน <code>async</code> สามารถหยุดพักระหว่างรอเพื่อให้งานอื่นทำงานต่อได้ สิ่งนี้นำมาซึ่งคำถามที่หลายภาษามักมองข้าม: <strong>ถ้าโปรแกรมทิ้งงานนั้นไปก่อนที่มันจะเสร็จล่ะ?</strong> งานนั้นจะถูก<em>ทิ้ง</em> (dropped) และเราเรียกว่ามันถูก<strong>ยกเลิก</strong></p>
+
+<p>Rattle มีข้อสัญญาสำหรับเรื่องนี้โดยเฉพาะ:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>ถ้ามันทำงานเสร็จ คุณจะได้ตั๋วหนึ่งใบ และตัวนับจะเพิ่มขึ้นอีกหนึ่ง</li>
+<li>ถ้ามันถูกยกเลิก ตัวนับจะยังคงเท่าเดิม</li>
+</ul>
+
+<p>ดังนั้นจึงไม่มีกรณีที่สามที่ตัวนับเพิ่มขึ้นแล้วแต่ไม่มีใครได้ตั๋ว ลองดูเนื้อหาฟังก์ชันเพื่อดูเหตุผล จุดหยุดพักเพียงจุดเดียวคือ <code>.await</code> ซึ่งอยู่ก่อนการเปลี่ยนแปลงค่า</p>
+
+<exercise>
+<h2>แบบฝึกหัด: ลองทำให้พัง</h2>
+
+<p>สมมติว่ามีคนย้ายบรรทัด <code>*next += 1;</code> ไปไว้เหนือ <code>.await</code> ข้อสัญญาไหนจะพิสูจน์ไม่ผ่านอีกต่อไป?</p>
+
+<solution>
+<p><code>canceled</code> เพราะถ้างานถูกยกเลิกระหว่างที่หยุดพัก ตัวนับได้เพิ่มขึ้นไปแล้วโดยที่ไม่มีใครได้ตั๋ว ในระบบจริง บั๊กแบบนี้ทำให้ที่นั่ง สินค้าคงคลัง หรือเงินหายไป และการทดสอบแทบไม่มีทางหาเจอเลย</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>ข้อสัญญา <code>canceled</code> มีผลเมื่อไร?</question>
+<wrong>เมื่อฟังก์ชันแพนิกก่อนทำงานเสร็จ</wrong>
+<wrong>เมื่อฟังก์ชันคืนค่าข้อผิดพลาด</wrong>
+<right>เมื่องานถูกทิ้งก่อนที่จะทำงานเสร็จ</right>
+<why>มันบอกสิ่งที่เป็นจริงหากงานถูกโยนทิ้งไปก่อนเสร็จสมบูรณ์ แม้แต่งานนั้นจะยังไม่เคยเริ่มทำเลยก็ตาม</why>
+</quiz>

@@ -1,0 +1,84 @@
+<p class="goal">ทำเครตให้เสร็จสมบูรณ์และทดสอบให้แน่ใจว่าบทพิสูจน์ของมันมีความหมายจริง</p>
+
+<p>นี่คือไฟล์บทพิสูจน์ทั้งไฟล์:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>ทำไมต้องใช้บทตั้งสองตัวนี้?</h2>
+
+<p>ลองนึกถึงหนึ่งรอบของ <code>small</code> ก่อนเริ่มรอบ <code>kept</code> ต่ออยู่กับคำตอบของ <code>x ∷ rest</code> หลังจากจบรอบ <code>x</code> ย้ายจากฝั่งขวาไปอยู่ท้ายฝั่งซ้าย เพื่อให้เห็นว่าไม่มีอะไรเปลี่ยนไป กลยุทธ์พิสูจน์ต้องรู้ว่าคุณย้ายวงเล็บได้: <code>(a ++ b) ++ c</code> เท่ากับ <code>a ++ (b ++ c)</code> นั่นคือ <code>append_assoc</code> และเมื่อจบลง ฝั่งขวาจะเป็นลิสต์ว่าง ซึ่ง <code>append-nil</code> บอกว่าการต่อกับลิสต์ว่างไม่เปลี่ยนอะไรเลย</p>
+
+<h2>เป้าหมายเดียวที่เหลืออยู่</h2>
+
+<p>กลยุทธ์พิสูจน์จัดการให้ทั้งหมดยกเว้นเป้าหมายเดียว คือข้อสัญญา <code>miss</code> ของ <code>find</code> ชื่อของมันคือ <code>find-returns-clause-miss</code> ซึ่งบอกที่มาไว้อย่างชัดเจน: เกี่ยวกับฟังก์ชัน <code>find</code> ณ จุดที่คืนค่า สำหรับข้อสัญญาชื่อ <code>miss</code> ใน<a href="#goals-and-answers">ส่วนที่ 6</a> คุณกรอก <code>record</code> ที่มีเป้าหมายทั้งหมดของฟังก์ชัน แต่คุณยังตอบเป้าหมายเดียวเดี่ยวๆ โดยอ้างชื่อของมันแบบตรงนี้ได้ด้วย คำตอบคือฟังก์ชันหนึ่งที่มีอินพุตเรียงตามข้อสัญญาจากซ้ายไปขวา:</p>
+
+<ul>
+<li><code>known</code> คือสิ่งที่รู้อยู่แล้ว ณ จุดนั้น</li>
+<li><code>_</code> คือข้อเท็จจริงที่ว่าผลลัพธ์เป็น <code>None</code> คำตอบนี้ไม่ต้องใช้มัน</li>
+<li><code>i</code> คือตำแหน่ง</li>
+<li><code>found</code> คือข้ออ้างว่าคีย์<em>อยู่</em>ที่ตำแหน่ง <code>i</code> เพื่อพิสูจน์ <code>≢</code> คุณสมมติให้เป็น <code>≡</code> แล้วแสดงให้เห็นว่าเป็นไปไม่ได้</li>
+</ul>
+
+<p>ดังนั้นคำตอบนี้จึงบอกว่า: “สมมติว่าคีย์อยู่ที่ตำแหน่ง <code>i</code> หยิบเงื่อนไขคงตัวสำหรับ <code>i</code> มา รวมเข้ากับข้อเท็จจริงของไลบรารีเรื่องสมาชิกในลิสต์ แล้วคุณจะได้ข้อขัดแย้ง”</p>
+
+<h2>ทีนี้ลองทำให้พัง</h2>
+
+<p>บทพิสูจน์จะมีค่าก็ต่อเมื่อมันไม่ผ่านเมื่อโค้ดผิด ลองแก้ทีละอย่าง แล้วรัน <code>.dev</code> หลังการแก้แต่ละครั้ง สำหรับข้อสุดท้าย ข้อความบทพิสูจน์เก่าที่คุณทิ้งค้างไว้จะเกิดข้อผิดพลาดเรื่องชื่อที่หายไป</p>
+
+<table>
+<tr><th>การแก้ไข</th><th>สิ่งที่ควรเกิดขึ้น</th></tr>
+<tr><td>เปลี่ยน <code>x &lt; limit</code> เป็น <code>x &lt;= limit</code></td><td><code>small</code> จะมีเป้าหมายที่ยังเปิดอยู่ เพราะโค้ดใหม่เก็บตัวเลขที่เท่ากับขีดจำกัดไว้ด้วย</td></tr>
+<tr><td>เปลี่ยน <code>i += 1</code> เป็น <code>i += 2</code></td><td><code>find</code> จะมีเป้าหมายที่ยังเปิดอยู่ เพราะครึ่งหนึ่งของตำแหน่งไม่เคยถูกตรวจเลย</td></tr>
+<tr><td>ลบข้อสัญญา <code>miss</code> ออก แล้วคืน <code>None</code> ทันทีโดยไม่มีลูป จากนั้นลบทุกอย่างในบทพิสูจน์ที่พูดถึง <code>find</code> ออกด้วย ได้แก่ เงื่อนไขคงตัว คำตอบสำหรับ <code>miss</code> และชื่อสองตัวที่อิมพอร์ตมาคือ <code>find-given</code> กับ <code>find-returns-clause-miss-goal</code> แต่เก็บ <code>small-given</code> ไว้เพราะ <code>small</code> ยังต้องใช้</td><td>มันจะ<strong>ผ่าน</strong> ทีนี้คุณคงเห็นแล้วว่าข้อสัญญานั้นมีไว้เพื่ออะไร</td></tr>
+</table>
+
+<exercise>
+<h2>แบบฝึกหัด: ต่อยอดเครตนี้</h2>
+
+<p>เพิ่มฟังก์ชันที่สามชื่อ <code>count_small</code> ซึ่งคืนค่าว่ามีตัวเลขที่น้อยกว่าขีดจำกัด<em>กี่ตัว</em> เขียนสัญญาของมันโดยไม่ต้องสร้างสเปกใหม่ แล้วคิดหาเงื่อนไขคงตัวของมัน</p>
+
+<hint>
+<p>คุณมี <code>below</code> อยู่แล้ว ความยาวของผลลัพธ์จากมันคืออะไร?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>เงื่อนไขคงตัวของมันมีสองส่วนเหมือนกับ <code>count_above</code> ใน<a href="#count-loop">ส่วนที่ 8</a> คือจำนวนที่นับได้จนถึงตอนนี้บวกกับความยาวของ <code>below</code> สำหรับส่วนที่เหลือต้องเท่ากับคำตอบสุดท้าย และ <code>count</code> บวกกับจำนวนสมาชิกที่เหลือต้องไม่เกินความยาวของลิสต์</p>
+
+<p>คุณอาจไม่ต้องใช้บทตั้งใหม่เลย กลยุทธ์พิสูจน์เริ่มต้นรู้อยู่แล้วว่าความยาวของลิสต์สองอันที่ต่อกันเท่ากับผลบวกของความยาวทั้งสอง แต่ถ้ายังมีเป้าหมายที่ยังเปิดอยู่ ให้ลองอ่านมันแล้วถามว่าข้อเท็จจริงไหนที่ขาดหายไป</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>คุณเปลี่ยน <code>i += 1</code> เป็น <code>i += 2</code> แล้วเป้าหมายเกี่ยวกับเงื่อนไขคงตัวยังเปิดอยู่ ทำไม?</question>
+<wrong>ลูปไม่จบอีกต่อไป ตัววัดจึงผิด</wrong>
+<wrong><code>i</code> ใหญ่เกินขนาดของ <code>usize</code> เมื่อจบลิสต์ยาวๆ</wrong>
+<right>มีตำแหน่งหนึ่งถูกข้ามไป จึงไม่มีใครรู้ว่าคีย์ไม่ได้อยู่ที่นั่น</right>
+<why>เงื่อนไขคงตัวบอกว่า “ไม่มีตำแหน่งใดก่อน <code>i</code> ที่มีคีย์อยู่” หลังจากกระโดดทีละ 2 ช่วงนั้นจะรวมถึงตำแหน่งที่ไม่เคยถูกตรวจเลย</why>
+</quiz>

@@ -1,0 +1,91 @@
+<p class="goal">thibitisha ukweli kuhusu orodha zote kwa kitendakazi kinachojiita chenyewe.</p>
+
+<p>Wakati mwingine lengo huhitaji ukweli kuhusu ubainishaji wako mwenyewe ambao hakuna mbinu inayoujua. Basi unathibitisha ukweli huo mara moja, kama <strong>lema</strong>, na kuipa mbinu.</p>
+
+<p>Chukua <code>below</code>, ambayo hubakiza nambari zilizo chini ya kikomo. Hili linapaswa kuwa kweli: kuchuja orodha mbili zilizounganishwa ni sawa na kuchuja kila moja na kuunganisha matokeo.</p>
+
+<p>Kwa nini ni kweli kwa orodha za urefu <em>wowote</em>? Hoja hiyo huitwa <strong>indaksheni</strong>:</p>
+
+<ol>
+<li>Ni kweli ikiwa orodha ya kwanza ni tupu.</li>
+<li>Ikiwa ni kweli kwa orodha fulani, ni kweli pia ikiongezewa kipengee kimoja zaidi mbele.</li>
+</ol>
+
+<p>Kwa hivyo ni kweli kwa urefu 0, kisha 1, kisha 2, na kuendelea milele. Katika AnTT, uthibitisho kwa indaksheni ni kitendakazi kinachojiita chenyewe:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>Mstari wa kwanza ni kauli, "kwa kila kikomo na orodha zote <code>xs</code> na <code>ys</code>, …".</li>
+<li>Mstari wa pili ni hali ya orodha tupu. Pande zote mbili hukokotoa kitu kilekile, kwa hivyo <code>refl</code> inatosha.</li>
+<li>Mstari wa tatu ni hatua ya indaksheni. <code>below-append limit xs ys</code> ni lema ileile kwa orodha fupi zaidi <code>xs</code>. <code>grind</code> inapata ukweli huo, na kufanya yaliyobaki.</li>
+</ul>
+
+<p><strong>Muundo karibu kila wakati ni uleule:</strong> mstari mmoja kwa kila hali ya ubainishaji wako, na katika hatua, wito wa lema yenyewe kwenye <code>rest</code>.</p>
+
+<h2>Itumie</h2>
+
+<p>Weka lema hiyo katika <code>proofs/Lib.antt</code>, juu ya mstari wenye mbinu chaguo-msingi, na uiongeze kwenye seti:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Zoezi: Thibitisha lema yako mwenyewe</h2>
+
+<p>Katika sehemu ya 5 uliandika <code>sum</code>. Eleza na uthibitishe hili: jumla ya orodha mbili zilizounganishwa ni jumla ya ya kwanza ukijumlisha na jumla ya ya pili.</p>
+
+<hint>
+<p>Nakili umbo la <code>below-append</code>. Hakuna kikomo, na <code>++</code> upande wa kulia inakuwa <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>Mwongozo wa AnTT una lema hii hasa, kwa toleo lake lenyewe la <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>Mstari wa <code>unfolding sum</code> hufungua ufafanuzi. Unauhitaji hapo kwa sababu hiyo <code>sum</code> si <code>abbrev</code>. Unafanya kazi kwa sababu <code>sum</code> iko kwenye faili ileile. Kutoka faili nyingine, <code>unfolding</code> haiwezi kufungua ufafanuzi wa kawaida wa <code>pub</code>, kwa hivyo andika <code>abbrev pub</code> katika ubainishaji wako.</p>
+
+<p>Je, uliandika <code>refl</code> kwa hali ya kwanza, kama katika <code>below-append</code>? Hiyo haitoshi hapa. Upande mmoja ni <code>sum ys</code> na mwingine ni <code>0 + sum ys</code>, na AnTT haioni yenyewe kwamba hizi mbili ni sawa. Kwa hivyo uthibitisho unatumia ukweli mdogo wa maktaba, <code>zero-add</code>, unaosema kwamba <code>0 + n</code> ni <code>n</code>. <code>sym</code> hugeuza mlinganyo upande wa pili.</p>
+
+<p>Yako inaweza kuonekana tofauti, kwa mfano ukitumia <code>grind</code> katika hali zote mbili. Ikiwa AnTT inaikubali, ni sahihi.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Ijaribu bila kikusanyaji cha Rattle</p>
+<p>Unahitaji AnTT pekee kwa hili. Tengeneza folda yenye faili <code>antt-project.json</code> kama hii, ambapo <code>ANTT</code> ni njia ya kuelekea folda ya <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Weka msimbo wako katika <code>src/Lib.antt</code>. Anza faili kwa mistari hii, inayoingiza kile ambacho <code>sum</code> na <code>sum-append</code> zinatumia:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Ikiwa bado huna AnTT peke yake, endesha <code>cargo build --release -p antt</code> ndani ya folda ya <code>antt</code>. Hiyo huweka programu <code>antt</code> kwenye folda <code>ANTT/target/release</code>. (Ujenzi mkubwa wa Rattle huiweka mahali pengine.) Amri ni <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Katika hatua ya uthibitisho wa indaksheni, wito wa lema yenyewe unakupa nini?</question>
+<wrong>Ukweli wa orodha ileile, ambao ungekuwa udanganyifu</wrong>
+<right>Ukweli wa orodha fupi zaidi</right>
+<wrong>Orodha tupu</wrong>
+<why>Wito lazima uwe kwenye kitu kidogo zaidi, hapa <code>xs</code> badala ya <code>x ∷ xs</code>. AnTT hukataa uthibitisho unaojiita kwenye kitu ambacho si kidogo zaidi.</why>
+</quiz>

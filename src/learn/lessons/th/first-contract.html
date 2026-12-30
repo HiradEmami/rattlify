@@ -1,0 +1,69 @@
+<p class="goal">อ่านฟังก์ชัน Rattle ขนาดเล็กพร้อมสัญญาออกมาเป็นคำพูดได้</p>
+
+<p>นี่คือฟังก์ชัน Rattle ที่สมบูรณ์จากคลังซอร์สโค้ดทางการ มันคืนค่าตัวเลขที่มากกว่าจากสองจำนวน</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>ค่อยๆ ดูทีละบรรทัด</p>
+
+<table>
+<tr><th>บรรทัด</th><th>อ่านได้ว่า</th></tr>
+<tr><td><code>#[total]</code></td><td>ฟังก์ชันนี้ทำงานจบเสมอและไม่มีวันแครชด้วยการแพนิก</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>ฟังก์ชันสาธารณะชื่อ <code>max</code> รับจำนวนเต็มตั้งแต่ 0 ถึง 255 สองจำนวน แล้วคืนค่าหนึ่งจำนวน</td></tr>
+<tr><td><code>ensures { … }</code></td><td>เมื่อฟังก์ชันคืนค่า สิ่งต่อไปนี้จะต้องเป็นจริง</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>ผลลัพธ์มีค่าเท่ากับจำนวนที่มากกว่าของ <code>x</code> และ <code>y</code></td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>โค้ดที่ทำงานจริง</td></tr>
+</table>
+
+<p>ส่วนสีเขียวคือข้อความของสัญญา <strong>ตลอดทั้งคอร์สนี้ โค้ดสีเขียวคือส่วนคณิตศาสตร์ที่ไม่เคยถูกรันจริง</strong></p>
+
+<p>มีสัญลักษณ์ใหม่สามอย่างตรงนี้ <code>≡</code> แปลว่า “เท่ากับ” <code>result</code> คือค่าที่ฟังก์ชันคืนออกมา ส่วน <code>specs.larger x y</code> คือการเรียกฟังก์ชันชื่อ <code>larger</code> ด้วยอาร์กิวเมนต์ <code>x</code> และ <code>y</code> เพราะ AnTT เขียน <code>f x y</code> ในขณะที่ภาษาส่วนใหญ่เขียน <code>f(x, y)</code></p>
+
+<h2>ใครเป็นคนบอกว่า “larger” แปลว่าอะไร?</h2>
+
+<p>คุณเองนี่แหละ <code>larger</code> อยู่ในโฟลเดอร์ <code>specs</code> ของโปรเจกต์:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> คือเซตของจำนวนนับ: 0, 1, 2 ไปเรื่อยๆ โดยไม่มีขอบเขตบน บรรทัดแรกบอกว่า <code>larger</code> รับจำนวนนับสองจำนวนแล้วคืนกลับมาหนึ่งจำนวน บรรทัดที่สองบอกว่า ถ้า <code>x</code> น้อยกว่า <code>y</code> คำตอบคือ <code>y</code> มิฉะนั้นคือ <code>x</code></p>
+
+<p>คุณอาจรู้สึกว่าโค้ดกับสเปกพูดแทบจะเหมือนกันเป๊ะ สำหรับฟังก์ชันเล็กๆ แบบนี้ก็ใช่ แต่ช่องว่างจะกว้างขึ้นเมื่อเป็นโปรแกรมจริง ซึ่งสเปกยังคงยาวแค่ไม่กี่บรรทัด ส่วนโค้ดจะยาวและซับซ้อนขึ้นเพื่อให้ทำงานเร็ว</p>
+
+<exercise>
+<h2>แบบฝึกหัด: อธิบายด้วยคำพูดของคุณเอง</h2>
+
+<p>ลองอ่านสัญญานี้ออกมาเป็นประโยคภาษาไทยหนึ่งประโยค นี่คือเมธอดสำหรับเพิ่มค่าเข้าไปในลิสต์</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> ใช้ต่อลิสต์สองอันเข้าด้วยกัน และ <code>[ value ]</code> คือลิสต์ที่มีสมาชิกหนึ่งตัว <code>old</code> คือสภาพก่อนเรียกใช้ ส่วน <code>new</code> คือสภาพหลังเรียกใช้</p>
+</hint>
+
+<solution>
+<p>“หลังจากเรียก <code>push</code> ลิสต์ที่ได้คือลิสต์เดิมที่มี <code>value</code> ต่อท้ายเพิ่มเข้ามา”</p>
+
+<p>สังเกตดูว่าบรรทัดเดียวนี้ตัดปัญหาออกไปได้เยอะแค่ไหน เมธอดนี้ไม่สามารถสลับลำดับในลิสต์ ทำสมาชิกหาย หรือเพิ่มค่าซ้ำสองครั้งได้เลย</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>ensures { result ≡ specs.larger x y }</code> ทำอะไรระหว่างที่โปรแกรมกำลังรัน?</question>
+<right>ไม่ทำอะไรเลย มันถูกตรวจไปตั้งแต่ตอนบิลด์แล้ว</right>
+<wrong>มันตรวจผลลัพธ์และหยุดโปรแกรมถ้าคำตอบผิด</wrong>
+<wrong>มันพิมพ์คำเตือนออกมาถ้าคำตอบผิด</wrong>
+<why>สัญญาไม่มีต้นทุนตอนรันเลย ทุกอย่างถูกพิสูจน์ไว้ครั้งเดียวตอนที่คุณบิลด์</why>
+</quiz>

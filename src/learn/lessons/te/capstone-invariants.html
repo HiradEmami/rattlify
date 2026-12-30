@@ -1,0 +1,72 @@
+<p class="goal">రెండు లూప్‌లకూ ఇన్వేరియంట్‌ను కనుగొను.</p>
+
+<p>రెండు లూప్‌లను చూసి ముందు నీ స్వంతంగా ప్రయత్నించు.</p>
+
+<exercise>
+<h2>అభ్యాసం: సాధారణ మాటల్లో వాటిని కనుగొను</h2>
+
+<ol>
+<li><code>small</code> లో, లూప్ నడుస్తున్నప్పుడు <code>kept</code> గురించి నువ్వు ఏం చెప్పగలవు?</li>
+<li><code>find</code> లో, <code>i</code> కంటే ముందున్న స్థానాల గురించి నీకు ఏం తెలుసు?</li>
+<li><code>find</code> లో ఏం తగ్గుతుంది?</li>
+</ol>
+
+<hint>
+<p>మొదటిదాని కోసం, నాణేల జాడీని గుర్తు చేసుకో: ఇప్పటివరకు నీ దగ్గర ఉన్నది, దానికి ఇంకా రావాల్సినది కలిపి.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, దాని తర్వాత మిగిలిన వాటిలో పరిమితి కంటే తక్కువ ఉన్న సంఖ్యలు, పూర్తి సమాధానం అవుతుంది.</li>
+<li>వాటిలో దేనిలోనూ వెతుకుతున్న విలువ లేదు.</li>
+<li>మిగిలిన స్థానాల సంఖ్య: పొడవు మైనస్ <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>ఇప్పుడు AnTT లో. ప్రతి లైన్‌నూ నీ స్వంత మాటలతో పోల్చు:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> అనేది పొడవైన ఇంపోర్ట్‌ల బ్లాక్‌ను సూచిస్తుంది.)</p>
+
+<h2>మొదటిదాన్ని చేతితో తనిఖీ చేయి</h2>
+
+<p>పరిమితి 5 తో 7, 2, 9, 4 అనే జాబితాను తీసుకో. పూర్తి సమాధానం <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>క్షణం</th><th><code>kept</code></th><th>మిగిలిన వాటిలో 5 కంటే తక్కువ</th><th>కలిపినది</th></tr>
+<tr><td>ప్రారంభం</td><td>ఖాళీ</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>7 తర్వాత</td><td>ఖాళీ</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>2 తర్వాత</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>9 తర్వాత</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>4 తర్వాత</td><td>2, 4</td><td>ఖాళీ</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>చివరి నిలువు వరుస ఎప్పుడూ మారదు, కాబట్టి ప్రతి వంతులోనూ ఇన్వేరియంట్ నిలుస్తుంది. మరియు చివరికి, <code>kept</code> సమాధానం అవుతుంది.</p>
+
+<quiz>
+<question><code>small</code> కు కొలమానం ఎందుకు లేదు?</question>
+<right>ఇది ఒక జాబితా మీద నడిచే <code>for</code> లూప్, మరియు అది దానంతట అదే ముగుస్తుంది.</right>
+<wrong>ఇది <code>#[total]</code> కాదు, కాబట్టి అది ముగుస్తుందో లేదో ఎవరూ అడగరు.</wrong>
+<wrong>ఇది ఒక <code>Vec</code> తిరిగి ఇస్తుంది, మరియు <code>Vec</code> తిరిగి ఇచ్చే ఫంక్షన్ ఎప్పుడూ ముగుస్తుంది.</wrong>
+<why>ఒక <code>for</code> కు సాధారణంగా కొలమానం అవసరం లేదు. ఒక టోటల్ ఫంక్షన్‌లోని <code>while</code> కు ఎప్పుడూ కావాలి.</why>
+</quiz>

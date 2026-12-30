@@ -1,0 +1,54 @@
+<p class="goal">Rattle టైప్‌లను వాటి AnTT సమానార్థకాలుగా మార్చడం.</p>
+
+<p>ఒప్పందం బైట్లను మరియు పాయింటర్లను చూడదు. వాటి వెనుక ఉన్న గణిత విలువను మాత్రమే చూస్తుంది.</p>
+
+<table>
+<tr><th>కోడ్‌లో</th><th>ఒప్పందంలో</th><th>జాగ్రత్త</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>ఒక సహజ సంఖ్య, <code>ℕ</code></td><td><code>-</code> అనేది 0 వద్ద ఆగిపోతుంది, కాబట్టి <code>3 - 5</code> విలువ <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>ఒక పూర్ణాంకం, <code>ℤ</code></td><td>దీనికి స్వంత గుర్తులు ఉన్నాయి: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>స్వయంగా ఒక వాక్యం కాదు. <code>result ≡ true</code> అని రాయి.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>ఒక జాబితా</td><td><code>xs.len()</code> ను <code>length xs</code> అని రాస్తారు. <code>xs</code> అనేది <code>&amp;</code> అయితే <code>length xs.now</code> అని రాయి. అది <code>&amp;mut</code> అయితే <code>length xs.old</code> లేదా <code>length xs.new</code> అని రాయి.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>కేవలం <code>T</code></td><td>బాక్స్ కనిపించదు</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>దాని బైట్ల జాబితా</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td><code>.0</code> మరియు <code>.1</code> ఉన్న ఒక జత</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>ఇక్కడ కొన్ని సాధనాలే సహాయపడతాయి. <a href="#floats-simd">దశాంశాలు</a> చూడు.</td></tr>
+</table>
+
+<h2>తీసివేత సున్నా వద్ద ఆగిపోతుంది</h2>
+
+<p>ఇది ప్రతి ఒక్కరినీ చిక్కుల్లో పడేస్తుంది. సహజ సంఖ్యలు రుణాత్మకం కాలేవు, కాబట్టి AnTT <code>3 - 5</code> ను <code>0</code> గా నిర్వచిస్తుంది. సున్నాతో భాగించినా <code>0</code> వస్తుంది. ఈ ఒప్పందాన్ని చూడు:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>ఇది బాగానే అనిపిస్తుంది. కానీ <code>amount</code> అనేది <code>balance</code> కంటే పెద్దదైతే, ఇది <code>0</code> అని వాగ్దానం చేస్తుంది, వినియోగదారుడికి ఉచితంగా డబ్బు దొరుకుతుంది. నీకు కావాల్సింది అది కాకపోతే, <code>requires { amount ≤ balance }</code> తో లేదా ఎర్రర్ కాగల ఫలితంతో స్పష్టంగా చెప్పు.</p>
+
+<h2><code>bool</code> అనేది వాక్యం కాదు</h2>
+
+<p>ఒప్పందంలో <code>a &lt; 3</code> అనేది <strong>వాక్యం</strong> — నిరూపించగలిగే విషయం. కోడ్‌లో <code>true</code> అనేది <strong>విలువ</strong>. వాటిని కలపడానికి, <code>Bool</code> ఇచ్చే పోలికను వాడు:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> అనేది <code>Bool</code> ఇచ్చే ఫంక్షన్‌గా “కంటే తక్కువ”. దీని బంధువులు “గరిష్ఠంగా” కోసం <code>leb</code>, “సమానం” కోసం <code>eqb</code>.</p>
+
+<quiz>
+<question>ఒక ఒప్పందం <code>result ≡ a - b</code> అని చెబుతుంది, ఫంక్షన్ <code>a = 2</code> మరియు <code>b = 7</code> తో పిలవబడింది. అది ఏ ఫలితాన్ని వాగ్దానం చేస్తుంది?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>ఏమీ లేదు. తీసివేత ఒక ఎర్రర్.</wrong>
+<why>రుణ గుర్తు లేని సంఖ్యల కోసం, ఒప్పందం సహజ సంఖ్యలను వాడుతుంది, అక్కడ తీసివేత 0 వద్ద ఆగిపోతుంది.</why>
+
+<question>“<code>items: &amp;[u32]</code> సూచించే జాబితాలో 4 అంశాలు ఉన్నాయి” అని ఎలా రాస్తావు?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> ఒక రిఫరెన్స్, కాబట్టి జాబితాను పొందడానికి నీకు <code>.now</code> కావాలి. ఒప్పందంలో <code>.len()</code> వంటి మెథడ్‌లు ఉండవు.</why>
+</quiz>

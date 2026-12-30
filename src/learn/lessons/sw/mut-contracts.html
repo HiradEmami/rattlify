@@ -1,0 +1,52 @@
+<p class="goal">andika mkataba kwa mbinu yenye <code>&amp;mut self</code>.</p>
+
+<p>Aina nyingi halisi zina mbinu zinazozibadilisha. Mikataba ya hizi hufuata muundo fulani, na umeshaona mfano wake bora zaidi:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>Na huu ni upande mwingine, kutoka kwenye rundo (stack) katika majaribio ya hazina (aina hii ya rundo ni orodha ambapo unaongeza na kuchukua vipengee mwishoni pekee). <code>pop</code> hutoa kipengee cha mwisho:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Soma mstari wa mwisho mara mbili. Hausemi jinsi ya kukokotoa orodha mpya. Unasema kwamba orodha ya <strong>zamani</strong> ni orodha mpya ikiwa na matokeo mwishoni. Mlinganyo huo mmoja unakupa vyote viwili: orodha mpya na matokeo.</p>
+
+<h2>Unaweza kugeuza milinganyo</h2>
+
+<p>Mkataba ni kauli na si mapishi. Chagua umbo lililo rahisi zaidi kusoma. Ikiwa ni vigumu kusema matokeo <em>ni nini</em>, sema jinsi matokeo na ingizo <em>vinavyolingana pamoja</em>.</p>
+
+<p>Mgawanyo uko hivyo. Badala ya kueleza jinsi ya kugawa, unaweza kusema: hisa mara kigawaji, ukijumlisha na baki, ni nambari uliyoanza nayo, na baki ni ndogo kuliko kigawaji.</p>
+
+<exercise>
+<h2>Zoezi: Chukua kutoka mbele</h2>
+
+<p>Andika mkataba wa <code>take_first</code>, ambayo huondoa na kurudisha kipengee cha kwanza cha orodha isiyo tupu. Unapaswa kusema kila kitu ambacho mwitaji anaweza kutaka kujua.</p>
+
+<hint>
+<p><code>x ∷ rest</code> ni orodha yenye <code>x</code> mbele.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>"Orodha ya zamani ni matokeo, yakifuatiwa na orodha mpya."</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> inaahidi <code>self.old ≡ self.new ++ [ result ]</code>. Unasukuma 5 kisha unatoa kwa pop. Unaweza kuthibitisha nini kuhusu thamani iliyotolewa?</question>
+<wrong>Kwamba ni kipengee fulani tu cha rundo</wrong>
+<right>Ni 5, na rundo liko kama lilivyokuwa awali.</right>
+<wrong>Hakuna, kwa sababu mkataba hautaji 5</wrong>
+<why>Liite rundo la mwanzoni <code>s</code>. Baada ya kusukuma, rundo ni <code>s ++ [ 5 ]</code>. Ahadi ya <code>pop</code> inasema kwamba orodha hiyohiyo ni rundo jipya likiwa na <code>result</code> mwishoni. Ikiwa orodha mbili ni sawa, vipengee vyake vya mwisho ni sawa, na vilivyobaki pia ni sawa. Kwa hivyo <code>result</code> ni 5, na rundo jipya ni <code>s</code>.</why>
+</quiz>

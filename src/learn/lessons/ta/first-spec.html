@@ -1,0 +1,75 @@
+<p class="goal"><code>specs/</code>-இல் ஒரு வரையறையை உருவாக்கி அதை ஒப்பந்தத்தில் பயன்படுத்து.</p>
+
+<p>மீண்டும் <code>max</code>-க்கு வருவோம். முன்பு நாம் தவிர்த்த இறக்குமதி வரிகளுடன் அதன் விவரக்குறிப்பு இதோ:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>இறக்குமதிகள்</h2>
+
+<p>ஓர் <code>.antt</code> கோப்பு எதுவுமில்லாமல்தான் தொடங்கும். <strong><code>ℕ</code>-ஐக் கூட இறக்குமதி செய்ய வேண்டும்.</strong> <code>from A use b, c</code> என்ற வரி <code>A</code> நூலகத்திலிருந்து <code>b</code> மற்றும் <code>c</code>-ஐ எடுக்கிறது.</p>
+
+<p>ஒரு <code>.rt</code> கோப்பில் உள்ள ஒப்பந்தம் வேறுபட்டது. <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> மற்றும் <code>cond</code> போன்ற மிகப் பொதுவான பெயர்களை அது தானாகவே பெற்றுக்கொள்ளும். <code>item_at</code> போன்ற மற்ற பெயர்களுக்கு <code>.rt</code> கோப்பின் மேலே <code>ghost { from … use … };</code> என்ற வரி தேவை. <a href="#capstone-code">இறுதித் திட்டத்தில்</a> ஒன்றைப் பார்ப்பாய்.</p>
+
+<p>மறந்துபோன இறக்குமதியே மிகப் பொதுவான பிழை; கூடுதல் இறக்குமதி எந்தத் தீங்கும் செய்யாது. எனவே பலரும் ஒரு பெரிய இறக்குமதித் தொகுதியை வைத்துக்கொண்டு ஒவ்வொரு கோப்பிலும் ஒட்டுவார்கள். களஞ்சியத்தில் <a href="repo:skills/rattle/SKILL.md">அத்தகைய ஒரு தொகுதி</a> உள்ளது.</p>
+
+<p>செயற்குறிகளும் அவற்றின் பெயர்களால் இறக்குமதி செய்யப்படுகின்றன. அங்கே உள்ளீடுகள் செல்லும் இடத்தை <code>◌</code> குறிக்கும், எனவே கூட்டல் <code>◌+◌</code> ஆகும்.</p>
+
+<h2>cond கொண்டு தேர்ந்தெடுத்தல்</h2>
+
+<p>சோதனை உண்மையானால் <code>cond test a b</code> என்பது <code>a</code> தரும், இல்லையெனில் <code>b</code> தரும். இது AnTT-இன் «if». வரிசையைக் கவனி: <strong>சோதனை, உண்மை எனில், இல்லையெனில்</strong>.</p>
+
+<h2>abbrev மற்றும் pub என்ற சொற்கள்</h2>
+
+<ul>
+<li><code>pub</code> அந்தப் பெயரைக் கோப்பிற்கு வெளியே தெரியும்படி ஆக்கும். அது இல்லாமல், உன் ஒப்பந்தம் அதைப் பயன்படுத்த முடியாது.</li>
+<li><code>abbrev</code> நிரூபணங்களை வரையறையின் உள்ளே பார்க்க அனுமதிக்கும். அது இல்லாமல், <code>larger</code> ஒரு மூடிய பெட்டியாக இருக்கும்: அது இருக்கிறது என்பது மட்டுமே நிரூபணங்களுக்குத் தெரியும், அதற்கு மேல் எதுவுமில்லை.</li>
+</ul>
+
+<p>ஒப்பந்தங்கள் பயன்படுத்தும் விவரக்குறிப்புகளுக்கு, <code>abbrev pub</code> உடன் தொடங்கு.</p>
+
+<exercise>
+<h2>பயிற்சி: எதிர்ப்பதத்தை எழுது</h2>
+
+<p><code>smaller</code> என்ற விவரக்குறிப்பையும், இரண்டு <code>u8</code>-களில் சிறியதைத் திருப்பித் தரும் <code>min</code> செயற்கூறின் ஒப்பந்தத்தையும் உடலையும் எழுது.</p>
+
+<hint>
+<p><code>larger</code>-ஐ நகலெடுத்து, <code>x</code> என்பது <code>y</code>-ஐ விடச் சிறியதாக இருக்கும்போது இரண்டில் எது உனக்கு வேண்டும் என யோசி.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>இதை <a href="#prove-min">பிரிவு 6</a>-இல் நீ நிரூபிப்பாய்.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>உன் செயற்கூறு பற்றிய நிரூபணம் சிக்கிக்கொண்டது; திறந்த இலக்கு இன்னும் <code>specs.larger x y</code> என்றே காட்டுகிறது. உன் வரையறை <code>pub larger : …</code> எனத் தொடங்குகிறது. சாத்தியமான தீர்வு என்ன?</question>
+<right>நிரூபணங்கள் உள்ளே பார்க்கும் வகையில் <code>abbrev pub larger</code> என எழுது.</right>
+<wrong>நிரூபணக் கோப்பின் மேலே <code>larger</code>-ஐப் பெயரால் இறக்குமதி செய்.</wrong>
+<wrong>இந்த கிரேட் மட்டுமே பயன்படுத்தும் வகையில் <code>pub</code>-ஐ நீக்கு.</wrong>
+<why>சாதாரண வரையறை மூடியிருக்கும். <code>abbrev</code> இருந்தால், கருவிகள் <code>larger x y</code>-ஐ அதன் பொருளால் மாற்றீடு செய்ய முடியும்.</why>
+</quiz>

@@ -1,0 +1,86 @@
+<p class="goal">pata kipande chochote cha sintaksia kwa sekunde chache.</p>
+
+<p>Hii ndiyo fupi. Pia kuna <a href="page:cheatsheet">rejea fupi kubwa zaidi</a> kwenye ukurasa wake yenyewe, ambayo unaweza kuitafuta, kuichapisha na kuipakua.</p>
+
+<h2>Vifungu na alama</h2>
+
+<table>
+<tr><th>Andika</th><th>Maana</th></tr>
+<tr><td><code>requires { P }</code></td><td>Waitaji lazima wathibitishe <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> inashika ikiwa kitendakazi kinarudi</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>Hilohilo, likiwa na jina</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Haipati mshtuko (panic)</td></tr>
+<tr><td><code>#[total]</code></td><td>Haipati mshtuko (panic), na inamalizika</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Inaweza kuchapisha, kufanya ingizo na matokeo yoyote, na kutoka</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Inaweza kupata mshtuko (panic) tu ikiwa <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Hakika inamalizika ikiwa <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Kila kitendakazi katika kreti ni total</td></tr>
+<tr><td><code>#[partial]</code></td><td>Si hiki</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Thibitisha <code>P</code> hapa, kisha uitumie baadaye</td></tr>
+<tr><td><code>ghost name: { P }</code> katika struct</td><td>Kisichobadilika cha aina</td></tr>
+</table>
+
+<h2>Majina katika mkataba</h2>
+
+<table>
+<tr><th>Andika</th><th>Maana</th></tr>
+<tr><td><code>result</code></td><td>Kile ambacho kitendakazi kinarudisha</td></tr>
+<tr><td><code>x.now</code></td><td>Kile ambacho <code>&amp;</code> inaelekeza kwake</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Kile ambacho <code>&amp;mut</code> inaelekeza kwake, kabla na baada</td></tr>
+<tr><td><code>specs.f</code></td><td>Ufafanuzi wako <code>f</code> kutoka <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Thamani yako isiyobadilika <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>Urefu wa orodha</td></tr>
+<tr><td><code>pos 5</code></td><td>Nambari yenye alama 5</td></tr>
+</table>
+
+<h2>Ishara za kunakili</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Faili la ubainishaji</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Faili la uthibitisho la kuanzia</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Kisichobadilika</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Amri</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Kabla hujasema imekamilika</h2>
+
+<ol>
+<li>Kila aina ya matokeo ina kifungu.</li>
+<li>Kila kitu kinachoweza kubadilika kimeelezewa.</li>
+<li><code>#[total]</code>, ikiwa lazima imalizike.</li>
+<li>Hakuna <code>requires</code> isiyowezekana.</li>
+<li><code>bazel build</code> inamalizika na hali ya kutoka 0.</li>
+<li>Msimbo uliovunjwa unafanya ujenzi ushindwe.</li>
+</ol>

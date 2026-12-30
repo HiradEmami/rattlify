@@ -1,0 +1,51 @@
+<p class="goal">ఒక నిరూపణ ఫైల్‌ను చదివి, ప్రతి భాగం ఏం చేస్తుందో చెప్పడం.</p>
+
+<p>నువ్వు ఒక క్రేట్‌ను బిల్డ్ చేసినప్పుడు, కంపైలర్ తనకు కావాల్సిన సత్యాల జాబితాను తయారు చేస్తుంది. ప్రతిదీ ఒక పేరు ఉన్న <strong>లక్ష్యం</strong>. ప్రతి లక్ష్యానికీ నువ్వు ఒక <strong>సమాధానం</strong> ఇస్తావు — అదే నిరూపణ.</p>
+
+<p><code>max</code> కు <code>returns</code> అనే ఒకే ఒక లక్ష్యం ఉంది: ఫలితం <code>ensures</code> ను పాటించాలి. అధికారిక గైడ్ చూపించినట్లుగా దాని నిరూపణ ఫైల్ ఇక్కడ ఉంది:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>ఇది భయపెట్టేలా కనిపిస్తుంది. కానీ ఇందులో చాలా భాగం ప్రతి ఫైల్‌లోనూ ఒకేలా ఉంటుంది.</p>
+
+<h2>నువ్వు కాపీ చేసే భాగాలు</h2>
+
+<ul>
+<li>మొదటి రెండు లైన్లు దీనిలాగే ఒక లక్ష్యానికి పేరుతో సమాధానం ఇచ్చే ప్రతి నిరూపణ ఫైల్‌నూ, అలాగే ఇన్వేరియంట్‌లు ఉన్న ఫైల్‌నూ ప్రారంభిస్తాయి. వాటిని కాపీ చేయి. <code>mod</code> తర్వాత ఉండే పదం <code>proofs/Lib.antt</code> లో <code>proofs</code>, <code>proofs/Invariants.antt</code> లో చిన్న i తో <code>invariants</code> అవుతుంది. ఇతర ఫైళ్ళలో అది సాధారణంగా ఫైల్ స్వంత పేరే అవుతుంది.</li>
+<li><code>{𝓁}</code> అనేది అంతర్గత లెక్కల కోసం. అది ఎక్కడ కనిపిస్తే అక్కడ కాపీ చేయి.</li>
+<li><code>needs.max-needs</code> అనేది <code>max</code> లక్ష్యాల జాబితా. దీన్ని కంపైలర్ తయారు చేసింది. <code>Rattle.a.crate.needs</code> లోని <code>a</code> అనేది క్రేట్ పేరు.</li>
+</ul>
+
+<h2>నువ్వు ఆలోచించే భాగాలు</h2>
+
+<ul>
+<li><code>record { returns = … }</code> అనేది ఒక ఫారమ్ నింపడం లాంటిది. ప్రతి లక్ష్యానికీ ఒక ఫీల్డ్ ఉంటుంది, <code>max</code> కు ఒకే ఫీల్డ్ ఉంది.</li>
+<li><code>λ known. …</code> కోడ్‌లోని ఆ స్థానం వద్ద <strong>తెలిసిన ప్రతిదాన్నీ</strong> నీకు ఇస్తుంది. నువ్వు దీనికి ఏ పేరైనా పెట్టవచ్చు, కానీ <code>known</code> అనేది అలవాటు.</li>
+<li><code>known.if-x-y.branch</code> అనేది <code>if</code> ఏ దారిలో వెళ్ళిందో చెబుతుంది.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> రెండు దారులనూ నిర్వహిస్తుంది — రెండు చేతులు ఉన్న <code>match</code> లాగా. <code>inl</code> మొదటి దారిని, <code>inr</code> రెండో దారిని సూచిస్తుంది. ఆ దారిలోని సత్యాల కోసం మనం ఎంచుకున్న పేరు <code>way</code>. <code>match</code> లోని <code>=&gt;</code> లాగే, ఒక సందర్భం మరియు దాని నిరూపణ మధ్య <code>↦</code> ఉంటుంది.</li>
+<li><code>grind_qf</code> అనేది ఒక <strong>వ్యూహం</strong>. ఇది సమీకరణాలు మరియు అంకగణితాన్ని ఉపయోగించి స్వయంగా నిరూపణ కోసం వెతుకుతుంది.</li>
+</ul>
+
+<p>సరళమైన మాటల్లో: <em>“ఫలితం సరైనదని చూపించడానికి, <code>if</code> ఏ దారిలో వెళ్ళిందో చూడు. మొదటి సందర్భంలో లెక్కించి నిరూపించు. రెండో సందర్భంలో లెక్కించి నిరూపించు.”</em></p>
+
+<aside class="note">
+<p class="lead">అసలు ఎందుకు విడదీయాలి?</p>
+<p>ఒక కొమ్మలో ఫలితం <code>y</code>, మరొకదానిలో <code>x</code>. ప్రతి సందర్భమూ సులభమే, వ్యూహం దాన్ని చేయగలదు. ఒక సమస్యను సులభమైన సందర్భాలుగా విడదీయడమే సగం నిరూపణ.</p>
+</aside>
+
+<quiz>
+<question>నిరూపణలో <code>known</code> అంటే ఏమిటి?</question>
+<wrong>లైబ్రరీ నిరూపించిన అన్ని సిద్ధాంతాలు</wrong>
+<wrong>నువ్వు నిరూపిస్తున్న ఫంక్షన్ ఒప్పందం</wrong>
+<right>కోడ్‌లోని ఆ స్థానం వద్ద నిలబడే సత్యాలు</right>
+<why>ఉదాహరణకు, ఇందులో <code>requires</code> చెప్పేది, <code>if</code> ఏ దారిలో వెళ్ళిందో, మరియు నువ్వు పిలిచిన ఫంక్షన్లు ఏం వాగ్దానం చేశాయో ఉంటాయి.</why>
+</quiz>

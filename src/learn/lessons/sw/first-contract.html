@@ -1,0 +1,69 @@
+<p class="goal">kusoma kwa sauti kitendakazi kidogo cha Rattle na mkataba wake.</p>
+
+<p>Hiki hapa ni kitendakazi kamili cha Rattle kutoka kwenye hazina rasmi. Kinarudisha nambari kubwa zaidi kati ya nambari mbili.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Kichukue mstari mmoja baada ya mwingine.</p>
+
+<table>
+<tr><th>Mstari</th><th>Usome kama</th></tr>
+<tr><td><code>#[total]</code></td><td>Kitendakazi hiki humaliza daima na hakianguki kamwe kwa mshtuko (panic).</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>Kitendakazi cha umma kinachoitwa <code>max</code>. Kinapokea nambari mbili kamili kutoka 0 hadi 255 na kurudisha moja.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>Kinaporudisha jibu, lifuatalo ni kweli.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>Matokeo ni sawa na kubwa zaidi kati ya <code>x</code> na <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>Msimbo unaoendeshwa.</td></tr>
+</table>
+
+<p>Sehemu ya kijani ni maandishi ya mkataba. <strong>Katika kozi hii yote, msimbo wa kijani ni hisabati ambayo haiendeshwi kamwe.</strong></p>
+
+<p>Ishara tatu ni mpya hapa. <code>≡</code> inamaanisha "ni sawa na". <code>result</code> ni thamani ambayo kitendakazi kinarudisha. Na <code>specs.larger x y</code> huita kitendakazi kinachoitwa <code>larger</code> kwa <code>x</code> na <code>y</code>: AnTT huandika <code>f x y</code> pale ambapo lugha nyingi huandika <code>f(x, y)</code>.</p>
+
+<h2>Nani anasema "larger" inamaanisha nini?</h2>
+
+<p>Ni wewe. <code>larger</code> hukaa kwenye folda ya <code>specs</code> ya mradi:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> ni seti ya nambari asilia: 0, 1, 2 na kuendelea, bila kikomo cha juu. Mstari wa kwanza unasema kuwa <code>larger</code> hupokea mbili kati yazo na kurudisha moja. Wa pili unasema: ikiwa <code>x</code> ni ndogo kuliko <code>y</code>, jibu ni <code>y</code>, la sivyo <code>x</code>.</p>
+
+<p>Unaweza kufikiri kuwa msimbo na ubainishaji vinasema karibu kitu kilekile. Kwa kitendakazi kidogo kama hiki, ni kweli. Pengo hufunguka kwenye programu halisi, ambapo ubainishaji hubaki mistari michache tu huku msimbo ukiwa mrefu na mwerevu ili uwe wa haraka.</p>
+
+<exercise>
+<h2>Zoezi: Liseme kwa maneno yako mwenyewe</h2>
+
+<p>Soma mkataba huu kwa sauti kama sentensi moja ya Kiswahili. Ni wa mbinu inayoongeza thamani kwenye orodha.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> huunganisha orodha mbili, na <code>[ value ]</code> ni orodha yenye kitu kimoja ndani yake. <code>old</code> ni kabla ya wito na <code>new</code> ni baada yake.</p>
+</hint>
+
+<solution>
+<p>"Baada ya <code>push</code>, orodha ni orodha ya zamani ikiwa imeongezewa <code>value</code> mwishoni."</p>
+
+<p>Ona ni mambo mangapi mstari huo mmoja unayoyaondoa. Mbinu hiyo haiwezi kupanga upya orodha, kupoteza kipengele, au kuongeza thamani mara mbili.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Je, <code>ensures { result ≡ specs.larger x y }</code> hufanya nini programu inapoendeshwa?</question>
+<right>Hakuna. Kilikaguliwa wakati wa ujenzi.</right>
+<wrong>Kinakagua matokeo na kusimamisha programu ikiwa ni makosa.</wrong>
+<wrong>Kinachapisha onyo ikiwa matokeo ni makosa.</wrong>
+<why>Mikataba haigharimu chochote wakati wa uendeshaji. Huthibitishwa mara moja tu, unapojenga.</why>
+</quiz>

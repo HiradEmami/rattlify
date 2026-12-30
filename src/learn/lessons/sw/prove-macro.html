@@ -1,0 +1,45 @@
+<p class="goal">kuweka ukweli unaosaidia katikati ya kitendakazi.</p>
+
+<p>Wakati mwingine malengo kadhaa yanahitaji ukweli mdogo uleule. Uandike ndani ya mwili kwa <code>prove!</code>. Hii inatoka kwenye majaribio ya kikusanyaji:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Inaongeza lengo linaloitwa <code>prove</code>. Hilo likishathibitishwa, malengo yote ya baadaye yanaweza kulitumia kama <code>known.prove</code>. Hapa <code>+</code> inahitaji kujua kuwa jumla inatoshea katika <code>u8</code>, na ndicho hasa inachosema:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Lengo <code>prove</code> ni hisabati rahisi, kwa hivyo <code>omega</code> inalifanya. Nusu ya 255 ni 127, na 127 + 127 ni 254.</li>
+<li>Lengo <code>overflow_add-result</code>, "alama hii ya kujumlisha haifuriki", basi ni ukweli uleule tulio nao.</li>
+</ul>
+
+<p><code>prove!</code> haiendeshwi kamwe. Pia si sehemu ya mkataba, kwa hivyo waitaji hawaioni. Ni dokezo kwa uthibitisho, kama mstari katika hesabu ambao unataka kurejelea tena.</p>
+
+<exercise>
+<h2>Zoezi: Je, kitendakazi hiki ni sahihi?</h2>
+
+<p><code>average</code> imethibitishwa kuwa salama, na haifuriki kamwe. Kokotoa <code>average(3, 5)</code> na <code>average(1, 1)</code> kwa mkono. Unagundua nini?</p>
+
+<solution>
+<p><code>average(3, 5)</code> ni <code>1 + 2 = 3</code>, lakini wastani ni 4. <code>average(1, 1)</code> ni <code>0 + 0 = 0</code>, lakini wastani ni 1.</p>
+
+<p>Kugawanya kwanza hupoteza nusu zake. Uthibitisho uko sawa, kwa sababu kitendakazi hakina mkataba. Kilichoonyeshwa pekee ni kuwa ni <em>salama</em>. Utakirekebisha katika <a href="#average-practice">Mazoezi: wastani sahihi</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ni nani anayeweza kutumia ukweli kutoka kwa <code>prove!</code>?</question>
+<right>Malengo ya baadaye katika kitendakazi hichohicho</right>
+<wrong>Kila mtu anayeita kitendakazi hicho</wrong>
+<wrong>Kila kitendakazi katika kreti hiyohiyo</wrong>
+<why>Ili kuwaambia waitaji wako kitu, kiweke katika <code>ensures</code>.</why>
+</quiz>

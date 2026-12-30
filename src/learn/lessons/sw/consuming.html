@@ -1,0 +1,55 @@
+<p class="goal">tumia thamani ya linear yote, na ujue destructor inafanya nini.</p>
+
+<p>Je, unaondoaje thamani ya linear kwa njia sahihi? Iachanue vipande vyake. Muundo unaotaja sehemu zake <strong>zote</strong> huitumia yote:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p><code>main</code> inayorudisha <code>u8</code> hutoa nambari hiyo kwa mfumo wa uendeshaji kama hali yake ya kutoka. <code>let Ticket(number) = …</code> hufungua tiketi na kutoa nambari. Tiketi imeisha, kwa utaratibu.</p>
+
+<p>Angalia mstari unaofuata. <code>ring</code> ni chombo kinachoweza kushikilia vipengee vya linear. Huwezi tu kukisahau, kwa sababu huenda bado kuna tiketi ndani. Kwa hivyo kina mbinu ya kukimaliza, na mbinu hiyo inaomba uthibitisho kwamba ni tupu:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destructors</h2>
+
+<p>Aina inaweza kuwa na msimbo unaoendeshwa wakati thamani inapoachwa (dropped). Huo huitwa destructor:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Baada ya kuendeshwa, kikusanyaji huacha kila sehemu. Kwa hivyo aina yenye sehemu ya linear haiwezi kuwa na destructor.</p>
+
+<aside class="note">
+<p class="lead">Linear si dhamana dhidi ya uvujaji</p>
+<p>Msimbo salama bado unaweza kuegesha thamani mahali ambapo hakuna anayetazama, kama kwenye <code>static</code>, ambayo ni kibadilishaji kinachoishi muda wote wa programu. Aina za linear hunasa makosa. Hazithibitishi kwamba kila tiketi inakabidhiwa.</p>
+</aside>
+
+<h2>Mishtuko (panic) haisafishi chochote</h2>
+
+<p>Katika Rust, mshtuko (panic) kawaida huendesha destructors wakati wa kutoka. Katika Rattle, mshtuko (panic) hukomesha mchakato papo hapo, na hakuna destructor inayoendeshwa. Usitegemee destructor kwa jambo ambalo ni lazima lifanyike.</p>
+
+<quiz>
+<question>Kwa nini <code>destroy_empty</code> ina <code>requires</code>?</question>
+<right>Vipengee ambavyo bado viko ndani vingepotea, na vinaweza kuwa vya linear.</right>
+<wrong>Orodha tupu ni haraka zaidi kuiachia, na mbinu inapaswa kuwa ya haraka.</wrong>
+<wrong>Kila mbinu inayochukua <code>self</code> kwa thamani inahitaji <code>requires</code>.</wrong>
+<why>Mwitaji lazima aonyeshe kwamba hakuna kilichobaki, ili kusiwe na kipengee cha linear kinachoweza kutoweka pamoja na chombo.</why>
+</quiz>

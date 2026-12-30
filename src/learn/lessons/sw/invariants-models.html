@@ -1,0 +1,80 @@
+<p class="goal">ipe aina kanuni inayoshika kila wakati, na thamani rahisi kwa ajili ya mikataba.</p>
+
+<p>Baadhi ya kanuni ni za aina na si za kitendakazi kimoja. "Mwanzo wa masafa kamwe hauko baada ya mwisho wake." "Nambari hii daima ni shufwa." Unaweza kurudia kanuni hiyo katika kila mkataba. Ni bora kuisema mara moja, kwenye aina yenyewe.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Kisichobadilika</h2>
+
+<p><code>ghost even: { … }</code> inaonekana kama sehemu ya struct, lakini ni <strong>kisichobadilika cha aina</strong>. <code>ghost</code> maana yake ni kwamba inakuwepo kwa ajili ya uthibitisho pekee, kwa hivyo haichukui kumbukumbu yoyote.</p>
+
+<ul>
+<li><strong>Ukitengeneza au kubadilisha</strong> <code>Even</code>, lazima uthibitishe kwamba <code>n</code> ni shufwa.</li>
+<li><strong>Ukipewa</strong> <code>Even</code>, unapata ukweli kwamba <code>n</code> ni shufwa bure. Rattle hujifunza hilo msimbo wako unapotumia sehemu <code>n</code>. Msimbo usioweza kuona <code>n</code> unahitaji <code>ensures</code> inayolisema hilo.</li>
+</ul>
+
+<h2>Kielelezo (model)</h2>
+
+<p>Kielelezo husema thamani <em>inamaanisha nini</em>, na huficha jinsi thamani hiyo inavyohifadhiwa. <code>Value = { ℕ }</code> inasema: "katika mikataba, <code>Even</code> ni nambari tu." Mstari unaofuata unasema jinsi ya kupata nambari hiyo kutoka kwenye sehemu za struct.</p>
+
+<p>Ndiyo maana mkataba wa <code>new</code> unaweza kusema <code>result ≡ 0</code>, ingawa matokeo kwa hakika ni struct.</p>
+
+<p>Kwa <code>Even</code>, huu ni urahisi mdogo tu. Kwa aina kubwa zaidi ndicho kinachofanya mikataba isomeke. Mti wa kutafuta unaweza kuwa na kielelezo "seti ya nambari". Basi <code>insert</code> yake ina mkataba kuhusu seti, na hakuna mtu nje anayehitaji kujua kuwa kuna mti.</p>
+
+<h2>Visivyobadilika vinakulipa</h2>
+
+<p>Hapa kanuni iko kwenye hali moja ya enum. Angalia <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Kutoa kunahitaji uthibitisho kwamba hakuendi chini ya sifuri. Hakuhitaji <code>requires</code> wala jaribio, kwa sababu kila <code>Span</code> tayari ina <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Nani anapaswa kuthibitisha kisichobadilika cha aina?</question>
+<wrong>Msimbo wote unaosoma thamani ya aina hiyo</wrong>
+<wrong>Hakuna mtu, kwa sababu kisichobadilika ni dhana tu</wrong>
+<right>Msimbo unaotengeneza au kubadilisha thamani ya aina hiyo</right>
+<why>Wasomaji wanapata ukweli huo bure, kwa sababu kila mwandishi alilazimika kuuthibitisha.</why>
+
+<question>Katika msimbo ulio hapo juu, mwitaji huona nini anaposoma mkataba unaotaja <code>Even</code>?</question>
+<right>Nambari asilia</right>
+<wrong>Struct yenye sehemu <code>n</code></wrong>
+<wrong>Baiti zilizo kwenye kumbukumbu</wrong>
+<why>Hicho ndicho kielelezo kinachosema kwa <code>Value = { ℕ }</code>.</why>
+</quiz>

@@ -1,0 +1,72 @@
+<p class="goal">tafuta kisichobadilika kwa vitanzi vyote viwili.</p>
+
+<p>Angalia vitanzi hivyo viwili na ujaribu wewe mwenyewe kwanza.</p>
+
+<exercise>
+<h2>Zoezi: Vitafute kwa maneno rahisi</h2>
+
+<ol>
+<li>Katika <code>small</code>, unaweza kusema nini kuhusu <code>kept</code> wakati kitanzi kinaendeshwa?</li>
+<li>Katika <code>find</code>, unajua nini kuhusu nafasi zilizopo kabla ya <code>i</code>?</li>
+<li>Ni nini kinachopungua katika <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Kwa cha kwanza, fikiria chupa ya sarafu: ulicho nacho kufikia sasa, pamoja na kinachokuja bado.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, ikifuatiwa na nambari zilizo chini ya kikomo katika vilivyobaki, ni jibu kamili.</li>
+<li>Hakuna yoyote kati yake iliyo na ufunguo unaotafutwa.</li>
+<li>Idadi ya nafasi zilizobaki: urefu ukitoa <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Sasa katika AnTT. Linganisha kila mstari na maneno yako mwenyewe:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> inawakilisha kizuizi kirefu cha uingizaji.)</p>
+
+<h2>Kagua cha kwanza kwa mkono</h2>
+
+<p>Chukua orodha 7, 2, 9, 4 ukiwa na kikomo 5. Jibu kamili ni <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Wakati</th><th><code>kept</code></th><th>Chini ya 5 katika vilivyobaki</th><th>Vikiunganishwa</th></tr>
+<tr><td>Mwanzo</td><td>tupu</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Baada ya 7</td><td>tupu</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Baada ya 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Baada ya 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Baada ya 4</td><td>2, 4</td><td>tupu</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Safu ya mwisho haibadiliki kamwe, kwa hivyo kisichobadilika kinashika katika kila zamu. Na mwishoni, <code>kept</code> ndilo jibu.</p>
+
+<quiz>
+<question>Kwa nini <code>small</code> haina kipimo?</question>
+<right>Ni kitanzi cha <code>for</code> kwenye orodha, na hicho huisha chenyewe.</right>
+<wrong>Si <code>#[total]</code>, kwa hivyo hakuna anayeuliza kama kinaisha.</wrong>
+<wrong>Inarudisha <code>Vec</code>, na kitendakazi kinachorudisha <code>Vec</code> daima huisha.</wrong>
+<why><code>for</code> kawaida haihitaji kipimo. <code>while</code> katika kitendakazi cha total daima inakihitaji.</why>
+</quiz>

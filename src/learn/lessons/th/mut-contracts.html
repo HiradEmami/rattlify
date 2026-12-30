@@ -1,0 +1,52 @@
+<p class="goal">เขียนสัญญาสำหรับเมธอดที่รับ <code>&amp;mut self</code></p>
+
+<p>ชนิดข้อมูลจริงส่วนใหญ่มีเมธอดที่เปลี่ยนแปลงตัวมันเอง สัญญาสำหรับเมธอดเหล่านี้มักเป็นไปตามรูปแบบหนึ่ง ซึ่งคุณเคยเห็นตัวอย่างที่ดีที่สุดมาแล้ว:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>และนี่คืออีกทิศทางหนึ่ง จากสแตกในชุดทดสอบของคลังซอร์สโค้ด (สแตกแบบนี้คือลิสต์ที่คุณเพิ่มและดึงสมาชิกได้เฉพาะปลายด้านท้าย) เมธอด <code>pop</code> จะดึงสมาชิกตัวสุดท้ายออก:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>ลองอ่านบรรทัดสุดท้ายซ้ำสองรอบ มันไม่ได้บอกว่าต้องคำนวณลิสต์ใหม่อย่างไร แต่มันบอกว่าลิสต์<strong>เก่า</strong>คือลิสต์ใหม่ที่มีผลลัพธ์ต่ออยู่ด้านท้าย สมการเดียวนี้บอกคุณครบทั้งลิสต์ใหม่และค่าผลลัพธ์</p>
+
+<h2>คุณกลับข้างสมการได้</h2>
+
+<p>สัญญาคือข้อความแสดงข้อเท็จจริง ไม่ใช่สูตรขั้นตอนการคำนวณ เลือกรูปแบบที่อ่านง่ายที่สุด ถ้าอธิบายยากว่าผลลัพธ์<em>คือ</em>อะไร ให้บอกแทนว่าผลลัพธ์กับอินพุต<em>ประกอบเข้ากัน</em>อย่างไร</p>
+
+<p>การหารก็เป็นแบบนั้น แทนที่จะอธิบายวิธีหาร คุณบอกได้แค่ว่า: ผลหารคูณตัวหาร บวกกับเศษ เท่ากับตัวตั้งตอนเริ่มต้น และเศษมีค่าน้อยกว่าตัวหาร</p>
+
+<exercise>
+<h2>แบบฝึกหัด: ดึงจากด้านหน้า</h2>
+
+<p>เขียนสัญญาสำหรับ <code>take_first</code> ซึ่งลบและคืนค่าสมาชิกตัวแรกของลิสต์ที่ไม่ว่าง โดยควรบอกทุกอย่างที่ผู้เรียกอาจอยากรู้</p>
+
+<hint>
+<p><code>x ∷ rest</code> คือลิสต์ที่มี <code>x</code> อยู่ด้านหน้า</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“ลิสต์เก่าคือผลลัพธ์ ตามด้วยลิสต์ใหม่”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> สัญญาว่า <code>self.old ≡ self.new ++ [ result ]</code> คุณสั่ง push ค่า 5 แล้วสั่ง pop ทันที คุณพิสูจน์อะไรได้บ้างเกี่ยวกับค่าที่ถูก pop ออกมา?</question>
+<wrong>ได้แค่ว่ามันเป็นสมาชิกสักตัวของสแตก</wrong>
+<right>มันคือ 5 และสแตกกลับมาเป็นเหมือนเดิมก่อนหน้านี้</right>
+<wrong>พิสูจน์ไม่ได้เลย เพราะสัญญาไม่ได้พูดถึงเลข 5</wrong>
+<why>เรียกสแตกตอนเริ่มต้นว่า <code>s</code> หลัง push สแตกจะเป็น <code>s ++ [ 5 ]</code> คำสัญญาของ <code>pop</code> บอกว่าลิสต์เดียวกันนี้คือสแตกใหม่ที่มี <code>result</code> ต่อท้าย ถ้าลิสต์สองอันเท่ากัน สมาชิกตัวสุดท้ายของมันต้องเท่ากัน และส่วนที่เหลือก็ต้องเท่ากันด้วย ดังนั้น <code>result</code> คือ 5 และสแตกใหม่คือ <code>s</code></why>
+</quiz>

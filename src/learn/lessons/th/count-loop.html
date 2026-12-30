@@ -1,0 +1,92 @@
+<p class="goal">เขียนเงื่อนไขคงตัวของลูปที่ใช้นับจำนวนได้</p>
+
+<p>ฟังก์ชันนี้นับค่าที่อ่านได้ซึ่งเกินขีดจำกัดที่กำหนด สเปกของมันคือ <code>above</code> ซึ่งมาจาก<a href="#lists-recursion">ส่วนที่ 5</a></p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>ลองดูตอนมันทำงาน</h2>
+
+<p>ลองใช้ค่าที่อ่านได้คือ 5, 12, 9 และ 20 โดยมีขีดจำกัดเป็น 10 ตัวแปร <code>count</code> คือจำนวนที่เรานับได้จนถึงตอนนี้ และสเปกบอกเราได้ว่ายังเหลืออีกกี่ตัวที่กำลังจะตามมา</p>
+
+<table>
+<tr><th>ช่วงเวลา</th><th><code>count</code></th><th>ส่วนที่เหลือ</th><th><code>above 10</code> ของส่วนที่เหลือ</th><th>รวมกัน</th></tr>
+<tr><td>เริ่มต้น</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>หลัง 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>หลัง 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>หลัง 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>หลัง 20</td><td>2</td><td>ไม่มีเหลือ</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>คอลัมน์สุดท้ายไม่เคยเปลี่ยนเลย <strong>นั่นแหละคือเงื่อนไขคงตัว:</strong> จำนวนที่นับได้จนถึงตอนนี้ บวกกับจำนวนของส่วนที่เหลือ เท่ากับจำนวนของทั้งลิสต์</p>
+
+<h2>เขียนลงไปเป็นโค้ด</h2>
+
+<p>เงื่อนไขคงตัวจะอยู่ในไฟล์ของตัวเอง:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>เครตนี้ชื่อ <code>spikes</code> ชื่อของมันจึงอยู่ในรายการอิมพอร์ต</li>
+<li><code>count_above-given</code> คือแบบฟอร์มที่คอมไพเลอร์สร้างให้ เหมือนกับ <code>max-needs</code> ใน<a href="#goals-and-answers">ส่วนที่ 6</a> <code>needs</code> คือสิ่งที่คุณต้องพิสูจน์ ส่วน <code>given</code> คือสิ่งที่คุณต้องให้มา ซึ่งในที่นี้คือเงื่อนไขคงตัวของลูป คัดลอก <code>{𝓁, _}</code> ไปใช้ตามเดิมได้เลย</li>
+<li><code>loop-x</code> คือชื่อของลูป ลูป <code>for</code> จะถูกตั้งชื่อตามตัวแปรของมัน ซึ่งที่นี่คือ <code>x</code></li>
+<li><code>λ now. …</code> ให้ค่าตัวแปรต่างๆ ณ ขณะนั้นแก่คุณ เช่น <code>now.count</code>, <code>now.limit</code> และอื่นๆ</li>
+<li><code>now.readings.now</code> มีคำว่า <code>now</code> สองครั้งด้วยสองความหมาย ครั้งแรกคือช่วงเวลานั้นในลูป ครั้งที่สองคือ <code>.now</code> จาก<a href="#old-new-now">ส่วนที่ 4</a> เพราะ <code>readings</code> เป็นการอ้างอิง และ <code>.now</code> คือลิสต์ที่มันชี้ไป</li>
+<li><code>now.x-iterator</code> คือลิสต์ของส่วนที่ยังเหลืออยู่</li>
+</ul>
+
+<p>หลังเครื่องหมาย <code>×</code> มีส่วนที่สองอยู่ด้วย คือจำนวนที่นับได้บวกกับ<em>จำนวนสมาชิก</em>ที่เหลือ ต้องไม่เกินความยาวของลิสต์ ทำไมต้องมีส่วนนี้? เพราะมีคำสั่ง <code>count += 1</code> มันคือการบวก ดังนั้น Rattle จึงถามว่าผลลัพธ์จะไม่ล้นใช่ไหม ความยาวของลิสต์ใส่ใน <code>usize</code> ได้เสมอ และส่วนนี้บอกว่า <code>count</code> ไม่มีทางเกินความยาวนั้น</p>
+
+<p>เมื่อมีครบทั้งสองส่วน กลยุทธ์พิสูจน์เริ่มต้นจะพิสูจน์ทุกเป้าหมายได้เอง</p>
+
+<exercise>
+<h2>แบบฝึกหัด: ถ้าตัดออกไปสักส่วนจะเกิดอะไรขึ้น?</h2>
+
+<ol>
+<li>ถ้าไม่มีส่วนที่สอง เป้าหมายไหนจะยังเปิดอยู่?</li>
+<li>ถ้าไม่มีส่วนแรก เป้าหมายไหนจะยังเปิดอยู่?</li>
+</ol>
+
+<solution>
+<ol>
+<li>เป้าหมายเกี่ยวกับ <code>count += 1</code> เพราะกลยุทธ์พิสูจน์จะไม่รู้อีกต่อไปว่า <code>count</code> มีค่าไม่เกินความยาวของลิสต์</li>
+<li>เป้าหมาย <code>returns</code> เพราะหลังจากลูปจบลง ไม่มีอะไรบอกได้เลยว่า <code>count</code> เกี่ยวข้องกับลิสต์อย่างไร</li>
+</ol>
+
+<p>แต่ละส่วนของเงื่อนไขคงตัวจึงมีหน้าที่ของมัน เมื่อมีเป้าหมายที่ยังเปิดอยู่ ให้ถามตัวเองว่าส่วนไหนควรจะเป็นตัวช่วยปิดมัน</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>เมื่อสิ้นสุดลูป <code>now.x-iterator</code> จะเป็นลิสต์ว่าง ตอนนั้นส่วนแรกของเงื่อนไขคงตัวบอกอะไร?</question>
+<wrong><code>count</code> เป็น 0</wrong>
+<wrong>ไม่ได้บอกอะไร เงื่อนไขคงตัวใช้ได้แค่ตอนกลางลูป</wrong>
+<right><code>count + 0</code> เท่ากับจำนวนที่นับได้ของทั้งลิสต์</right>
+<why><code>above limit []</code> มีค่าเป็น 0 ตามบรรทัดแรกของสเปก ดังนั้น <code>count</code> จึงตรงกับสิ่งที่สัญญารับปากไว้พอดี</why>
+</quiz>

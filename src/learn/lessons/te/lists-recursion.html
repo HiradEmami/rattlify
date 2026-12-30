@@ -1,0 +1,82 @@
+<p class="goal">ఒక జాబితా గుండా వెళ్ళే స్పెక్ రాయడం.</p>
+
+<p>ఆసక్తికరమైన చాలా స్పెక్‌లు జాబితాల గురించే ఉంటాయి. AnTT లో, ఒక జాబితా రెండు రూపాలలో ఒకటి:</p>
+
+<ul>
+<li><code>[]</code>, ఖాళీ జాబితా, లేదా</li>
+<li><code>x ∷ rest</code>, మొదటి అంశం <code>x</code> తర్వాత మిగతా జాబితా.</li>
+</ul>
+
+<p>కాబట్టి తన మొదటి లైన్ కింద, జాబితాలపై పనిచేసే ఫంక్షన్‌కు మరో రెండు లైన్లు ఉంటాయి — ప్రతి సందర్భానికీ ఒకటి. ఈ స్పెక్ పరిమితికి పైన ఎన్ని సంఖ్యలు ఉన్నాయో లెక్కిస్తుంది:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>ఖాళీ జాబితాలో అలాంటి సంఖ్యలు 0 ఉంటాయి. <code>_</code> అంటే “ఈ ఇన్‌పుట్ నాకు అవసరం లేదు”.</li>
+<li>లేకపోతే, మొదటి అంశం పరిమితి కంటే ఎక్కువగా ఉంటే 1, లేకపోతే 0 లెక్కించి, దానికి మిగతా వాటి లెక్కను కలుపు.</li>
+<li>AnTT ముందుగా ఫంక్షన్‌కు దాని ఇన్‌పుట్‌లను ఇస్తుంది, ఆ తర్వాతే <code>+</code> చేస్తుంది. కాబట్టి చివరి లైన్ అర్థం <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. <code>++</code> విషయంలోనూ ఇదే వర్తిస్తుంది.</li>
+</ul>
+
+<p>ఫంక్షన్ చిన్న జాబితాపై తనను తాను పిలుచుకుంటుంది. దీన్ని <strong>పునరావృతం (recursion)</strong> అంటారు. ప్రతి పిలుపులోనూ ఒక అంశం తగ్గుతుంది కాబట్టి ఇది ఆగిపోతుంది.</p>
+
+<h2>చేత్తో అనుసరించి చూడు</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> ఇలా విప్పుకుంటుంది:</p>
+
+<table>
+<tr><th>అడుగు</th><th>విలువ</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>అన్నీ కలిపి</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>జాబితాను నిర్మించే స్పెక్</h2>
+
+<p>ఇది పరిమితికి దిగువన ఉన్న సంఖ్యలను ఉంచుతుంది. <code>++</code> రెండు జాబితాలను కలుపుతుంది.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>దీన్ని గుర్తుంచుకో. ఇది <a href="#capstone-brief">చివరి ప్రాజెక్ట్</a> లో మళ్ళీ వస్తుంది.</p>
+
+<exercise>
+<h2>అభ్యాసం: ఒక స్పెక్ రాయి — జాబితా మొత్తం</h2>
+
+<p>ఒక జాబితాలోని అన్ని సంఖ్యలనూ కూడే <code>sum</code> ను రాయి.</p>
+
+<hint>
+<p>ఖాళీ జాబితా మొత్తం ఎంత? నీకు <code>rest</code> మొత్తం తెలిస్తే, <code>x ∷ rest</code> మొత్తం ఎలా వస్తుంది?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>కేవలం AnTT మాత్రమే ఉన్న కంప్యూటర్‌లో నువ్వు దీన్ని తనిఖీ చేయవచ్చు. <a href="#induction">ఆగమనంతో లెమ్మాలు</a> చివర ఉన్న గమనిక అది ఎలాగో చూపిస్తుంది.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">వేగం కంటే సరళత మిన్న</p>
+<p>స్పెక్ ఎప్పటికీ నడవదు, కాబట్టి అది వేగంగా ఉండాల్సిన అవసరం లేదు. నీకు సాధ్యమైనంత స్పష్టమైన పద్ధతిలో దాన్ని రాయి. స్పెక్ కూడా కోడ్ అంతే చాకచక్యంగా ఉంటే, చదివేవారు దాన్ని తనిఖీ చేయలేరు — అప్పుడు దాని ప్రయోజనం ఏముంటుంది?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> విలువ ఎంత?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 అనేది 5 కంటే తక్కువ కాదు, కాబట్టి అది ఏమీ జోడించదు. 2 మరియు 4 వాటి క్రమంలోనే ఉంచబడతాయి.</why>
+</quiz>

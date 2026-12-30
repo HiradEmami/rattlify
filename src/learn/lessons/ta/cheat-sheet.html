@@ -1,0 +1,86 @@
+<p class="goal">எந்தத் தொடரியல் பகுதியையும் சில நொடிகளில் கண்டுபிடிப்பது.</p>
+
+<p>இது குறுகிய பதிப்பு. நீ தேடவும், அச்சிடவும், பதிவிறக்கவும் கூடிய <a href="page:cheatsheet">இன்னும் பெரிய குறுங்குறிப்பு</a> அதன் தனிப் பக்கத்தில் உள்ளது.</p>
+
+<h2>உட்பிரிவுகளும் குறிகளும்</h2>
+
+<table>
+<tr><th>எழுதுவது</th><th>பொருள்</th></tr>
+<tr><td><code>requires { P }</code></td><td>அழைப்பாளர்கள் <code>P</code>-ஐ நிரூபிக்க வேண்டும்</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>செயற்கூறு திரும்பினால் <code>Q</code> பொருந்தும்</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>அதேதான், ஒரு பெயருடன்</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>பீதியடையாது</td></tr>
+<tr><td><code>#[total]</code></td><td>பீதியடையாது, மேலும் முடியும்</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>அச்சிடலாம், எந்த உள்ளீடு-வெளியீடும் செய்யலாம், வெளியேறலாம்</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td><code>P</code> உண்மையாக இருந்தால் மட்டுமே பீதியடையலாம்</td></tr>
+<tr><td><code>total_if { P }</code></td><td><code>P</code> உண்மையாக இருந்தால் நிச்சயம் முடியும்</td></tr>
+<tr><td><code>#![total]</code></td><td>கிரேட்டில் உள்ள எல்லாச் செயற்கூறுகளும் மொத்தமானவை</td></tr>
+<tr><td><code>#[partial]</code></td><td>இது மட்டும் அல்ல</td></tr>
+<tr><td><code>prove! { P };</code></td><td><code>P</code>-ஐ இங்கே நிரூபித்து, பிறகு பயன்படுத்து</td></tr>
+<tr><td>கட்டமைப்பில் <code>ghost name: { P }</code></td><td>வகையின் மாறா விதி</td></tr>
+</table>
+
+<h2>ஒப்பந்தத்தில் உள்ள பெயர்கள்</h2>
+
+<table>
+<tr><th>எழுதுவது</th><th>பொருள்</th></tr>
+<tr><td><code>result</code></td><td>செயற்கூறு திருப்பித் தருவது</td></tr>
+<tr><td><code>x.now</code></td><td>ஒரு <code>&amp;</code> சுட்டும் மதிப்பு</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>ஒரு <code>&amp;mut</code> சுட்டும் மதிப்பு, முன்பும் பின்பும்</td></tr>
+<tr><td><code>specs.f</code></td><td><code>specs/</code>-இல் உள்ள உன் <code>f</code> வரையறை</td></tr>
+<tr><td><code>types.LIMIT</code></td><td>உன் <code>LIMIT</code> மாறிலி</td></tr>
+<tr><td><code>length xs.now</code></td><td>பட்டியலின் நீளம்</td></tr>
+<tr><td><code>pos 5</code></td><td>குறியுள்ள எண் 5</td></tr>
+</table>
+
+<h2>நகலெடுக்க வேண்டிய குறியீடுகள்</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>விவரக்குறிப்புக் கோப்பு</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>தொடங்குவதற்கான நிரூபணக் கோப்பு</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>மாறா விதி</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>கட்டளைகள்</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>முடிந்தது எனச் சொல்லும் முன்பு</h2>
+
+<ol>
+<li>ஒவ்வொரு வகை விளைவிற்கும் ஓர் உட்பிரிவு உள்ளது.</li>
+<li>மாறக்கூடிய அனைத்தும் விவரிக்கப்பட்டுள்ளன.</li>
+<li>முடிய வேண்டும் என்றால் <code>#[total]</code> உள்ளது.</li>
+<li>நிறைவேற்ற முடியாத <code>requires</code> எதுவும் இல்லை.</li>
+<li><code>bazel build</code> என்பது வெளியேறும் நிலை 0 உடன் முடிகிறது.</li>
+<li>உடைந்த குறிமுறை உருவாக்கத்தைத் தோல்வியடையச் செய்கிறது.</li>
+</ol>

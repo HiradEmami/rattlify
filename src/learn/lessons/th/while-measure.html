@@ -1,0 +1,64 @@
+<p class="goal">พิสูจน์ว่าลูปจบลงได้โดยกำหนดตัวเลขที่ลดลงเรื่อยๆ</p>
+
+<p>ลูป <code>for</code> ที่วนบนลิสต์จะจบลงเมื่อหมดลิสต์ แต่ลูป <code>while</code> อาจวนไปได้เรื่อยๆ ไม่รู้จบ ถ้าฟังก์ชันมี <code>#[total]</code> คุณต้องแสดงให้เห็นว่ามันไม่วนไม่รู้จบ</p>
+
+<p>คุณทำสิ่งนั้นด้วย<strong>ตัววัด</strong> คือจำนวนธรรมชาติที่เล็กลงในทุกรอบ จำนวนธรรมชาติไม่สามารถลดลงไปได้ตลอดกาล ลูปจึงต้องหยุดในที่สุด</p>
+
+<p>นี่คือฟังก์ชันค้นหาจากบทเรียน<a href="#weak-contracts">สัญญาที่อ่อนเกินไป</a> พร้อมเนื้อหาฟังก์ชัน:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>ถามสองคำถามนี้:</p>
+
+<ol>
+<li><strong>อะไรที่เป็นจริงในทุกรอบ?</strong> ไม่มีตำแหน่งใดก่อน <code>i</code> ที่มีค่าเท่ากับคีย์ที่หา ไม่อย่างนั้นเราคงคืนค่าออกไปแล้ว</li>
+<li><strong>อะไรที่เล็กลง?</strong> จำนวนสมาชิกที่เรายังไม่ได้ดู ซึ่งก็คือความยาวลบด้วย <code>i</code></li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>ลูปนี้ชื่อ <code>loop-i</code> ตามตัวแปรตัวแรกในเงื่อนไขของมัน ส่วนตัววัดใช้ชื่อเดียวกันแล้วเติม <code>-measure</code> ต่อท้าย <code>get_elem?</code> เป็นชื่อในไลบรารีสำหรับ <code>item_at</code> ซึ่งคืนค่าสมาชิกที่ตำแหน่งนั้น หรือ <code>None</code> เครื่องหมาย <code>?</code> เป็นส่วนหนึ่งของชื่อ ไม่ใช่ช่องว่าง</p>
+
+<aside class="note">
+<p class="lead">กับดักเล็กๆ</p>
+<p>ในเงื่อนไขคงตัว ลิสต์คือ <code>now.items.now</code> แต่ในตัววัดเขียนแค่ <code>now.items</code> เพราะตัววัดมองเห็นสิ่งที่การอ้างอิงชี้ไปได้โดยตรง</p>
+</aside>
+
+<h2>ตั้งชื่อลูปเอง</h2>
+
+<p>ในฟังก์ชันที่มีหลายลูป การติดป้ายชื่อจะช่วยให้แยกง่ายขึ้น ถ้าคุณเขียน <code>'scan: while …</code> ฟิลด์ต่างๆ ก็จะมีชื่อว่า <code>scan</code> และ <code>scan-measure</code></p>
+
+<quiz>
+<question>ตัววัดใดที่ใช้ได้กับ <code>while low &lt; high</code> โดยที่แต่ละรอบจะทำให้ <code>low</code> เพิ่มขึ้น หรือ <code>high</code> ลดลง?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>ระยะห่างระหว่างทั้งสองค่าจะเล็กลงในทุกรอบ ส่วน <code>low</code> อาจเพิ่มขึ้นหรือเท่าเดิมก็ได้ และผลบวกก็เปลี่ยนแปลงได้ทั้งสองทาง</why>
+
+<question>ฟังก์ชันของคุณไม่ได้ติด <code>#[total]</code> และมีลูป <code>while</code> คุณต้องใส่ตัววัดไหม?</question>
+<wrong>ต้อง เพราะลูป <code>while</code> ทุกอันต้องมีตัววัด</wrong>
+<wrong>ต้องเฉพาะเมื่อฟังก์ชันมี <code>ensures</code></wrong>
+<right>ไม่ต้อง เพราะไม่มีอะไรสัญญาว่าฟังก์ชันนี้จะจบลง</right>
+<why>เมื่อไม่มี <code>#[total]</code> ฟังก์ชันสามารถทำงานไปได้เรื่อยๆ แต่ก็ยังต้องมีเงื่อนไขคงตัวถ้าคุณต้องการพิสูจน์บางอย่างเกี่ยวกับผลลัพธ์ของมัน</why>
+</quiz>

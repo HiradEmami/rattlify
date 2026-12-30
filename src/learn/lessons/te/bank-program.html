@@ -1,0 +1,74 @@
+<p class="goal">90 లైన్ల ప్రోగ్రామ్‌ను అనుసరించి, దాని గురించి ఏం నిరూపితమైందో చెప్పడం.</p>
+
+<p>ఇది రిపోజిటరీ పరీక్షల నుండి తీసుకున్న బ్యాంక్ ప్రోగ్రామ్. ఇది Rust శైలిలో ఉంది. మనం దీని ప్రధాన భాగాన్ని చూద్దాం, నువ్వు <a href="repo:rattle/tests/first_programs/bank/src/main.rt">మొత్తం కోడ్‌ను ఇక్కడ చదవవచ్చు</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>డబ్బును పూర్ణాంకంగా సెంట్లలో ఉంచుతారు. అది దశాంశాల రౌండింగ్ ఇబ్బందిని నివారిస్తుంది.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> అంటే ఈ మెథడ్ బ్యాంకును మార్చగలదు.</li>
+<li><code>self.account_mut(id)</code> అనేది బ్యాంక్ యొక్క మరో మెథడ్. ఇది ఆ నంబర్ ఉన్న ఖాతాను కనుగొని మార్పుల కోసం అరువు ఇస్తుంది. అలాంటి ఖాతా లేకపోతే, ఎర్రర్ ఇస్తుంది.</li>
+<li><code>?</code> అంటే “ఇది విఫలమైతే, ఇక్కడే ఆపి ఎర్రర్‌ను తిరిగి ఇవ్వు”.</li>
+<li>ఏ డబ్బునైనా తీయడానికి ముందు తగినంత డబ్బు ఉందో లేదో <code>if</code> నిర్ధారిస్తుంది.</li>
+</ul>
+
+<p>పరీక్షా సూట్ దీన్ని నడిపి ఈ అవుట్‌పుట్‌ను ఆశిస్తుంది:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>అయితే ఏం నిరూపితమైంది?</h2>
+
+<p>ప్రోగ్రామ్ మెమరీ సురక్షితమని మాత్రమే. డబ్బు కొత్తగా పుట్టదు లేదా మాయం కాదు అని ఏమీ చెప్పడం లేదు. ఎవరైనా <code>+= cents</code> ఉన్న లైన్‌ను తొలగించినా, ప్రోగ్రామ్ డబ్బును పోగొడుతుంది, అయినా Rattle దాన్ని ఆమోదిస్తుంది.</p>
+
+<p>దాన్ని నివారించడానికి, నువ్వు “అన్ని ఖాతాల మొత్తం ముందు మరియు తర్వాత సమానంగా ఉంటుంది” వంటి ఒప్పందం రాయాల్సి ఉంటుంది. తర్వాతి విభాగం దానితోనే మొదలవుతుంది.</p>
+
+<exercise>
+<h2>అభ్యాసం: ఇంకా ఏం తప్పు జరగవచ్చో కనుగొను</h2>
+
+<p><code>transfer</code> ను మళ్ళీ చూడు. సోర్స్ ఖాతా నుండి డబ్బు వెళ్ళిన తర్వాత కూడా ప్యానిక్ కాగల ఒక లైన్ ఉంది. అది ఏది, మరియు ఎప్పుడు?</p>
+
+<hint>
+<p>ఏ ఆపరేషన్ <code>u64</code> లో పట్టని సంఖ్యను ఇవ్వగలదు?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>గమ్యస్థాన ఖాతాలో దాదాపు అత్యంత పెద్ద <code>u64</code> ఉంటే, మొత్తం అందులో పట్టదు. అప్పుడు ఈ శైలి ప్యానిక్ అవుతుంది, డబ్బు తీయడానికి మరియు జోడించడానికి మధ్యలోనే ప్రోగ్రామ్ ఆగిపోతుంది. నిజమైన మొత్తాలతో అది ఎప్పటికీ జరగదు, కానీ కోడ్‌లో ఏదీ అలా చెప్పడం లేదు. సాధారణ Rattle లో, ఈ <code>+</code> ఒక తెరిచి ఉన్న లక్ష్యం అవుతుంది, నువ్వు దాన్ని పరిష్కరించాల్సి ఉంటుంది.</p>
+
+<p>దాని పైన ఉన్న తీసివేత తప్పు కాదు, ఎందుకంటే పైన <code>if</code> ఉంది.</p>
+</solution>
+</exercise>

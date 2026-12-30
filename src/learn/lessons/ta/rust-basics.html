@@ -1,0 +1,118 @@
+<p class="goal">எளிய Rust செயற்கூறுகள், struct-கள், enum-கள் மற்றும் மடக்குகளைப் படி.</p>
+
+<p>Rattle-இன் குறிமுறை Rust போலவே இருக்கும். வேறொரு மொழியிலிருந்து வருபவர்களுக்கான விரைவுப் பயணம் இது. உனக்கு Rust தெரிந்தால், <a href="#rust-dialect">Rust பயன்முறைக்கு</a> நேராகச் செல்.</p>
+
+<h2>செயற்கூறுகள், நிபந்தனைகள் மற்றும் மடக்குகள்</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li><code>fn grade(score: u32) -&gt; char</code> ஓர் எண்ணை வாங்கி ஓர் எழுத்தைத் திருப்பித் தருகிறது. வகைகள் தலைப்பின் பகுதி.</li>
+<li>ஒரு செயற்கூறின் கடைசி வரி, அரைப்புள்ளி இல்லாமல் இருந்தால், அதுவே அது திருப்பித் தரும் மதிப்பு. ஆகவே இங்கே <code>'A'</code> என்றால் «A-ஐத் திருப்பித் தா» என்று பொருள்.</li>
+<li><code>let</code> ஒரு மாறியை உருவாக்கும். <code>let mut</code> என எழுதாதவரை அதை மாற்ற முடியாது.</li>
+<li><code>println!</code> அச்சிடும். <code>{}</code> இடங்கள் நிரப்பப்படும்.</li>
+</ul>
+
+<h2>எண் வகைகள்</h2>
+
+<p>ஓர் எண் வகையின் பெயர் அதன் அளவைச் சொல்லும். <code>u8</code> என்பது 0 முதல் 255 வரையிலான 8-பிட் முழு எண். <code>u32</code> மற்றும் <code>u64</code> இன்னும் பெரியவை. <code>i32</code> எதிர்மறையாகவும் இருக்கலாம். <code>usize</code> நீளங்களுக்கும் நிலைகளுக்கும் உரியது. <code>f64</code> தசம எண்களைக் கொண்டது.</p>
+
+<p><strong>Rattle-இல் இது மிகவும் முக்கியம்.</strong> 255 வைத்திருக்கும் ஒரு <code>u8</code> உடன் 1-ஐக் கூட்டினால், விடை அதில் பொருந்தாது; இதற்கு <strong>மிகைவழிவு</strong> என்று பெயர். அது ஏன் நடக்க முடியாது என்பதை Rattle அறிய விரும்புகிறது.</p>
+
+<h2>Struct-களும் enum-களும்</h2>
+
+<p>ஒரு <strong>struct</strong> பல மதிப்புகளை ஒன்றாகத் தொகுக்கும். ஓர் <strong>enum</strong> என்பது பல வடிவங்களில் ஒன்றாகும்; அது எது என்பதை <code>match</code> பார்க்கும்.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p><code>Option</code> என்பது மொழியுடனேயே வரும் ஓர் enum. அது <code>Some(value)</code> அல்லது <code>None</code> ஆக இருக்கும்; இதை நீ எப்போதும் பார்ப்பாய். அதன் சகோதரி <code>Result</code> என்பது <code>Ok(value)</code> அல்லது <code>Err(problem)</code> ஆக இருக்கும்.</p>
+
+<h2>இன்னும் சில பகுதிகள்</h2>
+
+<p>இந்த அட்டவணையை நீ மனப்பாடம் செய்ய வேண்டியதில்லை. இவற்றில் ஒன்று தென்படும்போது இங்கே திரும்பிப் பார்.</p>
+
+<table>
+<tr><th>நீ பார்ப்பது</th><th>இப்படிப் படி</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>வளரக்கூடிய <code>u32</code> பட்டியல்</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>நீ பார்க்க மட்டும் அனுமதி உள்ள ஒரு பட்டியல் அல்லது அதன் பகுதி</td></tr>
+<tr><td><code>T</code>, <code>Vec&lt;T&gt;</code>-இல் உள்ளது போல</td><td>எந்த வகையும். அத்தகைய <code>T</code> கொண்ட குறிமுறை <strong>பொதுவகை</strong> எனப்படும்.</td></tr>
+<tr><td><code>impl Bank { … }</code></td><td><code>Bank</code> வகைக்குச் சொந்தமான செயற்கூறுகள். அவற்றில் பெரும்பாலானவை <strong>முறைகள்</strong> எனப்படும்.</td></tr>
+<tr><td><code>self</code></td><td>Python-இல் போலவே, அந்த முறை எந்த மதிப்பின் மீது அழைக்கப்பட்டதோ அந்த மதிப்பு</td></tr>
+<tr><td><code>*x</code></td><td><code>x</code> சுட்டிக்காட்டும் மதிப்பு. <code>&amp;</code> அல்லது <code>&amp;mut</code> கொண்டு உருவாக்கப்படும் அத்தகைய <code>x</code> ஒரு <strong>குறிப்பு</strong> எனப்படும். அடுத்த பாடம் இதை விளக்கும்.</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>நீ பார்க்க மட்டும் கூடிய ஒரு பட்டியலில் ஒவ்வொன்றாகச் செல். <code>n</code> என்பது அதற்கான குறிப்பு அல்ல, அந்த உருப்படியே.</td></tr>
+<tr><td><code>1..5</code></td><td>Python-இல் <code>range(1, 5)</code> போல 1, 2, 3 மற்றும் 4 ஆகிய எண்கள்</td></tr>
+<tr><td><code>n as u64</code></td><td><code>u64</code> வகையாக மாற்றப்பட்ட <code>n</code> என்ற எண்</td></tr>
+<tr><td><code>()</code></td><td>Python-இல் <code>None</code> போல «இங்கே எதுவுமில்லை»</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>ஒரு வகைக்குச் சில தரநிலை குறிமுறைகளை எழுதுமாறு தொகுப்பியிடம் கேட்கிறது</td></tr>
+<tr><td><code>println!</code>-இல் <code>{:?}</code></td><td><code>Some(4)</code> போல, குறிமுறையில் எழுதும் விதத்திலேயே ஒரு மதிப்பை அச்சிடும்</td></tr>
+</table>
+
+<quiz>
+<question><code>first_even(&amp;[3, 8, 4])</code> எதைத் திருப்பித் தரும்?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>மடக்கு முதல் இரட்டை எண்ணான 8-இலேயே திரும்பிவிடும்; செயற்கூறு அதை <code>Some</code>-க்குள் பொதிந்து தரும்.</why>
+</quiz>

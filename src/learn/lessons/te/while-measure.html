@@ -1,0 +1,64 @@
+<p class="goal">తగ్గుతూ పోయే సంఖ్యను ఇచ్చి ఒక లూప్ ముగుస్తుందని నిరూపించు.</p>
+
+<p>ఒక జాబితా మీద నడిచే <code>for</code> లూప్ ఆ జాబితా అయిపోగానే ముగుస్తుంది. ఒక <code>while</code> లూప్ ఎప్పటికీ నడుస్తూనే ఉండగలదు. ఆ ఫంక్షన్ <code>#[total]</code> అయితే, అది అలా జరగదని నువ్వు చూపించాలి.</p>
+
+<p>దాన్ని నువ్వు ఒక <strong>కొలమానం</strong> తో చేస్తావు: ప్రతి వంతులోనూ చిన్నదవుతూ పోయే సహజ సంఖ్య. ఒక సహజ సంఖ్య ఎప్పటికీ తగ్గుతూ పోలేదు, కాబట్టి లూప్ ఆగాల్సిందే.</p>
+
+<p><a href="#weak-contracts">బలహీన ఒప్పందాలు</a> లోని శోధన ఫంక్షన్, దాని బాడీతో ఇక్కడ ఉంది:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>రెండు ప్రశ్నలు అడుగు:</p>
+
+<ol>
+<li><strong>ప్రతి వంతులోనూ ఏం నిజంగా ఉంటుంది?</strong> స్థానం <code>i</code> కంటే ముందు ఉన్నదేదీ మనం వెతుకుతున్న విలువ కాదు. లేకపోతే మనం ఇప్పటికే రిటర్న్ అయి ఉండేవాళ్ళం.</li>
+<li><strong>ఏం తగ్గుతూ పోతుంది?</strong> మనం ఇంకా చూడని అంశాల సంఖ్య: పొడవు మైనస్ <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>ఆ లూప్ షరతులోని మొదటి వేరియబుల్ పేరు మీద దానికి <code>loop-i</code> అని పేరు పెట్టారు. దాని కొలమానానికి అదే పేరుకు <code>-measure</code> చేరుతుంది. <code>get_elem?</code> అనేది <code>item_at</code> కోసం లైబ్రరీ స్వంత పేరు: అది ఒక స్థానంలోని అంశాన్ని ఇస్తుంది, లేదా <code>None</code> ఇస్తుంది. ఆ <code>?</code> పేరులో భాగం, ఖాళీ కాదు.</p>
+
+<aside class="note">
+<p class="lead">ఒక చిన్న ఉచ్చు</p>
+<p>ఇన్వేరియంట్‌లో ఆ జాబితా <code>now.items.now</code>. కొలమానంలో అది కేవలం <code>now.items</code>. రిఫరెన్స్ దేనిని సూచిస్తుందో కొలమానం నేరుగా చూస్తుంది.</p>
+</aside>
+
+<h2>లూప్‌కు నీ స్వంత పేరు పెట్టు</h2>
+
+<p>అనేక లూప్‌లు ఉన్న ఫంక్షన్‌లో లేబుల్స్ సహాయపడతాయి. నువ్వు <code>'scan: while …</code> అని రాస్తే, ఆ ఫీల్డ్‌లను <code>scan</code> మరియు <code>scan-measure</code> అంటారు.</p>
+
+<quiz>
+<question>ప్రతి వంతు <code>low</code> ను పెద్దదిగా లేదా <code>high</code> ను చిన్నదిగా చేసే <code>while low &lt; high</code> కు ఏ కొలమానం పనిచేస్తుంది?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>వాటి మధ్య దూరం ప్రతి వంతులోనూ తగ్గుతుంది. <code>low</code> పెరగవచ్చు లేదా అలాగే ఉండవచ్చు, మరియు మొత్తం ఏ వైపుకైనా మారవచ్చు.</why>
+
+<question>నీ ఫంక్షన్ <code>#[total]</code> కాదు మరియు దానికి ఒక <code>while</code> లూప్ ఉంది. నీకు కొలమానం అవసరమా?</question>
+<wrong>అవును, ఎందుకంటే ప్రతి <code>while</code> లూప్‌కూ ఒకటి కావాలి</wrong>
+<wrong>ఆ ఫంక్షన్‌కు <code>ensures</code> ఉన్నప్పుడు మాత్రమే</wrong>
+<right>కాదు, ఎందుకంటే అది ముగుస్తుందని ఏమీ వాగ్దానం చేయడం లేదు</right>
+<why><code>#[total]</code> లేకుండా, ఒక ఫంక్షన్ ఎప్పటికీ నడుస్తూనే ఉండవచ్చు. దాని ఫలితం గురించి ఏదైనా నిరూపించాలనుకుంటే దానికి ఇంకా ఒక ఇన్వేరియంట్ మాత్రం కావాలి.</why>
+</quiz>

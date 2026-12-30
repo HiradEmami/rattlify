@@ -1,0 +1,54 @@
+<p class="goal">Rattle வகைகளை அவற்றின் AnTT இணைகளுக்கு மொழிபெயர்.</p>
+
+<p>ஓர் ஒப்பந்தம் பைட்களையும் சுட்டிகளையும் பார்ப்பதில்லை. அவற்றின் பின்னால் உள்ள கணித மதிப்பையே பார்க்கிறது.</p>
+
+<table>
+<tr><th>குறிமுறையில்</th><th>ஒப்பந்தத்தில்</th><th>கவனிக்க வேண்டியது</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>ஓர் இயல் எண், <code>ℕ</code></td><td><code>-</code> என்பது 0-இல் நின்றுவிடும், எனவே <code>3 - 5</code> என்பது <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>ஒரு முழு எண், <code>ℤ</code></td><td>இதற்குத் தனி குறியீடுகள் உள்ளன: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>தனியாகக் கூற்று அல்ல. <code>result ≡ true</code> என எழுது.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>ஒரு பட்டியல்</td><td><code>xs.len()</code> என்பது <code>length xs</code> என எழுதப்படும். <code>xs</code> ஒரு <code>&amp;</code> என்றால் <code>length xs.now</code> என எழுது. <code>&amp;mut</code> என்றால் <code>length xs.old</code> அல்லது <code>length xs.new</code> என எழுது.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>வெறும் <code>T</code></td><td>பெட்டி கண்ணுக்குத் தெரியாது</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>அதன் பைட்களின் பட்டியல்</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td><code>.0</code> மற்றும் <code>.1</code> கொண்ட இணை</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>இங்கே சில கருவிகளே உதவும். <a href="#floats-simd">தசமங்கள்</a> பாடத்தைப் பார்.</td></tr>
+</table>
+
+<h2>கழித்தல் பூஜ்ஜியத்தில் நிற்கும்</h2>
+
+<p>இது அனைவரையும் சிக்க வைக்கும். இயல் எண்கள் எதிர்மறையாக இருக்க முடியாது, எனவே AnTT <code>3 - 5</code>-ஐ <code>0</code> என வரையறுக்கிறது. பூஜ்ஜியத்தால் வகுத்தாலும் <code>0</code> கிடைக்கும். இந்த ஒப்பந்தத்தைப் பார்:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>இது சரியாகவே தோன்றுகிறது. ஆனால் <code>amount</code> என்பது <code>balance</code>-ஐ விடப் பெரியதாக இருந்தால், அது <code>0</code> வாக்களிக்கிறது; வாடிக்கையாளருக்கு இலவசப் பணம் கிடைக்கும். அது நீ விரும்புவது இல்லையென்றால், <code>requires { amount ≤ balance }</code> மூலமோ பிழையாக இருக்கக்கூடிய விடை மூலமோ அதைச் சொல்.</p>
+
+<h2>ஒரு <code>bool</code> என்பது கூற்று அல்ல</h2>
+
+<p>ஒப்பந்தத்தில் <code>a &lt; 3</code> என்பது நிரூபிக்கக்கூடிய ஒரு <strong>கூற்று</strong>. குறிமுறையில் <code>true</code> என்பது ஒரு <strong>மதிப்பு</strong>. அவற்றை இணைக்க, <code>Bool</code> தரும் ஒப்பீட்டைப் பயன்படுத்து:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> என்பது <code>Bool</code> தரும் செயற்கூறாக «விடச் சிறியது». அதன் உறவினர்கள் «அதிகபட்சம்» என்பதற்கு <code>leb</code> மற்றும் «சமம்» என்பதற்கு <code>eqb</code>.</p>
+
+<quiz>
+<question>ஓர் ஒப்பந்தம் <code>result ≡ a - b</code> என்கிறது; செயற்கூறு <code>a = 2</code> மற்றும் <code>b = 7</code> உடன் அழைக்கப்படுகிறது. அது எந்த விடையை வாக்களிக்கிறது?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>ஒன்றுமில்லை. அந்தக் கழித்தல் ஒரு பிழை.</wrong>
+<why>குறியற்ற எண்களுக்கு, ஒப்பந்தம் இயல் எண்களைப் பயன்படுத்துகிறது; அங்கே கழித்தல் 0-இல் நின்றுவிடும்.</why>
+
+<question>«<code>items: &amp;[u32]</code> சுட்டிக்காட்டும் பட்டியலில் 4 உருப்படிகள் உள்ளன» என்பதை எப்படி எழுதுவாய்?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> ஒரு குறிப்பு என்பதால் பட்டியலைப் பெற <code>.now</code> தேவை. <code>.len()</code> போன்ற முறைகள் ஒப்பந்தத்தில் இல்லை.</why>
+</quiz>

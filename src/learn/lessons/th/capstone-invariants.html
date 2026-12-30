@@ -1,0 +1,72 @@
+<p class="goal">หาเงื่อนไขคงตัวให้ได้สำหรับลูปทั้งสองอัน</p>
+
+<p>ลองดูลูปทั้งสองอันแล้วคิดด้วยตัวเองก่อน</p>
+
+<exercise>
+<h2>แบบฝึกหัด: คิดออกมาเป็นคำพูดธรรมดา</h2>
+
+<ol>
+<li>ใน <code>small</code> คุณบอกอะไรได้บ้างเกี่ยวกับ <code>kept</code> ขณะที่ลูปกำลังทำงาน?</li>
+<li>ใน <code>find</code> คุณรู้อะไรบ้างเกี่ยวกับตำแหน่งต่างๆ ก่อนถึง <code>i</code>?</li>
+<li>อะไรที่เล็กลงใน <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>สำหรับข้อแรก ให้นึกถึงโหลเหรียญ: สิ่งที่คุณเก็บมาได้จนถึงตอนนี้ รวมเข้ากับส่วนที่ยังเหลืออยู่</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code> ต่อด้วยตัวเลขที่น้อยกว่าขีดจำกัดในส่วนที่เหลือ คือคำตอบที่สมบูรณ์</li>
+<li>ไม่มีตำแหน่งไหนเลยที่มีค่าเท่ากับคีย์</li>
+<li>จำนวนตำแหน่งที่ยังเหลืออยู่: ความยาวลบด้วย <code>i</code></li>
+</ol>
+</solution>
+</exercise>
+
+<p>ทีนี้ลองดูใน AnTT แล้วเทียบทีละบรรทัดกับคำพูดของคุณเอง:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> แทนบล็อกอิมพอร์ตยาวๆ ด้านบน)</p>
+
+<h2>ลองตรวจอันแรกด้วยมือ</h2>
+
+<p>ใช้ลิสต์ 7, 2, 9, 4 โดยมีขีดจำกัดคือ 5 คำตอบที่สมบูรณ์คือ <code>[ 2, 4 ]</code></p>
+
+<table>
+<tr><th>ช่วงเวลา</th><th><code>kept</code></th><th>ตัวที่น้อยกว่า 5 ในส่วนที่เหลือ</th><th>นำมาต่อกัน</th></tr>
+<tr><td>เริ่มต้น</td><td>ว่าง</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>หลัง 7</td><td>ว่าง</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>หลัง 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>หลัง 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>หลัง 4</td><td>2, 4</td><td>ว่าง</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>คอลัมน์สุดท้ายไม่เคยเปลี่ยนเลย เงื่อนไขคงตัวจึงเป็นจริงในทุกรอบ และเมื่อจบลง <code>kept</code> ก็คือคำตอบพอดี</p>
+
+<quiz>
+<question>ทำไม <code>small</code> จึงไม่ต้องมีตัววัด?</question>
+<right>มันเป็นลูป <code>for</code> บนลิสต์ ซึ่งจบลงได้เอง</right>
+<wrong>มันไม่ได้ติด <code>#[total]</code> จึงไม่มีใครถามว่ามันจบหรือไม่</wrong>
+<wrong>มันคืนค่าเป็น <code>Vec</code> และฟังก์ชันที่คืน <code>Vec</code> จะจบเสมอ</wrong>
+<why>ลูป <code>for</code> มักไม่ต้องมีตัววัด แต่ลูป <code>while</code> ในฟังก์ชันที่เป็น total ต้องมีเสมอ</why>
+</quiz>
