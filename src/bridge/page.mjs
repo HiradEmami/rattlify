@@ -1,5 +1,6 @@
 // Everything between <main> and </main>, one function for each part of the page.
 // Boxes that are empty here, such as #posters and #booths, are filled by the scripts.
+import { compilerRelease, report } from '../shared/compiler.mjs';
 import { RATTLE } from './samples.mjs';
 
 // Where the links inside the texts lead: <a href="guide"> in a text file becomes a link to the guide
@@ -9,6 +10,9 @@ const ADDRESSES = {
   guide: `${GUIDE}GUIDE.md`,
   reference: `${GUIDE}REFERENCE.md`,
   trust: `${GUIDE}THREAT_MODEL.md`,
+  // what Rattle's compiler said about the programs of this page: the cases whose names start with bridge-
+  checked: `${report}#bridge-big-counter`,
+  compiler: compilerRelease,
 };
 const withLinks = (text) =>
   text.replace(/<a href="(\w+)">/g, (_, name) => `<a href="${ADDRESSES[name]}" target="_blank" rel="noopener">`);
@@ -105,7 +109,7 @@ const price = (text, { chooseLanguage }) => `<section id="price" class="band pad
  <div class="sheets">
   <div class="left"><div class="sheet"><div class="tabs" id="tabs" role="group" aria-label="${chooseLanguage}"></div><h3 id="lines"></h3><pre id="src"></pre></div>
  <div class="figs">
-  <div><span class="big">${text.hours}</span><p>${text.hoursText}</p></div>
+  <div><span class="big">${text.hours}</span><p>${withLinks(text.hoursText)}</p></div>
   <div><span class="big">1</span><p>${text.computersText}</p></div>
   <div><span class="big">0</span><p>${text.packagesText}</p></div>
  </div>

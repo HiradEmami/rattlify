@@ -23,6 +23,14 @@ export default {
 
   // De eerste pagina van de cursus
   home: {
+    compiler: {
+      title: 'Hoe we de code controleerden',
+      scope:
+        'We hebben de eigen voorbeelden van de cursus gecontroleerd met de Rattle-compiler, de Rust-compiler of AnTT. Sommige horen te falen. Fragmenten uit de documentatie zijn alleen als tekst vergeleken.',
+      report: 'Lees het rapport',
+      download: 'Download de compiler',
+      source: 'Door Rattlify gebouwd uit de ongewijzigde broncode van Anthropic.',
+    },
     title: 'Een test controleert één invoer. Een bewijs dekt ze allemaal.',
     // Twee alinea's onder de titel
     rattle:
@@ -75,7 +83,7 @@ export default {
 
     about: {
       title: 'Over deze cursus',
-      text: 'Dit is een onofficiële cursus. Hij is geschreven op basis van <a href="repo:">de openbare repository van Anthropic</a> in de versie van 17 december 2026. Bij elk codevoorbeeld staat waar het vandaan komt. Voorbeelden met “Uit de repository” zijn woord voor woord vergeleken. Voorbeelden met “niet gecompileerd” zijn niet door de Rattle-compiler gehaald. <a href="#how-to-use">Meer daarover</a>',
+      text: 'Dit is een onofficiële cursus op basis van <a href="repo:">de openbare repository van Anthropic</a> zoals die op 17 december 2026 was. Fragmenten zijn vergeleken met de oorspronkelijke bestanden; een beletselteken geeft weggelaten regels aan. Voor onze eigen voorbeelden gebruikten we de Rattle-compiler gebouwd uit die broncode, de Rust-compiler of AnTT. Elk label vertelt wat er gebeurde. <a href="#how-to-use">Meer daarover</a>',
       startPage: 'Ga naar de startpagina',
     },
   },
@@ -263,6 +271,8 @@ export default {
     answer: 'Antwoord',
     done: 'Markeer dit doel als gesloten',
     // Twee links onderaan een les. Elke link is een kleine regel met de titel van de andere les eronder.
+    cite: 'Bronvermelding kopiëren',
+    credit: 'Bron vermelden bij het kopiëren van lange passages',
     links: 'Vorige en volgende les',
     previous: 'Vorige',
     next: 'Volgende',
@@ -288,6 +298,28 @@ export default {
       more: 'Gecompileerd en uitgevoerd als gewoon Rust, niet met de Rattle-compiler.',
     },
     rustRefuses: { line: 'Rust weigert deze' },
+    // The six below stand above code that the real tools have checked. verification/REPORT.md lists each check.
+    checkedByRattle: {
+      line: 'Gecontroleerd met de Rattle-compiler',
+      more: 'Geschreven voor deze cursus. De Rattle-compiler bouwde het met zijn bewijzen.',
+    },
+    checkedByRattleInContext: {
+      line: 'Gecontroleerd met de Rattle-compiler, in context',
+      more: 'Geschreven voor deze cursus. De Rattle-compiler bouwde het met zijn bewijzen, in een kleine crate die aanvult wat dit stuk weglaat.',
+    },
+    rattleRefuses: {
+      line: 'Rattle weigert deze',
+      more: 'Geschreven voor deze cursus. De Rattle-compiler weigert deze, om de reden die de les geeft.',
+    },
+    checkedByAntt: { line: 'Gecontroleerd met AnTT', more: 'Geschreven voor deze cursus. AnTT accepteert dit.' },
+    checkedByAnttInContext: {
+      line: 'Gecontroleerd met AnTT, in context',
+      more: 'Geschreven voor deze cursus. AnTT accepteert dit, met de imports die het nodig heeft.',
+    },
+    builtByBazel: {
+      line: 'Gebouwd met Bazel en de Rattle-compiler',
+      more: 'Geschreven voor deze cursus. Bazel bouwde het project waar dit bestand bij hoort, met de Rattle-compiler.',
+    },
   },
 
   // Wat de pagina zegt terwijl je haar gebruikt

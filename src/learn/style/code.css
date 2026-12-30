@@ -207,13 +207,14 @@ pre .cl.on {
     border-radius: 0;
     box-shadow: none;
   }
-  /* "Copy" keeps its corner, and what doesn't fit beside the name goes under it */
+  /* Let the translated Copy button size its column. Give the source or check its own line. */
   .code figcaption {
-    position: relative;
-    background: inherit;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(55%);
     padding-block: 4px 8px;
-    padding-inline: var(--edge, 16px) 62px;
+    padding-inline: var(--edge, 16px);
     gap: 0 10px;
+    overflow-wrap: anywhere;
   }
   .code figcaption > span:first-child {
     display: flex;
@@ -222,16 +223,16 @@ pre .cl.on {
     margin-inline-end: 0;
   }
   .code figcaption > :not(:first-child, .copy) {
-    margin-block: -6px;
+    grid-column: 1 / -1;
+    justify-self: start;
   }
   :root .code .copy {
-    position: absolute;
-    top: 2px;
-    inset-inline-end: calc(var(--edge, 16px) - 10px);
+    grid-column: 2;
+    grid-row: 1;
     min-height: 44px;
     padding: 4px 10px;
     margin: 0;
-    background: inherit;
+    margin-inline-end: -10px;
   }
 }
 @media print {

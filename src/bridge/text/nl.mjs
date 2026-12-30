@@ -182,7 +182,7 @@ export default {
     others:
       'We kozen drie fouten die er meestal tussendoor glippen. TypeScript en Rust vangen wel veel andere fouten voordat het programma draait, zoals tekst en getallen door elkaar halen. En als je het foute getal rechtstreeks in de code typt, weigert Rust het ook te bouwen.',
     honest:
-      'We hebben de andere vier talen zelf uitgevoerd. Rattle hebben we niet gedraaid, dus dat deel komt uit zijn eigen gids. Rattle is gemaakt door Anthropic.',
+      'We hebben alle vijf de talen zelf uitgevoerd. Voor Rattle bouwden we de compiler uit de broncode van Anthropic en gaven we hem de drie fouten. Hij weigerde ze alle drie. Rattle is gemaakt door Anthropic.',
   },
 
   // Wat Rattle kost, en hetzelfde kleine programma in vijf talen
@@ -192,7 +192,7 @@ export default {
       'Omdat bewijzen werk kost, en omdat Rattle een experiment is. De makers zeggen dat het bekende gaten heeft, dat ze het niet onderhouden en dat niemand het voor echte producten mag gebruiken. Hieronder staat de code die het grootste getal kiest. De Rattle-versie is het voorbeeld uit zijn eigen gids, hier opgedeeld in vier stukken.',
     hours: '4–6 u',
     hoursText:
-      'om Rattle klaar te maken voor gebruik, zelfs op een sterke computer. De andere vier installeer je in minuten.',
+      'om Rattle uit broncode te bouwen. Je kunt die stap overslaan met <a href="compiler">de download van Rattlify voor x86-64 Linux</a>.',
     computersText:
       'soort computer waarop de programma’s draaien: een 64-bits pc met Linux. Geen Windows, geen Mac, geen telefoons. De anderen draaien bijna overal.',
     packagesText:
@@ -225,7 +225,7 @@ export default {
     title: 'Hoe dit is gecontroleerd',
     notes: [
       'We hebben de fouten op 18 december 2026 echt uitgevoerd met Python 3.12, Node 24 (voor TypeScript), Rust 1.100 en clang 19 (voor C). Het verkeerde getal kwam van buitenaf terwijl elk programma draaide. De resultaten op deze pagina zijn wat eruit kwam. In C kan voorbij het einde lezen van alles doen: hier gaf het het getal van de buren terug, en op een andere dag crasht het misschien.',
-      'We hebben Rattle niet uitgevoerd. Het vereist Linux en uren bouwen, dus dat deel komt uit <a href="guide">zijn gids</a>, <a href="reference">zijn naslagwerk</a> en <a href="trust">zijn lijst van wat je moet vertrouwen</a>.',
+      'We hebben Rattle op 29 december 2026 echt uitgevoerd met een compiler die we uit de broncode van Anthropic bouwden. We schreven elk van de drie fouten als een klein programma in Rattle. De compiler weigerde ze alle drie en bouwde ze allemaal zodra de fout was hersteld. <a href="checked">Het rapport</a> bevat de eigen woorden van de compiler. De rest van wat deze pagina over Rattle zegt, komt uit <a href="guide">zijn gids</a>, <a href="reference">zijn naslagwerk</a> en <a href="trust">zijn lijst van wat je moet vertrouwen</a>.',
       'Alles hier gebruikt de standaardinstellingen van elke taal. Strengere opties bestaan. TypeScript kan ontbrekende lijstitems melden voordat het programma draait, en het instellingenbestand dat het voor nieuwe projecten schrijft zet dat nu aan. De bouwtools van C hebben controlemodi. De testversie (debug) van Rust stopt bij een volle teller, en de eindversie (release) kan dat ook opgedragen worden.',
       'Rattle heeft ook een lossere, Rust-achtige modus. Daar stopt een ontbrekend lijstitem of een volle teller het programma pas terwijl het draait.',
       'Er bestaan aparte bewijsprogramma’s voor Rust (Verus, Kani) en voor C (Frama-C).',

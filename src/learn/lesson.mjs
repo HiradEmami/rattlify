@@ -20,7 +20,19 @@ const kindsOfCode = (words) => ({
 });
 
 // <pre note="not compiled">: where code that isn't from the repository comes from
-const NOTES = { 'not compiled': 'notCompiled', 'runs as Rust': 'runsAsRust', 'Rust refuses it': 'rustRefuses' };
+// What may stand in note="…" of a <pre>, and the text of the label. scripts/check-samples.mjs says which of them need
+// a recorded run of the real tools behind them.
+export const NOTES = {
+  'not compiled': 'notCompiled',
+  'runs as Rust': 'runsAsRust',
+  'Rust refuses it': 'rustRefuses',
+  'checked by Rattle': 'checkedByRattle',
+  'checked by Rattle in context': 'checkedByRattleInContext',
+  'Rattle refuses it': 'rattleRefuses',
+  'checked by AnTT': 'checkedByAntt',
+  'checked by AnTT in context': 'checkedByAnttInContext',
+  'built by Bazel': 'builtByBazel',
+};
 
 function attributesOf(tag) {
   return Object.fromEntries([...tag.matchAll(/ ([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
@@ -126,7 +138,7 @@ export function readLesson(file, text, questionName) {
 // The whole lesson, with its header and its footer. lesson, before and after are { id, title }; before and after are
 // missing at the ends of the course. If nobody has translated the lesson, foreign says in which language it is, and
 // own in which language the page is: ' lang="en" dir="ltr"' and ' lang="fa" dir="rtl"'.
-export function lessonArticle({ lesson, before, after, content, text, foreign = '', own = '' }) {
+export function lessonArticle({ lesson, before, after, content, text, byline, foreign = '', own = '' }) {
   const { id, part, hour, section, title } = lesson;
   const words = text.lesson;
   const where = words.section(part, section);
@@ -140,6 +152,11 @@ export function lessonArticle({ lesson, before, after, content, text, foreign = 
 <header${own}><p class="where">${where}</p>
 <h1 tabindex="-1">${title}</h1>
 <p class="goal"${foreign}><span class="box" aria-hidden="true"></span><span>${content.goal}</span></p></header>
+<div class="citation"${own}>
+${byline}
+<button type="button" class="cite" aria-live="polite">${words.cite}</button>
+<label><input type="checkbox" checked> ${words.credit}</label>
+</div>
 ${note}${content.body}
 <footer${own}><button type="button" class="done" data-done="${id}">${words.done}</button>
 <nav aria-label="${words.links}">${previous}${next}</nav></footer>

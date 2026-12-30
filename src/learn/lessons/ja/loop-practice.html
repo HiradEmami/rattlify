@@ -13,7 +13,7 @@
 <exercise>
 <h2>演習：最大の要素</h2>
 
-<pre class="rattle" note="not compiled">
+<pre class="rattle" note="checked by Rattle">
 <b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
     <b>let</b> <b>mut</b> best = 0;
     <b>for</b> &amp;x <b>in</b> items {
@@ -43,7 +43,7 @@
 <exercise>
 <h2>演習：半分にしていく</h2>
 
-<pre class="rattle" note="not compiled">
+<pre class="rattle" note="Rattle refuses it">
 <b>fn</b> digits(start: u32) -&gt; u32 {
     <b>let</b> <b>mut</b> n = start;
     <b>let</b> <b>mut</b> count = 0;
@@ -63,6 +63,7 @@
 
 <solution>
 <p><code>n</code> そのものです。<code>n</code> が 0 より大きいあいだ、その半分（切り捨て）は <code>n</code> より小さくなります。ここではループ条件が重要です。0 の半分は 0 なので小さくなりませんが、そのときにはもうループが終わっています。</p>
+<p>このままの関数だと、Rattle は測度とは無関係な理由でこれを拒否します。毎回の繰り返しで <code>count</code> に 1 を足しますが、その和が <code>u32</code> に収まる保証がないため、ゴール <code>overflow_add-count</code> が開いたままになるのです。<code>#[total]</code> とこの測度、さらに <code>count + n</code> が <code>start</code> 以下であるという不変条件をつければビルドが通ります。</p>
 </solution>
 </exercise>
 

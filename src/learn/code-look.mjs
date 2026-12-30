@@ -22,7 +22,8 @@ const decoded = (html) =>
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&');
-const withoutTags = (html) => decoded(html.replace(/<[^>]+>/g, ''));
+// The text that a reader sees: no tags, and signs instead of entities
+export const withoutTags = (html) => decoded(html.replace(/<[^>]+>/g, ''));
 
 const span = (className, html) => `<span class="${className}">${html}</span>`;
 // nb: stays in one piece, also at the end of a row

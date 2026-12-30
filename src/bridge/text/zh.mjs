@@ -150,7 +150,8 @@ export default {
     noOne: '无',
     others:
       '我们特意挑了三个容易溜过去的错。TypeScript 和 Rust 在运行前就能拦住很多别的错，比如把文本和数字混用。如果把坏数字直接写死在代码里，Rust 也会拒绝构建。',
-    honest: '另外四种语言都是我们亲手跑过的；Rattle 没有运行，相关内容取自它自己的文档。Rattle 来自 Anthropic。',
+    honest:
+      '五种语言都是我们亲手运行过的。对于 Rattle，我们从 Anthropic 的源码构建了编译器并把这三个错误交给它，它全都拒绝了。Rattle 来自 Anthropic。',
   },
 
   price: {
@@ -158,7 +159,7 @@ export default {
     intro:
       '因为写证明需要花工夫，而且 Rattle 还是个实验项目。制作者明言它存在已知漏洞、不再维护，别用于真实产品。下面是挑较大数的代码，Rattle 版本取自官方指南并分成四部分。',
     hours: '4–6 小时',
-    hoursText: '即便在高性能电脑上，把 Rattle 准备好也要这么久。另外四种几分钟就装好了。',
+    hoursText: '用来从源码构建 Rattle。你可以用 <a href="compiler">Rattlify 提供的 x86-64 Linux 下载版</a>跳过这一步。',
     computersText: '程序能运行的电脑类型：仅限 64 位 Linux。不支持 Windows、Mac 和手机。其他语言几乎到处都能跑。',
     packagesText: '程序员叫作包的现成组件公共集合。另外四种都拥有极其庞大的生态。',
     lines: (name, n) => plural('zh', n, { other: `${name}，${n} 行` }),
@@ -182,7 +183,7 @@ export default {
     title: '这些结果是怎么测出来的',
     notes: [
       '我们于 2026 年 12 月 18 日使用 Python 3.12、Node 24（用于 TypeScript）、Rust 1.100 和 clang 19（用于 C）真实跑出了这些错误。坏数字是在运行期间从外部输入的，页面上的结果就是真实输出。在 C 里越界读取什么都可能发生：这里返回了隔壁的数字，换一天也可能直接崩溃。',
-      '我们没有运行 Rattle，因为它需要 Linux 和数小时的构建。其部分依据来自<a href="guide">它的指南</a>、<a href="reference">参考手册</a>和<a href="trust">需要信任的清单</a>。',
+      '我们于 2026 年 12 月 29 日使用自己从 Anthropic 源码构建的编译器真实运行了 Rattle。我们把这三个错误各自写成了 Rattle 小程序：编译器拒绝了全部三个，而在把错误改正后，三个程序全都构建通过。<a href="checked">报告</a>里保留了编译器自己的原话。本页关于 Rattle 的其余内容来自<a href="guide">它的指南</a>、<a href="reference">参考手册</a>和<a href="trust">需要信任的清单</a>。',
       '这里均使用各语言的默认设置。当然有更严格的选项：TypeScript 能提前警告缺失的列表项，且新项目的默认配置已开启该项；C 的构建工具也带有检查模式；Rust 测试版（debug）会在计数器满时停下，正式版（release）同样可以开启。',
       'Rattle 也有更宽松的类似 Rust 的模式，在那个模式下缺失元素或计数器溢出只会在运行期停下程序。',
       'Rust（Verus、Kani）和 C（Frama-C）也存在独立的证明工具。',

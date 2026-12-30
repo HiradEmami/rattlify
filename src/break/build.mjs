@@ -4,6 +4,7 @@ import {
   ICON,
   PAGES,
   about,
+  credit,
   fonts,
   htmlTag,
   languageMenu,
@@ -118,6 +119,7 @@ const ONLINE = ${JSON.stringify(online)};
 ${rules}
 ${read('break', 'page.js')}
 </script>
+${credit('break', lang)}
 </body>
 </html>
 `;

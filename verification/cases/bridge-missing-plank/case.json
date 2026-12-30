@@ -1,0 +1,18 @@
+{
+  "about": "The first mistake of the page \"The bridge\", for which the page shows no code of Rattle: a function reads the plank with a number that comes from outside, and nothing says that the bridge has that many planks. The page says that Rattle won't build it. The lesson \"Every + is a question\" says that the goal is named after the list.",
+  "establishes": {},
+  "steps": [
+    {
+      "check": "refusal",
+      "tool": "bazel",
+      "args": ["build", "//bridge-missing-plank:bridge"],
+      "expect": "fail",
+      "says": [
+        "^error: `plank` has goals that its tactic doesn't prove$",
+        "^    goal in_bounds-planks, line 2 : ",
+        "^found 1 error$"
+      ],
+      "never": ["^    goal (?!(?:in_bounds-planks,))"]
+    }
+  ]
+}

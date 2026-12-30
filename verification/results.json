@@ -1,0 +1,1799 @@
+{
+  "repository": "https://github.com/anthropics/rattle",
+  "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "tools": {
+    "antt": "sha256 55f2587edfe34a4f843495b76ab23f3bd9d75234a68aae300c6ef269ade8918a",
+    "bazel": "bazel 9.3.1",
+    "rattle": "sha256 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+  },
+  "cases": [
+    {
+      "case": "accept-order",
+      "about": "The function of the exercise \"Exactly at the limit\", as the lesson shows it.",
+      "definition": "c5c107352bf824cc83caf895881a9412b8728994bb9683d30ebadbd4ab4e3747",
+      "samples": { "weak-contracts-4": "712fd85ea3fca6eeddb6e37cd1ef64260aba1f958546c8df61ee890f5be8c68c" },
+      "establishes": { "weak-contracts-4": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["weak-contracts-4"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //accept-order:accept",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "accept-order-strict",
+      "about": "The same function after somebody changes <= to <. The lesson says that it still passes. The file is written out here, because the lesson shows only the first form.",
+      "definition": "7b35cfc6b4b44f32c47a0f83e90b97f9fa93262f296258532359fba812b6b0df",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //accept-order-strict:accept",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "add-bonus-checked",
+      "about": "The answer \"Test it\" of the same lesson.",
+      "definition": "bd9ec1dbc6c2485bb31070e5c73b7940e000c0d68b9c37025a8f1294ddbf8efa",
+      "samples": { "three-answers-3": "cac98139bc64b16ffdb6f07ccd404fa64c3bd524f98dca5eb4c53f1e8452cce7" },
+      "establishes": { "three-answers-3": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["three-answers-3"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //add-bonus-checked:add_bonus",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "add-bonus-plain",
+      "about": "The first function of the lesson \"Three answers\": a plain + on two u8, with nothing that says that the sum fits.",
+      "definition": "3726b0523e3c53a662cc00694911a329bbf1f66a95c4abd6e6f13f51fb81f010",
+      "samples": { "three-answers-1": "4d2b4cdf8af34a2747d54dbe6bb5aaba6665c11af5dabf5388921091f3669ada" },
+      "establishes": { "three-answers-1": "refused" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["three-answers-1"] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //add-bonus-plain:add_bonus",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `add_bonus` has goals that its tactic doesn't prove",
+            "goal overflow_add-result, line 2 : (args.score + args.bonus) < (2 ^ 8)",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "add-bonus-requires",
+      "about": "The answer \"Ask the caller\" of the same lesson.",
+      "definition": "83815ba8f5171b7d7d2a41fe49971a69cb7adbb0227fe80d931de04d535240e8",
+      "samples": { "three-answers-2": "73e0c2bc33d725882002420dec89d4174b8e7b64209388d3a48056fba1f7bd8b" },
+      "establishes": { "three-answers-2": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["three-answers-2"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //add-bonus-requires:add_bonus",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "add-bonus-wider",
+      "about": "The fourth answer of the lesson \"Three answers\", which the lesson gives in words: add the two u8 as u16. The lesson says that this can't overflow.",
+      "definition": "9c33f5bb6eb229e73978c4b8109e1e8b5ceea39800c36f1d149c1cd007960063",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //add-bonus-wider:add_bonus",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "add-bonus-wrapping",
+      "about": "The answer \"Change the meaning\" of the same lesson. The lesson says that there is nothing to prove, so this crate has no proof file at all.",
+      "definition": "3814fbaf86a54622b66fa07b05fd85b5605d1c5830487fbbaffcb49c0ed8f6dc",
+      "samples": { "three-answers-4": "1badc53c2fa738fed915163d59046afd8539f0441c4ad4f1986cfc2749af400c" },
+      "establishes": { "three-answers-4": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["three-answers-4"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //add-bonus-wrapping:add_bonus",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "add-ten",
+      "about": "The function of the lesson \"ensures\", alone in a crate, with the default tactic as its proof file.",
+      "definition": "5b9619f76e536661eb4a04c7fdf9fb355c0217757b433dc6e756b9d21440e294",
+      "samples": { "ensures-1": "f114983d815daca836f39578c38e76f839ec65b358fa1c010bb290d044841f60" },
+      "establishes": { "ensures-1": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["ensures-1"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //add-ten:add_ten",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "answer-program",
+      "about": "The program of the lesson \"Marks\": a total function with a contract, and a main that prints its answer. It has to build with its proof, and print 42.",
+      "definition": "f1826c092e4f16ab1f76429bcdb0413ba5479161f2ba79afd594d65140bb3da1",
+      "samples": { "marks-1": "30fc86278400266bab9470d1f11f362cfe148d9dc942353cd4aeca05ffd1e5a1" },
+      "establishes": { "marks-1": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/main.rt", "madeOf": "sample", "samples": ["marks-1"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //answer-program:answer",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "run",
+          "command": "bazel run //answer-program:answer",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "antt-functions",
+      "about": "The two functions of the lesson \"AnTT in ten minutes\", under a line that imports the numbers and the two operators that they use.",
+      "definition": "f215732d08b15b9b96a11692d27e0cf7ff492d3f78d29671ad4aa1ed4685baeb",
+      "samples": { "antt-basics-1": "bbfaf27edabcc52d5811b5250a7ad43d5aab17101c16af57ff3bf140eaa25ad4" },
+      "establishes": { "antt-basics-1": "checked by AnTT in context" },
+      "files": [
+        { "path": "antt-project.json", "madeOf": "context", "samples": [] },
+        { "path": "src/Lib.antt", "madeOf": "mixed", "samples": ["antt-basics-1"] }
+      ],
+      "steps": [
+        {
+          "check": "AnTT",
+          "command": "antt check src/Lib.antt",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "antt-sum",
+      "about": "What the note at the end of the lesson \"Lemmas by induction\" describes, with AnTT alone: the lines of imports, the spec sum of the lesson \"Lists and recursion\", and the lemma of AnTT's own guide. antt checks the file without --allow-holes, so a hole would fail it.",
+      "definition": "fe245af521cd53e64045a3eef86664691907836677416a4c74f1d09ca4ef3341",
+      "samples": {
+        "induction-3": "f2952569419b1cdbf50db05682e1e38aebb073dadd53f5fe864df0f9af9e5fdb",
+        "induction-5": "3aac15b4e88f0ed76b49f18e5530c9c3d0f866996f9e4feb919756747931ef37",
+        "lists-recursion-3": "f341df0c99566694a93bb21ba614aa00721ea2d1adb6bac0aa3c704ddfb4ecb6"
+      },
+      "establishes": {
+        "induction-5": "checked by AnTT in context",
+        "lists-recursion-3": "checked by AnTT in context",
+        "induction-3": "checked by AnTT in context"
+      },
+      "files": [
+        { "path": "antt-project.json", "madeOf": "context", "samples": [] },
+        { "path": "src/Lib.antt", "madeOf": "mixed", "samples": ["induction-5", "lists-recursion-3", "induction-3"] }
+      ],
+      "steps": [
+        {
+          "check": "AnTT",
+          "command": "antt check src/Lib.antt",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "average",
+      "about": "The answer of the lesson \"Practice: the average\".",
+      "definition": "367904d2418f6b6aec73de2d5184ab7ce7171374d2bfd9bb44305c7be7170c38",
+      "samples": { "average-practice-1": "fb8dd64c6f1a8a9ecb5131a6ae78368d8100d7618b87a26e6eebf77ea00b9e53" },
+      "establishes": { "average-practice-1": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["average-practice-1"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //average:average",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "average-plain-body",
+      "about": "What the lesson \"Practice: the average\" says of the natural body: (a + b) / 2 leaves the goal that a + b doesn't overflow. The file is written out here, because the lesson shows only the body that works.",
+      "definition": "cc00bd1b692e8c0460836122f7099d891fabb0c51f3c4c56f15313a08f8e74d5",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //average-plain-body:average",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `average` has goals that its tactic doesn't prove",
+            "goal overflow_add-result, line 5 : (args.a + args.b) < (2 ^ 8)",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-big-counter",
+      "about": "The page \"The bridge\" says that Rattle counts on correctly with a bigger counter, after proving that the sum fits. Here the counter is a u64, and the function asks its caller for the fact that one more fits.",
+      "definition": "f9b950547ec6a0f6bb7efedaeb0a89599c5544d2903fcaa127ce393c33f1b394",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //bridge-big-counter:bridge",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-full-counter",
+      "about": "The second mistake of the page \"The bridge\", for which the page shows no code of Rattle: a counter in a u8 gets one more, and nothing says that it is below 255. The page says that Rattle refuses.",
+      "definition": "0af9402b5dee2ee8ab196c9d8fde3b0f413d3ff8ca5060f8290671b75165366e",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //bridge-full-counter:bridge",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `one_more` has goals that its tactic doesn't prove",
+            "goal overflow_add-result, line 2 : (args.count + 1) < (2 ^ 8)",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-max",
+      "about": "The Rattle program of the page \"The bridge\": the example of Rattle's guide, in the four parts that the page shows (code, promise, meaning, proof), put together as the guide has them. The page says that the program gets made when the code keeps the promise.",
+      "definition": "8f97884a56963fc4fd6bf13830efa6045e6bbb749f221c7cfa9d47e834dd2330",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //bridge-max:a",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-max-swapped",
+      "about": "The third mistake of the page \"The bridge\": the two answers of max are swapped, so the code picks the smaller number and breaks the promise. The page says that Rattle refuses. The proof is left to the default tactic here, so that the compiler names the goal that stays open.",
+      "definition": "601b101e03e05caee75e3c027ecb4a6e286278819549dacbffd92830be20763c",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //bridge-max-swapped:a",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `max` has goals that its tactic doesn't prove",
+            "goal returns, line 5 : ⟦result ≡ specs.larger x y⟧ where x = args.x, y = args.y, result = if-x-y.value",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-missing-plank",
+      "about": "The first mistake of the page \"The bridge\", for which the page shows no code of Rattle: a function reads the plank with a number that comes from outside, and nothing says that the bridge has that many planks. The page says that Rattle won't build it. The lesson \"Every + is a question\" says that the goal is named after the list.",
+      "definition": "4864f92e3ba53ea180a5c8cd5e4b3f66466103485b1c75f8341713470777eb48",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //bridge-missing-plank:bridge",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `plank` has goals that its tactic doesn't prove",
+            "goal in_bounds-planks, line 2 : args.number < (length args.planks.now)",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "bridge-plank-in-range",
+      "about": "The same function with the fact that the page asks for: the number is inside the bridge. The page says that Rattle has to prove this before a walker goes to a plank that is there. The clause is the one of the lesson \"requires\".",
+      "definition": "fbc3590152b29d9134497ac41bbe91419a2a44bf896b24c5be7ae11827eb8db7",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //bridge-plank-in-range:bridge",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "clear-both-clauses",
+      "about": "The same exercise with the second clause, and a body that does empty the list.",
+      "definition": "5182e4e088871d501ec865121188cb57d23e405140167d2540b9be21229ea078",
+      "samples": { "old-new-now-3": "7ec4619a4fc72d35140a06b09c045fa08b7fd60af5a778d3217c633066cf6fd9" },
+      "establishes": { "old-new-now-3": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["old-new-now-3"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //clear-both-clauses:clear",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "clear-both-clauses-lazy",
+      "about": "The contract with both clauses and the body that leaves the list full. Now the build has to fail, at the clause `emptied`. The file is written out here, because no lesson shows this function.",
+      "definition": "c3df54dd12b968878bf561079edbe4c505267385358f8a4522d3085e4c20c280",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //clear-both-clauses-lazy:clear",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `clear` has goals that its tactic doesn't prove",
+            "goal returns-clause-emptied, line 5 : ⟦items.new ≡ []⟧ where items = args.items",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "clear-count-only",
+      "about": "The exercise \"Find the gap\" of the lesson \"old, new and now\": the contract that only counts, with a body that returns the length and leaves the list full. The lesson says that such a function would pass.",
+      "definition": "d357b7c92fcfe65f8778675125968719a9167aa082d53c2d4d385097aa52aaa7",
+      "samples": { "old-new-now-2": "a38abd04777313f579146d553eadee6555814c22edaf835e0f872980c9d9b977" },
+      "establishes": { "old-new-now-2": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["old-new-now-2"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //clear-count-only:clear",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "digits",
+      "about": "The function of the exercise \"Halving\", as the lesson shows it: no contract, no measure and no invariant yet. Rattle refuses it as it stands, for one reason: nothing says that count + 1 fits in a u32.",
+      "definition": "5f5c2ad3a0c743d84f2eb18a8a9fd0c11b66658e7d388b45f4726bc46a5591f9",
+      "samples": { "loop-practice-2": "a23d6a2422d7e92f4908d54472c800fe0b6aa3f3e9d92166132cc05bfd29fae0" },
+      "establishes": { "loop-practice-2": "refused" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["loop-practice-2"] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //digits:digits",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `digits` has goals that its tactic doesn't prove",
+            "goal overflow_add-count, line 6 : (loop-n.count + 1) < (2 ^ 32)",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "digits-solved",
+      "about": "A full answer to the exercise \"Halving\": the same function with #[total], the measure that the lesson gives (n itself), and an invariant that says why the count fits: count + n is at most start. The files are written out here, because the lesson asks for the measure in words only.",
+      "definition": "dd8a6bd4ce3655b339faa2be93ef94b60b8d947a94f3e5b3efd29b79751b2856",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Invariants.antt", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //digits-solved:digits",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "find-lazy",
+      "about": "The first try at a contract for find in the lesson \"Weak contracts\", with the lazy body that the lesson puts under it. The lesson says: \"This passes.\" The line above the function gives item_at its meaning, as Rattle's own example does.",
+      "definition": "310336d81f373c7c19d3c84f1ef70d0747ab22606ae16adcc463700ce941f266",
+      "samples": {
+        "weak-contracts-1": "5aa4df35eaf14b4ea269c5acec46a8d6d801801e8d18dbd451448e675e496747",
+        "weak-contracts-2": "d129dc5465aa4136dfd03ea4e8025c438709f48daeaf8646ce8499ef1cd24394"
+      },
+      "establishes": { "weak-contracts-1": "proved in context", "weak-contracts-2": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["weak-contracts-1", "weak-contracts-2"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //find-lazy:find",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "find-lazy-both-clauses",
+      "about": "The real contract of find, with both clauses, on the lazy body of the lesson \"Weak contracts\". The lesson says that the second clause is what stops the lazy body, so the build has to fail at the clause `miss`. The file is written out here.",
+      "definition": "0f2bca0f22bc543026e84baa4276548bd1b2585326bb77e2e849001d791a801f",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //find-lazy-both-clauses:find",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `find` has goals that its tactic doesn't prove",
+            "goal returns-clause-miss, line 7 : ⟦result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key⟧ where items = args.items, key = args.key, result = option-Option-make-None ℕ",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "hello-project",
+      "about": "The project of the lesson \"A new project\", to the letter: the two lines of MODULE.bazel with the path of this machine in place of /home/you/rattle/rattle, a copy of Rattle's .bazelversion, hello/BUILD.bazel and the program of Rattle's own tests. The command of the lesson has to build it and run it, and the program has to print hello.",
+      "definition": "7965fa7b25d9dcb0f9b07a4a3158c1211dad4747606e2ac8da0b8e9c8e031e38",
+      "samples": {
+        "new-project-2": "ada4590b5da70bfb43d9e117ad58fc640c44d02fc4023c4099419312965477ad",
+        "new-project-3": "5b815ae332670051c56b08a67c378aa80a3d7a33680e1fcdf2142e658782332c",
+        "new-project-4": "b8493b11cc9ab401a49297589e565dd1e90ea75a75cf465b75a30bdafe18734a"
+      },
+      "establishes": { "new-project-2": "built", "new-project-3": "built", "new-project-4": "built" },
+      "files": [
+        { "path": "MODULE.bazel", "madeOf": "sample", "samples": ["new-project-2"] },
+        { "path": "hello/BUILD.bazel", "madeOf": "sample", "samples": ["new-project-3"] },
+        { "path": "hello/src/main.rt", "madeOf": "sample", "samples": ["new-project-4"] },
+        { "path": ".bazelversion", "madeOf": "copy", "of": "{rattle}/.bazelversion" }
+      ],
+      "replace": { "new-project-2": { "/home/you/rattle/rattle": "{rattle}" } },
+      "steps": [
+        { "check": "run", "command": "bazel run //hello", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "is-small",
+      "about": "The function of the same lesson that compares with ltb.",
+      "definition": "449fd31393b90bf6bccd603d642f41f63ba5f409eb92106a476d950cf0213658",
+      "samples": { "values-in-clauses-2": "57f78c14b31ebf19281aec186ee3804263048d8c275b788ddafeb241c083a24f" },
+      "establishes": { "values-in-clauses-2": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["values-in-clauses-2"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //is-small:is_small",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "is-sorted",
+      "about": "The function of the lesson \"Every + is a question\", which comes from Rattle's repository. The lesson counts three questions in it and says that all three follow from the loop. Here it stands alone in a crate, with the default tactic and no invariant.",
+      "definition": "60fa2a07ae260fac09a6ad4bcf78523f99282675ee8118cbc6e350c968ce3705",
+      "samples": { "every-plus-1": "1cb629efefafbf4ac5ba251d48a5a9888692a506d480bf656e30b509944af25e" },
+      "establishes": { "every-plus-1": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["every-plus-1"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //is-sorted:is_sorted",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "largest",
+      "about": "The function of the exercise \"The largest item\", as the lesson shows it: no contract and no invariant yet.",
+      "definition": "1f275322406b286f66f70ad2c7c23cf3524e5e1a3dccae247008c832606b6f41",
+      "samples": { "loop-practice-1": "7e38f2026202ed4199b6d6682552d2ece37da13c9a9603ca7e9ad4a1c6818742" },
+      "establishes": { "loop-practice-1": "proved" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["loop-practice-1"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //largest:largest",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "least-by-hand",
+      "about": "The same crate `least`, with the proof by hand of the lesson \"Prove min\" as the whole proof file.",
+      "definition": "8f20255e5b2f58268a6ec872bc3dee3e4cd705cce1be755f39276b6c835d7280",
+      "samples": {
+        "first-spec-2": "fcf8965eeb892de8f831aad9fbda54be9bed9571ebf1a1ec7ea646b262ddf779",
+        "first-spec-3": "726b5790763e204d8b24e039bf54fe001fdf0a6f6b088d10463b5eb3d5938841",
+        "prove-min-1": "a505633527a592b9ce7f0d6082effe7ff72d8bafcf66cf62d529650a40a54ac3",
+        "prove-min-3": "2e28ec934ecd75720f25d8cf173d59c48983b46044d939010ad20595c6450b10"
+      },
+      "establishes": {
+        "prove-min-1": "built",
+        "first-spec-3": "proved",
+        "first-spec-2": "proved",
+        "prove-min-3": "proved"
+      },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "sample", "samples": ["prove-min-1"] },
+        { "path": "proofs/Lib.antt", "madeOf": "sample", "samples": ["prove-min-3"] },
+        { "path": "specs/Lib.antt", "madeOf": "sample", "samples": ["first-spec-2"] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["first-spec-3"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //least-by-hand:least",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "least-default-tactic",
+      "about": "The crate `least` of the lessons \"Write your first spec\" and \"Prove min\": the code, the spec and the Bazel file as the lessons show them, and the one line that asks for the default tactic as the whole proof file.",
+      "definition": "06a76cf6d42c46f09195982b5e21aa1d1a49977ecb9eae372e2f18cb34facc90",
+      "samples": {
+        "first-spec-2": "fcf8965eeb892de8f831aad9fbda54be9bed9571ebf1a1ec7ea646b262ddf779",
+        "first-spec-3": "726b5790763e204d8b24e039bf54fe001fdf0a6f6b088d10463b5eb3d5938841",
+        "prove-min-1": "a505633527a592b9ce7f0d6082effe7ff72d8bafcf66cf62d529650a40a54ac3",
+        "prove-min-2": "009d30fd3f3f64b814cde3cbcf513f6a1f88e69b9c65ea2c84da20f0e7869e58"
+      },
+      "establishes": {
+        "prove-min-1": "built",
+        "first-spec-3": "proved",
+        "first-spec-2": "proved",
+        "prove-min-2": "proved"
+      },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "sample", "samples": ["prove-min-1"] },
+        { "path": "proofs/Lib.antt", "madeOf": "sample", "samples": ["prove-min-2"] },
+        { "path": "specs/Lib.antt", "madeOf": "sample", "samples": ["first-spec-2"] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["first-spec-3"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //least-default-tactic:least",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "least-swapped",
+      "about": "What the lesson \"Prove min\" tells the reader to try: the crate `least` with the two branches of min swapped, so that it gives the larger number. The build has to fail, with the goal `returns` open. The files are written out here, because the body is not the lesson's.",
+      "definition": "c76bd1f9027a259ec3fb912c0a42eae64ff15fb07d8b59c13a1669e65bc2b2a8",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //least-swapped:least",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `min` has goals that its tactic doesn't prove",
+            "goal returns, line 5 : ⟦result ≡ specs.smaller x y⟧ where x = args.x, y = args.y, result = if-x-y.value",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "pattern-any-some",
+      "about": "The trap of the lessons \"Propositions\" and \"Contracts that mislead\": a plain name in a pattern. Both functions return Some(3), LIMIT is 10, and the lessons say that Rattle accepts it without a warning.",
+      "definition": "05ce87270bda081bac4e25648d8ddef7e094fe83fa1f34b699357f9da76b1d71",
+      "samples": {
+        "misleading-1": "01cb8ca015974631facda7695beb550edbf31abe8addbb8af5a9cb157c76a095",
+        "propositions-2": "9a087697bdcf2ce2f301bef7d69b51dcdd1d536280ca098f319e0fea702407ea"
+      },
+      "establishes": { "misleading-1": "proved in context", "propositions-2": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["misleading-1", "propositions-2"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //pattern-any-some:pick",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "pattern-equation",
+      "about": "The clause that the lesson \"Propositions\" gives in its place, on a function that does return the constant.",
+      "definition": "b6d3b763e84a21438cc6d81da717fee25dff16e6602056f675dcf0539cf67d8f",
+      "samples": { "propositions-3": "7b4a21dfb0920e888b9d5d6b1595fb29207ac4d3e21e353e9921ecc5291018c5" },
+      "establishes": { "propositions-3": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["propositions-3"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //pattern-equation:pick",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "pattern-equation-other",
+      "about": "The same clause on a function that returns Some(3). The build has to fail, which is what tells the equation from the pattern. The file is written out here.",
+      "definition": "55aab912dfbe1e4acde49c6866e7832386ea7da18ad6a83c1274c0174c50aac8",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //pattern-equation-other:pick",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `pick` has goals that its tactic doesn't prove",
+            "goal returns, line 6 : ⟦result ≡ Some types.LIMIT⟧ where result = option-Option-make-Some ℕ 3",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-bank",
+      "about": "The program tests/first_programs/bank of Rattle's own, as it stands in Rattle's repository. The course shows three excerpts of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.",
+      "definition": "ac305c4dcda8bf537f9df6c47587066496a2897f774cb4f5c36c9432cbc0869b",
+      "samples": {
+        "bank-program-1": "832f39396c764e95d454b3897a1fdef6fd75bcb1b6c04db46cb9bb42f693e072",
+        "bank-program-2": "60e01d3104d4b6e3aff4e95c185dda608b46e97cd7e3eab9bba6214477da4600",
+        "bank-program-3": "1c66a1fa00b66fccf2eba725a15c9d18207d705cbb1e3612d0285900a2565448"
+      },
+      "establishes": {
+        "bank-program-1": "proved and run in its own program",
+        "bank-program-2": "proved and run in its own program",
+        "bank-program-3": "printed by its own program"
+      },
+      "source": ["rattle/tests/first_programs/bank/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/first_programs/bank:bank",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "bazel test //tests/first_programs/bank:bank_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-cancel",
+      "about": "The program tests/programs/cancel of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.",
+      "definition": "cabc062ee181aedc417e49e59765e38bf453a90d2fd91f9fa0d0e1f20dcc5add",
+      "samples": { "async-cancel-1": "65e6f53dd477cbef6164325300569dc7f0527e76d8579d5cb699c94359909c21" },
+      "establishes": { "async-cancel-1": "proved and run in its own program" },
+      "source": ["rattle/tests/programs/cancel/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/cancel:cancel",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "bazel test //tests/programs/cancel:cancel_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-cards",
+      "about": "The crate tests/programs/impl_trait/cards of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "a70f7d8d0e242ea2dc796776ff8e537a6d0f8bbff44922b90d5577e17f233cb3",
+      "samples": { "ghost-traits-1": "a1ab5f3e5cc8a82a5d894d50edcda0444898aeab41b08ca0ef9e8c6cb1ae268a" },
+      "establishes": { "ghost-traits-1": "proved in its own crate" },
+      "source": ["rattle/tests/programs/impl_trait/cards/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/impl_trait/cards:cards",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-cat",
+      "about": "The program tests/programs/cat of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.",
+      "definition": "f398d46c65dfde09657de46d96cc2cd7f5b38569d331fb1377b4c6723e9d200d",
+      "samples": { "io-contracts-1": "47c5ff5a1d98a9e4e0d600ca1da6b90caa432cf2e01da409f31c4d6cd0892f0d" },
+      "establishes": { "io-contracts-1": "proved and run in its own program" },
+      "source": ["rattle/tests/programs/cat/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/cat:cat",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "bazel test //tests/programs/cat:cat_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-claims",
+      "about": "The crate compiler/proving/proof-terms/tests/examples/claims of Rattle's own, as it stands in Rattle's repository. The course shows two excerpts of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "30dc511797592478027fed596bbd8822502d80994639ded758d11bbcc8336afa",
+      "samples": {
+        "prove-macro-1": "e780dc5e60d00f4486359cf13b22b4dbf0cbf94b83eef69614156c0c42cb90d1",
+        "prove-macro-2": "790f9cb531ce605f92b42e9e4784bc4e26f48e6353064ab1506a6348461279d8"
+      },
+      "establishes": { "prove-macro-1": "proved in its own crate", "prove-macro-2": "proved in its own crate" },
+      "source": ["rattle/compiler/proving/proof-terms/tests/examples/claims/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //compiler/proving/proof-terms/tests/examples/claims:claims",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-clauses",
+      "about": "The crate tests/programs/by_hand/clauses of Rattle's own, as it stands in Rattle's repository. The course shows four excerpts of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "ebd25f76ae7bea39679e6d319dc83e97f7340ff93241c9da849b5b0db0012f9e",
+      "samples": {
+        "generics-closures-1": "96d6f61263a2fbf00f07c91c22a4d205b476a8795a07b2d4acd3128b3cc5db42",
+        "more-clauses-1": "0f3863f453d5b22af9a206c242df259c6d9bebaf60935c5cf97f23690ef041ef",
+        "more-clauses-2": "b84b00675b92f4616dcea885c9b705d736f75f63eee0ab18875bed57de54cec5",
+        "more-clauses-3": "70d85227ee7f799cbc741a8b11257bfbb4f97caa4fe6d6939398c19e2f153a5d"
+      },
+      "establishes": {
+        "more-clauses-1": "proved in its own crate",
+        "more-clauses-2": "proved in its own crate",
+        "more-clauses-3": "proved in its own crate",
+        "generics-closures-1": "proved in its own crate"
+      },
+      "source": ["rattle/tests/programs/by_hand/clauses/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/by_hand/clauses:clauses",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-counter",
+      "about": "The program tests/programs/counter of Rattle's own, as it stands in Rattle's repository. The course shows two excerpts of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.",
+      "definition": "49ac977490572db20880bee62303cecfa329d9e33688337fc05a9f2703c608d4",
+      "samples": {
+        "threads-locks-1": "3c0fe9d5994e3b18009fe45afcc0063ab17cdfbabb51d484dd777f6233d7949a",
+        "threads-locks-2": "5746141819222eb65cb50f93223a2f209d4cd9abd90aaa5f4bf809f688620fdb"
+      },
+      "establishes": {
+        "threads-locks-1": "proved and run in its own program",
+        "threads-locks-2": "proved and run in its own program"
+      },
+      "source": ["rattle/tests/programs/counter/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/counter:counter",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "bazel test //tests/programs/counter:counter_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-counters",
+      "about": "The crate compiler/proving/proof-terms/tests/examples/scalars/counters of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "db299b670343404c27236385dd264ab3a05f1c4de10c527ce17ab6ab4dd3e21a",
+      "samples": { "every-plus-1": "1cb629efefafbf4ac5ba251d48a5a9888692a506d480bf656e30b509944af25e" },
+      "establishes": { "every-plus-1": "proved in its own crate" },
+      "source": ["rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //compiler/proving/proof-terms/tests/examples/scalars/counters:counters",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-elements",
+      "about": "The crate compiler/proving/proof-terms/tests/examples/elements of Rattle's own, as it stands in Rattle's repository. The course shows two excerpts of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "9393ba5cc081f8bec23b36b31f70eabcf12cfab4a15b57538c9b5dc33927b8ef",
+      "samples": {
+        "old-new-now-1": "da62e086581bc254e3e9fbfe962df01c0d0e012333b5b5998af4c15b46e203fb",
+        "requires-1": "064a66f935cd6d6ce06366fe97361be707f07014e869f2923fb0560e6e0c0508"
+      },
+      "establishes": { "requires-1": "proved in its own crate", "old-new-now-1": "proved in its own crate" },
+      "source": ["rattle/compiler/proving/proof-terms/tests/examples/elements/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //compiler/proving/proof-terms/tests/examples/elements:elements",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-errors-bodies",
+      "about": "Rattle's own test of the errors in tests/errors/bodies.rt, as it stands in Rattle's repository. The test passes only if the compiler refuses that file and prints exactly the text of tests/errors/bodies.stderr. The course shows three excerpts of that text.",
+      "definition": "a5a898b59c7511417dda4a117b7af4e8ba056f2d984ca637aee805a9f2329dad",
+      "samples": {
+        "linear-types-1": "f4657fd6fa25743ba31335e4986300e89d1ae24ec20f2e1a3b53231eed20b993",
+        "read-errors-1": "35099af2271eac93c734bf9f374a6fd576da7843df90fe204b23a4e5e62ee337",
+        "read-errors-3": "dea3f1a84a68d9555c09ccdf564bbfaf65e86ce194f4e073f2085b41ecfefb42"
+      },
+      "establishes": {
+        "linear-types-1": "printed by the compiler in its own test",
+        "read-errors-1": "printed by the compiler in its own test",
+        "read-errors-3": "printed by the compiler in its own test"
+      },
+      "source": ["rattle/tests/errors/bodies.rt", "rattle/tests/errors/bodies.stderr"],
+      "files": [],
+      "steps": [
+        {
+          "check": "test",
+          "command": "bazel test //tests/errors:bodies_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-errors-rs-contracts",
+      "about": "Rattle's own test of the errors in tests/errors/dialect/rs_contracts.rs, as it stands in Rattle's repository. The test passes only if the compiler refuses that file and prints exactly the text of tests/errors/dialect/rs_contracts.stderr. The course shows one excerpt of that text.",
+      "definition": "504b5ebfd92d9a5b29e9498e6de05ebec8d9b6f8ef2c00c719f66c69f3a744ad",
+      "samples": { "read-errors-2": "61be85a53e3ac1c3762f9bc46bf5c85fec0211d9e2605d1b91d0d01a14bd1602" },
+      "establishes": { "read-errors-2": "printed by the compiler in its own test" },
+      "source": ["rattle/tests/errors/dialect/rs_contracts.rs", "rattle/tests/errors/dialect/rs_contracts.stderr"],
+      "files": [],
+      "steps": [
+        {
+          "check": "test",
+          "command": "bazel test //tests/errors:dialect/rs_contracts_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-hello",
+      "about": "The program tests/programs/hello of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.",
+      "definition": "48c4382a548948fafbf04ff87a79673017916e301cea70c793828857831009ce",
+      "samples": { "new-project-4": "b8493b11cc9ab401a49297589e565dd1e90ea75a75cf465b75a30bdafe18734a" },
+      "establishes": { "new-project-4": "proved and run in its own program" },
+      "source": ["rattle/tests/programs/hello/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/hello:hello",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "bazel test //tests/programs/hello:hello_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-invariants",
+      "about": "The crate compiler/proving/proof-terms/tests/examples/invariants of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "e12191bbac184221a5d7eb462ea342f4f233f0e60600c1a9bfd4aa887ca04e6c",
+      "samples": { "invariants-models-2": "03fb585b111dfd6a14b782d360be7f865962f29c9041357d6dc60c1d4924a11a" },
+      "establishes": { "invariants-models-2": "proved in its own crate" },
+      "source": ["rattle/compiler/proving/proof-terms/tests/examples/invariants/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //compiler/proving/proof-terms/tests/examples/invariants:invariants",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-linear",
+      "about": "The program tests/programs/linear of Rattle's own, as it stands in Rattle's repository. The course shows three excerpts of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.",
+      "definition": "1752e069c696c703480b667acc708b903405796b0938ffbd19530bc1ed4c4871",
+      "samples": {
+        "consuming-1": "c424e8140c0ee44c798748aa80b4ff86e9adb1efb5da66b625658ca99b5ddc7d",
+        "consuming-2": "e402fbb263f87bbddebf4c810578f6e6a543da565ea2f52709a0ad8dc2b13a6f",
+        "consuming-3": "ae4331f6898d132b55909a6319b723538251709d5c53205b587adc2a18ee86df"
+      },
+      "establishes": {
+        "consuming-1": "proved and run in its own program",
+        "consuming-2": "proved and run in its own program",
+        "consuming-3": "proved and run in its own program"
+      },
+      "source": ["rattle/tests/programs/linear/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/linear:linear",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "bazel test //tests/programs/linear:linear_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-operations",
+      "about": "The program tests/programs/operations of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.",
+      "definition": "e64efc152eca706263c6752f1772273f9c4ab758a3dc01658e4bbf870d5c1e20",
+      "samples": { "unsafe-code-1": "006a9af87b662145750bb90354703c1f5acfcb9c88228d7e96b604ae1a92baef" },
+      "establishes": { "unsafe-code-1": "proved and run in its own program" },
+      "source": ["rattle/tests/programs/operations/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/operations:operations",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "bazel test //tests/programs/operations:operations_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-separate-a",
+      "about": "The crate tests/programs/separate/a of Rattle's own, as it stands in Rattle's repository. The course shows four excerpts of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "894e532e7acc31ea4e3409e7ad90eaba9db67c2219fa63db1ad53d83076e33ab",
+      "samples": {
+        "cheat-sheet-2": "ae83b9882fda91eb8a24b982e3c3493fd03371d0e3f961bc391dd1035838462a",
+        "first-contract-1": "d952f82d0f38f1d5b64d74a2fe6d8e43477d1ef42f9ebe1904ef1ca33f901c3e",
+        "first-contract-2": "105f0b49690c4a5101c933230aa640d48da9aebbe370079d5d340c3515c0e22a",
+        "first-spec-1": "ae83b9882fda91eb8a24b982e3c3493fd03371d0e3f961bc391dd1035838462a"
+      },
+      "establishes": {
+        "first-contract-1": "proved in its own crate",
+        "first-contract-2": "proved in its own crate",
+        "first-spec-1": "proved in its own crate",
+        "cheat-sheet-2": "proved in its own crate"
+      },
+      "source": ["rattle/tests/programs/separate/a/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/separate/a:a",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-slots",
+      "about": "The crate tests/programs/by_hand/slots of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "73e75c6e81a68c8522c96efb6ce4b3c4c31ce54f963f282d8906d909f9fb2aa8",
+      "samples": { "mut-contracts-2": "428c593967d9891c95f42a2887dd37fb1e3a371c5ad4ff42dbad19e24af939d1" },
+      "establishes": { "mut-contracts-2": "proved in its own crate" },
+      "source": ["rattle/tests/programs/by_hand/slots/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/programs/by_hand/slots:slots",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-stack",
+      "about": "The crate tests/runner/stack of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The build checks the crate's contracts, its proofs and its typing.",
+      "definition": "520485e0945cfd4ffca13f357c04e7d8b8237b4a5723bad17bc05175e718b11a",
+      "samples": { "generics-closures-2": "bece92417d7b054d35eccf43719a384e1dd0555544e3cbbc5a7e87f0a9977371" },
+      "establishes": { "generics-closures-2": "proved in its own crate" },
+      "source": ["rattle/tests/runner/stack/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/runner/stack:stack",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rattle-word-frequency",
+      "about": "The program tests/first_programs/word_frequency of Rattle's own, as it stands in Rattle's repository. The course shows one excerpt of its files. The first step builds the program with its proofs. The second is Rattle's own test of it, which runs the program and compares its status and its output with what the repository expects.",
+      "definition": "ecb4bc29ce4a1222aa3b4d99e5c6dd1e3368bd0b0049afd89ce7cac9b950aa77",
+      "samples": { "rust-dialect-1": "70af4ccdb4d88c950c697b61e82c0a99d12738ca8822a459349b1fb37a0f0017" },
+      "establishes": { "rust-dialect-1": "proved and run in its own program" },
+      "source": ["rattle/tests/first_programs/word_frequency/"],
+      "files": [],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //tests/first_programs/word_frequency:word_frequency",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        {
+          "check": "test",
+          "command": "bazel test //tests/first_programs/word_frequency:word_frequency_test",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-borrowing",
+      "about": "The program that lends the string with & and &mut. Its output has to be the panel below it.",
+      "definition": "cdb0554590f8c785da52002331db53cd971267555950b927c05a3f74cc4b13bf",
+      "samples": {
+        "ownership-2": "f18f5af5a045de9e2570f75feab59a2575fb4126dbcc08ed25a2c9b382a110a4",
+        "ownership-3": "a588a9bc5d032973989d69ca6eb420e763844019a5b710a95402210806658264"
+      },
+      "establishes": { "ownership-2": "runs as Rust", "ownership-3": "printed by the program" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["ownership-2"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-grade",
+      "about": "The first program of the lesson on Rust, as rustc compiles it. Its output has to be the panel below it, to the letter.",
+      "definition": "e50310528f641f39c77c13e64a93a092db0c4220eb13a03ea4e8760aa5bd10c3",
+      "samples": {
+        "rust-basics-1": "c0409f3e68b664eb831fe0048143cc5611661da39d3ef1198bb8e4002fa44f74",
+        "rust-basics-2": "abe7d020135e86588d46325fe410aaa6968417f7ebad93c09411df62dcd05c95"
+      },
+      "establishes": { "rust-basics-1": "runs as Rust", "rust-basics-2": "printed by the program" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["rust-basics-1"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-moved-value",
+      "about": "The program that uses a string after giving it away. rustc has to refuse it for that reason: error E0382, a borrow of the moved value `name`.",
+      "definition": "b4740e99d8bbd648925de4947423f686268646c07fd828d59212f967bb56d91a",
+      "samples": { "ownership-1": "2ec101967c1e00e939211132029265ab3a7bb33b6c35c864460f56f333b1a8b0" },
+      "establishes": { "ownership-1": "refused by Rust" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["ownership-1"] }],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": ["error[E0382]: borrow of moved value: `name`", "error: aborting due to 1 previous error"],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-shapes",
+      "about": "The program with a struct, an enum and Option from the lesson on Rust. Its output has to be the panel below it.",
+      "definition": "44389b389a499f8a85257757e2ed5730ec408ed24687db184ff204c859be9603",
+      "samples": {
+        "rust-basics-3": "31e010c9c8d546b761901ac0e338b1b756585b8949ad326f9289e78e30ad2916",
+        "rust-basics-4": "0f7818c38344847d2f7e48e0717386327f8fbc665704c8f3573891b93293444e"
+      },
+      "establishes": { "rust-basics-3": "runs as Rust", "rust-basics-4": "printed by the program" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["rust-basics-3"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-total",
+      "about": "The exercise's starting program, which adds up three amounts. The lesson shows no output for it, so this case only says what it has to print: 250 + 1,000 + 5.",
+      "definition": "366104f172d67a9b7dafa58f78f2b8bd707d57ca1ef677d208dec6ec24382c57",
+      "samples": { "rust-practice-1": "e8382b2f5822a705d6d2673416b22f8c991314c2e4b5bb7f41d6b18258fd93fe" },
+      "establishes": { "rust-practice-1": "runs as Rust" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["rust-practice-1"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "rust-total-checked",
+      "about": "The exercise's solution with checked_add, checked apart from the exercise. Its output has to be the panel below it: a total that fits, and None for one that doesn't.",
+      "definition": "20d5cc742d211d6284a2890efc0c0337d0372ef7a2a70124d5485bdfa4cdf95f",
+      "samples": {
+        "rust-practice-2": "4535a35146e9f0a34d05d1e9a07f42c2299f214a0814e2e377e16a5a35026035",
+        "rust-practice-3": "99ddc35b9b895c959adc605daefe276d8cbde910ec515aefdfaf24375ba73a36"
+      },
+      "establishes": { "rust-practice-2": "runs as Rust", "rust-practice-3": "printed by the program" },
+      "files": [{ "path": "main.rs", "madeOf": "sample", "samples": ["rust-practice-2"] }],
+      "steps": [
+        {
+          "check": "compile",
+          "command": "rustc --edition 2021 -o program main.rs",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        },
+        { "check": "run", "command": "./program", "expected": "pass", "outcome": "pass", "result": "pass" }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "share-two-goals",
+      "about": "The function of the exercise \"Count the goals\". The lesson says that two goals stay open: the division needs people to be other than 0, and the sum has to fit in a u32.",
+      "definition": "c016cf86c6709334febb73860c42af8a1548eea6c61614e351bf3fa676d87f1a",
+      "samples": { "every-plus-2": "7d3b518f372efe490a7f920d04ff80acee77a10bf7b5eae3e656d80d9668f32e" },
+      "establishes": { "every-plus-2": "refused" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "sample", "samples": ["every-plus-2"] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //share-two-goals:share",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `share` has goals that its tactic doesn't prove",
+            "goal nonzero_div-result, line 2 : 0 < args.people",
+            "goal overflow_add-result, line 2 : ((args.total / args.people) + args.bonus) < (2 ^ 32)",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "share-with-nobody",
+      "about": "The contract of the exercise \"Spot the problem\", on a body that gives 0 when there is nobody to share with. The lesson says that the contract asks for exactly that.",
+      "definition": "94807422c41d1ddca5bb3cc172a21f926426f645aa4c42ede555dfcdcd0b1371",
+      "samples": { "misleading-2": "4c2ca01611b28b1f95cb70c55d41945d99eab65886d4fe2629e8349a63b224b3" },
+      "establishes": { "misleading-2": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["misleading-2"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //share-with-nobody:share",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "sift",
+      "about": "The whole crate of Rattle's skills/rattle/SKILL.md, which the final project of the course is built on. The proof file is the one that the lesson shows, with the block of imports that SKILL.md says to paste where the comment stands.",
+      "definition": "c13a8550abf8751959f13607986b417d957ae7ba8d630ab2bcb40ce26142af39",
+      "samples": { "capstone-proof-1": "268edd682da058ea27c816e5916d181c2a095376f783adfcfdcff65db327a460" },
+      "establishes": { "capstone-proof-1": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Invariants.antt", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "mixed", "samples": ["capstone-proof-1"] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //sift:sift",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "sift-below-append",
+      "about": "The same crate with the lemma of the lesson \"Lemmas by induction\" above the default tactic, and the line of the lesson that adds it to the set.",
+      "definition": "e900b855938ddd0e4ee5c0285e1555a46c81601f9e46db9f40cd7159a84dfd34",
+      "samples": {
+        "induction-1": "2e05e429f97e04578112c3e9cae38dae97ecb60fb0ae0f8cdcc2c09a17b42d83",
+        "induction-2": "633dd9a290282e868b358b0da56d8623befebbb6e830d03c59e6daa822551b8c"
+      },
+      "establishes": { "induction-1": "proved in context", "induction-2": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Invariants.antt", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "mixed", "samples": ["induction-1", "induction-2"] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //sift-below-append:sift",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "sift-count-small",
+      "about": "The same crate with the third function of the exercise \"Extend the crate\", and an invariant for its loop as the lesson describes it: the count so far plus the length of below for what is left is the final answer, and the count plus the number of items left is at most the length of the list.",
+      "definition": "74c120a23852cc92553422ab5cee35d30e9fb552258a1ca66f934b5c9db1830d",
+      "samples": { "capstone-proof-2": "0fb020d9b17a46ab7bd891b1783c4c385db7113d455257287781969e584d4a47" },
+      "establishes": { "capstone-proof-2": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Invariants.antt", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["capstone-proof-2"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //sift-count-small:sift",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "sift-keeps-equal",
+      "about": "The first change of \"Now break it\" in the lesson \"The proofs\": x < limit becomes x <= limit. The lesson says that small then has an open goal.",
+      "definition": "9857272c9b1e5dbf31aae314bcdbd82409a494976c912eb1334be8ff6b5d64e6",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Invariants.antt", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //sift-keeps-equal:sift",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `small` has goals that its tactic doesn't prove",
+            "goal loop-x-preserved, line 10 : small.loop-x { this-call = this-call; args = args; items = args.items; limit = args.limit; kept = if-x-limit.kept; x-iterator = borrow-next.new; kept-initial = new-kept.result; x-iterator-initial = into_iter.result; target = target; }",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "sift-one-goal-left",
+      "about": "The crate of the final project without the answer for the clause `miss`. The lesson \"The proofs\" says that the default tactic does everything but that one goal.",
+      "definition": "4b8209d05eadddf5eed0892a8cad04384e10bc690c1e78b72d42d0cd181a5506",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Invariants.antt", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //sift-one-goal-left:sift",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `find` has goals that its tactic doesn't prove",
+            "goal returns-clause-miss, line 30 : ⟦result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key⟧ where items = args.items, key = args.key, result = option-Option-make-None ℕ",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "sift-skips-positions",
+      "about": "The second change of \"Now break it\": i += 1 becomes i += 2. The lesson says that find then has an open goal, the one about the invariant.",
+      "definition": "1cd07469dfb3a93bd85b96c2c5b4024089fbfded48dc7924161f350a54403637",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Invariants.antt", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "refusal",
+          "command": "bazel build //sift-skips-positions:sift",
+          "expected": "fail",
+          "outcome": "fail",
+          "said": [
+            "error: `find` has goals that its tactic doesn't prove",
+            "goal loop-i-preserved, line 24 : find.loop-i { this-call = this-call; args = args; items = args.items; key = args.key; i = i.result; i-initial = 0; target = target; }",
+            "found 1 error"
+          ],
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "sift-without-miss",
+      "about": "The third change of \"Now break it\": find loses its clause `miss` and returns None at once, and the proofs lose what they say about find. The lesson says that it passes.",
+      "definition": "a7dc8754cbfe407436b789e29b45a306bb462765562f31a94e59c8314a89eb96",
+      "samples": {},
+      "establishes": {},
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Invariants.antt", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "specs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "context", "samples": [] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //sift-without-miss:sift",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "take-first",
+      "about": "The contract of the exercise \"Take from the front\", on a body that removes the first item with Vec::remove.",
+      "definition": "a9d4550424a1616c9a6161f7531d8fcf8a0723ba3c8896c3271ee1ae413539b0",
+      "samples": { "mut-contracts-3": "6a1537aa75e8ab5748620fe0561b81f8e1198f3605f27e0af4c8e03f2801a1bb" },
+      "establishes": { "mut-contracts-3": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["mut-contracts-3"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //take-first:take_first",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "three-propositions",
+      "about": "The three answers of the exercise \"Translate to AnTT\", each as the requires of a function that has what it names. It shows that Rattle reads each as a statement.",
+      "definition": "b668116f090b409e806bfb63b1dff7b0aa896250ef05776ba3d951347d1825b9",
+      "samples": { "propositions-4": "a6b928f347cf75d9d6491f1c649e7e55b0b1a5e97fc29e39e0a06651b33affbb" },
+      "establishes": { "propositions-4": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["propositions-4"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //three-propositions:statements",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "case": "withdraw-below-zero",
+      "about": "The contract of the lesson \"How Rattle values look in a contract\" that subtracts, with a body that gives 0 when the amount is larger than the balance. The lesson says that the contract promises 0 then.",
+      "definition": "a404d107fe088bcef0f9ee83c38f49d46f9f58c9a4c61b274a6795899440ce89",
+      "samples": { "values-in-clauses-1": "5e774b660f0f1231354b3576047b4b59bd41a11c210f042a95315b75dc2a27a0" },
+      "establishes": { "values-in-clauses-1": "proved in context" },
+      "files": [
+        { "path": "BUILD.bazel", "madeOf": "context", "samples": [] },
+        { "path": "proofs/Lib.antt", "madeOf": "context", "samples": [] },
+        { "path": "src/lib.rt", "madeOf": "mixed", "samples": ["values-in-clauses-1"] }
+      ],
+      "steps": [
+        {
+          "check": "proof",
+          "command": "bazel build //withdraw-below-zero:withdraw",
+          "expected": "pass",
+          "outcome": "pass",
+          "result": "pass"
+        }
+      ],
+      "result": "pass"
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+# Puts the course's code samples in front of the real tools, on a runner: npm run verify:samples.
+#
+# The Rust samples need only rustc. The Rattle, AnTT and Bazel samples need Rattle's compiler. The workflow "Build
+# the compiler" built it from Rattle's source, "Pack the compiler" packed it, and COMPILER_RELEASE names the release
+# of this repository that has the pack. A release stays, and the artifact of a build is gone after 90 days. While
+# COMPILER_RELEASE is empty, only the cases that need no Rattle run. Either way the run has to give the records that
+# are in verification/ again, to the letter.
+#
+# It runs when the lessons, the cases or the checking scripts change on main, and by hand on any branch: Actions,
+# "Check the samples", "Run workflow". After a change to a sample or a case, a run by hand fails at "The records stay
+# as they are", and its artifact samples-results has the new results.json and REPORT.md to commit.
+name: Check the samples
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/learn/lessons/**
+      - verification/**
+      - scripts/**
+      - .github/workflows/samples.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: samples
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The release that has the compiler, or nothing. verification/compiler/RECORD.txt is the record of its build.
+  COMPILER_RELEASE: rattle-compiler-3237c14
+  # The repository of that release. A fork takes the compiler from here too.
+  COMPILER_HOME: https://github.com/HiradEmami/rattlify
+  # The Rust that the records were made with.
+  RUST: 1.85.1
+  # Rattle asks for 16 GiB of memory, which is all that a runner has. So it gets swap: this many GB, if the disk has the room.
+  SWAP: 16
+
+jobs:
+  samples:
+    name: The samples and the real tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: rattlify
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: rattlify/package-lock.json
+      - run: npm ci
+        working-directory: rattlify
+
+      - name: The excerpts still stand in Rattle's repository
+        working-directory: rattlify
+        run: |
+          npm run verify:provenance
+          git diff --exit-code -- verification/provenance.json
+
+      - name: The Rust of the records
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --no-self-update
+          echo "RUSTC=$(rustup which rustc --toolchain "$RUST")" >> "$GITHUB_ENV"
+
+      - name: Which commit of Rattle is the course about?
+        id: rattle
+        if: env.COMPILER_RELEASE != ''
+        working-directory: rattlify
+        run: |
+          revision=$(sed -n "s/^export const VERSION = '\([0-9a-f]\{40\}\)';$/\1/p" src/learn/build.mjs)
+          [ "$revision" ] || { echo "src/learn/build.mjs names no commit."; exit 1; }
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Rattle's source
+        if: env.COMPILER_RELEASE != ''
+        uses: actions/checkout@v7
+        with:
+          repository: anthropics/rattle
+          ref: ${{ steps.rattle.outputs.revision }}
+          path: rattle
+          persist-credentials: false
+
+      - name: Fetch the compiler that was built from that source
+        id: compiler
+        if: env.COMPILER_RELEASE != ''
+        env:
+          REVISION: ${{ steps.rattle.outputs.revision }}
+        run: |
+          # The pack is named after the commit of Rattle, as "Pack the compiler" names it.
+          pack=rattle-${REVISION:0:7}-x86_64-linux
+          mkdir fetched
+          for file in "$pack.tar.xz" SHA256SUMS; do
+            curl --fail --silent --show-error --location --retry 3 --output "fetched/$file" \
+              "$COMPILER_HOME/releases/download/$COMPILER_RELEASE/$file"
+          done
+          # These two sums only show that the files arrived whole. The next step compares the compiler with the
+          # record that this repository has committed.
+          (cd fetched && sha256sum --check SHA256SUMS)
+          tar -xJf "fetched/$pack.tar.xz" -C fetched
+          mv "fetched/$pack" compiler
+          (cd compiler && sha256sum --check SHA256SUMS)
+
+      - name: That compiler did not come
+        if: failure() && steps.compiler.outcome == 'failure'
+        run: |
+          echo "::error::The release $COMPILER_RELEASE of $COMPILER_HOME did not give the compiler of this commit of Rattle. For another commit, or if the release is gone: build the compiler with the workflow \"Build the compiler\", pack it with \"Pack the compiler\", publish the pack as a release, name that release in COMPILER_RELEASE and commit the build's RECORD.txt as verification/compiler/RECORD.txt."
+
+      - name: Put the compiler where Rattle's rules look for it
+        if: env.COMPILER_RELEASE != ''
+        run: |
+          cat compiler/RECORD.txt
+          # It is the compiler whose build the repository has on record
+          diff compiler/RECORD.txt rattlify/verification/compiler/RECORD.txt
+          grep -q "^source: .* at ${{ steps.rattle.outputs.revision }}$" compiler/RECORD.txt ||
+            { echo "That compiler was built from another commit."; exit 1; }
+          echo "$(sed -n 's/^sha256 of rattle: *//p' compiler/RECORD.txt)  compiler/rattle" | sha256sum --check
+          echo "$(sed -n 's/^sha256 of antt: *//p' compiler/RECORD.txt)  compiler/antt" | sha256sum --check
+          install -D compiler/rattle rattle/rattle/build/rattle
+          install -D compiler/antt rattle/rattle/build/cargo/release/antt
+          echo "RATTLE_HOME=$GITHUB_WORKSPACE/rattle" >> "$GITHUB_ENV"
+
+      - name: Bazelisk, under the name bazel
+        if: env.COMPILER_RELEASE != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/bin/bazel" \
+            https://github.com/bazelbuild/bazelisk/releases/download/v1.31.0/bazelisk-linux-amd64
+          echo "37c6c243a5a0d2cb6a16a74012c108c47ae9eb5c0455251881e66e7f393a4ce1  $RUNNER_TEMP/bin/bazel" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bin/bazel"
+          echo "BAZEL=$RUNNER_TEMP/bin/bazel" >> "$GITHUB_ENV"
+
+      - name: Room on the disk, and swap
+        if: env.COMPILER_RELEASE != ''
+        run: |
+          # Tools that come with the runner and that these checks don't use.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /opt/ghc /usr/local/.ghcup \
+            /opt/microsoft /opt/google /opt/az /usr/local/share/powershell /usr/local/share/chromium
+          room() { df --output=avail --block-size=1G "$1" 2> /dev/null | tail -n 1 | tr -d ' G' || true; }
+          place=/
+          if [ -d /mnt ] && [ "$(room /mnt)" -gt "$(room /)" ]; then place=/mnt; fi
+          swap=$(($(room $place) - 30))
+          [ $swap -le "$SWAP" ] || swap=$SWAP
+          [ $swap -ge 4 ] || { echo "There are only $(room $place) GB on $place, too few for the swap."; df -h; exit 1; }
+          sudo fallocate --length "${swap}G" "$place/samples.swap"
+          sudo chmod 600 "$place/samples.swap"
+          sudo mkswap "$place/samples.swap" > /dev/null
+          sudo swapon "$place/samples.swap"
+          df -h / /mnt 2> /dev/null || df -h /
+          free -g
+
+      # What Bazel built stays for the next run: the first build checks Rattle's logic and library, which takes long.
+      - name: Fetch what Bazel built in an earlier run
+        if: env.COMPILER_RELEASE != ''
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/bazel-cache
+          key: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RELEASE }}-${{ github.run_id }}
+          restore-keys: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RELEASE }}-
+      - name: Tell Bazel where to keep it
+        if: env.COMPILER_RELEASE != ''
+        run: |
+          mkdir -p ~/bazel-cache/disk ~/bazel-cache/repos
+          printf 'build --disk_cache=%s\ncommon --repository_cache=%s\n' ~/bazel-cache/disk ~/bazel-cache/repos > ~/.bazelrc
+
+      - name: Rattle's own example, with this compiler
+        if: env.COMPILER_RELEASE != ''
+        working-directory: rattle/rattle
+        run: |
+          # The first command of Rattle's README: prove a program that copies its input, and run it.
+          mkdir -p "$GITHUB_WORKSPACE/results/logs"
+          log="$GITHUB_WORKSPACE/results/logs/upstream-cat.log"
+          status=0
+          began=$(date +%s)
+          said=$(echo hello | timeout 180m "$BAZEL" run //tests/programs/cat 2> "$log") || status=$?
+          tail -n 30 "$log"
+          echo "It printed \"$said\" with status $status after $((($(date +%s) - began) / 60)) minutes." | tee -a "$log"
+          [ "$said" = hello ] && [ $status = 0 ]
+
+      - name: Check the samples
+        working-directory: rattlify
+        env:
+          RATTLIFY_VERIFY_WORK: ${{ runner.temp }}/verify
+        run: |
+          if [ -z "$COMPILER_RELEASE" ]; then
+            # The cases whose steps use only rustc, or a program that the case built itself.
+            cases=$(node --input-type=module -e "
+              import { caseNames, readCase } from './scripts/cases.mjs';
+              const plain = (step) => step.tool === 'rustc' || step.tool.startsWith('./');
+              console.log(caseNames().filter((name) => readCase(name).steps.every(plain)).join(' '));
+            ")
+            echo "There is no compiler yet. These cases need none: $cases"
+            npm run verify:samples -- $cases
+          else
+            npm run verify:samples
+          fi
+
+      # The same tools on the same code have to give the records that are in verification/ again, to the letter.
+      - name: The records stay as they are
+        working-directory: rattlify
+        run: git diff --exit-code -- verification/
+
+      - name: The lessons still show the code that was checked
+        working-directory: rattlify
+        run: |
+          npm run check:samples
+          node tests/samples.mjs
+
+      - name: Gather the results and the tools' own words
+        if: always()
+        run: |
+          mkdir -p results/logs
+          cp rattlify/verification/results.json rattlify/verification/REPORT.md results/
+          for log in "$RUNNER_TEMP"/verify/*/steps.log; do
+            [ -e "$log" ] || continue
+            cp "$log" "results/logs/$(basename "$(dirname "$log")").log"
+          done
+          cat rattlify/verification/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save them
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: samples-results
+          path: results
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Keep what Bazel built, for the next run
+        if: always() && env.COMPILER_RELEASE != ''
+        uses: actions/cache/save@v6
+        with:
+          path: ~/bazel-cache
+          key: bazel-${{ steps.rattle.outputs.revision }}-${{ env.COMPILER_RELEASE }}-${{ github.run_id }}

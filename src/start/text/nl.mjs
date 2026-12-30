@@ -29,8 +29,8 @@ export default {
   first: {
     // De hele grote letters, liefst niet meer dan 15. Op een telefoon breken ze over twee regels.
     heading: 'Hallo Rattle',
-    about:
-      'Een onofficiële gids voor Rattle, Anthropics nieuwe programmeertaal. Je schrijft op wat je code belooft; pas als dat bewezen is, wordt het een programma.',
+    about: 'Een onofficiële gids voor Rattle, de taal van Anthropic waarmee je bewijst dat code zijn beloften houdt.',
+    compiler: 'Compilercontroles en download',
     bridge: 'Begin bij de brug',
     how: 'Hoe werkt het?',
   },

@@ -1,4 +1,6 @@
 // The overview: the first page of the course, with the bridge, the square of all inputs and the list of lessons
+import { compilerNotice } from '../shared/compiler.mjs';
+
 const box = '<span class="box" aria-hidden="true"></span>';
 
 // The three functions that the square tests. script/square.js has the same ones.
@@ -53,7 +55,7 @@ export function sideList(sections) {
 }
 
 // data-hour: the hour of the day in the canyon, 1 to 5. data-cast: who stands in the picture, drawn by script/canyon.js.
-export function overview({ text, sections, exercises, languageMenu }) {
+export function overview({ text, sections, exercises, languageMenu, byline }) {
   const { home, script } = text;
   const lessons = sections.flatMap((section) => section.lessons);
   const untried = script.square.picture(script.square.untried);
@@ -64,6 +66,7 @@ export function overview({ text, sections, exercises, languageMenu }) {
 <h1 tabindex="-1">${home.title}</h1>
 <div class="lead"><p>${home.rattle}</p><p>${home.course(lessons.length, exercises)}</p></div>
 <p class="go"><a class="button" href="#${lessons[0].id}" data-continue>${script.start}</a></p>
+${compilerNotice(home.compiler)}
 </div>
 <svg class="pan" aria-hidden="true"></svg>
 </div>
@@ -93,5 +96,6 @@ ${sections.map((section) => sectionOfCourse(section, home.content)).join('\n')}
 <p class="start"><a href="page:start">${home.about.startPage}</a></p>${languageMenu}
 </section>
 </div>
+${byline}
 </section>`;
 }

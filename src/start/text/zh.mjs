@@ -24,8 +24,8 @@ export default {
 
   first: {
     heading: '认识 Rattle',
-    about:
-      '一份非官方的 Rattle 指南，介绍 Anthropic 的新编程语言。你写下代码做出的承诺，只有这些承诺得到证明，它才会变成程序。',
+    about: '一份非官方的 Rattle 指南，介绍 Anthropic 用于证明代码兑现承诺的编程语言。',
+    compiler: '编译器检查与下载',
     bridge: '先看看那座桥',
     how: '它是怎么工作的？',
   },

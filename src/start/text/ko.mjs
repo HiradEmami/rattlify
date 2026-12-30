@@ -24,8 +24,8 @@ export default {
 
   first: {
     heading: 'Rattle 만나기',
-    about:
-      'Anthropic의 새 프로그래밍 언어 Rattle을 소개하는 비공식 안내서예요. 코드의 약속을 적어 두면, 그 약속이 증명된 뒤에야 프로그램이 만들어져요.',
+    about: '코드가 약속을 지킨다는 것을 증명하는 Anthropic의 언어, Rattle의 비공식 안내서예요.',
+    compiler: '컴파일러 검증과 다운로드',
     bridge: '다리부터 보기',
     how: '어떻게 작동하나요?',
   },

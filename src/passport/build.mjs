@@ -3,6 +3,7 @@ import {
   ICON,
   PAGES,
   about,
+  credit,
   fonts,
   htmlTag,
   languageMenu,
@@ -114,6 +115,7 @@ ${inline('passport', 'credit.js')}
 ${inline('passport', 'progress.js')}
 ${read('passport', 'page.js')}
 </script>
+${credit('passport', lang)}
 </body>
 </html>
 `;

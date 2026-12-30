@@ -3,6 +3,7 @@ import {
   ICON,
   PAGES,
   about,
+  credit,
   fonts,
   htmlTag,
   languageMenu,
@@ -109,6 +110,7 @@ ${inline('shared', 'results.js')}
 ${inline('daily', 'rounds.js')}
 ${read('daily', 'page.js')}
 </script>
+${credit('daily', lang)}
 </body>
 </html>
 `;

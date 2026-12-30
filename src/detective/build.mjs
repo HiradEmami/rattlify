@@ -3,6 +3,7 @@ import {
   ICON,
   PAGES,
   about,
+  credit,
   fonts,
   htmlTag,
   languageMenu,
@@ -140,6 +141,7 @@ ${inline('shared', 'results.js')}
 ${inline('detective', 'cases.js')}
 ${read('detective', 'page.js')}
 </script>
+${credit('detective', lang)}
 </body>
 </html>
 `;

@@ -17,6 +17,14 @@ export default {
   },
 
   home: {
+    compiler: {
+      title: 'コードの確認方法',
+      scope:
+        'このコース独自の例は、Rattle コンパイラ、Rust コンパイラ、または AnTT で確認しました。意図的に失敗させる例もあります。ドキュメントからの抜粋はテキストとしてのみ照合しています。',
+      report: 'レポートを読む',
+      download: 'コンパイラをダウンロード',
+      source: 'Anthropic の未改変ソースから Rattlify がビルドしました。',
+    },
     title: 'テストは1つの入力を確かめる。証明はすべてを覆う。',
     rattle:
       'Rattle は Anthropic の新しいプログラミング言語です。コードの約束を書くと、その約束が証明されたときだけプログラムがビルドされます。',
@@ -66,7 +74,7 @@ export default {
 
     about: {
       title: 'このコースについて',
-      text: 'これは非公式コースです。2026年12月17日時点の <a href="repo:">Anthropic 公開リポジトリ</a>をもとに執筆しました。各コード例に出典が書かれています。「リポジトリより」は一字一句照合済み、「未コンパイル」は Rattle コンパイラを通していない例です。<a href="#how-to-use">詳しくはこちら</a>',
+      text: 'これは 2026年12月17日時点の <a href="repo:">Anthropic 公開リポジトリ</a>に基づく非公式コースです。抜粋は元ファイルと照合し、省略した行には三点リーダーを入れています。独自の例には、そのソースからビルドした Rattle コンパイラ、Rust コンパイラ、または AnTT を使いました。それぞれのラベルに確認結果を示しています。<a href="#how-to-use">詳しくはこちら</a>',
       startPage: 'スタートページへ行く',
     },
   },
@@ -237,6 +245,8 @@ export default {
     check: '答え合わせ',
     answer: '答え',
     done: 'このゴールを閉じる',
+    cite: '出典をコピー',
+    credit: '長い文章をコピーするときに出典を含める',
     links: '前後のレッスン',
     previous: '前へ',
     next: '次へ',
@@ -257,6 +267,28 @@ export default {
       more: 'Rattle コンパイラではなく、ふつうの Rust としてコンパイル・実行しました。',
     },
     rustRefuses: { line: 'Rust が拒否するコード' },
+    // The six below stand above code that the real tools have checked. verification/REPORT.md lists each check.
+    checkedByRattle: {
+      line: 'Rattle コンパイラで確認済み',
+      more: 'このコースのために書かれました。Rattle コンパイラが証明ごとビルドしました。',
+    },
+    checkedByRattleInContext: {
+      line: 'Rattle コンパイラで確認済み（文脈付き）',
+      more: 'このコースのために書かれました。省略部分を補う小さなクレートの中で、Rattle コンパイラが証明ごとビルドしました。',
+    },
+    rattleRefuses: {
+      line: 'Rattle が拒否するコード',
+      more: 'このコースのために書かれました。レッスンで説明している理由により、Rattle コンパイラが拒否します。',
+    },
+    checkedByAntt: { line: 'AnTT で確認済み', more: 'このコースのために書かれました。AnTT が受理します。' },
+    checkedByAnttInContext: {
+      line: 'AnTT で確認済み（文脈付き）',
+      more: 'このコースのために書かれました。必要なインポートのもとで AnTT が受理します。',
+    },
+    builtByBazel: {
+      line: 'Bazel と Rattle コンパイラでビルド済み',
+      more: 'このコースのために書かれました。このファイルを含むプロジェクトを Bazel が Rattle コンパイラでビルドしました。',
+    },
   },
 
   script: {

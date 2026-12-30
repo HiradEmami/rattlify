@@ -162,7 +162,7 @@ export default {
     others:
       'Elegimos tres errores que suelen colarse. TypeScript y Rust atrapan muchos otros antes de correr, como mezclar texto y números. Y si escribes el número malo directo en el código, Rust también se niega a compilar.',
     honest:
-      'Ejecutamos los otros cuatro lenguajes nosotros mismos. No ejecutamos Rattle, así que su parte sale de su guía. Rattle lo hizo Anthropic.',
+      'Ejecutamos los cinco lenguajes nosotros mismos. Para Rattle, compilamos su compilador desde el código fuente de Anthropic y le pasamos los tres errores. Rechazó cada uno. Rattle lo hizo Anthropic.',
   },
 
   price: {
@@ -170,7 +170,8 @@ export default {
     intro:
       'Porque demostrar cuesta trabajo y Rattle es un experimento. Sus creadores dicen que tiene fallos conocidos, que no lo mantienen y que no debe usarse en productos reales. Abajo tienes el código que elige el mayor. La versión Rattle es el ejemplo de su guía, dividida en cuatro partes.',
     hours: '4–6 h',
-    hoursText: 'para dejar Rattle listo, incluso en un equipo potente. Los otros cuatro se instalan en minutos.',
+    hoursText:
+      'para compilar Rattle desde el código fuente. Puedes saltarte ese paso con <a href="compiler">la descarga de Rattlify para x86-64 Linux</a>.',
     computersText:
       'tipo de ordenador donde corren sus programas: PC de 64 bits con Linux. Ni Windows, ni Mac, ni móviles. Los demás corren casi en todas partes.',
     packagesText: 'colecciones públicas de piezas hechas, llamadas paquetes. Los otros cuatro tienen enormes.',
@@ -202,7 +203,7 @@ export default {
     title: 'Cómo se comprobó',
     notes: [
       'Ejecutamos los errores de verdad el 18 de diciembre de 2026 con Python 3.12, Node 24 (para TypeScript), Rust 1.100 y clang 19 (para C). El número malo entraba desde fuera mientras cada programa corría. En la página ves lo que salió. En C leer más allá puede hacer cualquier cosa: aquí devolvió el número vecino y otro día podría fallar.',
-      'No ejecutamos Rattle. Necesita Linux y horas de compilación, así que su parte sale de <a href="guide">su guía</a>, <a href="reference">su referencia</a> y <a href="trust">su lista de en qué debes confiar</a>.',
+      'Ejecutamos Rattle de verdad el 29 de diciembre de 2026, con un compilador que compilamos desde el código fuente de Anthropic. Escribimos cada uno de los tres errores como un pequeño programa en Rattle. El compilador rechazó los tres, y compiló cada uno en cuanto se corrigió el error. <a href="checked">El informe</a> recoge las propias palabras del compilador. El resto de lo que dice esta página sobre Rattle sale de <a href="guide">su guía</a>, <a href="reference">su referencia</a> y <a href="trust">su lista de en qué debes confiar</a>.',
       'Todo usa los ajustes por defecto. Hay opciones más estrictas. TypeScript puede avisar sobre elementos que faltan antes de correr, y los ajustes para proyectos nuevos ya lo activan. Los compiladores de C tienen modos de comprobación. La versión de prueba de Rust (debug) se detiene ante un contador lleno, y la final (release) puede configurarse igual.',
       'Rattle también tiene un modo más laxo, como Rust. Allí un índice malo o un contador lleno solo detienen el programa al ejecutarse.',
       'Existen herramientas de demostración aparte para Rust (Verus, Kani) y para C (Frama-C).',

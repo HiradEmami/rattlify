@@ -26,6 +26,14 @@ export default {
   },
 
   home: {
+    compiler: {
+      title: 'كيف فحصنا الكود',
+      scope:
+        'فحصنا أمثلة الدورة بمصرّف Rattle أو مصرّف Rust أو AnTT. بعضها مصمّم ليفشل عمداً. أما مقتطفات التوثيق فقارنّاها نصياً فقط.',
+      report: 'اقرأ التقرير',
+      download: 'نزّل المصرّف',
+      source: 'بنته Rattlify من مصدر Anthropic دون أي تعديل.',
+    },
     title: 'الاختبار يفحص مُدخَلاً واحداً. البرهان يغطّيها جميعاً.',
     rattle: 'Rattle لغة برمجة جديدة من Anthropic. تكتب ما يعد به الكود، ولا يُبنى البرنامج إلا بعد إثبات تلك الوعود.',
     course: (lessons, exercises) =>
@@ -81,7 +89,7 @@ export default {
 
     about: {
       title: 'عن هذه الدورة',
-      text: 'هذه دورة غير رسمية كُتبت اعتماداً على <a href="repo:">مستودع Anthropic العام</a> بنسخة 17 ديسمبر 2026. يذكر كل مثال مصدره: الأمثلة الموسومة «من المستودع» قورنت به كلمةً بكلمة، أما الموسومة «غير مُصرَّفة» فلم تمر بمصرّف Rattle. <a href="#how-to-use">المزيد حول ذلك</a>',
+      text: 'هذه دورة غير رسمية مبنية على <a href="repo:">مستودع Anthropic العام</a> كما كان في 17 ديسمبر 2026. قارنّا المقتطفات بالملفات الأصلية، وتدلّ علامة الحذف على الأسطر التي استبعدناها. أما أمثلتنا الخاصة ففحصناها بمصرّف Rattle الذي بنيناه من ذلك المصدر، أو بمصرّف Rust، أو بـ AnTT. ويخبرك كل وسم بما حدث. <a href="#how-to-use">المزيد حول ذلك</a>',
       startPage: 'العودة إلى صفحة البداية',
     },
   },
@@ -256,6 +264,8 @@ export default {
     check: 'تحقق من الإجابة',
     answer: 'الإجابة',
     done: 'علّم هذا الهدف كمُغلق',
+    cite: 'نسخ الإحالة',
+    credit: 'إرفاق المصدر عند نسخ مقاطع طويلة',
     links: 'الدرس السابق والتالي',
     previous: 'السابق',
     next: 'التالي',
@@ -273,6 +283,25 @@ export default {
     notCompiled: { line: 'مثال تعليمي، غير مُصرَّف', more: 'كُتب لهذه الدورة ولم يُصرَّف بمصرّف Rattle.' },
     runsAsRust: { line: 'شُغّل بصيغة Rust لهذه الدورة', more: 'صُرّف وشُغّل ككود Rust عادي، وليس بمصرّف Rattle.' },
     rustRefuses: { line: 'ترفض Rust هذا المثال' },
+    // The six below stand above code that the real tools have checked. verification/REPORT.md lists each check.
+    checkedByRattle: { line: 'فُحص بمصرّف Rattle', more: 'كُتب لهذه الدورة. بناه مصرّف Rattle مع براهينه.' },
+    checkedByRattleInContext: {
+      line: 'فُحص بمصرّف Rattle، ضمن سياق',
+      more: 'كُتب لهذه الدورة. بناه مصرّف Rattle مع براهينه داخل حزمة صغيرة تضيف ما يستبعده هذا المقطع.',
+    },
+    rattleRefuses: {
+      line: 'ترفض Rattle هذا المثال',
+      more: 'كُتب لهذه الدورة. يرفضه مصرّف Rattle للسبب الذي يذكره الدرس.',
+    },
+    checkedByAntt: { line: 'فُحص بـ AnTT', more: 'كُتب لهذه الدورة. يقبله AnTT.' },
+    checkedByAnttInContext: {
+      line: 'فُحص بـ AnTT، ضمن سياق',
+      more: 'كُتب لهذه الدورة. يقبله AnTT مع الاستيرادات التي يحتاجها.',
+    },
+    builtByBazel: {
+      line: 'بُني بـ Bazel ومصرّف Rattle',
+      more: 'كُتب لهذه الدورة. بنى Bazel المشروع الذي ينتمي إليه هذا الملف باستخدام مصرّف Rattle.',
+    },
   },
 
   script: {

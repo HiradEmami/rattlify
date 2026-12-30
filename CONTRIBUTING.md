@@ -66,6 +66,21 @@ Each row names a folder under `src/`. Begin with its `build.mjs` to see how its 
    `build:pdf` and `build:prints` commands replace artwork and are only for intentional print releases.
    `npm run build:share` draws `site/share.png`, the picture that chats and social networks show with a link.
 
+## Change code in a lesson
+
+Every `<pre>` in `src/learn/lessons/` says where its code comes from, and `npm run check:samples` holds it to that.
+[verification/README.md](verification/README.md) has the details.
+
+1. `from="rattle/docs/GUIDE.md"` marks an excerpt of Rattle's repository. Copy it exactly. To shorten it, replace the
+   lines you leave out by one line with `…`, such as `// …`. Then run `npm run verify:provenance`, which compares it
+   with that file at the pinned commit and updates `verification/provenance.json`.
+2. `note="not compiled"` marks code that you wrote and that no compiler has seen. It is for a draft only:
+   `npm run check:samples` fails while a lesson has it, so that the course never shows such code. Any other note is a
+   claim, such as `note="checked by Rattle"`. It needs a case in `verification/cases/` that passed for exactly this text. So after a
+   change to a sample, the records have to be made again, with `npm run verify:samples` on Linux or with the workflow
+   "Check the samples" on GitHub. [verification/README.md](verification/README.md) says how.
+3. Keep the code the same in every language, comments included. Explain it in the text around it.
+
 ## Check the result
 
 1. Run these commands from the project root.
@@ -75,6 +90,7 @@ Each row names a folder under `src/`. Begin with its `build.mjs` to see how its 
    npm run build
    npm run format:check
    npm run check:translations
+   npm run check:samples
    npm test
    ```
 

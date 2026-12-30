@@ -1,0 +1,18 @@
+{
+  "about": "The third mistake of the page \"The bridge\": the two answers of max are swapped, so the code picks the smaller number and breaks the promise. The page says that Rattle refuses. The proof is left to the default tactic here, so that the compiler names the goal that stays open.",
+  "establishes": {},
+  "steps": [
+    {
+      "check": "refusal",
+      "tool": "bazel",
+      "args": ["build", "//bridge-max-swapped:a"],
+      "expect": "fail",
+      "says": [
+        "^error: `max` has goals that its tactic doesn't prove$",
+        "^    goal returns, line 5 : ",
+        "^found 1 error$"
+      ],
+      "never": ["^    goal (?!(?:returns,))"]
+    }
+  ]
+}
