@@ -1,0 +1,49 @@
+<p class="goal">یہ پڑھنا کہ معاہدہ ان فائلوں اور بائٹس کے بارے میں کیا کہہ سکتا ہے جنہیں پروگرام چھوتا ہے۔</p>
+
+<p>اب تک معاہدے قدروں کے بارے میں بات کرتے تھے۔ لیکن ایک معاہدہ اس بارے میں بھی بات کر سکتا ہے کہ پروگرام <em>کیا کرتا ہے</em>۔ <code>cat</code> یاد ہے، جو اپنے اِن پُٹ کو اپنے آؤٹ پُٹ پر نقل کرتا ہے؟ یہ اس کا <code>main</code> ہے:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p><a href="#marks">حصہ 4</a> میں ایک فنکشن کو اِن پُٹ اور آؤٹ پُٹ کے لیے <code>#[unconfined]</code> چاہیے تھا۔ اس نشان والا <code>main</code> کچھ بھی کر سکتا ہے، اور اس لیے کوئی وعدہ نہیں کر سکتا۔ ایک دوسرا طریقہ بھی ہے، ان پروگراموں کے لیے جو کچھ وعدہ کرنا چاہتے ہیں۔ وہ <code>println!</code> استعمال نہیں کرتے، اور ان کی <code>io</code> شقیں ٹھیک ٹھیک بتاتی ہیں کہ وہ کون سی درخواستیں کر سکتے ہیں۔</p>
+
+<p>Rattle ہر اس درخواست کا ایک <strong>لاگ</strong> رکھتی ہے جو پروگرام آپریٹنگ سسٹم کو بھیجتا ہے۔ یہ صرف ثبوتوں میں موجود ہوتا ہے۔ معاہدے اس لاگ کو بیان کر سکتے ہیں:</p>
+
+<table>
+<tr><th>شق</th><th>یہ کب لاگو ہوتی ہے</th></tr>
+<tr><td><code>requires io</code></td><td>کال سے پہلے</td></tr>
+<tr><td><code>always io</code></td><td><strong>ہر</strong> درخواست کے بعد، درمیان میں بھی</td></tr>
+<tr><td><code>ensures io</code></td><td>جب فنکشن واپس لوٹتا ہے</td></tr>
+</table>
+
+<p>یہاں <code>always io</code> خاص ہے۔ <code>cat</code> کا اِن پُٹ شاید کبھی ختم نہ ہو، اس لیے اختتام کے بارے میں کوئی وعدہ کام نہیں آئے گا۔ <code>always</code> کہتا ہے کہ ہر لمحے اب تک کا آؤٹ پُٹ درست ہے۔</p>
+
+<p>نام <code>Copying</code> اور <code>Exits</code> پروگرام کے <code>specs</code> فولڈر سے آتے ہیں۔ الفاظ میں <code>cat</code> کا معاہدہ یہ کہتا ہے:</p>
+
+<ul>
+<li><code>always io</code>: ہر لمحے جو کچھ لکھا جا چکا ہے وہ اس کا ابتدائی حصہ ہے جو پڑھا گیا۔</li>
+<li><code>ensures io</code>: اگر <code>main</code> صفر واپس کرے، تو پورا اِن پُٹ نقل ہو چکا۔ اگر یہ 1 واپس کرے، تو کوئی درخواست ناکام ہوئی۔</li>
+</ul>
+
+<aside class="note">
+<p class="lead">یہ کس چیز کا احاطہ کرتا ہے</p>
+<p>ایسا معاہدہ ان درخواستوں کے بارے میں ہے جو پروگرام کرتا ہے۔ یہ اس بات کا ثبوت نہیں دیتا کہ بائٹس واقعی ڈسک تک پہنچ گئیں۔ یہ آپریٹنگ سسٹم اور ہارڈویئر پر منحصر ہے۔</p>
+</aside>
+
+<quiz>
+<question>ایسے پروگرام کے لیے جو شاید کبھی ختم نہ ہو، <code>always io</code> کیوں مفید ہے؟</question>
+<wrong>یہ یقینی بناتا ہے کہ پروگرام کسی نہ کسی وقت ختم ہو جائے گا۔</wrong>
+<wrong>یہ پروگرام کو اپنا آؤٹ پُٹ بڑے ٹکڑوں میں لکھنے دیتا ہے۔</wrong>
+<right>اس کا وعدہ ہر وقت درست رہتا ہے، صرف آخر میں نہیں۔</right>
+<why><code>ensures</code> صرف تب شمار ہوتا ہے جب فنکشن واپس لوٹے۔ کسی سرور یا لامتناہی نقل کے لیے آپ یہ جاننا چاہتے ہیں کہ <em>اب تک</em> سب کچھ درست ہے۔</why>
+</quiz>

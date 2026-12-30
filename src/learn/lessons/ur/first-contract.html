@@ -1,0 +1,69 @@
+<p class="goal">ایک چھوٹے Rattle فنکشن اور اس کے معاہدے کو بلند آواز میں پڑھ سکیں۔</p>
+
+<p>یہ سرکاری ریپوزٹری سے ایک مکمل Rattle فنکشن ہے۔ یہ دو اعداد میں سے بڑا عدد واپس کرتا ہے۔</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>اسے ایک ایک سطر کر کے سمجھیں۔</p>
+
+<table>
+<tr><th>سطر</th><th>اسے یوں پڑھیں</th></tr>
+<tr><td><code>#[total]</code></td><td>یہ فنکشن ہمیشہ ختم ہوتا ہے اور کبھی پینک ہو کر کریش نہیں ہوتا۔</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td><code>max</code> نام کا ایک عوامی فنکشن۔ یہ 0 سے 255 تک دو مکمل اعداد لیتا ہے اور ایک واپس کرتا ہے۔</td></tr>
+<tr><td><code>ensures { … }</code></td><td>جب یہ واپس آتا ہے تو درج ذیل بات درست ہوتی ہے۔</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>نتیجہ <code>x</code> اور <code>y</code> میں سے بڑے عدد کے برابر ہے۔</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>وہ کوڈ جو چلتا ہے۔</td></tr>
+</table>
+
+<p>سبز حصہ معاہدے کا متن ہے۔ <strong>اس پورے کورس میں سبز رنگ کا کوڈ وہ ریاضی ہے جو کبھی نہیں چلتی۔</strong></p>
+
+<p>یہاں تین علامات نئی ہیں۔ <code>≡</code> کا مطلب «برابر ہے» ہے۔ <code>result</code> وہ قدر ہے جو فنکشن واپس کرتا ہے۔ اور <code>specs.larger x y</code> دراصل <code>larger</code> نامی فنکشن کو <code>x</code> اور <code>y</code> کے ساتھ بلاتا ہے: جہاں زیادہ تر زبانیں <code>f(x, y)</code> لکھتی ہیں، وہاں AnTT میں <code>f x y</code> لکھا جاتا ہے۔</p>
+
+<h2>یہ کون طے کرتا ہے کہ «بڑا» (larger) کا کیا مطلب ہے؟</h2>
+
+<p>آپ خود۔ <code>larger</code> پروجیکٹ کے <code>specs</code> فولڈر میں موجود ہے:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> قدرتی اعداد کا مجموعہ ہے: 0، 1، 2 اور اسی طرح آگے، بغیر کسی بالائی حد کے۔ پہلی سطر کہتی ہے کہ <code>larger</code> ان میں سے دو اعداد لیتا ہے اور ایک واپس دیتا ہے۔ دوسری کہتی ہے: اگر <code>x</code>، <code>y</code> سے چھوٹا ہو تو جواب <code>y</code> ہے، ورنہ <code>x</code>۔</p>
+
+<p>شاید آپ کو لگے کہ کوڈ اور تخصیص تقریباً ایک ہی بات کہہ رہے ہیں۔ اتنے چھوٹے فنکشن کے لیے واقعی ایسا ہی ہے۔ اصل فرق بڑے اور حقیقی پروگراموں میں کھلتا ہے، جہاں تخصیص چند سطروں کی رہتی ہے جبکہ کوڈ تیز رفتار بننے کے لیے لمبا اور پیچیدہ ہو جاتا ہے۔</p>
+
+<exercise>
+<h2>مشق: اسے اپنے الفاظ میں بیان کریں</h2>
+
+<p>اس معاہدے کو ایک اردو جملے میں بلند آواز سے پڑھیں۔ یہ ایک ایسے میتھڈ کا معاہدہ ہے جو فہرست میں ایک قدر شامل کرتا ہے۔</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> دو فہرستوں کو جوڑتا ہے، اور <code>[ value ]</code> ایک ایسی فہرست ہے جس میں صرف ایک چیز ہے۔ <code>old</code> کال سے پہلے کی حالت ہے اور <code>new</code> اس کے بعد کی۔</p>
+</hint>
+
+<solution>
+<p>«<code>push</code> کے بعد فہرست وہی پرانی فہرست ہے جس کے آخر میں <code>value</code> کا اضافہ کر دیا گیا ہے۔»</p>
+
+<p>غور کریں کہ یہ ایک سطر کتنی چیزوں کو خارج کر دیتی ہے۔ یہ میتھڈ فہرست کی ترتیب نہیں بدل سکتا، کوئی عنصر کھو نہیں سکتا، اور نہ ہی قدر کو دو بار شامل کر سکتا ہے۔</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>پروگرام چلتے وقت <code>ensures { result ≡ specs.larger x y }</code> کیا کرتا ہے؟</question>
+<right>کچھ نہیں۔ اسے بلڈ کے دوران جانچ لیا گیا تھا۔</right>
+<wrong>یہ نتیجہ جانچتا ہے اور غلط ہونے پر پروگرام روک دیتا ہے۔</wrong>
+<wrong>اگر نتیجہ غلط ہو تو یہ تنبیہ پرنٹ کرتا ہے۔</wrong>
+<why>معاہدوں کی رن ٹائم پر کوئی لاگت نہیں ہوتی۔ انہیں بلڈ کے وقت ایک ہی بار ثابت کر دیا جاتا ہے۔</why>
+</quiz>

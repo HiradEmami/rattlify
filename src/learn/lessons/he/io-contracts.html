@@ -1,0 +1,49 @@
+<p class="goal">לקרוא מה חוזה יכול לומר על הקבצים והבתים שתוכנית נוגעת בהם.</p>
+
+<p>עד עכשיו, חוזים דיברו על ערכים. אבל חוזה יכול לדבר גם על מה שתוכנית <em>עושה</em>. זוכר את <code>cat</code>, שמעתיקה את הקלט שלה אל הפלט? זו פונקציית ה-<code>main</code> שלה:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>ב<a href="#marks">חלק 4</a>, פונקציה נזקקה ל-<code>#[unconfined]</code> עבור קלט ופלט. פונקציית <code>main</code> עם הסימון הזה רשאית לעשות הכול, ולכן אינה יכולה להבטיח דבר. יש דרך שנייה, לתוכניות שרוצות להבטיח משהו. הן לא משתמשות ב-<code>println!</code>, וסעיפי ה-<code>io</code> שלהן אומרים בדיוק אילו בקשות מותר להן לשלוח.</p>
+
+<p>Rattle שומרת <strong>יומן (log)</strong> של כל בקשה שתוכנית שולחת למערכת ההפעלה. הוא קיים רק בהוכחות. חוזים יכולים לתאר את היומן הזה:</p>
+
+<table>
+<tr><th>סעיף</th><th>מתי הוא מתקיים</th></tr>
+<tr><td><code>requires io</code></td><td>לפני הקריאה</td></tr>
+<tr><td><code>always io</code></td><td>אחרי <strong>כל</strong> בקשה, גם באמצע</td></tr>
+<tr><td><code>ensures io</code></td><td>כשהפונקציה חוזרת</td></tr>
+</table>
+
+<p><code>always io</code> הוא הסעיף המיוחד כאן. הקלט של <code>cat</code> עלול לא להסתיים לעולם, כך שהבטחה על הסוף לא תעזור. <code>always</code> אומר שבכל רגע, הפלט עד עכשיו נכון.</p>
+
+<p>השמות <code>Copying</code> ו-<code>Exits</code> מגיעים מתיקיית <code>specs</code> של התוכנית. במילים, החוזה של <code>cat</code> אומר:</p>
+
+<ul>
+<li><code>always io</code>: בכל רגע, מה שנכתב הוא התחלת מה שנקרא.</li>
+<li><code>ensures io</code>: אם <code>main</code> מחזירה 0, כל הקלט הועתק. אם היא מחזירה 1, בקשה כלשהי נכשלה.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">מה זה מכסה</p>
+<p>חוזה כזה עוסק בבקשות שהתוכנית שולחת. הוא אינו מוכיח שהבתים באמת מגיעים לדיסק. זה כבר בידי מערכת ההפעלה והחומרה.</p>
+</aside>
+
+<quiz>
+<question>למה <code>always io</code> שימושי לתוכנית שעלולה לא להסתיים לעולם?</question>
+<wrong>הוא מבטיח שהתוכנית תסתיים מתישהו.</wrong>
+<wrong>הוא מאפשר לתוכנית לכתוב את הפלט שלה בחתיכות גדולות יותר.</wrong>
+<right>ההבטחה שלו מתקיימת כל הזמן, ולא רק בסוף.</right>
+<why><code>ensures</code> נספר רק כשהפונקציה חוזרת. עבור שרת או העתקה אינסופית, אתה רוצה לדעת שהכול נכון <em>עד עכשיו</em>.</why>
+</quiz>

@@ -1,0 +1,55 @@
+<p class="goal">خطی قدر کو مکمل استعمال کرنا، اور جاننا کہ destructor کیا کرتا ہے۔</p>
+
+<p>آپ خطی قدر سے درست طریقے سے کیسے چھٹکارا پاتے ہیں؟ اسے کھول کر الگ الگ کر دیں۔ کوئی ایسا پیٹرن جو اس کی <strong>تمام</strong> فیلڈز کا نام لے، اسے مکمل استعمال کر لیتا ہے:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>ایسا <code>main</code> جو <code>u8</code> واپس کرے، وہ عدد آپریٹنگ سسٹم کو اپنے اختتامی اسٹیٹس کے طور پر دیتا ہے۔ <code>let Ticket(number) = …</code> ٹکٹ کو کھولتا ہے اور عدد نکال لیتا ہے۔ ٹکٹ باقاعدہ طریقے سے ختم ہو جاتا ہے۔</p>
+
+<p>اس کے بعد والی سطر دیکھیں۔ <code>ring</code> ایک کنٹینر ہے جو خطی اشیاء رکھ سکتا ہے۔ آپ اسے یونہی بھول نہیں سکتے، کیونکہ ہو سکتا ہے اس کے اندر اب بھی ٹکٹ موجود ہوں۔ اس لیے اس کا ایک میتھڈ ہے جو اسے ختم کرتا ہے، اور وہ میتھڈ اس بات کا ثبوت مانگتا ہے کہ یہ خالی ہے:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Destructors</h2>
+
+<p>کسی قسم کا ایسا کوڈ ہو سکتا ہے جو قدر کے drop ہونے پر چلے۔ اسے destructor کہتے ہیں:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>اس کے چلنے کے بعد کمپائلر ہر فیلڈ کو drop کرتا ہے۔ چنانچہ جس قسم میں کوئی خطی فیلڈ ہو، اس کا destructor نہیں ہو سکتا۔</p>
+
+<aside class="note">
+<p class="lead">خطی ہونا میموری رساؤ کے خلاف ضمانت نہیں ہے</p>
+<p>محفوظ کوڈ اب بھی کسی قدر کو ایسی جگہ کھڑا کر سکتا ہے جہاں کوئی نہ دیکھے، جیسے کسی <code>static</code> میں، جو ایک ایسا متغیر ہے جو پروگرام کے ساتھ ہی زندہ رہتا ہے۔ خطی اقسام غلطیاں پکڑتی ہیں۔ وہ یہ ثابت نہیں کرتیں کہ ہر ٹکٹ جمع ہو ہی جاتا ہے۔</p>
+</aside>
+
+<h2>پینک کچھ بھی صاف نہیں کرتا</h2>
+
+<p>Rust میں پینک عموماً باہر نکلتے وقت destructors چلاتا ہے۔ Rattle میں پینک فوراً عمل (process) کو ختم کر دیتا ہے، اور کوئی destructor نہیں چلتا۔ کسی ایسے کام کے لیے destructor پر بھروسہ نہ کریں جس کا ہونا لازمی ہو۔</p>
+
+<quiz>
+<question><code>destroy_empty</code> میں <code>requires</code> کیوں ہے؟</question>
+<right>جو اشیاء ابھی اندر ہیں وہ ضائع ہو جائیں گی، اور وہ خطی ہو سکتی ہیں۔</right>
+<wrong>خالی فہرست کو آزاد کرنا تیز ہوتا ہے، اور میتھڈ کو تیز ہونا چاہیے۔</wrong>
+<wrong>ہر وہ میتھڈ جو <code>self</code> کو بطور قدر لے اسے <code>requires</code> چاہیے ہوتا ہے۔</wrong>
+<why>کال کرنے والے کو دکھانا پڑتا ہے کہ اندر کچھ باقی نہیں، تاکہ کوئی خطی شے کنٹینر کے ساتھ غائب نہ ہو جائے۔</why>
+</quiz>

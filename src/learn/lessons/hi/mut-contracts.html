@@ -1,0 +1,52 @@
+<p class="goal"><code>&amp;mut self</code> वाले मेथड के लिए अनुबंध लिखें।</p>
+
+<p>अधिकांश वास्तविक प्रकारों में ऐसे मेथड होते हैं जो उन्हें बदलते हैं। इनके अनुबंध एक पैटर्न का पालन करते हैं, और आपने इसका सबसे अच्छा उदाहरण देखा है:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>और यह दूसरी दिशा है, रिपॉज़िटरी के परीक्षणों के एक स्टैक से (इस प्रकार का स्टैक एक ऐसी सूची है जहाँ आप आइटम केवल अंत में जोड़ते और निकालते हैं)। <code>pop</code> आखिरी आइटम निकाल देता है:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>आखिरी पंक्ति को दो बार पढ़ें। यह नहीं बताती कि नई सूची की गणना कैसे करनी है। यह कहती है कि <strong>पुरानी</strong> सूची नई सूची है जिसके अंत में परिणाम जुड़ा है। वह एक समीकरण आपको नई सूची और परिणाम दोनों दे देता है।</p>
+
+<h2>आप समीकरणों को पलट सकते हैं</h2>
+
+<p>अनुबंध एक कथन है, न कि कोई विधि (recipe)। वह रूप चुनें जो पढ़ने में सबसे आसान हो। यदि यह कहना कठिन है कि परिणाम <em>क्या है</em>, तो यह कहें कि परिणाम और इनपुट आपस में <em>कैसे मेल खाते हैं</em>।</p>
+
+<p>भाग देना भी ऐसा ही है। भाग देने का तरीका समझाने के बजाय, आप कह सकते हैं: भागफल गुणा भाजक, जमा शेषफल, वही संख्या है जिससे आपने शुरुआत की थी, और शेषफल भाजक से छोटा है।</p>
+
+<exercise>
+<h2>अभ्यास: सामने से निकालें</h2>
+
+<p><code>take_first</code> के लिए अनुबंध लिखें, जो एक गैर-खाली सूची का पहला आइटम हटाता और लौटाता है। इसमें वह सब कुछ होना चाहिए जो कॉल करने वाला जानना चाह सकता है।</p>
+
+<hint>
+<p><code>x ∷ rest</code> एक ऐसी सूची है जिसके सामने <code>x</code> है।</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>«पुरानी सूची परिणाम है, जिसके बाद नई सूची आती है।»</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> वादा करता है <code>self.old ≡ self.new ++ [ result ]</code>। आप 5 को push करते हैं और फिर pop करते हैं। आप निकाले गए मान के बारे में क्या साबित कर सकते हैं?</question>
+<wrong>केवल इतना कि यह स्टैक का कोई आइटम है</wrong>
+<right>यह 5 है, और स्टैक वैसा ही है जैसा पहले था।</right>
+<wrong>कुछ नहीं, क्योंकि अनुबंध में 5 का उल्लेख नहीं है</wrong>
+<why>शुरुआत के स्टैक को <code>s</code> कहें। push के बाद स्टैक <code>s ++ [ 5 ]</code> है। <code>pop</code> का वादा कहता है कि यही सूची नया स्टैक है जिसके अंत में <code>result</code> है। यदि दो सूचियाँ बराबर हैं, तो उनके आखिरी आइटम बराबर हैं, और बाकी हिस्सा भी। इसलिए <code>result</code> का मान 5 है, और नया स्टैक <code>s</code> है।</why>
+</quiz>

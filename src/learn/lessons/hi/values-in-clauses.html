@@ -1,0 +1,54 @@
+<p class="goal">Rattle प्रकारों को उनके AnTT समकक्षों में अनुवाद कर सकें।</p>
+
+<p>अनुबंध बाइट्स और पॉइंटर नहीं देखता। वह उनके पीछे का गणितीय मान देखता है।</p>
+
+<table>
+<tr><th>कोड में</th><th>अनुबंध में</th><th>सावधान रहें</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>एक प्राकृत संख्या, <code>ℕ</code></td><td><code>-</code> शून्य पर रुक जाता है, इसलिए <code>3 - 5</code> का मान <code>0</code> होता है</td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>एक पूर्णांक, <code>ℤ</code></td><td>इसके अपने चिह्न होते हैं: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>अपने आप में कथन नहीं। <code>result ≡ true</code> लिखें।</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>एक सूची</td><td><code>xs.len()</code> को <code>length xs</code> लिखा जाता है। यदि <code>xs</code> एक <code>&amp;</code> है, तो <code>length xs.now</code> लिखें। यदि यह <code>&amp;mut</code> है, तो <code>length xs.old</code> या <code>length xs.new</code> लिखें।</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>केवल <code>T</code></td><td>बॉक्स अदृश्य रहता है</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>उसके बाइट्स की सूची</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>एक जोड़ा, <code>.0</code> और <code>.1</code> के साथ</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>यहाँ कम टूल मदद करते हैं। <a href="#floats-simd">दशमलव</a> देखें।</td></tr>
+</table>
+
+<h2>घटाव शून्य पर रुक जाता है</h2>
+
+<p>यह बात हर किसी को चौंकाती है। प्राकृत संख्याएँ ऋणात्मक नहीं हो सकतीं, इसलिए AnTT <code>3 - 5</code> को <code>0</code> परिभाषित करता है। शून्य से भाग देने पर भी <code>0</code> मिलता है। इस अनुबंध को देखें:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>यह ठीक लगता है। लेकिन यदि <code>amount</code>, <code>balance</code> से बड़ा हो, तो यह <code>0</code> का वादा करता है, और ग्राहक को मुफ़्त में पैसे मिल जाते हैं। यदि आप यह नहीं चाहते, तो <code>requires { amount ≤ balance }</code> लिखकर या त्रुटि लौटाने वाले परिणाम के साथ इसे स्पष्ट करें।</p>
+
+<h2><code>bool</code> कोई कथन नहीं है</h2>
+
+<p>अनुबंध में <code>a &lt; 3</code> एक <strong>कथन</strong> (statement) है, जिसे साबित किया जा सकता है। कोड में <code>true</code> एक <strong>मान</strong> (value) है। इन्हें जोड़ने के लिए ऐसी तुलना का उपयोग करें जो <code>Bool</code> देती हो:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> एक फ़ंक्शन के रूप में «से छोटा» है जो <code>Bool</code> देता है। इसके साथी «से छोटा या बराबर» के लिए <code>leb</code> और «बराबर» के लिए <code>eqb</code> हैं।</p>
+
+<quiz>
+<question>एक अनुबंध कहता है <code>result ≡ a - b</code>, और फ़ंक्शन को <code>a = 2</code> तथा <code>b = 7</code> के साथ कॉल किया जाता है। यह किस परिणाम का वादा करता है?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>कुछ नहीं। घटाव एक त्रुटि है।</wrong>
+<why>अचिह्नित (unsigned) संख्याओं के लिए अनुबंध प्राकृत संख्याओं का उपयोग करता है, जहाँ घटाव 0 पर रुक जाता है।</why>
+
+<question>आप «जिस सूची की ओर <code>items: &amp;[u32]</code> संकेत करता है उसमें 4 आइटम हैं» कैसे लिखेंगे?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> एक रेफ़रेंस है, इसलिए सूची तक पहुँचने के लिए आपको <code>.now</code> चाहिए। <code>.len()</code> जैसे मेथड अनुबंध में नहीं होते।</why>
+</quiz>

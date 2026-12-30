@@ -1,0 +1,51 @@
+<p class="goal">לקרוא קובץ הוכחה ולומר מה עושה כל חלק בו.</p>
+
+<p>כשאתה בונה חבילה, המהדר מכין רשימה של עובדות שהוא צריך. כל אחת היא <strong>יעד</strong> בעל שם. אתה נותן לכל יעד <strong>תשובה</strong>, שהיא הוכחה.</p>
+
+<p>ל-<code>max</code> יש יעד אחד, בשם <code>returns</code>: התוצאה חייבת לעמוד ב-<code>ensures</code>. הנה קובץ ההוכחה שלה, כפי שמציג המדריך הרשמי:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>זה נראה מאיים. רובו זהה בכל קובץ.</p>
+
+<h2>החלקים שאתה מעתיק</h2>
+
+<ul>
+<li>שתי השורות הראשונות פותחות כל קובץ הוכחה שעונה ליעד לפי שם, כמו זה שכאן, וכן את הקובץ עם השמורות. העתק אותן. המילה שאחרי <code>mod</code> היא <code>proofs</code> ב-<code>proofs/Lib.antt</code>, ו-<code>invariants</code>, עם i קטנה, ב-<code>proofs/Invariants.antt</code>. בקבצים אחרים היא בדרך כלל שם הקובץ עצמו.</li>
+<li><code>{𝓁}</code> הוא עניין טכני. העתק אותו בכל מקום שאתה רואה אותו.</li>
+<li><code>needs.max-needs</code> היא רשימת היעדים של <code>max</code>. המהדר יצר אותה. ה-<code>a</code> ב-<code>Rattle.a.crate.needs</code> הוא שם החבילה.</li>
+</ul>
+
+<h2>החלקים שאתה חושב עליהם</h2>
+
+<ul>
+<li><code>record { returns = … }</code> דומה למילוי טופס. יש שדה אחד לכל יעד, ול-<code>max</code> יש שדה אחד.</li>
+<li><code>λ known. …</code> נותן לך <strong>כל מה שידוע</strong> בנקודה הזו בקוד. אפשר לקרוא לו בכל שם, אבל <code>known</code> הוא ההרגל.</li>
+<li><code>known.if-x-y.branch</code> אומר לאיזה כיוון הלך ה-<code>if</code>.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> מטפל בשני הכיוונים, כמו <code>match</code> עם שני ענפים. <code>inl</code> מייצג את הכיוון הראשון ו-<code>inr</code> את השני. <code>way</code> הוא שם שאנו בוחרים לעובדות של אותו כיוון. <code>↦</code> עומד בין מקרה להוכחה שלו, כמו <code>=&gt;</code> ב-<code>match</code>.</li>
+<li><code>grind_qf</code> היא <strong>טקטיקה</strong>. היא מחפשת הוכחה בעצמה, בעזרת שוויונות וחשבון.</li>
+</ul>
+
+<p>במילים פשוטות: <em>״כדי להראות שהתוצאה נכונה, בדוק לאיזה כיוון הלך ה-<code>if</code>. במקרה הראשון, חשב את זה. במקרה השני, חשב את זה.״</em></p>
+
+<aside class="note">
+<p class="lead">למה בכלל לפצל?</p>
+<p>בענף אחד התוצאה היא <code>y</code>, ובאחר היא <code>x</code>. כל מקרה קל בפני עצמו, והטקטיקה יכולה לפתור אותו. פיצול בעיה למקרים קלים הוא חצי מכל עבודת ההוכחה.</p>
+</aside>
+
+<quiz>
+<question>מהו <code>known</code> בתוך הוכחה?</question>
+<wrong>כל המשפטים שהספרייה הוכיחה</wrong>
+<wrong>החוזה של הפונקציה שאתה מוכיח</wrong>
+<right>העובדות שמתקיימות בנקודה הזו בקוד</right>
+<why>לדוגמה, יש בו את מה שאומר <code>requires</code>, לאיזה כיוון הלך <code>if</code>, ומה שהפונקציות שקראת להן הבטיחו.</why>
+</quiz>

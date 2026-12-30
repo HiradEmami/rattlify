@@ -1,0 +1,64 @@
+<p class="goal">একটি মানের মালিক কে, এবং কখন <code>&amp;</code> বা <code>&amp;mut</code> দরকার তা বলতে পারা।</p>
+
+<p>Rust-এর এই একটি ধারণাই বেশিরভাগ অন্য ভাষায় নেই। Rattle-ও এটি ব্যবহার করে।</p>
+
+<p><strong>প্রতিটি মানের একজন মালিক থাকে।</strong> আপনি যখন কোনো <code>String</code> বা তালিকার মতো মান কোনো ফাংশনে পাঠান, তখন আপনি সেটি হস্তান্তর করে দেন, এবং আপনি আর সেটি ব্যবহার করতে পারবেন না। সংখ্যার মতো ছোট মানগুলো এর ব্যতিক্রম। এগুলো কপি হয়ে যায়, তাই আপনি আপনারটি ব্যবহার চালিয়ে যেতে পারেন।</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust এই প্রোগ্রামটি প্রত্যাখ্যান করে। <code>shout(name)</code> স্ট্রিংটি দিয়ে দিয়েছে, তাই শেষ লাইনে প্রিন্ট করার মতো আর কিছু নেই।</p>
+
+<h2>তার বদলে ধার দিন</h2>
+
+<p>বেশিরভাগ সময় আপনি শুধু একটি মান ধার দিতে চান। একেই বলে <strong>ধার নেওয়া</strong> (borrowing), এবং এটি দুই ধরনের:</p>
+
+<ul>
+<li><code>&amp;</code> কাউকে <strong>দেখার</strong> অনুমতি দেয়। আপনি একই সময়ে অনেকজনকে দেখার জন্য ধার দিতে পারেন।</li>
+<li><code>&amp;mut</code> কাউকে সেটি <strong>বদলানোর</strong> অনুমতি দেয়। একবারে মাত্র একজনকে, আর সেই সময়ে অন্য কেউ দেখতেও পারবে না।</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>একটি কাগজের নথির কথা ভাবুন। অনেক মানুষ একসঙ্গে সেটি পড়তে পারে। কিন্তু কেউ যখন সেটি সম্পাদনা করছে, তখন আপনি চাইবেন সেটি শুধু তাঁর হাতেই থাকুক।</p>
+
+<h2>এটি প্রমাণে কেন সাহায্য করে</h2>
+
+<p>আপনার হাতে যখন একটি <code>&amp;mut</code> থাকে, তখন অন্য কেউ মানটি বদলাতে পারে না। তাই Rattle যখন আপনার ফাংশন সম্পর্কে কিছু প্রমাণ করে, তখন প্রোগ্রামের বাকি অংশ নিয়ে তাকে দুশ্চিন্তা করতে হয় না। এই কারণেই মেমরি-সংক্রান্ত বেশিরভাগ তথ্য আপনার সাহায্য ছাড়াই প্রমাণ করা যায়।</p>
+
+<quiz>
+<question>একটি ফাংশনের কাজ হলো একটি তালিকাকে নিজের জায়গাতেই সাজানো। এটি কীভাবে তালিকাটি নেবে?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>, এবং কিছুই ফেরত দেবে না</wrong>
+<why>সাজানোর জন্য তালিকাটি বদলাতে হয়, তাই ফাংশনটির একটি <code>&amp;mut</code> দরকার। <code>&amp;</code> দিয়ে এটি শুধু দেখতে পারে। আর এটি যদি তালিকাটি নিয়ে নেয় এবং কিছুই ফেরত না দেয়, তবে কলকারী সেটি হারিয়ে ফেলবে।</why>
+</quiz>

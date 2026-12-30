@@ -1,0 +1,91 @@
+<p class="goal">خود کو کال کرنے والے فنکشن کی مدد سے تمام فہرستوں کے بارے میں ایک حقیقت ثابت کرنا۔</p>
+
+<p>کبھی کبھار کسی ہدف کو آپ کی اپنی تخصیص کے بارے میں ایسی حقیقت چاہیے ہوتی ہے جو کوئی حکمتِ عملی نہیں جانتی۔ تب آپ اس حقیقت کو ایک بار <strong>ذیلی قضیہ</strong> بنا کر ثابت کرتے ہیں، اور اسے حکمتِ عملی کو دے دیتے ہیں۔</p>
+
+<p><code>below</code> کی مثال لیں، جو کسی حد سے کم اعداد کو رکھتا ہے۔ یہ بات درست ہونی چاہیے: دو جڑی ہوئی فہرستوں کو چھاننا اور ہر ایک کو الگ الگ چھان کر نتائج جوڑنا ایک ہی بات ہے۔</p>
+
+<p>یہ <em>کسی بھی</em> لمبائی کی فہرستوں کے لیے کیوں درست ہے؟ اس دلیل کو <strong>استقراء</strong> کہتے ہیں:</p>
+
+<ol>
+<li>اگر پہلی فہرست خالی ہو تو یہ درست ہے۔</li>
+<li>اگر یہ کسی فہرست کے لیے درست ہے، تو اس کے آگے ایک اور عنصر لگانے پر بھی درست ہے۔</li>
+</ol>
+
+<p>یوں یہ لمبائی 0 کے لیے درست ہے، پھر 1 کے لیے، پھر 2 کے لیے، اور اسی طرح آگے۔ AnTT میں استقراء کے ذریعے ثبوت ایک ایسا فنکشن ہوتا ہے جو خود کو کال کرتا ہے:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>پہلی سطر بیان ہے: «ہر حد اور تمام فہرستوں <code>xs</code> اور <code>ys</code> کے لیے، …»۔</li>
+<li>دوسری سطر خالی فہرست کا معاملہ ہے۔ دونوں اطراف ایک ہی چیز پر پہنچتے ہیں، اس لیے <code>refl</code> کافی ہے۔</li>
+<li>تیسری سطر اگلا قدم ہے۔ <code>below-append limit xs ys</code> مختصر فہرست <code>xs</code> کے لیے وہی ذیلی قضیہ ہے۔ <code>grind</code> کو یہ حقیقت مل جاتی ہے، اور باقی کام وہ خود کر لیتا ہے۔</li>
+</ul>
+
+<p><strong>طریقہ تقریباً ہمیشہ ایک جیسا ہوتا ہے:</strong> آپ کی تخصیص کے ہر معاملے کے لیے ایک سطر، اور قدم میں <code>rest</code> پر اسی ذیلی قضیے کی کال۔</p>
+
+<h2>اسے استعمال کریں</h2>
+
+<p>ذیلی قضیے کو <code>proofs/Lib.antt</code> میں طے شدہ حکمتِ عملی والی سطر سے اوپر رکھیں، اور اسے سیٹ میں شامل کر دیں:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>مشق: اپنا ذیلی قضیہ ثابت کریں</h2>
+
+<p>حصہ 5 میں آپ نے <code>sum</code> لکھا تھا۔ یہ بات بیان کریں اور ثابت کریں: دو جڑی ہوئی فہرستوں کا مجموعہ پہلی کے مجموعے جمع دوسری کے مجموعے کے برابر ہے۔</p>
+
+<hint>
+<p><code>below-append</code> کی ساخت نقل کریں۔ یہاں کوئی حد نہیں ہے، اور دائیں طرف <code>++</code> کی جگہ <code>+</code> آ جائے گا۔</p>
+</hint>
+
+<solution>
+<p>AnTT رہنما میں بالکل یہی ذیلی قضیہ اس کے اپنے <code>sum</code> کے لیے موجود ہے:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>سطر <code>unfolding sum</code> تعریف کو کھولتی ہے۔ وہاں اس کی ضرورت اس لیے ہے کہ وہ <code>sum</code> کوئی <code>abbrev</code> نہیں۔ یہ اس لیے چلتی ہے کہ <code>sum</code> اسی فائل میں ہے۔ کسی دوسری فائل سے <code>unfolding</code> سادہ <code>pub</code> تعریف کو نہیں کھول سکتا، اس لیے اپنی تخصیصات میں <code>abbrev pub</code> لکھیں۔</p>
+
+<p>کیا آپ نے پہلے معاملے کے لیے <code>below-append</code> کی طرح <code>refl</code> لکھا؟ یہاں وہ کافی نہیں۔ ایک طرف <code>sum ys</code> ہے اور دوسری طرف <code>0 + sum ys</code>، اور AnTT خود سے یہ نہیں دیکھ پاتا کہ دونوں ایک ہی ہیں۔ اس لیے ثبوت لائبریری کی ایک چھوٹی سی حقیقت <code>zero-add</code> استعمال کرتا ہے، جو بتاتی ہے کہ <code>0 + n</code> برابر ہے <code>n</code> کے۔ <code>sym</code> مساوات کو پلٹ دیتا ہے۔</p>
+
+<p>آپ کا حل مختلف ہو سکتا ہے، مثلاً دونوں معاملات میں <code>grind</code> کے ساتھ۔ اگر AnTT اسے قبول کر لے، تو یہ درست ہے۔</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle کمپائلر کے بغیر آزمائیں</p>
+<p>اس کے لیے آپ کو صرف AnTT چاہیے۔ ایک فولڈر بنائیں اور اس میں <code>antt-project.json</code> نام کی فائل اس طرح رکھیں، جہاں <code>ANTT</code> فولڈر <code>antt</code> کا راستہ ہے:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>اپنا کوڈ <code>src/Lib.antt</code> میں رکھیں۔ فائل کی شروعات ان سطروں سے کریں، جو وہ سب امپورٹ کرتی ہیں جو <code>sum</code> اور <code>sum-append</code> استعمال کرتے ہیں:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>اگر آپ کے پاس ابھی الگ سے AnTT نہیں ہے، تو <code>antt</code> فولڈر میں <code>cargo build --release -p antt</code> چلائیں۔ اس سے پروگرام <code>antt</code> فولڈر <code>ANTT/target/release</code> میں بن جائے گا۔ (Rattle کی بڑی بلڈ اسے کسی اور جگہ رکھتی ہے۔) کمانڈ ہے <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>۔</p>
+</aside>
+
+<quiz>
+<question>استقراء کے ثبوت کے قدم میں ذیلی قضیے کی اپنی کال آپ کو کیا دیتی ہے؟</question>
+<wrong>اسی فہرست کے لیے حقیقت، جو بے ایمانی ہوگی</wrong>
+<right>مختصر فہرست کے لیے حقیقت</right>
+<wrong>خالی فہرست</wrong>
+<why>کال کسی چھوٹی چیز پر ہونی چاہیے، یہاں <code>x ∷ xs</code> کے بجائے <code>xs</code> پر۔ AnTT ایسا ثبوت مسترد کر دیتا ہے جو خود کو کسی ایسی چیز پر کال کرے جو چھوٹی نہ ہو۔</why>
+</quiz>

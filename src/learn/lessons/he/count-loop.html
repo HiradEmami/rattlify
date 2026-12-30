@@ -1,0 +1,92 @@
+<p class="goal">לכתוב שמורה עבור לולאת ספירה.</p>
+
+<p>הפונקציה הזו סופרת כמה קריאות נמצאות מעל גבול מסוים. המפרט שלה, <code>above</code>, הוא זה שראית ב<a href="#lists-recursion">חלק 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>עקוב אחרי הריצה</h2>
+
+<p>קח את הקריאות 5, 12, 9 ו-20 עם הגבול 10. <code>count</code> הוא מה שספרנו עד עכשיו. המפרט יכול לומר לנו כמה עוד נותרו בהמשך.</p>
+
+<table>
+<tr><th>רגע</th><th><code>count</code></th><th>מה נשאר</th><th><code>above 10</code> של מה שנשאר</th><th>ביחד</th></tr>
+<tr><td>התחלה</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>אחרי 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>אחרי 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>אחרי 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>אחרי 20</td><td>2</td><td>כלום</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>העמודה האחרונה אף פעם לא משתנה. <strong>זו השמורה:</strong> הספירה עד עכשיו, ועוד הספירה של מה שנשאר, שווה לספירה של כל הרשימה.</p>
+
+<h2>כתוב אותה</h2>
+
+<p>שמורות נמצאות בקובץ משלהן:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>החבילה (crate) נקראת <code>spikes</code>, ולכן השם שלה מופיע בייבואים.</li>
+<li><code>count_above-given</code> הוא טופס שהמהדר יצר, כמו <code>max-needs</code> ב<a href="#goals-and-answers">חלק 6</a>. <code>needs</code> הוא מה שעליך להוכיח. <code>given</code> הוא מה שעליך לספק, כאן שמורה ללולאה. העתק את <code>{𝓁, _}</code> כפי שהוא.</li>
+<li><code>loop-x</code> הוא שמה של הלולאה. לולאת <code>for</code> נקראת על שם המשתנה שלה, כאן <code>x</code>.</li>
+<li><code>λ now. …</code> נותן לך את המשתנים כפי שהם באותו רגע: <code>now.count</code>, <code>now.limit</code> וכן הלאה.</li>
+<li>ב-<code>now.readings.now</code> המילה <code>now</code> מופיעה פעמיים, בשתי משמעויות. הראשונה היא הרגע הנוכחי בלולאה. השנייה היא ה-<code>.now</code> מ<a href="#old-new-now">חלק 4</a>: <code>readings</code> הוא הפניה, ו-<code>.now</code> היא הרשימה שאליה הוא מצביע.</li>
+<li><code>now.x-iterator</code> היא רשימת האיברים שנשארו.</li>
+</ul>
+
+<p>אחרי ה-<code>×</code> יש חלק שני: הספירה, ועוד <em>מספר</em> האיברים שנותרו, אינה גדולה מאורך הרשימה. למה זה נחוץ? בגלל <code>count += 1</code>. זה חיבור, ולכן Rattle שואלת אם התוצאה נכנסת בטווח. אורך של רשימה תמיד נכנס ב-<code>usize</code>, והחלק הזה אומר ש-<code>count</code> לעולם לא עובר את האורך.</p>
+
+<p>עם שני החלקים האלה, טקטיקת ברירת המחדל מוכיחה כל יעד.</p>
+
+<exercise>
+<h2>תרגיל: מה קורה אם משמיטים חלק אחד?</h2>
+
+<ol>
+<li>בלי החלק השני, איזה יעד נשאר פתוח?</li>
+<li>בלי החלק הראשון, איזה יעד נשאר פתוח?</li>
+</ol>
+
+<solution>
+<ol>
+<li>היעד על <code>count += 1</code>. הטקטיקה כבר לא יודעת ש-<code>count</code> קטן או שווה לאורך הרשימה.</li>
+<li>היעד <code>returns</code>, כי אחרי הלולאה אף אחד לא יודע מה הקשר בין <code>count</code> לרשימה.</li>
+</ol>
+
+<p>לכל חלק של שמורה יש תפקיד. כשיעד נשאר פתוח, שאל איזה חלק היה אמור לעזור לו.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>בסוף הלולאה, <code>now.x-iterator</code> היא הרשימה הריקה. מה אומר אז החלק הראשון של השמורה?</question>
+<wrong><code>count</code> שווה ל-0</wrong>
+<wrong>כלום. השמורה מיועדת רק לאמצע הלולאה.</wrong>
+<right><code>count + 0</code> שווה לספירה של כל הרשימה</right>
+<why><code>above limit []</code> הוא 0 לפי השורה הראשונה במפרט. לכן <code>count</code> הוא בדיוק מה שהחוזה מבטיח.</why>
+</quiz>

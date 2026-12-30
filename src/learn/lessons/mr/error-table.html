@@ -1,0 +1,34 @@
+<p class="goal">लक्षण पाहून नेहमीचे कारण शोधणे.</p>
+
+<p>हे पान पुढील वापरासाठी जपून ठेवा. रिपॉझिटरीमध्ये <a href="repo:skills/rattle/references/errors.md">एक मोठी यादी</a> आहे.</p>
+
+<table>
+<tr><th>तुम्हाला काय दिसते</th><th>नेहमीचे कारण</th><th>काय करावे</th></tr>
+<tr><td>उघड दिसणारे एक उघडे ध्येय <code>result ≡ specs.f a</code></td><td><code>f</code> सिद्धतांसाठी बंद आहे</td><td><code>specs/Lib.antt</code> मध्ये <code>abbrev pub f</code> लिहा</td></tr>
+<tr><td>न सापडणारे नाव, अगदी <code>ℕ</code> किंवा <code>≡</code> सुद्धा</td><td>ते इम्पोर्ट केलेले नाही</td><td><code>from … use …</code> ही ओळ जोडा</td></tr>
+<tr><td><code>a+b</code> सापडत नाही</td><td>स्पेस राहिले आहेत</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> हे फील्ड नाही</td><td>लूपचे दुसरे नाव आहे</td><td>छापलेली ध्येये पहा, किंवा लूपला लेबल द्या</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>चिन्हांकित आणि बिनचिन्हांकित संख्या मिसळल्या आहेत</td><td>चिन्हांकित संख्यांसाठी <code>&lt;ℤ</code>, <code>+ℤ</code> आणि <code>pos 5</code> वापरा</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td><code>Bool</code> चा वापर विधानासारखा केला आहे</td><td><code>b ≡ true</code> लिहा</td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>मूल्य रैखिक आहे</td><td><code>#[derive(Drop)]</code>, किंवा <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>तुम्ही <code>println!</code> वापरले</td><td>ती खूण जोडा. ते <code>main</code> असेल, तर त्याचा करार ते कॉल करत असलेल्या फंक्शनकडे हलवा</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>एखादे तथ्य राहिले आहे, किंवा ते साधे अंकगणित नाही</td><td>ते छापत असलेली मूल्ये वाचा, किंवा <code>grind</code> वापरून पहा</td></tr>
+<tr><td>पुश नंतर याद्यांबद्दलची ध्येये उघडी राहतात</td><td><code>auto</code> ला फक्त लांबी माहीत असते</td><td><code>append-nil</code> आणि <code>append_assoc</code> जोडा</td></tr>
+<tr><td>चुकीच्या कोडसह बिल्ड पास होतो</td><td>करार खूप कमकुवत आहे</td><td><a href="#misleading">दिशाभूल करणारे करार</a> पहा</td></tr>
+</table>
+
+<h2>सोडायच्या काही Rust सवयी</h2>
+
+<ul>
+<li>करारात <code>max(a, b)</code> नव्हे तर <code>max a b</code> लिहा, आणि <code>xs.len()</code> नव्हे तर <code>length xs.now</code> लिहा.</li>
+<li>लूपमध्ये संख्यांचे प्रकार द्या: वेगळे काही सांगितले नसल्यास <code>let mut i = 0</code> हे <code>i32</code> बनू शकते.</li>
+<li>ट्रेटच्या <code>impl</code> मध्ये तुम्ही <code>requires</code> किंवा <code>ensures</code> जोडू शकत नाही. ते ट्रेटवर ठेवा. प्रकाराच्या स्वतःच्या <code>impl</code> मध्ये तुम्ही तसे करू शकता.</li>
+</ul>
+
+<quiz>
+<question>स्पेक फंक्शनबद्दलची सिद्धता अडकली आहे. <code>f</code> ची घोषणा <code>pub f : ℕ → ℕ</code> अशी आहे. तुम्ही आधी काय वापरून पहाल?</question>
+<wrong><code>pub</code> काढून टाकणे</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>सिद्धता फाइलमध्ये <code>f</code> पुन्हा लिहिणे</wrong>
+<why><code>abbrev</code> शिवाय, फाइलबाहेरील सिद्धता <code>f</code> च्या आत पाहू शकत नाहीत.</why>
+</quiz>

@@ -1,0 +1,66 @@
+<p class="goal">فہرست بنا سکیں کہ Rattle حساب کتاب کی ایک سطر کے بارے میں کیا سوال پوچھے گی۔</p>
+
+<p>زیادہ تر زبانوں میں <code>a + b</code> خاموشی سے غلط ہو سکتا ہے۔ ہو سکتا ہے نتیجہ نہ سمائے، اور پھر عدد گھوم کر واپس شروع پر آ جائے یا پروگرام رک جائے۔</p>
+
+<p>سادہ Rattle دوسرا راستہ اختیار کرتی ہے۔ یہ پروگرام چلتے وقت کچھ نہیں جانچتی، اور <strong>اس کے بجائے آپ سے ثبوت مانگتی ہے</strong>۔</p>
+
+<table>
+<tr><th>آپ لکھتے ہیں</th><th>آپ کو دکھانا ہوتا ہے</th></tr>
+<tr><td><code>a + b</code>، <code>a - b</code>، <code>a * b</code>، <code>-a</code></td><td>نتیجہ قسم میں سما جاتا ہے</td></tr>
+<tr><td><code>a / b</code>، <code>a % b</code></td><td><code>b</code> صفر نہیں ہے، اور <code>a / b</code> کا نتیجہ سما جاتا ہے</td></tr>
+<tr><td><code>a &lt;&lt; n</code>، <code>a &gt;&gt; n</code></td><td><code>n</code> منفی نہیں ہے، اور بٹس کی تعداد سے کم ہے</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> فہرست کے اندر ہے</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>حد فہرست کے اندر ہے، اور متن کے لیے یہ کسی حرف کو دو حصوں میں نہیں کاٹتی</td></tr>
+<tr><td><code>n as u8</code></td><td>عدد چھوٹی قسم میں سما جاتا ہے</td></tr>
+<tr><td><code>f64</code> کے ساتھ <code>x + y</code></td><td>نتیجہ NaN نہیں ہے</td></tr>
+</table>
+
+<p>ان میں سے ہر ایک ایک ہدف بن جاتا ہے جس کا نام <code>overflow_add-sum</code> یا <code>in_bounds-items</code> جیسا ہوتا ہے۔ حساب کتاب کے لیے آخری حصہ عموماً وہ متغیر ہوتا ہے جس میں نتیجہ جاتا ہے۔ انڈیکس کے لیے یہ وہ فہرست ہوتی ہے جس میں آپ دیکھ رہے ہیں۔</p>
+
+<h2>جتنی لگتی ہے اس سے کم محنت</h2>
+
+<p>اکثر جواب اردگرد کے کوڈ سے واضح ہوتا ہے، اور تب کمپائلر یا طے شدہ حکمتِ عملی اسے خود ڈھونڈ لیتی ہے۔</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>سوالات گنیں: <code>i - 1</code> کو صفر سے نیچے نہیں جانا چاہیے، اور <code>i - 1</code> اور <code>i</code> دونوں کا فہرست کے اندر ہونا ضروری ہے۔ یہ تینوں لوپ سے خود نکل آتے ہیں۔ <code>1..bytes.len()</code> بالکل Python کے <code>range(1, len(bytes))</code> جیسا ہے: <code>i</code> ایک سے شروع ہوتا ہے اور لمبائی سے عین پہلے رک جاتا ہے۔ رینج پر چلنے والا <code>for</code> خود ہی اپنے کاؤنٹر کی حدود جانتا ہے۔</p>
+
+<exercise>
+<h2>مشق: اہداف گنیں</h2>
+
+<p>اس فنکشن میں کن آپریٹرز کو وجہ درکار ہے، اور ہر ایک کے لیے وجہ کیا ہے؟</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>ان میں سے دو کو:</p>
+
+<ul>
+<li><code>total / people</code> کو چاہیے کہ <code>people</code>، صفر کے علاوہ کچھ ہو۔</li>
+<li><code>+</code> کو چاہیے کہ مجموعہ <code>u32</code> میں سما جائے۔</li>
+</ul>
+
+<p>فنکشن میں کوئی چیز ان میں سے کسی کو درست نہیں بناتی، اس لیے دونوں اہداف کھلے رہتے ہیں۔ اگلا سبق بتاتا ہے کہ کیا کرنا ہے۔</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>سادہ Rattle پروگرام چلتے وقت <code>a[i]</code> کیوں نہیں جانچتی؟</question>
+<wrong>کیونکہ غلط انڈیکس 0 دیتا ہے، اور اس سے کوئی نقصان نہیں ہوتا</wrong>
+<wrong>کیونکہ جب <code>i</code> بہت بڑا ہو تو فہرست خود بخود بڑی ہو جاتی ہے</wrong>
+<right>کیونکہ بلڈ صرف اسی ثبوت کے ساتھ پاس ہوتی ہے کہ <code>i</code> حد کے اندر ہے</right>
+<why>جانچ وقت کا ضیاع ہوگی۔ ثبوت دکھاتا ہے کہ یہ کبھی ناکام ہو ہی نہیں سکتی۔</why>
+</quiz>

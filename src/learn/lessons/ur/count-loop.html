@@ -1,0 +1,92 @@
+<p class="goal">گنتی کرنے والے لوپ کا غیر متغیر لکھنا۔</p>
+
+<p>یہ فنکشن ان ریڈنگز کی گنتی کرتا ہے جو ایک حد سے زیادہ ہوں۔ اس کی تخصیص <code>above</code> وہی ہے جو <a href="#lists-recursion">حصہ 5</a> میں آئی تھی۔</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>اسے چلتے ہوئے دیکھیں</h2>
+
+<p>حد 10 کے ساتھ ریڈنگز 5، 12، 9 اور 20 لیں۔ <code>count</code> وہ گنتی ہے جو اب تک ہوئی ہے۔ تخصیص ہمیں بتا سکتی ہے کہ آگے اور کتنی آئیں گی۔</p>
+
+<table>
+<tr><th>لمحہ</th><th><code>count</code></th><th>جو باقی ہے</th><th>باقی حصے پر <code>above 10</code></th><th>مجموعی طور پر</th></tr>
+<tr><td>آغاز</td><td>0</td><td>5، 12، 9، 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>5 کے بعد</td><td>0</td><td>12، 9، 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>12 کے بعد</td><td>1</td><td>9، 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>9 کے بعد</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>20 کے بعد</td><td>2</td><td>کچھ نہیں</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>آخری کالم کبھی نہیں بدلتا۔ <strong>یہی غیر متغیر ہے:</strong> اب تک کی گنتی، جمع باقی حصے کی گنتی، پوری فہرست کی گنتی کے برابر ہے۔</p>
+
+<h2>اسے لکھ لیں</h2>
+
+<p>غیر متغیرات اپنی الگ فائل میں لکھے جاتے ہیں:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>کریٹ کا نام <code>spikes</code> ہے، اس لیے امپورٹس میں اس کا نام موجود ہے۔</li>
+<li><code>count_above-given</code> ایک فارم ہے جو کمپائلر نے بنایا، بالکل <a href="#goals-and-answers">حصہ 6</a> کے <code>max-needs</code> کی طرح۔ <code>needs</code> وہ ہے جو آپ کو ثابت کرنا ہے۔ <code>given</code> وہ ہے جو آپ کو فراہم کرنا ہے، یہاں لوپ کے لیے ایک غیر متغیر۔ <code>{𝓁, _}</code> کو جوں کا توں نقل کر لیں۔</li>
+<li><code>loop-x</code> لوپ کا نام ہے۔ <code>for</code> لوپ کا نام اس کے متغیر پر رکھا جاتا ہے، یہاں <code>x</code>۔</li>
+<li><code>λ now. …</code> آپ کو اس لمحے کے متغیرات دیتا ہے: <code>now.count</code>، <code>now.limit</code> وغیرہ۔</li>
+<li><code>now.readings.now</code> میں لفظ <code>now</code> دو بار آیا ہے، دو مختلف معنوں میں۔ پہلا لوپ کے موجودہ لمحے کے لیے ہے۔ دوسرا <a href="#old-new-now">حصہ 4</a> والا <code>.now</code> ہے: <code>readings</code> ایک حوالہ ہے، اور <code>.now</code> وہ فہرست ہے جس کی طرف یہ اشارہ کرتا ہے۔</li>
+<li><code>now.x-iterator</code> باقی بچنے والے عناصر کی فہرست ہے۔</li>
+</ul>
+
+<p><code>×</code> کے بعد ایک دوسرا حصہ ہے: گنتی، جمع باقی عناصر کی <em>تعداد</em>، فہرست کی لمبائی سے زیادہ نہیں۔ اس کی ضرورت کیوں ہے؟ <code>count += 1</code> کی وجہ سے۔ یہ جمع کا عمل ہے، اس لیے Rattle پوچھتی ہے کہ کیا نتیجہ گنجائش میں سما جائے گا۔ فہرست کی لمبائی ہمیشہ <code>usize</code> میں سما جاتی ہے، اور یہ حصہ بتاتا ہے کہ <code>count</code> کبھی لمبائی سے آگے نہیں بڑھتا۔</p>
+
+<p>ان دو حصوں کے ساتھ طے شدہ حکمتِ عملی ہر ہدف کو ثابت کر دیتی ہے۔</p>
+
+<exercise>
+<h2>مشق: اگر آپ ایک حصہ چھوڑ دیں تو کیا ہوگا؟</h2>
+
+<ol>
+<li>دوسرے حصے کے بغیر کون سا ہدف کھلا رہ جائے گا؟</li>
+<li>پہلے حصے کے بغیر کون سا ہدف کھلا رہ جائے گا؟</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code> سے متعلق ہدف۔ حکمتِ عملی کو اب یہ معلوم نہیں رہے گا کہ <code>count</code> فہرست کی لمبائی سے زیادہ نہیں ہو سکتا۔</li>
+<li><code>returns</code> والا ہدف، کیونکہ لوپ کے بعد کسی کو معلوم نہیں ہوگا کہ <code>count</code> کا فہرست سے کیا تعلق ہے۔</li>
+</ol>
+
+<p>چنانچہ غیر متغیر کے ہر حصے کا اپنا ایک کام ہوتا ہے۔ جب کوئی ہدف کھلا رہ جائے، تو پوچھیں کہ کس حصے کو اس کی مدد کرنی چاہیے تھی۔</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>لوپ کے اختتام پر <code>now.x-iterator</code> خالی فہرست ہوتی ہے۔ تب غیر متغیر کا پہلا حصہ کیا کہتا ہے؟</question>
+<wrong><code>count</code> صفر ہے</wrong>
+<wrong>کچھ نہیں۔ غیر متغیر صرف درمیان کے لیے ہوتا ہے۔</wrong>
+<right><code>count + 0</code> پوری فہرست کی گنتی کے برابر ہے</right>
+<why>تخصیص کی پہلی سطر کے مطابق <code>above limit []</code> کی قدر 0 ہے۔ لہٰذا <code>count</code> بالکل وہی ہے جس کا معاہدہ وعدہ کرتا ہے۔</why>
+</quiz>

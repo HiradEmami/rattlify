@@ -1,0 +1,28 @@
+<p class="goal">להוכיח תוכנית, להריץ אותה, ולדעת איך לזהות שההוכחה עברה.</p>
+
+<p>הישאר בתיקיית <code>rattle</code> הפנימית והרץ:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>הפקודה הראשונה בונה תוכנית שמעתיקה את הקלט שלה לפלט, אז אתה אמור לראות <code>hello</code>. בהרצה הראשונה, Bazel בודק גם את הלוגיקה ואת הספרייה הסטנדרטית, וזה לוקח כ-5 דקות על 12 ליבות. הרצות מאוחרות יותר מהירות הרבה יותר.</p>
+
+<h2>איפה ההודעה שאומרת ״הוכח״?</h2>
+
+<p>אין אחת כזו, וזה מפתיע אנשים. בנייה שעוברת בדרך כלל לא מדפיסה דבר על ההוכחות שלה. הסימן שהכול הוכח הוא ש-<strong><code>bazel build</code> הסתיים בלי שגיאה</strong>, מה שמתכנתים מכנים קוד יציאה (exit status) 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>אל תחפש את קובץ ההרצה כסימן שלך. אחרי בנייה שנכשלה, הקובץ מהבנייה הטובה האחרונה שלך עדיין יכול להיות שם.</p>
+
+<quiz>
+<question>איך יודעים שכל ההוכחות עברו?</question>
+<wrong>הבנייה מדפיסה את המילה ״מאומת״.</wrong>
+<right>הבנייה מסתיימת עם קוד יציאה 0.</right>
+<wrong>יש קובץ הרצה.</wrong>
+<why>קובץ הרצה ישן יכול להישאר מבנייה קודמת, ובנייה מוצלחת היא שקטה. הסתמך על קוד היציאה.</why>
+</quiz>

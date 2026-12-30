@@ -1,0 +1,59 @@
+<p class="goal">بلانے والے سے مانگنے، جانچ کرنے، اور لپیٹ دینے (wrapping) میں سے انتخاب کر سکیں۔</p>
+
+<p>جب کسی آپریٹر کے بارے میں کوئی ہدف کھلا رہ جائے تو آپ کے پاس تین دیانت دارانہ راستے ہوتے ہیں۔ اس فنکشن کو دیکھیں:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>بلانے والے سے مانگیں</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>اب ہر بلانے والے کو دکھانا ہوگا کہ مجموعہ سما جاتا ہے۔ یہ راستہ تب چنیں جب بلانے والوں کو پہلے سے پتا ہونا چاہیے، جیسے آپ کے اپنے کوڈ کے اندر۔</p>
+
+<h2>اسے جانچیں</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>اب یہ ہر اِن پُٹ کے لیے کام کرتا ہے، اور بلانے والے کو <code>None</code> سے نمٹنا ہوتا ہے۔ یہ راستہ باہر سے آنے والے ڈیٹا، جیسے فائلوں اور صارفین، کے لیے چنیں۔</p>
+
+<h2>مفہوم بدل دیں</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> 255 کے بعد دوبارہ 0 سے شروع ہو جاتا ہے۔ یہاں ثابت کرنے کو کچھ نہیں رہتا۔ اسے صرف تب چنیں جب آپ واقعی لپیٹنا (wrapping) <em>چاہتے</em> ہوں، جیسے چیک سمز میں۔</p>
+
+<aside class="warn">
+<p class="lead">صرف ہدف خاموش کرنے کے لیے wrapping نہ چنیں</p>
+<p><code>wrapping_add</code> کے ساتھ 250 جمع 10 برابر ہے 4 کے۔ ہدف غائب ہو جاتا ہے اور خرابی باقی رہتی ہے۔ کھلا ہدف آپ کے ڈیزائن کے بارے میں ایک سوال ہے، اس لیے سوال کا جواب دیں۔</p>
+</aside>
+
+<h2>یا بڑی قسم استعمال کریں</h2>
+
+<p>کبھی کبھار سب سے اچھا جواب ایسی قسم ہوتی ہے جس میں نتیجہ ہمیشہ سما جائے۔ <code>score as u16 + bonus as u16</code> اوور فلو نہیں ہو سکتا، کیونکہ دو <code>u8</code> قدروں کا مجموعہ زیادہ سے زیادہ 510 ہوتا ہے۔</p>
+
+<quiz>
+<question>آپ صارف کی چنی ہوئی فائلوں کے حجم جمع کر رہے ہیں۔ کون سا جواب سب سے موزوں ہے؟</question>
+<right><code>checked_add</code>، اور جب نہ سمائے تو خرابی</right>
+<wrong><code>requires</code> کہ مجموعہ سما جائے، تاکہ بلانے والے کو پتا ہو</wrong>
+<wrong><code>wrapping_add</code>، کیونکہ یہ کبھی پینک نہیں کرتا اور کبھی ناکام نہیں ہوتا</wrong>
+<why>ڈیٹا باہر سے آتا ہے، اس لیے کوئی بلانے والا اس کے بارے میں وعدہ نہیں کر سکتا۔ wrapping غلط مجموعہ دے گی۔</why>
+</quiz>

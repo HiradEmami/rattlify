@@ -1,0 +1,67 @@
+<p class="goal">להקים את הקבצים של פרויקט Rattle קטן.</p>
+
+<p>קוד Rattle מגיע ב<strong>חבילות (crates)</strong>, כמו ב-Rust. חבילה היא תיקייה עם קוד, מפרטים והוכחות משלה, ובפרויקט יכולות להיות כמה חבילות. הנה פרויקט עם חבילה אחת, בשם <code>hello</code>:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p><code>specs</code> ו-<code>proofs</code> יכולות לחכות עד שתצטרך אותן. התחל משלושה קבצים קטנים.</p>
+
+<p><strong><code>MODULE.bazel</code></strong> אומר ל-Bazel איפה נמצא העותק שלך של Rattle. שנה את הנתיב כך שיתאים למחשב שלך.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> מתאר את החבילה:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>השתמש ב-<code>rattle_binary</code> עבור תוכנית וב-<code>rattle_library</code> עבור קוד שחבילות אחרות משתמשות בו. השם שאתה נותן כאן הוא שם החבילה, ותראה אותו שוב בהוכחות.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> הוא התוכנית. הדוגמה הזו לקוחה מהבדיקות שבמאגר:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>לבסוף, העתק את הקובץ <code>.bazelversion</code> מתיקיית <code>rattle</code> אל תוך <code>my-project</code>. ואז הרץ אותו:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>התיקייה <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> שבמאגר היא פרויקט קטנטן בדיוק מהסוג הזה. אם שלך לא נבנה, השווה בין השניים.</p>
+
+<quiz>
+<question>עמית רוצה לדעת מה החבילה שלך מבטיחה, בלי לקרוא את ההוכחות שלך. מה עליו לקרוא?</question>
+<right>את החוזים ב-<code>src/</code>, את ההגדרות ב-<code>specs/</code> ואת קובץ ה-Bazel</right>
+<wrong>את כל מה שנמצא ב-<code>proofs/</code>, החל מהקובץ הארוך ביותר, ואחר כך את השמורות</wrong>
+<wrong>רק את שמות הפונקציות ב-<code>src/</code>, כי השאר נבדק בבנייה</wrong>
+<why>AnTT בודקת את ההוכחות, כך שאנשים לא צריכים. אבל רק אדם יכול לשפוט אם ההבטחה היא ההבטחה הנכונה.</why>
+</quiz>

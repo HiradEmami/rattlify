@@ -1,0 +1,91 @@
+<p class="goal">स्वयं को कॉल करने वाले फ़ंक्शन से सभी सूचियों के बारे में एक तथ्य साबित करें।</p>
+
+<p>कभी-कभी किसी लक्ष्य को आपके अपने विनिर्देश के बारे में एक ऐसे तथ्य की ज़रूरत होती है जिसे कोई युक्ति नहीं जानती। तब आप उस तथ्य को एक बार <strong>प्रमेयिका</strong> के रूप में साबित करते हैं, और उसे युक्ति को दे देते हैं।</p>
+
+<p><code>below</code> लें, जो किसी सीमा से नीचे की संख्याएँ रखता है। यह सच होना चाहिए: दो जुड़ी हुई सूचियों को छानना वही है जो प्रत्येक को अलग-अलग छानकर परिणामों को जोड़ना है।</p>
+
+<p>यह <em>किसी भी</em> लंबाई की सूचियों के लिए सच क्यों है? इस तर्क को <strong>आगमन</strong> कहते हैं:</p>
+
+<ol>
+<li>यह सच है यदि पहली सूची खाली हो।</li>
+<li>यदि यह किसी सूची के लिए सच है, तो सामने एक और आइटम जोड़ने पर भी यह सच है।</li>
+</ol>
+
+<p>इसलिए यह लंबाई 0 के लिए सच है, फिर 1 के लिए, फिर 2 के लिए, और इसी तरह अनंत तक। AnTT में, आगमन द्वारा प्रमाण एक ऐसा फ़ंक्शन है जो स्वयं को कॉल करता है:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>पहली पंक्ति कथन है, «हर सीमा और सभी सूचियों <code>xs</code> और <code>ys</code> के लिए, …»।</li>
+<li>दूसरी पंक्ति खाली सूची का मामला है। दोनों पक्ष एक ही चीज़ पर पहुँचते हैं, इसलिए <code>refl</code> पर्याप्त है।</li>
+<li>तीसरी पंक्ति चरण है। <code>below-append limit xs ys</code> छोटी सूची <code>xs</code> के लिए वही प्रमेयिका है। <code>grind</code> को वह तथ्य मिल जाता है, और बाकी वह कर देता है।</li>
+</ul>
+
+<p><strong>पैटर्न लगभग हमेशा एक जैसा होता है:</strong> आपके विनिर्देश के हर मामले के लिए एक पंक्ति, और चरण में, <code>rest</code> पर प्रमेयिका का अपना कॉल।</p>
+
+<h2>इसका उपयोग करें</h2>
+
+<p>प्रमेयिका को <code>proofs/Lib.antt</code> में डिफ़ॉल्ट युक्ति वाली पंक्ति के ऊपर रखें, और इसे सेट में जोड़ें:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>अभ्यास: अपनी खुद की प्रमेयिका साबित करें</h2>
+
+<p>भाग 5 में आपने <code>sum</code> लिखा था। यह कथन लिखें और साबित करें: दो जुड़ी हुई सूचियों का योग पहली के योग जमा दूसरी के योग के बराबर है।</p>
+
+<hint>
+<p><code>below-append</code> का रूप कॉपी करें। इसमें कोई सीमा नहीं है, और दाईं ओर <code>++</code> की जगह <code>+</code> हो जाएगा।</p>
+</hint>
+
+<solution>
+<p>AnTT गाइड में ठीक यही प्रमेयिका है, इसके अपने <code>sum</code> संस्करण के लिए:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>पंक्ति <code>unfolding sum</code> परिभाषा को खोलती है। वहाँ इसकी ज़रूरत इसलिए है क्योंकि वह <code>sum</code> कोई <code>abbrev</code> नहीं है। यह इसलिए काम करता है क्योंकि <code>sum</code> उसी फ़ाइल में है। किसी दूसरी फ़ाइल से, <code>unfolding</code> साधारण <code>pub</code> परिभाषा को नहीं खोल सकता, इसलिए अपने विनिर्देशों में <code>abbrev pub</code> लिखें।</p>
+
+<p>क्या आपने पहले मामले के लिए <code>below-append</code> की तरह <code>refl</code> लिखा था? यहाँ उतना पर्याप्त नहीं है। एक पक्ष <code>sum ys</code> है और दूसरा <code>0 + sum ys</code>, और AnTT अपने आप नहीं देख पाता कि ये एक ही हैं। इसलिए प्रमाण एक छोटे लाइब्रेरी तथ्य <code>zero-add</code> का उपयोग करता है, जो कहता है कि <code>0 + n</code> बराबर <code>n</code> है। <code>sym</code> समीकरण को पलट देता है।</p>
+
+<p>आपका प्रमाण अलग दिख सकता है, उदाहरण के लिए दोनों मामलों में <code>grind</code> के साथ। यदि AnTT इसे स्वीकार करता है, तो यह सही है।</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle कंपाइलर के बिना इसे आज़माएँ</p>
+<p>इसके लिए आपको केवल AnTT चाहिए। एक फ़ोल्डर बनाएँ जिसमें इस तरह की फ़ाइल <code>antt-project.json</code> हो, जहाँ <code>ANTT</code>, <code>antt</code> फ़ोल्डर का पाथ है:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>अपना कोड <code>src/Lib.antt</code> में रखें। फ़ाइल की शुरुआत इन पंक्तियों से करें, जो <code>sum</code> और <code>sum-append</code> द्वारा उपयोग की जाने वाली चीज़ें इम्पोर्ट करती हैं:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>यदि आपके पास अभी अलग से AnTT नहीं है, तो <code>antt</code> फ़ोल्डर में <code>cargo build --release -p antt</code> चलाएँ। इससे प्रोग्राम <code>antt</code>, फ़ोल्डर <code>ANTT/target/release</code> में बन जाता है। (Rattle का बड़ा बिल्ड इसे कहीं और रखता है।) कमांड है <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>।</p>
+</aside>
+
+<quiz>
+<question>आगमन प्रमाण के चरण में, प्रमेयिका का स्वयं को कॉल करना आपको क्या देता है?</question>
+<wrong>उसी सूची के लिए तथ्य, जो धोखाधड़ी होगी</wrong>
+<right>छोटी सूची के लिए तथ्य</right>
+<wrong>खाली सूची</wrong>
+<why>कॉल किसी छोटी चीज़ पर होना चाहिए, यहाँ <code>x ∷ xs</code> के बजाय <code>xs</code> पर। AnTT ऐसे प्रमाण को अस्वीकार कर देता है जो स्वयं को किसी ऐसी चीज़ पर कॉल करे जो छोटी न हो।</why>
+</quiz>

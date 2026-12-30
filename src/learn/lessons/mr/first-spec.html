@@ -1,0 +1,75 @@
+<p class="goal"><code>specs/</code> मध्ये व्याख्या तयार करणे आणि ती करारात वापरणे.</p>
+
+<p>पुन्हा <code>max</code> कडे वळूया. आधी वगळलेल्या इम्पोर्ट ओळींसह त्याचा स्पेक येथे आहे:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>इम्पोर्ट्स</h2>
+
+<p><code>.antt</code> फाइल रिकाम्यापासून सुरू होते. <strong>अगदी <code>ℕ</code> सुद्धा इम्पोर्ट करावे लागते.</strong> <code>from A use b, c</code> ही ओळ <code>A</code> लायब्ररीमधून <code>b</code> आणि <code>c</code> घेते.</p>
+
+<p><code>.rt</code> फाइलमधील करार वेगळा असतो. त्याला <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> आणि <code>cond</code> यांसारखी सर्वात सामान्य नावे आपोआप मिळतात. <code>item_at</code> सारख्या इतर नावांसाठी <code>.rt</code> फाइलच्या वर <code>ghost { from … use … };</code> ही ओळ लागते. तुम्ही अशी एक ओळ <a href="#capstone-code">अंतिम प्रकल्पात</a> पहाल.</p>
+
+<p>विसरलेला इम्पोर्ट ही सर्वात सामान्य त्रुटी आहे, आणि जास्तीचा इम्पोर्ट कोणतेही नुकसान करत नाही. म्हणून बरेच लोक इम्पोर्ट्सचा एक मोठा गट जतन करून ठेवतात आणि प्रत्येक फाइलमध्ये पेस्ट करतात. रिपॉझिटरीमध्ये <a href="repo:skills/rattle/SKILL.md">असा एक गट</a> आहे.</p>
+
+<p>ऑपरेटर्ससुद्धा त्यांच्या नावांनी इम्पोर्ट केले जातात. तिथे <code>◌</code> हे इनपुट्स कुठे जातात ते दाखवते, त्यामुळे अधिक चिन्ह <code>◌+◌</code> असते.</p>
+
+<h2>cond ने निवड करणे</h2>
+
+<p><code>cond test a b</code> मध्ये चाचणी खरी असेल तर <code>a</code> मिळते, आणि नसेल तर <code>b</code>. हे AnTT चे "if" आहे. क्रम लक्षात ठेवा: <strong>चाचणी, मग, अन्यथा</strong>.</p>
+
+<h2>abbrev आणि pub हे शब्द</h2>
+
+<ul>
+<li><code>pub</code> मुळे नाव फाइलबाहेर दिसते. त्याशिवाय तुमचा करार ते वापरू शकत नाही.</li>
+<li><code>abbrev</code> मुळे सिद्धता व्याख्येच्या आत पाहू शकतात. त्याशिवाय <code>larger</code> एक बंद पेटी राहील: सिद्धतांना फक्त ते अस्तित्वात आहे एवढेच कळेल, त्याहून अधिक नाही.</li>
+</ul>
+
+<p>करार वापरत असलेल्या स्पेक्ससाठी <code>abbrev pub</code> ने सुरुवात करा.</p>
+
+<exercise>
+<h2>सराव: उलटे लिहा</h2>
+
+<p><code>smaller</code> हा स्पेक, आणि दोन <code>u8</code> पैकी लहान संख्या परत देणाऱ्या <code>min</code> या फंक्शनचा करार व बॉडी लिहा.</p>
+
+<hint>
+<p><code>larger</code> कॉपी करा आणि जेव्हा <code>x</code> हे <code>y</code> पेक्षा लहान असते तेव्हा दोघांपैकी कोणते हवे आहे ते विचार करा.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>तुम्ही हे <a href="#prove-min">भाग ६</a> मध्ये सिद्ध कराल.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>तुमच्या फंक्शनबद्दलची सिद्धता अडकली आहे, आणि उघड्या ध्येयात अजूनही <code>specs.larger x y</code> दिसत आहे. तुमची व्याख्या <code>pub larger : …</code> ने सुरू होते. यावर संभाव्य उपाय काय आहे?</question>
+<right><code>abbrev pub larger</code> लिहा, जेणेकरून सिद्धता तिच्या आत पाहू शकतील.</right>
+<wrong>सिद्धता फाइलच्या वर <code>larger</code> नावाने इम्पोर्ट करा.</wrong>
+<wrong><code>pub</code> काढा, जेणेकरून फक्त हा क्रेट ते वापरू शकेल.</wrong>
+<why>साधी व्याख्या बंद असते. <code>abbrev</code> सह साधने <code>larger x y</code> च्या जागी त्याचा अर्थ ठेवू शकतात.</why>
+</quiz>

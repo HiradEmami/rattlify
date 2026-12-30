@@ -1,0 +1,44 @@
+<p class="goal">לקרוא את סעיף <code>canceled</code>.</p>
+
+<p>פונקציית <code>async</code> יכולה להשהות את עצמה בזמן שהיא ממתינה ולתת לעבודה אחרת לרוץ. זה מביא שאלה ששפות רבות מתעלמות ממנה: <strong>מה אם התוכנית זורקת את העבודה לפני שהיא הסתיימה?</strong> העבודה אז <em>משוחררת (dropped)</em>, ואנחנו אומרים שהיא <strong>בוטלה</strong>.</p>
+
+<p>ל-Rattle יש סעיף בדיוק בשביל זה:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>אם היא מסתיימת, יש לך כרטיס, והמונה גבוה באחד.</li>
+<li>אם היא מבוטלת, המונה נשאר כפי שהיה.</li>
+</ul>
+
+<p>לכן אין מקרה שלישי שבו המונה עלה ואף אחד לא קיבל כרטיס. הסתכל על הגוף כדי לראות למה. ההשהיה היחידה, <code>.await</code>, באה לפני השינוי.</p>
+
+<exercise>
+<h2>תרגיל: שבור את זה</h2>
+
+<p>נניח שמישהו מזיז את השורה <code>*next += 1;</code> אל מעל ה-<code>.await</code>. איזה סעיף כבר אי אפשר להוכיח?</p>
+
+<solution>
+<p><code>canceled</code>. אם העבודה מבוטלת בזמן ההשהיה, המונה כבר עלה, ולאף אחד אין כרטיס. במערכות אמיתיות, באג מהסוג הזה מאבד מושבים, מלאי או כסף, ובדיקות כמעט אף פעם לא מוצאות אותו.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>מתי סעיף <code>canceled</code> נכנס לתוקף?</question>
+<wrong>כשהפונקציה נכנסת לפאניקה לפני שהיא מסתיימת</wrong>
+<wrong>כשהפונקציה מחזירה שגיאה</wrong>
+<right>כשהעבודה משוחררת (dropped) לפני שהיא מסתיימת</right>
+<why>הוא אומר מה נכון אם העבודה נזרקת לפני שהסתיימה, גם אם היא מעולם לא התחילה.</why>
+</quiz>

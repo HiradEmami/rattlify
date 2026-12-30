@@ -1,0 +1,80 @@
+<p class="goal">کسی قسم کو ایسا اصول دینا جو ہمیشہ برقرار رہے، اور معاہدوں کے لیے ایک سادہ قدر متعین کرنا۔</p>
+
+<p>کچھ اصول کسی ایک فنکشن کے نہیں بلکہ ایک پوری قسم کے ہوتے ہیں۔ «حد کا آغاز کبھی اس کے اختتام کے بعد نہیں ہوتا۔» «یہ عدد ہمیشہ جفت ہوتا ہے۔» آپ یہ اصول ہر معاہدے میں دہرا سکتے تھے۔ لیکن بہتر یہ ہے کہ اسے ایک بار قسم پر ہی لکھ دیا جائے۔</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>غیر متغیر</h2>
+
+<p><code>ghost even: { … }</code> ایک فیلڈ جیسا لگتا ہے، لیکن یہ <strong>قسم کا غیر متغیر</strong> ہے۔ <code>ghost</code> کا مطلب ہے کہ یہ صرف ثبوتوں کے لیے موجود ہے، اس لیے کوئی میموری نہیں گھیرتا۔</p>
+
+<ul>
+<li><strong>اگر آپ <code>Even</code> بناتے یا بدلتے ہیں،</strong> تو آپ کو ثابت کرنا ہوگا کہ <code>n</code> جفت ہے۔</li>
+<li><strong>اگر آپ کو <code>Even</code> دیا جاتا ہے،</strong> تو آپ کو یہ حقیقت مفت مل جاتی ہے کہ <code>n</code> جفت ہے۔ Rattle یہ تب جانتی ہے جب آپ کا کوڈ فیلڈ <code>n</code> استعمال کرے۔ جو کوڈ <code>n</code> کو نہیں دیکھ سکتا اسے ایک ایسا <code>ensures</code> چاہیے ہوتا ہے جو یہ بات بیان کرے۔</li>
+</ul>
+
+<h2>ماڈل</h2>
+
+<p>ماڈل بتاتا ہے کہ کسی قدر کا <em>مطلب</em> کیا ہے، اور یہ چھپا دیتا ہے کہ قدر کیسے محفوظ کی گئی ہے۔ <code>Value = { ℕ }</code> کہتا ہے: «معاہدوں میں، <code>Even</code> بس ایک عدد ہے۔» اگلی سطر بتاتی ہے کہ فیلڈز سے وہ عدد کیسے نکالنا ہے۔</p>
+
+<p>اسی لیے <code>new</code> کا معاہدہ <code>result ≡ 0</code> کہہ سکتا ہے، حالانکہ نتیجہ اصل میں ایک struct ہے۔</p>
+
+<p><code>Even</code> کے لیے یہ چھوٹی سی سہولت ہے۔ بڑی اقسام کے لیے یہی چیز معاہدوں کو قابلِ مطالعہ بناتی ہے۔ ایک سرچ ٹری کا ماڈل «اعداد کا ایک سیٹ» ہو سکتا ہے۔ تب اس کے <code>insert</code> کا معاہدہ سیٹوں کے بارے میں ہوگا، اور باہر کسی کو یہ جاننے کی ضرورت نہیں ہوگی کہ اندر کوئی ٹری ہے۔</p>
+
+<h2>غیر متغیرات اپنا صلہ دیتے ہیں</h2>
+
+<p>یہاں اصول ایک enum کی ایک شاخ پر ہے۔ <code>width</code> کو دیکھیں:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>تفریق کو اس بات کا ثبوت چاہیے کہ نتیجہ صفر سے نیچے نہیں جاتا۔ اسے کسی <code>requires</code> یا ٹیسٹ کی ضرورت نہیں، کیونکہ ہر <code>Span</code> میں پہلے ہی <code>low ≤ high</code> موجود ہے۔</p>
+
+<quiz>
+<question>کسی قسم کے غیر متغیر کو کس نے ثابت کرنا ہوتا ہے؟</question>
+<wrong>ہر وہ کوڈ جو اس قسم کی قدر پڑھتا ہے</wrong>
+<wrong>کوئی نہیں، کیونکہ غیر متغیر ایک مفروضہ ہوتا ہے</wrong>
+<right>وہ کوڈ جو اس قسم کی قدر بناتا یا بدلتا ہے</right>
+<why>پڑھنے والوں کو یہ حقیقت مفت مل جاتی ہے، کیونکہ ہر لکھنے والے کو اسے ثابت کرنا پڑا تھا۔</why>
+
+<question>اوپر والے کوڈ میں، جب کال کرنے والا کوئی ایسا معاہدہ پڑھتا ہے جس میں <code>Even</code> کا ذکر ہو، تو اسے کیا نظر آتا ہے؟</question>
+<right>ایک قدرتی عدد</right>
+<wrong>ایک struct جس میں فیلڈ <code>n</code> ہے</wrong>
+<wrong>میموری میں موجود بائٹس</wrong>
+<why>یہی بات ماڈل <code>Value = { ℕ }</code> کے ذریعے کہتا ہے۔</why>
+</quiz>

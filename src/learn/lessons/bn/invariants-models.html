@@ -1,0 +1,80 @@
+<p class="goal">একটি টাইপকে এমন একটি নিয়ম দেওয়া যা সব সময় সত্য থাকে, এবং চুক্তির জন্য একটি সরল মান নির্ধারণ করা।</p>
+
+<p>কিছু নিয়ম কোনো একটি ফাংশনের নয়, বরং একটি টাইপের। “একটি রেঞ্জের শুরু কখনো তার শেষের পরে হয় না।” “এই সংখ্যাটি সব সময় জোড়।” আপনি প্রতিটি চুক্তিতে নিয়মটি বারবার লিখতে পারতেন। তার চেয়ে একবার টাইপের ওপরই তা বলে দেওয়া ভালো।</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>অপরিবর্তনীয়টি</h2>
+
+<p><code>ghost even: { … }</code> দেখতে একটি ফিল্ডের মতো, কিন্তু এটি আসলে একটি <strong>টাইপ অপরিবর্তনীয়</strong>। <code>ghost</code> মানে হলো এটি শুধু প্রমাণের জন্য আছে, তাই এটি কোনো মেমরি খরচ করে না।</p>
+
+<ul>
+<li><strong>আপনি যদি একটি <code>Even</code> তৈরি বা পরিবর্তন করেন,</strong> তবে আপনাকে প্রমাণ করতে হবে যে <code>n</code> জোড়।</li>
+<li><strong>আপনাকে যদি একটি <code>Even</code> দেওয়া হয়,</strong> তবে আপনি বিনা খরচেই জেনে যান যে <code>n</code> জোড়। আপনার কোড যখন <code>n</code> ফিল্ডটি ব্যবহার করে, তখন Rattle এটি জেনে নেয়। যে কোড <code>n</code> দেখতে পায় না, তার জন্য একটি <code>ensures</code> দরকার যা এটি বলে দেয়।</li>
+</ul>
+
+<h2>মডেল</h2>
+
+<p>একটি মডেল বলে দেয় একটি মানের <em>অর্থ</em> কী, এবং মানটি কীভাবে সংরক্ষণ করা হয়েছে তা আড়াল করে রাখে। <code>Value = { ℕ }</code> বলে: “চুক্তির ভেতরে একটি <code>Even</code> শুধুই একটি সংখ্যা।” পরের লাইনটি বলে ফিল্ডগুলো থেকে সেই সংখ্যাটি কীভাবে পাওয়া যাবে।</p>
+
+<p>এই কারণেই <code>new</code>-এর চুক্তি <code>result ≡ 0</code> বলতে পারে, যদিও আসল ফলাফলটি একটি স্ট্রাক্ট।</p>
+
+<p><code>Even</code>-এর জন্য এটি একটি ছোটখাটো সুবিধা। বড় টাইপের ক্ষেত্রে এটিই চুক্তিগুলোকে পাঠযোগ্য করে তোলে। একটি সার্চ ট্রির মডেল হতে পারে “সংখ্যার একটি সেট”। তখন এর <code>insert</code>-এর চুক্তি হবে সেট নিয়ে, আর বাইরের কারো জানার দরকার নেই যে ভেতরে একটি ট্রি আছে।</p>
+
+<h2>অপরিবর্তনীয়গুলো আপনার কাজ সহজ করে</h2>
+
+<p>এখানে নিয়মটি একটি ইনামের একটি ক্ষেত্রের ওপর বসানো হয়েছে। <code>width</code>-এর দিকে তাকান:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>বিয়োগটির জন্য প্রমাণ দরকার যে এটি শূন্যের নিচে নামবে না। এর জন্য কোনো <code>requires</code> বা কোনো পরীক্ষা দরকার নেই, কারণ প্রতিটি <code>Span</code>-এ ইতিমধ্যেই <code>low ≤ high</code> সত্য আছে।</p>
+
+<quiz>
+<question>একটি টাইপের অপরিবর্তনীয় কাকে প্রমাণ করতে হয়?</question>
+<wrong>যে সব কোড সেই টাইপের মান পড়ে তাদের সবাইকে</wrong>
+<wrong>কাউকে না, কারণ একটি অপরিবর্তনীয় হলো একটি অনুমান</wrong>
+<right>যে কোড সেই টাইপের মান তৈরি বা পরিবর্তন করে</right>
+<why>পাঠকেরা তথ্যটি বিনা পরিশ্রমেই পায়, কারণ প্রতিটি লেখককে এটি প্রমাণ করতে হয়েছে।</why>
+
+<question>ওপরের কোডে একজন কলার যখন একটি চুক্তি পড়ে যাতে একটি <code>Even</code>-এর উল্লেখ আছে, তখন সে কী দেখতে পায়?</question>
+<right>একটি স্বাভাবিক সংখ্যা</right>
+<wrong><code>n</code> ফিল্ডসহ একটি স্ট্রাক্ট</wrong>
+<wrong>মেমরিতে থাকা বাইটগুলো</wrong>
+<why><code>Value = { ℕ }</code> দিয়ে মডেলটি ঠিক সেটিই বলে দিয়েছে।</why>
+</quiz>

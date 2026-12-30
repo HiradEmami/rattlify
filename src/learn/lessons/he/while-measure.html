@@ -1,0 +1,64 @@
+<p class="goal">להוכיח שלולאה מסתיימת באמצעות מספר שהולך וקטן.</p>
+
+<p>לולאת <code>for</code> על פני רשימה מסתיימת כשהרשימה נגמרת. לולאת <code>while</code> עלולה להימשך לנצח. אם הפונקציה מסומנת כ-<code>#[total]</code>, עליך להראות שהיא מסתיימת.</p>
+
+<p>אתה עושה זאת בעזרת <strong>מדד</strong>: מספר טבעי שנהיה קטן יותר בכל סיבוב. מספר טבעי אינו יכול לקטון לנצח, ולכן הלולאה חייבת לעצור.</p>
+
+<p>הנה פונקציית החיפוש מהשיעור <a href="#weak-contracts">חוזים חלשים</a>, הפעם עם הגוף שלה:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>שאל שתי שאלות:</p>
+
+<ol>
+<li><strong>מה נכון בכל סיבוב?</strong> אף איבר לפני מיקום <code>i</code> אינו המפתח. אחרת כבר היינו מחזירים תוצאה.</li>
+<li><strong>מה קטן בכל סיבוב?</strong> מספר האיברים שעוד לא בדקנו: האורך פחות <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>הלולאה נקראת <code>loop-i</code> על שם המשתנה הראשון בתנאי שלה. למדד שלה יש אותו שם בתוספת <code>-measure</code>. <code>get_elem?</code> הוא השם של הספרייה ל-<code>item_at</code>: הוא מחזיר את האיבר במיקום נתון, או <code>None</code>. סימן ה-<code>?</code> הוא חלק מהשם, ולא חור.</p>
+
+<aside class="note">
+<p class="lead">מלכודת קטנה</p>
+<p>בשמורה, הרשימה היא <code>now.items.now</code>. במדד, היא פשוט <code>now.items</code>. המדד רואה ישירות את מה שהפניה מצביעה אליו.</p>
+</aside>
+
+<h2>תן ללולאה שם משלך</h2>
+
+<p>בפונקציה שיש בה כמה לולאות, תוויות עוזרות. אם תכתוב <code>'scan: while …</code>, השדות ייקראו <code>scan</code> ו-<code>scan-measure</code>.</p>
+
+<quiz>
+<question>איזה מדד מתאים ל-<code>while low &lt; high</code>, שבה כל סיבוב מגדיל את <code>low</code> או מקטין את <code>high</code>?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>המרחק ביניהם קטן בכל סיבוב. <code>low</code> יכול לגדול או להישאר זהה, והסכום יכול לנוע לכל כיוון.</why>
+
+<question>הפונקציה שלך אינה מסומנת ב-<code>#[total]</code> ויש בה לולאת <code>while</code>. האם אתה צריך מדד?</question>
+<wrong>כן, כי כל לולאת <code>while</code> צריכה מדד</wrong>
+<wrong>רק אם לפונקציה יש סעיף <code>ensures</code></wrong>
+<right>לא, כי שום דבר לא מבטיח שהיא מסתיימת</right>
+<why>בלי <code>#[total]</code>, פונקציה מותרת לרוץ לנצח. היא עדיין תצטרך שמורה אם תרצה להוכיח משהו על התוצאה שלה.</why>
+</quiz>

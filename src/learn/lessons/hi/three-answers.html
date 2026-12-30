@@ -1,0 +1,59 @@
+<p class="goal">कॉलर से माँगने, जाँच करने और रैपिंग के बीच सही विकल्प चुन सकें।</p>
+
+<p>जब किसी ऑपरेटर का लक्ष्य खुला रह जाए, तो आपके पास तीन ईमानदार विकल्प होते हैं। इस फ़ंक्शन को लें:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>कॉलर से माँगें</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>अब हर कॉलर को दिखाना होता है कि योग समाता है। इसे तब चुनें जब कॉलर को यह बात पहले से पता होनी चाहिए, जैसे आपके अपने कोड के भीतर।</p>
+
+<h2>इसकी जाँच करें</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>अब यह हर इनपुट के लिए काम करता है, और कॉलर को <code>None</code> से निपटना होता है। इसे बाहर से आने वाले डेटा के लिए चुनें, जैसे फ़ाइलें और उपयोगकर्ता।</p>
+
+<h2>अर्थ बदल दें</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> 255 के बाद फिर से 0 से शुरू करता है। यहाँ साबित करने के लिए कुछ नहीं होता। इसे केवल तभी चुनें जब आप वास्तव में रैपिंग <em>चाहते</em> हों, जैसे चेकसम (checksums) में।</p>
+
+<aside class="warn">
+<p class="lead">केवल लक्ष्य को शांत करने के लिए रैपिंग न चुनें</p>
+<p><code>wrapping_add</code> के साथ 250 जोड़ 10 बराबर 4 होता है। लक्ष्य गायब हो जाता है और बग बना रहता है। एक खुला लक्ष्य आपके डिज़ाइन के बारे में एक प्रश्न है, इसलिए उस प्रश्न का उत्तर दें।</p>
+</aside>
+
+<h2>या बड़ा प्रकार उपयोग करें</h2>
+
+<p>कभी-कभी सबसे अच्छा उत्तर ऐसा प्रकार होता है जिसमें परिणाम हमेशा समाए। <code>score as u16 + bonus as u16</code> ओवरफ़्लो नहीं कर सकता, क्योंकि दो <code>u8</code> मानों का योग अधिकतम 510 होता है।</p>
+
+<quiz>
+<question>आप उपयोगकर्ता द्वारा चुनी गई फ़ाइलों के आकार जोड़ रहे हैं। कौन-सा उत्तर सबसे उपयुक्त है?</question>
+<right><code>checked_add</code>, और जब योग न समाए तो त्रुटि</right>
+<wrong><code>requires</code> कि योग समाता है, ताकि कॉलर को पता हो</wrong>
+<wrong><code>wrapping_add</code>, क्योंकि यह कभी पैनिक नहीं करता और कभी विफल नहीं होता</wrong>
+<why>डेटा बाहर से आता है, इसलिए कोई भी कॉलर इसके बारे में कुछ वादा नहीं कर सकता। रैपिंग से गलत कुल योग मिलेगा।</why>
+</quiz>

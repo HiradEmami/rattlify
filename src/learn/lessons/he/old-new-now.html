@@ -1,0 +1,61 @@
+<p class="goal">לתאר שינוי בנתונים מושאלים בתוך חוזה.</p>
+
+<p>הפניה מצביעה על משהו, והמשהו הזה יכול להשתנות. לכן חוזה צריך לומר <em>מתי</em> הוא מסתכל.</p>
+
+<table>
+<tr><th>הפרמטר</th><th>בחוזה</th><th>משמעות</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>הערך עצמו</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>מה שהוא מצביע עליו</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>מה שהוא הצביע עליו כשנקראה הפונקציה</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>מה שנמצא שם כשהשאלת הערך מסתיימת</td></tr>
+</table>
+
+<p>הנה פונקציה שמשנה מקום אחד במערך:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>״עליך לתת אינדקס שנמצא בטווח של הרשימה כפי שהיא עכשיו. לאחר מכן, הרשימה היא הרשימה הישנה עם <code>value</code> שהושם במקום <code>index</code>.״</p>
+
+<h2>אמור מה נשאר אותו הדבר</h2>
+
+<p>הסתכל על מה שסעיף ה-<code>ensures</code> <em>לא</em> אומר. הוא לא אומר ״האיבר ב-<code>index</code> הוא <code>value</code>״. זה היה נכון, אבל חלש. זה היה מאפשר לפונקציה למחוק כל איבר אחר.</p>
+
+<p>על ידי כך שהוא אומר שהרשימה החדשה <strong>כולה</strong> שווה למשהו, החוזה מקבע גם את כל מה שלא השתנה. זה הרגל טוב. כשפונקציה משנה משהו, תאר את כל המצב החדש ולא רק את החלק שעליו חשבת.</p>
+
+<exercise>
+<h2>תרגיל: מצא את הפער</h2>
+
+<p>מישהו כותב חוזה לפונקציה שמרוקנת רשימה ומחזירה כמה איברים היו בה.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>מה הוא שכח?</p>
+
+<solution>
+<p>הוא לא אמר דבר על <code>items.new</code>. פונקציה שמחזירה את האורך ומשאירה את הרשימה מלאה הייתה עוברת. סעיף שני מתקן זאת:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>בתוך <code>requires</code>, באיזה מהבאים אפשר להשתמש עבור פרמטר <code>&amp;mut</code> בשם <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> עוסק ברגע הקריאה, לכן רק <code>old</code> הגיוני. <code>new</code> עדיין לא ידוע, ו-<code>now</code> מיועד ל-<code>&amp;</code> רגיל.</why>
+</quiz>

@@ -1,0 +1,77 @@
+<p class="goal">क्रेटचा पहिला अर्धा भाग लिहिणे.</p>
+
+<h2>क्रेटचे वर्णन</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>त्याला स्टँडर्ड लायब्ररीची गरज आहे, कारण <code>small</code> एक <code>Vec</code> तयार करते.</p>
+
+<h2>करारांसह कोड</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>वरच्या दोन ओळी नवीन आहेत:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> सांगते की हे क्रेट फक्त ६४-बिट Linux साठी आहे. याशिवाय, प्रत्येक सिद्धता ३२-बिट <code>usize</code> असलेल्या संगणकांसाठीही काम करणारी असावी लागते.</li>
+<li><code>ghost { from … use … };</code> या फाइलमधील करारांसाठी एक नाव इम्पोर्ट करते. लायब्ररी त्याला <code>get_elem?</code> म्हणते, आणि येथे त्याला <code>item_at</code> हे अधिक सोपे नाव मिळते.</li>
+</ul>
+
+<h2>स्पेक</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>या व्याख्येच्या वर, फाइलला तिच्या इम्पोर्ट्सची गरज असते. मार्गदर्शकामध्ये एक लांब ब्लॉक आहे जो प्रत्येक फाइलसाठी चालतो, आणि तुम्ही तो जसाच्या तसा पेस्ट करू शकता.</p>
+
+<aside class="note">
+<p class="lead">दोघांची तुलना करा</p>
+<p>कोड एक रिकामा <code>Vec</code> बनवतो, यादीतून फिरतो आणि घटक ढकलतो. स्पेक दोन ओळींत परिणाम काय <em>आहे</em> ते सांगतो. ज्याला <code>small</code> वापरायचे आहे तो फक्त स्पेक वाचतो.</p>
+</aside>
+
+<quiz>
+<question><code>small</code> फक्त "परिणामातील प्रत्येक घटक मर्यादेखाली आहे" असे न म्हणता <code>result ≡ specs.below …</code> असे वचन का देते?</question>
+<wrong>कमकुवत विधान AnTT मध्ये लिहिता येत नाही.</wrong>
+<wrong>ते लहान आहे.</wrong>
+<right>रिकामी यादी त्या कमकुवत वचनाची पूर्तता करेल.</right>
+<why>नेहमी सर्वात आळशी कोडचा विचार करा. समीकरणासह, काहीही सुटू शकत नाही, अतिरिक्त जोडले जाऊ शकत नाही किंवा क्रम बदलू शकत नाही.</why>
+</quiz>

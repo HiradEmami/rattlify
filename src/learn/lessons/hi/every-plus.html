@@ -1,0 +1,66 @@
+<p class="goal">सूचीबद्ध कर सकें कि अंकगणित की किसी पंक्ति के बारे में Rattle क्या-क्या पूछेगा।</p>
+
+<p>अधिकांश भाषाओं में <code>a + b</code> चुपचाप गलत हो सकता है। परिणाम शायद प्रकार में न समाए, और तब संख्या घूमकर वापस छोटी हो जाती है (wrap around) या प्रोग्राम रुक जाता है।</p>
+
+<p>सादा Rattle दूसरा रास्ता अपनाता है। यह प्रोग्राम चलते समय कुछ भी नहीं जाँचता, और <strong>इसके बजाय आपसे प्रमाण माँगता है</strong>।</p>
+
+<table>
+<tr><th>आप लिखते हैं</th><th>आपको दिखाना होता है</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>परिणाम उस प्रकार में समाता है</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> शून्य नहीं है, और <code>a / b</code> का परिणाम समाता है</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> ऋणात्मक नहीं है, और बिट्स की संख्या से कम है</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> सूची के भीतर है</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>सीमा सूची के भीतर है, और पाठ के लिए यह किसी अक्षर को बीच से नहीं काटती</td></tr>
+<tr><td><code>n as u8</code></td><td>संख्या छोटे प्रकार में समाती है</td></tr>
+<tr><td><code>f64</code> के साथ <code>x + y</code></td><td>परिणाम NaN नहीं है</td></tr>
+</table>
+
+<p>इनमें से हर एक लक्ष्य बन जाता है, जिसका नाम <code>overflow_add-sum</code> या <code>in_bounds-items</code> जैसा होता है। अंकगणित के लिए आखिरी हिस्सा आमतौर पर वह वेरिएबल होता है जिसे परिणाम मिलता है। इंडेक्स के लिए यह वह सूची होती है जिसमें आप देख रहे होते हैं।</p>
+
+<h2>जितना लगता है उससे कम काम</h2>
+
+<p>अक्सर उत्तर आसपास के कोड से ही स्पष्ट होता है, और तब कंपाइलर या डिफ़ॉल्ट युक्ति उसे ढूँढ लेती है।</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>प्रश्नों को गिनें: <code>i - 1</code> शून्य से नीचे नहीं जाना चाहिए, और <code>i - 1</code> तथा <code>i</code> दोनों सूची के भीतर होने चाहिए। तीनों लूप से ही निकलते हैं। <code>1..bytes.len()</code> वैसा ही है जैसे Python में <code>range(1, len(bytes))</code>: <code>i</code>, 1 से शुरू होता है और लंबाई से ठीक पहले रुकता है। किसी सीमा पर चलने वाला <code>for</code> अपने काउंटर की सीमाएँ अपने आप जानता है।</p>
+
+<exercise>
+<h2>अभ्यास: लक्ष्य गिनें</h2>
+
+<p>इस फ़ंक्शन में किन ऑपरेटरों को कारण चाहिए, और हर एक के लिए वह कारण क्या है?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>इनमें से दो:</p>
+
+<ul>
+<li><code>total / people</code> को चाहिए कि <code>people</code>, 0 के अलावा कुछ और हो।</li>
+<li><code>+</code> को चाहिए कि योग <code>u32</code> में समाए।</li>
+</ul>
+
+<p>फ़ंक्शन में कुछ भी इनमें से किसी को सच नहीं बनाता, इसलिए दोनों लक्ष्य खुले रहते हैं। अगला पाठ दिखाता है कि क्या करना है।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>सादा Rattle प्रोग्राम चलते समय <code>a[i]</code> की जाँच क्यों नहीं करता?</question>
+<wrong>क्योंकि गलत इंडेक्स 0 देता है, और उससे कोई नुकसान नहीं होता</wrong>
+<wrong>क्योंकि <code>i</code> बहुत बड़ा होने पर सूची अपने आप बढ़ जाती है</wrong>
+<right>क्योंकि बिल्ड तभी पास होता है जब यह प्रमाण हो कि <code>i</code> सीमा के भीतर है</right>
+<why>वह जाँच समय की बर्बादी होती। प्रमाण दिखाता है कि वह कभी विफल हो ही नहीं सकती।</why>
+</quiz>

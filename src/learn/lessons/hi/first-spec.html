@@ -1,0 +1,75 @@
+<p class="goal"><code>specs/</code> में एक परिभाषा बना सकें और उसे अनुबंध में उपयोग कर सकें।</p>
+
+<p>वापस <code>max</code> पर आते हैं। यहाँ इसका विनिर्देश फिर से है, उन इम्पोर्ट पंक्तियों के साथ जिन्हें हमने पहले छोड़ दिया था:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>इम्पोर्ट</h2>
+
+<p>एक <code>.antt</code> फ़ाइल शून्य से शुरू होती है। <strong>यहाँ तक कि <code>ℕ</code> को भी इम्पोर्ट करना पड़ता है।</strong> <code>from A use b, c</code> पंक्ति <code>A</code> लाइब्रेरी से <code>b</code> और <code>c</code> लेती है।</p>
+
+<p><code>.rt</code> फ़ाइल में अनुबंध अलग होता है। उसे सबसे आम नाम अपने आप मिल जाते हैं, जैसे <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> और <code>cond</code>। अन्य नामों, जैसे <code>item_at</code>, के लिए <code>.rt</code> फ़ाइल के शीर्ष पर <code>ghost { from … use … };</code> पंक्ति चाहिए होती है। आप ऐसी एक पंक्ति <a href="#capstone-code">अंतिम प्रोजेक्ट</a> में देखेंगे।</p>
+
+<p>इम्पोर्ट भूल जाना सबसे आम त्रुटि है, और एक अतिरिक्त इम्पोर्ट कोई नुकसान नहीं करता। इसलिए कई लोग इम्पोर्ट का एक बड़ा ब्लॉक सहेजकर रखते हैं और उसे हर फ़ाइल में पेस्ट कर देते हैं। रिपॉज़िटरी में <a href="repo:skills/rattle/SKILL.md">ऐसा ही एक ब्लॉक</a> है।</p>
+
+<p>ऑपरेटर भी अपने नाम से इम्पोर्ट किए जाते हैं। वहाँ <code>◌</code> दर्शाता है कि इनपुट कहाँ जाएँगे, इसलिए जोड़ का नाम <code>◌+◌</code> है।</p>
+
+<h2>cond से चुनना</h2>
+
+<p><code>cond test a b</code> यदि जाँच सत्य हो तो <code>a</code> देता है, और असत्य हो तो <code>b</code>। यह AnTT का «if» है। क्रम का ध्यान रखें: <strong>जाँच, फिर-तो (then), अन्यथा (else)</strong>।</p>
+
+<h2>abbrev और pub शब्द</h2>
+
+<ul>
+<li><code>pub</code> नाम को फ़ाइल के बाहर दृश्यमान बनाता है। इसके बिना आपका अनुबंध इसका उपयोग नहीं कर सकता।</li>
+<li><code>abbrev</code> प्रमाणों को परिभाषा के भीतर झाँकने देता है। इसके बिना <code>larger</code> एक बंद डिब्बा रहेगा: प्रमाण केवल इतना जानेंगे कि यह मौजूद है, इससे ज़्यादा कुछ नहीं।</li>
+</ul>
+
+<p>अनुबंधों द्वारा उपयोग किए जाने वाले विनिर्देशों के लिए <code>abbrev pub</code> से शुरुआत करें।</p>
+
+<exercise>
+<h2>अभ्यास: उल्टा लिखें</h2>
+
+<p><code>smaller</code> विनिर्देश लिखें, और <code>min</code> फ़ंक्शन का अनुबंध तथा बॉडी लिखें जो दो <code>u8</code> में से छोटी संख्या लौटाता है।</p>
+
+<hint>
+<p><code>larger</code> की नकल करें और सोचें कि जब <code>x</code>, <code>y</code> से छोटा हो तो आपको दोनों में से कौन-सी संख्या चाहिए।</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>आप इसे <a href="#prove-min">भाग 6</a> में साबित करेंगे।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>आपके फ़ंक्शन का प्रमाण अटक गया है, और खुला लक्ष्य अभी भी <code>specs.larger x y</code> दिखा रहा है। आपकी परिभाषा <code>pub larger : …</code> से शुरू होती है। संभावित सुधार क्या है?</question>
+<right><code>abbrev pub larger</code> लिखें, ताकि प्रमाण इसके भीतर देख सकें।</right>
+<wrong>प्रमाण फ़ाइल के शीर्ष पर <code>larger</code> को नाम से इम्पोर्ट करें।</wrong>
+<wrong><code>pub</code> हटा दें, ताकि केवल यही क्रेट इसका उपयोग कर सके।</wrong>
+<why>साधारण परिभाषा बंद होती है। <code>abbrev</code> के साथ टूल <code>larger x y</code> को उसके अर्थ से बदल सकते हैं।</why>
+</quiz>

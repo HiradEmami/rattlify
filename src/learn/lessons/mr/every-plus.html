@@ -1,0 +1,66 @@
+<p class="goal">अंकगणिताच्या एखाद्या ओळीबद्दल Rattle काय विचारेल याची यादी करणे.</p>
+
+<p>बहुतांश भाषांमध्ये <code>a + b</code> न कळता चुकू शकते. परिणाम मावणार नाही, आणि मग संख्या परत शून्याभोवती फिरते किंवा प्रोग्रॅम थांबतो.</p>
+
+<p>साधे Rattle वेगळा मार्ग निवडते. प्रोग्रॅम चालताना ते काहीही तपासत नाही, आणि <strong>त्याऐवजी तुमच्याकडे सिद्धता मागते</strong>.</p>
+
+<table>
+<tr><th>तुम्ही लिहिता</th><th>तुम्हाला दाखवावे लागते</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>परिणाम त्या प्रकारात बसतो</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> शून्य नाही, आणि <code>a / b</code> चा परिणाम बसतो</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> ऋण नाही, आणि बिट्सच्या संख्येपेक्षा लहान आहे</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> यादीच्या आत आहे</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>श्रेणी यादीच्या आत आहे, आणि मजकुरासाठी ती एखाद्या अक्षराचे दोन तुकडे करत नाही</td></tr>
+<tr><td><code>n as u8</code></td><td>संख्या त्या लहान प्रकारात बसते</td></tr>
+<tr><td><code>f64</code> सह <code>x + y</code></td><td>परिणाम NaN नाही</td></tr>
+</table>
+
+<p>यापैकी प्रत्येक गोष्ट <code>overflow_add-sum</code> किंवा <code>in_bounds-items</code> सारखे नाव असलेले ध्येय बनते. अंकगणितासाठी, शेवटचा भाग सहसा परिणाम मिळणारे चल असतो. निर्देशांकासाठी, तो तुम्ही पाहत असलेली यादी असतो.</p>
+
+<h2>दिसते त्यापेक्षा कमी काम</h2>
+
+<p>अनेकदा आजूबाजूच्या कोडवरून उत्तर स्पष्ट असते, आणि मग कंपायलर किंवा डीफॉल्ट युक्ती ते शोधून काढते.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>प्रश्न मोजा: <code>i - 1</code> शून्याखाली जाता कामा नये, आणि <code>i - 1</code> व <code>i</code> दोन्ही यादीच्या आत असले पाहिजेत. तिन्ही लूपमधून आपोआप निघतात. <code>1..bytes.len()</code> हे Python मधील <code>range(1, len(bytes))</code> सारखे आहे: <code>i</code> हा १ पासून सुरू होतो आणि लांबीच्या ठीक आधी थांबतो. श्रेणीवरील <code>for</code> ला त्याच्या काउंटरच्या मर्यादा स्वतःहून माहीत असतात.</p>
+
+<exercise>
+<h2>सराव: ध्येये मोजा</h2>
+
+<p>या फंक्शनमधील कोणत्या ऑपरेटर्सना कारणाची गरज आहे, आणि प्रत्येकासाठी कारण काय आहे?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>त्यापैकी दोन:</p>
+
+<ul>
+<li><code>total / people</code> साठी <code>people</code> हे ० पेक्षा वेगळे असणे आवश्यक आहे.</li>
+<li><code>+</code> साठी बेरीज <code>u32</code> मध्ये बसणे आवश्यक आहे.</li>
+</ul>
+
+<p>फंक्शनमधील काहीही यापैकी कोणतेही खरे ठरवत नाही, त्यामुळे दोन्ही ध्येये उघडी राहतात. पुढील धडा काय करावे ते दाखवतो.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>प्रोग्रॅम चालताना साधे Rattle <code>a[i]</code> का तपासत नाही?</question>
+<wrong>कारण चुकीचा निर्देशांक ० देतो, आणि त्याने काही नुकसान होत नाही</wrong>
+<wrong>कारण <code>i</code> खूप मोठा असेल तेव्हा यादी आपोआप मोठी होते</wrong>
+<right>कारण <code>i</code> मर्यादेत असल्याची सिद्धता असेल तरच बिल्ड पास होतो</right>
+<why>ती तपासणी म्हणजे वेळेचा अपव्यय ठरेल. सिद्धता दाखवते की ती कधीही अयशस्वी होऊ शकत नाही.</why>
+</quiz>

@@ -1,0 +1,64 @@
+<p class="goal">लहान होत जाणारी संख्या देऊन लूप संपतो हे सिद्ध करणे.</p>
+
+<p>यादीवरील <code>for</code> लूप यादी संपल्यावर संपतो. <code>while</code> लूप कायमचा चालू राहू शकतो. जर फंक्शन <code>#[total]</code> असेल, तर तो तसा राहत नाही हे तुम्हाला दाखवून द्यावे लागते.</p>
+
+<p>तुम्ही ते एका <strong>मापनाने</strong> करता: अशी नैसर्गिक संख्या जी प्रत्येक पाळीवर लहान होते. नैसर्गिक संख्या कायमची लहान होऊ शकत नाही, म्हणून लूपला थांबावेच लागते.</p>
+
+<p><a href="#weak-contracts">कमकुवत करार</a> मधील शोध फंक्शन येथे आहे, त्याच्या मुख्य भागासह:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>दोन प्रश्न विचारा:</p>
+
+<ol>
+<li><strong>प्रत्येक पाळीवर काय खरे असते?</strong> स्थान <code>i</code> च्या आधी काहीही key नाही. अन्यथा आपण आधीच परत आलो असतो.</li>
+<li><strong>काय लहान होते?</strong> आपण अजून न पाहिलेल्या घटकांची संख्या: लांबी वजा <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>अटीतील पहिल्या चलानुसार लूपला <code>loop-i</code> हे नाव दिले जाते. त्याच्या मापनाचे तेच नाव असते आणि त्याला <code>-measure</code> जोडलेले असते. <code>get_elem?</code> हे <code>item_at</code> साठी लायब्ररीचे स्वतःचे नाव आहे: ते एका स्थानावरील घटक देते, किंवा <code>None</code>. <code>?</code> हा नावाचाच भाग आहे, पोकळी नाही.</p>
+
+<aside class="note">
+<p class="lead">एक छोटा सापळा</p>
+<p>अपरिवर्तीमध्ये, यादी म्हणजे <code>now.items.now</code>. मापनामध्ये, ती फक्त <code>now.items</code> असते. मापन संदर्भ ज्याकडे निर्देश करतो ते थेट पाहते.</p>
+</aside>
+
+<h2>लूपला तुमचे स्वतःचे नाव द्या</h2>
+
+<p>अनेक लूप असलेल्या फंक्शनमध्ये लेबल्स मदत करतात. तुम्ही <code>'scan: while …</code> असे लिहिल्यास, फील्ड्सना <code>scan</code> आणि <code>scan-measure</code> अशी नावे मिळतात.</p>
+
+<quiz>
+<question><code>while low &lt; high</code> साठी कोणते मापन काम करते, जिथे प्रत्येक पाळी <code>low</code> ला मोठे किंवा <code>high</code> ला लहान करते?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>त्यांच्यातील अंतर प्रत्येक पाळीवर लहान होते. <code>low</code> वाढू शकतो किंवा तसाच राहू शकतो, आणि बेरीज कोणत्याही दिशेने जाऊ शकते.</why>
+
+<question>तुमचे फंक्शन <code>#[total]</code> नाही आणि त्यात एक <code>while</code> लूप आहे. तुम्हाला मापनाची गरज आहे का?</question>
+<wrong>हो, कारण प्रत्येक <code>while</code> लूपला त्याची गरज असते</wrong>
+<wrong>फक्त फंक्शनला <code>ensures</code> असेल तरच</wrong>
+<right>नाही, कारण तो संपतो असे कोणतेही वचन नाही</right>
+<why><code>#[total]</code> शिवाय, फंक्शन कायमचे चालू राहू शकते. त्याच्या परिणामाबद्दल काहीतरी सिद्ध करायचे असल्यास त्याला तरीही अपरिवर्तीची गरज असते.</why>
+</quiz>

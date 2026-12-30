@@ -1,0 +1,64 @@
+<p class="goal">לזהות חוזה שאומר פחות ממה שהוא נראה אומר.</p>
+
+<p>כולם כאן אמיתיים. Rattle מקבלת כל אחד מהם <strong>בלי שום אזהרה</strong>.</p>
+
+<h2>1. השם שמתאים להכול</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>הכוונה הייתה ״התוצאה היא <code>Some</code> של הקבוע <code>LIMIT</code>״. אבל <code>LIMIT</code> בתוך תבנית הוא משתנה חדש, כך שכל <code>Some</code> מתאים. כתוב <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. חיסור שנעצר באפס</h2>
+
+<p><code>result ≡ a - b</code> מבטיח <code>0</code> כש-<code>b</code> גדול יותר. ראה <a href="#values-in-clauses">איך ערכי Rattle נראים בתוך חוזה</a>.</p>
+
+<h2>3. חילוק באפס</h2>
+
+<p>בחוזה, <code>n / 0</code> הוא <code>0</code>. לכן טענה על ממוצע של רשימה ריקה עלולה להיות ״נכונה״ בדרך שלא התכוונת אליה.</p>
+
+<h2>4. מקף מקף</h2>
+
+<p><code>--</code> מתחיל הערה ב-AnTT. כל מה שאחריו באותה שורה נעלם.</p>
+
+<h2>5. ערכים שחוזה לא יכול לראות לתוכם</h2>
+
+<p>ל-Rust יש כמה טיפוסים שהתוכן שלהם יכול להשתנות אפילו כשאתה מחזיק רק ב-<code>&amp;</code> רגיל. <code>Cell</code> ו-<code>RefCell</code> הם שניים מהם. <code>Mutex</code>, שהוא מנעול סביב ערך, הוא אחר. חוזה לא יכול להציץ לתוך אף אחד מאלה. שניים מהם נראים שווים, מה שלא יהיה בפנים. לכן <code>result ≡ a</code> לא מוכיח דבר על התוכן שלהם. (<code>Box&lt;T&gt;</code> זה בסדר. חוזה רואה את ה-<code>T</code> שבתוכו.)</p>
+
+<h2>6. דרישה בלתי אפשרית</h2>
+
+<p>אם אף אחד לא יכול לעמוד ב-<code>requires</code>, הכול נכון בתוך הפונקציה.</p>
+
+<h2>איך להגן על עצמך</h2>
+
+<ul>
+<li>לכל סעיף, אמור בקול רם מה הקוד העצלן ביותר יכול היה לעשות. (<a href="#weak-contracts">את זה אתה כבר מכיר.</a>)</li>
+<li>שבור את הגוף בכוונה, וראה את הבנייה נכשלת.</li>
+<li>תן לאדם אחר לקרוא את תיקיית <code>specs</code> שלך. היא קצרה, וזו בדיוק הנקודה.</li>
+</ul>
+
+<exercise>
+<h2>תרגיל: זהה את הבעיה</h2>
+
+<p>מה לא בסדר בחוזה הזה עבור פונקציה שמחלקת כסף בין אנשים?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>עבור <code>people = 0</code>, החוזה אומר שהתוצאה היא <code>0</code>, כי חילוק באפס נותן 0 ב-AnTT. מי שקורא לה בלי אף אחד לחלק לו מקבל 0, כאילו הכול בסדר, והכסף נעלם בלי חשבון.</p>
+
+<p>בנוסף, השארית נעלמת בלי מילה: 10 מחולק ל-3 נותן 3 לכל אחד, ונשאר 1. חוזה טוב יותר כולל <code>requires { 0 &lt; people }</code> ומחזיר גם את השארית.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>על איזה מאלה Rattle מזהירה אותך?</question>
+<wrong>שם של קבוע בתוך תבנית</wrong>
+<wrong>חוזה שחלש מדי</wrong>
+<right>אף אחד מהם, כי היא נשארת שקטה</right>
+<why>Rattle מקבלת שם של קבוע בתוך תבנית, וגם חוזה חלש מדי, בלי שום אזהרה. לכן רשימת הבדיקה חשובה.</why>
+</quiz>

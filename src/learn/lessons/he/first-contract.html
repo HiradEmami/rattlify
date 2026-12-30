@@ -1,0 +1,69 @@
+<p class="goal">לקרוא בקול רם פונקציית Rattle קטנה ואת החוזה שלה.</p>
+
+<p>הנה פונקציית Rattle שלמה מהמאגר הרשמי. היא מחזירה את הגדול מבין שני מספרים.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>נקרא אותה שורה אחר שורה.</p>
+
+<table>
+<tr><th>שורה</th><th>קרא זאת כך</th></tr>
+<tr><td><code>#[total]</code></td><td>הפונקציה הזו תמיד מסתיימת ולעולם אינה קורסת עם פאניקה.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>פונקציה ציבורית בשם <code>max</code>. היא מקבלת שני מספרים שלמים מ-0 עד 255 ומחזירה אחד.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>כשהיא חוזרת, הדבר הבא נכון.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>התוצאה שווה לגדול מבין <code>x</code> ו-<code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>הקוד שרץ בפועל.</td></tr>
+</table>
+
+<p>החלק הירוק הוא הטקסט של החוזה. <strong>לאורך כל הקורס הזה, קוד ירוק הוא מתמטיקה שלעולם אינה רצה.</strong></p>
+
+<p>שלושה סימנים חדשים כאן. <code>≡</code> פירושו ״שווה ל-״. <code>result</code> הוא הערך שהפונקציה מחזירה. ו-<code>specs.larger x y</code> קורא לפונקציה בשם <code>larger</code> עם <code>x</code> ו-<code>y</code>: ב-AnTT כותבים <code>f x y</code> במקום <code>f(x, y)</code> שברוב השפות.</p>
+
+<h2>מי קובע מה פירוש ״גדול יותר״?</h2>
+
+<p>אתה. <code>larger</code> נמצאת בתיקיית <code>specs</code> של הפרויקט:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> היא קבוצת המספרים הטבעיים: 0, 1, 2 וכן הלאה, ללא גבול עליון. השורה הראשונה אומרת ש-<code>larger</code> מקבלת שניים מהם ומחזירה אחד. השנייה אומרת: אם <code>x</code> קטן מ-<code>y</code>, התשובה היא <code>y</code>, ואחרת <code>x</code>.</p>
+
+<p>אולי נדמה לך שהקוד והמפרט אומרים כמעט אותו הדבר. בפונקציה קטנה כל כך זה אכן המצב. הפער נפתח בתוכניות אמיתיות, שבהן המפרט נשאר בן כמה שורות והקוד נעשה ארוך ומתוחכם כדי להיות מהיר.</p>
+
+<exercise>
+<h2>תרגיל: אמור את זה במילים שלך</h2>
+
+<p>קרא את החוזה הזה בקול רם כמשפט אחד בעברית. הוא שייך למתודה שמוסיפה ערך לרשימה.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> מחבר שתי רשימות, ו-<code>[ value ]</code> היא רשימה עם איבר אחד בלבד. <code>old</code> הוא לפני הקריאה ו-<code>new</code> הוא אחריה.</p>
+</hint>
+
+<solution>
+<p>״אחרי <code>push</code>, הרשימה היא הרשימה הישנה עם <code>value</code> שנוסף בסופה.״</p>
+
+<p>שים לב כמה הרבה השורה האחת הזו פוסלת. המתודה לא יכולה לשנות את סדר הרשימה, לאבד איבר או להוסיף את הערך פעמיים.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>מה עושה <code>ensures { result ≡ specs.larger x y }</code> בזמן שהתוכנית רצה?</question>
+<right>שום דבר. זה נבדק בזמן הבנייה.</right>
+<wrong>זה בודק את התוצאה ועוצר את התוכנית אם היא שגויה.</wrong>
+<wrong>זה מדפיס אזהרה אם התוצאה שגויה.</wrong>
+<why>חוזים אינם עולים כלום בזמן ריצה. הם מוכחים פעם אחת, בזמן הבנייה.</why>
+</quiz>

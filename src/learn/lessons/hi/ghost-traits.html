@@ -1,0 +1,45 @@
+<p class="goal">एक ऐसा ट्रेट पढ़ें जो अपने सभी कार्यान्वयनों के बारे में कुछ वादा करता है।</p>
+
+<p>एक <strong>ट्रेट</strong> उन मेथडों की सूची है जो कोई प्रकार प्रदान कर सकता है, दूसरी भाषाओं में इंटरफ़ेस की तरह। Rattle में, एक ट्रेट यह भी कह सकता है कि उसके मेथडों का <em>अर्थ</em> क्या है।</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>ट्रेट में एक <strong>घोस्ट सदस्य (ghost member)</strong> है, <code>value</code>। यह उस प्रकार से एक संख्या तक का गणितीय फ़ंक्शन है।</li>
+<li>मेथड <code>score</code> ठीक वही संख्या लौटाने का वादा करता है।</li>
+<li>ट्रेट को लागू करने वाला हर प्रकार बताता है कि उसका अपना <code>value</code> क्या है। कार्ड के लिए, यह उसकी रैंक है।</li>
+</ul>
+
+<p>अब आप ऐसा कोड लिख सकते हैं जो स्कोर वाली <em>किसी भी</em> चीज़ के लिए काम करे, और उसे एक बार साबित कर सकते हैं। आपको नहीं पता कि स्कोर क्या है, लेकिन आपको पता है कि <code>score()</code> वही लौटाता है।</p>
+
+<h2>खंड कहाँ जाते हैं?</h2>
+
+<p>ट्रेट पर। किसी ट्रेट का <code>impl</code> अपने खुद के <code>requires</code> या <code>ensures</code> नहीं जोड़ सकता। यह अभी भी ऐसे चिह्न जोड़ सकता है जो बताएँ कि मेथड कब समाप्त होता है और वह क्या कर सकता है, जैसे <code>#[total]</code> या <code>#[unconfined]</code>। यदि दो प्रकारों को अलग-अलग वादे करने हों, तो ट्रेट पर एक घोस्ट सदस्य रखें, और हर प्रकार को उसे भरने दें।</p>
+
+<h2>नियम (Laws)</h2>
+
+<p>कुछ ट्रेट नियमों के साथ आते हैं। यदि आप <code>Ord</code> के साथ अपनी तुलना लिखते हैं, तो आपको साबित करना होगा कि यह संगत है: यदि <code>a</code> अधिक से अधिक <code>b</code> है, और <code>b</code> अधिक से अधिक <code>c</code> है, तो <code>a</code> अधिक से अधिक <code>c</code> है। सॉर्टिंग ऐसे नियमों पर निर्भर करती है, और अधिकांश भाषाओं में कोई उन्हें नहीं जाँचता।</p>
+
+<quiz>
+<question>एक नया प्रकार <code>Score</code> लागू करता है, लेकिन उसका <code>score</code> मेथड गलत संख्या लौटाता है। क्या होता है?</question>
+<wrong>बिल्ड पास हो जाता है, और गलती तभी दिखती है जब कोई उस पर ध्यान दे।</wrong>
+<right>बिल्ड विफल हो जाता है, क्योंकि मेथड ट्रेट के <code>ensures</code> को पूरा नहीं करता।</right>
+<wrong>ट्रेट का <code>value</code> बदल जाता है, ताकि वह <code>score</code> द्वारा लौटाए मान से मेल खाए।</wrong>
+<why>impl को अपने खुद के <code>value</code> के साथ ट्रेट के वादे को साबित करना होता है।</why>
+</quiz>

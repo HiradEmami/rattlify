@@ -1,0 +1,44 @@
+<p class="goal"><code>canceled</code> ধারাটি পড়া।</p>
+
+<p>একটি <code>async</code> ফাংশন অপেক্ষা করার সময় থামতে পারে এবং অন্য কাজকে চলতে দিতে পারে। এটি এমন একটি প্রশ্ন সামনে আনে যা অনেক ভাষাই এড়িয়ে যায়: <strong>কাজটি শেষ হওয়ার আগেই যদি প্রোগ্রাম সেটিকে ফেলে দেয়, তবে কী হবে?</strong> তখন কাজটি <em>ড্রপ</em> হয়ে যায়, এবং আমরা বলি এটি <strong>বাতিল</strong> হয়েছে।</p>
+
+<p>Rattle-এ এর জন্য একটি ধারা আছে:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>যদি এটি শেষ হয়, তবে আপনি একটি টিকিট পান এবং কাউন্টার এক বেড়ে যায়।</li>
+<li>যদি এটি বাতিল হয়, তবে কাউন্টার যেমন ছিল তেমনই থাকে।</li>
+</ul>
+
+<p>ফলে এমন কোনো তৃতীয় ঘটনা ঘটার সুযোগ নেই যেখানে কাউন্টার বেড়ে গেল অথচ কেউ টিকিট পেল না। কেন তা বুঝতে কোডের মূল অংশটি দেখুন। একমাত্র বিরতি, <code>.await</code>, পরিবর্তনের আগেই এসেছে।</p>
+
+<exercise>
+<h2>অনুশীলন: এটিকে ভেঙে দিন</h2>
+
+<p>ধরুন কেউ <code>*next += 1;</code> লাইনটিকে <code>.await</code>-এর ওপরে সরিয়ে নিল। কোন ধারাটি আর প্রমাণ করা যাবে না?</p>
+
+<solution>
+<p><code>canceled</code>। বিরতির সময় কাজটি বাতিল হয়ে গেলে কাউন্টার ইতিমধ্যেই বেড়ে গেছে, অথচ কারো কাছে টিকিট নেই। বাস্তব সিস্টেমে এই ধরনের বাগ আসন, মজুত পণ্য বা টাকা হারিয়ে ফেলে, আর পরীক্ষাগুলোতে এগুলো প্রায় কখনোই ধরা পড়ে না।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>canceled</code> ধারাটি কখন প্রযোজ্য হয়?</question>
+<wrong>ফাংশনটি শেষ হওয়ার আগে প্যানিক করলে</wrong>
+<wrong>ফাংশনটি কোনো ত্রুটি ফেরত দিলে</wrong>
+<right>কাজটি শেষ হওয়ার আগেই ড্রপ হয়ে গেলে</right>
+<why>কাজটি শেষ হওয়ার আগেই ফেলে দেওয়া হলে কী সত্য থাকবে এটি তা বলে, এমনকি কাজটি কখনো শুরু না হলেও।</why>
+</quiz>

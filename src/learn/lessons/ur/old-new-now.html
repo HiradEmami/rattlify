@@ -1,0 +1,61 @@
+<p class="goal">معاہدے میں ادھار لیے گئے ڈیٹا میں تبدیلی کو بیان کر سکیں۔</p>
+
+<p>حوالہ کسی چیز کی طرف اشارہ کرتا ہے، اور وہ چیز بدل سکتی ہے۔ اس لیے معاہدے کو بتانا پڑتا ہے کہ وہ <em>کس لمحے</em> دیکھ رہا ہے۔</p>
+
+<table>
+<tr><th>پیرامیٹر</th><th>معاہدے میں</th><th>مطلب</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>خود قدر</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>جس چیز کی طرف یہ اشارہ کرتا ہے</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>فنکشن بلائے جاتے وقت یہ جس چیز کی طرف اشارہ کر رہا تھا</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>ادھار ختم ہونے پر وہاں جو موجود ہے</td></tr>
+</table>
+
+<p>یہاں ایک فنکشن ہے جو ارے میں ایک جگہ بدلتا ہے:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>«آپ کو ایسا انڈیکس دینا ہوگا جو فہرست کی موجودہ حد کے اندر ہو۔ اس کے بعد فہرست وہی پرانی فہرست ہے جس میں <code>index</code> پر <code>value</code> رکھ دی گئی ہے۔»</p>
+
+<h2>یہ بھی بتائیں کہ کیا ویسا ہی رہتا ہے</h2>
+
+<p>غور کریں کہ <code>ensures</code> کیا <em>نہیں</em> کہتا۔ یہ نہیں کہتا «<code>index</code> پر موجود عنصر <code>value</code> ہے»۔ یہ بات درست تو ہوتی، مگر کمزور۔ یہ فنکشن کو باقی تمام عناصر مٹانے کی اجازت دے دیتی۔</p>
+
+<p>یہ کہہ کر کہ <strong>پوری</strong> نئی فہرست کسی چیز کے برابر ہے، معاہدہ ہر اس چیز کو بھی متعین کر دیتا ہے جو نہیں بدلی۔ یہ ایک اچھی عادت ہے۔ جب کوئی فنکشن کچھ بدلتا ہے تو پوری نئی حالت بیان کریں، صرف اس حصے کو نہیں جس کے بارے میں آپ سوچ رہے تھے۔</p>
+
+<exercise>
+<h2>مشق: کمی ڈھونڈیں</h2>
+
+<p>کوئی ایک ایسے فنکشن کا معاہدہ لکھتا ہے جو فہرست خالی کرتا ہے اور بتاتا ہے کہ اس میں کتنے عناصر تھے۔</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>وہ کیا بھول گئے؟</p>
+
+<solution>
+<p>انہوں نے <code>items.new</code> کے بارے میں کچھ نہیں کہا۔ ایک ایسا فنکشن جو لمبائی واپس کرے اور فہرست کو بھرا چھوڑ دے، پاس ہو جائے گا۔ ایک دوسری شق اسے ٹھیک کر دیتی ہے:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>requires</code> میں آپ <code>list</code> نامی <code>&amp;mut</code> پیرامیٹر کے لیے کون سا استعمال کر سکتے ہیں؟</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> کال کے لمحے کے بارے میں ہوتا ہے، اس لیے صرف <code>old</code> بامعنی ہے۔ <code>new</code> ابھی معلوم نہیں، اور <code>now</code> سادہ <code>&amp;</code> کے لیے ہے۔</why>
+</quiz>

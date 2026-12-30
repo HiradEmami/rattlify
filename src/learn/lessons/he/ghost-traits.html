@@ -1,0 +1,45 @@
+<p class="goal">לקרוא תכונה (trait) שמבטיחה משהו על כל המימושים שלה.</p>
+
+<p><strong>תכונה (trait)</strong> היא רשימה של מתודות שטיפוס יכול להציע, כמו ממשק (interface) בשפות אחרות. ב-Rattle, תכונה יכולה גם לומר מה המתודות שלה <em>אומרות</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>לתכונה יש <strong>איבר ghost</strong>, <code>value</code>. זו פונקציה מתמטית מהטיפוס אל מספר.</li>
+<li>המתודה <code>score</code> מבטיחה להחזיר בדיוק את המספר הזה.</li>
+<li>כל טיפוס שמממש את התכונה אומר מהו ה-<code>value</code> שלו. עבור קלף, זו הדרגה שלו.</li>
+</ul>
+
+<p>עכשיו אתה יכול לכתוב קוד שעובד עבור <em>כל דבר</em> שיש לו ניקוד, ולהוכיח אותו פעם אחת. אתה לא יודע מהו הניקוד, אבל אתה יודע ש-<code>score()</code> מחזירה אותו.</p>
+
+<h2>איפה הולכים הסעיפים?</h2>
+
+<p>על התכונה עצמה. בלוק <code>impl</code> של תכונה לא יכול להוסיף <code>requires</code> או <code>ensures</code> משלו. הוא עדיין יכול להוסיף סימונים שאומרים מתי המתודה מסתיימת ומה מותר לה לעשות, כמו <code>#[total]</code> או <code>#[unconfined]</code>. אם שני טיפוסים צריכים להבטיח דברים שונים, שים איבר ghost על התכונה, ותן לכל טיפוס למלא אותו.</p>
+
+<h2>חוקים</h2>
+
+<p>חלק מהתכונות מגיעות עם כללים. אם אתה כותב השוואה משלך עם <code>Ord</code>, עליך להוכיח שהיא הגיונית: אם <code>a</code> קטן או שווה ל-<code>b</code>, ו-<code>b</code> קטן או שווה ל-<code>c</code>, אז <code>a</code> קטן או שווה ל-<code>c</code>. מיון תלוי בכללים כאלה, וברוב השפות אף אחד לא בודק אותם.</p>
+
+<quiz>
+<question>טיפוס חדש מממש את <code>Score</code>, אבל המתודה <code>score</code> שלו מחזירה את המספר הלא נכון. מה קורה?</question>
+<wrong>הבנייה עוברת, והטעות מתגלה רק כשמישהו שם לב אליה.</wrong>
+<right>הבנייה נכשלת, כי המתודה לא עומדת בסעיף <code>ensures</code> של התכונה.</right>
+<wrong>ה-<code>value</code> של התכונה משתנה, כך שיתאים למה ש-<code>score</code> מחזירה.</wrong>
+<why>ה-impl חייב להוכיח את ההבטחה של התכונה עם ה-<code>value</code> של עצמו.</why>
+</quiz>

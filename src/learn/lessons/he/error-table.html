@@ -1,0 +1,34 @@
+<p class="goal">לחפש תסמין ולמצוא את הסיבה הנפוצה.</p>
+
+<p>שמור את הדף הזה להמשך. במאגר יש <a href="repo:skills/rattle/references/errors.md">רשימה ארוכה יותר</a>.</p>
+
+<table>
+<tr><th>מה שאתה רואה</th><th>הסיבה הנפוצה</th><th>מה לעשות</th></tr>
+<tr><td>יעד פתוח <code>result ≡ specs.f a</code> שנראה מובן מאליו</td><td><code>f</code> סגורה בפני הוכחות</td><td>כתוב <code>abbrev pub f</code> ב-<code>specs/Lib.antt</code></td></tr>
+<tr><td>שם שלא נמצא, אפילו <code>ℕ</code> או <code>≡</code></td><td>הוא לא יובא</td><td>הוסף שורת <code>from … use …</code></td></tr>
+<tr><td><code>a+b</code> לא נמצא</td><td>חסרים רווחים</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> אינו שדה</td><td>ללולאה יש שם אחר</td><td>הסתכל ביעדים המודפסים, או תן ללולאה תווית</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>מספרים עם סימן ובלי סימן מעורבבים</td><td>השתמש ב-<code>&lt;ℤ</code>, <code>+ℤ</code> ו-<code>pos 5</code> למספרים עם סימן</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>משתמשים ב-<code>Bool</code> כטענה</td><td>כתוב <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>הערך הוא ליניארי</td><td><code>#[derive(Drop)]</code>, או <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>השתמשת ב-<code>println!</code></td><td>הוסף את הסימון. אם זו <code>main</code>, העבר את החוזה שלה לפונקציה שהיא קוראת לה</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>חסרה עובדה, או שזו לא אריתמטיקה פשוטה</td><td>קרא את הערכים שהיא מדפיסה, או נסה <code>grind</code></td></tr>
+<tr><td>יעדים על רשימות נשארים פתוחים אחרי push</td><td><code>auto</code> מכירה רק אורכים</td><td>הוסף את <code>append-nil</code> ו-<code>append_assoc</code></td></tr>
+<tr><td>בנייה שעוברת עם קוד שגוי</td><td>החוזה חלש מדי</td><td>ראה <a href="#misleading">חוזים מטעים</a></td></tr>
+</table>
+
+<h2>כמה הרגלים מ-Rust שכדאי לשחרר</h2>
+
+<ul>
+<li>בחוזה, כתוב <code>max a b</code> ולא <code>max(a, b)</code>, ו-<code>length xs.now</code> ולא <code>xs.len()</code>.</li>
+<li>ציין טיפוסי מספרים בלולאות: <code>let mut i = 0</code> עלול להפוך ל-<code>i32</code> אם שום דבר לא אומר אחרת.</li>
+<li>ב-<code>impl</code> של תכונה אי אפשר להוסיף <code>requires</code> או <code>ensures</code>. שים אותם על התכונה. ב-<code>impl</code> משלו של טיפוס — אפשר.</li>
+</ul>
+
+<quiz>
+<question>הוכחה על פונקציית מפרט נתקעה. <code>f</code> הוכרזה כ-<code>pub f : ℕ → ℕ</code>. מה תנסה קודם?</question>
+<wrong>להסיר את <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>לכתוב את <code>f</code> שוב בקובץ ההוכחה</wrong>
+<why>בלי <code>abbrev</code>, הוכחות מחוץ לקובץ לא יכולות להציץ לתוך <code>f</code>.</why>
+</quiz>

@@ -1,0 +1,80 @@
+<p class="goal">किसी प्रकार को एक नियम दें जो हमेशा सच रहे, और अनुबंधों के लिए एक सरल मान दें।</p>
+
+<p>कुछ नियम किसी एक फ़ंक्शन के बजाय पूरे प्रकार के होते हैं। «किसी सीमा की शुरुआत कभी उसके अंत के बाद नहीं होती।» «यह संख्या हमेशा सम होती है।» आप इस नियम को हर अनुबंध में दोहरा सकते हैं। बेहतर है कि इसे प्रकार पर एक बार कह दिया जाए।</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>अपरिवर्ती</h2>
+
+<p><code>ghost even: { … }</code> एक फ़ील्ड जैसा दिखता है, लेकिन यह एक <strong>प्रकार अपरिवर्ती</strong> है। <code>ghost</code> का अर्थ है कि यह केवल प्रमाणों के लिए मौजूद है, इसलिए यह कोई मेमोरी नहीं लेता।</p>
+
+<ul>
+<li><strong>यदि आप कोई <code>Even</code> बनाते या बदलते हैं,</strong> तो आपको साबित करना होगा कि <code>n</code> सम है।</li>
+<li><strong>यदि आपको कोई <code>Even</code> दिया जाता है,</strong> तो यह तथ्य कि <code>n</code> सम है, आपको मुफ़्त में मिल जाता है। Rattle यह तब जानता है जब आपका कोड फ़ील्ड <code>n</code> का उपयोग करता है। जो कोड <code>n</code> को नहीं देख सकता, उसे एक <code>ensures</code> चाहिए जो यह बात कहे।</li>
+</ul>
+
+<h2>मॉडल</h2>
+
+<p>एक मॉडल बताता है कि किसी मान का <em>अर्थ</em> क्या है, और यह छिपाता है कि मान कैसे संग्रहीत है। <code>Value = { ℕ }</code> कहता है: «अनुबंधों में, एक <code>Even</code> केवल एक संख्या है।» अगली पंक्ति बताती है कि फ़ील्ड से वह संख्या कैसे निकाली जाए।</p>
+
+<p>इसीलिए <code>new</code> का अनुबंध <code>result ≡ 0</code> कह सकता है, भले ही परिणाम वास्तव में एक struct हो।</p>
+
+<p><code>Even</code> के लिए यह एक छोटी-सी सुविधा है। बड़े प्रकारों के लिए यही चीज़ अनुबंधों को पठनीय बनाती है। एक सर्च ट्री का मॉडल «संख्याओं का एक समुच्चय (set)» हो सकता है। तब उसके <code>insert</code> का अनुबंध समुच्चयों के बारे में होता है, और बाहर किसी को यह जानने की ज़रूरत नहीं होती कि अंदर एक ट्री है।</p>
+
+<h2>अपरिवर्ती आपका काम आसान बनाते हैं</h2>
+
+<p>यहाँ नियम एक enum के एक मामले पर लगा है। <code>width</code> को देखें:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>घटाव को इस प्रमाण की ज़रूरत है कि वह शून्य से नीचे नहीं जाता। इसे किसी <code>requires</code> और किसी जाँच की ज़रूरत नहीं है, क्योंकि हर <code>Span</code> में पहले से ही <code>low ≤ high</code> होता है।</p>
+
+<quiz>
+<question>किसी प्रकार का अपरिवर्ती किसे साबित करना होता है?</question>
+<wrong>उस प्रकार के मान को पढ़ने वाले हर कोड को</wrong>
+<wrong>किसी को नहीं, क्योंकि अपरिवर्ती एक मान्यता है</wrong>
+<right>उस कोड को जो उस प्रकार का मान बनाता या बदलता है</right>
+<why>पढ़ने वालों को यह तथ्य मुफ़्त में मिलता है, क्योंकि हर लिखने वाले को इसे साबित करना पड़ा था।</why>
+
+<question>ऊपर दिए कोड में, जब कॉल करने वाला ऐसा अनुबंध पढ़ता है जो किसी <code>Even</code> का उल्लेख करता है, तो उसे क्या दिखाई देता है?</question>
+<right>एक प्राकृत संख्या</right>
+<wrong>फ़ील्ड <code>n</code> वाला एक struct</wrong>
+<wrong>मेमोरी के बाइट्स</wrong>
+<why>मॉडल <code>Value = { ℕ }</code> के साथ यही कहता है।</why>
+</quiz>

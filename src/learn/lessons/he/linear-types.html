@@ -1,0 +1,51 @@
+<p class="goal">לחזות האם ערך רשאי לצאת מהתחום.</p>
+
+<p>משתנה קיים עד סוף הבלוק <code>{ … }</code> שבו נוצר. בנקודה הזו הוא <strong>יוצא מהתחום</strong>. ב-Rust, אתה יכול אז לשכוח מהערך שלו, כי Rust מנקה אותו. ב-Rattle רגילה, <strong>אתה לא יכול, אלא אם הטיפוס שלו מתיר זאת</strong>.</p>
+
+<table>
+<tr><th>סוג</th><th>איך מקבלים אותו</th><th>מה מותר לעשות עם ערך</th></tr>
+<tr><td><strong>ליניארי (Linear)</strong></td><td>ברירת המחדל לטיפוסים משלך</td><td>להשתמש בו עד תום בדיוק פעם אחת. לאבד אותו זו שגיאה.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>לתת לו לצאת מהתחום. הוא מנוקה, כמו ב-Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>טיפוס <code>Copy</code>, כמו כל מספר</td><td>להעתיק אותו כמה שתרצה, ולשכוח ממנו.</td></tr>
+</table>
+
+<h2>למה שמישהו ירצה טיפוס ליניארי?</h2>
+
+<p>כי יש דברים שאסור לשכוח. חשוב על כרטיס שחייבים למסור, או תשלום שחייבים להשלים או לבטל. עם טיפוס ליניארי, המהדר מזכיר לך. זה כמו ספר מספרייה: אתה יכול לשמור אותו, להשאיל אותו או להחזיר אותו, אבל אי אפשר להעמיד פנים שמעולם לא היה אצלך.</p>
+
+<h2>השגיאה שתראה</h2>
+
+<p>זו הודעה אמיתית של המהדר, מתוך הבדיקות שלו:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>הפונקציה מקבלת ערך ואז מסתיימת. כך הערך הולך לאיבוד. ההודעה גם אומרת לך מה לעשות:</p>
+
+<ul>
+<li><strong>העבר אותו הלאה.</strong> החזר אותו, או תן אותו למישהו אחר.</li>
+<li><strong>גזור <code>Drop</code>,</strong> אם זה טיפוס שלך ומותר לשכוח ממנו.</li>
+<li><strong>הוסף אילוץ,</strong> אם הטיפוס הוא <code>T</code>, שמייצג כל טיפוס שהוא: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. החלק <code>T: Drop</code> נקרא <strong>אילוץ (bound)</strong>. הוא אומר שכל טיפוס מתאים, כל עוד אפשר לשחרר (drop) אותו.</li>
+</ul>
+
+<p>עבור רוב ה-structs שלך, האפשרות השנייה תספיק:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>אתה כותב <code>struct Point { x: u32, y: u32 }</code> ב-Rattle רגילה, ופונקציה יוצרת ערך כזה ומתעלמת ממנו. מה קורה?</question>
+<wrong>הוא מנוקה בסוף, כמו ב-Rust.</wrong>
+<right>הבנייה נכשלת, כי <code>Point</code> הוא ליניארי.</right>
+<wrong>התוכנית נכנסת לפאניקה בסוף הפונקציה.</wrong>
+<why>טיפוסים שאתה מגדיר הם ליניאריים אלא אם אמרת אחרת. הוסף <code>#[derive(Drop)]</code>, וזה יעבוד כמו ב-Rust. בניב ה-Rust, זה קורה מעצמו.</why>
+</quiz>

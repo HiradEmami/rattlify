@@ -1,0 +1,75 @@
+<p class="goal"><code>specs/</code>-এ একটি সংজ্ঞা তৈরি করা এবং চুক্তিতে সেটি ব্যবহার করা।</p>
+
+<p>আবার <code>max</code>-এ ফেরা যাক। এখানে এর স্পেকটি আবার দেওয়া হলো, আগে যে ইমপোর্ট লাইনগুলো বাদ দেওয়া হয়েছিল সেগুলোসহ:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>ইমপোর্ট</h2>
+
+<p>একটি <code>.antt</code> ফাইল একেবারে শূন্য থেকে শুরু হয়। <strong>এমনকি <code>ℕ</code>-ও ইমপোর্ট করতে হয়।</strong> <code>from A use b, c</code> লাইনটি <code>A</code> লাইব্রেরি থেকে <code>b</code> এবং <code>c</code> নিয়ে আসে।</p>
+
+<p><code>.rt</code> ফাইলের চুক্তি ভিন্ন। এটি সবচেয়ে সাধারণ নামগুলো নিজে থেকেই পেয়ে যায়, যেমন <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code> এবং <code>cond</code>। অন্যান্য নাম, যেমন <code>item_at</code>-এর জন্য <code>.rt</code> ফাইলের একদম ওপরে <code>ghost { from … use … };</code> লাইনটি দরকার। <a href="#capstone-code">চূড়ান্ত প্রকল্পে</a> আপনি এর একটি উদাহরণ দেখবেন।</p>
+
+<p>ইমপোর্ট করতে ভুলে যাওয়া হলো সবচেয়ে সাধারণ ত্রুটি, আর বাড়তি ইমপোর্টে কোনো ক্ষতি নেই। তাই অনেকেই ইমপোর্টের একটি বড় ব্লক রেখে দেন এবং প্রতিটি ফাইলে সেটি পেস্ট করেন। রিপোজিটরিতে <a href="repo:skills/rattle/SKILL.md">তেমন একটি ব্লক</a> রয়েছে।</p>
+
+<p>অপারেটরগুলোও তাদের নাম দিয়ে ইমপোর্ট করা হয়। সেখানে <code>◌</code> চিহ্নটি দেখায় ইনপুটগুলো কোথায় বসবে, তাই যোগ চিহ্ন হলো <code>◌+◌</code>।</p>
+
+<h2>cond দিয়ে বেছে নেওয়া</h2>
+
+<p><code>cond test a b</code> শর্তটি সত্য হলে <code>a</code> দেয়, আর না হলে <code>b</code>। এটি AnTT-এর “if”। ক্রমটি মনে রাখুন: <strong>শর্ত, সত্য হলে, নইলে</strong>।</p>
+
+<h2>abbrev এবং pub শব্দ দুটি</h2>
+
+<ul>
+<li><code>pub</code> নামটিকে ফাইলের বাইরে থেকে দৃশ্যমান করে। এটি ছাড়া আপনার চুক্তি সেটি ব্যবহার করতে পারবে না।</li>
+<li><code>abbrev</code> প্রমাণগুলোকে সংজ্ঞাটির ভেতরে তাকানোর অনুমতি দেয়। এটি ছাড়া <code>larger</code> একটি বন্ধ বাক্স হয়ে থাকত: প্রমাণগুলো শুধু জানত যে এর অস্তিত্ব আছে, এর বেশি কিছু নয়।</li>
+</ul>
+
+<p>চুক্তিতে ব্যবহার করা স্পেকগুলোর শুরুতে <code>abbrev pub</code> লিখুন।</p>
+
+<exercise>
+<h2>অনুশীলন: এর বিপরীতটি লিখুন</h2>
+
+<p><code>smaller</code> স্পেকটি লিখুন, এবং দুটি <code>u8</code>-এর মধ্যে ছোটটি ফেরত দেয় এমন একটি <code>min</code> ফাংশনের চুক্তি ও বডি লিখুন।</p>
+
+<hint>
+<p><code>larger</code> কপি করুন এবং ভাবুন <code>x</code> যখন <code>y</code>-এর চেয়ে ছোট, তখন আপনি দুটির কোনটি চান।</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p><a href="#prove-min">অধ্যায় ৬</a>-এ আপনি এটি প্রমাণ করবেন।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>আপনার ফাংশন নিয়ে একটি প্রমাণ আটকে আছে, এবং খোলা লক্ষ্যটিতে এখনো <code>specs.larger x y</code> লেখা দেখাচ্ছে। আপনার সংজ্ঞাটি শুরু হয়েছে <code>pub larger : …</code> দিয়ে। সম্ভাব্য সমাধান কী?</question>
+<right><code>abbrev pub larger</code> লিখুন, যেন প্রমাণগুলো এর ভেতরে দেখতে পায়।</right>
+<wrong>প্রমাণ ফাইলের একদম ওপরে নাম ধরে <code>larger</code> ইমপোর্ট করুন।</wrong>
+<wrong><code>pub</code> সরিয়ে দিন, যেন শুধু এই ক্রেটটিই এটি ব্যবহার করতে পারে।</wrong>
+<why>একটি সাধারণ সংজ্ঞা বন্ধ বাক্সের মতো। <code>abbrev</code> থাকলে টুলগুলো <code>larger x y</code>-কে এর আসল অর্থ দিয়ে প্রতিস্থাপন করতে পারে।</why>
+</quiz>

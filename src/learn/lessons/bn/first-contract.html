@@ -1,0 +1,69 @@
+<p class="goal">একটি ছোট Rattle ফাংশন এবং তার চুক্তি উচ্চস্বরে পড়া।</p>
+
+<p>এখানে অফিশিয়াল রিপোজিটরি থেকে নেওয়া একটি সম্পূর্ণ Rattle ফাংশন রয়েছে। এটি দুটি সংখ্যার মধ্যে বড়টি ফেরত দেয়।</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>একবারে একটি করে লাইন দেখুন।</p>
+
+<table>
+<tr><th>লাইন</th><th>এভাবে পড়ুন</th></tr>
+<tr><td><code>#[total]</code></td><td>এই ফাংশনটি সবসময় শেষ হয় এবং কখনোই প্যানিক করে ক্র্যাশ করে না।</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td><code>max</code> নামের একটি পাবলিক ফাংশন। এটি ০ থেকে ২৫৫ পর্যন্ত দুটি পূর্ণসংখ্যা নেয় এবং একটি ফেরত দেয়।</td></tr>
+<tr><td><code>ensures { … }</code></td><td>এটি যখন মান ফেরত দেয়, তখন নিচের কথাটি সত্য হয়।</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>ফলাফলটি <code>x</code> এবং <code>y</code>-এর মধ্যে বড়টির সমান।</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>যে কোডটি চলে।</td></tr>
+</table>
+
+<p>সবুজ অংশটি চুক্তির লেখা। <strong>এই পুরো কোর্স জুড়ে সবুজ কোড মানেই গণিত, যা কখনোই চালানো হয় না।</strong></p>
+
+<p>এখানে তিনটি চিহ্ন নতুন। <code>≡</code> মানে “সমান”। <code>result</code> হলো ফাংশনটি যে মান ফেরত দেয়। আর <code>specs.larger x y</code> হলো <code>x</code> ও <code>y</code> দিয়ে <code>larger</code> নামের একটি ফাংশন কল করা: বেশিরভাগ ভাষা যেখানে <code>f(x, y)</code> লেখে, AnTT সেখানে <code>f x y</code> লেখে।</p>
+
+<h2>“larger” মানে কী, তা কে ঠিক করে?</h2>
+
+<p>আপনিই ঠিক করেন। <code>larger</code> থাকে প্রকল্পের <code>specs</code> ফোল্ডারে:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> হলো স্বাভাবিক সংখ্যার সেট: ০, ১, ২ এবং এভাবেই চলতে থাকে, কোনো ঊর্ধ্বসীমা ছাড়া। প্রথম লাইনটি বলে যে <code>larger</code> এদের মধ্যে দুটি সংখ্যা নেয় এবং একটি ফেরত দেয়। দ্বিতীয় লাইনটি বলে: যদি <code>x</code>, <code>y</code>-এর চেয়ে ছোট হয়, তবে উত্তর <code>y</code>, নইলে <code>x</code>।</p>
+
+<p>আপনার মনে হতে পারে যে কোড আর স্পেক প্রায় একই কথাই বলছে। এত ছোট একটি ফাংশনের ক্ষেত্রে সত্যিই তাই। পার্থক্যটা স্পষ্ট হয়ে ওঠে বাস্তব প্রোগ্রামে, যেখানে স্পেক কয়েক লাইনেরই থাকে আর দ্রুত হওয়ার জন্য কোড হয়ে যায় দীর্ঘ ও চতুর।</p>
+
+<exercise>
+<h2>অনুশীলন: নিজের ভাষায় বলুন</h2>
+
+<p>এই চুক্তিটি একটি বাংলা বাক্যে উচ্চস্বরে পড়ুন। এটি এমন একটি মেথডের জন্য যা কোনো তালিকায় একটি মান যোগ করে।</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> দুটি তালিকা জোড়া লাগায়, আর <code>[ value ]</code> হলো একটিমাত্র উপাদান থাকা তালিকা। <code>old</code> হলো কলের আগে এবং <code>new</code> হলো কলের পরে।</p>
+</hint>
+
+<solution>
+<p>“<code>push</code>-এর পরে তালিকাটি হলো পুরোনো তালিকা যার শেষে <code>value</code> যোগ করা হয়েছে।”</p>
+
+<p>লক্ষ করুন, এই এক লাইনই কত কিছু বাদ দিয়ে দেয়। মেথডটি তালিকার ক্রম উল্টে দিতে পারে না, কোনো উপাদান হারাতে পারে না, কিংবা মানটি দুবার যোগ করতে পারে না।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>প্রোগ্রাম চলার সময় <code>ensures { result ≡ specs.larger x y }</code> কী করে?</question>
+<right>কিছুই না। এটি বিল্ডের সময় যাচাই করা হয়ে গেছে।</right>
+<wrong>এটি ফলাফল যাচাই করে এবং ভুল হলে প্রোগ্রাম থামিয়ে দেয়।</wrong>
+<wrong>ফলাফল ভুল হলে এটি একটি সতর্কবার্তা প্রিন্ট করে।</wrong>
+<why>রানটাইমে চুক্তির কোনো খরচ নেই। আপনি যখন বিল্ড করেন, তখনই এগুলো একবার প্রমাণ করা হয়ে যায়।</why>
+</quiz>

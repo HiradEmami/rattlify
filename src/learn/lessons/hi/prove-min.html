@@ -1,0 +1,54 @@
+<p class="goal">पूरे क्रेट के लिए कोड, विनिर्देश और प्रमाण को एक साथ जोड़ सकें।</p>
+
+<p>आपके पास एक पूर्ण सत्यापित क्रेट के सभी हिस्से हैं। <a href="#first-spec">भाग 5</a> में आपने <code>min</code> के लिए विनिर्देश, अनुबंध और बॉडी लिखी थी।</p>
+
+<exercise>
+<h2>अभ्यास: छूटी हुई फ़ाइलें लिखें</h2>
+
+<p>क्रेट का नाम <code>least</code> है। इसकी Bazel फ़ाइल और प्रमाण फ़ाइल लिखें। प्रमाण दो तरीकों से करें: एक बार डिफ़ॉल्ट युक्ति से, और एक बार हाथ से, जैसे <code>max</code> का प्रमाण था।</p>
+
+<hint>
+<p>हाथ से प्रमाण के लिए <a href="#goals-and-answers">लक्ष्य, तथ्य और उत्तर</a> में <code>max</code> के प्रमाण से शुरू करें। कौन-से नाम बदलने होंगे?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>डिफ़ॉल्ट युक्ति के साथ प्रमाण फ़ाइल एक ही पंक्ति की है:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>हाथ से लिखने के लिए क्रेट का नाम और फ़ंक्शन का नाम बदलें। बाकी सब वैसा ही रहता है जैसा <code>max</code> के लिए था:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>अब इसे तोड़ें</h2>
+
+<p>यदि आपके पास Rattle इंस्टॉल है, तो यह भी करें। बॉडी को बदलकर <code>if x &lt; y { y } else { x }</code> कर दें और फिर से <code>.dev</code> चलाएँ। <code>returns</code> लक्ष्य खुला रहना चाहिए, क्योंकि कोड अब बड़ी संख्या दे रहा है।</p>
+
+<p><strong>आप जो भी प्रमाण लिखें, उसके साथ यह करें।</strong> कोड गलत होने पर प्रमाण को विफल होते देखना ही वह तरीका है जिससे आप जानते हैं कि उसका सच में कोई अर्थ है।</p>
+
+<quiz>
+<question>आप <code>min</code> की दोनों शाखाएँ आपस में बदल देते हैं, और क्रेट फिर भी बन जाता है। इससे आपको क्या पता चलता है?</question>
+<wrong>युक्ति इतनी चतुर है कि दोनों संस्करण साबित कर सकती है।</wrong>
+<right>अनुबंध बहुत कमज़ोर है, या वह नहीं है जो आप सोच रहे हैं।</right>
+<wrong>कुछ नहीं, क्योंकि <code>min</code> अपने दोनों इनपुट में सममित है।</wrong>
+<why>जो अनुबंध सही और गलत दोनों कोड को स्वीकार कर ले, वह वह नहीं कह रहा जो आप चाहते थे।</why>
+</quiz>

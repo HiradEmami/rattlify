@@ -1,0 +1,59 @@
+<p class="goal">कॉल करणाऱ्याला विचारणे, तपासणी करणे आणि परत फिरणे यामधून निवड करणे.</p>
+
+<p>जेव्हा एखाद्या ऑपरेटरबद्दलचे ध्येय उघडे राहते, तेव्हा तुमच्याकडे तीन प्रामाणिक पर्याय असतात. हे फंक्शन घ्या:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>कॉल करणाऱ्याला विचारा</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>आता प्रत्येक कॉल करणाऱ्याला बेरीज बसते हे दाखवावे लागते. जेव्हा कॉल करणाऱ्यांना ते माहीत असायला हवे, जसे तुमच्या स्वतःच्या कोडमध्ये, तेव्हा हा पर्याय निवडा.</p>
+
+<h2>ते तपासा</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>आता ते प्रत्येक इनपुटसाठी काम करते, आणि कॉल करणाऱ्याला <code>None</code> हाताळावे लागते. फाइल्स आणि वापरकर्त्यांसारख्या बाहेरून येणाऱ्या डेटासाठी हा पर्याय निवडा.</p>
+
+<h2>अर्थ बदला</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> हे २५५ नंतर पुन्हा ० पासून सुरू होते. यात सिद्ध करायला काहीच नाही. जर तुम्हाला खरोखरच परत फिरणे (wrapping) <em>हवे असेल</em>, जसे चेकसममध्ये, तरच हा पर्याय निवडा.</p>
+
+<aside class="warn">
+<p class="lead">फक्त ध्येय शांत करण्यासाठी wrapping निवडू नका</p>
+<p><code>wrapping_add</code> सह, २५० अधिक १० म्हणजे ४ होते. ध्येय नाहीसे होते आणि बग तसाच राहतो. उघडे ध्येय हा तुमच्या डिझाइनबद्दलचा प्रश्न आहे, म्हणून त्या प्रश्नाचे उत्तर द्या.</p>
+</aside>
+
+<h2>किंवा मोठा प्रकार वापरा</h2>
+
+<p>कधीकधी सर्वोत्तम उत्तर म्हणजे असा प्रकार ज्यात परिणाम नेहमी बसतो. <code>score as u16 + bonus as u16</code> कधीही ओव्हरफ्लो होऊ शकत नाही, कारण दोन <code>u8</code> मूल्यांची बेरीज जास्तीत जास्त ५१० असते.</p>
+
+<quiz>
+<question>तुम्ही वापरकर्त्याने निवडलेल्या फाइल्सचे आकार जोडत आहात. कोणते उत्तर सर्वोत्तम बसते?</question>
+<right><code>checked_add</code>, आणि न बसल्यास त्रुटी</right>
+<wrong>बेरीज बसते अशी <code>requires</code> अट, जेणेकरून कॉल करणाऱ्याला ते माहीत असावे</wrong>
+<wrong><code>wrapping_add</code>, कारण ते कधीही पॅनिक होत नाही आणि कधीही अयशस्वी होत नाही</wrong>
+<why>डेटा बाहेरून येतो, त्यामुळे कोणताही कॉल करणारा त्याबद्दल काहीही वचन देऊ शकत नाही. परत फिरण्यामुळे चुकीची एकूण बेरीज मिळेल.</why>
+</quiz>

@@ -1,0 +1,63 @@
+<p class="goal">नाव असलेली कलमे, पॅनिक अटी आणि घोस्ट पॅरामीटर्स वाचणे.</p>
+
+<p>तुम्हाला आता मुख्य कलमे माहीत आहेत. ही आणखी काही कलमे करार वाचायला आणि सिद्ध करायला सोपे करतात. ही सर्व <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">एकाच चाचणी क्रेटमधून</a> घेतली आहेत.</p>
+
+<h2>कलमांना नाव द्या</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> आणि <code>ordered</code> ही फक्त नावे आहेत. तुम्ही अनेक कलमे ठेवू शकता, आणि ती सर्व खरी असली पाहिजेत. नंतर सिद्धतेमध्ये तुम्ही एखाद्या तथ्याला त्याच्या नावाने मागवू शकता. <code>result.0</code> आणि <code>result.1</code> हे जोडीचे दोन भाग आहेत.</p>
+
+<h2>ते कधी पॅनिक होऊ शकते आणि कधी पूर्ण होते ते सांगा</h2>
+
+<p><code>#[total]</code> म्हणजे "ते नेहमी पूर्ण होते आणि कधीही पॅनिक होत नाही". कधीकधी ते फक्त काही इनपुट्ससाठीच खरे असते. <code>total_if</code> सांगते की ते केव्हा नक्की पूर्ण होते. <code>panics_only_if</code> सांगते की ते केव्हा पॅनिक होऊ शकते:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>forever</code> खोटे असल्यास <code>wait</code> नक्की पूर्ण होते. <code>⊥</code> या चिन्हाचा अर्थ "कधीही खरे नाही", त्यामुळे ते कधीही पॅनिक होत नाही. <code>checked</code> फक्त ० साठीच पॅनिक होऊ शकते.</p>
+
+<h2>घोस्ट पॅरामीटर्स</h2>
+
+<p><strong>घोस्ट</strong> (ghost) म्हणजे असे मूल्य जे फक्त सिद्धतांमध्येच अस्तित्वात असते. चालणाऱ्या प्रोग्रॅममध्ये ते नसते.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>"कोणतीही संख्या <code>limit</code> निवडा. तुमचे मूल्य तिच्यापेक्षा कमी असेल, तर परिणामही तिच्यापेक्षा कमी असेल." कॉल करणारा त्याच्या सिद्धतेत <code>limit</code> निवडतो, आणि प्रोग्रॅमला त्यासाठी कोणताही खर्च येत नाही.</p>
+
+<quiz>
+<question><code>checked(5)</code> च्या कॉलबाबत तुम्ही काय सांगू शकता?</question>
+<right>तो पॅनिक होत नाही.</right>
+<wrong>तो पॅनिक होऊ शकतो, कारण फंक्शनमध्ये <code>assert!</code> आहे.</wrong>
+<wrong>तो ५ परत देतो.</wrong>
+<why>तो फक्त <code>n</code> ० असेल तरच पॅनिक होतो. पण पुन्हा पहा: यात कोणतेही <code>ensures</code> नाही, त्यामुळे बॉडी स्पष्टपणे ४ देत असूनही कॉल करणाऱ्याला परिणाम माहीत नसतो.</why>
+</quiz>

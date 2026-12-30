@@ -1,0 +1,51 @@
+<p class="goal">একটি প্রমাণ ফাইল পড়া এবং এর প্রতিটি অংশ কী করে তা বলতে পারা।</p>
+
+<p>আপনি যখন কোনো ক্রেট বিল্ড করেন, কম্পাইলার তার প্রয়োজনীয় তথ্যগুলোর একটি তালিকা তৈরি করে। এর প্রতিটিই হলো নামযুক্ত একটি <strong>লক্ষ্য</strong>। আপনি প্রতিটি লক্ষ্যকে একটি <strong>উত্তর</strong> দেন, যা হলো একটি প্রমাণ।</p>
+
+<p><code>max</code>-এর একটি লক্ষ্য আছে, যার নাম <code>returns</code>: ফলাফলটিকে <code>ensures</code> মেনে চলতে হবে। অফিশিয়াল গাইডে যেমন দেখানো আছে, এখানে তার প্রমাণ ফাইলটি দেওয়া হলো:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>দেখতে ভীতিকর মনে হতে পারে। কিন্তু এর বেশিরভাগই প্রতিটি ফাইলে এক রকম।</p>
+
+<h2>যে অংশগুলো আপনি কপি করবেন</h2>
+
+<ul>
+<li>প্রথম দুটি লাইন প্রতিটি সেই প্রমাণ ফাইল শুরু করে যা নাম ধরে কোনো লক্ষ্যের উত্তর দেয়—যেমন এটি—এবং অপরিবর্তনীয়গুলো থাকা ফাইলটিও। এগুলো কপি করুন। <code>mod</code>-এর পরের শব্দটি <code>proofs/Lib.antt</code>-এ হয় <code>proofs</code>, আর <code>proofs/Invariants.antt</code>-এ ছোট হাতের i দিয়ে <code>invariants</code>। অন্যান্য ফাইলে সাধারণত এটি ফাইলটির নিজের নামই হয়।</li>
+<li><code>{𝓁}</code> হলো হিসাবরক্ষণ। যেখানে দেখবেন সেখান থেকেই কপি করুন।</li>
+<li><code>needs.max-needs</code> হলো <code>max</code>-এর লক্ষ্যগুলোর তালিকা। কম্পাইলার এটি তৈরি করেছে। <code>Rattle.a.crate.needs</code>-এর <code>a</code> হলো ক্রেটের নাম।</li>
+</ul>
+
+<h2>যে অংশগুলো নিয়ে আপনি ভাববেন</h2>
+
+<ul>
+<li><code>record { returns = … }</code> অনেকটা ফর্ম পূরণ করার মতো। প্রতিটি লক্ষ্যের জন্য একটি করে ফিল্ড থাকে, আর <code>max</code>-এর ফিল্ড একটি।</li>
+<li><code>λ known. …</code> আপনাকে কোডের সেই বিন্দুতে <strong>যা কিছু জানা আছে তার সবকিছু</strong> দেয়। আপনি এর যেকোনো নাম দিতে পারেন, তবে <code>known</code> লেখাটাই প্রচলিত অভ্যাস।</li>
+<li><code>known.if-x-y.branch</code> বলে <code>if</code> কোন পথে গেছে।</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> দুটি পথই সামলায়, দুটি শাখাযুক্ত একটি <code>match</code>-এর মতো। <code>inl</code> বোঝায় প্রথম পথ এবং <code>inr</code> বোঝায় দ্বিতীয় পথ। <code>way</code> হলো সেই পথের তথ্যগুলোর জন্য আমাদের বেছে নেওয়া একটি নাম। কোনো ক্ষেত্র এবং তার প্রমাণের মাঝে বসে <code>↦</code>, যেমন <code>match</code>-এ বসে <code>=&gt;</code>।</li>
+<li><code>grind_qf</code> হলো একটি <strong>কৌশল</strong>। এটি সমতা ও পাটিগণিত ব্যবহার করে নিজেই প্রমাণ খুঁজে বের করে।</li>
+</ul>
+
+<p>সহজ কথায়: <em>“ফলাফলটি সঠিক তা দেখাতে, দেখো <code>if</code> কোন পথে গেছে। প্রথম ক্ষেত্রে, হিসাব করে মেলাও। দ্বিতীয় ক্ষেত্রেও, হিসাব করে মেলাও।”</em></p>
+
+<aside class="note">
+<p class="lead">আলাদা করার দরকার কী?</p>
+<p>এক শাখায় ফলাফল <code>y</code>, আর অন্য শাখায় <code>x</code>। প্রতিটি ক্ষেত্র আলাদাভাবে সহজ, তাই কৌশলটি তা করে ফেলতে পারে। একটি সমস্যাকে সহজ সহজ ক্ষেত্রে ভাগ করে নেওয়াই সব প্রমাণের অর্ধেক কাজ।</p>
+</aside>
+
+<quiz>
+<question>প্রমাণের ভেতর <code>known</code> কী?</question>
+<wrong>লাইব্রেরি যে সব উপপাদ্য প্রমাণ করেছে</wrong>
+<wrong>আপনি যে ফাংশনটি প্রমাণ করছেন তার চুক্তি</wrong>
+<right>কোডের ওই বিন্দুতে যে তথ্যগুলো সত্য</right>
+<why>উদাহরণস্বরূপ, এতে থাকে <code>requires</code> কী বলেছে, কোনো <code>if</code> কোন পথে গেছে, এবং আপনি যে ফাংশনগুলো কল করেছেন সেগুলো কী প্রতিশ্রুতি দিয়েছে।</why>
+</quiz>

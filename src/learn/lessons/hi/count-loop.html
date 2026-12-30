@@ -1,0 +1,92 @@
+<p class="goal">गिनती करने वाले लूप का अपरिवर्ती लिखें।</p>
+
+<p>यह फ़ंक्शन सीमा से ऊपर के मानों की गिनती करता है। इसका विनिर्देश, <code>above</code>, वही है जो <a href="#lists-recursion">भाग 5</a> में था।</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>इसे चलते हुए देखें</h2>
+
+<p>सीमा 10 के साथ मान 5, 12, 9 और 20 लें। <code>count</code> वह है जो हमें अब तक मिला है। विनिर्देश हमें बता सकता है कि आगे कितने और आने हैं।</p>
+
+<table>
+<tr><th>क्षण</th><th><code>count</code></th><th>क्या बचा है</th><th>जो बचा है उसका <code>above 10</code></th><th>मिलाकर</th></tr>
+<tr><td>शुरुआत</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>5 के बाद</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>12 के बाद</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>9 के बाद</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>20 के बाद</td><td>2</td><td>कुछ नहीं</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>आखिरी स्तंभ कभी नहीं बदलता। <strong>यही अपरिवर्ती है:</strong> अब तक की गिनती, जमा जो बचा है उसकी गिनती, पूरी सूची की गिनती के बराबर है।</p>
+
+<h2>इसे लिखें</h2>
+
+<p>अपरिवर्ती अपनी अलग फ़ाइल में लिखे जाते हैं:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>क्रेट का नाम <code>spikes</code> है, इसलिए उसका नाम इम्पोर्ट में आता है।</li>
+<li><code>count_above-given</code> एक फ़ॉर्म है जिसे कंपाइलर ने बनाया है, ठीक <a href="#goals-and-answers">भाग 6</a> के <code>max-needs</code> की तरह। <code>needs</code> वह है जो आपको साबित करना है। <code>given</code> वह है जो आपको देना है, यहाँ लूप के लिए एक अपरिवर्ती। <code>{𝓁, _}</code> को ज्यों का त्यों कॉपी करें।</li>
+<li><code>loop-x</code> लूप का नाम है। <code>for</code> लूप का नाम उसके वेरिएबल पर रखा जाता है, यहाँ <code>x</code>।</li>
+<li><code>λ now. …</code> आपको उस क्षण के वेरिएबल देता है: <code>now.count</code>, <code>now.limit</code> आदि।</li>
+<li><code>now.readings.now</code> में <code>now</code> शब्द दो बार आता है, दो अर्थों के साथ। पहला लूप का वह क्षण है। दूसरा <a href="#old-new-now">भाग 4</a> वाला <code>.now</code> है: <code>readings</code> एक संदर्भ (reference) है, और <code>.now</code> वह सूची है जिसकी ओर यह संकेत करता है।</li>
+<li><code>now.x-iterator</code> जो बचा है उसकी सूची है।</li>
+</ul>
+
+<p><code>×</code> के बाद एक दूसरा भाग है: गिनती, जमा बचे हुए आइटमों की <em>संख्या</em>, सूची की लंबाई से अधिक नहीं है। इसकी ज़रूरत क्यों है? <code>count += 1</code> के कारण। यह एक जोड़ है, इसलिए Rattle पूछता है कि क्या यह फिट बैठता है। किसी सूची की लंबाई हमेशा <code>usize</code> में फिट हो जाती है, और यह कहता है कि <code>count</code> कभी लंबाई से आगे नहीं जाता।</p>
+
+<p>इन दोनों भागों के साथ, डिफ़ॉल्ट युक्ति हर लक्ष्य को साबित कर देती है।</p>
+
+<exercise>
+<h2>अभ्यास: यदि आप एक भाग छोड़ दें तो क्या होगा?</h2>
+
+<ol>
+<li>दूसरे भाग के बिना, कौन-सा लक्ष्य खुला रहता है?</li>
+<li>पहले भाग के बिना, कौन-सा लक्ष्य खुला रहता है?</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code> से जुड़ा लक्ष्य। युक्ति को अब यह पता नहीं रहता कि <code>count</code> सूची की लंबाई से अधिक नहीं है।</li>
+<li>लक्ष्य <code>returns</code>, क्योंकि लूप के बाद किसी को नहीं पता कि <code>count</code> का सूची से क्या संबंध है।</li>
+</ol>
+
+<p>इसलिए अपरिवर्ती के हर भाग का अपना काम होता है। जब कोई लक्ष्य खुला हो, तो पूछें कि किस भाग को उसकी मदद करनी चाहिए थी।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>लूप के अंत में, <code>now.x-iterator</code> खाली सूची होती है। तब अपरिवर्ती का पहला भाग क्या कहता है?</question>
+<wrong><code>count</code> 0 है</wrong>
+<wrong>कुछ नहीं। अपरिवर्ती केवल बीच के लिए होता है।</wrong>
+<right><code>count + 0</code> पूरी सूची की गिनती के बराबर है</right>
+<why>विनिर्देश की पहली पंक्ति के अनुसार <code>above limit []</code> का मान 0 है। इसलिए <code>count</code> ठीक वही है जिसका अनुबंध वादा करता है।</why>
+</quiz>

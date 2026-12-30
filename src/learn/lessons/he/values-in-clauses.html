@@ -1,0 +1,54 @@
+<p class="goal">לתרגם טיפוסי Rattle למקבילים שלהם ב-AnTT.</p>
+
+<p>חוזה אינו רואה בתים ומצביעים. הוא רואה את הערך המתמטי שמאחוריהם.</p>
+
+<table>
+<tr><th>בקוד</th><th>בחוזה</th><th>שים לב</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>מספר טבעי, <code>ℕ</code></td><td><code>-</code> נעצר ב-0, כך ש-<code>3 - 5</code> הוא <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>מספר שלם, <code>ℤ</code></td><td>יש לו סימנים משלו: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>אינו טענה בפני עצמו. כתוב <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>רשימה</td><td><code>xs.len()</code> נכתב <code>length xs</code>. אם <code>xs</code> הוא <code>&amp;</code>, כתוב <code>length xs.now</code>. אם הוא <code>&amp;mut</code>, כתוב <code>length xs.old</code> או <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>פשוט <code>T</code></td><td>הקופסה בלתי נראית</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>רשימה של הבתים שלה</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>זוג, עם <code>.0</code> ו-<code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>מעט כלים עוזרים כאן. ראה <a href="#floats-simd">מספרים עשרוניים</a>.</td></tr>
+</table>
+
+<h2>חיסור נעצר באפס</h2>
+
+<p>העניין הזה תופס כל אחד. מספרים טבעיים לא יכולים להיות שליליים, לכן AnTT מגדירה את <code>3 - 5</code> כ-<code>0</code>. גם חלוקה באפס נותנת <code>0</code>. הסתכל על החוזה הזה:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>זה נראה בסדר. אבל אם <code>amount</code> גדול מ-<code>balance</code>, הוא מבטיח <code>0</code>, והלקוח מקבל כסף בחינם. אם זה לא מה שאתה רוצה, אמור זאת, עם <code>requires { amount ≤ balance }</code> או עם תוצאה שיכולה להיות שגיאה.</p>
+
+<h2><code>bool</code> אינו טענה</h2>
+
+<p><code>a &lt; 3</code> בתוך חוזה הוא <strong>טענה</strong>, משהו שאפשר להוכיח. <code>true</code> בקוד הוא <strong>ערך</strong>. כדי לחבר ביניהם, השתמש בהשוואה שנותנת <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> הוא ״קטן מ-״ כפונקציה שנותנת <code>Bool</code>. קרובי המשפחה שלו הם <code>leb</code> עבור ״קטן או שווה״ ו-<code>eqb</code> עבור ״שווה״.</p>
+
+<quiz>
+<question>חוזה אומר <code>result ≡ a - b</code>, וקוראים לפונקציה עם <code>a = 2</code> ו-<code>b = 7</code>. איזו תוצאה הוא מבטיח?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>שום דבר. החיסור הוא שגיאה.</wrong>
+<why>עבור מספרים ללא סימן, החוזה משתמש במספרים טבעיים, שבהם החיסור נעצר ב-0.</why>
+
+<question>איך כותבים ״ברשימה ש-<code>items: &amp;[u32]</code> מצביע עליה יש 4 איברים״?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> הוא הפניה, לכן צריך <code>.now</code> כדי להגיע לרשימה. מתודות כמו <code>.len()</code> לא קיימות בתוך חוזה.</why>
+</quiz>
