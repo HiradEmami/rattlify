@@ -278,6 +278,14 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  xray: () => {
+    document.querySelector('#witness').click();
+    document.querySelector('#next').click();
+    return (
+      document.querySelector('.live').dataset.kind === 'blocked' &&
+      document.querySelector('.line.on').dataset.number === '2'
+    );
+  },
   passport: () => {
     document.querySelector('#share').click();
     return document.querySelector('#sheet').open && document.querySelector('textarea').value.includes('passport/#v1-');
