@@ -44,6 +44,7 @@ export const PAGES = {
   offline: 'offline/',
   world: 'world/',
   graduate: 'graduate/',
+  studio: 'studio/',
 };
 
 // BUILD_LANGS=en,xx builds only these. xx and xr are not real languages, see pseudo.mjs.

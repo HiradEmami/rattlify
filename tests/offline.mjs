@@ -152,6 +152,13 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
         "document.documentElement.lang==='fr'&&!document.querySelector('#desk').hidden&&document.querySelector('#caption').textContent.includes('Aperçu')",
       ),
     );
+    await go(site + 'fr/studio/#ra1-123451');
+    is(
+      'French studio can edit a shared sticker offline',
+      await run(
+        "document.documentElement.lang==='fr'&&document.querySelector('#portrait')?.naturalWidth===2048&&document.querySelector('#hat button:nth-child(3)').ariaPressed==='true'",
+      ),
+    );
     await go(site + 'world/index.html#lagoon');
     is(
       'world map opens offline on the selected island',

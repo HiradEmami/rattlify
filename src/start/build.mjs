@@ -107,12 +107,12 @@ export default async function build(lang) {
     titles.graduate = certificate.title;
     headlines.push(['graduate', certificate.description]);
   }
-  for (const key of ['world', 'cinema', 'offline']) {
+  for (const key of ['studio', 'world', 'cinema', 'offline']) {
     if (!speaks(key, lang)) continue;
     const activity = await words(key, lang);
     translated[key] = activity;
     titles[key] = activity.title;
-    headlines.push([key, activity.headline]);
+    headlines.push([key, activity.headline ?? activity.description]);
   }
   const card = (key) => {
     const t = translated[key];
@@ -192,7 +192,7 @@ ${introduction.steps.map(step).join('\n')}
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
 ${compilerNotice(course.home.compiler, guides)}
-${group(['world', 'graduate', 'xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema', 'offline'], tour?.activities)}
+${group(['world', 'studio', 'graduate', 'xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema', 'offline'], tour?.activities)}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 ${group(['daily', 'break', 'fix', 'detective', 'passport'], tour?.games)}
 ${projects(text.projects)}

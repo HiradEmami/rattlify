@@ -33,6 +33,7 @@ function render() {
   const { data, unavailable } = readProgress((key) => localStorage.getItem(key));
   local = collect(data, ROUTE, credited, dateOf(Date.now()));
   shared = unpack(location.hash);
+  mascot.show(shared);
   const shown = shared ?? local;
   const earned = shown.filter((item) => item.earned).length;
   next = suggest(local);
@@ -96,7 +97,7 @@ window.addEventListener('hashchange', () => {
   render();
 });
 window.addEventListener('storage', (event) => {
-  if (event.key === null || storageKeys.includes(event.key)) render();
+  if (event.key === null || event.key === mascot.key || storageKeys.includes(event.key)) render();
 });
 window.addEventListener('pageshow', render);
 document.addEventListener('visibilitychange', () => {

@@ -43,6 +43,19 @@ const pins = (colour, width) =>
     width,
   );
 const art = {
+  studio:
+    turn(
+      -12,
+      path('M7 56C6 3 82 0 90 43Q97 73 70 67Q53 64 58 79C64 99 10 92 7 56Z', '#ffdeb0') +
+        dot(21, 51, 7, pink, violet, 3) +
+        dot(33, 31, 7, gold, violet, 3) +
+        dot(55, 26, 7, mint, violet, 3) +
+        dot(74, 38, 7, blue, violet, 3) +
+        eyes(41, 58) +
+        path('M73 62Q78 48 89 12Q96 4 96 18L83 67Z', gold) +
+        path('M73 56 85 60 81 72 68 67Z', milk) +
+        path('M68 67Q59 72 57 88Q84 88 81 71Z', pink),
+    ) + glint(13, 17, gold),
   graduate:
     path('M24 33v24q23 15 50 0V33Z', '#744585') +
     path('M5 31 51 9 96 29 49 51Z', '#56356c') +

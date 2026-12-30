@@ -34,6 +34,7 @@ const inline = (folder, file) =>
 export default async function build(lang) {
   const { to } = linksFrom('passport', lang);
   const text = await words('passport', lang);
+  const studio = await words('studio', lang);
   const certificate = await words('graduate', speaks('graduate', lang) ? lang : 'en');
   const daily = await words('daily', lang);
   const { close, send, copy, copied, manual, private: privacy } = daily.script;
@@ -77,7 +78,7 @@ ${menu ? `<details class="picker"><summary aria-label="${daily.language} · ${la
 <p class="notice" id="temporary" hidden>${text.unavailable}</p>
 <p class="notice" id="unknown" hidden>${text.invalid}</p>
 <div class="stats">
-<div class="total" role="status">${booklet()}<strong id="whose"></strong><bdi id="count"></bdi></div>
+<div class="total" role="status"><a id="mascot" hidden href="${to('studio')}" aria-label="${studio.title}"></a><span id="booklet">${booklet()}</span><strong id="whose"></strong><bdi id="count"></bdi></div>
 <div class="track" aria-hidden="true">${stamps.map(() => '<i></i>').join('')}</div>
 <button id="next" aria-haspopup="dialog" class="primary" hidden></button>
 <a id="mine" href="${to('passport')}" class="primary" hidden>${text.mine}${icon('back')}</a>
@@ -89,6 +90,7 @@ ${menu ? `<details class="picker"><summary aria-label="${daily.language} · ${la
 </div>
 <p class="footnote" id="note"></p>
 <a class="diploma" href="${to('graduate')}">${badgeArt('graduate')}${certificate.title}</a>
+<a class="diploma" href="${to('studio')}">${badgeArt('studio')}${studio.title}</a>
 </main>
 <dialog id="detail" aria-labelledby="stamp-name" aria-describedby="requirement">
 ${dismiss}
@@ -116,6 +118,25 @@ ${inline('shared', 'results.js')}
 ${inline('daily', 'rounds.js')}
 ${inline('passport', 'credit.js')}
 ${inline('passport', 'progress.js')}
+// Keep personal art separate from the stamp snapshot and the progress store.
+const mascot=(()=>{
+${inline('studio', 'model.js')}
+${inline('studio', 'drawing.js')}
+return {key:avatarKey, show(shared){
+ const link=document.querySelector('#mascot');
+ const look=shared ? null : readLook();
+ link.hidden=!look;
+ document.querySelector('#booklet').hidden=!!look;
+ if(!look){link.replaceChildren();return;}
+ const img=link.querySelector('img')||new Image();
+ const code=encodeLook(look);
+ if(img.dataset.look===code)return;
+ img.dataset.look=code;
+ img.alt=link.getAttribute('aria-label');
+ img.src=asImage(portrait(look));
+ link.replaceChildren(img);
+}};
+})();
 ${read('passport', 'page.js')}
 </script>
 ${credit('passport', lang)}

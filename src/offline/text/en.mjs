@@ -60,6 +60,7 @@ export default {
   go: {
     world: 'Learning World',
     graduate: 'Graduation certificate',
+    studio: 'Mascot Studio',
     learn: 'Lessons',
     daily: 'Daily Rattle',
     cinema: 'Cinema',
