@@ -80,7 +80,7 @@ ${menu ? `<details class="picker"><summary>${icon('globe')}${t.language}</summar
 <main class="wrap">
 <noscript><p class="note">${t.noScript}</p></noscript>
 <p id="missing" class="note" role="status" hidden>${t.missing}</p>
-<section class="note" id="local" hidden>${badgeArt('offline')}<div><h2>${t.local}</h2><p>${t.localHint}</p><a href="${ADDRESS}offline/">${t.web}${icon('arrow')}</a></div></section>
+<section class="note" id="local" hidden>${badgeArt('offline')}<div><h2>${t.local}</h2><p>${t.localHint}</p><a href="${ADDRESS}${lang === 'en' ? '' : lang + '/'}offline/">${t.web}${icon('arrow')}</a></div></section>
 <p id="unsupported" role="status" class="note" hidden>${t.locked}</p>
 <div class="grid">
 <section id="kit" class="card" hidden>
@@ -113,7 +113,7 @@ ${menu ? `<details class="picker"><summary>${icon('globe')}${t.language}</summar
 ${credit('offline', lang)}
 <script>
 'use strict';
-${wordsForScript({ ...t, root, routes })}
+${wordsForScript({ ...t, root, routes, edition: lang })}
 ${inline('storage')}
 ${inline('kit')}
 ${inline('save')}

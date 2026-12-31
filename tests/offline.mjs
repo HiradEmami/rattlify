@@ -31,6 +31,16 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
     };
     await cdp('Network.setBlockedURLs', { urls: ['https://*'] });
     await size(1366, 820);
+    if (fs.existsSync(file('fr/offline/index.html'))) {
+      await go(site + 'fr/offline/');
+      await waitReady();
+      is(
+        'first visit offers the current edition without installing it',
+        await run(
+          "document.querySelector('input[value=fr]').checked && document.querySelector('#where').value==='fr' && document.querySelector('[data-page=learn]').pathname.endsWith('/fr/learn/index.html')",
+        ),
+      );
+    }
     await go(hub);
     await waitReady();
     is(

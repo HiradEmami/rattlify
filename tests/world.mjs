@@ -1,4 +1,5 @@
 import { test } from './lib/browser.mjs';
+import { speaks } from '../src/shared/site.mjs';
 import { islands } from '../src/world/model.js';
 import { SECTIONS } from '../src/learn/sections.mjs';
 const ids = Object.values(SECTIONS).flatMap((s) => Object.keys(s));
@@ -55,7 +56,35 @@ await test('world', async ({ go, size, click, key, run, until, is, audit, cdp, s
       "document.querySelector('#resume strong').dir==='rtl'&&document.querySelector('#resume').pathname.endsWith('/ar/learn/index.html')",
     ),
   );
-  is('explicit English fallback', await run("!!document.querySelector('[data-trip=xray] small')"));
+  const arabicXray = speaks('xray', 'ar');
+  const xray = () =>
+    run(`(() => {
+    const link = document.querySelector('[data-trip=xray]');
+    const label = link.querySelector('span');
+    return [link.href, label.lang, label.dir, !!label.querySelector('small')];
+  })()`);
+  const [href, lang, dir, fallback] = await xray();
+  is(
+    'X-Ray follows the chosen course when available',
+    href === site + (arabicXray ? 'ar/' : '') + 'xray/index.html' &&
+      lang === (arabicXray ? 'ar' : 'en') &&
+      dir === (arabicXray ? 'rtl' : 'ltr') &&
+      fallback === !arabicXray,
+  );
+  // Keep the unavailable case covered even after all editions have X-Ray.
+  await run(`(() => {
+    const stops = T.editions.ar.stops;
+    const original = stops.xray;
+    stops.xray = { ...T.editions.en.stops.xray, available: false };
+    draw(selected);
+    stops.xray = original;
+  })()`);
+  const [url, language, direction, marked] = await xray();
+  is(
+    'unavailable trip clearly marked in English',
+    marked && language === 'en' && direction === 'ltr' && url === site + 'xray/index.html',
+  );
+  await select('ar');
   await click('#chapters summary');
   for (const width of [320, 390, 420, 675, 781, 830, 942, 1240]) {
     await size(width, 890, width % 2 ? 'light' : 'dark');

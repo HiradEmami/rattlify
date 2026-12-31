@@ -31,7 +31,7 @@ function launch() {
 }
 const preference = shelf.prefix + 'language';
 function library() {
-  const available = local ? Object.keys(T.routes) : active?.languages || ['en'];
+  const available = local ? Object.keys(T.routes) : active?.languages || [T.edition];
   for (const o of where.options) o.disabled = o.hidden = !available.includes(o.value);
   $('#language').hidden = available.length < 2;
   const accept = (l) => available.includes(l) && Object.hasOwn(T.routes, l);
@@ -40,7 +40,12 @@ function library() {
   try {
     preferred = localStorage.getItem(preference);
   } catch {}
-  where.value = accept(preferred) ? preferred : available.length === 2 ? available[1] : browser || 'en';
+  // Follow the current page on a first visit. Keep an explicit shelf choice
+  // and never send a returning reader to a language missing from their kit.
+  const current = T.edition !== 'en' && accept(T.edition) ? T.edition : null;
+  where.value = accept(preferred)
+    ? preferred
+    : current || (available.length === 2 ? available[1] : browser || available[0]);
   launch();
 }
 where.onchange = () => {
@@ -57,7 +62,7 @@ function selection() {
   );
 }
 function pick() {
-  for (const o of options) o.checked = active?.languages.includes(o.value) || false;
+  for (const o of options) o.checked = active ? active.languages.includes(o.value) : o.value === T.edition;
   $('#prints').checked = active?.prints || false;
 }
 function showSizes() {

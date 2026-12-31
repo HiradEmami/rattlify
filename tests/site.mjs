@@ -302,8 +302,17 @@ const TRY = {
     !!document.querySelector('#certificate') &&
     document.querySelector('#pdf').disabled,
   world: () => !document.querySelector('#world').hidden && document.querySelectorAll('[data-island]').length === 5,
-  offline: () =>
-    !document.querySelector('#local').hidden && !!document.querySelector('#shelf a[href="../learn/index.html"]'),
+  offline: () => {
+    const language = document.querySelector('#where').value;
+    const lesson = document.querySelector('#shelf a[data-page="learn"]');
+    const root = document.documentElement.lang === 'en' ? '../' : '../../';
+    const folder = language === 'en' ? '' : language + '/';
+    return (
+      !document.querySelector('#local').hidden &&
+      !!language &&
+      lesson.href === new URL(root + folder + 'learn/index.html', location.href).href
+    );
+  },
   cinema: () => {
     document.querySelector('[data-film="bridge"]').click();
     document.querySelector('#next').click();
