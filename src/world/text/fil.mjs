@@ -1,0 +1,60 @@
+export default {
+  title: 'Mundo ng Pagkatuto sa Rattlify',
+  name: 'Mundo ng Pagkatuto',
+  headline: 'Limang isla. Isang munting kapitan. Piliin ang susunod mong aralin.',
+  open: 'Tuklasin ang mapa',
+  description: 'Maglayag sa limang isla, subaybayan ang mga aralin mo at dumaan sa ilang pasyalan.',
+  home: 'Bumalik sa Rattlify',
+  language: 'Wika ng mapa',
+  theme: 'Magpalit ng maliwanag at madilim na mode',
+  course: 'Wika ng mga aralin',
+  intro: 'Pumili ng isla para makita ang mga aralin at pasyalan dito.',
+  map: 'Pumili ng isla',
+  prev: 'Nakaraang isla',
+  next: 'Susunod na isla',
+  islands: {
+    camp: { name: 'Kampong Base', goal: 'Basahin ang una mong kontrata, i-set up ang Rattle at kilalanin ang Rust.' },
+    canyon: {
+      name: 'Bangin ng mga Kontrata',
+      goal: 'Magsulat ng pangako, linawin ang eksaktong kahulugan nito at patunayang natutupad ito.',
+    },
+    lagoon: {
+      name: 'Laguna ng mga Loop',
+      goal: 'Tuklasin ang overflow, panatilihin sa tamang takbo ang loop at alamin kung sino ang may-ari ng bawat halaga.',
+    },
+    ridge: {
+      name: 'Gulod ng Pag-debug',
+      goal: 'Isama ang mga pangako sa mga type at alamin kung bakit natigil ang pagpapatunay.',
+    },
+    keep: {
+      name: 'Kuta sa Tuktok',
+      goal: 'Suriin kung saan nakasalalay ang patunay, tapusin ang proyektong sift at sagutan ang huling pagsusulit.',
+    },
+  },
+  island: (i, n) => `Isla ${i} sa ${n}`,
+  progress: (done, total) => `${done} sa ${total} aralin`,
+  start: 'Magsimula rito',
+  resume: 'Magpatuloy',
+  review: 'Balikan',
+  back: 'Bumalik sa isla ko',
+  finished: 'Natapos mo ang limang isla!',
+  complete: 'Tapos na ang isla',
+  closed: 'Naisara na ang layunin',
+  time: (n) => `${n} min`,
+  side: 'Mga pasyalan',
+  progressHelp:
+    'Isara ang layunin sa dulo ng aralin para mamarkahan ito sa mapa. Tapusin ang isang isla para maitaas ang bandila nito. Bahala ka kung dadaan ka sa mga pasyalan.',
+  private: 'Sa browser na ito lang nakaimbak ang progreso mo.',
+  unavailable:
+    'Hindi ibinabahagi ng browser na ito sa mapa ang naka-save mong progreso. Mabubuksan mo pa rin ang bawat aralin.',
+  onDisk:
+    'Kapag nagbubukas ng mga lokal na file, maaaring magkahiwalay ang pag-save ng browser sa progreso mo sa bawat pahina.',
+  english: 'Ingles',
+  copy: 'Kopyahin ang link ng isla',
+  copied: 'Nakopya na ang link ng isla',
+  manual: 'Kopyahin ang link ng islang ito',
+  passport: 'Pasaporte',
+  offline: 'I-save offline',
+  noScript:
+    'Magbukas ng kahit anong aralin sa ibaba. I-on ang JavaScript para magamit ang interaktibong mapa at masubaybayan ang progreso mo.',
+};

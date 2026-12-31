@@ -1,0 +1,57 @@
+export default {
+  title: 'Le monde des leçons de Rattlify',
+  name: 'Monde des leçons',
+  headline: 'Cinq îles. Un tout petit capitaine. Choisis ta prochaine leçon.',
+  open: 'Explorer la carte',
+  description: 'Navigue entre cinq îles, suis ta progression et fais quelques excursions en chemin.',
+  home: 'Retour à Rattlify',
+  language: 'Langue de la carte',
+  theme: 'Basculer entre mode clair et sombre',
+  course: 'Langue des leçons',
+  intro: 'Choisis une île pour découvrir ses leçons et ses excursions.',
+  map: 'Choisis une île',
+  prev: 'Île précédente',
+  next: 'Île suivante',
+  islands: {
+    camp: { name: 'Camp de base', goal: 'Lis ton premier contrat, configure Rattle et découvre Rust.' },
+    canyon: { name: 'Canyon des contrats', goal: 'Écris une promesse, précise son sens et prouve qu’elle tient.' },
+    lagoon: {
+      name: 'Lagon des boucles',
+      goal: 'Repère les dépassements de capacité, garde ta boucle sur la bonne voie et suis qui possède quoi.',
+    },
+    ridge: {
+      name: 'Crête du débogage',
+      goal: 'Intègre des promesses aux types et découvre pourquoi une preuve bloque.',
+    },
+    keep: {
+      name: 'Donjon du sommet',
+      goal: 'Vérifie de quoi dépend une preuve, termine le projet sift et passe le quiz final.',
+    },
+  },
+  island: (i, n) => `Île ${i} sur ${n}`,
+  progress: (done, total) => `Leçons terminées — ${done} sur ${total}`,
+  start: 'Commencer ici',
+  resume: 'Continuer',
+  review: 'Réviser',
+  back: 'Retour à mon île',
+  finished: 'Tu as terminé les cinq îles !',
+  complete: 'Île terminée',
+  closed: 'Objectif fermé',
+  time: (n) => `${n} min`,
+  side: 'Excursions',
+  progressHelp:
+    'Ferme l’objectif en fin de leçon pour le marquer sur la carte. Termine une île pour hisser son drapeau. Les excursions sont facultatives.',
+  private: 'Ta progression reste dans ce navigateur.',
+  unavailable:
+    'Ce navigateur ne transmet pas ta progression enregistrée à la carte. Tu peux toujours ouvrir toutes les leçons.',
+  onDisk:
+    'Si tu ouvres des fichiers locaux, ton navigateur peut enregistrer ta progression séparément pour chaque page.',
+  english: 'Anglais',
+  copy: 'Copier le lien de l’île',
+  copied: 'Lien de l’île copié',
+  manual: 'Copie ce lien vers l’île',
+  passport: 'Passeport',
+  offline: 'Enregistrer hors ligne',
+  noScript:
+    'Ouvre une leçon ci-dessous. Active JavaScript pour profiter de la carte interactive et suivre ta progression.',
+};
