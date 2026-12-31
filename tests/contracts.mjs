@@ -2,7 +2,7 @@ import { test } from './lib/browser.mjs';
 import { ADDRESS, languages, words } from '../src/shared/site.mjs';
 import { pathToFileURL } from 'node:url';
 
-await test('contracts', async ({ is, go, size, click, tap, run, key, until, audit }) => {
+await test('contracts', async ({ is, go, size, click, tap, run, key, until, audit, layoutReady }) => {
   const result = () => run('document.body.dataset.result');
   const current = () => run("document.querySelector('[aria-current=step]').dataset.round");
   const shown = (sel) => run('document.querySelector(' + JSON.stringify(sel) + ').getBoundingClientRect().height>0');
@@ -93,8 +93,13 @@ await test('contracts', async ({ is, go, size, click, tap, run, key, until, audi
     await audit(lang + ' narrow language picker');
     await key('Escape');
     await solve(['a', '≥', 'b']);
+    // The result scrolls into view and animates. Measure and tap only once it has landed.
+    await until("document.querySelector('.result').getAnimations().length === 0");
+    await layoutReady();
     await audit(lang + ' narrow win');
     await tap('#share-win');
+    await until("document.querySelector('#url').closest('dialog').open");
+    is(lang + ' opens the share dialog on tap', await shown('#url'));
     is(
       lang + ' preserves language in shared link',
       (await run("document.querySelector('#url').value")) === ADDRESS + prefix + 'break/#lock',
