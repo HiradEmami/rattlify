@@ -1,0 +1,272 @@
+// The order of the three choices matters. The answer indices live in ../model.js.
+// The examples themselves stay in the language of the program.
+import { plural } from '../../shared/plural.mjs';
+
+export default {
+  title: 'Akademya ng Rattlify',
+  description:
+    'Bumuo ng listahan ng mga aralin, magbahagi ng takdang-aralin sa Rattle sa klase at mag-print ng mga pagsasanay o ulat ng pagtatapos.',
+  open: 'Magplano ng klase',
+  intro: 'Pumili ng listahan ng aralin, iangkop ito at magbigay ng isang link sa klase.',
+  studentIntro: 'Basahin ang bawat aralin at sagutan ang dalawang pagsasanay. Dalhin ang ulat mo sa klase.',
+  home: 'Bumalik sa Rattlify',
+  language: 'Wika',
+  theme: 'Magpalit ng maliwanag at madilim na mode',
+  help: 'Gabay sa klase',
+  close: 'Isara',
+  noScript:
+    'I-on ang JavaScript para gumawa ng takdang-aralin o magsuri ng sagot. Mababasa mo pa rin ang mga araling ito.',
+  badLink: 'Kulang o hindi wasto ang link ng takdang-aralin. Humingi ng bagong link. Narito ang listahang panimula.',
+  guide: [
+    [
+      'Para sa mga guro',
+      'Pumili ng listahan at magdagdag, mag-alis o maglipat ng mga aralin. I-bookmark ang pahina para mapanatili ang plano. Ibahagi ang link ng takdang-aralin sa klase o mag-print ng sagutang papel. May hiwalay na button para i-print ang susi sa pagwawasto.',
+    ],
+    [
+      'Para sa mga mag-aaral',
+      'Buksan ang link mo at basahin ang aralin ng kurso sa bagong tab. Sagutan ang mga pagsasanay sa kahit anong ayos. May pahiwatig pagkatapos ng bawat mali. Puwede kang umulit at balikan ang bawat paliwanag.',
+    ],
+    [
+      'Pagpasa ng gawain',
+      'Buksan ang ulat para i-print o i-save bilang text file. Ikaw mismo ang magbigay nito sa guro. Walang inbox o talaan ng klase sa Akademya. Nakikita ng lahat ang susi sa pagwawasto, kaya gamitin ang mga tanong para magsanay.',
+    ],
+    [
+      'Paggamit ng iisang computer',
+      'Kung puwedeng mag-imbak ng datos, ang parehong listahan sa parehong ayos ay magbubukas ng parehong progreso sa browser na ito. I-save ang ulat at i-reset ang takdang-aralin bago ipagamit ang computer sa iba.',
+    ],
+  ],
+  playlists: 'Mga listahan ng aralin',
+  topics: {
+    contracts: 'Mga unang kontrata',
+    arithmetic: 'Ligtas na aritmetika',
+    loops: 'Pangangatwiran sa mga loop',
+    data: 'Pagbabago ng datos',
+  },
+  custom: 'Sariling listahan',
+  assignment: 'Takdang-aralin mo',
+  summary: (lessons, minutes) =>
+    plural('fil', lessons, { one: `${lessons} aralin`, other: `${lessons} aralin` }) +
+    ' · ' +
+    `${2 * lessons} pagsasanay` +
+    ' · ' +
+    `mga ${minutes} min`,
+  minutes: (n) => `${n} min`,
+  planning: 'Kasama sa oras ang pagbabasa at mga apat na minuto sa bawat pares ng pagsasanay.',
+  add: 'Magdagdag ng aralin',
+  earlier: (name) => `Iusog nang mas maaga ang ${name}`,
+  later: (name) => `Iusog nang mas huli ang ${name}`,
+  remove: (name) => `Alisin ang ${name}`,
+  moved: (name, n) => `Aralin ${n} na ngayon ang ${name}.`,
+  removed: (name) => `Inalis ang ${name}.`,
+  added: (name) => `Idinagdag ang ${name}.`,
+  preview: 'Tanaw ng mag-aaral',
+  teacher: 'Tanaw ng guro',
+  share: 'Ibahagi ang takdang-aralin',
+  shareNote:
+    'Ipadala ang link sa klase. Nasa link ang mga aralin ayon sa pagkakasunod-sunod. Sa browser ng bawat mag-aaral nananatili ang progreso.',
+  offline:
+    'Bubukas ang link sa pampublikong site. Para magtrabaho offline, buksan ang Akademya mula sa lokal na kopya ng Rattlify at idugtong sa address nito ang bahaging nagsisimula sa #.',
+  copy: 'Kopyahin ang link',
+  copied: 'Nakopya ang link',
+  fallback: 'Piliin ang link at mano-manong kopyahin.',
+  worksheet: 'I-print ang sagutang papel',
+  sheetTitle: 'Papel ng pagsasanay',
+  key: 'Susi sa pagwawasto',
+  printKey: 'I-print ang susi sa pagwawasto',
+  who: 'Pangalan',
+  date: 'Petsa',
+  paperInstructions: 'Isulat ang numero, bilugan ang isang sagot at ipakita ang pangangatwiran mo.',
+  working: 'Pangangatwiran',
+  disclaimer:
+    'Itinutugma ng Akademya ang sagot sa nakatakdang susi. Manu-manong sundan ang mga halimbawa. Walang compiler na tumatakbo rito.',
+  read: 'Basahin ang aralin',
+  readNewTab: 'Basahin ang aralin sa bagong tab',
+  progress: (n, total) => `${n} sa ${total} pagsasanay ang nalutas`,
+  part: (n, total) => `Aralin ${n} sa ${total}`,
+  steps: ['1. Sundan', '2. Ipaliwanag'],
+  solved: 'Nalutas',
+  answer: 'Numero mo',
+  check: 'Suriin ang sagot',
+  invalid: 'Maglagay ng buong bilang na may 1 hanggang 8 digit.',
+  wrong: 'Subukan ulit.',
+  correct: 'Tama!',
+  next: 'Susunod na pagsasanay',
+  report: 'Ulat ng pagtatapos',
+  printReport: 'I-print ang ulat',
+  download: 'I-save bilang teksto',
+  complete: 'Tapos ang takdang-aralin',
+  underway: 'Ginagawa pa',
+  first: (n) => `${n} ang tama sa unang subok`,
+  tries: (n) => plural('fil', n, { one: `${n} pagsubok`, other: `${n} pagsubok` }),
+  reportNote:
+    'Itinatala ng ulat ang pagsasanay sa browser na ito. I-save o i-print ito para ibigay sa guro. Walang awtomatikong ipinapasa.',
+  reset: 'I-reset ang progreso',
+  confirm:
+    'Burahin ang lahat ng pagsubok sa takdang-araling ito sa browser na ito? I-save muna ang ulat mo. Hindi magbabago ang iba mong takdang-aralin.',
+  cancel: 'Panatilihin ang gawain ko',
+  storage: 'Hindi nai-save ng browser ang progreso. Panatilihing bukas ang tab at i-save ang ulat bago umalis.',
+  clearWarning:
+    'Na-reset ang tab na ito. Nakaharang ang pag-imbak ng datos sa browser kaya maaaring bumalik ang dating progreso.',
+  local:
+    'Dito lang sa browser ang progreso. Kung may iba pang gumagamit ng computer, i-reset pagkatapos i-save ang ulat.',
+  exercises: {
+    'first-contract': {
+      goal: 'Sundan ang isang sangay at basahin ang pangako nito.',
+      trace: 'Anong numero ang ibinabalik ng ekspresyong ito?',
+      hint: 'Mas maliit ba ang 14 sa 9? Sundan ang sangay para sa sagot na iyon.',
+      result: 'Mas malaki ang 14 sa 9 kaya ibinabalik ng sangay na else ang x, na 14.',
+      ask: 'Aling pangako ang naglalarawan sa resulta para sa bawat pares ng input?',
+      choices: [
+        'Laging x ang ibinabalik.',
+        'Ibinabalik ang mas malaking halaga, o ang pareho nilang halaga kung tabla.',
+        'Ibinabalik ang mas maliit na halaga.',
+      ],
+      clue: 'Pagpalitin ang input, saka subukan ang dalawang magkapantay na numero. Aling pangako ang pumapasa sa parehong pagsubok?',
+      why: 'Kapag mas maliit ang x, pinipili ng sangay ang y. Kung hindi, ang x ay kasinlaki o mas malaki sa y kaya laging pinakamalaki ang resulta.',
+    },
+    requires: {
+      goal: 'Hanapin ang huling ligtas na index.',
+      trace:
+        'Sa sero nagsisimula ang mga index. Ano ang pinakamalaking index na puwedeng ibigay rito ng napatunayang tumatawag?',
+      hint: 'Bilangin ang mga elemento at suriing mabuti ang mahigpit na di-pagkakapantay.',
+      result: 'Ang haba ay 4. Pinapayagan ang mga index na 0, 1, 2 at 3.',
+      ask: 'Sa gumagamit galing ang bagong index. Sino ang dapat magpatunay ng paunang kondisyon?',
+      choices: [
+        'Puwedeng maghintay ang function hanggang sa mabasa na ang elemento.',
+        'Susubukin ito ng kontrata habang tumatakbo.',
+        'Dapat patunayan ng tumatawag ang hangganan bago tumawag.',
+      ],
+      clue: 'Maaasahan ng function ang hangganan sa simula pa lang.',
+      why: 'Puwedeng ilagay ng napatunayang tumatawag ang tawag sa sangay na sumusuri sa index. Magbibigay ang kondisyon ng sangay ng kailangang katotohanan.',
+    },
+    'weak-contracts': {
+      goal: 'Hanapin ang kasong nalalampasan ng pangako.',
+      trace:
+        'Dapat tumanggap ang tindahan ng order na kapantay o mas mababa sa limitasyon. Ginawang “mas mababa” ng bug ang “kapantay o mas mababa”. Anong kabuuang halaga ang maglalantad nito?',
+      hint: 'Kung lampas, parehong tatanggi ang dalawang bersiyon. Kung mas mababa, parehong tatanggap.',
+      result:
+        'Sa pagkakapantay lang nagkakaiba ang dalawang tuntunin. Dapat tanggap ang order na 80 pero tinatanggihan ng bagong tuntunin.',
+      ask: 'Ang palaso ay nangangahulugang “kung gayon”. Aling dagdag na pangako ang mag-aalis sa posibilidad ng tindahang tumatanggi sa lahat ng order?',
+      choices: [
+        'Dapat tanggapin ang bawat order na pasok sa limitasyon.',
+        'Dapat pasok sa limitasyon ang bawat tinanggap na order.',
+        'Dapat tanggihan ang bawat order na lampas sa limitasyon.',
+      ],
+      clue: 'Isipin na laging false ang accepted. Aling pangungusap ang lalabagin ng tindahan?',
+      why: 'Mga tinanggap na order lang ang nililimitahan ng orihinal na tuntunin. Sa baligtad na implikasyon kailangan ding tanggapin ang order kapag pasok ang halaga.',
+    },
+    'every-plus': {
+      goal: 'Magkuwenta pabalik mula sa limitasyon ng type.',
+      trace: 'Ano ang pinakamalaking panimulang halaga ng points na may puwang pa para sa bonus sa u8?',
+      hint: 'Ibawas ang bonus sa pinakamalaking halagang kasya sa type.',
+      result: 'Eksaktong 255 ang 238 + 17. Isa pang puntos at magiging 256 ang resulta.',
+      ask: 'Aling kondisyon ang tumatanggap sa lahat ng ligtas na panimulang puntos at nagtataboy sa lahat ng delikado?',
+      choices: ['Mas mababa sa 238 ang points.', 'Hanggang 238 ang points.', 'Hanggang 255 ang points.'],
+      clue: 'Subukin ang tuntunin sa 238 at 239.',
+      why: 'Nawawala sa unang kondisyon ang ligtas na puntos sa hangganan. Pinapayagan ng huli ang puntos na aapaw.',
+    },
+    'three-answers': {
+      goal: 'Pumili ng paraan sa paghawak ng pag-apaw.',
+      trace: 'Kapag umiikot ang u8, balik sa 0 pagkatapos ng 255. Anong numero ang ibinabalik?',
+      hint: 'May 256 na posibleng halaga ang u8. Ibawas ang isang buong ikot sa suma.',
+      result: 'Ang 249 + 12 ay 261. Sa pag-ikot, ibinabawas ang 256 at natitira ang 5.',
+      ask: 'Gustong markahan ng guro ang puntos na hindi kasya. Aling paraan ang angkop?',
+      choices: [
+        'Gamitin ang checked_add at markahan ang None.',
+        'Gamitin ang wrapping_add at panatilihin ang resulta.',
+        'Palaging alisin ang bonus.',
+      ],
+      clue: 'Kailangang maiba ng guro ang pag-apaw sa maliit pero wastong puntos.',
+      why: 'Kapag kasya, nagbibigay ang checked_add ng Some na may suma. Hudyat ang None na kailangang kumilos ang guro.',
+    },
+    'average-practice': {
+      goal: 'Bawiin ang isang nawalang yunit sa average.',
+      trace: 'Pababa ang pag-round sa paghahati ng integer. Ano talaga ang ibinabalik ng ekspresyon?',
+      hint: 'I-round pababa ang bawat hatian bago magdagdag.',
+      result:
+        'Nagiging 4 at 6 ang mga kalahati kapag ni-round pababa. Ang suma ay 10, kulang ng isa sa tunay na average na 11.',
+      ask: 'Para sa mga integer na hindi negatibo, kailan kailangang magdagdag ng 1 sa ekspresyon para makuha ang average na ni-round pababa?',
+      choices: [
+        'Kapag pares ang alinmang input.',
+        'Kapag eksaktong isang input ang di-pares.',
+        'Kapag di-pares ang parehong input.',
+      ],
+      clue: 'Nawawala ang isang itinapong kalahati kapag ni-round pababa ang average. Paano kung dalawa?',
+      why: 'Nawawalan ng kalahating yunit ang bawat di-pares na input. Ang dalawang di-pares ay nawawalan ng buong yunit na dapat manatili sa ni-round na average.',
+    },
+    'why-invariants': {
+      goal: 'Tukuyin kung ano ang hindi nagbabago.',
+      trace:
+        'Sa bawat ikot, inililipat ng loop ang isang barya sa kahon mula sa bandeha. Ilan ang nasa bandeha pagkatapos ng limang ikot?',
+      hint: 'May 12 barya sa simula at nababawasan ng isa bawat ikot ang bandeha.',
+      result: 'May 12 − 5 = 7 barya sa bandeha at 5 sa kahon.',
+      ask: 'Alin ang totoo sa simula at pagkatapos ng bawat ikot?',
+      choices: [
+        'Walang laman ang bandeha.',
+        'Higit sa sero ang barya sa kahon.',
+        'May kabuuang 12 barya sa bandeha at kahon.',
+      ],
+      clue: 'Suriin muna ang simula. Pagkatapos ay tingnan ang sandali pagkaraang maglipat ng isang barya.',
+      why: 'Bumababa ng 1 ang isang bilang habang tumataas ng 1 ang isa. Nananatiling 12 ang kabuuan kahit sa simula at dulo.',
+    },
+    'count-loop': {
+      goal: 'Subaybayan ang bilang sa listahan.',
+      trace: 'Simulan ang count sa 0. Ano ang count pagkaraang maproseso ang unang tatlong sukat?',
+      hint: 'Eksakto sa limitasyon ang 10. Papasa ba iyon sa mahigpit na “mas malaki sa”?',
+      result: 'Sa 11, 10 at 4, ang 11 lang ang pumapasa. Ang bilang ay 1 at may dalawa pang papasa.',
+      ask: 'Ano ang maidaragdag sa kasalukuyang bilang para makuha ang huling bilang sa bawat hakbang?',
+      choices: [
+        'Bilang ng mga hindi pa nababasang halagang higit sa 10.',
+        'Bilang ng mga hindi pa nababasang halaga.',
+        'Bilang ng mga nabasa nang halaga.',
+      ],
+      clue: 'Subukan sa simula kung kailan kasama pa ang 10 at 4 sa hindi nababasa.',
+      why: 'Bawat tugmang halaga ay lumilipat nang isang beses mula sa di-pa-nababasang tugma papunta sa count. Walang bahaging nagbabago sa pagbasa ng mas maliit o kapantay na halaga.',
+    },
+    'while-measure': {
+      goal: 'Ipakita kung bakit humihinto ang loop.',
+      trace: 'Ilang ikot pa ang natitira pagkaraan ng ikaapat na pagdagdag?',
+      hint: 'Hihinto ang loop pagdating ng i sa 9. Hanapin ang layo mula sa kasalukuyang halaga.',
+      result: 'Pagkaraan ng apat na ikot, 4 ang i. Kailangan pa ng 9 − 4 = 5 ikot para umabot sa 9.',
+      ask: 'Aling likas na bilang ang bumababa bawat ikot?',
+      choices: ['i', 'n − i', 'n + i'],
+      clue: 'Panatilihin ang n at isipin na dinaragdagan ng isa ang i.',
+      why: 'Nagsisimula sa 9 ang natitirang layo at nababawasan ng 1 bawat ikot. Sa 0, mali na ang kondisyon ng loop.',
+    },
+    'old-new-now': {
+      goal: 'Tiyaking nananatili ang datos na hindi ginalaw.',
+      trace: 'Sa sero nagsisimula ang mga index. Pagkatapos ng isang pagsulat na ito, anong halaga ang nasa index 2?',
+      hint: 'Sa gitnang elemento nakatuon ang pagsulat. Tingnan ang huling elemento ng dating listahan.',
+      result: 'Nagiging [8, 4, 3] ang listahan. Nananatiling 3 ang halaga sa index 2.',
+      ask: 'Para sa input na ito, aling pangako ang pumipigil din sa pagpatong sa una at huling elemento?',
+      choices: [
+        'May habang 3 ang bagong listahan.',
+        'Ang bagong gitnang elemento ay 4.',
+        'Eksaktong [8, 4, 3] ang bagong listahan.',
+      ],
+      clue: 'Matutupad ba ng programang sumulat ng [0, 4, 0] ang pangako mo?',
+      why: 'Pinoprotektahan ng eksaktong paglalarawan ng bagong listahan ang dalawang posisyong hindi ginalaw pati ang binago.',
+    },
+    'mut-contracts': {
+      goal: 'Basahin nang paurong ang operasyon sa stack.',
+      trace: 'Pinagdurugtong ng operator na ++ ang dalawang listahan. Anong numero ang kailangang ibalik ng pop?',
+      hint: 'Aling elemento ang nasa pinakadulo ng dating listahan?',
+      result: 'Pupunan ng resulta ang huling puwesto sa dating listahan kaya dapat 6 ito.',
+      ask: 'Aling listahan ang dapat matira pagkatapos ng pop?',
+      choices: ['[8, 4]', '[4, 8]', '[4, 8, 6]'],
+      clue: 'Idagdag ang ibinalik na elemento sa dulo ng listahang pinili mo. Nakuha mo ba ang dating ayos at haba?',
+      why: 'Kapag pinagdugtong ang [4, 8] at [6], babalik ang eksaktong dating listahan. Itinatakda ng ekwasyon ang ayos ng mga natirang elemento.',
+    },
+    'invariants-models': {
+      goal: 'Gamitin ang tuntunin ng pagkakasunod-sunod ng type.',
+      trace: 'Ang lapad ng saklaw ay high bawasan ng low. Gaano kalapad ang saklaw na ito?',
+      hint: 'Sukatin ang layo ng mga dulo. Sero kung magkapantay ang mga ito.',
+      result:
+        'Ang 18 − 5 ay 13. Pinipigilan ng tuntunin ng pagkakasunod-sunod na bumaba sa sero ang resulta ng pagbabawas.',
+      ask: 'Pinananatili ng isang method ang low sa 5. Aling bagong halaga ng high ang lalabag sa tuntunin?',
+      choices: ['4', '5', '7'],
+      clue: 'Puwedeng magtagpo ang mga dulo. Ano ang mangyayari kung mas mababa ang high kaysa sa low?',
+      why: 'Kung 4 ang high, kailangang 5 ≤ 4. Dapat panatilihin ng code na lumilikha o nagbabago ng saklaw ang tuntunin ng pagkakasunod-sunod.',
+    },
+  },
+};
