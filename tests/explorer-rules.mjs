@@ -30,6 +30,7 @@ for (const [i, run] of cases.entries()) {
   const project = readCase(id);
   const text = searchText(run, en);
   is(id + ' has a title', en.names[id]?.length > 2);
+  is(id + ' has a summary matching the verification record', en.summaries[id] === record.about);
   is(id + ' keeps the case result', record.result === run.result && run.definition === record.definition);
   is(id + ' found by name', matches(run, text, id.toUpperCase(), run.tool, kind(run)));
   is(

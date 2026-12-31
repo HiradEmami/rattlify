@@ -113,7 +113,16 @@ function showSteps(run) {
 }
 
 function evidence(run) {
-  put('#about', run.about);
+  const about = $('#about');
+  const note = T.summaries?.[run.id];
+  about.textContent = note ?? run.about;
+  if (note) {
+    about.removeAttribute('lang');
+    about.removeAttribute('dir');
+  } else {
+    about.lang = 'en';
+    about.dir = 'ltr';
+  }
   const claims = $('#claims');
   claims.replaceChildren();
   if (run.claims.length) claims.append(element('h4', T.samples));

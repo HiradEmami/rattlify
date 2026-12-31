@@ -127,8 +127,8 @@ export async function catalog(lang) {
       'explorer',
       id,
       texts.explorer.names[id] ?? id,
-      about,
-      [id.replaceAll('-', ' '), tool, ...files.flatMap((f) => f.samples)].join(' '),
+      texts.explorer.summaries?.[id] ?? about,
+      [id.replaceAll('-', ' '), tool, english.explorer.names[id] ?? '', ...files.flatMap((f) => f.samples)].join(' '),
     );
     // The files are already plain source. Preserve comparisons, generics and operators.
     records.at(-1).body = files

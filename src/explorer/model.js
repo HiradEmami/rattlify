@@ -14,6 +14,7 @@ export function searchText(run, words) {
   return [
     run.id,
     words.names[run.id],
+    words.summaries?.[run.id],
     words.tools[run.tool],
     words.kinds[kind(run)],
     run.about,

@@ -115,7 +115,7 @@ ${archive.cases.map((run) => `<a href="#${run.id}" data-case="${run.id}" data-ki
 <details id="provenance">
 <summary>${icon('archive')}${t.provenance}${icon('down')}</summary>
 <h4>${t.notes}</h4>
-<p id="about" lang="en" dir="ltr"></p>
+<p id="about"></p>
 <div id="claims"></div>
 <div id="sources"></div>
 <dl id="hashes"></dl>

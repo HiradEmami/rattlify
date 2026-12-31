@@ -16,7 +16,7 @@ const pages = Object.keys(PAGES);
 const lessons = Object.values(SECTIONS).flatMap(Object.keys);
 // Remove a name when the translation batch lands. A new page or component must ship in every language.
 const backlog = new Set(
-  'xray playground mutations museum duels academy explorer compiler cinema offline world start/spotlight'.split(' '),
+  'xray playground mutations museum duels academy cinema offline world start/spotlight'.split(' '),
 );
 let errors = 0;
 const fail = (message) => {
