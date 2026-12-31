@@ -87,8 +87,8 @@ export default {
   excluded: 'Sharti la awali halijatimia, kwa hiyo kitendakazi hakiendeshwi kabisa.',
   kept: (n) => `Kitendakazi kinarudisha ${n} na ahadi inatimizwa.`,
   broken: (n) => `Kitendakazi kinarudisha ${n}. Thamani hiyo inavunja ahadi.`,
-  previous: 'Lililotangulia',
-  next: 'Linalofuata',
+  previous: 'Mwito uliotangulia',
+  next: 'Mwito unaofuata',
   lab: 'Fungua maabarani',
   draft: 'Mfano wa mashindano',
 };

@@ -79,8 +79,8 @@ export default {
   excluded: '前置条件不成立，所以函数根本不会运行。',
   kept: (n) => `函数返回 ${n}，承诺成立。`,
   broken: (n) => `函数返回 ${n}，该值违反了承诺。`,
-  previous: '上一节',
-  next: '下一节',
+  previous: '上一次调用',
+  next: '下一次调用',
   lab: '在实验室中打开',
   draft: '对决示例',
 };

@@ -88,8 +88,8 @@ export default {
   excluded: 'Warunek wstępny jest fałszywy, więc funkcja w ogóle się nie wykonuje.',
   kept: (n) => `Funkcja zwraca ${n} i dotrzymuje obietnicy.`,
   broken: (n) => `Funkcja zwraca ${n}. Ta wartość łamie obietnicę.`,
-  previous: 'Poprzednia',
-  next: 'Następna',
+  previous: 'Poprzednie wywołanie',
+  next: 'Następne wywołanie',
   lab: 'Otwórz w piaskownicy',
   draft: 'Przykład z pojedynku',
 };

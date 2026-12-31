@@ -87,8 +87,8 @@ export default {
   excluded: 'La précondition est fausse, donc la fonction ne s’exécute pas.',
   kept: (n) => `La fonction renvoie ${n} et la promesse est tenue.`,
   broken: (n) => `La fonction renvoie ${n}. Cette valeur rompt la promesse.`,
-  previous: 'Précédente',
-  next: 'Suivante',
+  previous: 'Appel précédent',
+  next: 'Appel suivant',
   lab: 'Ouvrir dans le labo',
   draft: 'Exemple de duel',
 };
