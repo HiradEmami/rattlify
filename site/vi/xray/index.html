@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-quang chứng minh</title>
+<meta name="description" content="Di chuyển đầu vào và theo dõi từng bước của một hàm Rattle.">
+<meta name="author" content="HiradEmami">
+<meta name="copyright" content="© 2026 HiradEmami · Rattlify text and illustrations · CC BY 4.0">
+<meta name="dcterms.source" content="https://hirademami.github.io/rattlify/vi/xray/">
+<link rel="license" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">
+<link rel="canonical" href="https://hirademami.github.io/rattlify/vi/xray/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rattlify">
+<meta property="og:title" content="X-quang chứng minh">
+<meta property="og:description" content="Di chuyển đầu vào và theo dõi từng bước của một hàm Rattle.">
+<meta property="og:url" content="https://hirademami.github.io/rattlify/vi/xray/">
+<meta property="og:image" content="https://hirademami.github.io/rattlify/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Rattlify in big letters, with five little figures on top of them. Below it says: Learn Rattle in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&family=Baloo+2:wght@800&family=Noto+Sans:wght@400;600;800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&family=Baloo+2:wght@800&family=Noto+Sans:wght@400;600;800&display=swap"></noscript>
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #fff7e9;
+  --panel: #fffdf6;
+  --surface: #fff1d9;
+  --ink: #30143e;
+  --soft: #664961;
+  --line: #ead9cc;
+  --plum: #32173e;
+  --accent: #ac1359;
+  --yellow: #ffcc43;
+  --code: "Fira Code", Consolas, monospace;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --head: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+  --sky: #ffe5b9;
+  --dusk: #ffce90;
+  --shade: #e8c298;
+  --frame: #36163e;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#fff7e9, #160d24);
+    --panel: light-dark(#fffdf6, #311d40);
+    --surface: light-dark(#fff1d9, #442750);
+    --ink: light-dark(#30143e, #fff4e5);
+    --soft: light-dark(#654761, #e3c9e6);
+    --line: light-dark(#ead9cc, #603d67);
+    --accent: light-dark(#ac1359, #ff99c5);
+    --sky: light-dark(#ffe5b9, #221732);
+    --dusk: light-dark(#ffce90, #633458);
+    --shade: light-dark(#e8c298, #090512);
+    --frame: light-dark(#36163e, #875780);
+  }
+}
+body {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 17px/1.38 var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select,
+input[type="range"] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+svg {
+  flex: none;
+}
+button,
+select,
+dialog {
+  border-radius: 14px;
+}
+button,
+.home {
+  transition: transform 0.15s;
+}
+button:not(:disabled):active {
+  transform: translateY(2px);
+}
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #3476dd;
+  outline-offset: 3px;
+}
+h1,
+h2,
+p,
+pre {
+  margin: 0;
+}
+.wrap {
+  width: min(1112px, 92%);
+  margin-inline: auto;
+}
+.sky {
+  background: linear-gradient(to bottom, var(--sky), var(--dusk));
+  position: relative;
+}
+.top,
+.tools,
+.bar,
+.file,
+.controls h2,
+.tabs,
+.calculation,
+.sequence,
+.actions,
+.footnote,
+.presets,
+.map-body,
+summary {
+  display: flex;
+  align-items: center;
+}
+.top,
+.bar,
+.file,
+.footnote {
+  justify-content: space-between;
+}
+.top {
+  min-height: 68px;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+.home {
+  flex: none;
+  font: 700 23px/1.2 var(--head);
+  font-synthesis: none;
+  letter-spacing: 0.015em;
+  text-decoration: none;
+}
+.home:hover {
+  color: var(--accent);
+}
+.tools {
+  gap: 12px;
+}
+#theme,
+#share,
+.picker summary {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#theme {
+  flex: none;
+  width: 44px;
+  border-radius: 50%;
+}
+#theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] #theme svg:first-child {
+  display: block;
+}
+[data-theme="dark"] #theme svg:last-child {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #theme svg:first-child {
+    display: block;
+  }
+  :root:not([data-theme]) #theme svg:last-child {
+    display: none;
+  }
+}
+#share {
+  padding: 0 16px;
+}
+#share:not(.copied) svg + svg,
+#share.copied svg:first-child {
+  display: none;
+}
+#theme:hover,
+#share:hover,
+.presets button:hover,
+.picker summary:hover,
+#back:not(:disabled):hover {
+  background: var(--yellow);
+  color: var(--plum);
+}
+.intro {
+  position: relative;
+  min-height: 180px;
+  padding: 12px 0 64px;
+  display: flex;
+  align-items: center;
+}
+.intro > div {
+  position: relative;
+  width: 61%;
+}
+h1 {
+  font: 800 clamp(48px, 5.6vw, 76px)/1.07 var(--head);
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+  word-spacing: 0.04em;
+  text-shadow: 0 4px var(--shade);
+  padding-bottom: 10px;
+}
+.intro p {
+  font-size: clamp(17px, 1.56vw, 21px);
+  line-height: 1.28;
+  font-weight: 600;
+}
+.scene {
+  position: absolute;
+  overflow: hidden;
+  width: 52%;
+  height: min(19vw, 192px);
+  inset-inline-end: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+[dir="rtl"] .scene,
+[dir="rtl"] :is(#back, #next, .home, #lesson) svg {
+  transform: scaleX(-1);
+}
+main {
+  flex: 1;
+  position: relative;
+  margin-top: -37px;
+  padding-bottom: 38px;
+}
+.desk,
+.atlas {
+  background: var(--panel);
+  border: 2px solid var(--frame);
+  border-radius: 26px;
+  box-shadow:
+    0 5px 0 var(--frame),
+    0 12px 0 var(--shade);
+}
+.desk {
+  overflow: hidden;
+}
+.tabs {
+  background: var(--surface);
+  gap: 8px;
+  padding: 11px 16px;
+  border-bottom: 2px solid var(--frame);
+}
+.tabs button {
+  font-size: 18px;
+  padding: 6px 21px;
+  min-height: 46px;
+  line-height: 1.1;
+  border-radius: 16px;
+}
+.tabs button:hover {
+  background: var(--line);
+}
+.tabs [aria-pressed="true"],
+.tabs [aria-pressed="true"]:hover {
+  background: var(--plum);
+  color: white;
+  box-shadow: 0 2px #150921;
+}
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 39%) minmax(0, 1fr);
+}
+.controls {
+  padding: 17px 30px 24px;
+  min-width: 0;
+}
+.controls h2 {
+  gap: 10px;
+  font-size: 23px;
+}
+.controls h2 svg {
+  color: var(--accent);
+}
+#reset {
+  color: var(--soft);
+  font-size: 16px;
+}
+#reset svg {
+  width: 18px;
+}
+#reset:hover {
+  color: var(--accent);
+}
+#prompt {
+  color: var(--soft);
+  margin: 2px 0 16px;
+  line-height: 1.28;
+  min-height: 2.56em;
+  max-width: 34ch;
+}
+.input-pair {
+  display: grid;
+  grid-template-columns: 5ch 1fr 64px;
+  align-items: center;
+  gap: 16px;
+  font: 600 16px var(--code);
+  --color: #d22970;
+}
+.input-pair + .input-pair {
+  margin-top: 11px;
+  --color: #098c81;
+}
+.input-pair code {
+  font: inherit;
+}
+input[type="range"] {
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  appearance: none;
+  background: transparent;
+  margin: 0;
+  --rail: linear-gradient(to right, var(--color) var(--percent), var(--line) var(--percent));
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 9px;
+  border-radius: 6px;
+  background: var(--rail);
+}
+input[type="range"]::-moz-range-track {
+  height: 9px;
+  border-radius: 6px;
+  background: var(--rail);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color);
+  border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--plum);
+  margin-top: -7px;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color);
+  border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--plum);
+}
+input[type="number"] {
+  background: var(--surface);
+  width: 100%;
+  height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 0 3px;
+  text-align: center;
+  appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.presets {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 15px 0 16px;
+}
+.presets button {
+  padding: 5px 14px;
+  min-height: 44px;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 16px;
+  border: 1.5px solid var(--line);
+}
+.select {
+  display: block;
+  position: relative;
+  border-top: 1.5px solid var(--line);
+  padding-top: 14px;
+}
+.select span {
+  display: block;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+select {
+  appearance: none;
+  background: var(--panel);
+  width: 100%;
+  padding: 8px 14px;
+  padding-inline-end: 39px;
+  border: 2px solid var(--ink);
+  min-height: 46px;
+  font-weight: 600;
+}
+.select svg {
+  position: absolute;
+  inset-inline-end: 13px;
+  bottom: 13px;
+  pointer-events: none;
+}
+.screen {
+  background: #21112e;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  --x: #ff88b5;
+  --y: #68efcf;
+}
+.file {
+  padding: 7px 25px;
+  min-height: 57px;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #4d365d;
+  background: #2c193d;
+}
+.file bdi {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #eddef8;
+  font: 600 15px var(--code);
+}
+.file bdi svg {
+  color: #f6bf55;
+}
+#proof {
+  border-radius: 20px;
+  min-height: 44px;
+  font-size: 15px;
+  color: #7bf5ce;
+  font-weight: 700;
+  background: #144139;
+  padding: 4px 12px;
+  gap: 6px;
+  text-decoration: none;
+}
+#proof::before {
+  content: "✓";
+  font-weight: 900;
+}
+#proof::after {
+  content: "↗";
+}
+#proof.refused {
+  color: #ffbdca;
+  background: #66223e;
+}
+#proof.refused::before {
+  content: "×";
+}
+#proof:hover {
+  text-decoration: underline;
+}
+pre {
+  padding: 18px 0;
+  flex: 1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+pre code {
+  font: 500 clamp(13px, 1.28vw, 16px)/1.9 var(--code);
+  font-variant-ligatures: none;
+}
+.line {
+  display: block;
+  padding: 0 14px 0 58px;
+  position: relative;
+  min-height: 1.9em;
+}
+.line::before {
+  content: attr(data-number);
+  position: absolute;
+  left: 8px;
+  width: 28px;
+  text-align: end;
+  color: #b29ac2;
+}
+.line.on {
+  background: #503551;
+  box-shadow: inset 4px 0 #ffce4d;
+}
+.line.on::before {
+  color: #ffda74;
+}
+.keyword {
+  color: var(--x);
+  font-weight: 600;
+}
+.type {
+  color: #ffcc73;
+  font-weight: 600;
+}
+.contract {
+  color: #88f5d6;
+}
+.contract .keyword {
+  color: #6df9c1;
+}
+.live {
+  margin: 0 24px 23px;
+  padding: 15px 20px 11px;
+  background: #352046;
+  border-radius: 16px;
+  border: 1px solid #563a6b;
+}
+.calculation {
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #eddef7;
+  font-weight: 700;
+}
+#answer {
+  font: 600 23px var(--code);
+  color: white;
+}
+#status {
+  margin-inline-start: auto;
+  font-size: 16px;
+  color: #81f0ce;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#status::before {
+  content: "";
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+}
+[data-kind="overflow"] #status,
+[data-kind="wrong"] #status {
+  color: #ff9ebe;
+}
+[data-kind="blocked"] #status {
+  color: #ffdc76;
+}
+[data-kind="handled"] #status {
+  color: #d8baff;
+}
+.meter {
+  position: relative;
+  margin-top: 12px;
+  font: 500 14px var(--code);
+}
+.rail {
+  display: flex;
+  height: 13px;
+  border-radius: 7px;
+  background: #5d456f;
+  overflow: hidden;
+}
+.rail span:first-child {
+  background: var(--x);
+}
+.rail span:nth-child(2) {
+  background: var(--y);
+}
+.meter i {
+  background: white;
+  border-radius: 2px;
+  width: 3px;
+  height: 23px;
+  position: absolute;
+  top: -5px;
+  left: var(--pos);
+  transform: translateX(-50%);
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  color: #d4bfde;
+  padding-top: 8px;
+}
+#mark {
+  white-space: nowrap;
+  position: absolute;
+  left: var(--pos);
+  transform: translateX(-50%);
+  color: white;
+  font-weight: 600;
+}
+.left #mark {
+  transform: none;
+}
+.right #mark {
+  transform: translateX(-100%);
+}
+.left .scale > span:first-child,
+.right #end {
+  visibility: hidden;
+}
+.steps {
+  padding: 21px 28px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 26px;
+  border-top: 2px solid var(--frame);
+  background: var(--panel);
+}
+.sequence,
+.actions {
+  gap: 12px;
+}
+#play,
+#back,
+#next,
+dialog button {
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px var(--ink);
+  min-height: 48px;
+}
+#play {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: white;
+  border-color: var(--plum);
+  box-shadow: 0 3px #14071e;
+}
+#play:hover {
+  background: #71326f;
+}
+#play svg + svg,
+#play.running svg:first-child {
+  display: none;
+}
+#play.running svg + svg {
+  display: block;
+}
+#count {
+  font-size: 15px;
+  font-weight: 800;
+  display: block;
+  margin: 7px 4px 0;
+}
+#dots {
+  display: flex;
+}
+#dots button {
+  width: 40px;
+  height: 44px;
+}
+#dots button::after {
+  content: "";
+  width: 18px;
+  height: 7px;
+  background: var(--line);
+  border-radius: 8px;
+}
+#dots .done::after {
+  background: var(--accent);
+}
+#dots [aria-current="step"]::after {
+  background: var(--yellow);
+  box-shadow: 0 0 0 2px var(--plum);
+}
+#dots button:hover::after {
+  background: var(--accent);
+}
+.story {
+  min-width: 0;
+  padding-inline-start: 24px;
+  border-inline-start: 2px solid var(--line);
+  min-height: 110px;
+}
+.story h2 {
+  font-size: 21px;
+  line-height: 1.15;
+}
+#detail {
+  color: var(--soft);
+  margin-top: 5px;
+  font-size: 17px;
+  line-height: 1.25;
+}
+#math {
+  display: inline-block;
+  font: 600 16px/1.35 var(--code);
+  color: var(--accent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  margin-top: 8px;
+}
+#back {
+  width: 48px;
+}
+#next,
+dialog button {
+  background: var(--yellow);
+  color: var(--plum);
+  padding: 8px 19px;
+  font-size: 18px;
+}
+#next:hover,
+dialog button:hover {
+  background: #ffdf80;
+}
+.footnote {
+  gap: 18px;
+  color: var(--soft);
+  margin: 24px 6px 18px;
+  font-size: 16px;
+}
+#edit,
+#lesson {
+  flex: none;
+  color: var(--accent);
+  text-decoration: none;
+}
+#edit:hover,
+#lesson:hover {
+  text-decoration: underline;
+}
+#lesson svg:last-child {
+  width: 17px;
+}
+.atlas {
+  border-radius: 19px;
+  box-shadow: 0 3px var(--frame);
+  background: var(--surface);
+}
+summary {
+  gap: 11px;
+  font-weight: 800;
+  font-size: 19px;
+  padding: 17px 24px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 18px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary svg:last-child {
+  margin-inline-start: auto;
+}
+details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.map-body {
+  gap: clamp(24px, 6vw, 65px);
+  padding: 15px clamp(22px, 6vw, 75px) 36px;
+}
+.plot {
+  flex-shrink: 0;
+  position: relative;
+  width: min(256px, 100%);
+  box-shadow: 0 0 0 3px var(--ink);
+  background: var(--panel);
+}
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+.plot i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 3px solid white;
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 0 0 3px var(--plum);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.key h2 {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.key p {
+  margin-block: 8px;
+  color: var(--soft);
+}
+#legend {
+  margin-block: 16px;
+}
+#legend div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#legend b {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+#legend i {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+#bad {
+  padding: 10px 20px;
+  background: var(--panel);
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  max-width: min(90%, 32rem);
+}
+dialog::backdrop {
+  background: #190625aa;
+}
+dialog input {
+  width: 100%;
+  padding: 10px;
+  margin-block: 12px;
+  background: var(--surface);
+  border: 1px solid var(--soft);
+  border-radius: 8px;
+}
+.picker summary {
+  padding: 0 14px;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+.picker .languages {
+  position: absolute;
+  margin-top: 8px;
+  padding: 8px;
+  inset-inline-end: 0;
+  width: min(320px, 100%);
+  z-index: 5;
+  max-height: 70vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 4px var(--ink);
+}
+.picker:not([open]) .languages {
+  display: none;
+}
+.picker[open] .languages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.picker .languages > * {
+  padding: 7px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px;
+}
+.picker .languages span,
+.picker .languages a:hover {
+  background: var(--yellow);
+  color: var(--plum);
+}
+@media (max-width: 980px) {
+  .controls {
+    padding-inline: 19px;
+  }
+  .bench {
+    grid-template-columns: minmax(0, 41%) minmax(0, 1fr);
+  }
+  .steps {
+    gap: 16px;
+    padding: 20px;
+  }
+  .story {
+    padding-inline-start: 16px;
+  }
+  .input-pair {
+    gap: 12px;
+    grid-template-columns: 5ch 1fr 54px;
+  }
+  .presets button {
+    padding-inline: 10px;
+  }
+  .live {
+    margin-inline: 14px;
+  }
+  .line {
+    padding-left: 42px;
+  }
+  .line::before {
+    left: 0;
+  }
+  .intro {
+    min-height: 142px;
+  }
+  .intro > div {
+    width: 56%;
+  }
+  .scene {
+    height: 18vw;
+  }
+}
+@media (min-width: 781px) and (max-height: 850px) {
+  .intro {
+    padding-block: 4px 46px;
+    min-height: 144px;
+  }
+  .top {
+    min-height: 57px;
+  }
+  h1 {
+    font-size: clamp(44px, 5vw, 62px);
+    padding-bottom: 5px;
+  }
+  .scene {
+    height: min(18vw, 156px);
+  }
+  .controls {
+    padding-block: 8px 14px;
+  }
+  #prompt {
+    min-height: 0;
+    margin-bottom: 8px;
+  }
+  .tabs {
+    padding-block: 7px;
+  }
+  .input-pair + .input-pair {
+    margin-top: 5px;
+  }
+  .presets {
+    margin-block: 9px;
+  }
+  .select {
+    padding-top: 8px;
+  }
+  .file {
+    padding-block: 4px;
+    min-height: 48px;
+  }
+  pre {
+    padding-block: 10px;
+  }
+  pre code {
+    line-height: 1.75;
+  }
+  .line {
+    min-height: 1.75em;
+  }
+  .live {
+    margin-bottom: 16px;
+    padding-block: 10px;
+  }
+  .steps {
+    padding-block: 14px;
+  }
+  .story {
+    min-height: 101px;
+  }
+}
+@media (max-width: 780px) {
+  .picker summary {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .picker summary span {
+    display: none;
+  }
+  .bench {
+    display: block;
+  }
+  .steps {
+    grid-template-columns: 1fr auto;
+    row-gap: 14px;
+  }
+  .story {
+    grid-area: 1/1/2/-1;
+    min-height: auto;
+    padding: 0;
+    border: none;
+  }
+  .controls {
+    padding: 12px 22px 18px;
+  }
+  #prompt {
+    min-height: auto;
+    max-width: none;
+    margin-bottom: 8px;
+  }
+  .select {
+    padding-top: 10px;
+  }
+  .presets {
+    margin: 8px 0 12px;
+  }
+  .tabs {
+    gap: 4px;
+    padding: 9px;
+  }
+  .tabs button {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 16px;
+  }
+  .intro {
+    padding-top: 4px;
+  }
+  .intro > div {
+    width: 58%;
+  }
+  .scene {
+    height: min(23vw, 166px);
+    width: 60%;
+  }
+  .footnote {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .footnote p {
+    max-width: 64ch;
+  }
+  .map-body {
+    flex-direction: column;
+  }
+  pre code {
+    font-size: clamp(12px, 2.6vw, 15px);
+  }
+}
+@media (max-width: 540px) {
+  .top {
+    min-height: 64px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  #share {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  .picker ~ #share {
+    width: 44px;
+    padding: 0;
+  }
+  .picker ~ #share span {
+    position: absolute;
+    width: 44px;
+    pointer-events: none;
+    clip-path: inset(50%);
+  }
+  .home {
+    font-size: 20px;
+  }
+  .intro {
+    padding: 10px 0 52px;
+  }
+  .intro > div {
+    width: 63%;
+  }
+  h1 {
+    font-size: clamp(28px, 8.5vw, 46px);
+    padding-bottom: 8px;
+  }
+  .intro p {
+    font-size: 16px;
+  }
+  .scene {
+    width: 75%;
+    height: 31vw;
+  }
+  main {
+    margin-top: -28px;
+  }
+  .desk {
+    border-radius: 21px;
+  }
+  .tabs button {
+    flex-direction: column;
+    gap: 4px;
+    align-self: stretch;
+    font-size: 15px;
+    padding: 6px 2px;
+    min-height: 66px;
+  }
+  .tabs button svg {
+    width: 23px;
+    height: 23px;
+  }
+  .controls {
+    padding-inline: 16px;
+  }
+  .controls h2 {
+    font-size: 20px;
+  }
+  .input-pair {
+    font-size: 15px;
+  }
+  .input-pair + .input-pair {
+    margin-top: 3px;
+  }
+  .presets button {
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .file {
+    padding: 10px 13px;
+  }
+  pre {
+    padding: 12px 0;
+  }
+  pre code {
+    font-size: clamp(12px, 3.2vw, 14px);
+  }
+  .line {
+    padding-left: 32px;
+    padding-right: 6px;
+  }
+  .line::before {
+    width: 21px;
+  }
+  .live {
+    padding: 10px 12px 8px;
+    margin: 0 10px 13px;
+  }
+  .calculation {
+    font-size: 15px;
+    gap: 6px;
+  }
+  #status {
+    font-size: 14px;
+  }
+  #answer {
+    font-size: 18px;
+  }
+  .steps {
+    padding: 16px 14px;
+    gap: 12px 4px;
+  }
+  .actions,
+  .sequence {
+    gap: 8px;
+  }
+  #back,
+  #play {
+    width: 42px;
+    min-height: 44px;
+    height: 44px;
+  }
+  #next {
+    padding: 6px 11px;
+    font-size: 16px;
+    min-height: 44px;
+  }
+  #count {
+    font-size: 14px;
+  }
+  #math {
+    font-size: 14px;
+  }
+  summary {
+    padding: 16px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 490px) {
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .story {
+    flex-basis: 100%;
+    order: -1;
+  }
+  #dots {
+    display: none;
+  }
+  #count {
+    margin: 0;
+  }
+}
+@media (max-width: 380px) {
+  #next svg {
+    display: none;
+  }
+  #back,
+  #play {
+    width: 42px;
+  }
+  #next {
+    padding-inline: 8px;
+  }
+  .actions,
+  .sequence {
+    gap: 5px;
+  }
+  .presets {
+    gap: 5px;
+  }
+  .presets button {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  #theme {
+    width: 40px;
+  }
+  #share {
+    padding: 0 7px;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--paper:#160d24;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--line:#603d67;--accent:#ff99c5;--sky:#221732;--dusk:#633458;--shade:#090512;--frame:#875780}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#160d24;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--line:#603d67;--accent:#ff99c5;--sky:#221732;--dusk:#633458;--shade:#090512;--frame:#875780}}}</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+/* Keep the original and the terms visible on mirrors, offline copies and paper. */
+.byline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 10px 12px;
+  color: #eadeef;
+  background: #291437;
+  font:
+    600 15px/1.35 var(--text, system-ui),
+    sans-serif;
+}
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.byline .original {
+  color: #ffda69;
+  font-weight: 800;
+}
+.byline a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .byline {
+    font-size: 14px;
+    column-gap: 8px;
+    padding-inline: 5px;
+  }
+}
+@media print {
+  .byline {
+    flex-wrap: wrap;
+    background: white;
+    color: black;
+    font: 10pt/1.3 sans-serif;
+    break-inside: avoid;
+  }
+  .byline .original {
+    color: black;
+  }
+  .byline a {
+    min-height: auto;
+  }
+  .byline::after {
+    content: "hirademami.github.io/rattlify/ · creativecommons.org/licenses/by/4.0/";
+    flex-basis: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+:root{--head:"Bagel Fat One","Baloo 2",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Noto Sans",system-ui,sans-serif}</style>
+<script>
+try {const mode = JSON.parse(localStorage.getItem('learn-rattle.theme')); if (mode === 'dark'||mode==='light') document.documentElement.dataset.theme=mode;}catch{}
+</script>
+<style>a.find-site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 7px;
+  box-sizing: border-box;
+  font: 700 16px/1.25 var(--text, system-ui);
+  text-decoration: none;
+}
+a.find-site svg {
+  display: block;
+  flex: none;
+}
+a.find-site kbd {
+  font: bold 12px/1.35 system-ui;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+.byline a.find-site {
+  color: #ffdc76;
+  text-decoration: none;
+}
+.byline a.find-site:hover {
+  text-decoration: underline;
+}
+#lessons a.find-site {
+  margin: 4px 0 12px;
+  padding: 9px 10px;
+  width: 100%;
+  border-radius: 14px;
+  background: #ffdd78;
+  color: #31143f;
+  border: 2px solid #31143f;
+}
+#lessons a.find-site kbd,
+.shortcuts a.find-site span {
+  display: none;
+}
+.shortcuts a.find-site {
+  background: #ffda5c;
+  color: #301539;
+  padding-inline: 10px;
+}
+.shortcuts a.find-site svg:first-child {
+  display: block;
+}
+.shortcuts a.find-site:hover,
+#lessons a.find-site:hover {
+  background: #ffefb5;
+  color: #301539;
+}
+@media (max-width: 980px), (max-height: 640px) {
+  .shortcuts a.find-site kbd {
+    display: none;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts .repository svg {
+    display: none;
+  }
+  .shortcuts .repository {
+    padding-inline: 7px;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .shortcuts {
+    gap: 4px;
+    inset-inline-start: 8px;
+  }
+  .shortcuts .picker summary {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .shortcuts .picker summary svg {
+    display: none;
+  }
+}
+#rattlify-finder {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  border: 3px solid #301539;
+  border-radius: 24px;
+  width: min(940px, 94vw);
+  max-width: 100%;
+  height: min(820px, 90vh);
+  height: min(820px, 90dvh);
+  max-height: 100%;
+  box-sizing: border-box;
+  background: #fff3d9;
+  overflow: hidden;
+  box-shadow: 0 12px 55px #160a25aa;
+}
+#rattlify-finder iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#rattlify-finder::backdrop {
+  background: #21112cc7;
+}
+html:has(#rattlify-finder[open]) {
+  overflow: hidden;
+}
+@media (max-width: 620px) {
+  #rattlify-finder {
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    border: none;
+    border-radius: 0;
+  }
+}
+@media print {
+  a.find-site,
+  #rattlify-finder {
+    display: none !important;
+  }
+}
+</style></head>
+<body>
+<header>
+<div class="sky">
+<svg class="scene" viewBox="0 0 200 200" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+<circle cx="364" cy="111" r="95" fill="#ffbc46" opacity=".28"/><circle cx="364" cy="111" r="78" fill="#ffbe30"/>
+<g opacity=".82"><path transform="translate(177 70) scale(0.85)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(465 42) scale(0.61)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(403 94) scale(0.85)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/></g>
+<path d="M92 169C106.6 150.7 121.2 143.38 125.58 137.28L129.96 108Q165 104 200.04 108L204.42000000000002 137.28C208.8 143.38 223.4 150.7 238 169z" fill="#ffb07a"/><path d="M173.76 106Q186.9 106.5 200.04 108L204.42000000000002 137.28C208.8 143.38 223.4 150.7 238 169H165C182.51999999999998 144.6 167.92000000000002 132.4 173.76 106z" fill="#f48768" opacity=".45"/><path d="M186 169C192.5 156.7 199 151.78 200.95 147.68L202.9 128Q218.5 124 234.1 128L236.05 147.68C238 151.78 244.5 156.7 251 169z" fill="#ffab79"/><path d="M222.4 126Q228.25 126.5 234.1 128L236.05 147.68C238 151.78 244.5 156.7 251 169H218.5C226.3 152.6 219.8 144.4 222.4 126z" fill="#ed7c69" opacity=".45"/>
+<path d="M474 174C488.7 147 503.4 136.2 507.81 127.19999999999999L512.22 84Q547.5 80 582.78 84L587.19 127.19999999999999C591.6 136.2 606.3 147 621 174z" fill="#ed9065"/><path d="M556.32 82Q569.55 82.5 582.78 84L587.19 127.19999999999999C591.6 136.2 606.3 147 621 174H547.5C565.14 138 550.44 120 556.32 82z" fill="#cc6173" opacity=".45"/><path d="M427 177C435.5 159.9 444 153.06 446.55 147.36L449.1 120Q469.5 116 489.9 120L492.45 147.36C495 153.06 503.5 159.9 512 177z" fill="#ef9465"/><path d="M474.6 118Q482.25 118.5 489.9 120L492.45 147.36C495 153.06 503.5 159.9 512 177H469.5C479.7 154.2 471.2 142.8 474.6 118z" fill="#cc6173" opacity=".45"/>
+<path d="M0 200Q60 139 163 156T402 150T640 131V200Z" fill="#ef855b"/>
+<g transform="translate(137 181) scale(0.74)" fill="none" stroke="#b84c60" stroke-linecap="round"><path stroke-width="10" d="M0 0v-52"/><path stroke-width="7" d="M0-17q-16 0-16-11v-7M1-30q14 0 14-10v-6"/></g><g transform="translate(486 158) scale(0.68)" fill="none" stroke="#b84c60" stroke-linecap="round"><path stroke-width="10" d="M0 0v-52"/><path stroke-width="7" d="M0-17q-16 0-16-11v-7M1-30q14 0 14-10v-6"/></g>
+<path d="M45 200Q170 153 261 153T460 164T640 124V200Z" fill="#bd4964"/>
+<path d="M91 200Q227 139 408 163T640 138 Q700 112 800 144 T1200 168 L4900 170 V200Z" fill="#81395b"/>
+<g transform="translate(555 179) scale(1.3)" fill="none" stroke="#81395b" stroke-linecap="round"><path stroke-width="10" d="M0 0v-52"/><path stroke-width="7" d="M0-17q-16 0-16-11v-7M1-30q14 0 14-10v-6"/></g>
+<path d="M193 200Q214 177 233 177L259 150H413L449 185 523 200" fill="#582248"/>
+<path d="M233 182L259 150H413L394 164H305L287 174H270L264 182Z" fill="#ffac59"/>
+<path d="M322 178h44m-27 9h52M229 193h34" stroke="#9f465c" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="343" cy="151" rx="52" ry="5" fill="#8a3c4b"/>
+<g transform="translate(345 150) scale(2.27)"><g transform="translate(0 0) scale(-1 1)" stroke-linecap="round">
+<path d="M-12-15 Q-26-13-25-31" fill="none" stroke="#98124c" stroke-width="7"/>
+<g fill="#ffd576" stroke="#99541e" stroke-width="1.25" transform="rotate(-13 -25 -30)">
+<rect x="-29" y="-44" width="7" height="8" rx="4"/><rect x="-30" y="-38" width="9" height="8" rx="4"/><rect x="-31" y="-32" width="11" height="8" rx="4"/></g>
+<path d="M-7-13v10h3M7-13v10h3" stroke="#9e104c" stroke-width="6" fill="none"/>
+<path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="#d81965"/><path d="M-13-29q0-5 5-9" stroke="#ff78a2" stroke-width="3" fill="none"/>
+<circle cx="3" cy="-31" r="6" fill="white"/><circle cx="14" cy="-31" r="5" fill="white"/>
+<circle cx="5" cy="-31" r="2.7" fill="#281132"/><circle cx="15" cy="-31" r="2.5" fill="#281132"/>
+<path d="M4-21q4 5 8 0" fill="none" stroke="#330831" stroke-width="2.5"/>
+<path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.500h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/>
+<path d="M11-9 24-23" stroke="#301039" stroke-width="8"/><path d="M11-9 24-23" stroke="#ffa436" stroke-width="4"/>
+<circle cx="30" cy="-32" r="14" fill="#713854" stroke="#32113b" stroke-width="2.5"/>
+<circle cx="30" cy="-32" r="11" fill="#94efed" stroke="#ffe0a2" stroke-width="1.5"/>
+<path d="M24-34q2-6 8-5m1 12 3-3" stroke="white" fill="none" stroke-width="2.5"/>
+<path d="M-5-20q7 8 17 5" fill="none" stroke="#fb5891" stroke-width="6"/>
+</g></g>
+<path d="m229 68-14-6m12 23-19 2m25 14-10 10" stroke="#8e304e" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="m427 50 4 11 11 4-11 4-4 11-4-11-11-4 11-4zM199 111l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff3bc"/>
+</svg>
+<div class="wrap">
+<div class="top">
+<a class="home" href="../index.html" aria-label="Về Rattlify"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Rattlify</a>
+<div class="tools">
+<details class="picker"><summary aria-label="Ngôn ngữ · Tiếng Việt" title="Ngôn ngữ"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2"/></svg><span>Tiếng Việt</span></summary><nav class="languages" aria-label="Ngôn ngữ"><a lang="en" hreflang="en" dir="ltr" href="../../xray/index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../../nl/xray/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/xray/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/xray/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/xray/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../../ru/xray/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../../ar/xray/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../../fa/xray/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/xray/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/xray/index.html">日本語</a> <a lang="de" hreflang="de" dir="ltr" href="../../de/xray/index.html">Deutsch</a> <a lang="it" hreflang="it" dir="ltr" href="../../it/xray/index.html">Italiano</a> <a lang="id" hreflang="id" dir="ltr" href="../../id/xray/index.html">Bahasa Indonesia</a> <a lang="tr" hreflang="tr" dir="ltr" href="../../tr/xray/index.html">Türkçe</a> <a lang="pl" hreflang="pl" dir="ltr" href="../../pl/xray/index.html">Polski</a> <span lang="vi" dir="ltr" aria-current="true">Tiếng Việt</span> <a lang="ur" hreflang="ur" dir="rtl" href="../../ur/xray/index.html">اردو</a> <a lang="hi" hreflang="hi" dir="ltr" href="../../hi/xray/index.html">हिन्दी</a> <a lang="bn" hreflang="bn" dir="ltr" href="../../bn/xray/index.html">বাংলা</a> <a lang="th" hreflang="th" dir="ltr" href="../../th/xray/index.html">ไทย</a> <a lang="uk" hreflang="uk" dir="ltr" href="../../uk/xray/index.html">Українська</a> <a lang="el" hreflang="el" dir="ltr" href="../../el/xray/index.html">Ελληνικά</a> <a lang="he" hreflang="he" dir="rtl" href="../../he/xray/index.html">עברית</a> <a lang="ms" hreflang="ms" dir="ltr" href="../../ms/xray/index.html">Bahasa Melayu</a> <a lang="fil" hreflang="fil" dir="ltr" href="../../fil/xray/index.html">Filipino</a> <a lang="sw" hreflang="sw" dir="ltr" href="../../sw/xray/index.html">Kiswahili</a> <a lang="mr" hreflang="mr" dir="ltr" href="../../mr/xray/index.html">मराठी</a> <a lang="ta" hreflang="ta" dir="ltr" href="../../ta/xray/index.html">தமிழ்</a> <a lang="te" hreflang="te" dir="ltr" href="../../te/xray/index.html">తెలుగు</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/xray/index.html">简体中文</a></nav></details>
+<button id="theme" aria-label="Chuyển chế độ sáng và tối" title="Chuyển chế độ sáng và tối"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg></button>
+<button id="share" title="Sao chép liên kết"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span aria-live="polite">Sao chép liên kết</span></button>
+</div>
+</div>
+<div class="intro"><div><h1>X-quang chứng minh</h1><p>Đổi hai số. Xem chính xác mã hứa điều gì.</p></div></div>
+</div></div>
+</header>
+<noscript><p class="wrap">Bật JavaScript để di chuyển đầu vào và theo dõi từng bước của mã. <a href="../learn/index.html#three-answers">Đọc bài học</a></p></noscript>
+<main class="wrap" hidden>
+<p id="bad" role="status" hidden>Liên kết ví dụ không hợp lệ. Đây là ví dụ đầu tiên.</p>
+<div class="desk">
+<div class="tabs" role="group" aria-label="Chọn ví dụ"><button data-example="bonus" aria-pressed="false"><svg viewBox="0 0 30 30" width="28" height="28" stroke="#33183e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffb02e"/><circle cx="15" cy="15" r="9" stroke="#fff1ab" fill="#ffd74c"/><path d="M10 15h10m-5-5v10" stroke-width="3"/></svg><span>Điểm thưởng</span></button><button data-example="order" aria-pressed="false"><svg viewBox="0 0 30 30" width="28" height="28" stroke="#33183e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h22v24l-5-3-6 3-6-3-5 3z" fill="#fff5c7"/><path d="M9 10h12M9 15h6m2 5 3 2 6-7" fill="none"/></svg><span>Hạn mức đơn hàng</span></button><button data-example="average" aria-pressed="false"><svg viewBox="0 0 30 30" width="28" height="28" stroke="#33183e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#7ee5d5"/><path d="M15 3a12 12 0 0 1 12 12H15Z" fill="#ff8daf"/><path d="M15 15v12"/></svg><span>Trung bình</span></button></div>
+<div class="bench">
+<section class="controls">
+<div class="bar"><h2><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h10m5 0h3M3 17h3m5 0h10M13 3v6h5V3zM6 14v6h5v-6z"/></svg>Đầu vào</h2><button id="reset"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M5 10a8 8 0 1 1 1 7"/></svg>Đặt lại</button></div>
+<p id="prompt"></p>
+<div class="input-pair">
+  <label for="a"><code dir="ltr"></code></label>
+  <input type="range" min="0" max="255" id="a" dir="ltr">
+  <input type="number" min="0" max="255" inputmode="numeric" id="a-value" dir="ltr">
+ </div><div class="input-pair">
+  <label for="b"><code dir="ltr"></code></label>
+  <input type="range" min="0" max="255" id="b" dir="ltr">
+  <input type="number" min="0" max="255" inputmode="numeric" id="b-value" dir="ltr">
+ </div>
+<div class="presets"><button id="edge"></button><button id="witness"></button></div>
+<label class="select"><span>Cách cài đặt</span><select id="mode"></select><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+</section>
+<section class="screen" aria-label="src/lib.rt">
+<div class="file"><bdi dir="ltr"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg>src/lib.rt</bdi><a id="proof" target="_blank" rel="noopener" title="Mở bản ghi trình biên dịch"></a></div>
+<pre dir="ltr"><code id="source"></code></pre>
+<div class="live">
+<div class="calculation" aria-live="polite" aria-atomic="true"><span id="metric"></span><strong dir="ltr" id="answer"></strong><span id="status"></span></div>
+<div class="meter" dir="ltr" aria-hidden="true"><div class="rail"><span></span><span></span></div><i></i>
+<div class="scale"><span>0</span><span id="mark"></span><span id="end"></span></div></div>
+</div>
+</section>
+</div>
+<section class="steps">
+<div class="sequence"><button id="play" aria-label="Phát các bước"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l13-8z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M17 4v16"/></svg></button><div><span id="count"></span><div id="dots"></div></div></div>
+<div class="story" aria-live="polite" aria-atomic="true"><h2 id="story-title"></h2><p id="detail"></p><code dir="ltr" id="math"></code></div>
+<div class="actions"><button id="back" title="Bước trước" aria-label="Bước trước"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button id="next"><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+</section>
+</div>
+<div class="footnote"><p>Đây là mô phỏng. Mở huy hiệu trình biên dịch để xem chứng minh hoặc kết quả từ chối đã ghi lại.</p><a id="edit" href="../playground/index.html"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg>Sửa trong phòng thử nghiệm</a><a id="lesson"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Đọc bài học<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+<details class="atlas">
+<summary><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Khám phá cả 65.536 cặp<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div class="map-body">
+<div class="plot" dir="ltr"><canvas width="256" height="256" aria-hidden="true"></canvas><i></i></div>
+<div class="key"><h2 id="scope"></h2><div id="legend"></div>
+<p>Chọn một điểm để xem. Mỗi trục chạy từ 0 đến 255. Dùng thanh trượt để điều khiển bằng bàn phím. <span id="axes"></span></p><p id="sample">Cửa hàng còn nhận số lớn hơn. Bản đồ này chỉ gồm tổng tiền và hạn mức từ 0 đến 255.</p></div>
+</div>
+</details>
+</main>
+<dialog id="manual"><form method="dialog"><label>Sao chép liên kết này<input readonly dir="ltr"></label><button>Đóng</button></form></dialog>
+<div class="byline" dir="ltr"><a class="find-site" aria-label="Tìm kiếm toàn trang" title="Tìm kiếm toàn trang (Ctrl / ⌘ K)" aria-keyshortcuts="Control+k Meta+k" href="../search/index.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span dir="auto">Tìm kiếm toàn trang</span><kbd dir="ltr">Ctrl K</kbd></a><a class="original" href="https://hirademami.github.io/rattlify/vi/xray/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<script>
+'use strict';
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+title: "X-quang chứng minh",
+description: "Di chuyển đầu vào và theo dõi từng bước của một hàm Rattle.",
+intro: "Đổi hai số. Xem chính xác mã hứa điều gì.",
+play: "Khám phá chứng minh",
+language: "Ngôn ngữ",
+home: "Về Rattlify",
+theme: "Chuyển chế độ sáng và tối",
+copy: "Sao chép liên kết",
+copied: "Đã sao chép liên kết",
+manual: "Sao chép liên kết này",
+close: "Đóng",
+scenarios: "Chọn ví dụ",
+examples: {
+bonus: "Điểm thưởng",
+order: "Hạn mức đơn hàng",
+average: "Trung bình"
+},
+controls: "Đầu vào",
+reset: "Đặt lại",
+select: "Cách cài đặt",
+variants: {
+guard: "Yêu cầu tổng an toàn",
+plain: "Cộng không có điều kiện chặn",
+checked: "Dùng phép cộng có kiểm tra",
+wrap: "Quay về 0 ở 256",
+strict: "Nhận dưới hạn mức",
+inclusive: "Nhận đến hết hạn mức",
+halves: "Chia đôi cả hai trước",
+sum: "Cộng trước khi chia",
+repair: "Lấy lại hai nửa đã mất"
+},
+prompts: {
+bonus: "Điểm và điểm thưởng cộng lại có vừa một byte không?",
+order: "Cửa hàng có nhận mọi đơn hàng không vượt hạn mức không?",
+average: "Có thể chỉ làm tròn xuống một lần mà không tràn số không?"
+},
+edge: {
+bonus: "Đúng 255",
+order: "Vượt ngân sách",
+average: "Hai số chẵn"
+},
+witness: {
+bonus: "Thử 250 + 10",
+order: "Thử bằng nhau",
+average: "Thử 255, 255"
+},
+proved: "Đã chứng minh",
+refused: "Bị từ chối",
+report: "Mở bản ghi trình biên dịch",
+lesson: "Đọc bài học",
+prev: "Bước trước",
+next: "Bước sau",
+restart: "Làm lại",
+run: "Phát các bước",
+pause: "Tạm dừng",
+jump: ((n) => `Đến bước ${n}`),
+count: ((n, total) => `Bước ${n} trên ${total}`),
+caption: "Đây là mô phỏng. Mở huy hiệu trình biên dịch để xem chứng minh hoặc kết quả từ chối đã ghi lại.",
+state: {
+ok: "Khớp",
+blocked: "Bên gọi bị chặn",
+overflow: "Tràn số",
+wrong: "Đáp án sai",
+handled: "Đã xử lý tràn số"
+},
+metrics: {
+bonus: "Tổng",
+order: "Quyết định của cửa hàng",
+average: "Trung bình trả về"
+},
+accepted: "Nhận",
+denied: "Từ chối",
+stopped: "Không có kết quả",
+labels: {
+bonusInputs: ["Đọc đầu vào", "Mỗi đầu vào vừa một byte, từ 0 đến 255. Tổng có thể cần nhiều chỗ hơn."],
+orderInputs: ["Đặt quy tắc cửa hàng", "Cửa hàng muốn nhận cả đơn có tổng tiền bằng hạn mức. Thử hai giá trị bằng nhau."],
+averageInputs: ["Đặt mục tiêu", "Ta muốn trung bình làm tròn xuống. Phép chia nguyên bỏ phần lẻ."],
+allowed: ["Kiểm tra bên gọi", "Tổng dưới 256 nên bên gọi đạt yêu cầu."],
+blocked: ["Dừng ở yêu cầu", "Tổng quá lớn, bên gọi không thể vào hàm. Thử phép cộng có kiểm tra."],
+addition: ["Cộng điểm", "Yêu cầu đảm bảo phép cộng không thể làm tràn một byte."],
+kept: ["Kiểm tra lời hứa", "Giá trị trả về bằng tổng. Chứng minh bao quát mọi lời gọi đạt yêu cầu."],
+mustFit: ["Tìm chỗ tràn số", "Trình biên dịch cần biết tổng luôn vừa với mọi cặp byte có thể có."],
+oneFits: ["Cặp này vừa", "Một lời gọi an toàn không chứng minh được hàm an toàn. Thử 250 và 10 để hiểu vì sao trình biên dịch từ chối."],
+overflow: ["Tìm mục tiêu chưa chứng minh", "Phép cộng cần hơn một byte. Cặp này giải thích vì sao trình biên dịch từ chối hàm."],
+tryAdd: ["Thử tổng", "Phép toán có kiểm tra tìm tràn số trước khi trả lời bên gọi."],
+some: ["Trả về giá trị", "Tổng vừa. Some chứa số điểm chính xác."],
+none: ["Báo tràn số", "None báo cho bên gọi rằng tổng sẽ không vừa. Bên gọi phải xử lý trường hợp thiếu điểm."],
+wrapAdd: ["Tính tổng", "Cộng theo môđun giữ phần dư sau khi chia cho 256."],
+noWrap: ["Giữ điểm", "Tổng vừa nên phép môđun không ảnh hưởng đến cặp này."],
+wrapped: ["Bắt đầu lại từ không", "Đây là kết quả môđun hợp lệ. Mất 256 điểm nên hãy kiểm tra xem người chơi có mong đợi vậy không."],
+below: ["So sánh tổng tiền", "So sánh nghiêm ngặt từ chối khi bằng nhau. Cửa hàng lại muốn cho phép."],
+within: ["So sánh tổng tiền", "So sánh có dấu bằng nhận cả trường hợp bằng nhau, đúng ý cửa hàng."],
+implication: ["Kiểm tra phép kéo theo", "Đơn đã được nhận và tổng nằm trong hạn mức. Lời hứa đã viết được giữ."],
+vacuous: ["Nhận ra chiều còn thiếu", "Lời hứa chỉ ràng buộc đơn đã nhận. Khi kết quả là false, lời hứa tự động đúng."],
+match: ["So với quy tắc cửa hàng", "Với đầu vào này, quyết định thực tế bên trái khớp với quyết định mong muốn bên phải."],
+loophole: ["Chứng minh có kẽ hở", "Đúng hạn mức thì cửa hàng phải nhận. Mã lại từ chối. Thêm lời hứa chiều ngược rằng mọi đơn trong hạn mức đều phải được nhận."],
+halved: ["Chia đầu vào", "Mỗi phép chia làm tròn xuống riêng. Số lẻ mất nửa đơn vị."],
+bounded: ["Chứng minh tổng vừa", "Mỗi nửa tối đa 127, tổng tối đa 254. Điều đó chứng minh an toàn nhưng chưa nói gì về độ chính xác."],
+matchesMean: ["Kiểm tra đáp án mong muốn", "Nhiều nhất một đầu vào là số lẻ. Lần này trung bình đúng. Thử hai số lẻ."],
+lost: ["Mất hai nửa", "Kết quả bên trái thiếu một đơn vị. Mỗi đầu vào mất một nửa. Chứng minh chỉ kiểm tra an toàn của phép cộng."],
+sumFirst: ["Cộng trước khi chia", "Cặp này vừa. Nếu tổng trên 255 thì phép cộng sẽ tràn trước khi phép chia kịp giúp."],
+oneMean: ["Kiểm tra lời gọi này", "Đáp án đúng cho cặp này. Trình biên dịch vẫn cần phép cộng an toàn với mọi cặp."],
+restored: ["Ghép hai nửa", "Mỗi số dư là không hoặc một. Hai số lẻ cùng góp trọn một đơn vị."],
+fixed: ["Kiểm tra trung bình", "Cộng lại đơn vị vừa lấy được sẽ cho trung bình đã hứa. Ngay cả kết quả lớn nhất cũng vừa vì 127 + 127 + 1 bằng 255."]
+},
+map: "Khám phá cả 65.536 cặp",
+mapHint: "Chọn một điểm để xem. Mỗi trục chạy từ 0 đến 255. Dùng thanh trượt để điều khiển bằng bàn phím.",
+sample: "Cửa hàng còn nhận số lớn hơn. Bản đồ này chỉ gồm tổng tiền và hạn mức từ 0 đến 255.",
+axes: ((x, y) => `${x} tăng sang phải. ${y} tăng lên trên.`),
+legend: {
+ok: "Khớp đáp án mong muốn",
+wrong: "Khác đáp án mong muốn",
+blocked: "Không đạt yêu cầu",
+overflow: "Sẽ tràn số",
+handled: "Được phép toán đã chọn xử lý"
+},
+target: "Mục tiêu",
+noScript: "Bật JavaScript để di chuyển đầu vào và theo dõi từng bước của mã.",
+badLink: "Liên kết ví dụ không hợp lệ. Đây là ví dụ đầu tiên.",
+scope: {
+guard: "Yêu cầu bảo vệ phép cộng. Đầu vào bị chặn vi phạm nghĩa vụ của bên gọi.",
+plain: "Rattle từ chối phiên bản này vì ít nhất một cặp gây tràn, dù cặp bạn chọn có thể vừa.",
+checked: "Tổng trên 255 cho None. Nếu không, tổng được trả về trong Some.",
+wrap: "Sau 255, bộ đếm bắt đầu lại từ không. Phép toán an toàn vẫn có thể làm mất điểm.",
+strict: "Chứng minh bao quát đơn đã nhận. Nó bỏ sót những đơn mà cửa hàng bắt buộc phải nhận.",
+inclusive: "Mã chấp nhận khi bằng nhau. Hợp đồng vẫn chỉ nêu một chiều của quy tắc.",
+halves: "Chứng minh bao quát tính an toàn. Hợp đồng thiếu trung bình mong muốn.",
+sum: "Phép cộng trung gian có thể tràn dù trung bình cuối luôn vừa.",
+repair: "Chứng minh đảm bảo cả tính an toàn trong một byte lẫn trung bình làm tròn xuống."
+},
+source: {
+guard: {
+name: "add-bonus-requires",
+lesson: "three-answers",
+code: "fn add_bonus(score: u8, bonus: u8) -> u8\n    requires { score + bonus < 256 }\n    ensures { result ≡ score + bonus }\n{\n    score + bonus\n}",
+refused: false,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#add-bonus-requires",
+href: "../learn/index.html#three-answers"
+},
+plain: {
+name: "add-bonus-plain",
+lesson: "three-answers",
+code: "fn add_bonus(score: u8, bonus: u8) -> u8 {\n    score + bonus\n}",
+refused: true,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#add-bonus-plain",
+href: "../learn/index.html#three-answers"
+},
+checked: {
+name: "add-bonus-checked",
+lesson: "three-answers",
+code: "fn add_bonus(score: u8, bonus: u8) -> Option<u8> {\n    score.checked_add(bonus)\n}",
+refused: false,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#add-bonus-checked",
+href: "../learn/index.html#three-answers"
+},
+wrap: {
+name: "add-bonus-wrapping",
+lesson: "three-answers",
+code: "fn add_bonus(score: u8, bonus: u8) -> u8 {\n    score.wrapping_add(bonus)\n}",
+refused: false,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#add-bonus-wrapping",
+href: "../learn/index.html#three-answers"
+},
+strict: {
+name: "accept-order-strict",
+lesson: "weak-contracts",
+code: "pub fn accept(total: u64, limit: u64) -> bool\n    ensures within { (result ≡ true) → (total ≤ limit) }\n{\n    total < limit\n}",
+refused: false,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#accept-order-strict",
+href: "../learn/index.html#weak-contracts"
+},
+inclusive: {
+name: "accept-order",
+lesson: "weak-contracts",
+code: "pub fn accept(total: u64, limit: u64) -> bool\n    ensures within { (result ≡ true) → (total ≤ limit) }\n{\n    total <= limit\n}",
+refused: false,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#accept-order",
+href: "../learn/index.html#weak-contracts"
+},
+halves: {
+name: "rattle-claims",
+lesson: "prove-macro",
+code: "fn average(a: u8, b: u8) -> u8 {\n    let (left, right) = (a / 2, b / 2);\n    prove! { left + right < 256 };\n    left + right\n}",
+refused: false,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#rattle-claims",
+href: "../learn/index.html#prove-macro"
+},
+sum: {
+name: "average-plain-body",
+lesson: "average-practice",
+code: "#[total]\nfn average(a: u8, b: u8) -> u8\n    ensures { result ≡ (a + b) / 2 }\n{\n    (a + b) / 2\n}",
+refused: true,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#average-plain-body",
+href: "../learn/index.html#average-practice"
+},
+repair: {
+name: "average",
+lesson: "average-practice",
+code: "#[total]\nfn average(a: u8, b: u8) -> u8\n    ensures { result ≡ (a + b) / 2 }\n{\n    a / 2 + b / 2 + (a % 2 + b % 2) / 2\n}",
+refused: false,
+record: "https://github.com/HiradEmami/rattlify/blob/main/verification/REPORT.md#average",
+href: "../learn/index.html#average-practice"
+}
+},
+address: "https://hirademami.github.io/rattlify/vi/xray/"
+};
+// The drawings cover all pairs of bytes. The order function also accepts larger u64 values.
+const examples = {
+  bonus: {
+    modes: ['guard', 'plain', 'checked', 'wrap'],
+    inputs: ['score', 'bonus'],
+    start: [200, 40],
+    edge: [250, 5],
+    witness: [250, 10],
+  },
+  order: {
+    modes: ['strict', 'inclusive'],
+    inputs: ['total', 'limit'],
+    start: [80, 100],
+    edge: [101, 100],
+    witness: [100, 100],
+  },
+  average: {
+    modes: ['halves', 'sum', 'repair'],
+    inputs: ['a', 'b'],
+    start: [9, 15],
+    edge: [200, 100],
+    witness: [255, 255],
+  },
+};
+
+function exampleFor(mode) {
+  return Object.keys(examples).find((name) => examples[name].modes.includes(mode));
+}
+
+// The compiler judgment is constant for a source file. This is the outcome of just one call.
+function outcome(mode, a, b) {
+  switch (mode) {
+    case 'guard':
+      return a + b > 255 ? 'blocked' : 'ok';
+    case 'plain':
+    case 'sum':
+      return a + b > 255 ? 'overflow' : 'ok';
+    case 'checked':
+    case 'wrap':
+      return a + b > 255 ? 'handled' : 'ok';
+    case 'strict':
+      return a === b ? 'wrong' : 'ok';
+    case 'halves':
+      return a % 2 && b % 2 ? 'wrong' : 'ok';
+    case 'inclusive':
+    case 'repair':
+      return 'ok';
+    default:
+      throw new Error('Unknown example');
+  }
+}
+
+function trace(mode, a, b) {
+  const kind = outcome(mode, a, b);
+  const sum = a + b,
+    fits = sum < 256;
+  const left = Math.floor(a / 2),
+    right = Math.floor(b / 2),
+    half = left + right,
+    carry = Math.floor(((a % 2) + (b % 2)) / 2);
+  const mean = Math.floor(sum / 2);
+  const group = exampleFor(mode);
+  const steps = [];
+  const step = (line, key, math) => steps.push({ line, key, math });
+  const inputs = examples[group].inputs;
+  step(
+    mode === 'sum' || mode === 'repair' ? 2 : 1,
+    group + 'Inputs',
+    inputs[0] + ' = ' + a + '     ' + inputs[1] + ' = ' + b,
+  );
+  const finish = (result, expected) => ({ kind, steps, result, expected });
+  const add = a + ' + ' + b + ' = ' + sum;
+  const check = sum + (fits ? ' < ' : ' ≥ ') + '256';
+  switch (mode) {
+    case 'guard':
+      step(2, fits ? 'allowed' : 'blocked', add + '   ·   ' + check);
+      if (!fits) return finish(null, null);
+      step(5, 'addition', add);
+      step(3, 'kept', sum + ' ≡ ' + sum);
+      return finish(sum, sum);
+    case 'plain':
+      step(2, 'mustFit', add);
+      step(2, fits ? 'oneFits' : 'overflow', check);
+      return finish(fits ? sum : null, sum);
+    case 'checked':
+      step(2, 'tryAdd', add + '   ·   ' + check);
+      step(2, fits ? 'some' : 'none', fits ? 'Some(' + sum + ')' : 'None');
+      return finish(fits ? 'Some(' + sum + ')' : 'None', sum);
+    case 'wrap':
+      step(2, 'wrapAdd', add);
+      step(2, fits ? 'noWrap' : 'wrapped', sum + ' % 256 = ' + (sum % 256));
+      return finish(sum % 256, sum);
+    case 'strict':
+    case 'inclusive': {
+      const strict = mode === 'strict',
+        result = strict ? a < b : a <= b,
+        expected = a <= b;
+      step(4, strict ? 'below' : 'within', a + (strict ? ' < ' : ' ≤ ') + b + ' → ' + result);
+      step(2, result ? 'implication' : 'vacuous', result + ' → ' + expected);
+      step(2, result === expected ? 'match' : 'loophole', result + (result === expected ? ' = ' : ' ≠ ') + expected);
+      return finish(result, expected);
+    }
+    case 'halves':
+      step(2, 'halved', a + ' / 2 = ' + left + '     ' + b + ' / 2 = ' + right);
+      step(3, 'bounded', left + ' + ' + right + ' = ' + half + ' < 256');
+      step(4, half === mean ? 'matchesMean' : 'lost', half + (half === mean ? ' = ' : ' ≠ ') + mean);
+      return finish(half, mean);
+    case 'sum':
+      step(5, fits ? 'sumFirst' : 'overflow', add + '   ·   ' + check);
+      if (!fits) return finish(null, mean);
+      step(3, 'oneMean', sum + ' / 2 = ' + mean);
+      return finish(mean, mean);
+    case 'repair':
+      step(5, 'halved', a + ' / 2 = ' + left + '     ' + b + ' / 2 = ' + right);
+      step(5, 'restored', '(' + (a % 2) + ' + ' + (b % 2) + ') / 2 = ' + carry);
+      step(3, 'fixed', left + ' + ' + right + ' + ' + carry + ' = ' + mean);
+      return finish(half + carry, mean);
+  }
+}
+
+// A versioned, bounded state for links, including links opened from local files.
+function initial(group = 'bonus') {
+  const {
+    modes,
+    start: [a, b],
+  } = examples[group];
+  return { mode: modes[0], a, b, index: 0 };
+}
+
+function encode({ mode, a, b, index }) {
+  return '#v1/' + [mode, a, b, index].join('/');
+}
+
+function decode(hash) {
+  const m = /^#v1\/([a-z]+)\/(\d{1,3})\/(\d{1,3})\/([0-3])$/.exec(hash);
+  if (!m || !exampleFor(m[1])) return null;
+  const [, mode, x, y, s] = m;
+  const a = Number(x),
+    b = Number(y),
+    index = Number(s);
+  if (a > 255 || b > 255 || index >= trace(mode, a, b).steps.length) return null;
+  return { mode, a, b, index };
+}
+
+
+const $ = (selector) => document.querySelector(selector);
+const put = (selector, value) => {
+  $(selector).textContent = value;
+};
+const controls = [$('#a'), $('#b')];
+let state = initial(),
+  lastGroup,
+  lastMode,
+  timer = 0,
+  copyTimer = 0;
+const colors = { ok: '#168360', blocked: '#e5a331', overflow: '#c22258', wrong: '#c22258', handled: '#8161da' };
+
+// Keep literal Rattle source selectable and copyable. Only presentation changes as you step.
+function showSource(code) {
+  const lines = code.split('\n').map((line, i, all) => {
+    const row = document.createElement('span');
+    row.className = 'line';
+    row.dataset.number = i + 1;
+    row.append(
+      ...line
+        .split(/(\b(?:fn|pub|let|if|else|u8|u64|bool|Option|requires|ensures|prove|true)\b|\b\d+\b|#\[total\])/g)
+        .map((token, j) => {
+          if (!(j % 2)) return token;
+          const word = document.createElement('b');
+          word.className = /^(?:u8|u64|bool|Option|\d+)/.test(token) ? 'type' : 'keyword';
+          word.textContent = token;
+          return word;
+        }),
+    );
+    if (/requires|ensures|prove!/.test(line)) row.classList.add('contract');
+    if (i < all.length - 1) row.append('\n');
+    return row;
+  });
+  $('#source').replaceChildren(...lines);
+}
+
+function showGroup(group) {
+  const { modes, inputs } = examples[group];
+  document
+    .querySelectorAll('[data-example]')
+    .forEach((button) => button.setAttribute('aria-pressed', button.dataset.example === group));
+  $('#mode').replaceChildren(...modes.map((key) => new Option(T.variants[key], key)));
+  controls.forEach((range, i) => {
+    range.previousElementSibling.firstElementChild.textContent = inputs[i];
+    range.nextElementSibling.setAttribute('aria-label', inputs[i]);
+  });
+  put('#prompt', T.prompts[group]);
+  put('#edge', T.edge[group]);
+  put('#witness', T.witness[group]);
+  put('#axes', T.axes(...inputs));
+  $('#sample').hidden = group !== 'order';
+  lastGroup = group;
+}
+
+function showMode(mode) {
+  const source = T.source[mode];
+  $('#mode').value = mode;
+  showSource(source.code);
+  const proof = $('#proof');
+  proof.href = source.record;
+  proof.classList.toggle('refused', source.refused);
+  const verdict = source.refused ? T.refused : T.proved;
+  proof.textContent = verdict;
+  proof.setAttribute('aria-label', verdict + ' · ' + T.report);
+  $('#lesson').href = source.href;
+  put('#scope', T.scope[mode]);
+  lastMode = mode;
+  if ($('.atlas').open) drawMap();
+}
+
+function showMeter(group, call) {
+  const { a, b } = state;
+  const sum = a + b;
+  const isOrder = group === 'order',
+    isMean = group === 'average';
+  const display = isOrder
+    ? call.result
+      ? T.accepted
+      : T.denied
+    : isMean
+      ? (call.result ?? T.stopped)
+      : state.mode === 'checked' || call.kind === 'handled'
+        ? sum + ' → ' + call.result
+        : sum;
+  put('#metric', T.metrics[group]);
+  put('#answer', display);
+  put('#status', T.state[call.kind]);
+  $('.live').dataset.kind = call.kind;
+  // Two byte inputs can add up to 510.
+  // For an average or an order compare the output or total to its target.
+  const range = group === 'bonus' ? 510 : 255;
+  const target = isOrder ? b : isMean ? call.expected : 255;
+  const first = isMean ? (call.result ?? 0) : a,
+    second = group === 'bonus' ? b : 0;
+  $('.rail').children[0].style.width = (100 * first) / range + '%';
+  $('.rail').children[1].style.width = (100 * second) / range + '%';
+  $('.meter').style.setProperty('--pos', (target * 100) / range + '%');
+  put('#mark', group === 'bonus' ? 255 : (isOrder ? 'limit' : T.target) + ' ' + target);
+  put('#end', range);
+  $('.meter').classList.toggle('left', target / range < 0.24);
+  $('.meter').classList.toggle('right', target / range > 0.76);
+}
+
+function render() {
+  const { mode, a, b } = state,
+    group = exampleFor(mode);
+  const call = trace(mode, a, b);
+  state.index = Math.min(state.index, call.steps.length - 1);
+  const { index } = state;
+  const current = call.steps[index];
+  if (lastGroup !== group) showGroup(group);
+  if (lastMode !== mode) showMode(mode);
+  controls.forEach((range, i) => {
+    const value = i ? b : a;
+    range.value = value;
+    range.style.setProperty('--percent', (value * 100) / 255 + '%');
+    const number = range.nextElementSibling;
+    if (document.activeElement !== number || Number(number.value) !== value) number.value = value;
+  });
+  showMeter(group, call);
+  document
+    .querySelectorAll('.line')
+    .forEach((line) => line.classList.toggle('on', +line.dataset.number === current.line));
+  const [heading, detail] = T.labels[current.key];
+  put('#story-title', heading);
+  put('#detail', detail);
+  put('#math', current.math);
+  put('#count', T.count(index + 1, call.steps.length));
+  const dots = $('#dots');
+  if (dots.children.length !== call.steps.length) {
+    dots.replaceChildren(
+      ...call.steps.map((step, i) => {
+        const dot = document.createElement('button');
+        dot.setAttribute('aria-label', T.jump(i + 1));
+        dot.onclick = () => update({ index: i });
+        return dot;
+      }),
+    );
+  }
+  Array.from(dots.children).forEach((dot, i) => {
+    dot.setAttribute('aria-current', i === index ? 'step' : 'false');
+    dot.classList.toggle('done', i < index);
+    dot.title = T.labels[call.steps[i].key][0];
+  });
+  $('#back').disabled = index === 0;
+  const last = index === call.steps.length - 1;
+  put('#next span', last ? T.restart : T.next);
+  if (last) pause();
+  $('.plot i').style.left = ((a + 0.5) * 100) / 256 + '%';
+  $('.plot i').style.top = ((255.5 - b) * 100) / 256 + '%';
+  const hash = encode(state);
+  const edit = $('#edit');
+  if (edit) edit.setAttribute('href', edit.getAttribute('href').split('#')[0] + encode({ ...state, index: 0 }));
+  if (picker?.open) updateLanguageLinks();
+  // A file opened from disk may not permit replaceState.
+  if (location.hash !== hash)
+    try {
+      history.replaceState(null, '', hash);
+    } catch {}
+}
+
+function pause() {
+  clearInterval(timer);
+  timer = 0;
+  $('#play').setAttribute('aria-label', T.run);
+  $('#play').title = T.run;
+  $('#play').classList.remove('running');
+}
+function update(fields) {
+  pause();
+  $('#bad').hidden = true;
+  Object.assign(state, fields);
+  render();
+}
+function load() {
+  const hash = location.hash;
+  const decoded = decode(hash);
+  update(decoded ?? initial());
+  $('#bad').hidden = !hash || !!decoded;
+}
+function selectPair([a, b]) {
+  update({ a, b, index: 0 });
+}
+function lengthOfTrace() {
+  return trace(state.mode, state.a, state.b).steps.length;
+}
+for (const button of document.querySelectorAll('[data-example]'))
+  button.onclick = () => update(initial(button.dataset.example));
+$('#mode').onchange = (event) => update({ mode: event.target.value, index: 0 });
+$('#edge').onclick = () => selectPair(examples[exampleFor(state.mode)].edge);
+$('#witness').onclick = () => selectPair(examples[exampleFor(state.mode)].witness);
+$('#reset').onclick = () => update(initial(exampleFor(state.mode)));
+$('#next').onclick = () => update({ index: (state.index + 1) % lengthOfTrace() });
+$('#back').onclick = () => update({ index: Math.max(0, state.index - 1) });
+$('#play').onclick = () => {
+  if (timer) return pause();
+  if (state.index === lengthOfTrace() - 1) update({ index: 0 });
+  $('#play').setAttribute('aria-label', T.pause);
+  $('#play').title = T.pause;
+  $('#play').classList.add('running');
+  timer = setInterval(() => {
+    state.index++;
+    render();
+  }, 4200);
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+});
+controls.forEach((range) => {
+  const number = range.nextElementSibling;
+  range.oninput = () => update({ [range.id]: range.valueAsNumber });
+  number.oninput = () => {
+    if (number.value !== '' && number.validity.valid) update({ [range.id]: number.valueAsNumber });
+  };
+  number.onchange = () => {
+    const n = number.valueAsNumber;
+    const value = Number.isFinite(n) ? Math.min(255, Math.max(0, Math.round(n))) : state[range.id];
+    number.value = value;
+    update({ [range.id]: value });
+  };
+  number.onblur = () => {
+    number.value = state[range.id];
+  };
+  number.onkeydown = (event) => {
+    if (event.key === 'Enter') number.blur();
+  };
+});
+
+function drawMap() {
+  const ctx = $('canvas').getContext('2d');
+  const counts = {};
+  const image = ctx.createImageData(256, 256);
+  const palette = Object.fromEntries(
+    Object.entries(colors).map(([k, hex]) => [
+      k,
+      [
+        ...hex
+          .slice(1)
+          .match(/../g)
+          .map((n) => parseInt(n, 16)),
+        255,
+      ],
+    ]),
+  );
+  for (let b = 0; b <= 255; b++)
+    for (let a = 0; a <= 255; a++) {
+      const kind = outcome(state.mode, a, b);
+      image.data.set(palette[kind], 4 * ((255 - b) * 256 + a));
+      counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+  ctx.putImageData(image, 0, 0);
+  $('#legend').replaceChildren(
+    ...Object.entries(counts).map(([key, n]) => {
+      const row = document.createElement('div'),
+        dot = document.createElement('i'),
+        num = document.createElement('b');
+      dot.style.backgroundColor = colors[key];
+      num.textContent = n.toLocaleString(document.documentElement.lang);
+      row.append(dot, T.legend[key], num);
+      return row;
+    }),
+  );
+}
+$('.atlas').ontoggle = () => {
+  if ($('.atlas').open) drawMap();
+};
+$('canvas').onclick = (event) => {
+  const r = event.currentTarget.getBoundingClientRect();
+  const byte = (v) => Math.min(255, Math.max(0, Math.floor(v * 256)));
+  selectPair([byte((event.clientX - r.left) / r.width), 255 - byte((event.clientY - r.top) / r.height)]);
+  $('.desk').scrollIntoView({ block: 'nearest' });
+};
+
+const picker = $('.picker');
+function updateLanguageLinks() {
+  const hash = encode(state);
+  for (const link of picker.querySelectorAll('a'))
+    link.setAttribute('href', link.getAttribute('href').split('#')[0] + hash);
+}
+if (picker) {
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+  picker.ontoggle = () => {
+    if (picker.open) {
+      pause();
+      updateLanguageLinks();
+    }
+  };
+}
+$('#theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+};
+$('#share').onclick = async () => {
+  pause();
+  const url = (location.protocol === 'file:' ? T.address : location.href.split(/[?#]/)[0]) + encode(state);
+  try {
+    await navigator.clipboard.writeText(url);
+    put('#share span', T.copied);
+    $('#share').classList.add('copied');
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      put('#share span', T.copy);
+      $('#share').classList.remove('copied');
+    }, 2200);
+  } catch {
+    $('#manual input').value = url;
+    $('#manual').showModal();
+    $('#manual input').select();
+  }
+};
+window.addEventListener('hashchange', load);
+$('main').hidden = false;
+load();
+
+</script>
+<script>
+// Use a separate document so search never changes an activity's hash, input or history.
+(() => {
+  const link = document.querySelector('a.find-site');
+  if (!link || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+  const open = () => {
+    if (document.querySelector('dialog[open]')) return;
+    const dialog = document.createElement('dialog');
+    const label = link.getAttribute('aria-label');
+    dialog.id = 'rattlify-finder';
+    dialog.setAttribute('aria-label', label);
+    const frame = document.createElement('iframe');
+    frame.title = label;
+    frame.name = 'rattlify-search';
+    frame.src = link.href;
+    const dismiss = () => dialog.close();
+    const receive = (event) => {
+      if (event.source === frame.contentWindow && event.data === 'rattlify-close-search') dismiss();
+    };
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dismiss();
+    });
+    dialog.addEventListener(
+      'close',
+      () => {
+        window.removeEventListener('message', receive);
+        window.removeEventListener('hashchange', dismiss);
+        window.removeEventListener('pagehide', dismiss);
+        dialog.remove();
+      },
+      { once: true },
+    );
+    window.addEventListener('message', receive);
+    window.addEventListener('hashchange', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    dialog.append(frame);
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    open();
+  });
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.ctrlKey || event.metaKey)
+      )
+        return;
+      if (event.code !== 'KeyK' && event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (!event.repeat) open();
+    },
+    true,
+  );
+})();
+
+</script></body>
+</html>
