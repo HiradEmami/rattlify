@@ -18,7 +18,7 @@ export default {
   fix: '수정안 시험',
   undo: '수정 취소',
   reset: '예제 초기화',
-  playground: '실습장에서 열기',
+  playground: '실험실에서 열기',
   draft: '박물관 예제',
   next: '다음 전시물',
   first: '첫 전시물',

@@ -90,6 +90,6 @@ export default {
   broken: (n) => `La función devuelve ${n}. Ese valor incumple la promesa.`,
   previous: 'Anterior',
   next: 'Siguiente',
-  lab: 'Abrir en el entorno de pruebas',
+  lab: 'Abrir en el laboratorio',
   draft: 'Ejemplo de duelo',
 };

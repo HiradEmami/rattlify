@@ -89,6 +89,6 @@ export default {
   broken: (n) => `Kitendakazi kinarudisha ${n}. Thamani hiyo inavunja ahadi.`,
   previous: 'Lililotangulia',
   next: 'Linalofuata',
-  lab: 'Fungua katika eneo la majaribio',
+  lab: 'Fungua maabarani',
   draft: 'Mfano wa mashindano',
 };

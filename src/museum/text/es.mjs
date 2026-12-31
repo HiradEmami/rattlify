@@ -18,7 +18,7 @@ export default {
   fix: 'Probar una solución',
   undo: 'Deshacer la solución',
   reset: 'Restablecer ejemplo',
-  playground: 'Abrir en el entorno de pruebas',
+  playground: 'Abrir en el laboratorio',
   draft: 'Ejemplo del museo',
   next: 'Pieza siguiente',
   first: 'Primera pieza',

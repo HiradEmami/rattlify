@@ -92,6 +92,6 @@ export default {
   broken: (n) => `Die Funktion gibt ${n} zurück. Dieser Wert bricht das Versprechen.`,
   previous: 'Zurück',
   next: 'Weiter',
-  lab: 'Im Experimentierbereich öffnen',
+  lab: 'Auf der Spielwiese öffnen',
   draft: 'Duellbeispiel',
 };

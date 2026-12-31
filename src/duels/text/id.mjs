@@ -90,6 +90,6 @@ export default {
   broken: (n) => `Fungsi mengembalikan ${n}. Nilai itu melanggar janji.`,
   previous: 'Sebelumnya',
   next: 'Berikutnya',
-  lab: 'Buka di ruang coba',
+  lab: 'Buka di lab',
   draft: 'Contoh duel',
 };

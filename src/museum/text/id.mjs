@@ -18,7 +18,7 @@ export default {
   fix: 'Coba perbaikan',
   undo: 'Batalkan perbaikan',
   reset: 'Atur ulang contoh',
-  playground: 'Buka di ruang coba',
+  playground: 'Buka di lab',
   draft: 'Contoh museum',
   next: 'Koleksi berikutnya',
   first: 'Koleksi pertama',

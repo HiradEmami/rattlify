@@ -18,7 +18,7 @@ export default {
   fix: 'Subukan ang pag-aayos',
   undo: 'Bawiin ang pag-aayos',
   reset: 'Ibalik ang halimbawa',
-  playground: 'Buksan sa lugar ng pagsubok',
+  playground: 'Buksan sa laboratoryo',
   draft: 'Halimbawa sa museo',
   next: 'Susunod na eksibit',
   first: 'Unang eksibit',

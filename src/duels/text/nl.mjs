@@ -89,6 +89,6 @@ export default {
   broken: (n) => `De functie geeft ${n} terug. Die waarde schendt de belofte.`,
   previous: 'Vorige',
   next: 'Volgende',
-  lab: 'Openen in de speeltuin',
+  lab: 'Openen in de proeftuin',
   draft: 'Voorbeeld uit een duel',
 };

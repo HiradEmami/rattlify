@@ -18,7 +18,7 @@ export default {
   fix: '尝试修复',
   undo: '撤销修复',
   reset: '重置示例',
-  playground: '在实验场中打开',
+  playground: '在实验室中打开',
   draft: '博物馆示例',
   next: '下一件展品',
   first: '第一件展品',

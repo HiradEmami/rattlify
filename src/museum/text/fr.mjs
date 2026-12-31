@@ -18,7 +18,7 @@ export default {
   fix: 'Essayer une correction',
   undo: 'Annuler la correction',
   reset: 'Réinitialiser l’exemple',
-  playground: 'Ouvrir dans le bac à sable',
+  playground: 'Ouvrir dans le labo',
   draft: 'Exemple du musée',
   next: 'Pièce suivante',
   first: 'Première pièce',

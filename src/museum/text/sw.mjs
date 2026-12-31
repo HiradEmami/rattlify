@@ -18,7 +18,7 @@ export default {
   fix: 'Jaribu marekebisho',
   undo: 'Tendua marekebisho',
   reset: 'Rejesha mfano',
-  playground: 'Fungua katika eneo la majaribio',
+  playground: 'Fungua maabarani',
   draft: 'Mfano wa makumbusho',
   next: 'Kielelezo kinachofuata',
   first: 'Kielelezo cha kwanza',

@@ -89,6 +89,6 @@ export default {
   broken: (n) => `Fonksiyon ${n} döndürür. Bu değer sözü bozar.`,
   previous: 'Önceki',
   next: 'Sonraki',
-  lab: 'Deneme alanında aç',
+  lab: 'Deney alanında aç',
   draft: 'Düello örneği',
 };

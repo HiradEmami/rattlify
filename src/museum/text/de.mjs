@@ -18,7 +18,7 @@ export default {
   fix: 'Korrektur testen',
   undo: 'Korrektur rückgängig machen',
   reset: 'Beispiel zurücksetzen',
-  playground: 'Im Experimentierbereich öffnen',
+  playground: 'Auf der Spielwiese öffnen',
   draft: 'Museumsbeispiel',
   next: 'Nächstes Exponat',
   first: 'Erstes Exponat',

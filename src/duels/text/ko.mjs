@@ -88,6 +88,6 @@ export default {
   broken: (n) => `함수가 ${n} 값을 반환해요. 이 값은 약속을 어겨요.`,
   previous: '이전',
   next: '다음',
-  lab: '실습장에서 열기',
+  lab: '실험실에서 열기',
   draft: '대결 예제',
 };

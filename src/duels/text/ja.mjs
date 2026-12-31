@@ -89,6 +89,6 @@ export default {
   broken: (n) => `関数は ${n} を返すよ。この値は約束を破っているよ。`,
   previous: '前へ',
   next: '次へ',
-  lab: 'プレイグラウンドで開く',
+  lab: '実験室で開く',
   draft: '対決の例',
 };

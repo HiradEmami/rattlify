@@ -18,7 +18,7 @@ export default {
   fix: 'Düzeltmeyi dene',
   undo: 'Düzeltmeyi geri al',
   reset: 'Örneği sıfırla',
-  playground: 'Deneme alanında aç',
+  playground: 'Deney alanında aç',
   draft: 'Müze örneği',
   next: 'Sonraki sergi',
   first: 'İlk sergi',

@@ -81,6 +81,6 @@ export default {
   broken: (n) => `函数返回 ${n}，该值违反了承诺。`,
   previous: '上一节',
   next: '下一节',
-  lab: '在实验场中打开',
+  lab: '在实验室中打开',
   draft: '对决示例',
 };

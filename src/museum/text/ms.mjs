@@ -18,7 +18,7 @@ export default {
   fix: 'Cuba pembaikan',
   undo: 'Buat asal pembaikan',
   reset: 'Tetapkan semula contoh',
-  playground: 'Buka dalam ruang percubaan',
+  playground: 'Buka dalam makmal',
   draft: 'Contoh muzium',
   next: 'Pameran seterusnya',
   first: 'Pameran pertama',

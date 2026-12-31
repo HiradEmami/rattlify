@@ -18,7 +18,7 @@ export default {
   fix: 'Probeer een oplossing',
   undo: 'Oplossing ongedaan maken',
   reset: 'Voorbeeld herstellen',
-  playground: 'Openen in de speeltuin',
+  playground: 'Openen in de proeftuin',
   draft: 'Museumvoorbeeld',
   next: 'Volgend museumstuk',
   first: 'Eerste museumstuk',

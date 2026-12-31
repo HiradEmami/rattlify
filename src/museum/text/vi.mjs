@@ -18,7 +18,7 @@ export default {
   fix: 'Thử sửa lỗi',
   undo: 'Hoàn tác sửa lỗi',
   reset: 'Đặt lại ví dụ',
-  playground: 'Mở trong sân thử nghiệm',
+  playground: 'Mở trong phòng thử nghiệm',
   draft: 'Ví dụ của bảo tàng',
   next: 'Hiện vật tiếp theo',
   first: 'Hiện vật đầu tiên',

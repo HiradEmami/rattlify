@@ -93,6 +93,6 @@ export default {
   broken: (n) => `Nagbalik ng ${n} ang function. Labag sa pangako ang halagang iyon.`,
   previous: 'Nakaraan',
   next: 'Susunod',
-  lab: 'Buksan sa lugar ng pagsubok',
+  lab: 'Buksan sa laboratoryo',
   draft: 'Halimbawa ng duelo',
 };

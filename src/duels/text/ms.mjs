@@ -91,6 +91,6 @@ export default {
   broken: (n) => `Fungsi memulangkan ${n}. Nilai ini memungkiri janji.`,
   previous: 'Sebelumnya',
   next: 'Seterusnya',
-  lab: 'Buka dalam ruang percubaan',
+  lab: 'Buka dalam makmal',
   draft: 'Contoh duel',
 };

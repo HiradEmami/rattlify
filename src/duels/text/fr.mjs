@@ -89,6 +89,6 @@ export default {
   broken: (n) => `La fonction renvoie ${n}. Cette valeur rompt la promesse.`,
   previous: 'Précédente',
   next: 'Suivante',
-  lab: 'Ouvrir dans le bac à sable',
+  lab: 'Ouvrir dans le labo',
   draft: 'Exemple de duel',
 };

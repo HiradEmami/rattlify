@@ -18,7 +18,7 @@ export default {
   fix: '修正を試す',
   undo: '修正を取り消す',
   reset: '例をリセット',
-  playground: 'プレイグラウンドで開く',
+  playground: '実験室で開く',
   draft: '博物館の例',
   next: '次の展示',
   first: '最初の展示',

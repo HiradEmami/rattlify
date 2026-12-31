@@ -89,6 +89,6 @@ export default {
   broken: (n) => `Hàm trả về ${n}. Giá trị này vi phạm lời hứa.`,
   previous: 'Trước',
   next: 'Tiếp',
-  lab: 'Mở trong sân thử nghiệm',
+  lab: 'Mở trong phòng thử nghiệm',
   draft: 'Ví dụ đấu tay đôi',
 };
