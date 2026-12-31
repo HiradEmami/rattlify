@@ -38,6 +38,18 @@ await test('world', async ({ go, size, click, key, run, until, is, audit, cdp, s
   is('return to personal progress', await here(0));
   await click('#next');
   is('next island', await here(1));
+  if (await run("!!document.querySelector('.picker')")) {
+    await size(320, 800);
+    await click('.picker summary');
+    await audit('compact language menu');
+    is(
+      'changing the map language keeps the island',
+      await run("[...document.querySelectorAll('.picker a')].every(a=>a.hash==='#canyon')"),
+    );
+    await key('Escape');
+    is('closing the menu returns focus', await run("document.activeElement.matches('.picker summary')"));
+    await size(1440, 920);
+  }
   await run(
     "Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>window.copied=url},configurable:true})",
   );

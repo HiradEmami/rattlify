@@ -68,6 +68,7 @@ function chapters(start) {
 function draw(i) {
   selected = i;
   const island = islands[i];
+  for (const link of all('.picker a[hreflang]')) link.hash = island.id;
   const region = T.islands[island.id];
   const stop = log.stops[i];
   const finished = log.overall.done === log.overall.total;
@@ -183,6 +184,11 @@ $('#copy').onclick = async () => {
     manual.select();
   }
 };
+for (const type of ['click', 'focusin'])
+  document.addEventListener(type, (event) => {
+    const menu = $('.picker[open]');
+    if (menu && !menu.contains(event.target)) menu.open = false;
+  });
 addEventListener('keydown', (e) => {
   const menu = $('.picker[open]');
   if (e.key === 'Escape' && menu) {
