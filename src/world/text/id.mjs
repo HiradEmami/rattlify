@@ -1,0 +1,60 @@
+export default {
+  title: 'Dunia Belajar Rattlify',
+  name: 'Dunia Belajar',
+  headline: 'Lima pulau. Satu kapten mungil. Pilih pelajaran berikutnya.',
+  open: 'Jelajahi peta',
+  description:
+    'Berlayarlah di antara lima pulau, pantau kemajuan belajarmu, dan singgah di beberapa tempat sepanjang perjalanan.',
+  home: 'Kembali ke Rattlify',
+  language: 'Bahasa peta',
+  theme: 'Ganti mode terang dan gelap',
+  course: 'Bahasa pelajaran',
+  intro: 'Pilih pulau untuk melihat pelajaran dan tempat singgahnya.',
+  map: 'Pilih pulau',
+  prev: 'Pulau sebelumnya',
+  next: 'Pulau berikutnya',
+  islands: {
+    camp: { name: 'Perkemahan Dasar', goal: 'Baca kontrak pertamamu, siapkan Rattle, dan kenali Rust.' },
+    canyon: {
+      name: 'Ngarai Kontrak',
+      goal: 'Tulis janji, tentukan maknanya dengan tepat, lalu buktikan bahwa janji itu terpenuhi.',
+    },
+    lagoon: {
+      name: 'Laguna Perulangan',
+      goal: 'Deteksi luapan, jaga agar perulangan berjalan sesuai rencana, dan telusuri siapa pemilik setiap nilai.',
+    },
+    ridge: {
+      name: 'Punggung Bukit Debug',
+      goal: 'Masukkan janji ke dalam tipe dan cari tahu mengapa pembuktian terhenti.',
+    },
+    keep: {
+      name: 'Benteng Puncak',
+      goal: 'Periksa apa saja yang mendasari pembuktian, selesaikan proyek sift, lalu kerjakan kuis akhir.',
+    },
+  },
+  island: (i, n) => `Pulau ${i} dari ${n}`,
+  progress: (done, total) => `${done} dari ${total} pelajaran`,
+  start: 'Mulai di sini',
+  resume: 'Lanjut',
+  review: 'Tinjau lagi',
+  back: 'Kembali ke pulauku',
+  finished: 'Kelima pulau telah selesai!',
+  complete: 'Pulau selesai',
+  closed: 'Tujuan ditutup',
+  time: (n) => `${n} mnt`,
+  side: 'Tempat singgah',
+  progressHelp:
+    'Tutup tujuan di akhir pelajaran untuk menandainya di peta. Selesaikan satu pulau untuk mengibarkan benderanya. Kamu bebas memilih mau singgah atau tidak.',
+  private: 'Kemajuanmu tersimpan di peramban ini.',
+  unavailable:
+    'Peramban ini tidak membagikan kemajuan yang tersimpan ke peta. Kamu tetap bisa membuka semua pelajaran.',
+  onDisk: 'Saat membuka berkas lokal, peramban mungkin menyimpan kemajuan tiap halaman secara terpisah.',
+  english: 'Bahasa Inggris',
+  copy: 'Salin tautan pulau',
+  copied: 'Tautan pulau disalin',
+  manual: 'Salin tautan pulau ini',
+  passport: 'Paspor',
+  offline: 'Simpan untuk akses luring',
+  noScript:
+    'Buka pelajaran mana saja di bawah ini. Aktifkan JavaScript untuk menggunakan peta interaktif dan memantau kemajuan.',
+};

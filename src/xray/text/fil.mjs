@@ -1,0 +1,196 @@
+// Keep the names of variables and the expressions in the code as they are.
+export default {
+  title: 'X-ray ng Patunay',
+  description: 'Igalaw ang mga input at sundan ang function ng Rattle nang paisa-isang hakbang.',
+  intro: 'Baguhin ang dalawang numero. Tingnan kung ano mismo ang ipinapangako ng code.',
+  play: 'Suriin ang patunay',
+  language: 'Wika',
+  home: 'Bumalik sa Rattlify',
+  theme: 'Magpalit ng maliwanag at madilim na mode',
+  copy: 'Kopyahin ang link',
+  copied: 'Nakopya ang link',
+  manual: 'Kopyahin ang link na ito',
+  close: 'Isara',
+  scenarios: 'Pumili ng halimbawa',
+  examples: { bonus: 'Mga bonus na puntos', order: 'Limitasyon ng order', average: 'Average na halaga' },
+  controls: 'Mga input',
+  reset: 'I-reset',
+  select: 'Pagpapatupad',
+  variants: {
+    guard: 'Hilinging ligtas ang suma',
+    plain: 'Magdagdag nang walang bantay',
+    checked: 'Gumamit ng pagdaragdag na may pagsusuri',
+    wrap: 'Bumalik sa sero sa 256',
+    strict: 'Tanggapin ang mas mababa sa limitasyon',
+    inclusive: 'Tanggapin hanggang sa limitasyon',
+    halves: 'Hatiin muna sa dalawa ang bawat isa',
+    sum: 'Magdagdag bago maghati',
+    repair: 'Bawiin ang mga nawalang kalahati',
+  },
+  prompts: {
+    bonus: 'Kasya ba ang puntos at bonus sa iisang byte?',
+    order: 'Tatanggapin ba ng tindahan ang bawat order na hindi lampas sa limitasyon?',
+    average: 'Puwede bang isang beses lang mag-round down nang walang overflow?',
+  },
+  edge: { bonus: 'Eksaktong 255', order: 'Lampas sa badyet', average: 'Dalawang even na numero' },
+  witness: { bonus: 'Subukan ang 250 + 10', order: 'Subukan ang pantay', average: 'Subukan ang 255, 255' },
+  proved: 'Napatunayan',
+  refused: 'Tinanggihan',
+  report: 'Buksan ang tala ng compiler',
+  lesson: 'Basahin ang aralin',
+  prev: 'Nakaraang hakbang',
+  next: 'Susunod na hakbang',
+  restart: 'Magsimulang muli',
+  run: 'I-play ang mga hakbang',
+  pause: 'I-pause',
+  jump: (n) => `Pumunta sa hakbang ${n}`,
+  count: (n, total) => `Hakbang ${n} sa ${total}`,
+  caption: 'Simulasyon ito. Buksan ang badge ng compiler para makita ang naitalang patunay o pagtanggi.',
+  state: {
+    ok: 'Tugma',
+    blocked: 'Hinarang ang tumawag',
+    overflow: 'Pag-apaw ng bilang',
+    wrong: 'Maling sagot',
+    handled: 'Naasikaso ang overflow',
+  },
+  metrics: { bonus: 'Suma', order: 'Pasya ng tindahan', average: 'Ibinalik na average' },
+  accepted: 'Tanggapin',
+  denied: 'Tanggihan',
+  stopped: 'Walang resulta',
+  labels: {
+    bonusInputs: [
+      'Basahin ang mga input',
+      'Kasya sa isang byte ang bawat input, mula 0 hanggang 255. Maaaring kailangan ng mas malaking puwang ang suma.',
+    ],
+    orderInputs: [
+      'Itakda ang patakaran ng tindahan',
+      'Gustong tanggapin ng tindahan ang kabuuang hanggang sa limitasyon, kasama ang kapantay nito. Subukan ang magkapantay na halaga.',
+    ],
+    averageInputs: [
+      'Itakda ang layunin',
+      'Gusto natin ang average na ni-round down. Tinatanggal ng paghahating integer ang bahaging may butal.',
+    ],
+    allowed: ['Suriin ang tumawag', 'Mababa sa 256 ang suma kaya natutugunan ng tumawag ang kailangan.'],
+    blocked: [
+      'Huminto sa kinakailangan',
+      'Masyadong malaki ang suma kaya hindi makapasok sa function ang tumawag. Subukan ang pagdaragdag na may pagsusuri.',
+    ],
+    addition: ['Idagdag ang mga puntos', 'Tinitiyak ng kinakailangan na hindi aapaw sa isang byte ang pagdaragdag.'],
+    kept: [
+      'Suriin ang pangako',
+      'Ang ibinalik na halaga ay ang suma. Sakop ng patunay ang bawat tawag na nakatutugon sa kailangan.',
+    ],
+    mustFit: [
+      'Maghanap ng overflow',
+      'Kailangang malaman ng compiler na kasya ang suma sa bawat posibleng pares ng byte.',
+    ],
+    oneFits: [
+      'Kasya ang pares na ito',
+      'Hindi sapat ang isang ligtas na tawag para patunayang ligtas ang function. Subukan ang 250 at 10 para makita ang dahilan ng pagtanggi.',
+    ],
+    overflow: [
+      'Hanapin ang dapat pang patunayan',
+      'Kailangan ng higit sa isang byte ang suma. Ipinapakita ng pares na ito kung bakit tinanggihan ng compiler ang function.',
+    ],
+    tryAdd: ['Subukin ang suma', 'Sinusuri ng operasyon kung may overflow bago sagutin ang tumawag.'],
+    some: ['Magbalik ng halaga', 'Kasya ang suma. Nasa Some ang eksaktong bilang ng puntos.'],
+    none: [
+      'Ipahiwatig ang overflow',
+      'Sinasabi ng None sa tumawag na hindi kakasya ang suma. Kailangang asikasuhin ng tumawag ang kawalan ng puntos.',
+    ],
+    wrapAdd: [
+      'Kuwentahin ang suma',
+      'Kapag umiikot sa simula ang pagdaragdag, itinatago ang tira sa paghahati sa 256.',
+    ],
+    noWrap: ['Panatilihin ang puntos', 'Kasya ang suma kaya walang epekto ang pag-ikot sa pares na ito.'],
+    wrapped: [
+      'Magsimula ulit sa sero',
+      'Wastong resulta ito ng pag-ikot. Nawawala ang 256 na puntos kaya tingnan kung ito ang inaasahan ng manlalaro.',
+    ],
+    below: [
+      'Ihambing ang kabuuan',
+      'Tinatanggihan ng mahigpit na paghahambing ang pantay. Gusto itong payagan ng tindahan.',
+    ],
+    within: [
+      'Ihambing ang kabuuan',
+      'Tinatanggap ng paghahambing na may pagkakapantay ang magkatumbas na halaga, gaya ng gusto ng tindahan.',
+    ],
+    implication: [
+      'Suriin ang implikasyon',
+      'Tinanggap ang order at pasok sa limitasyon ang kabuuan. Natupad ang nakasulat na pangako.',
+    ],
+    vacuous: [
+      'Pansinin ang kulang na direksiyon',
+      'Mga tinanggap na order lang ang nililimitahan ng pangako. Kung false ang resulta, awtomatikong natutupad ito.',
+    ],
+    match: [
+      'Ihambing sa patakaran ng tindahan',
+      'Sa mga input na ito, tugma ang aktuwal na pasya sa kaliwa at ang inaasahang pasya sa kanan.',
+    ],
+    loophole: [
+      'May lusot sa patunay',
+      'Kapag eksaktong nasa limitasyon, dapat pumayag ang tindahan. Tumanggi ang code. Idagdag ang baliktad na pangakong tanggapin ang bawat order na pasok sa limitasyon.',
+    ],
+    halved: [
+      'Hatiin ang mga input',
+      'Magkahiwalay ang pag-round down sa bawat paghahati. Nawawalan ng kalahating yunit ang odd na input.',
+    ],
+    bounded: [
+      'Patunayang kasya ang suma',
+      'Hanggang 127 ang bawat kalahati at hanggang 254 ang suma. Patunay ito ng kaligtasan, pero walang sinasabi tungkol sa katumpakan.',
+    ],
+    matchesMean: [
+      'Suriin ang inaasahang sagot',
+      'Hindi hihigit sa isa ang odd na input. Tama ang average sa pagkakataong ito. Subukan ang dalawang odd.',
+    ],
+    lost: [
+      'Dalawang kalahati ang nawala',
+      'Kulang ng isa ang resulta sa kaliwa. Nawalan ng tigkalahati ang mga input. Kaligtasan lang ng pagdaragdag ang sinuri ng patunay.',
+    ],
+    sumFirst: [
+      'Magdagdag bago maghati',
+      'Kasya ang pares na ito. Kung lampas sa 255 ang suma, aapaw ito bago makatulong ang paghahati.',
+    ],
+    oneMean: [
+      'Suriin ang tawag na ito',
+      'Tama ang sagot para sa pares na ito. Kailangan pa rin ng compiler ng ligtas na pagdaragdag para sa bawat pares.',
+    ],
+    restored: [
+      'Pagsamahin ang mga kalahati',
+      'Sero o isa ang bawat tira. Kapag parehong odd, isang buong yunit ang ambag ng dalawa.',
+    ],
+    fixed: [
+      'Suriin ang average',
+      'Idagdag ang nabawing yunit para makuha ang ipinangakong average. Kasya kahit ang pinakamalaki dahil 255 ang 127 + 127 + 1.',
+    ],
+  },
+  map: 'Tuklasin ang lahat ng 65,536 na pares',
+  mapHint:
+    'Pumili ng puntong susuriin. Mula 0 hanggang 255 ang bawat axis. Gamitin ang mga slider para makontrol sa keyboard.',
+  sample:
+    'Tumatanggap din ng mas malalaking numero ang tindahan. Kabuuan at limitasyon mula 0 hanggang 255 lang ang nasa mapa.',
+  axes: (x, y) => `Tumataas ang ${x} pakanan. Tumataas ang ${y} paitaas.`,
+  legend: {
+    ok: 'Tugma sa inaasahang sagot',
+    wrong: 'Iba sa inaasahang sagot',
+    blocked: 'Hindi tumutugon sa kailangan',
+    overflow: 'Aapaw',
+    handled: 'Naasikaso ng piniling operasyon',
+  },
+  target: 'Layunin',
+  noScript: 'I-on ang JavaScript para igalaw ang mga input at sundan ang code nang paisa-isang hakbang.',
+  badLink: 'Hindi wasto ang link sa halimbawa. Narito ang unang halimbawa.',
+  scope: {
+    guard:
+      'Pinoprotektahan ng kinakailangan ang pagdaragdag. Lumalabag sa obligasyon ng tumawag ang hinarang na input.',
+    plain:
+      'Tinatanggihan ng Rattle ang bersiyong ito dahil may kahit isang pares na umaapaw, kahit kasya ang napili mo.',
+    checked: 'None ang ibinibigay kapag lampas sa 255 ang suma. Kung hindi, ibinabalik ang suma sa Some.',
+    wrap: 'Pagkatapos ng 255, balik sa sero ang bilang. Puwede pa ring mawalan ng puntos kahit ligtas ang operasyon.',
+    strict: 'Sakop ng patunay ang mga tinanggap na order. Hindi sinasabi kung alin ang dapat tanggapin ng tindahan.',
+    inclusive: 'Tumatanggap ng pantay ang code. Iisang direksiyon pa rin ng patakaran ang nakasaad sa kontrata.',
+    halves: 'Sakop ng patunay ang kaligtasan. Wala sa kontrata ang inaasahang average.',
+    sum: 'Maaaring umapaw ang pansamantalang suma kahit laging kasya ang huling average.',
+    repair: 'Parehong sakop ng patunay ang kaligtasan sa isang byte at ang average na ni-round down.',
+  },
+};
