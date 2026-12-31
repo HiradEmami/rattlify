@@ -68,7 +68,10 @@ function chapters(start) {
 function draw(i) {
   selected = i;
   const island = islands[i];
-  for (const link of all('.picker a[hreflang]')) link.hash = island.id;
+  for (const link of all('.picker a[hreflang]')) {
+    const page = link.getAttribute('href').split('#')[0];
+    link.setAttribute('href', page + '#' + island.id);
+  }
   const region = T.islands[island.id];
   const stop = log.stops[i];
   const finished = log.overall.done === log.overall.total;

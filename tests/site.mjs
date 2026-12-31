@@ -13,6 +13,7 @@ import { ROUNDS } from '../src/puzzles/rounds.js';
 import { decode as decodeTrace } from '../src/xray/model.js';
 import { encode } from '../src/playground/links.js';
 import { exhibits } from '../src/museum/model.js';
+import { islands } from '../src/world/model.js';
 import { caseNames } from '../scripts/cases.mjs';
 import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
@@ -40,6 +41,7 @@ function whatIs(file) {
 
 // Places that only the scripts of a page know: puzzles/index.html#order opens that puzzle, but no element has this id
 const KNOWN_BY_SCRIPTS = {
+  world: islands.map((island) => island.id),
   puzzles: ROUNDS.map(({ id }) => id),
   break: CONTRACTS.map(({ id }) => id),
   fix: CONTRACTS.map(({ id }) => id),

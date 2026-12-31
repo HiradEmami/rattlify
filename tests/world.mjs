@@ -44,7 +44,9 @@ await test('world', async ({ go, size, click, key, run, until, is, audit, cdp, s
     await audit('compact language menu');
     is(
       'changing the map language keeps the island',
-      await run("[...document.querySelectorAll('.picker a')].every(a=>a.hash==='#canyon')"),
+      await run(
+        "[...document.querySelectorAll('.picker a')].every(a=>a.hash==='#canyon'&&a.getAttribute('href').startsWith('../'))",
+      ),
     );
     await key('Escape');
     is('closing the menu returns focus', await run("document.activeElement.matches('.picker summary')"));
