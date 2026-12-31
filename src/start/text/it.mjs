@@ -23,8 +23,7 @@ export default {
 
   first: {
     heading: 'Scopri Rattle',
-    about:
-      'Una guida non ufficiale a Rattle, il linguaggio di Anthropic per dimostrare che il codice mantiene le sue promesse.',
+    about: 'Guida non ufficiale a Rattle, il linguaggio di Anthropic che verifica le promesse del codice.',
     compiler: 'Verifiche e download del compilatore',
     bridge: 'Inizia dal ponte',
     how: 'Come funziona?',

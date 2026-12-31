@@ -74,7 +74,7 @@ ${fonts(fontURL, lang)}
 <body>
 <header><nav class="wrap"><a class="brand" aria-label="${t.home}" href="${to('start')}">${icon('back')}Rattlify</a>
 <span id="status" hidden></span>
-${menu ? `<details class="picker"><summary>${icon('globe')}${t.language}</summary>${menu}</details>` : ''}
+${menu ? `<details class="picker"><summary aria-label="${t.language}">${icon('globe')}<span>${t.language}</span></summary>${menu}</details>` : ''}
 <button id="theme" title="${t.theme}" aria-label="${t.theme}">${icon('moon')}${icon('sun')}</button></nav>
 <div class="hero wrap"><div><h1>${t.title}</h1><p>${t.intro}</p></div>${camp()}</div></header>
 <main class="wrap">

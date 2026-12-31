@@ -126,8 +126,9 @@ from the [print collection](https://hirademami.github.io/rattlify/prints/).
 
 ## Learn in your language
 
-All 30 languages include the **full course**, bridge, cheat sheet, prints, Stampede!, quiet puzzles, Daily Rattle,
-Break My Contract, Fix My Contract, Detective, Passport, Universal Search, certificate, Mascot Studio and Easter Eggs.
+All **27 pages** are available in **30 languages**. Pick a language to start the 65-lesson course, explore
+the compiler, try a proof in Playground or build an assignment in Academy. Search and the home page tour
+take you to pages in the language you chose.
 
 [English](https://hirademami.github.io/rattlify/) · [Nederlands](https://hirademami.github.io/rattlify/nl/) · [Français](https://hirademami.github.io/rattlify/fr/) · [Español](https://hirademami.github.io/rattlify/es/) · [Português](https://hirademami.github.io/rattlify/pt/) · [Русский](https://hirademami.github.io/rattlify/ru/) · [العربية](https://hirademami.github.io/rattlify/ar/) · [فارسی](https://hirademami.github.io/rattlify/fa/) · [한국어](https://hirademami.github.io/rattlify/ko/) · [日本語](https://hirademami.github.io/rattlify/ja/)
 
@@ -135,10 +136,9 @@ Break My Contract, Fix My Contract, Detective, Passport, Universal Search, certi
 
 [Українська](https://hirademami.github.io/rattlify/uk/) · [Ελληνικά](https://hirademami.github.io/rattlify/el/) · [עברית](https://hirademami.github.io/rattlify/he/) · [Bahasa Melayu](https://hirademami.github.io/rattlify/ms/) · [Filipino](https://hirademami.github.io/rattlify/fil/) · [Kiswahili](https://hirademami.github.io/rattlify/sw/) · [मराठी](https://hirademami.github.io/rattlify/mr/) · [தமிழ்](https://hirademami.github.io/rattlify/ta/) · [తెలుగు](https://hirademami.github.io/rattlify/te/) · [简体中文](https://hirademami.github.io/rattlify/zh/)
 
-Learning World, Proof X-Ray, Playground, Contract Mutations, the Museum of Software Bugs, Duels, Academy,
-Proof Explorer, the compiler guide, Cinema and the offline manager are currently **English only**.
-The English home page also has a news and tour section. You can choose a lesson language on the map or
-save translated pages from the offline manager. [See the language coverage guide](docs/language-coverage.md).
+You can change languages on the Learning World map and save more than one language for offline use.
+Proof Explorer translates the case summaries and keeps the original code and compiler output.
+[See what the language checks cover](docs/language-coverage.md).
 
 ## Take Rattlify offline
 

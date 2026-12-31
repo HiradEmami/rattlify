@@ -105,9 +105,9 @@ export default {
     'Alle pogingen voor deze opdracht in deze browser wissen? Sla eerst je rapport op. Je andere opdrachten blijven behouden.',
   cancel: 'Mijn werk bewaren',
   storage: 'Deze browser kon je voortgang niet opslaan. Houd dit tabblad open en sla je rapport op voordat je afsluit.',
-  clearWarning:
-    'Dit tabblad is gereset. Browseropslag is geblokkeerd, dus oudere voortgang kan later terugkeren.',
-  local: 'Je voortgang blijft in deze browser. Wis je voortgang op een gedeelde computer nadat je je rapport hebt opgeslagen.',
+  clearWarning: 'Dit tabblad is gereset. Browseropslag is geblokkeerd, dus oudere voortgang kan later terugkeren.',
+  local:
+    'Je voortgang blijft in deze browser. Wis je voortgang op een gedeelde computer nadat je je rapport hebt opgeslagen.',
 
   // Eén numerieke traceeropgave en één redeneervraag per les.
   exercises: {
@@ -144,7 +144,8 @@ export default {
       trace:
         'De winkel moet bestellingen tot en met de limiet accepteren. Een bug verandert “tot en met” in “onder”. Welk bestelbedrag legt dit bloot?',
       hint: 'Boven de limiet weigeren beide versies. Onder de limiet accepteren beide.',
-      result: 'Alleen gelijkheid scheidt de twee regels. Een bestelling van 80 moet slagen, maar de nieuwe regel weigert hem.',
+      result:
+        'Alleen gelijkheid scheidt de twee regels. Een bestelling van 80 moet slagen, maar de nieuwe regel weigert hem.',
       ask: 'De pijl betekent “impliceert”. Welke extra belofte sluit een winkel uit die elke bestelling weigert?',
       choices: [
         'Elke bestelling binnen de limiet moet worden geaccepteerd.',

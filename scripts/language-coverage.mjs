@@ -7,6 +7,7 @@ import { PAGES, ROOT, SITE } from '../src/shared/site.mjs';
 import { SECTIONS } from '../src/learn/sections.mjs';
 import { STYLES, printFile, sheetFile, smallPicture, smallSheet } from '../src/prints/files.mjs';
 
+// Keep --strict for existing callers. Missing translations now always fail.
 const args = process.argv.slice(2);
 if (args.some((arg) => !['--strict', '--site'].includes(arg))) {
   throw Error('Usage: node scripts/language-coverage.mjs [--site] [--strict]');
@@ -14,10 +15,6 @@ if (args.some((arg) => !['--strict', '--site'].includes(arg))) {
 const codes = Object.keys(LANGUAGES);
 const pages = Object.keys(PAGES);
 const lessons = Object.values(SECTIONS).flatMap(Object.keys);
-// Remove a name when the translation batch lands. A new page or component must ship in every language.
-const backlog = new Set(
-  'xray playground mutations museum duels academy cinema offline world start/spotlight'.split(' '),
-);
 let errors = 0;
 const fail = (message) => {
   if (++errors <= 20) console.error(message);
@@ -55,9 +52,7 @@ function coverage(name, file) {
   const missing = codes.filter((code) => !found.has(code));
   if (missing.length) {
     const languages = missing.length === codes.length - 1 && found.has('en') ? 'all except en' : missing.join(' ');
-    const message = `${name} missing ${missing.length} (${languages})`;
-    if (args.includes('--strict') || !backlog.has(name) || !found.has('en')) fail(message);
-    else console.log(message);
+    fail(`${name} missing ${missing.length} (${languages})`);
   }
   return found;
 }

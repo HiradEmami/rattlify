@@ -4,7 +4,7 @@
 // Two lines near the top of a test file can say how it wants to run:
 //   // parts: hands keys rules    start it three times: node tests/game.mjs hands, then keys, then rules.
 //                                 Several parts can run at the same time, so that is quicker.
-//   // alone                      nothing else may run next to it. A part with the name "speed" always runs alone.
+//   // alone                      nothing else may run next to it. Real-time play and speed checks also run alone.
 //
 // A test prints "game hands: 120 ok, 0 not ok" at the end, and a line with FAIL for everything that is wrong.
 // tests/lib/browser.mjs and tests/lib/counter.mjs do that.
@@ -43,7 +43,7 @@ function jobsOf(name) {
     file: path.join(FOLDER, `${name}.mjs`),
     args: part ? [part] : [],
     quick: !OPENS_BROWSER.test(source),
-    alone: /^\/\/ alone\b/m.test(source) || name === 'speed' || part === 'speed',
+    alone: /^\/\/ alone\b/m.test(source) || name === 'speed' || part === 'speed' || part === 'hands',
   }));
 }
 
@@ -75,17 +75,21 @@ function run({ title, file, args }) {
   });
 }
 
-function report({ title, good, bad, passed, finished, seconds }) {
+function report({ title, good, bad, passed, finished, seconds, output }) {
   const mark = passed ? 'ok  ' : 'FAIL';
   const numbers = finished ? `${good} ok${bad ? `, ${bad} not ok` : ''}` : 'broke off';
   console.log(`${mark}  ${title.padEnd(widest)}  ${numbers.padEnd(22)}  ${seconds.toFixed(0)} s`);
+  if (!passed) console.log(output.trim().split('\n').slice(0, 3).join('\n').slice(0, 1200));
 }
 
 // Some at a time. As soon as one is done, the next one starts
 async function runAll(jobs, atTheSameTime) {
   // Start the full screen sweeps early so they don't leave the other workers idle.
-  const long = (job) => / (screens|sizes|list|keys)$/.test(job.title);
-  const waiting = [...jobs].sort((a, b) => Number(long(b)) - Number(long(a)));
+  const priority = ({ title }) => {
+    if (title.endsWith('-screens')) return 2;
+    return / (screens|sizes|list|keys|windows)$/.test(title) || /^start (first|old)$/.test(title) ? 1 : 0;
+  };
+  const waiting = [...jobs].sort((a, b) => priority(b) - priority(a));
   const worker = async () => {
     while (waiting.length) {
       const result = await run(waiting.shift());

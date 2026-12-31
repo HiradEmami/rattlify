@@ -4,9 +4,8 @@ You can start with one page. This example uses `fr`. Replace it with your code e
 commands and the browser address. Use the folder name `zh` for Simplified Chinese and `fil` for Filipino. The build supplies `zh-Hans`
 in the HTML and sets the direction for Arabic, Persian, Urdu and Hebrew.
 
-All 65 course lessons and 16 pages, including Search and Easter Eggs, are available in English (`en`) and the 29
-languages below. For the 11 English-only pages and the home page Spotlight, see the
-[coverage report and translation checklist](docs/language-coverage.md).
+All 65 lessons, 27 pages and the home page Spotlight are available in English (`en`) and the 29
+languages below. See the [coverage report and translation checklist](docs/language-coverage.md).
 
 | Language   | Code | Language           | Code | Language   | Code  |
 | ---------- | ---- | ------------------ | ---- | ---------- | ----- |
@@ -73,6 +72,11 @@ To add a new language, register it in `src/shared/languages.mjs` first, then tra
    | `src/prints/text/en.mjs`     | `src/prints/text/fr.mjs`     | Captions, file sizes and image descriptions              |
    | `src/bridge/text/en.mjs`     | `src/bridge/text/fr.mjs`     | Controls, results and spoken descriptions                |
 
+   The same file pattern applies to `explorer`, `compiler`, `xray`, `playground`, `mutations`, `museum`, `duels`,
+   `academy`, `cinema`, `offline` and `world`. The home page also needs `src/start/spotlight/text/fr.mjs`.
+   Keep Explorer case IDs, source code and compiler diagnostics intact. In Academy, keep the questions
+   and answer choices in order so the answer key still works.
+
    Start with Break My Contract and Daily Rattle. Fix My Contract and Rattle Detective reuse text from both. Passport uses Daily Rattle’s sharing controls. Keep the same activity names across all five pages and preserve every `{n}` placeholder. Test a shared link after switching languages.
 
 2. Follow the comments beside each value. Keep function arguments, return types and array order. In
@@ -111,6 +115,7 @@ To add a new language, register it in `src/shared/languages.mjs` first, then tra
    ```sh
    npm run check:translations -- fr
    npm run build
+   node scripts/language-coverage.mjs --site
    npm run format:check
    npm test
    ```

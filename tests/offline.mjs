@@ -32,6 +32,7 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
     await cdp('Network.setBlockedURLs', { urls: ['https://*'] });
     await size(1366, 820);
     if (fs.existsSync(file('fr/offline/index.html'))) {
+      await size(320, 800);
       await go(site + 'fr/offline/');
       await waitReady();
       is(
@@ -40,6 +41,18 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
           "document.querySelector('input[value=fr]').checked && document.querySelector('#where').value==='fr' && document.querySelector('[data-page=learn]').pathname.endsWith('/fr/learn/index.html')",
         ),
       );
+      await click('.picker summary');
+      await audit('open language menu on a phone');
+      is(
+        'the language menu fits horizontally and scrolls vertically',
+        await run(`(() => {
+          const menu = document.querySelector('.picker .languages');
+          const box = menu.getBoundingClientRect();
+          return box.width > 0 && box.left >= 0 && box.right <= innerWidth &&
+            menu.scrollWidth <= menu.clientWidth && getComputedStyle(menu).overflowY === 'auto';
+        })()`),
+      );
+      await size(1366, 820);
     }
     await go(hub);
     await waitReady();

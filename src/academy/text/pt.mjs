@@ -113,7 +113,8 @@ export default {
   confirm:
     'Apagar todas as tentativas desta atividade neste navegador? Salve seu relatório primeiro. Suas outras atividades continuam intactas.',
   cancel: 'Manter meu trabalho',
-  storage: 'Este navegador não conseguiu salvar o progresso. Mantenha a aba aberta e salve seu relatório antes de sair.',
+  storage:
+    'Este navegador não conseguiu salvar o progresso. Mantenha a aba aberta e salve seu relatório antes de sair.',
   clearWarning:
     'Esta aba foi redefinida. O armazenamento do navegador está bloqueado, então o progresso anterior pode voltar depois.',
   local: 'O progresso fica neste navegador. Em um computador compartilhado, redefina após salvar seu relatório.',
@@ -246,11 +247,7 @@ export default {
       hint: 'A escrita altera o item do meio. Olhe para o último item da lista antiga.',
       result: 'A lista vira [8, 4, 3]. O valor no índice 2 continua 3.',
       ask: 'Para esta entrada, qual promessa também impede sobrescrever o primeiro e o último item?',
-      choices: [
-        'A nova lista tem tamanho 3.',
-        'O novo item do meio é 4.',
-        'A nova lista é exatamente [8, 4, 3].',
-      ],
+      choices: ['A nova lista tem tamanho 3.', 'O novo item do meio é 4.', 'A nova lista é exatamente [8, 4, 3].'],
       clue: 'Um programa que escrevesse [0, 4, 0] cumpriria sua promessa?',
       why: 'Uma descrição exata da nova lista protege as duas posições intactas além daquela que mudou.',
     },

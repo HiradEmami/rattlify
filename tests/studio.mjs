@@ -5,8 +5,10 @@ import { ROOT, languages } from '../src/shared/site.mjs';
 import { portrait } from '../src/studio/drawing.js';
 import { decodeLook } from '../src/studio/model.js';
 
-await test('studio', async ({ go, size, run, click, key, until, is, wait, cdp, audit, site }) => {
+await test('studio', async ({ go, size, run, click, key, until, is, wait, cdp, audit, site, afterClose }) => {
   const folder = fs.mkdtempSync(path.join(ROOT, '.work', 'studio-check-'));
+  // Windows may keep the browser's download directory open until Chrome exits.
+  afterClose(() => fs.promises.rm(folder, { recursive: true, force: true, maxRetries: 6 }));
   try {
     await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
     await cdp('Network.setBlockedURLs', { urls: ['https://*'] });
@@ -107,6 +109,5 @@ await test('studio', async ({ go, size, run, click, key, until, is, wait, cdp, a
     }
   } finally {
     await cdp('Browser.setDownloadBehavior', { behavior: 'default' }).catch(() => {});
-    fs.rmSync(folder, { recursive: true, force: true, maxRetries: 4 });
   }
 });

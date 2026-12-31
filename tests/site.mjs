@@ -18,7 +18,6 @@ import { caseNames } from '../scripts/cases.mjs';
 import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
-const ACTIVITIES = ['break', 'daily', 'fix', 'detective', 'passport', 'graduate', 'studio', 'search', 'eggs'];
 const MEGABYTE = 1024 * 1024;
 const isFontServer = (url) => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
 
@@ -84,7 +83,7 @@ function files({ is }) {
     is(`${file} has no address of somebody's computer`, !found, found?.[0]);
   }
   is('the address of the site ends with a slash', ADDRESS.endsWith('/'), ADDRESS);
-  // Protect the complete activity collection while allowing a new language
+  // Protect every page in the completed editions while allowing a new language
   // to start with a single page. Keep new standalone translations under test too.
   const collection = 'en nl fr es pt ru ar fa ko ja zh de it id tr pl vi ur hi bn th uk el he ms fil sw mr ta te'.split(
     ' ',
@@ -94,7 +93,7 @@ function files({ is }) {
   }
   for (const lang of Object.keys(languages())) {
     const prefix = lang === 'en' ? '' : lang + '/';
-    for (const page of ACTIVITIES) {
+    for (const page of Object.keys(PAGES)) {
       if (collection.includes(lang)) is(lang + ' supports ' + page, speaks(page, lang));
       if (speaks(page, lang)) is(lang + ' built ' + page, FILES.includes(prefix + PAGES[page] + 'index.html'));
     }
@@ -204,17 +203,15 @@ function checkHead(is, file, about) {
 function checkLinks(is, file, pages) {
   const { links, laterLinks } = pages[file];
   const { page, language: current } = whatIs(file);
-  if (ACTIVITIES.includes(page)) {
-    const expected = Object.entries(languages())
-      .filter(([lang]) => lang !== current && speaks(page, lang))
-      .map(([lang, entry]) => entry.tag ?? lang)
-      .sort();
-    const offered = links
-      .map((link) => link.language)
-      .filter(Boolean)
-      .sort();
-    is(file + ' offers every other translation', offered.join() === expected.join(), offered.join());
-  }
+  const expected = Object.entries(languages())
+    .filter(([lang]) => lang !== current && speaks(page, lang))
+    .map(([lang, entry]) => entry.tag ?? lang)
+    .sort();
+  const offered = links
+    .map((link) => link.language)
+    .filter(Boolean)
+    .sort();
+  is(file + ' offers every other translation', offered.join() === expected.join(), offered.join());
   for (const { to, language } of [...links, ...laterLinks.map((to) => ({ to }))]) {
     if (/^(https:|data:|mailto:)/.test(to)) continue;
     const link = `${file}: the link ${to}`;
@@ -237,7 +234,7 @@ function checkLinks(is, file, pages) {
     }
     if (language) {
       is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
-      if (ACTIVITIES.includes(page)) is(link + ' stays on the same activity', whatIs(target).page === page, target);
+      is(link + ' stays on the same page', whatIs(target).page === page, target);
     }
   }
 }

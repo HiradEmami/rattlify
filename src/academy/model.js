@@ -56,15 +56,30 @@ export function restore(ids, raw) {
   return Array.from({ length: size }, () => ({ done: false, tries: 0 }));
 }
 
+// A numeric keyboard can send local digits even when the example uses ASCII.
+// Each supported decimal alphabet has ten consecutive code points.
+const answerDigits = new Map();
+for (const zero of '٠۰०০௦౦๐０') {
+  for (let n = 0; n < 10; n++) answerDigits.set(String.fromCodePoint(zero.codePointAt(0) + n), String(n));
+}
+
+function readAnswer(input) {
+  if (typeof input !== 'string') return null;
+  const text = input.trim();
+  if (!text || text.length > 8) return null;
+  const digits = text.replace(/[^0-9]/g, (ch) => answerDigits.get(ch) ?? ch);
+  return /^[0-9]+$/.test(digits) ? Number(digits) : null;
+}
+
 export function grade(state, ids, index, input) {
   const row = state[index];
   if (!row || row.done) return null;
   const task = tasks[ids[Math.floor(index / 2)]];
   const choice = index % 2;
-  if (choice ? ![0, 1, 2].includes(input) : typeof input !== 'string' || !/^[0-9]{1,8}$/.test(input.trim()))
-    return null;
+  const answer = choice ? input : readAnswer(input);
+  if (choice ? ![0, 1, 2].includes(answer) : answer === null) return null;
   row.tries++;
-  row.done = Number(input) === (choice ? task.choice : task.number);
+  row.done = answer === (choice ? task.choice : task.number);
   return row.done;
 }
 

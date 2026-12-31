@@ -14,7 +14,8 @@ export default {
   theme: 'Basculer entre mode clair et sombre',
   help: 'Guide de classe',
   close: 'Fermer',
-  noScript: 'Activez JavaScript pour créer un devoir ou vérifier les réponses. Vous pouvez tout de même lire ces leçons.',
+  noScript:
+    'Activez JavaScript pour créer un devoir ou vérifier les réponses. Vous pouvez tout de même lire ces leçons.',
   badLink: 'Ce lien de devoir est incomplet ou invalide. Demandez un nouveau lien. Voici un parcours de départ.',
   guide: [
     [
@@ -109,10 +110,12 @@ export default {
   confirm:
     'Effacer tous les essais de ce devoir dans ce navigateur ? Enregistrez d’abord votre bilan. Vos autres devoirs resteront intacts.',
   cancel: 'Garder mon travail',
-  storage: 'Ce navigateur n’a pas pu enregistrer la progression. Gardez l’onglet ouvert et enregistrez votre bilan avant de partir.',
+  storage:
+    'Ce navigateur n’a pas pu enregistrer la progression. Gardez l’onglet ouvert et enregistrez votre bilan avant de partir.',
   clearWarning:
     'Cet onglet a été réinitialisé. Le stockage du navigateur est bloqué, une ancienne progression pourrait donc réapparaître.',
-  local: 'La progression reste dans ce navigateur. Sur un ordinateur partagé, réinitialisez après avoir enregistré votre bilan.',
+  local:
+    'La progression reste dans ce navigateur. Sur un ordinateur partagé, réinitialisez après avoir enregistré votre bilan.',
 
   // Une trace numérique et une question de raisonnement par leçon.
   exercises: {
@@ -149,7 +152,8 @@ export default {
       trace:
         'La boutique doit accepter les commandes inférieures ou égales au plafond. Un bug change « inférieur ou égal » en « inférieur ». Quel montant le révèle ?',
       hint: 'Au-dessus du plafond, les deux versions refusent. En dessous, les deux acceptent.',
-      result: 'Seule l’égalité sépare les deux règles. Une commande de 80 devrait passer et la nouvelle règle la refuse.',
+      result:
+        'Seule l’égalité sépare les deux règles. Une commande de 80 devrait passer et la nouvelle règle la refuse.',
       ask: 'La flèche signifie « implique ». Quelle promesse supplémentaire exclut une boutique qui refuse toutes les commandes ?',
       choices: [
         'Toute commande dans le plafond doit être acceptée.',

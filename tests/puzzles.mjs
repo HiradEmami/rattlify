@@ -1,4 +1,4 @@
-// parts: mouse keyboard fingers memory screens
+// parts: mouse keyboard fingers memory light-screens dark-screens
 // The puzzles in a browser. node tests/puzzles.mjs checks everything, node tests/puzzles.mjs mouse only one part of it:
 //   mouse     all puzzles with the mouse, with double clicks, the end, the Back button
 //   keyboard  all puzzles with the keyboard, and what a screen reader hears
@@ -303,11 +303,11 @@ const SCREENS = [
   [2560, 1300],
 ];
 
-async function screens({ is, go, size, audit, run, wait, inPage }) {
+async function screens({ is, go, size, audit, run, wait, inPage }, schemes = ['light', 'dark']) {
   for (const lang of LANGUAGES) {
     const page = lang === 'en' ? 'puzzles/' : `${lang}/puzzles/`;
     for (const [width, height] of SCREENS)
-      for (const scheme of ['light', 'dark']) {
+      for (const scheme of schemes) {
         const screen = `${width}x${height} ${scheme}${lang === 'en' ? '' : ` in ${lang}`}`;
         await size(width, height, scheme);
         await go(page, 350);
@@ -376,6 +376,11 @@ function measurePicture() {
 
 const PARTS = { mouse, keyboard, fingers, memory, screens };
 const part = process.argv[2];
+// The suite can run the two themes concurrently. The standalone screens command still runs both.
+if (part === 'light-screens' || part === 'dark-screens') {
+  const scheme = part.split('-')[0];
+  PARTS[part] = (browser) => screens(browser, [scheme]);
+}
 if (part && !(part in PARTS)) throw new Error(`There is no part ${part}, only ${Object.keys(PARTS).join(', ')}`);
 
 await test(part ? `puzzles ${part}` : 'puzzles', async (browser) => {

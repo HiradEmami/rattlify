@@ -51,9 +51,13 @@ for (const id of ids) {
     is(id + ' choice ' + i, grade(restore([id]), [id], 1, i) === choice.includes(answer));
 }
 
+for (const input of ['١٤', '۱۴', '१४', '১৪', '௧௪', '౧౪', '๑๔', '１４', ' 0١4 ']) {
+  const lesson = ['first-contract'];
+  is('local digits ' + input, grade(restore(lesson), lesson, 0, input) === true);
+}
 const assignment = ['requires', 'count-loop'];
 const rows = restore(assignment);
-for (const input of ['', ' ', '3e0', '3.0', '0x3', '-3', '3a', '000000003', 3, null])
+for (const input of ['', ' ', '3e0', '3.0', '0x3', '-3', '3a', '000000003', '۳٫۰', '٠٠٠٠٠٠٠٠٣', '³', 3, null])
   is('invalid number ' + input, grade(rows, assignment, 0, input) === null);
 for (const input of [-1, 3, '0', 0.5, null, false])
   is('invalid choice ' + input, grade(rows, assignment, 1, input) === null);

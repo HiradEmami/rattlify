@@ -143,7 +143,7 @@ async function everyLesson({ open, run, inPage, wait, same, is, none, click, add
   });
   none('no link leads nowhere', nowhere);
   none('no id is used twice', twice);
-  const pages = ['../cheatsheet/index.html', '../index.html', '../puzzles/index.html'];
+  const pages = ['../cheatsheet/index.html', '../index.html', '../puzzles/index.html', '../search/index.html'];
   const translations = Object.keys(languages())
     .filter((lang) => lang !== 'en' && speaks('learn', lang))
     .map((lang) => `../${lang}/learn/index.html`);

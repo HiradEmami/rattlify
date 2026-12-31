@@ -1,4 +1,6 @@
 // The rules of the puzzles, without a browser: node tests/puzzles-rules.mjs
+// alone
+// Each helper call has a 60 ms budget. Keep it separate from other CPU-heavy tests.
 // It tries every choice of promises in every puzzle, in every language that the site speaks.
 // node tests/puzzles-rules.mjs show fr prints in French what the helper can say, and when. Good for reading a translation.
 import { play, sentenceFor } from '../src/puzzles/helper.js';

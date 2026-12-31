@@ -1,6 +1,6 @@
 // Testi brevi per il tour esteso della home. Mantieni compatti titoli, descrizioni brevi e pulsanti.
 export default {
-  build: 'La nostra build del compilatore Rattle',
+  build: 'Come compiliamo Rattle',
   checks: 'Come lo abbiamo compilato',
   projects: 'Open source',
   activities: 'Prova tu stesso',
