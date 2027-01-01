@@ -55,7 +55,7 @@ export function sideList(sections) {
 }
 
 // data-hour: the hour of the day in the canyon, 1 to 5. data-cast: who stands in the picture, drawn by script/canyon.js.
-export function overview({ text, sections, exercises, languageMenu, byline }) {
+export function overview({ text, sections, exercises, languageMenu, byline, books = '' }) {
   const { home, script } = text;
   const lessons = sections.flatMap((section) => section.lessons);
   const untried = script.square.picture(script.square.untried);
@@ -84,6 +84,7 @@ ${home.learn.points.map((point) => `<li>${point}</li>`).join('\n')}
 <div>${home.need.paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('\n')}</div>
 <svg data-cast="ts py rs cc" aria-hidden="true"></svg></section>
 </div>
+${books}
 <section class="band"><h2>${home.content.title}</h2>
 <p class="fin" hidden>${home.content.allClosed}</p>
 <div class="parts">

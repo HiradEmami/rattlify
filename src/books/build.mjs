@@ -40,7 +40,7 @@ try {
       const info = { lang, source: data.fingerprint };
       const deliverables = {};
       for (const sample of [true, false]) {
-        const tier = sample ? 'free' : 'paid';
+        const tier = sample ? 'preview' : 'full';
         const edition = book(data, sample);
         const result = await render(browser, edition, cache);
         const base = 'Rattlify-' + lang + (sample ? '-chapter-01' : '');
@@ -65,7 +65,7 @@ try {
         for (const [file, bytes] of Object.entries(files)) save(tier + '/' + lang + '/' + file, bytes);
       save('records/' + lang + '.json', JSON.stringify(info, null, 2) + '\n');
       built.push(info);
-      console.log(lang, info.free.pages, 'preview pages,', info.paid.pages, 'full pages');
+      console.log(lang, info.preview.pages, 'preview pages,', info.full.pages, 'full pages');
     } catch (e) {
       failures.push(lang);
       console.error(lang, e.stack);
@@ -78,10 +78,11 @@ if (built.length) {
   const records = all
     .map(({ lang }) => path.join(output, 'records', lang + '.json'))
     .filter((f) => fs.existsSync(f))
-    .map((f) => JSON.parse(read(f)));
+    .map((f) => JSON.parse(read(f)))
+    .filter((record) => record.full && record.preview);
   save('manifest.json', JSON.stringify(records, null, 2) + '\n');
   writeShelf(output, records);
-  console.log('Private review folder', output);
+  console.log('Local bookshelf', output);
 }
 if (failures.length) throw Error('Failed to build ' + failures.join(', '));
 

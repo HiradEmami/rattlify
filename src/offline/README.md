@@ -17,7 +17,7 @@ Choose **Check for updates** with a connection, then **Update saved copy**. Remo
 
 ## What stays on the device
 
-The builder creates `site/offline/catalog.json` from registered pages, shared thumbnails, the cheat sheet, print files and installation resources. Each entry has a size and SHA-256 digest. The generator does not read or publish the commercial book exports. Changes to static assets require a fresh site build. Keep the two icons, app manifest, service worker, catalog and updated site pages together when deploying.
+The builder creates `site/offline/catalog.json` from registered pages, shared thumbnails, the cheat sheet, print files and installation resources. Each entry has a size and SHA-256 digest. The [free PDF and EPUB books](https://github.com/HiradEmami/rattlify/releases/tag/rattlify-books-1) download separately, so saving a language pack does not fetch the books. Changes to static assets require a fresh site build. Keep the two icons, app manifest, service worker, catalog and updated site pages together when deploying.
 
 The page registers a service worker only when a reader saves a copy. Both its scope and its cache names are specific to the project’s address. A Web Lock prevents two tabs writing the same copy at once. The installer verifies bytes, stages the selected resources and updates a single cache entry only after all files succeed. The next save reclaims interrupted downloads. Enough free space for both copies is needed during updates.
 

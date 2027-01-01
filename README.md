@@ -9,6 +9,8 @@ programming language. You write a promise about what a function does. Rattle che
 for every input the function accepts. **How do you know you wrote the right promise?**
 
 Try it in your browser. You can read, play and save progress without an account or a compiler.
+**[Download the free book in 30 languages](https://github.com/HiradEmami/rattlify/releases/tag/rattlify-books-1)** · [English PDF](https://github.com/HiradEmami/rattlify/releases/download/rattlify-books-1/Rattlify-en.pdf) · [English EPUB](https://github.com/HiradEmami/rattlify/releases/download/rattlify-books-1/Rattlify-en.epub)
+
 [See the canyon](docs/start.webp) or [save the site for offline use](#take-rattlify-offline).
 
 ## Try a contract challenge
@@ -140,6 +142,15 @@ You can change languages on the Learning World map and save more than one langua
 Proof Explorer translates the case summaries and keeps the original code and compiler output.
 [See what the language checks cover](docs/language-coverage.md).
 
+## Free books
+
+[Choose your language and download the complete book](https://github.com/HiradEmami/rattlify/releases/tag/rattlify-books-1). All 30 editions
+include the 65 lessons, exercises, quizzes and answer explanations. Choose **PDF** to keep the printed layout
+or **EPUB** to adjust the text on your phone or e-reader. No account or payment is required.
+
+The [source and build instructions](src/books/README.md) are public. You can share and adapt the text and
+illustrations with [attribution](LICENSE-CONTENT.md). The books include the licences and notices for code excerpts.
+
 ## Take Rattlify offline
 
 **On a phone or laptop**, open [Rattlify Offline](https://hirademami.github.io/rattlify/offline/) while connected. The English course and activities
@@ -260,7 +271,7 @@ explains how to run the compilers again. To build a portable ZIP from a clean, c
 | Course content                | [Lesson order](src/learn/sections.mjs) · [English lessons](src/learn/lessons/en/) · [Verification](verification/README.md)                         |
 | Activities                    | [Learning World](src/world/README.md) · [Cinema](src/cinema/README.md) · [Certificates](src/graduate/README.md) · [Offline](src/offline/README.md) |
 | Translation                   | [Translation guide](TRANSLATING.md) · [Language coverage](docs/language-coverage.md) · [Language registry](src/shared/languages.mjs)               |
-| PDF and EPUB course editions  | [Optional local book tools](src/books/README.md) build reading copies separately from the free website. Keep private outputs outside `site/`.      |
+| PDF and EPUB course editions  | [Download the free books](https://github.com/HiradEmami/rattlify/releases/tag/rattlify-books-1) or [build them locally](src/books/README.md).      |
 
 ### Put it online
 

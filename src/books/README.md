@@ -1,12 +1,13 @@
 # Rattlify Books
 
-Each complete translation produces two editions. Chapter 1 is a free preview. The full course is a paid PDF and EPUB bundle. The online course stays free. No store, upload, checkout, tracking, price or DRM is part of this build.
+**[Download the full books in 30 languages](https://github.com/HiradEmami/rattlify/releases/tag/rattlify-books-1).** Each PDF and EPUB contains the complete 65-lesson course, including exercises, quizzes and answer explanations. The books are free to read, download and share. Each build also makes a short first-chapter edition.
 
 ## Make the books
 
 Run these commands from the repository root with Node 22 or newer and Chrome, Chromium or Edge installed. Set `CHROME` to the browser executable if discovery fails.
 
 ```sh
+npm ci
 npm run setup:books
 npm run build:books
 npm run test:books
@@ -14,16 +15,16 @@ npm run test:books
 
 The optional tools and local fonts have a separate lockfile. The website build and GitHub Pages never invoke them. Use `npm run build:books -- en ar` for selected editions. The full test command expects all completed languages to have been built at least once.
 
-The private review page at `output/books/index.html` lists previously generated editions, including any kept from earlier runs. A filtered build preserves the other editions. The manifest contains the course fingerprint for each language and SHA-256 checksums for every PDF, EPUB and ZIP. Run the tests after a course change. A missing or stale current edition fails the checks.
+Open `output/books/index.html` to review the books. A filtered build preserves other current editions. On the first build after the folder names changed, regenerate all languages once. The manifest contains the course fingerprint for each language and SHA-256 checksums for every PDF, EPUB and ZIP. A missing or stale current edition fails the tests.
 
-| Folder                          | Intended use                                         |
-| ------------------------------- | ---------------------------------------------------- |
-| `output/books/free/<language>/` | Share Chapter 1 as a PDF, EPUB or ZIP                |
-| `output/books/paid/<language>/` | Deliver only the full ZIP for the purchased language |
-| `output/books/covers/`          | Original 1440 × 1920 PNGs for listings               |
-| `output/books/records/`         | Private production records                           |
+| Folder                             | Contents                          |
+| ---------------------------------- | --------------------------------- |
+| `output/books/full/<language>/`    | Complete PDF, EPUB and ZIP        |
+| `output/books/preview/<language>/` | First chapter in the same formats |
+| `output/books/covers/`             | Original 1440 × 1920 cover images |
+| `output/books/records/`            | Local build records               |
 
-Keep the index, records and full editions outside public hosting. Never upload the entire output tree. Git ignores it. The ZIP for each tier contains both formats, licence and attribution files, and a description of the adaptation.
+Each ZIP includes the PDF, EPUB, attribution, licences and a description of the adaptation. Git ignores the generated books. The website uses small images of their covers and direct links to the full books on GitHub Releases.
 
 ## Follow a translator without changing their checkout
 
@@ -43,8 +44,12 @@ Add `--watch` after the branch name to check for new commits every minute until 
 - PDF typesetting measures the actual local fonts, checks page bounds, repeats captions on long listings and keeps code left to right. EPUB 3 uses reflowable chapters, an embedded cover, illustrations and reader fonts.
 - The tests check archive membership, hashes, source freshness, language and direction, lesson boundaries, internal links, code samples, notices and page counts. Before a release, also run EPUBCheck on the files, inspect rendered PDF pages and test the QR destinations against the live translations. Structural checks cannot certify translation quality.
 
-## Selling the bundle
+## Publish a new edition
 
-Run `npm run check:book-links` to check the public course pages against every lesson ID. This optional online report marks both editions on hold if a course is missing or unreachable. It updates the private shelf and `link-report.json`. Check again after deployment. A successful response only confirms the links, not the translation of the live page or the availability of third-party resources.
+1. Set a new release tag in [release.mjs](release.mjs) and update the links in the documentation. Existing downloads should keep their original URLs.
+2. Build all languages from the current course. Run `npm run check:book-links` to verify every published lesson ID. Inspect the local link report and resolve any missing destinations.
+3. With Poppler installed, run `npm run prepare:books`. This runs the book tests, checks the active course fingerprints and stages the full PDFs, EPUBs and `SHA256SUMS.txt` under `output/books/release/<tag>/`. The table of download links is in `output/books/release-notes.md`.
+4. Run EPUBCheck on the staged EPUBs and inspect the PDFs. Run `npm run build` and `npm test` to verify the site. Commit the generated cover thumbnails, `editions.json` and rebuilt website alongside the source.
+5. Upload only the staged release files. Use the generated notes for a separate GitHub release. Keep the application release marked as latest. Verify the public downloads against the checksums before publishing the site links.
 
-Describe the purchase as an offline reading edition of the free course. The text and drawings remain under [CC BY 4.0](../../LICENSE-CONTENT.md). Buyers may redistribute and resell with attribution, a licence link and change notices. Avoid DRM and contractual bans on sharing. Keep the [Apache licence](../../LICENSES/Apache-2.0.txt) and [notices](../../NOTICE) with the Rattle excerpts. The credit and legal pages are in English. A new locale's QR codes may lead to fallback pages until that translation is live.
+The text and drawings use [CC BY 4.0](../../LICENSE-CONTENT.md). You may redistribute and adapt them with attribution, a licence link and an indication of changes. Keep the [Apache licence](../../LICENSES/Apache-2.0.txt) and [notices](../../NOTICE) with Rattle excerpts. The credit and legal pages are in English.

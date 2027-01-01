@@ -1,6 +1,7 @@
 // The start page: a first screen with four pictures that lead to the pages, and below it how Rattle works.
 import { lessons } from '../learn/lessons.mjs';
 import { compilerNotice } from '../shared/compiler.mjs';
+import { bookDownloads } from '../books/downloads.mjs';
 import { badgeArt } from '../shared/stickers.mjs';
 import { passportLink } from '../passport/card.mjs';
 import { spotlight } from './spotlight/build.mjs';
@@ -164,7 +165,7 @@ ${fonts(FONTS, lang)}
 ${FONT_FOR_SAME}
 <style>
 ${colours}${olderDark(colours, true)}
-${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('projects')}${css('christmas')}${tour ? css('spotlight') : ''}${read('shared', 'compiler.css')}</style>${languageStyle(lang)}
+${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('projects')}${css('christmas')}${tour ? css('spotlight') : ''}${read('shared', 'compiler.css')}${read('books', 'downloads.css')}</style>${languageStyle(lang)}
 <script>
 ${read('start', 'head.js')}</script>
 </head>
@@ -192,6 +193,7 @@ ${introduction.steps.map(step).join('\n')}
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
 ${compilerNotice(course.home.compiler, guides)}
+${bookDownloads(lang, course)}
 ${group(['world', 'studio', 'eggs', 'graduate', 'xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema', 'offline'], tour?.activities)}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
 ${group(['daily', 'break', 'fix', 'detective', 'passport'], tour?.games)}
