@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { test } from './lib/browser.mjs';
+import { readDownload, test } from './lib/browser.mjs';
 import { languages, ROOT } from '../src/shared/site.mjs';
 import { ids } from '../src/graduate/course.mjs';
 
-await test('graduate', async ({ go, size, run, click, key, until, is, wait, cdp, audit, site }) => {
+await test('graduate', async ({ go, size, run, click, key, until, is, cdp, audit, site }) => {
   const folder = fs.mkdtempSync(path.join(ROOT, '.work', 'graduate-check-'));
   try {
     await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
@@ -65,10 +65,9 @@ await test('graduate', async ({ go, size, run, click, key, until, is, wait, cdp,
     const before = await run('JSON.stringify(localStorage)');
     const download = async (id, file) => {
       await run(`document.getElementById('${id}').click()`);
-      for (let i = 0; i < 200 && !fs.existsSync(file); i++) await wait(50);
-      if (!fs.existsSync(file)) throw Error('Missing download ' + path.basename(file));
+      const bytes = await readDownload(file);
       await until("!document.querySelector('#pdf').disabled");
-      return fs.readFileSync(file);
+      return bytes;
     };
     for (const [lang, { tag = lang, dir }] of Object.entries(languages())) {
       const url = site + (lang === 'en' ? '' : lang + '/') + 'graduate/index.html';

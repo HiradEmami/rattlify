@@ -8,6 +8,16 @@ import { counter } from './counter.mjs';
 
 export { counter };
 
+// Chrome assigns the final filename when the download finishes. Busy runners can take several seconds.
+export async function readDownload(file, expectedSize) {
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const bytes = fs.statSync(file, { throwIfNoEntry: false })?.size;
+    if (bytes && (expectedSize === undefined || bytes === expectedSize)) return fs.readFileSync(file);
+    await wait(100);
+  }
+  throw new Error('Missing or incomplete download: ' + path.basename(file));
+}
+
 // test('puzzles', async ({ is, go, click, run }) => { … }) opens everything, runs the test and closes it again
 export async function test(name, check, { width, height, args } = {}) {
   const { is, end } = counter(name);

@@ -119,7 +119,10 @@ await test('world', async ({ go, size, click, key, run, until, is, audit, cdp, s
   await size(1320, 900);
   await go('world/index.html');
   await click('#resume');
-  await until("!!document.querySelector('#what-is-rattle .done')");
+  // The goal markup arrives before the script that wires the button and reveals the selected lesson.
+  await until(
+    "document.body.dataset.view === 'lesson' && document.querySelector('#what-is-rattle .done')?.checkVisibility()",
+  );
   is('opens real lesson', await run("location.hash==='#what-is-rattle'"));
   await run("document.querySelector('#what-is-rattle .done').click()");
   await go('world/index.html');
