@@ -39,7 +39,8 @@ function sync(commit) {
       if (!fs.existsSync(record)) return true;
       const info = JSON.parse(read(record));
       if (info.source !== fingerprint(root, l.lang)) return true;
-      return ['free', 'paid'].some((tier) =>
+      if (!info.preview || !info.full) return true;
+      return ['preview', 'full'].some((tier) =>
         Object.keys(info[tier].files).some(
           (file) => !fs.existsSync(path.join(ROOT, 'output', 'books', tier, l.lang, file)),
         ),

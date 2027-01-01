@@ -28,14 +28,14 @@ test('Only complete courses and no missing editions', () => {
   }
 });
 
-for (const { lang, free, paid } of records) {
-  for (const [tier, r] of Object.entries({ free, paid }))
+for (const { lang, preview, full } of records) {
+  for (const [tier, r] of Object.entries({ preview, full }))
     test(lang + ' ' + tier, () => {
       const dir = path.join(output, tier, lang);
-      const preview = tier === 'free';
-      const name = 'Rattlify-' + lang + (preview ? '-chapter-01' : '');
+      const isPreview = tier === 'preview';
+      const name = 'Rattlify-' + lang + (isPreview ? '-chapter-01' : '');
       const data = (ext) => fs.readFileSync(path.join(dir, name + '.' + ext));
-      const sections = preview ? chapters.slice(0, 1) : chapters;
+      const sections = isPreview ? chapters.slice(0, 1) : chapters;
       const ids = sections.flatMap(Object.keys);
       assert.equal(r.lessons, ids.length);
       const archive = unzipSync(data('zip'));

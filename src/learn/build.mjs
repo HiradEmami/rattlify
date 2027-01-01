@@ -21,6 +21,7 @@ import {
 import { PSEUDO } from '../shared/pseudo.mjs';
 import { signsInCode } from './code-look.mjs';
 import { overview, sideList } from './home.mjs';
+import { bookDownloads } from '../books/downloads.mjs';
 import { lessonArticle, readLesson } from './lesson.mjs';
 import { sectionsOf } from './lessons.mjs';
 
@@ -107,6 +108,7 @@ ${plain}
 ${read('learn', 'style/code.css').trim()}
 ${read('shared', 'compiler.css').trim()}
 ${read('learn', 'style/citation.css').trim()}
+${read('books', 'downloads.css').trim()}
 </style>`;
 }
 
@@ -141,7 +143,7 @@ export default async function build(lang) {
 
   const main = `<main id="main">
 <!-- Course overview -->
-${overview({ text, sections, exercises, languageMenu: languageMenu('learn', lang, text.language), byline: credit('learn', lang) })}
+${overview({ text, sections, exercises, languageMenu: languageMenu('learn', lang, text.language), byline: credit('learn', lang), books: bookDownloads(lang, text) })}
 
 ${lessons}
 </main>`;

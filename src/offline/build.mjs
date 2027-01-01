@@ -17,6 +17,7 @@ import {
   wordsForScript,
 } from '../shared/site.mjs';
 import { badgeArt } from '../shared/stickers.mjs';
+import { bookDownloads } from '../books/downloads.mjs';
 import { icon } from '../playground/art.mjs';
 import { appLinks } from './manifest.mjs';
 import { camp, actorStyle } from './art.mjs';
@@ -69,7 +70,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installOffer=e;doc
 try{const mode=JSON.parse(localStorage.getItem('learn-rattle.theme'));if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode;}catch{}</script>
 ${appLinks(asset)}
 ${fonts(fontURL, lang)}
-<style>${css}${olderDark(css, true)}</style>${languageStyle(lang)}
+<style>${css}${olderDark(css, true)}${read('books', 'downloads.css')}</style>${languageStyle(lang)}
 </head>
 <body>
 <header><nav class="wrap"><a class="brand" aria-label="${t.home}" href="${to('start')}">${icon('back')}Rattlify</a>
@@ -108,7 +109,9 @@ ${menu ? `<details class="picker"><summary aria-label="${t.language}">${icon('gl
 <details class="card" id="install-info"><summary>${icon('download')}<strong>${t.installHeader}</strong>${icon('down')}</summary><p>${t.installHelp}</p><button id="install" hidden>${t.install}</button></details>
 <section class="portable"><h3>${t.portable}</h3><p>${portableHint}</p><a href="https://github.com/HiradEmami/rattlify/releases/latest">${t.zip}${icon('arrow')}</a></section>
 </aside>
-</div></main>
+</div>
+${speaks('learn', lang) ? bookDownloads(lang, await words('learn', lang)) : ''}
+</main>
 <dialog id="confirm"><h2>${t.confirm}</h2><p>${t.confirmHint}</p><form method="dialog"><button value="cancel">${t.cancel}</button><button id="erase" value="remove">${t.remove}</button></form></dialog>
 ${credit('offline', lang)}
 <script>
