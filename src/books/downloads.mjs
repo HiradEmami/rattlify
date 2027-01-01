@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { LANGUAGES } from '../shared/languages.mjs';
 import { formats, filename, downloadURL } from './release.mjs';
 import editions from './editions.json' with { type: 'json' };
+import kindle from './kindle.json' with { type: 'json' };
 
 // These headings describe the downloadable edition, separately from the free online course.
 const headings = {
@@ -40,6 +41,36 @@ const headings = {
 const arrow =
   '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';
 
+const reader = `<svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+<g transform="rotate(-8 18 20)">
+<rect x="6" y="4" width="24" height="32" rx="4" fill="#ff91b6"/>
+<rect x="6" y="2" width="24" height="32" rx="4" fill="#fff9e8"/>
+<path d="M18 3v9l3-2 3 2V3" fill="#ff789f"/>
+<path d="M12 16v2m11-2v2m-8 3q2.5 3.5 5 0M16 30h4"/>
+<path d="M10 21h2m11 0h2" stroke="#f67691"/></g>
+<path d="m33 9 1.6 4.4L39 15l-4.4 1.6L33 21l-1.6-4.4L27 15l4.4-1.6Z" fill="#ffcb36" stroke-width="1.7"/></svg>`;
+const chevron =
+  '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 6 6 6-6"/></svg>';
+
+// Keep actions in the sentence, in the order chosen by each translator.
+function kindleGuide(lang) {
+  const { button, steps } = kindle[lang];
+  const file = filename(lang, 'epub');
+  const parts = {
+    epub: `<a href="${downloadURL(lang, 'epub')}" download="${file}" dir="ltr">${arrow}EPUB</a>`,
+    send: '<a href="https://www.amazon.com/sendtokindle" target="_blank" rel="noopener noreferrer" dir="ltr" lang="en">Send to Kindle<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 13 3M5 3h8v8"/></svg></a>',
+    file: `<bdi dir="ltr">${file}</bdi>`,
+  };
+  const items = steps.map((step, i) => {
+    const text = step.replace(/\{(epub|send|file)\}/g, (_, key) => parts[key]);
+    return `<li><span aria-hidden="true">${(i + 1).toLocaleString(lang)}</span><p>${text}</p></li>`;
+  });
+  return `<details class="book-kindle">
+<summary>${reader}<span>${button}</span>${chevron}</summary>
+<ol role="list">${items.join('')}</ol>
+</details>`;
+}
+
 export function bookDownloads(lang, course) {
   // A new language may have pages on the site before a complete book has been released.
   if (!Object.hasOwn(editions, lang) || !headings[lang]) return '';
@@ -54,5 +85,6 @@ export function bookDownloads(lang, course) {
 <div class="book-cover" aria-hidden="true"><img src="data:image/jpeg;base64,${cover}" alt="" width="120" height="160"></div>
 <div class="book-description"><p><bdi>${LANGUAGES[lang].name}</bdi> · ${course.bar.lessons(edition.lessons)}</p>
 <h2 id="book-heading">${headings[lang]}</h2>
-<div class="book-formats">${links.join('')}</div></div></section>`;
+<div class="book-formats">${links.join('')}</div>
+${kindleGuide(lang)}</div></section>`;
 }

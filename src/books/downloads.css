@@ -1,4 +1,4 @@
-/* A real first-page thumbnail and two ordinary links, including when scripts are off. */
+/* The full bookshelf, including the Kindle guide, works without scripts. */
 .book-downloads {
   background: #35163f;
   color: #fff7e2;
@@ -57,9 +57,9 @@ main.wrap > .book-downloads {
 .book-downloads .book-description {
   min-width: 0;
   flex: 1;
-  max-width: 980px;
+  max-width: 720px;
 }
-.book-downloads .book-description p {
+.book-downloads .book-description > p {
   margin: 0;
   color: #ffce63;
   font: 800 17px/1.45 var(--text, system-ui);
@@ -71,12 +71,17 @@ main.wrap > .book-downloads {
   text-wrap: balance;
   letter-spacing: normal;
 }
+.book-formats,
+.book-kindle summary {
+  max-width: 424px;
+}
 .book-formats {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 .book-downloads .book-formats a {
+  flex: 1 0 165px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -87,7 +92,7 @@ main.wrap > .book-downloads {
   box-shadow: 0 4px #d06430;
   color: #29102f;
   font: 800 18px/1.15 var(--text, system-ui);
-  padding: 12px 17px;
+  padding: 12px 10px;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -104,9 +109,101 @@ main.wrap > .book-downloads {
   background: #fffaf0;
   color: #2b1038;
 }
-.book-downloads .book-formats a:focus-visible {
+.book-downloads .book-formats a:focus-visible,
+.book-kindle summary:focus-visible {
   outline: 3px solid white;
   outline-offset: 5px;
+}
+.book-kindle {
+  margin-top: 16px;
+}
+.book-kindle summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: #83efd2;
+  box-shadow: 0 4px #299b92;
+  color: #29102f;
+  font: 850 19px/1.3 var(--text, system-ui);
+  text-align: center;
+  text-wrap: balance;
+  list-style: none;
+  cursor: pointer;
+}
+.book-kindle summary::-webkit-details-marker {
+  display: none;
+}
+.book-kindle summary:hover {
+  background: #c1ffea;
+  filter: none;
+}
+.book-kindle svg {
+  flex: none;
+}
+.book-kindle summary svg:last-child {
+  margin-inline-start: 0;
+}
+.book-kindle[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.book-kindle ol {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: clamp(14px, 3vw, 24px);
+  list-style: none;
+  background: #fff7e2;
+  color: #35163f;
+  border-radius: 18px;
+  box-shadow: 0 4px #ffc967;
+  font: 550 17px/1.5 var(--text, system-ui);
+  text-align: start;
+}
+.book-kindle li {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+}
+.book-kindle li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #35163f;
+  color: #fff7e2;
+  font-weight: 800;
+}
+.book-kindle li p {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.book-kindle li a {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  color: #006657;
+  font-weight: 850;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.book-kindle li a:hover {
+  color: #a01653;
+}
+.book-kindle li a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.book-kindle bdi {
+  font-weight: 800;
 }
 @media (max-width: 640px) {
   .book-downloads {
@@ -117,14 +214,16 @@ main.wrap > .book-downloads {
   .book-cover img {
     width: 90px;
   }
-  .book-formats {
-    justify-content: center;
-    gap: 14px;
+  .book-downloads .book-description {
+    width: 100%;
   }
-  .book-downloads .book-formats a {
-    flex: 1 0 155px;
-    max-width: 270px;
+  .book-formats,
+  .book-kindle summary {
+    margin-inline: auto;
+  }
+  .book-kindle summary {
     padding-inline: 10px;
+    gap: 6px;
   }
 }
 @media print {

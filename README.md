@@ -148,6 +148,10 @@ Proof Explorer translates the case summaries and keeps the original code and com
 include the 65 lessons, exercises, quizzes and answer explanations. Choose **PDF** to keep the printed layout
 or **EPUB** to adjust the text on your phone or e-reader. No account or payment is required.
 
+For Kindle, open [Rattlify’s bookshelf](https://hirademami.github.io/rattlify/#books) in your language and choose
+**Read on Kindle — Free**. The four steps show you how to send the EPUB to your own Kindle device or app
+using your Amazon account.
+
 The [source and build instructions](src/books/README.md) are public. You can share and adapt the text and
 illustrations with [attribution](LICENSE-CONTENT.md). The books include the licences and notices for code excerpts.
 
