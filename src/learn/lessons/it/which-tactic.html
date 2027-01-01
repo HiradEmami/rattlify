@@ -1,0 +1,46 @@
+<p class="goal">scegliere tra <code>omega</code>, <code>grind</code>, <code>refl</code> e i loro compagni.</p>
+
+<p>Una tattica è uno strumento che cerca una dimostrazione. Queste sono quelle da conoscere:</p>
+
+<table>
+<tr><th>Tattica</th><th>Brava in</th><th>Esempio di obiettivo</th></tr>
+<tr><td><code>refl</code></td><td>Cose che diventano uguali una volta calcolate</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Somme, sottrazioni, confronti, moltiplicazioni per un numero fisso</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Aritmetica mescolata con equazioni, casi e lemmi</td><td>La maggior parte degli obiettivi sul codice</td></tr>
+<tr><td><code>grind_qf</code></td><td>Codice con rami. Non cerca lemmi da sola, quindi passale i lemmi con i loro ingressi già riempiti.</td><td><code>max</code>, sopra</td></tr>
+<tr><td><code>rw lemma</code></td><td>Sostituire un lato di un’equazione con l’altro</td><td>Un singolo passo noto</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Fare quella sostituzione ripetutamente</td><td>Riordinare un’espressione lunga</td></tr>
+</table>
+
+<p><code>refl</code> è l’eccezione: non è una tattica e non cerca nulla. È una dimostrazione già pronta della libreria di AnTT che dice “entrambi i lati sono la stessa cosa”. Un file di dimostrazione la importa con <code>from std.Path use refl</code>.</p>
+
+<p>Provale in questo ordine: <code>omega</code> se è solo aritmetica, poi <code>grind</code>. Dopo, ragionaci tu.</p>
+
+<h2>Passare loro dei fatti</h2>
+
+<p>Una tattica può ricevere una lista di fatti aggiuntivi tra parentesi:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Questa riga viene da una dimostrazione sugli alberi. Mostra che un albero e la sua immagine speculare hanno la stessa dimensione. <code>l</code> ed <code>r</code> sono la parte sinistra e la parte destra dell’albero, e <code>size-mirror l</code> e <code>size-mirror r</code> sono lo stesso fatto per quelle parti più piccole. <code>omega</code> riceve entrambi i fatti e fa l’aritmetica con essi.</p>
+
+<h2>Le tattiche sono termini</h2>
+
+<p>In Lean, la parola <code>by</code> apre uno script di dimostrazione. In AnTT non ci sono script. Una tattica si scrive esattamente nel punto in cui ci si aspetta una dimostrazione, come qualsiasi valore. Questo esempio riempie tre cose in una volta sola: un numero e due dimostrazioni:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Dice: “Se <code>b</code> è almeno 2 in più di <code>a</code>, allora esiste un numero <code>m</code> tra di loro.” La dimostrazione fornisce quel numero, <code>a + 1</code>, e lascia a <code>omega</code> il compito di mostrare entrambi i lati.</p>
+
+<quiz>
+<question>Quale tattica proveresti per prima per <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>È solo un confronto e un numero moltiplicato per una costante, esattamente ciò per cui è nata <code>omega</code>.</why>
+</quiz>

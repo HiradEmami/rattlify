@@ -1,0 +1,43 @@
+<p class="goal">menyebutkan bagian-bagian Rattle yang tidak dibuktikan.</p>
+
+<p>Sebuah bukti hanya sebaik alat yang memeriksanya. Maka setiap sistem seperti ini memiliki <strong>basis tepercaya</strong> (trusted base): bagian-bagian yang jika mengandung bug bisa meloloskan pernyataan yang salah.</p>
+
+<table>
+<tr><th>Bagian</th><th>Tugasnya</th><th>Dibuktikan?</th></tr>
+<tr><td>Kontrak dan spesifikasimu</td><td>Menyatakan apa arti “benar”</td><td>Tidak. <strong>Itu tugasmu.</strong></td></tr>
+<tr><td>Front end</td><td>Membaca kode sumbermu dan mengubahnya menjadi kode yang lebih sederhana, disebut MIR</td><td>Tidak. Bagian ini dipercaya, dan diketahui memiliki bug.</td></tr>
+<tr><td>Generator bukti, dan borrow checker, yang memeriksa aturan untuk <code>&amp;</code> dan <code>&amp;mut</code></td><td>Menghasilkan bukti</td><td>Tidak, dan tidak perlu. AnTT memeriksa hasil buatannya.</td></tr>
+<tr><td>AnTT</td><td>Memeriksa semua bukti</td><td>Tidak. Bagian ini dipercaya.</td></tr>
+<tr><td>Backend</td><td>Mengubah MIR menjadi kode mesin</td><td>Kode sumbernya dibuktikan. Namun kompiler yang kamu jalankan, berkas <code>rattle</code>, dibangun tanpa memeriksa bukti. Jadi berkas itu dipercaya.</td></tr>
+<tr><td>Bazel dan kode yang menjalankan AnTT</td><td>Menjalankan setiap langkah dan menindaklanjuti hasilnya</td><td>Tidak. Bagian ini dipercaya.</td></tr>
+<tr><td>Model prosesor dan Linux</td><td>Menyatakan apa yang dilakukan setiap instruksi dan permintaan</td><td>Tidak. Keduanya diuji.</td></tr>
+</table>
+
+<h2>Baris terpenting di tabel itu</h2>
+
+<p>Bukti-bukti berbicara tentang <strong>MIR</strong>, bukan tentang teks yang kamu ketik. Jika front end salah membaca kode sumbermu, maka Rattle membuktikan sesuatu tentang program yang sedikit berbeda. Pembuatnya menyatakan secara terbuka bahwa bagian ini “diam-diam salah mengompilasi sebagian program”.</p>
+
+<h2>Apakah ini membuatnya sia-sia?</h2>
+
+<p>Tidak. Bandingkan dengan situasi biasa, saat kamu harus memercayai kompiler, pustaka, prosesor, <em>serta seluruh kodemu sendiri</em>. Di sini, isi fungsi-fungsimu keluar dari daftar itu, dan hanya kontrak serta spesifikasimu yang tersisa di sana. Sisanya dipakai bersama oleh semua pengguna Rattle, sehingga bug di sana jauh lebih mungkin ditemukan.</p>
+
+<p>Namun itu tetap berarti “terverifikasi” tidak pernah berarti “pasti sempurna”. Maka:</p>
+
+<ul>
+<li><strong>Jalankan programmu.</strong> Program yang langsung kehabisan stack memenuhi setiap kontrak.</li>
+<li><strong>Tetap lakukan uji coba.</strong> Uji coba memeriksa hal-hal yang diasumsikan oleh bukti.</li>
+</ul>
+
+<quiz>
+<question>Borrow checker di Rattle memiliki bug dan menghasilkan bukti yang salah. Apa yang terjadi?</question>
+<wrong>Program yang salah diterima, dan tidak ada yang menyadarinya.</wrong>
+<wrong>Program berhasil dibangun, tetapi macet saat dijalankan.</wrong>
+<right>AnTT menolak buktinya, dan build gagal.</right>
+<why>Bagian yang hanya <em>menghasilkan</em> bukti tidak perlu dipercaya, karena ada komponen lain yang memeriksa pekerjaannya.</why>
+
+<question>Kamu ingin tahu apakah kamu bisa mengandalkan suatu program terverifikasi. Apa yang harus kamu baca?</question>
+<right>Kontrak dan spesifikasinya, serta apa saja yang diimpor</right>
+<wrong>Semua buktinya, dari yang pertama sampai terakhir</wrong>
+<wrong>Tidak ada, karena build sudah memeriksa semuanya</wrong>
+<why>Pemeriksa membaca bukti-buktinya. Hanya manusia yang bisa menilai apakah kontraknya meminta hal yang tepat.</why>
+</quiz>

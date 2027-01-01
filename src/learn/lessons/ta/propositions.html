@@ -1,0 +1,79 @@
+<p class="goal">மற்றும், அல்லது, எனில், அனைத்திற்கும் கொண்டு கூற்றுகளை இணை.</p>
+
+<p>ஓர் ஒப்பந்தத்தின் உட்பிரிவு நிரூபிக்கக்கூடிய கூற்றான ஒரு <strong>தர்க்கக் கூற்றை</strong> வைத்திருக்கும். சிறியவற்றிலிருந்து பெரியவற்றை நீ உருவாக்குவாய்.</p>
+
+<table>
+<tr><th>நீ சொல்ல விரும்புவது</th><th>நீ எழுதுவது</th></tr>
+<tr><td>A மற்றும் B</td><td><code>A × B</code></td></tr>
+<tr><td>A அல்லது B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>A எனில், B</td><td><code>A → B</code></td></tr>
+<tr><td>A தவறு</td><td><code>¬ A</code></td></tr>
+<tr><td>ஒவ்வொரு எண் <code>i</code>-க்கும், …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>… கொண்ட ஓர் எண் <code>i</code> உள்ளது</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>«ஒவ்வொன்றிற்கும்» என்பது ஒரு <code>i</code>-ஐ வாங்கும் செயற்கூறு போலத் தோன்றுகிறது. அது தற்செயலல்ல. «ஒவ்வொரு <code>i</code>-க்கும் இது பொருந்தும்» என்பதன் நிரூபணம் உண்மையிலேயே ஒரு செயற்கூறுதான்: அதற்கு எந்த <code>i</code> கொடுத்தாலும், அந்த <code>i</code>-க்கான நிரூபணத்தை அது உனக்குத் தரும். அதேபோல், «A மற்றும் B» என்பதன் நிரூபணம் நிரூபணங்களின் ஓர் இணை.</p>
+
+<h2>இதை மெதுவாகப் படி</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>துண்டு</th><th>பொருள்</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>விடை <code>None</code> என்றால்,</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>ஒவ்வொரு நிலை <code>i</code>-க்கும்</td></tr>
+<tr><td><code>item_at items.now i</code></td><td><code>i</code> நிலையில் உள்ள உருப்படி</td></tr>
+<tr><td><code>≢ Some key</code></td><td><code>key</code> அல்ல</td></tr>
+</table>
+
+<p><code>i</code> பட்டியலின் முடிவைத் தாண்டியிருந்தால் என்ன? <code>item_at</code> அங்கே <code>None</code> தரும், <code>None</code> என்பது <code>Some key</code> அல்ல, எனவே கூற்று இன்னும் பொருந்தும்.</p>
+
+<h2>வடிவங்களில் உள்ள ஒரு பொறி</h2>
+
+<p>சில நேரங்களில் விடையின் வடிவத்தைப் பார்க்க விரும்புவாய். Rattle-இல் <code>match</code> செய்வதைப் போல <code>elim</code> அதைச் செய்யும். பெயர்களில் கவனமாக இரு:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>இது «விடை என் மாறிலி <code>LIMIT</code>-இன் <code>Some</code>» என்பது போல் தோன்றுகிறது. ஆனால் வடிவத்தில் உள்ள சாதாரணப் பெயர் ஒரு <strong>புதிய மாறி</strong>, எனவே இது <em>எந்த</em> <code>Some</code>-ஐயும் ஏற்றுக்கொள்ளும். எந்த எச்சரிக்கையும் இருக்காது. அதற்குப் பதிலாகச் சமன்பாட்டை எழுது. (உன் சொந்த வரையறைகளுக்கு <code>specs.</code> இருப்பது போல, உன் குறிமுறையின் வகைகளையும் மாறிலிகளையும் ஒப்பந்தம் பெயரிட <code>types.</code> பயன்படுகிறது.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>பயிற்சி: AnTT-க்கு மொழிபெயர்</h2>
+
+<p>இவற்றைத் தர்க்கக் கூற்றுகளாக எழுது. <code>xs</code> என்பது எண்களின் பட்டியல்; <code>item_at xs i</code> என்பது <code>Some</code> உருப்படி அல்லது <code>None</code> தரும்.</p>
+
+<ol>
+<li><code>a</code> என்பது 10-ஐ விடச் சிறியது, அல்லது <code>b</code> என்பது 0.</li>
+<li><code>n</code> என்பது 5-க்கு மேல் இருந்தால், <code>m</code> குறைந்தபட்சம் <code>n</code>.</li>
+<li><code>xs</code>-இல் உள்ள ஒவ்வொரு உருப்படியும் 100-ஐ விடச் சிறியது.</li>
+</ol>
+
+<hint>
+<p>மூன்றாவதற்கு, «ஒவ்வொரு நிலை <code>i</code> மற்றும் ஒவ்வொரு மதிப்பு <code>v</code>-க்கும்: <code>i</code>-இல் உள்ள உருப்படி <code>v</code> என்றால், …» என்று தொடங்கு.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>ஓர் இயல் எண் <code>n</code>-க்கு <code>n &lt; 0 → result ≡ 5</code> என்ற கூற்று எப்போது உண்மை?</question>
+<right>எப்போதும், ஏனெனில் <code>n &lt; 0</code> ஒருபோதும் நடக்காது</right>
+<wrong>செயற்கூறு 5-ஐத் திருப்பித் தந்தால் மட்டுமே</wrong>
+<wrong>ஒருபோதும் இல்லை, ஏனெனில் <code>n &lt; 0</code> தவறு</wrong>
+<why>A தவறாக இருக்கும்போது «A எனில் B» எதையும் சொல்லாது. நடக்க முடியாத நிபந்தனைகள் நிறைந்த ஒப்பந்தம் எதையும் வாக்களிக்காது, எனவே உன்னுடையவை நடக்கக்கூடியவையா எனச் சரிபார்.</why>
+</quiz>

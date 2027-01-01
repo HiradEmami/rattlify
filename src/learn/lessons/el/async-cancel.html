@@ -1,0 +1,44 @@
+<p class="goal">να διαβάζεις τη ρήτρα <code>canceled</code>.</p>
+
+<p>Μια συνάρτηση <code>async</code> μπορεί να κάνει παύση όσο περιμένει και να αφήσει άλλη δουλειά να τρέξει. Αυτό φέρνει μια ερώτηση που πολλές γλώσσες αγνοούν: <strong>τι γίνεται αν το πρόγραμμα πετάξει τη δουλειά πριν τελειώσει;</strong> Η δουλειά τότε <em>γίνεται drop</em>, και λέμε ότι <strong>ακυρώθηκε</strong>.</p>
+
+<p>Η Rattle έχει μια ρήτρα γι’ αυτό:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>Αν τελειώσει, έχεις ένα εισιτήριο και ο μετρητής είναι κατά ένα μεγαλύτερος.</li>
+<li>Αν ακυρωθεί, ο μετρητής είναι όπως ήταν.</li>
+</ul>
+
+<p>Άρα δεν υπάρχει τρίτη περίπτωση όπου ο μετρητής ανέβηκε και κανείς δεν πήρε το εισιτήριο. Κοίτα το σώμα για να δεις γιατί. Η μόνη παύση, το <code>.await</code>, έρχεται πριν από την αλλαγή.</p>
+
+<exercise>
+<h2>Άσκηση: Σπάσ’ το</h2>
+
+<p>Ας πούμε ότι κάποιος μετακινεί τη γραμμή <code>*next += 1;</code> πάνω από το <code>.await</code>. Ποια ρήτρα δεν μπορεί πια να αποδειχθεί;</p>
+
+<solution>
+<p>Η <code>canceled</code>. Αν η δουλειά ακυρωθεί κατά τη διάρκεια της παύσης, ο μετρητής έχει ήδη ανέβει και κανείς δεν έχει το εισιτήριο. Σε πραγματικά συστήματα, αυτού του είδους το σφάλμα χάνει θέσεις, απόθεμα ή χρήματα, και οι δοκιμές σχεδόν ποτέ δεν το βρίσκουν.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Πότε μετράει η ρήτρα <code>canceled</code>;</question>
+<wrong>Όταν η συνάρτηση παθαίνει πανικό πριν τελειώσει</wrong>
+<wrong>Όταν η συνάρτηση επιστρέφει σφάλμα</wrong>
+<right>Όταν η δουλειά γίνεται drop πριν τελειώσει</right>
+<why>Λέει τι ισχύει αν η δουλειά πεταχτεί πριν τελειώσει, ακόμα κι αν δεν ξεκίνησε ποτέ.</why>
+</quiz>

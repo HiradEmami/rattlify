@@ -1,0 +1,52 @@
+<p class="goal"><code>&amp;mut self</code> ఉన్న మెథడ్ కోసం ఒప్పందం రాయి.</p>
+
+<p>చాలా నిజమైన టైప్‌లకు వాటిని మార్చే మెథడ్‌లు ఉంటాయి. వీటి ఒప్పందాలు ఒక నమూనాను అనుసరిస్తాయి, దాని ఉత్తమ ఉదాహరణను నువ్వు చూశావు:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>ఇది మరో దిశలో ఉన్నది, రిపోజిటరీ పరీక్షలలోని ఒక స్టాక్ నుండి (ఈ రకమైన స్టాక్ అంటే నువ్వు చివరిలో మాత్రమే అంశాలను చేర్చి తీసుకునే జాబితా). <code>pop</code> చివరి అంశాన్ని తీసేస్తుంది:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>చివరి లైన్‌ను రెండుసార్లు చదువు. కొత్త జాబితాను ఎలా లెక్కించాలో అది చెప్పడం లేదు. <strong>పాత</strong> జాబితా అంటే కొత్త జాబితా చివరిలో ఫలితం ఉన్నదని అది చెబుతుంది. ఆ ఒక్క సమీకరణం నీకు కొత్త జాబితాను మరియు ఫలితాన్ని రెండింటినీ ఇస్తుంది.</p>
+
+<h2>నువ్వు సమీకరణాలను తిరగేయవచ్చు</h2>
+
+<p>ఒప్పందం ఒక వాక్యం, వంటకం కాదు. చదవడానికి అత్యంత సులభంగా ఉండే రూపాన్ని ఎంచుకో. ఫలితం <em>ఏమిటో</em> చెప్పడం కష్టమైతే, ఫలితం మరియు ఇన్‌పుట్ ఎలా <em>సరిపోతాయో</em> చెప్పు.</p>
+
+<p>భాగాహారం అలాంటిదే. ఎలా భాగించాలో వివరించడానికి బదులుగా, నువ్వు ఇలా చెప్పవచ్చు: భాగఫలం ఇంటూ భాజకం, ప్లస్ శేషం, నువ్వు మొదలుపెట్టిన సంఖ్యకు సమానం, మరియు శేషం భాజకం కంటే చిన్నది.</p>
+
+<exercise>
+<h2>అభ్యాసం: ముందు నుండి తీసుకో</h2>
+
+<p>ఖాళీగా లేని జాబితా యొక్క మొదటి అంశాన్ని తొలగించి తిరిగి ఇచ్చే <code>take_first</code> కోసం ఒప్పందం రాయి. ఒక కాలర్ తెలుసుకోవాలనుకునే ప్రతిదీ అది చెప్పాలి.</p>
+
+<hint>
+<p><code>x ∷ rest</code> అనేది ముందు <code>x</code> ఉన్న జాబితా.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>"పాత జాబితా అంటే ఫలితం, దాని తర్వాత కొత్త జాబితా."</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> అనేది <code>self.old ≡ self.new ++ [ result ]</code> అని వాగ్దానం చేస్తుంది. నువ్వు 5 ను push చేసి ఆపై pop చేస్తావు. బయటకు తీసిన విలువ గురించి నువ్వు ఏం నిరూపించగలవు?</question>
+<wrong>అది స్టాక్‌లోని ఏదో ఒక అంశం అని మాత్రమే</wrong>
+<right>అది 5, మరియు స్టాక్ ముందు ఉన్నట్లే ఉంటుంది.</right>
+<wrong>ఏమీ లేదు, ఎందుకంటే ఒప్పందం 5 ను ప్రస్తావించలేదు</wrong>
+<why>ప్రారంభంలో ఉన్న స్టాక్‌ను <code>s</code> అనుకో. push తర్వాత, స్టాక్ <code>s ++ [ 5 ]</code> అవుతుంది. ఇదే జాబితా అంటే కొత్త స్టాక్ చివరిలో <code>result</code> ఉన్నదని <code>pop</code> వాగ్దానం చెబుతుంది. రెండు జాబితాలు సమానమైతే, వాటి చివరి అంశాలు సమానం, మరియు మిగిలినది కూడా సమానం. కాబట్టి <code>result</code> అనేది 5, మరియు కొత్త స్టాక్ <code>s</code>.</why>
+</quiz>

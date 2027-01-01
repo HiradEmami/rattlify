@@ -1,0 +1,43 @@
+<p class="goal">entscheiden, ob du Rattle installierst oder nur mitliest.</p>
+
+<p>Dieser Kurs verwendet Anthropics Version von Rattle. Sie aus dem Quellcode zu bauen dauert eine Weile. Prüfe diese Tabelle, bevor du beginnst.</p>
+
+<table>
+<tr><th></th><th>Um Rattle zu nutzen</th><th>Um es zuerst zu bauen</th></tr>
+<tr><td>System</td><td>x86-64 Linux mit einem Prozessor, der AVX2 unterstützt</td><td>Dasselbe</td></tr>
+<tr><td>Arbeitsspeicher</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Festplatte</td><td>Etwa 10 GB</td><td>Die README nennt keine eigene Zahl, lass also etwas extra Platz</td></tr>
+<tr><td>Programme</td><td>gcc und <a href="https://bazel.build/install/bazelisk">Bazelisk</a>, installiert als <code>bazel</code></td><td>Außerdem <a href="https://rustup.rs">rustup</a>, Bash 4.4 oder neuer und die GNU-Kommandozeilenwerkzeuge</td></tr>
+<tr><td>Zeit</td><td>Etwa 5 Minuten für die erste Prüfung, auf 12 Kernen</td><td>Vier bis sechs Stunden, auf 12 Kernen</td></tr>
+</table>
+
+<p><strong>Bazel</strong> ist ein Build-Werkzeug. Du teilst ihm in kleinen Dateien namens <code>BUILD.bazel</code> mit, woraus dein Projekt besteht, und es führt den Compiler und den Beweisprüfer für dich aus. Bazelisk ist ein kleines Programm, das die richtige Bazel-Version herunterlädt.</p>
+
+<p>Unsicher wegen AVX2? Unter Linux gibt dieser Befehl <code>avx2</code> aus, wenn dein Prozessor es hat:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows und Mac</p>
+<p>Die Dokumentation spricht nur von x86-64 Linux. Ein Cloud-Rechner oder ein Linux-Computer ist die sichere Wahl. Windows hat WSL, das Linux-Programme ausführt, aber die Dokumentation erwähnt es nicht – betrachte es also als ungetestet. Macs mit Apple-Chips haben eine andere Prozessorart und scheiden daher aus.</p>
+</aside>
+
+<aside class="note">
+<p class="lead">Eine inoffizielle Abkürzung</p>
+<p>Seit Dezember 2026 bietet ein Community-Projekt, die <a href="https://github.com/rattle-foundation/rattle">Rattle Foundation</a>, fertige Compiler für Linux und Windows an, sodass du den langen Build überspringen kannst. Es stammt nicht von Anthropic, ist eine frühe Vorschau, und niemand hat es geprüft. Wir haben es uns angeschaut, aber noch nicht vollständig selbst getestet. Dieser Kurs folgt Anthropics Veröffentlichung, daher kann sich manches anders verhalten.</p>
+<p>Es ist Open Source, genau wie dieser Kurs. Wenn es dir hilft, überlege dir, etwas zurückzugeben: Ein Fehlerbericht oder ein Stern hilft einem jungen Projekt.</p>
+</aside>
+
+<h2>Warum dauert das so lange?</h2>
+
+<p>Der Rattle-Compiler ist in Rattle geschrieben. Also muss ihn beim ersten Mal etwas anderes kompilieren. AnTT übernimmt diese Aufgabe, indem es einen kleinen, in AnTT geschriebenen Rattle-Compiler <em>ausführt</em>. Dieser erste Schritt ist sehr langsam. Danach kompiliert sich der neue Compiler mehrmals selbst, und die letzten beiden Ergebnisse müssen Byte für Byte übereinstimmen.</p>
+
+<quiz>
+<question>Du hast einen Laptop mit Linux, AVX2 und 16 GB Arbeitsspeicher. Was kannst du tun?</question>
+<wrong>Nichts. Rattle verweigert den Start mit weniger als 64 GB Arbeitsspeicher.</wrong>
+<wrong>Den Compiler über Nacht aus dem Quellcode bauen und ihn dann nutzen.</wrong>
+<right>Rattle nutzen, wenn du dir einen Compiler besorgst, der auf einem größeren Rechner gebaut wurde.</right>
+<why>Rattle zu nutzen braucht 16 GB. Den Compiler zu bauen braucht 32 GB. Ein gemieteter Cloud-Rechner kann den großen Build übernehmen.</why>
+</quiz>

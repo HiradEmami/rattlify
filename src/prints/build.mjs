@@ -30,7 +30,10 @@ const keepSizesTogether = (html) =>
 // How big a file is, the way people write it in that language: 0.4 MB, 0,4 Mo
 function sizeOf(file, lang) {
   const megabytes = fs.statSync(find(file)).size / 1e6;
-  const format = { style: 'unit', unit: 'megabyte', minimumFractionDigits: 1, maximumFractionDigits: 1 };
+  const precision = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+  // ICU 78 moves MB before fractional values below 1 in Hebrew. Keep all print sizes in the same LTR order.
+  if (lang === 'he') return `${new Intl.NumberFormat(lang, precision).format(megabytes)} MB`;
+  const format = { style: 'unit', unit: 'megabyte', ...precision };
   return new Intl.NumberFormat([lang, 'en'], format).format(megabytes);
 }
 

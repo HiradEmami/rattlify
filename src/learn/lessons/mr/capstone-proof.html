@@ -1,0 +1,84 @@
+<p class="goal">क्रेट पूर्ण करणे आणि त्याच्या सिद्धतांना खरोखर अर्थ आहे का ते तपासणे.</p>
+
+<p>येथे संपूर्ण सिद्धतेची फाइल आहे:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>हेच दोन लेमा का?</h2>
+
+<p><code>small</code> च्या एका पाळीचा विचार करा. तिच्या आधी, <code>kept</code> हे <code>x ∷ rest</code> च्या उत्तराशी जोडलेले असते. तिच्या नंतर, <code>x</code> उजव्या भागातून डाव्या भागाच्या शेवटी गेलेला असतो. काहीही बदलले नाही हे पाहण्यासाठी, युक्तीला हे माहीत असणे आवश्यक आहे की तुम्ही कंस हलवू शकता: <code>(a ++ b) ++ c</code> म्हणजे <code>a ++ (b ++ c)</code>. तेच <code>append_assoc</code> आहे. शेवटी, उजवा भाग रिकामा असतो, आणि <code>append-nil</code> सांगते की रिकाम्या यादीशी जोडल्याने काहीही बदलत नाही.</p>
+
+<h2>उरलेले एक ध्येय</h2>
+
+<p>युक्ती एका ध्येयाशिवाय सर्व काही करते: <code>find</code> चे <code>miss</code> कलम. त्याचे नाव, <code>find-returns-clause-miss</code>, ते कुठून आले हे सांगते. ते <code>find</code> फंक्शनबद्दल आहे, ते परत देतानाच्या जागेवर, <code>miss</code> नावाच्या कलमासाठी. <a href="#goals-and-answers">भाग ६</a> मध्ये तुम्ही एका फंक्शनच्या सर्व ध्येयांसह <code>record</code> भरले होते. तुम्ही येथे केल्याप्रमाणे एका ध्येयाचे उत्तर त्याच्या नावाने स्वतंत्रपणेही देऊ शकता. उत्तर हे एक फंक्शन असते, आणि त्याची इनपुट्स कलमाच्या डावीकडून उजवीकडे क्रमाने असतात:</p>
+
+<ul>
+<li><code>known</code> म्हणजे त्या टप्प्यावर जे माहीत आहे ते.</li>
+<li><code>_</code> हे परिणाम <code>None</code> असल्याचे तथ्य आहे. उत्तराला त्याची गरज नाही.</li>
+<li><code>i</code> हे स्थान आहे.</li>
+<li><code>found</code> हा दावा आहे की शोधायचे मूल्य स्थान <code>i</code> वर <em>आहे</em>. <code>≢</code> सिद्ध करण्यासाठी, तुम्ही <code>≡</code> गृहीत धरता आणि ते अशक्य असल्याचे दाखवता.</li>
+</ul>
+
+<p>म्हणून उत्तर सांगते: "समजा शोधायचे मूल्य स्थान <code>i</code> वर आहे. <code>i</code> साठीचे अपरिवर्ती घ्या, यादीतील घटकांबद्दलची लायब्ररीची तथ्ये जोडा, आणि तुम्हाला विरोधाभास मिळतो."</p>
+
+<h2>आता ती मोडून पहा</h2>
+
+<p>चुकीच्या कोडसाठी सिद्धता अयशस्वी होत असेल तरच तिला काही किंमत असते. हे एकामागून एक करून पहा, आणि प्रत्येकाच्या नंतर <code>.dev</code> चालवा. शेवटच्या प्रयोगात, तुम्ही ठेवलेला जुना सिद्धतेचा मजकूर निघून गेलेल्या नावांबद्दल त्रुटी देतो.</p>
+
+<table>
+<tr><th>बदल</th><th>काय घडायला हवे</th></tr>
+<tr><td><code>x &lt; limit</code> चे <code>x &lt;= limit</code> होते</td><td><code>small</code> मध्ये एक उघडे ध्येय राहते. नवीन कोड मर्यादेइतक्या संख्याही ठेवतो.</td></tr>
+<tr><td><code>i += 1</code> चे <code>i += 2</code> होते</td><td><code>find</code> मध्ये एक उघडे ध्येय राहते. अर्ध्या स्थानांकडे कधी पाहिलेच गेले नाही.</td></tr>
+<tr><td><code>miss</code> कलम काढून टाका, आणि कोणत्याही लूपशिवाय लगेच <code>None</code> परत द्या. मग सिद्धतांमध्ये <code>find</code> बद्दल जे काही आहे तेही काढून टाका: त्याचे अपरिवर्ती, <code>miss</code> साठीचे त्याचे उत्तर, आणि त्यांनी इम्पोर्ट केलेली दोन नावे, <code>find-given</code> आणि <code>find-returns-clause-miss-goal</code>. <code>small-given</code> तसेच ठेवा, कारण <code>small</code> ला अजूनही त्याची गरज आहे.</td><td>ते <strong>पास होते</strong>. आता तुम्हाला समजते की ते कलम कशासाठी होते.</td></tr>
+</table>
+
+<exercise>
+<h2>सराव: क्रेटचा विस्तार करा</h2>
+
+<p><code>count_small</code> हे तिसरे फंक्शन जोडा, जे मर्यादेखालील <em>किती</em> संख्या आहेत ते परत देते. कोणत्याही नवीन स्पेकशिवाय त्याचा करार लिहा. मग त्याच्या अपरिवर्तीचा विचार करा.</p>
+
+<hint>
+<p>तुमच्याकडे आधीच <code>below</code> आहे. त्याच्या परिणामाची लांबी किती असते?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>त्याच्या अपरिवर्तीचे तेच दोन भाग आहेत जे <a href="#count-loop">भाग ८</a> मधील <code>count_above</code> चे होते: आत्तापर्यंतची मोजणी अधिक उरलेल्या भागासाठीच्या <code>below</code> ची लांबी म्हणजे अंतिम उत्तर, आणि <code>count</code> अधिक उरलेल्या घटकांची संख्या ही जास्तीत जास्त यादीच्या लांबीइतकी असते.</p>
+
+<p>कदाचित तुम्हाला नवीन लेमाची गरज पडणार नाही. दोन जोडलेल्या याद्यांची लांबी म्हणजे त्यांच्या लांबीची बेरीज असते हे डीफॉल्ट युक्तीला आधीच माहीत आहे. तरीही एखादे ध्येय उघडे राहिले, तर ते वाचा आणि कोणते तथ्य राहिले आहे ते विचारा.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>तुम्ही <code>i += 1</code> बदलून <code>i += 2</code> केले, आणि अपरिवर्तीबद्दलचे ध्येय उघडे राहिले. का?</question>
+<wrong>लूप आता संपत नाही, म्हणून मापन चुकीचे आहे.</wrong>
+<wrong>लांब यादीच्या शेवटी <code>i</code> हा <code>usize</code> साठी खूप मोठा होतो.</wrong>
+<right>एक स्थान वगळले गेले, त्यामुळे शोधायचे मूल्य तिथे नाही हे कोणालाही माहीत नाही.</right>
+<why>अपरिवर्ती सांगते की "<code>i</code> च्या आधीच्या कोणत्याही स्थानावर शोधायचे मूल्य नाही". २ च्या उडीनंतर, त्यात असे एक स्थान येते ज्याची कधीही तपासणी झाली नाही.</why>
+</quiz>

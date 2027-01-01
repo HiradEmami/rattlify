@@ -1,0 +1,59 @@
+<p class="goal">memilih antara meminta dari pemanggil, memeriksa, dan memutar ulang (wrapping).</p>
+
+<p>Ketika target tentang sebuah operator tetap terbuka, kamu punya tiga pilihan yang jujur. Lihat fungsi ini:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Minta dari pemanggil</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Sekarang setiap pemanggil harus membuktikan bahwa jumlahnya muat. Pilih cara ini ketika pemanggil memang seharusnya tahu, seperti di dalam kodemu sendiri.</p>
+
+<h2>Periksa saat berjalan</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Sekarang fungsinya bekerja untuk semua masukan, dan pemanggil harus menangani <code>None</code>. Pilih cara ini untuk data dari luar, seperti berkas dan pengguna.</p>
+
+<h2>Ubah maknanya</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> mulai lagi dari 0 setelah 255. Tidak ada yang perlu dibuktikan. Pilih ini hanya jika perputaran ulang memang yang kamu <em>inginkan</em>, seperti pada checksum.</p>
+
+<aside class="warn">
+<p class="lead">Jangan memilih wrapping hanya untuk membungkam target</p>
+<p>Dengan <code>wrapping_add</code>, 250 ditambah 10 menjadi 4. Targetnya hilang tetapi bug-nya tetap ada. Target terbuka adalah pertanyaan tentang desainmu, jadi jawab pertanyaannya.</p>
+</aside>
+
+<h2>Atau pakai tipe yang lebih besar</h2>
+
+<p>Kadang jawaban terbaik adalah tipe yang selalu cukup menampung hasilnya. <code>score as u16 + bonus as u16</code> tidak mungkin overflow, karena dua nilai <code>u8</code> paling banyak berjumlah 510.</p>
+
+<quiz>
+<question>Kamu menjumlahkan ukuran berkas yang dipilih pengguna. Jawaban mana yang paling cocok?</question>
+<right><code>checked_add</code>, dan galat jika tidak muat</right>
+<wrong><code>requires</code> bahwa jumlahnya muat, agar pemanggil harus tahu</wrong>
+<wrong><code>wrapping_add</code>, karena tidak pernah panic dan tidak pernah gagal</wrong>
+<why>Datanya berasal dari luar, jadi tidak ada pemanggil yang bisa menjanjikan apa pun tentangnya. Wrapping akan memberikan total yang salah.</why>
+</quiz>

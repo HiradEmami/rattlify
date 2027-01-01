@@ -1,0 +1,44 @@
+<p class="goal">maayos ang isang function na ligtas ngunit mali.</p>
+
+<p>Naaalala mo ba ang <code>average</code> mula sa <a href="#prove-macro">nakaraang seksyon</a>? Ligtas ito, pero 0 ang ibinibigay ng <code>average(1, 1)</code>.</p>
+
+<exercise>
+<h2>Pagsasanay: Bigyan ito ng kontrata, pagkatapos ay ayusin ang katawan</h2>
+
+<ol>
+<li>Magsulat ng isang <code>ensures</code> na nagsasabi kung ano ang average, na ni-round pababa.</li>
+<li>May isang bukas na layunin sa payak na Rattle ang natural na katawang <code>(a + b) / 2</code>. Alin iyon?</li>
+<li>Magsulat ng katawan na <code>u8</code> lang ang gamit at hindi kailanman nag-o-overflow.</li>
+</ol>
+
+<hint>
+<p>Kapag hinati mo muna sa dalawa ang parehong numero, nawawalan ka ng kalahati para sa bawat gansal na numero. 1 ang <code>a % 2</code> kung gansal ang <code>a</code>. Kailan nagiging isang buo ang dalawang nawalang kalahati?</p>
+</hint>
+
+<solution>
+<p>Matematikang walang hangganan ang gamit ng kontrata, kaya ayos lang doon ang simpleng pormula:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>Sa isang katawan, nag-iiwan ang <code>(a + b) / 2</code> ng layunin na hindi nag-o-overflow ang <code>a + b</code>. Hindi iyon totoo: hindi kasya ang 200 + 100 sa isang <code>u8</code>.</p>
+
+<p>Hinahati muna ng katawan sa itaas sa dalawa at pagkatapos ay nagdaragdag pabalik ng 1 kung parehong gansal ang dalawang numero. Ang pinakamalaking value nito ay 127 + 127 + 1 = 255, kaya lagi itong kasya. At sumasang-ayon ang Rattle: pinapatunayan ng default na taktika nito ang katawang ito laban sa kontrata, nang walang mano-manong patunay.</p>
+</solution>
+</exercise>
+
+<p>Tingnan kung paano nahati ang trabaho ngayon. Ang kontrata ay isang pormula na mababasa ng kahit sino. Ang katawan ay isang teknik na kailangan mong pag-isipan. At pinagdurugtong ng patunay ang dalawa, kaya walang mambabasang kailangang magtiwala na lang sa teknik.</p>
+
+<quiz>
+<question>Bakit puwedeng sabihin ng kontrata ang <code>(a + b) / 2</code>, samantalang hindi puwede sa katawan?</question>
+<wrong>Pinapatakbo ang mga kontrata gamit ang mas malalaking type.</wrong>
+<right>Mga natural na numero ang gamit ng kontrata, na walang hangganan.</right>
+<wrong>Binabalewala ng mga kontrata ang overflow, kaya puwede itong magkamali roon.</wrong>
+<why>Sa kontrata, ang totoong kabuuan ang <code>a + b</code>. Hindi ito kailanman kinukuwenta ng program.</why>
+</quiz>

@@ -1,0 +1,52 @@
+<p class="goal">einen Vertrag für eine Methode mit <code>&amp;mut self</code> schreiben.</p>
+
+<p>Die meisten echten Typen haben Methoden, die sie verändern. Die Verträge dafür folgen einem Muster, und das beste Beispiel hast du schon gesehen:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>Und hier ist die andere Richtung, aus einem Stack in den Tests des Repositorys (diese Art Stack ist eine Liste, bei der du Elemente nur am Ende anfügst und wegnimmst). <code>pop</code> nimmt das letzte Element herunter:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Lies die letzte Zeile zweimal. Sie sagt nicht, wie die neue Liste berechnet wird. Sie sagt, dass die <strong>alte</strong> Liste die neue Liste mit dem Ergebnis am Ende ist. Diese eine Gleichung legt sowohl die neue Liste als auch das Ergebnis fest.</p>
+
+<h2>Du kannst Gleichungen umdrehen</h2>
+
+<p>Ein Vertrag ist eine Aussage und kein Rezept. Wähle die Form, die sich am leichtesten lesen lässt. Wenn es schwerfällt zu sagen, was das Ergebnis <em>ist</em>, sag, wie Ergebnis und Eingabe <em>zusammenpassen</em>.</p>
+
+<p>Bei einer Division ist es genauso. Statt zu erklären, wie man dividiert, kannst du sagen: Der Quotient mal der Divisor plus der Rest ergibt die Ausgangszahl, und der Rest ist kleiner als der Divisor.</p>
+
+<exercise>
+<h2>Übung: Von vorn nehmen</h2>
+
+<p>Schreib einen Vertrag für <code>take_first</code>, das das erste Element einer nicht leeren Liste entfernt und zurückgibt. Er sollte alles sagen, was ein Aufrufer wissen möchte.</p>
+
+<hint>
+<p><code>x ∷ rest</code> ist eine Liste mit <code>x</code> am Anfang.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>„Die alte Liste ist das Ergebnis, gefolgt von der neuen Liste.“</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> verspricht <code>self.old ≡ self.new ++ [ result ]</code>. Du legst mit push eine 5 drauf und rufst dann pop auf. Was kannst du über den heruntergenommenen Wert beweisen?</question>
+<wrong>Nur, dass es irgendein Element des Stacks ist</wrong>
+<right>Er ist 5, und der Stack ist wieder so wie vorher.</right>
+<wrong>Nichts, weil der Vertrag die 5 nicht erwähnt</wrong>
+<why>Nenn den Stack am Anfang <code>s</code>. Nach dem Push ist der Stack <code>s ++ [ 5 ]</code>. Das Versprechen von <code>pop</code> besagt, dass dieselbe Liste der neue Stack mit <code>result</code> am Ende ist. Wenn zwei Listen gleich sind, sind ihre letzten Elemente gleich, und der Rest auch. Also ist <code>result</code> gleich 5 und der neue Stack ist <code>s</code>.</why>
+</quiz>

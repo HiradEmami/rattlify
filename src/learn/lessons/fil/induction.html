@@ -1,0 +1,91 @@
+<p class="goal">mapatunayan ang isang katotohanan tungkol sa lahat ng listahan gamit ang isang function na tumatawag sa sarili nito.</p>
+
+<p>Kung minsan, kailangan ng isang layunin ng katotohanan tungkol sa sarili mong spec na walang taktikang nakakaalam. Kung gayon, papatunayan mo nang minsan ang katotohanang iyon bilang isang <strong>lemma</strong>, at ibibigay mo ito sa taktika.</p>
+
+<p>Tingnan ang <code>below</code>, na nagpapanatili ng mga numerong mas mababa sa isang limit. Dapat maging totoo ito: ang pag-filter ng dalawang pinagdugtong na listahan ay katulad ng pag-filter sa bawat isa at pagdugtong ng mga resulta.</p>
+
+<p>Bakit ito totoo para sa mga listahang may <em>anumang</em> haba? Tinatawag na <strong>induction</strong> ang pangangatuwirang ito:</p>
+
+<ol>
+<li>Totoo ito kung walang laman ang unang listahan.</li>
+<li>Kung totoo ito para sa isang listahan, totoo rin ito kapag may isa pang item sa unahan.</li>
+</ol>
+
+<p>Kaya totoo ito para sa habang 0, pagkatapos 1, pagkatapos 2, at tuloy-tuloy na magpakailanman. Sa AnTT, ang isang patunay gamit ang induction ay isang function na tumatawag sa sarili nito:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>Ang unang linya ay ang pahayag, "para sa bawat limit at lahat ng listahang <code>xs</code> at <code>ys</code>, …".</li>
+<li>Ang ikalawang linya ay ang kaso ng walang lamang listahan. Pareho ang kinokompyut ng magkabilang panig, kaya sapat na ang <code>refl</code>.</li>
+<li>Ang ikatlong linya ay ang hakbang. Ang <code>below-append limit xs ys</code> ay ang parehong lemma para sa mas maikling listahang <code>xs</code>. Nakukuha ng <code>grind</code> ang katotohanang iyon, at ginagawa nito ang natitira.</li>
+</ul>
+
+<p><strong>Halos laging pareho ang pattern:</strong> isang linya para sa bawat kaso ng spec mo, at sa hakbang, isang tawag sa mismong lemma sa <code>rest</code>.</p>
+
+<h2>Gamitin ito</h2>
+
+<p>Ilagay ang lemma sa <code>proofs/Lib.antt</code>, sa itaas ng linyang may default na taktika, at idagdag ito sa set:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Pagsasanay: Patunayan ang sarili mong lemma</h2>
+
+<p>Sa seksyon 5, isinulat mo ang <code>sum</code>. Isaad at patunayan ito: ang kabuuan ng dalawang pinagdugtong na listahan ay ang kabuuan ng una dagdag ang kabuuan ng pangalawa.</p>
+
+<hint>
+<p>Kopyahin ang hugis ng <code>below-append</code>. Walang limit, at nagiging <code>+</code> ang <code>++</code> sa kanan.</p>
+</hint>
+
+<solution>
+<p>Nasa gabay sa AnTT ang eksaktong lemmang ito, para sa sarili nitong bersyon ng <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>Binubuksan ng linyang <code>unfolding sum</code> ang depinisyon. Kailangan mo iyan doon dahil hindi <code>abbrev</code> ang <code>sum</code> na iyon. Gumagana ito dahil nasa parehong file ang <code>sum</code>. Mula sa ibang file, hindi kayang buksan ng <code>unfolding</code> ang isang simpleng depinisyong <code>pub</code>, kaya magsulat ng <code>abbrev pub</code> sa mga spec mo.</p>
+
+<p>Isinulat mo ba ang <code>refl</code> para sa unang kaso, tulad sa <code>below-append</code>? Hindi iyan sapat dito. Ang isang panig ay <code>sum ys</code> at ang kabila ay <code>0 + sum ys</code>, at hindi nakikita ng AnTT nang mag-isa na pareho ang mga ito. Kaya gumagamit ang patunay ng isang maliit na katotohanan sa library, ang <code>zero-add</code>, na nagsasabing <code>n</code> ang <code>0 + n</code>. Binabaligtad ng <code>sym</code> ang isang equation.</p>
+
+<p>Puwedeng iba ang itsura ng sa iyo, halimbawa ay may <code>grind</code> sa parehong kaso. Kung tinatanggap ito ng AnTT, tama ito.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Subukan ito nang walang Rattle compiler</p>
+<p>AnTT lang ang kailangan mo para rito. Gumawa ng folder na may file na <code>antt-project.json</code> na ganito, kung saan ang <code>ANTT</code> ay ang path papunta sa folder na <code>antt</code>:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Ilagay ang code mo sa <code>src/Lib.antt</code>. Simulan ang file sa mga linyang ito, na nag-i-import ng ginagamit ng <code>sum</code> at <code>sum-append</code>:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Kung wala ka pang hiwalay na AnTT, patakbuhin ang <code>cargo build --release -p antt</code> sa folder na <code>antt</code>. Inilalagay nito ang program na <code>antt</code> sa folder na <code>ANTT/target/release</code>. (Sa ibang lugar ito inilalagay ng malaking build ng Rattle.) Ang utos ay <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Sa hakbang ng isang patunay gamit ang induction, ano ang ibinibigay sa iyo ng tawag sa mismong lemma?</question>
+<wrong>Ang katotohanan para sa parehong listahan, na magiging pandaraya</wrong>
+<right>Ang katotohanan para sa mas maikling listahan</right>
+<wrong>Ang walang lamang listahan</wrong>
+<why>Kailangang nasa mas maliit na bagay ang tawag, dito ay <code>xs</code> sa halip na <code>x ∷ xs</code>. Tinatanggihan ng AnTT ang isang patunay na tumatawag sa sarili nito sa isang bagay na hindi mas maliit.</why>
+</quiz>

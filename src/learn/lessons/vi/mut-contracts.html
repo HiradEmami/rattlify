@@ -1,0 +1,52 @@
+<p class="goal">viết hợp đồng cho một phương thức có <code>&amp;mut self</code>.</p>
+
+<p>Hầu hết các kiểu dữ liệu thực tế đều có các phương thức làm thay đổi chúng. Hợp đồng cho những phương thức này tuân theo một khuôn mẫu, và bạn đã thấy ví dụ rõ nhất của nó:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>Và đây là chiều ngược lại, lấy từ một ngăn xếp trong bộ kiểm thử của kho mã nguồn (loại ngăn xếp này là danh sách nơi bạn chỉ thêm và lấy phần tử ở cuối). <code>pop</code> lấy phần tử cuối cùng ra:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Hãy đọc dòng cuối hai lần. Nó không nói cách tính ra danh sách mới. Nó nói rằng danh sách <strong>cũ</strong> bằng danh sách mới ghép thêm kết quả ở cuối. Chỉ một phương trình đó thôi đã cho bạn biết cả danh sách mới lẫn kết quả.</p>
+
+<h2>Bạn có thể đảo ngược phương trình</h2>
+
+<p>Hợp đồng là một phát biểu chứ không phải công thức tính toán. Hãy chọn cách viết dễ đọc nhất. Nếu khó nói kết quả <em>là gì</em>, hãy nói kết quả và đầu vào <em>khớp với nhau ra sao</em>.</p>
+
+<p>Phép chia cũng giống như vậy. Thay vì giải thích cách chia, bạn có thể nói: thương nhân với số chia, cộng với số dư, bằng số ban đầu, và số dư nhỏ hơn số chia.</p>
+
+<exercise>
+<h2>Bài tập: Lấy từ đầu danh sách</h2>
+
+<p>Hãy viết một hợp đồng cho <code>take_first</code>, hàm gỡ bỏ và trả về phần tử đầu tiên của một danh sách không rỗng. Hợp đồng nên nêu đủ mọi điều mà bên gọi có thể muốn biết.</p>
+
+<hint>
+<p><code>x ∷ rest</code> là danh sách có <code>x</code> ở đầu.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>“Danh sách cũ gồm kết quả đứng trước, theo sau là danh sách mới.”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> hứa rằng <code>self.old ≡ self.new ++ [ result ]</code>. Bạn đẩy 5 vào rồi lấy ra bằng pop. Bạn có thể chứng minh điều gì về giá trị vừa lấy ra?</question>
+<wrong>Chỉ biết rằng nó là một phần tử nào đó của ngăn xếp</wrong>
+<right>Nó là 5, và ngăn xếp trở lại đúng như trước đó.</right>
+<wrong>Không chứng minh được gì, vì hợp đồng không nhắc tới số 5</wrong>
+<why>Gọi ngăn xếp ban đầu là <code>s</code>. Sau khi push, ngăn xếp là <code>s ++ [ 5 ]</code>. Lời hứa của <code>pop</code> nói rằng chính danh sách này bằng ngăn xếp mới có thêm <code>result</code> ở cuối. Nếu hai danh sách bằng nhau, phần tử cuối của chúng bằng nhau, và phần còn lại cũng vậy. Do đó <code>result</code> là 5, và ngăn xếp mới là <code>s</code>.</why>
+</quiz>

@@ -1,0 +1,65 @@
+<p class="goal">पहिल्या काही ओळींवरून त्रुटीचे कारण शोधणे.</p>
+
+<p>तुम्हाला अनेक त्रुटी दिसतील. प्रत्येकालाच दिसतात. चांगली बातमी अशी की एकदा त्यांचा आकार समजला की Rattle च्या त्रुटी समजायला सोप्या असतात.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>हे या क्रमाने वाचा:</p>
+
+<ol>
+<li><strong>पहिली ओळ</strong> काय चुकले आहे ते सांगते.</li>
+<li><strong>बाण</strong> कोठे ते सांगतो: फाइल, ओळ, स्तंभ.</li>
+<li><strong>टीप</strong> महत्त्वाची असलेली दुसरी जागा दाखवते. हे फंक्शन स्वतःचेच चल उसने देते, जे फंक्शन संपल्यावर नाहीसे होते.</li>
+</ol>
+
+<h2>नवीन वापरकर्त्यांना भेटणाऱ्या दोन त्रुटी</h2>
+
+<p>ही त्रुटी <code>.rs</code> फाइलमध्ये करार लिहिल्याने येते:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>आणि ही त्रुटी गणितासारख्या तुलना एकत्र जोडल्याने येते:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>दोन्ही काय करायचे ते सांगतात, किंवा जवळजवळ सांगतात. काहीही बदलण्यापूर्वी <strong>पहिले वाक्य नेहमी शेवटपर्यंत वाचा</strong>.</p>
+
+<h2>सिद्धतेच्या बाजूच्या त्रुटी</h2>
+
+<p>करार आणि सिद्धतांमधील त्रुटी AnTT कडून येतात, आणि त्या वेगळ्या दिसतात. काही इशारे:</p>
+
+<ul>
+<li>आधी <strong><code>Parse</code></strong> त्रुटी दुरुस्त करा. ती त्या फाइलमधील इतर सर्व त्रुटी लपवते.</li>
+<li><strong><code>Scope</code></strong> चा अर्थ असा की एक नाव ओळखले जात नाही. जवळजवळ सर्व प्रकरणांत एक इम्पोर्ट राहून गेलेला असतो.</li>
+<li><strong><code>unsolved ?k</code></strong> चा अर्थ असा की AnTT ला कशाचा तरी अंदाज लावता आला नाही. ते स्पष्टपणे लिहा.</li>
+</ul>
+
+<quiz>
+<question>तुमच्या फाइलमध्ये एक <code>Parse</code> त्रुटी आहे आणि तुम्हाला इतर त्रुटींचीही अपेक्षा होती. तुम्ही काय कराल?</question>
+<wrong>आधी इतर त्रुटी दुरुस्त करा, कारण त्या जास्त महत्त्वाच्या आहेत.</wrong>
+<right><code>Parse</code> त्रुटी दुरुस्त करा आणि पुन्हा बिल्ड करा.</right>
+<wrong>फाइल हटवून टाका.</wrong>
+<why>AnTT त्याच्या पुढे वाचू शकत नाही, म्हणून इतर त्रुटी त्यानंतरच दिसतात.</why>
+</quiz>

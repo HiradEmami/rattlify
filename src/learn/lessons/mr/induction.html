@@ -1,0 +1,91 @@
+<p class="goal">स्वतःलाच कॉल करणाऱ्या फंक्शनने सर्व याद्यांविषयी एक तथ्य सिद्ध करणे.</p>
+
+<p>कधीकधी एखाद्या ध्येयाला तुमच्या स्वतःच्या स्पेकबद्दलच्या अशा तथ्याची गरज असते जे कोणत्याही युक्तीला माहीत नसते. मग तुम्ही ते तथ्य एकदाच <strong>लेमा</strong> म्हणून सिद्ध करता, आणि ते युक्तीला देता.</p>
+
+<p><code>below</code> घ्या, जे मर्यादेखालील संख्या ठेवते. हे खरे असायला हवे: दोन जोडलेल्या याद्या गाळणे हे प्रत्येकीला स्वतंत्रपणे गाळून परिणाम जोडण्याइतकेच आहे.</p>
+
+<p><em>कोणत्याही</em> लांबीच्या याद्यांसाठी हे खरे का असते? या युक्तिवादाला <strong>आगमन</strong> म्हणतात:</p>
+
+<ol>
+<li>पहिली यादी रिकामी असल्यास ते खरे असते.</li>
+<li>ते एखाद्या यादीसाठी खरे असल्यास, तिच्या पुढे आणखी एक घटक जोडल्यावरही ते खरे असते.</li>
+</ol>
+
+<p>म्हणून ते लांबी ० साठी, मग १ साठी, मग २ साठी, आणि असे कायमचे खरे असते. AnTT मध्ये, आगमनाद्वारे सिद्धता म्हणजे स्वतःलाच कॉल करणारे फंक्शन:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>पहिली ओळ म्हणजे विधान, "प्रत्येक मर्यादेसाठी आणि सर्व याद्या <code>xs</code> व <code>ys</code> साठी, …".</li>
+<li>दुसरी ओळ म्हणजे रिकाम्या यादीची केस. दोन्ही बाजू एकाच गोष्टीची गणना करतात, म्हणून <code>refl</code> पुरेसे आहे.</li>
+<li>तिसरी ओळ म्हणजे पायरी. <code>below-append limit xs ys</code> हा लहान यादी <code>xs</code> साठी तोच लेमा आहे. <code>grind</code> ला ते तथ्य मिळते, आणि बाकीचे ते करते.</li>
+</ul>
+
+<p><strong>नमुना जवळजवळ नेहमीच सारखा असतो:</strong> तुमच्या स्पेकच्या प्रत्येक केससाठी एक ओळ, आणि पायरीमध्ये, <code>rest</code> वर लेमाचाच कॉल.</p>
+
+<h2>त्याचा वापर करा</h2>
+
+<p>लेमा <code>proofs/Lib.antt</code> मध्ये, डीफॉल्ट युक्ती असलेल्या ओळीच्या वर ठेवा, आणि तो संचात जोडा:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>सराव: तुमचा स्वतःचा लेमा सिद्ध करा</h2>
+
+<p>भाग ५ मध्ये तुम्ही <code>sum</code> लिहिले होते. हे मांडा आणि सिद्ध करा: दोन जोडलेल्या याद्यांची बेरीज म्हणजे पहिल्या यादीची बेरीज अधिक दुसऱ्या यादीची बेरीज.</p>
+
+<hint>
+<p><code>below-append</code> चा आकार कॉपी करा. येथे कोणतीही मर्यादा नाही, आणि उजवीकडील <code>++</code> चे <code>+</code> होते.</p>
+</hint>
+
+<solution>
+<p>AnTT मार्गदर्शकामध्ये त्याच्या स्वतःच्या <code>sum</code> आवृत्तीसाठी हाच लेमा आहे:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p><code>unfolding sum</code> ही ओळ व्याख्या उघडते. तुम्हाला तिथे त्याची गरज पडते कारण ते <code>sum</code> एक <code>abbrev</code> नाही. ते काम करते कारण <code>sum</code> त्याच फाइलमध्ये आहे. दुसऱ्या फाइलमधून <code>unfolding</code> साधी <code>pub</code> व्याख्या उघडू शकत नाही, म्हणून तुमच्या स्पेक्समध्ये <code>abbrev pub</code> लिहा.</p>
+
+<p><code>below-append</code> प्रमाणेच तुम्ही पहिल्या केससाठी <code>refl</code> लिहिले का? येथे ते पुरेसे नाही. एक बाजू <code>sum ys</code> आहे आणि दुसरी <code>0 + sum ys</code> आहे, आणि त्या दोन्ही सारख्या आहेत हे AnTT स्वतःहून पाहत नाही. म्हणून सिद्धता <code>zero-add</code> हे लायब्ररीचे एक छोटे तथ्य वापरते, जे सांगते की <code>0 + n</code> म्हणजे <code>n</code>. <code>sym</code> समीकरण उलट करते.</p>
+
+<p>तुमचे उत्तर वेगळे दिसू शकते, उदाहरणार्थ दोन्ही केसेसमध्ये <code>grind</code> सह. AnTT ते स्वीकारत असेल, तर ते बरोबर आहे.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle कंपायलरशिवाय करून पहा</p>
+<p>यासाठी तुम्हाला फक्त AnTT लागते. अशा <code>antt-project.json</code> फाइलसह एक फोल्डर बनवा, जिथे <code>ANTT</code> म्हणजे <code>antt</code> फोल्डरचा पाथ आहे:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>तुमचा कोड <code>src/Lib.antt</code> मध्ये ठेवा. फाइलची सुरुवात या ओळींनी करा, ज्या <code>sum</code> आणि <code>sum-append</code> वापरत असलेल्या गोष्टी इम्पोर्ट करतात:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>तुमच्याकडे अजून स्वतंत्र AnTT नसेल, तर <code>antt</code> फोल्डरमध्ये <code>cargo build --release -p antt</code> चालवा. त्यामुळे <code>antt</code> प्रोग्रॅम <code>ANTT/target/release</code> फोल्डरमध्ये तयार होतो. (Rattle चा मोठा बिल्ड तो दुसरीकडे ठेवतो.) कमांड अशी आहे: <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>आगमन सिद्धतेच्या पायरीमध्ये, लेमाचा स्वतःचाच कॉल तुम्हाला काय देतो?</question>
+<wrong>त्याच यादीसाठीचे तथ्य, जी फसवणूक ठरेल</wrong>
+<right>लहान यादीसाठीचे तथ्य</right>
+<wrong>रिकामी यादी</wrong>
+<why>कॉल कोणत्यातरी लहान गोष्टीवर असावा लागतो, येथे <code>x ∷ xs</code> ऐवजी <code>xs</code> वर. लहान नसलेल्या गोष्टीवर स्वतःला कॉल करणारी सिद्धता AnTT नाकारते.</why>
+</quiz>

@@ -1,0 +1,82 @@
+<p class="goal">napisać specyfikację, która przechodzi po liście.</p>
+
+<p>Większość ciekawych specyfikacji dotyczy list. W AnTT lista jest jedną z dwóch rzeczy:</p>
+
+<ul>
+<li><code>[]</code>, czyli pustą listą, albo</li>
+<li><code>x ∷ rest</code>, czyli pierwszym elementem <code>x</code>, po którym następuje reszta listy.</li>
+</ul>
+
+<p>Dlatego pod pierwszym wierszem funkcja na listach ma dwa kolejne wiersze, po jednym na każdy przypadek. Ta specyfikacja zlicza, ile liczb jest większych od limitu:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Pusta lista ma 0 takich liczb. <code>_</code> oznacza „ten argument mnie nie obchodzi”.</li>
+<li>W przeciwnym razie policz 1, jeśli pierwszy element przekracza limit, albo 0, jeśli nie, i dodaj wynik dla reszty listy.</li>
+<li>AnTT najpierw przekazuje funkcji jej argumenty, a dopiero potem wykonuje <code>+</code>. Ostatni wiersz oznacza więc <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Tak samo działa <code>++</code>.</li>
+</ul>
+
+<p>Funkcja wywołuje samą siebie dla krótszej listy. Nazywa się to <strong>rekurencją</strong>. Kończy się, ponieważ każde wywołanie ma o jeden element mniej.</p>
+
+<h2>Prześledź ją ręcznie</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> rozwija się następująco:</p>
+
+<table>
+<tr><th>Krok</th><th>Wartość</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Razem</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Taka, która buduje listę</h2>
+
+<p>Ta funkcja zostawia liczby mniejsze od limitu. <code>++</code> łączy dwie listy.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Zapamiętaj ją — wróci w <a href="#capstone-brief">projekcie końcowym</a>.</p>
+
+<exercise>
+<h2>Ćwiczenie: Napisz specyfikację: suma listy</h2>
+
+<p>Napisz funkcję <code>sum</code>, która dodaje wszystkie liczby z listy.</p>
+
+<hint>
+<p>Ile wynosi suma pustej listy? A jeśli znasz sumę <code>rest</code>, jak uzyskać sumę <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Możesz to sprawdzić na komputerze, który ma tylko AnTT. Uwaga na końcu lekcji <a href="#induction">Lematy przez indukcję</a> pokazuje, jak to zrobić.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Prostota wygrywa z szybkością</p>
+<p>Specyfikacja nigdy się nie wykonuje, więc nie musi być szybka. Pisz ją w najbardziej oczywisty sposób, jaki potrafisz. Jeśli specyfikacja jest równie sprytna co kod, czytelnik nie zdoła jej ocenić — a wtedy jaki byłby w tym sens?</p>
+</aside>
+
+<quiz>
+<question>Ile wynosi <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 nie jest mniejsze od 5, więc nic nie dodaje. 2 i 4 zostają w swojej kolejności.</why>
+</quiz>

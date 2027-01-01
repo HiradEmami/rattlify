@@ -1,0 +1,54 @@
+<p class="goal">Rattle-এর টাইপগুলোকে তাদের AnTT প্রতিরূপে অনুবাদ করতে পারা।</p>
+
+<p>কোনো চুক্তি বাইট আর পয়েন্টার দেখে না। এটি তাদের পেছনের গাণিতিক মানটি দেখে।</p>
+
+<table>
+<tr><th>কোডে</th><th>চুক্তিতে</th><th>সতর্ক থাকুন</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>একটি স্বাভাবিক সংখ্যা, <code>ℕ</code></td><td><code>-</code> শূন্যে গিয়ে থামে, তাই <code>3 - 5</code> হলো <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>একটি পূর্ণসংখ্যা, <code>ℤ</code></td><td>এর নিজস্ব চিহ্ন আছে: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>নিজেই কোনো বিবৃতি নয়। <code>result ≡ true</code> লিখুন।</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>একটি তালিকা</td><td><code>xs.len()</code> লেখা হয় <code>length xs</code>। <code>xs</code> যদি <code>&amp;</code> হয়, তবে লিখুন <code>length xs.now</code>। আর <code>&amp;mut</code> হলে লিখুন <code>length xs.old</code> বা <code>length xs.new</code>।</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>শুধু <code>T</code></td><td>বক্সটি অদৃশ্য থাকে</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>এর বাইটগুলোর একটি তালিকা</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>একটি জোড়া, <code>.0</code> এবং <code>.1</code> সহ</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>এখানে খুব কম টুলই সাহায্য করে। <a href="#floats-simd">দশমিক সংখ্যা</a> দেখুন।</td></tr>
+</table>
+
+<h2>বিয়োগ শূন্যে এসে থেমে যায়</h2>
+
+<p>এই ফাঁদটিতে সবাই একবার না একবার পড়ে। স্বাভাবিক সংখ্যা ঋণাত্মক হতে পারে না, তাই AnTT <code>3 - 5</code>-এর মান <code>0</code> ধরে নেয়। শূন্য দিয়ে ভাগ করলেও <code>0</code> পাওয়া যায়। এই চুক্তিটির দিকে তাকান:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>দেখতে ঠিকই মনে হয়। কিন্তু <code>amount</code> যদি <code>balance</code>-এর চেয়ে বড় হয়, তবে এটি <code>0</code>-এর প্রতিশ্রুতি দেয়, আর গ্রাহক বিনা টাকায় বাড়তি টাকা পেয়ে যান। আপনি যদি তা না চান, তবে স্পষ্ট করে বলুন—<code>requires { amount ≤ balance }</code> দিয়ে, অথবা এমন একটি ফলাফল দিয়ে যা ত্রুটিও হতে পারে।</p>
+
+<h2>একটি <code>bool</code> কোনো বিবৃতি নয়</h2>
+
+<p>চুক্তিতে <code>a &lt; 3</code> হলো একটি <strong>বিবৃতি</strong>, যা প্রমাণ করা যায়। কোডে <code>true</code> হলো একটি <strong>মান</strong>। এদের যুক্ত করতে এমন একটি তুলনা ব্যবহার করুন যা <code>Bool</code> দেয়:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> হলো এমন একটি “ছোট” তুলনা ফাংশন যা <code>Bool</code> দেয়। এর সঙ্গী হলো “সর্বোচ্চ সমান”-এর জন্য <code>leb</code> এবং “সমান”-এর জন্য <code>eqb</code>।</p>
+
+<quiz>
+<question>একটি চুক্তি বলে <code>result ≡ a - b</code>, এবং ফাংশনটি <code>a = 2</code> ও <code>b = 7</code> দিয়ে কল করা হলো। এটি কোন ফলাফলের প্রতিশ্রুতি দেয়?</question>
+<right>০</right>
+<wrong>-৫</wrong>
+<wrong>কিছুই না। বিয়োগটি একটি ত্রুটি।</wrong>
+<why>চিহ্নহীন (unsigned) সংখ্যার জন্য চুক্তি স্বাভাবিক সংখ্যা ব্যবহার করে, যেখানে বিয়োগ ০-তে গিয়ে থেমে যায়।</why>
+
+<question>“<code>items: &amp;[u32]</code> যে তালিকাটির দিকে নির্দেশ করছে তাতে ৪টি উপাদান আছে”—এটি কীভাবে লিখবেন?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> একটি রেফারেন্স, তাই তালিকাটি পেতে <code>.now</code> দরকার। <code>.len()</code>-এর মতো মেথড চুক্তিতে নেই।</why>
+</quiz>

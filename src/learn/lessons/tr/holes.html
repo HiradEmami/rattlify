@@ -1,0 +1,47 @@
+<p class="goal">Yarı bitmiş bir kanıtta neyin eksik olduğunu görmek için <code>?</code> kullan.</p>
+
+<p>Kanıtları tek seferde yazmazsın. Bir parçasını yazar, neyin eksik olduğunu sorar ve devam edersin.</p>
+
+<p>Ne yazacağını bilmediğin her yere bir <code>?</code> koy. Buna <strong>boşluk</strong> denir. Derleme sana orada ne istediğini söyler. Ona <code>?rest</code> gibi bir ad da verebilirsin.</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+todo : (a b : ℕ) → a ≡ b → a + a ≡ b + b
+todo a b p = <b>rw</b> p ?rest
+</pre>
+
+<p>Bu şunu söyler: “<code>a</code> yerine <code>b</code> koymak için <code>p</code> olgusunu kullan. Sonrasını bilmiyorum.” Denetim şimdi <code>?rest</code> yerinde gösterilmesi gereken ne kaldığını yazdırır.</p>
+
+<h2>Açık bir hedef nasıl görünür</h2>
+
+<p>Bu, depodaki gerçek bir programdan yazarları tarafından kısaltılmış bir hedeftir. Program küçük bir derleyicidir. Hedef, bir formülün değerini hesaplayan <code>interpret</code> fonksiyonuna aittir:</p>
+
+<pre class="goal" from="rattle/examples/exprc/README.md">
+goal returns : ⟦result ≡ twin.interpret expr.now⟧
+</pre>
+
+<p>Bunu şöyle oku: “Hâlâ kanıtlanacak: sonuç, <code>twin.interpret</code> fonksiyonunun <code>expr</code> için verdiği değere eşittir.” İfade <code>⟦</code> ile <code>⟧</code> arasında durur. <code>twin.interpret</code>, AnTT içinde ikinci kez yazılmış aynı fonksiyondur. Yazarların o ikize ihtiyacı oldu çünkü bir sözleşme Rattle fonksiyonlarını çağıramaz.</p>
+
+<p>Bu satırın üstünde çıktı, fonksiyonun her adımı için bir tane olmak üzere olguları sırayla listeler: girdiler, ardından her çağrının ne döndürdüğü ve ne söz verdiği. Bir hedef, üstünde yazdırılan her olguyu kullanabilir.</p>
+
+<h2>Çalışma döngüsü</h2>
+
+<ol>
+<li><code>bazel run //PACKAGE:NAME.dev</code> çalıştır.</li>
+<li>İlk açık hedefi bul. Ne istediğini oku.</li>
+<li>Üstündeki olguları oku. Kâğıt üzerinde akıl yürüttüğünde hedef bunlardan çıkıyor mu?</li>
+<li><strong>Evet:</strong> taktiğe bir yardımcı teoremle yardım et ya da o hedefi kendin cevapla.</li>
+<li><strong>Hayır:</strong> bir şey eksiktir. Bir sözleşmeye veya döngü değişmezine bir olgu ekle ya da az önce bulduğun hatayı düzelt.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Adları kopyala, tahmin etme</p>
+<p>Olguların <code>known.loop-i.invariant</code> gibi adları vardır. Derleyici bunları senin kodundan üretir. Onları çıktısından kopyala. <code>known.zzz</code> gibi bilerek yanlış bir ad yazarsan hata iletisi tüm doğru adları listeler.</p>
+</aside>
+
+<quiz>
+<question>Açık bir hedefi okuyorsun ve kâğıt üzerinde bile yazdırılan olgulardan çıkmıyor. Şimdi ne yapmalısın?</question>
+<wrong>Biri hedefi kapatana kadar taktikleri sırayla denemek.</wrong>
+<right>Eksik olguyu bulup bir sözleşmeye veya değişmeze eklemek ya da kodu düzeltmek.</right>
+<wrong>Hedefi bir aksiyom olarak ekleyip neden doğru olduğunu anlatan bir yorum yazmak.</wrong>
+<why>Hiçbir taktik olgulardan çıkmayan bir şeyi kanıtlayamaz. Kâğıt üzerindeki bu adım, diğer tüm adımlardan daha fazla zaman kazandırır.</why>
+</quiz>

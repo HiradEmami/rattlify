@@ -1,0 +1,43 @@
+<p class="goal">mapili ang tamang utos para sa trabaho.</p>
+
+<p>Pinapatunayan muli ng buong build ang buong crate pagkatapos ng bawat pag-edit. Masyado iyong mabagal habang nagtatrabaho ka, kaya may mas magagaang utos.</p>
+
+<p>Sa talahanayan, ang <code>PACKAGE</code> ay ang folder ng crate, at ang <code>NAME</code> ay ang pangalan sa Bazel file nito. Kaya para sa crate mula sa nakaraang aralin, ang unang utos ay <code>bazel run //hello:hello.dev</code>. Patakbuhin ito sa folder na may <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>Utos</th><th>Ano ang ginagawa nito</th><th>Ano ang ipinapangako nito</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Sinusuri muli lang ang binago mo, at ipinapakita ang mga bukas na layunin</td><td>Walang pinal</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>Ganoon din, pero para lang sa mga function na nagsisimula sa <code>PREFIX</code> ang pangalan</td><td>Walang pinal</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Pinapatunayan ang lahat</td><td><strong>Ang totoong sagot</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Sinusuri ang mga <code>#[test]</code> function mo</td><td>Walang pinal</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Nilalaktawan ang lahat ng patunay, at gumagana nang walang Bazel</td><td>Wala talaga</td></tr>
+</table>
+
+<p>Ganito ang itsura ng magandang ritmo:</p>
+
+<ol>
+<li>Mag-edit, pagkatapos ay patakbuhin ang <code>.dev</code>. Ulitin hanggang wala na itong ipinapakitang bukas na layunin.</li>
+<li>Patakbuhin ang <code>bazel build</code>. Ngayon lang ito tunay na napatunayan.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Talagang hindi ligtas ang mga build na walang patunay</p>
+<p>Sa karaniwang Rust, nananatiling ligtas ang ligtas na code sa bawat build. Iba ang Rattle. <em>Walang</em> pagsusuri ang payak na Rattle para sa overflow o maling index habang tumatakbo, dahil ang mga patunay ang nakalaang mag-alis sa mga iyon. Kaya kung lalaktawan mo ang mga patunay, kahit ang code na walang <code>unsafe</code> ay puwedeng makasira ng memory.</p>
+</aside>
+
+<h2>Mga setting sa Bazel file</h2>
+
+<table>
+<tr><th>Ang isinusulat mo</th><th>Ang makukuha mo</th></tr>
+<tr><td><code>o3 = True</code></td><td>Isang na-optimize na program</td></tr>
+<tr><td><code>proved = False</code></td><td>Walang patunay para sa crate na ito at sa mga ginagamit nito. Hindi puwedeng umasa rito ang isang beripikadong crate.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Pahintulot na gamitin ang mga axiom na inilista mo. <a href="#axioms-and-ffi">Higit pa tungkol diyan mamaya</a>.</td></tr>
+</table>
+
+<quiz>
+<question>Walang ipinapakitang bukas na layunin ang <code>.dev</code>. Tapos ka na ba?</question>
+<wrong>Oo, beripikado na ang crate.</wrong>
+<right>Hindi, patakbuhin ang <code>bazel build</code> para makuha ang totoong sagot.</right>
+<wrong>Hindi, kailangan mo munang patakbuhin ang program nang may <code>--unproved</code>.</wrong>
+<why>Para sa bilis ang <code>.dev</code>. Sinasabi mismo nito na hindi ito nagbibigay ng hatol. Sinusuri ng normal na build ang lahat.</why>
+</quiz>

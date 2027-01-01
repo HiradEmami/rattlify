@@ -1,0 +1,54 @@
+<p class="goal">לחבר קוד, מפרט והוכחה יחד עבור חבילה שלמה.</p>
+
+<p>יש לך את כל החלקים עבור חבילה מאומתת שלמה. ב<a href="#first-spec">חלק 5</a> כתבת מפרט, חוזה וגוף עבור <code>min</code>.</p>
+
+<exercise>
+<h2>תרגיל: כתוב את הקבצים החסרים</h2>
+
+<p>החבילה נקראת <code>least</code>. כתוב את קובץ ה-Bazel שלה ואת קובץ ההוכחה שלה. עשה את ההוכחה בשתי דרכים: פעם אחת עם טקטיקת ברירת המחדל, ופעם אחת ביד כמו ההוכחה של <code>max</code>.</p>
+
+<hint>
+<p>עבור ההוכחה ביד, התחל מההוכחה של <code>max</code> בשיעור <a href="#goals-and-answers">יעדים, עובדות ותשובות</a>. אילו שמות צריכים להשתנות?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>עם טקטיקת ברירת המחדל, קובץ ההוכחה הוא שורה אחת:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>ביד, שנה את שם החבילה ואת שם הפונקציה. השאר נשאר כפי שהיה עבור <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>עכשיו שבור אותה</h2>
+
+<p>אם יש לך Rattle מותקנת, עשה גם את זה. שנה את הגוף ל-<code>if x &lt; y { y } else { x }</code> והרץ שוב <code>.dev</code>. היעד <code>returns</code> אמור להישאר פתוח, כי הקוד נותן עכשיו את המספר הגדול יותר.</p>
+
+<p><strong>עשה זאת עם כל הוכחה שאתה כותב.</strong> לראות הוכחה נכשלת כשהקוד שגוי — כך אתה יודע שיש לה משמעות.</p>
+
+<quiz>
+<question>החלפת בין שני הענפים של <code>min</code>, והחבילה עדיין נבנית. מה זה אומר לך?</question>
+<wrong>שהטקטיקה חכמה מספיק כדי להוכיח את שתי הגרסאות.</wrong>
+<right>שהחוזה חלש מדי, או שאינו מה שאתה חושב.</right>
+<wrong>כלום, כי <code>min</code> סימטרית בשני הקלטים שלה.</wrong>
+<why>חוזה שמקבל גם את הקוד הנכון וגם את הקוד השגוי אינו אומר את מה שרצית.</why>
+</quiz>

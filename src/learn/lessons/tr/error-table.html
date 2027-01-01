@@ -1,0 +1,34 @@
+<p class="goal">bir belirtiye bak ve olağan nedenini bul.</p>
+
+<p>Bu sayfayı ilerisi için sakla. Depoda <a href="repo:skills/rattle/references/errors.md">daha uzun bir liste</a> var.</p>
+
+<table>
+<tr><th>Ne görüyorsun</th><th>Olağan neden</th><th>Ne yapmalı</th></tr>
+<tr><td>Apaçık görünen açık bir <code>result ≡ specs.f a</code> hedefi</td><td><code>f</code> kanıtlara kapalıdır</td><td><code>specs/Lib.antt</code> içinde <code>abbrev pub f</code> yaz</td></tr>
+<tr><td>Bulunamayan bir ad, <code>ℕ</code> veya <code>≡</code> bile olsa</td><td>İçe aktarılmamıştır</td><td>Bir <code>from … use …</code> satırı ekle</td></tr>
+<tr><td><code>a+b</code> bulunamıyor</td><td>Boşluklar eksik</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> bir alan değil</td><td>Döngünün başka bir adı var</td><td>Yazdırılan hedeflere bak veya döngüye bir etiket ver</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>İşaretli ve işaretsiz sayılar karışmış</td><td>İşaretliler için <code>&lt;ℤ</code>, <code>+ℤ</code> ve <code>pos 5</code> kullan</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>Bir <code>Bool</code> ifade olarak kullanılmış</td><td><code>b ≡ true</code> yaz</td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>Değer doğrusaldır</td><td><code>#[derive(Drop)]</code> veya <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td><code>println!</code> kullandın</td><td>İşareti ekle. Eğer <code>main</code> ise sözleşmesini çağırdığı bir fonksiyona taşı</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>Bir gerçek eksik ya da bu basit aritmetik değil</td><td>Yazdırdığı değerleri oku veya <code>grind</code> dene</td></tr>
+<tr><td>Bir push sonrasında listelerle ilgili hedefler açık kalıyor</td><td><code>auto</code> yalnızca uzunlukları bilir</td><td><code>append-nil</code> ve <code>append_assoc</code> ekle</td></tr>
+<tr><td>Yanlış kodla geçen bir derleme</td><td>Sözleşme çok zayıf</td><td>Bkz. <a href="#misleading">Yanıltıcı sözleşmeler</a></td></tr>
+</table>
+
+<h2>Bırakman gereken birkaç Rust alışkanlığı</h2>
+
+<ul>
+<li>Bir sözleşmede <code>max(a, b)</code> yerine <code>max a b</code>, <code>xs.len()</code> yerine <code>length xs.now</code> yaz.</li>
+<li>Döngülerde sayı türlerini belirt: aksini söyleyen bir şey yoksa <code>let mut i = 0</code> bir <code>i32</code> olabilir.</li>
+<li>Bir trait’in <code>impl</code> bloğunda <code>requires</code> veya <code>ensures</code> ekleyemezsin. Onları trait’in üzerine koy. Bir türün kendi <code>impl</code> bloğunda ekleyebilirsin.</li>
+</ul>
+
+<quiz>
+<question>Bir belirtim fonksiyonu hakkındaki kanıt tıkandı. <code>f</code>, <code>pub f : ℕ → ℕ</code> olarak bildirilmiş. İlk neyi denersin?</question>
+<wrong><code>pub</code> sözcüğünü kaldırmak</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong><code>f</code> fonksiyonunu kanıt dosyasında yeniden yazmak</wrong>
+<why><code>abbrev</code> olmadan dosya dışındaki kanıtlar <code>f</code> fonksiyonunun içine bakamaz.</why>
+</quiz>

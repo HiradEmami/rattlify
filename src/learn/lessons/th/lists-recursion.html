@@ -1,0 +1,82 @@
+<p class="goal">เขียนสเปกที่ไล่ดูสมาชิกในลิสต์ได้</p>
+
+<p>สเปกที่น่าสนใจส่วนใหญ่มักเกี่ยวข้องกับลิสต์ ใน AnTT ลิสต์มีได้สองรูปแบบ:</p>
+
+<ul>
+<li><code>[]</code> คือลิสต์ว่าง หรือ</li>
+<li><code>x ∷ rest</code> คือสมาชิกตัวแรก <code>x</code> ตามด้วยส่วนที่เหลือของลิสต์</li>
+</ul>
+
+<p>ดังนั้นถัดจากบรรทัดแรก ฟังก์ชันที่ทำงานกับลิสต์จะมีอีกสองบรรทัด บรรทัดละหนึ่งกรณี สเปกนี้นับว่ามีตัวเลขกี่ตัวที่มากกว่าค่าจำกัด:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>ลิสต์ว่างมีตัวเลขแบบนั้นอยู่ 0 ตัว <code>_</code> แปลว่า “ไม่สนใจอินพุตตัวนี้”</li>
+<li>มิฉะนั้น ให้นับ 1 ถ้าสมาชิกตัวแรกมากกว่าค่าจำกัด และนับ 0 ถ้าไม่ใช่ แล้วบวกกับจำนวนที่นับได้จากส่วนที่เหลือ</li>
+<li>AnTT จะส่งอินพุตให้ฟังก์ชันก่อน แล้วค่อยทำเครื่องหมาย <code>+</code> ดังนั้นบรรทัดสุดท้ายจึงหมายถึง <code>(cond (ltb limit x) 1 0) + (above limit rest)</code> ซึ่ง <code>++</code> ก็มีลำดับความสำคัญแบบเดียวกัน</li>
+</ul>
+
+<p>ฟังก์ชันเรียกตัวเองด้วยลิสต์ที่สั้นลง สิ่งนี้เรียกว่า<strong>การเรียกซ้ำ (recursion)</strong> ซึ่งจะจบการทำงานแน่นอนเพราะทุกรอบที่เรียกจะมีสมาชิกน้อยลงหนึ่งตัว</p>
+
+<h2>ลองไล่ตามด้วยมือ</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> จะค่อยๆ คลี่ออกมาแบบนี้:</p>
+
+<table>
+<tr><th>ขั้น</th><th>ค่าที่ได้</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>รวมทั้งหมด</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>อีกตัวหนึ่งที่สร้างลิสต์ใหม่</h2>
+
+<p>ฟังก์ชันนี้เก็บเฉพาะตัวเลขที่น้อยกว่าค่าจำกัด โดย <code>++</code> ใช้ต่อลิสต์สองอันเข้าด้วยกัน</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>จำฟังก์ชันนี้ไว้ให้ดี เพราะมันจะกลับมาอีกใน<a href="#capstone-brief">โปรเจกต์สุดท้าย</a></p>
+
+<exercise>
+<h2>แบบฝึกหัด: เขียนสเปกผลรวมของลิสต์</h2>
+
+<p>เขียน <code>sum</code> ที่บวกตัวเลขทั้งหมดในลิสต์เข้าด้วยกัน</p>
+
+<hint>
+<p>ผลรวมของลิสต์ว่างคืออะไร? และถ้าคุณรู้ผลรวมของ <code>rest</code> แล้ว คุณจะหาผลรวมของ <code>x ∷ rest</code> ได้อย่างไร?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>คุณสามารถตรวจสเปกนี้ได้บนคอมพิวเตอร์ที่มีแค่ AnTT หมายเหตุท้ายบท <a href="#induction">บทตั้งด้วยการอุปนัย</a> จะแสดงวิธีทำ</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">เรียบง่ายดีกว่าเร็ว</p>
+<p>สเปกไม่เคยถูกรันจริง จึงไม่จำเป็นต้องทำงานเร็ว เขียนให้ตรงไปตรงมาและชัดเจนที่สุดเท่าที่คุณทำได้ ถ้าสเปกซับซ้อนพอๆ กับโค้ด คนอ่านก็จะตรวจสอบไม่ได้ แล้วจะมีสเปกไปเพื่ออะไร?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> มีค่าเท่ากับอะไร?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 ไม่ได้น้อยกว่า 5 จึงไม่ถูกเก็บไว้ ส่วน 2 และ 4 ถูกเก็บไว้ตามลำดับเดิม</why>
+</quiz>

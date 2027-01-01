@@ -1,0 +1,51 @@
+<p class="goal">eine Beweisdatei lesen und sagen, was jeder Teil tut.</p>
+
+<p>Wenn du ein Crate baust, erstellt der Compiler eine Liste von Tatsachen, die er braucht. Jede davon ist ein <strong>Ziel</strong> mit einem Namen. Du gibst jedem Ziel eine <strong>Antwort</strong>, also einen Beweis.</p>
+
+<p><code>max</code> hat ein einziges Ziel namens <code>returns</code>: Das Ergebnis muss das <code>ensures</code> erfüllen. Hier ist seine Beweisdatei, wie die offizielle Anleitung sie zeigt:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Das sieht abschreckend aus. Das meiste davon ist in jeder Datei gleich.</p>
+
+<h2>Die Teile, die du kopierst</h2>
+
+<ul>
+<li>Die ersten beiden Zeilen eröffnen jede Beweisdatei, die ein Ziel namentlich beantwortet – so wie diese hier – und auch die Datei mit den Invarianten. Kopiere sie. Das Wort nach <code>mod</code> lautet <code>proofs</code> in <code>proofs/Lib.antt</code> und <code>invariants</code>, mit kleinem i, in <code>proofs/Invariants.antt</code>. In anderen Dateien ist es normalerweise der eigene Name der Datei.</li>
+<li><code>{𝓁}</code> ist Buchhaltung. Kopiere es, wo du es siehst.</li>
+<li><code>needs.max-needs</code> ist die Liste der Ziele von <code>max</code>. Der Compiler hat sie erzeugt. Das <code>a</code> in <code>Rattle.a.crate.needs</code> ist der Name des Crates.</li>
+</ul>
+
+<h2>Die Teile, über die du nachdenkst</h2>
+
+<ul>
+<li><code>record { returns = … }</code> ist wie das Ausfüllen eines Formulars. Es gibt ein Feld für jedes Ziel, und <code>max</code> hat ein Feld.</li>
+<li><code>λ known. …</code> gibt dir <strong>alles, was bekannt ist</strong> an dieser Stelle im Code. Du kannst es beliebig nennen, aber <code>known</code> ist die Gewohnheit.</li>
+<li><code>known.if-x-y.branch</code> sagt, welchen Weg das <code>if</code> genommen hat.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> behandelt beide Wege, wie ein <code>match</code> mit zwei Zweigen. <code>inl</code> steht für den ersten Weg und <code>inr</code> für den zweiten. <code>way</code> ist ein Name, den wir für die Fakten dieses Weges wählen. <code>↦</code> steht zwischen einem Fall und seinem Beweis, wie <code>=&gt;</code> in einem <code>match</code>.</li>
+<li><code>grind_qf</code> ist eine <strong>Taktik</strong>. Sie sucht selbstständig nach einem Beweis und nutzt dabei Gleichungen und Arithmetik.</li>
+</ul>
+
+<p>In einfachen Worten: <em>„Um zu zeigen, dass das Ergebnis stimmt, schau, welchen Weg das <code>if</code> genommen hat. Im ersten Fall rechne es aus. Im zweiten Fall rechne es aus.“</em></p>
+
+<aside class="note">
+<p class="lead">Warum überhaupt aufteilen?</p>
+<p>In einem Zweig ist das Ergebnis <code>y</code>, im anderen ist es <code>x</code>. Jeder Fall ist einfach, und die Taktik schafft ihn. Ein Problem in einfache Fälle aufzuteilen ist die halbe Miete beim Beweisen.</p>
+</aside>
+
+<quiz>
+<question>Was ist <code>known</code> in einem Beweis?</question>
+<wrong>Alle Sätze, die die Bibliothek bewiesen hat</wrong>
+<wrong>Der Vertrag der Funktion, die du beweist</wrong>
+<right>Die Fakten, die an dieser Stelle im Code gelten</right>
+<why>Zum Beispiel enthält es, was <code>requires</code> sagt, welchen Weg ein <code>if</code> genommen hat und was die aufgerufenen Funktionen versprochen haben.</why>
+</quiz>

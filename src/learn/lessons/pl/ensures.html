@@ -1,0 +1,36 @@
+<p class="goal">napisać obietnicę dotyczącą wyniku funkcji.</p>
+
+<p>Od tego miejsca używamy <strong>zwykłego Rattle</strong>, czyli pliku <code>.rt</code> bez dyrektywy <code>#![dialect(Rust)]</code>.</p>
+
+<p>Klauzula <code>ensures</code> stoi po nagłówku funkcji, a przed jej ciałem. Mówi, co jest prawdą w chwili, gdy funkcja zwraca wynik.</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Trzy zasady wyjaśniają większość tego, co zobaczysz:</p>
+
+<ol>
+<li><strong>Mówi wyłącznie o tym, co się dzieje, jeśli funkcja wróci.</strong> Funkcja działająca w nieskończoność dotrzymuje każdej obietnicy <code>ensures</code>, ponieważ nigdy nie dociera do momentu, w którym obietnica ma znaczenie. Aby to wykluczyć, zobacz <a href="#marks">Paniki i pętle bez końca</a>.</li>
+<li><strong>Korzysta z prawdziwej matematyki.</strong> W kontrakcie <code>n + 10</code> to zwykłe dodawanie liczb naturalnych. Nie może się przepełnić. Przepełnić się może dopiero <code>+</code> w ciele funkcji.</li>
+<li><strong>Nie może wywoływać funkcji Rattle.</strong> Kontrakt może używać wyłącznie definicji w AnTT, takich jak te w folderze <code>specs</code>.</li>
+</ol>
+
+<p>To druga zasada sprawia, że kontrakty są uczciwe. Kontrakt mówi, jaka <em>powinna</em> być odpowiedź w świecie bez ograniczeń. Kod musi poradzić sobie z ograniczeniami i mimo to dotrzeć do tego samego wyniku.</p>
+
+<aside class="note">
+<p class="lead">Ciało funkcji jest prywatne</p>
+<p>Gdy inna funkcja wywołuje <code>add_ten</code>, jej dowód widzi wyłącznie kontrakt. Nigdy nie zagląda do środka ciała. Możesz więc dowolnie przepisać ciało funkcji — dopóki kontrakt nadal jest spełniony, żaden inny dowód się nie zepsuje. Oznacza to również, że wszystko, o czym zapomnisz obiecać, pozostaje nieznane dla wywołujących.</p>
+</aside>
+
+<quiz>
+<question>Funkcja nie ma żadnego kontraktu. Co Rattle o niej udowadnia?</question>
+<right>Że nie ma niezdefiniowanego zachowania</right>
+<wrong>Nic, dopóki jakiegoś nie napiszesz</wrong>
+<wrong>Że zwraca poprawną wartość</wrong>
+<why>Bezpieczeństwo pamięci jest udowadniane zawsze. Bez kontraktu funkcja wciąż może spanikować lub nigdy nie wrócić, a wywołujący nic nie wiedzą o jej wyniku.</why>
+</quiz>

@@ -1,0 +1,49 @@
+<p class="goal">memanggil closure dalam Rattle biasa, dan mengetahui maksud batasannya.</p>
+
+<h2>Kod generik dibuktikan sekali sahaja</h2>
+
+<p>Fungsi generik berfungsi untuk banyak jenis. Rattle membuktikannya <strong>sekali sahaja</strong>, untuk setiap jenis yang mempunyai trait yang tepat. Ia juga biasanya dikompil sekali sahaja. Rust pula menghasilkan salinan baharu bagi setiap jenis.</p>
+
+<p>Ingat daripada <a href="#linear-types">Linear, Drop dan Copy</a> bahawa generik <code>T</code> mungkin bersifat linear. Jika fungsi anda menggugurkannya, nyatakan <code>T: Drop</code>.</p>
+
+<h2>Closure juga mempunyai kontrak</h2>
+
+<p>Closure ialah fungsi kecil yang anda tulis di tengah-tengah kod lain. Ia boleh mempunyai klausa:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Jadi jika satu fungsi menerima closure dan memanggilnya, ia mesti membuktikan <code>requires</code> milik closure itu, yang tidak diketahuinya. Ada dua jalan keluar:</p>
+
+<ul>
+<li>Minta closure yang <strong>sentiasa</strong> boleh dipanggil, dengan batasan <code>Unconditional</code>.</li>
+<li>Atau teruskan soalan itu ke pemanggil, dengan <code>requires</code> tentang closure tersebut.</li>
+</ul>
+
+<p>Cara pertama lebih ringkas. Contoh ini daripada ujian repositori:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> menyatakan ia dipanggil tanpa input dan memulangkan <code>u8</code>. <code>Unconditional</code> bermaksud ia tiada tuntutan. <code>Drop</code> bermaksud kita boleh melupakannya pada pengakhirannya.</p>
+
+<aside class="note">
+<p class="lead">Tulis gelung apabila anda mahu membuktikan sesuatu</p>
+<p>Rantaian seperti <code>.iter().map(…).filter(…)</code> memang indah untuk dibaca, tetapi sukar untuk dibuktikan. Ia memang mempunyai kontrak, tetapi taktik lalai selalunya tidak dapat menggunakannya. Bagi kod dengan kontrak yang kuat, pilih gelung <code>for</code> biasa.</p>
+</aside>
+
+<quiz>
+<question>Apakah yang dinyatakan oleh batasan <code>Unconditional</code> tentang sesuatu closure?</question>
+<right>Bahawa ia boleh dipanggil pada bila-bila masa, dengan sebarang input daripada jenis yang tepat</right>
+<wrong>Bahawa ia tidak pernah panik, asalkan <code>requires</code> miliknya sendiri dipenuhi</wrong>
+<wrong>Bahawa ia memulangkan nilai yang sama setiap kali dipanggil</wrong>
+<why>Ia tidak mempunyai <code>requires</code> yang perlu dibuktikan oleh pemanggil. Ia masih boleh panik, melainkan kontraknya menolak kemungkinan tersebut.</why>
+</quiz>

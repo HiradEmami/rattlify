@@ -1,0 +1,95 @@
+<p class="goal">rispondere ad almeno 12 domande su 15 senza guardare indietro.</p>
+
+<p>Prenditi il tuo tempo. Controlla ogni risposta man mano che vai avanti. Il punteggio è alla fine.</p>
+
+<quiz final>
+<question>Cosa ti dice una dimostrazione in Rattle che un test non può dirti?</question>
+<wrong>Che il programma è veloce</wrong>
+<wrong>Che il contratto è quello giusto</wrong>
+<right>Che una promessa vale per ogni ingresso</right>
+<why>Un test copre gli ingressi che hai provato. Né una dimostrazione né un test possono dirti se hai chiesto la cosa giusta.</why>
+
+<question>Cosa succede a <code>requires { n &lt; 100 }</code> nel programma finito?</question>
+<wrong>Diventa un <code>if</code> che ferma il programma quando <code>n</code> è troppo grande.</wrong>
+<right>Nulla. È stato dimostrato a ogni chiamata durante la compilazione.</right>
+<wrong>Diventa un avviso in un file di log, e il programma va avanti.</wrong>
+<why>I contratti non esistono a tempo di esecuzione.</why>
+
+<question>In un contratto, <code>items</code> è un <code>&amp;mut Vec&lt;u32&gt;</code>. Come scrivi la sua lunghezza dopo la chiamata?</question>
+<right><code>length items.new</code></right>
+<wrong><code>length items.now</code></wrong>
+<wrong><code>items.len()</code></wrong>
+<why><code>old</code> è prima e <code>new</code> è dopo, per un <code>&amp;mut</code>. <code>now</code> è per un semplice <code>&amp;</code>.</why>
+
+<question>In un contratto, quanto vale <code>4 - 9</code> per i numeri naturali?</question>
+<wrong>-5</wrong>
+<right>0</right>
+<wrong>Un errore</wrong>
+<why>La sottrazione si ferma a 0. È una trappola classica.</why>
+
+<question>Quale marcatore ti serve per essere sicuro che una funzione ritorni?</question>
+<wrong><code>#[never_panics]</code></wrong>
+<wrong><code>#[unconfined]</code></wrong>
+<right><code>#[total]</code></right>
+<why>Solo <code>#[total]</code> dice che termina. <code>#[never_panics]</code> permette comunque un ciclo infinito.</why>
+
+<question>Come scrivi <code>f(a + 1, b)</code> in AnTT?</question>
+<right><code>f (a + 1) b</code></right>
+<wrong><code>f (a+1) b</code></wrong>
+<wrong><code>f(a + 1, b)</code></wrong>
+<why>Gli ingressi seguono la funzione separati da spazi, e gli operatori hanno bisogno di spazi attorno.</why>
+
+<question>Hai scritto <code>pub larger : …</code> nelle tue specifiche, e le dimostrazioni non riescono a guardargli dentro. Cosa manca?</question>
+<wrong><code>#[total]</code></wrong>
+<right><code>abbrev</code></right>
+<wrong><code>ghost</code></wrong>
+<why><code>abbrev pub</code> crea una definizione che le dimostrazioni possono aprire ovunque.</why>
+
+<question>Cosa c’è dentro <code>known</code>?</question>
+<right>I fatti che valgono in quel punto del codice</right>
+<wrong>Tutti i lemmi che la libreria ha dimostrato</wrong>
+<wrong>I tuoi invarianti, e nient’altro</wrong>
+<why>Contiene i <code>requires</code>, i rami presi e le promesse delle funzioni che sono state chiamate.</why>
+
+<question>Un ciclo moltiplica <code>result</code> per <code>base</code> e fa scendere <code>n</code> fino a 0. Qual è un buon invariante, se l’obiettivo è <code>base</code> elevato alla <code>start</code>?</question>
+<wrong><code>result</code> è uguale a <code>base</code> elevato alla <code>start</code> a ogni giro del ciclo</wrong>
+<wrong><code>n</code> diventa più piccolo a ogni giro, e <code>result</code> cresce o resta uguale</wrong>
+<right><code>result</code> per <code>base</code> elevato alla <code>n</code> è uguale a <code>base</code> elevato alla <code>start</code></right>
+<why>Ciò che abbiamo, combinato con ciò che resta da fare, è la risposta finale. È di nuovo il barattolo di monete.</why>
+
+<question>Cos’è una misura?</question>
+<right>Un numero naturale che diventa più piccolo a ogni giro di un ciclo</right>
+<wrong>Il tempo massimo che un ciclo può impiegare per finire</wrong>
+<wrong>Il numero di obiettivi che un ciclo aggiunge alla dimostrazione</wrong>
+<why>Mostra che il ciclo deve terminare.</why>
+
+<question>Una tua struct esce di visibilità in Rattle normale, e la compilazione fallisce. Qual è la soluzione abituale?</question>
+<wrong>Aggiungere <code>#[total]</code></wrong>
+<wrong>Aggiungere <code>unsafe</code></wrong>
+<right>Aggiungere <code>#[derive(Drop)]</code></right>
+<why>I tuoi tipi sono lineari per impostazione predefinita, quindi non possono semplicemente andare perduti.</why>
+
+<question>Chi deve dimostrare l’invariante di un tipo?</question>
+<wrong>Il codice che legge o stampa un valore</wrong>
+<right>Il codice che crea o modifica un valore</right>
+<wrong>Il codice che riceve un valore da un chiamante</wrong>
+<why>Ecco perché chi legge può farci affidamento.</why>
+
+<question>Cosa fa Rattle normale su <code>a[i]</code> con una <code>i</code> sbagliata a tempo di esecuzione?</question>
+<wrong>Va in panic e ti dice la riga in cui è successo.</wrong>
+<wrong>Restituisce 0, oppure un valore vuoto del tipo giusto.</wrong>
+<right>Non fa alcun controllo, perché una dimostrazione ha mostrato che questo non può accadere.</right>
+<why>È anche il motivo per cui le compilazioni non dimostrate sono pericolose.</why>
+
+<question>Quale di questi <em>non</em> è dimostrato, ma ci si fida di lui?</question>
+<wrong>Il corpo di ogni funzione che scrivi</wrong>
+<right>Il front end, che legge il tuo codice sorgente</right>
+<wrong>Ciò che il borrow checker dice sul tuo codice</wrong>
+<why>Del front end ci si fida, e ha bug noti. I risultati del borrow checker sono controllati da AnTT.</why>
+
+<question>Il tuo crate supera la compilazione. Qual è il miglior ultimo passo?</question>
+<right>Rompere il codice apposta e verificare che la compilazione fallisca.</right>
+<wrong>Eliminare le dimostrazioni, perché al programma non servono più.</wrong>
+<wrong>Aggiungere come assiomi gli obiettivi difficili, così la compilazione diventa più veloce.</wrong>
+<why>Se il codice rotto passa comunque, il contratto non dice abbastanza.</why>
+</quiz>

@@ -1,0 +1,44 @@
+<p class="goal">naprawić funkcję, która jest bezpieczna, ale błędna.</p>
+
+<p>Pamiętasz <code>average</code> z <a href="#prove-macro">poprzedniego rozdziału</a>? Jest bezpieczna, ale <code>average(1, 1)</code> daje 0.</p>
+
+<exercise>
+<h2>Ćwiczenie: Dodaj kontrakt, a potem napraw ciało</h2>
+
+<ol>
+<li>Napisz klauzulę <code>ensures</code> określającą średnią zaokrągloną w dół.</li>
+<li>Naturalne ciało <code>(a + b) / 2</code> ma otwarty cel w zwykłym Rattle. Który?</li>
+<li>Napisz ciało używające wyłącznie <code>u8</code>, które nigdy się nie przepełnia.</li>
+</ol>
+
+<hint>
+<p>Gdy najpierw podzielisz obie liczby na pół, tracisz połówkę za każdą liczbę nieparzystą. <code>a % 2</code> wynosi 1, jeśli <code>a</code> jest nieparzyste. Kiedy dwie stracone połówki składają się na całość?</p>
+</hint>
+
+<solution>
+<p>Kontrakt używa matematyki bez ograniczeń, więc prosty wzór jest w nim w porządku:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>W ciele funkcji wyrażenie <code>(a + b) / 2</code> zostawia otwarty cel, że <code>a + b</code> się nie przepełnia. To nieprawda: 200 + 100 nie mieści się w <code>u8</code>.</p>
+
+<p>Powyższe ciało najpierw dzieli na pół, a potem dodaje z powrotem 1, jeśli obie liczby były nieparzyste. Jego największa wartość to 127 + 127 + 1 = 255, więc zawsze się mieści. I Rattle się zgadza: jego domyślna taktyka udowadnia to ciało względem kontraktu bez żadnego ręcznego dowodu.</p>
+</solution>
+</exercise>
+
+<p>Spójrz, jak teraz podzielona jest praca. Kontrakt to wzór, który każdy potrafi przeczytać. Ciało to sztuczka, nad którą trzeba się zastanowić. A dowód wiąże jedno z drugim, dzięki czemu żaden czytelnik nie musi ufać sztuczce na słowo.</p>
+
+<quiz>
+<question>Dlaczego kontrakt może napisać <code>(a + b) / 2</code>, skoro ciało nie może?</question>
+<wrong>Kontrakty są wykonywane z większymi typami.</wrong>
+<right>Kontrakt używa liczb naturalnych, które nie mają górnego ograniczenia.</right>
+<wrong>Kontrakty ignorują przepełnienie, więc wynik może być tam błędny.</wrong>
+<why>W kontrakcie <code>a + b</code> to prawdziwa suma. Program nigdy jej nie oblicza.</why>
+</quiz>

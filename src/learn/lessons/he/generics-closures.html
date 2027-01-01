@@ -1,0 +1,49 @@
+<p class="goal">לקרוא לסגור (closure) ב-Rattle רגילה, ולהבין מה האילוצים שלו אומרים.</p>
+
+<h2>קוד גנרי מוכח פעם אחת</h2>
+
+<p>פונקציה גנרית עובדת עבור טיפוסים רבים. Rattle מוכיחה אותה <strong>פעם אחת</strong>, עבור כל טיפוס שיש לו את התכונות המתאימות. בדרך כלל היא גם עוברת הידור פעם אחת. Rust יוצרת במקום זאת עותק חדש לכל טיפוס.</p>
+
+<p>זכור מ<a href="#linear-types">ליניאריות, Drop ו-Copy</a> שטיפוס גנרי <code>T</code> עלול להיות ליניארי. אם הפונקציה שלך משחררת אחד, כתוב <code>T: Drop</code>.</p>
+
+<h2>גם לסגור יש חוזה</h2>
+
+<p>סגור (closure) הוא פונקציה קטנה שאתה כותב באמצע קוד אחר. יכולים להיות לו סעיפים:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>לכן אם פונקציה מקבלת סגור וקוראת לו, היא חייבת להוכיח את ה-<code>requires</code> של הסגור הזה, שאותו היא לא מכירה. יש שתי דרכים לצאת מזה:</p>
+
+<ul>
+<li>לבקש סגור שאפשר לקרוא לו <strong>תמיד</strong>, באמצעות האילוץ <code>Unconditional</code>.</li>
+<li>או להעביר את השאלה הלאה, באמצעות סעיף <code>requires</code> על הסגור.</li>
+</ul>
+
+<p>הראשונה פשוטה יותר. הדוגמה הזו היא מתוך בדיקות המאגר:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> אומר שקוראים לו בלי ארגומנטים והוא מחזיר <code>u8</code>. <code>Unconditional</code> אומר שאין לו דרישות. <code>Drop</code> אומר שמותר לשכוח אותו בסוף.</p>
+
+<aside class="note">
+<p class="lead">כתוב לולאות כשאתה רוצה להוכיח דברים</p>
+<p>שרשראות כמו <code>.iter().map(…).filter(…)</code> נעימות לקריאה, אבל קשה להוכיח עליהן דברים. יש להן חוזים, אבל טקטיקת ברירת המחדל לעיתים קרובות לא מצליחה להשתמש בהם. לקוד עם חוזה חזק, העדף לולאת <code>for</code> פשוטה.</p>
+</aside>
+
+<quiz>
+<question>מה אומר האילוץ <code>Unconditional</code> על סגור?</question>
+<right>שאפשר לקרוא לו בכל עת, עם כל קלט מהטיפוס המתאים</right>
+<wrong>שהוא לעולם לא נכנס לפאניקה, כל עוד ה-<code>requires</code> שלו מתקיים</wrong>
+<wrong>שהוא מחזיר את אותו ערך בכל פעם שקוראים לו</wrong>
+<why>אין לו <code>requires</code> שהקורא יצטרך להוכיח. הוא עדיין יכול להיכנס לפאניקה, אלא אם החוזה שלו שולל זאת.</why>
+</quiz>

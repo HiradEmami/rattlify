@@ -1,0 +1,45 @@
+<p class="goal">inserire un fatto utile nel mezzo di una funzione.</p>
+
+<p>A volte più obiettivi hanno bisogno dello stesso piccolo fatto. Scrivilo nel corpo con <code>prove!</code>. Questo esempio viene dai test del compilatore:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Aggiunge un obiettivo chiamato <code>prove</code>. Una volta dimostrato quello, tutti gli obiettivi successivi possono usarlo come <code>known.prove</code>. Qui il <code>+</code> ha bisogno di sapere che la somma entra in un <code>u8</code>, ed è proprio quello che dice:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>L’obiettivo <code>prove</code> è semplice aritmetica, quindi ci pensa <code>omega</code>. La metà di 255 è 127, e 127 + 127 fa 254.</li>
+<li>L’obiettivo <code>overflow_add-result</code>, “questo più non va in overflow”, è allora esattamente il fatto che abbiamo già.</li>
+</ul>
+
+<p><code>prove!</code> non viene mai eseguito. Inoltre non fa parte del contratto, quindi chi chiama la funzione non lo vede. È un appunto per la dimostrazione, come una riga di un calcolo a cui vuoi fare riferimento più sotto.</p>
+
+<exercise>
+<h2>Esercizio: Questa funzione è giusta?</h2>
+
+<p><code>average</code> è dimostrata sicura e non va mai in overflow. Calcola <code>average(3, 5)</code> e <code>average(1, 1)</code> a mano. Che cosa noti?</p>
+
+<solution>
+<p><code>average(3, 5)</code> fa <code>1 + 2 = 3</code>, ma la media è 4. <code>average(1, 1)</code> fa <code>0 + 0 = 0</code>, ma la media è 1.</p>
+
+<p>Dividere prima fa perdere le metà. La dimostrazione passa, perché la funzione non ha alcun contratto. Tutto ciò che è stato mostrato è che è <em>sicura</em>. La riparerai in <a href="#average-practice">Pratica: una media corretta</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Chi può usare il fatto proveniente da un <code>prove!</code>?</question>
+<right>Gli obiettivi successivi nella stessa funzione</right>
+<wrong>Chiunque chiami la funzione</wrong>
+<wrong>Ogni funzione nello stesso crate</wrong>
+<why>Per comunicare qualcosa ai chiamanti, mettilo in un <code>ensures</code>.</why>
+</quiz>

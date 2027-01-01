@@ -1,0 +1,54 @@
+<p class="goal">kutafsiri aina za Rattle kuwa sawa zake katika AnTT.</p>
+
+<p>Mkataba hauoni baiti na viashiria. Huona thamani ya kihisabati iliyo nyuma yake.</p>
+
+<table>
+<tr><th>Katika msimbo</th><th>Katika mkataba</th><th>Tahadhari</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Nambari asilia, <code>ℕ</code></td><td><code>-</code> husimama kwenye 0, kwa hivyo <code>3 - 5</code> ni <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Nambari kamili, <code>ℤ</code></td><td>Ina ishara zake yenyewe: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Si kauli yenyewe pekee. Andika <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Orodha</td><td><code>xs.len()</code> huandikwa <code>length xs</code>. Ikiwa <code>xs</code> ni <code>&amp;</code>, andika <code>length xs.now</code>. Ikiwa ni <code>&amp;mut</code>, andika <code>length xs.old</code> au <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td><code>T</code> pekee</td><td>Sanduku halionekani</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Orodha ya baiti zake</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Jozi, yenye <code>.0</code> na <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Zana chache husaidia hapa. Tazama <a href="#floats-simd">Desimali</a>.</td></tr>
+</table>
+
+<h2>Kutoa husimama kwenye sifuri</h2>
+
+<p>Hili humnasa kila mtu. Nambari asilia haziwezi kuwa hasi, kwa hivyo AnTT hufafanua <code>3 - 5</code> kuwa <code>0</code>. Kugawanya kwa sifuri pia hutoa <code>0</code>. Tazama mkataba huu:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Inaonekana sawa. Lakini ikiwa <code>amount</code> ni kubwa kuliko <code>balance</code>, inaahidi <code>0</code>, na mteja anapata pesa za bure. Kama hilo si unachotaka, sema hivyo, kwa <code>requires { amount ≤ balance }</code> au kwa matokeo yanayoweza kuwa kosa.</p>
+
+<h2><code>bool</code> si kauli</h2>
+
+<p><code>a &lt; 3</code> katika mkataba ni <strong>kauli</strong>, kitu kinachoweza kuthibitishwa. <code>true</code> katika msimbo ni <strong>thamani</strong>. Ili kuziunganisha, tumia ulinganisho unaotoa <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> ni "ndogo kuliko" kama kitendakazi kinachotoa <code>Bool</code>. Ndugu zake ni <code>leb</code> kwa "isiyozidi" na <code>eqb</code> kwa "ni sawa na".</p>
+
+<quiz>
+<question>Mkataba unasema <code>result ≡ a - b</code>, na kitendakazi kinaitwa kwa <code>a = 2</code> na <code>b = 7</code>. Kinaahidi matokeo yapi?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Hakuna. Kutoa huko ni kosa.</wrong>
+<why>Kwa nambari zisizo na alama hasi, mkataba hutumia nambari asilia, ambapo kutoa husimama kwenye 0.</why>
+
+<question>Unaandikaje "orodha ambayo <code>items: &amp;[u32]</code> inaelekeza kwake ina vipengele 4"?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> ni rejeleo, kwa hivyo unahitaji <code>.now</code> ili kufikia orodha. Mbinu kama <code>.len()</code> hazipo ndani ya mkataba.</why>
+</quiz>

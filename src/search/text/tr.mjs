@@ -1,0 +1,17 @@
+export default {
+  title: 'Genel arama',
+  description: 'Bir ders bul, bir simgenin anlamını öğren veya bir göreve başla.',
+  placeholder: 'Rattlify’da ara',
+  all: 'Tümü',
+  lessons: 'Dersler',
+  reference: 'Kaynaklar',
+  practice: 'Alıştırmalar',
+  explore: 'Keşfet',
+  featured: 'Buradan başla',
+  results: 'Sonuçlar',
+  empty: 'Sonuç bulunamadı',
+  hint: 'Daha kısa bir kelime veya başka bir kategori dene.',
+  more: 'Daha fazla göster',
+  suggest: 'Bunu mu demek istedin',
+  clear: 'Aramayı temizle',
+};

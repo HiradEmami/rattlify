@@ -1,0 +1,67 @@
+<p class="goal">एक छोटे Rattle प्रोजेक्ट की फ़ाइलें व्यवस्थित कर सकें।</p>
+
+<p>Rust की तरह, Rattle कोड भी <strong>क्रेट</strong> के रूप में होता है। क्रेट एक ऐसा फ़ोल्डर है जिसमें उसका अपना कोड, विनिर्देश और प्रमाण होते हैं, और एक प्रोजेक्ट में कई क्रेट हो सकते हैं। यहाँ एक प्रोजेक्ट है जिसमें <code>hello</code> नाम का एक क्रेट है:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p>जब तक ज़रूरत न हो, <code>specs</code> और <code>proofs</code> रुक सकते हैं। तीन छोटी फ़ाइलों से शुरू करें।</p>
+
+<p><strong><code>MODULE.bazel</code></strong> Bazel को बताता है कि Rattle की आपकी कॉपी कहाँ है। अपनी मशीन के अनुसार पथ बदल लें।</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> क्रेट का विवरण देता है:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>प्रोग्राम के लिए <code>rattle_binary</code> का उपयोग करें और ऐसे कोड के लिए <code>rattle_library</code> का जिसे अन्य क्रेट उपयोग करते हैं। आप यहाँ जो नाम देते हैं वही क्रेट का नाम होता है, और यह आपको प्रमाणों में फिर से दिखेगा।</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> प्रोग्राम है। यह रिपॉज़िटरी के परीक्षणों से लिया गया है:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>अंत में, <code>rattle</code> फ़ोल्डर से <code>.bazelversion</code> फ़ाइल को <code>my-project</code> में कॉपी करें। फिर इसे चलाएँ:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>रिपॉज़िटरी में <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> फ़ोल्डर ठीक इसी तरह का एक छोटा प्रोजेक्ट है। यदि आपका प्रोजेक्ट न बने, तो दोनों की तुलना करें।</p>
+
+<quiz>
+<question>कोई सहकर्मी आपके प्रमाण पढ़े बिना यह जानना चाहता है कि आपका क्रेट क्या वादा करता है। उसे क्या पढ़ना चाहिए?</question>
+<right><code>src/</code> में मौजूद अनुबंध, <code>specs/</code> में मौजूद परिभाषाएँ, और Bazel फ़ाइल</right>
+<wrong><code>proofs/</code> की हर चीज़, सबसे लंबी फ़ाइल से शुरू करके, और फिर अपरिवर्ती</wrong>
+<wrong>केवल <code>src/</code> के फ़ंक्शनों के नाम, क्योंकि बाकी सब बिल्ड जाँचता है</wrong>
+<why>प्रमाणों को AnTT जाँचता है, इसलिए इंसानों को नहीं जाँचना पड़ता। पर यह केवल इंसान ही आँक सकता है कि वादा सही है या नहीं।</why>
+</quiz>

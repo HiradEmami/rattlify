@@ -1,0 +1,64 @@
+<p class="goal">குறைந்துகொண்டே செல்லும் ஓர் எண்ணைக் கொடுத்து மடக்கு முடியும் என்பதை நிரூபிப்பது.</p>
+
+<p>பட்டியலின் மீது ஓடும் <code>for</code> மடக்கு பட்டியல் முடியும்போது முடியும். ஆனால் <code>while</code> மடக்கு முடிவின்றி ஓடக்கூடும். செயற்கூறு <code>#[total]</code> என்றால், அது அப்படி ஓடாது என்பதை நீ காட்ட வேண்டும்.</p>
+
+<p>அதற்கு நீ ஓர் <strong>அளவீட்டை</strong> பயன்படுத்துவாய்: ஒவ்வொரு முறையிலும் சிறிதாகிக்கொண்டே செல்லும் ஓர் இயல் எண். ஓர் இயல் எண் முடிவின்றிச் சுருங்க முடியாது என்பதால், மடக்கு நின்றே ஆக வேண்டும்.</p>
+
+<p><a href="#weak-contracts">பலவீனமான ஒப்பந்தங்கள்</a> பாடத்தில் பார்த்த தேடல் செயற்கூறு, இப்போது அதன் உடலுடன்:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>இரண்டு கேள்விகளைக் கேள்:</p>
+
+<ol>
+<li><strong>ஒவ்வொரு முறையிலும் எது உண்மை?</strong> நிலை <code>i</code>-க்கு முன்பு உள்ள எதுவும் தேடும் திறவுகோல் அல்ல. அப்படி இருந்திருந்தால் நாம் முன்பே திரும்பியிருப்போம்.</li>
+<li><strong>எது சுருங்குகிறது?</strong> நாம் இன்னும் பார்க்காத உருப்படிகளின் எண்ணிக்கை: பட்டியலின் நீளம் கழித்தல் <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>நிபந்தனையில் உள்ள முதல் மாறியை ஒட்டி மடக்கிற்கு <code>loop-i</code> என்று பெயர். அதன் அளவீட்டிற்கு அதே பெயருடன் <code>-measure</code> சேரும். <code>get_elem?</code> என்பது <code>item_at</code>-க்கு நூலகம் வைத்திருக்கும் சொந்தப் பெயர்: ஒரு நிலையில் உள்ள உருப்படியை அல்லது <code>None</code>-ஐத் தரும். இதில் உள்ள <code>?</code> பெயரின் ஒரு பகுதி, வெற்றிடம் அல்ல.</p>
+
+<aside class="note">
+<p class="lead">ஒரு சிறிய பொறி</p>
+<p>மாறா விதியில் பட்டியல் <code>now.items.now</code> என இருக்கும். அளவீட்டில் அது வெறும் <code>now.items</code> மட்டுமே. ஒரு குறிப்பு எதைச் சுட்டுகிறதோ அதை அளவீடு நேரடியாகப் பார்க்கிறது.</p>
+</aside>
+
+<h2>மடக்கிற்கு உன் சொந்தப் பெயரைக் கொடு</h2>
+
+<p>பல மடக்குகள் உள்ள செயற்கூறில் அடையாளப் பெயர்கள் உதவும். <code>'scan: while …</code> என்று எழுதினால், புலங்களின் பெயர்கள் <code>scan</code> மற்றும் <code>scan-measure</code> என்றாகும்.</p>
+
+<quiz>
+<question>ஒவ்வொரு முறையிலும் <code>low</code> பெரிதாகவோ அல்லது <code>high</code> சிறிதாகவோ ஆகும் <code>while low &lt; high</code> மடக்கிற்கு எந்த அளவீடு வேலை செய்யும்?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>அவற்றிற்கு இடையேயான இடைவெளி ஒவ்வொரு முறையும் சுருங்குகிறது. <code>low</code> வளரலாம் அல்லது மாறாமல் இருக்கலாம்; கூட்டுத்தொகை எந்தப் பக்கமும் போகலாம்.</why>
+
+<question>உன் செயற்கூறு <code>#[total]</code> அல்ல, அதில் ஒரு <code>while</code> மடக்கு உள்ளது. உனக்கு அளவீடு தேவையா?</question>
+<wrong>ஆம், ஒவ்வொரு <code>while</code> மடக்கிற்கும் ஒன்று தேவை</wrong>
+<wrong>செயற்கூறில் <code>ensures</code> இருந்தால் மட்டுமே</wrong>
+<right>இல்லை, ஏனெனில் அது முடியும் என்று எதுவும் வாக்களிக்கவில்லை</right>
+<why><code>#[total]</code> இல்லாமல் ஒரு செயற்கூறு முடிவின்றி ஓடலாம். அதன் விளைவைப் பற்றி ஏதேனும் நிரூபிக்க வேண்டுமானால் மாறா விதி மட்டும் தேவைப்படும்.</why>
+</quiz>

@@ -1,0 +1,77 @@
+<p class="goal">ক্রেটটির প্রথম অর্ধেক লেখা।</p>
+
+<h2>ক্রেটটির বিবরণ</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>এর স্ট্যান্ডার্ড লাইব্রেরি দরকার, কারণ <code>small</code> একটি <code>Vec</code> তৈরি করে।</p>
+
+<h2>চুক্তিসহ কোড</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>ওপরের দুটি লাইন নতুন:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> বলে যে এই ক্রেটটি কেবল ৬৪-বিট Linux-এর জন্য। এটি না থাকলে প্রতিটি প্রমাণকে সেই কম্পিউটারগুলোর জন্যও কাজ করতে হতো যেখানে একটি <code>usize</code> ৩২ বিটের।</li>
+<li><code>ghost { from … use … };</code> এই ফাইলের চুক্তিগুলোর জন্য একটি নাম ইমপোর্ট করে। লাইব্রেরি এটিকে <code>get_elem?</code> বলে, আর এখানে এটি অপেক্ষাকৃত সহজবোধ্য নাম <code>item_at</code> পায়।</li>
+</ul>
+
+<h2>স্পেক</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>এই সংজ্ঞাটির ওপরে ফাইলটির ইমপোর্টগুলো দরকার। গাইডে একটি দীর্ঘ ব্লক আছে যা প্রতিটি ফাইলের জন্যই কাজ করে, এবং আপনি সেটি হুবহু পেস্ট করতে পারেন।</p>
+
+<aside class="note">
+<p class="lead">দুটির তুলনা করুন</p>
+<p>কোডটি একটি খালি <code>Vec</code> বানায়, তালিকার ভেতর দিয়ে ঘুরে ঘুরে পুশ করে। আর স্পেক মাত্র দুটি লাইনে বলে দেয় ফলাফলটি <em>কী</em>। যে কেউ <code>small</code> ব্যবহার করতে চায়, সে কেবল স্পেকটাই পড়ে।</p>
+</aside>
+
+<quiz>
+<question><code>small</code> কেন কেবল “ফলাফলের প্রতিটি উপাদান সীমার নিচে” না বলে <code>result ≡ specs.below …</code> প্রতিশ্রুতি দেয়?</question>
+<wrong>দুর্বল বিবৃতিটি AnTT-তে লেখা যায় না।</wrong>
+<wrong>এটি বেশি ছোট।</wrong>
+<right>একটি খালি তালিকাই সেই দুর্বল প্রতিশ্রুতিটি পূরণ করে ফেলত।</right>
+<why>সব সময় সবচেয়ে অলস কোডটির কথা ভাবুন। সমীকরণটি থাকলে কোনো কিছু বাদ পড়া, বাড়তি যোগ হওয়া বা ক্রম এলোমেলো হওয়ার সুযোগ থাকে না।</why>
+</quiz>

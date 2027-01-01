@@ -1,0 +1,18 @@
+export default {
+  title: 'Giấy chứng nhận hoàn thành khóa học',
+  description: 'Hoàn thành đủ # mục tiêu bài học để nhận chứng nhận Rattlify.',
+  open: 'Xem chứng nhận',
+  goals: 'Mục tiêu bài học',
+  resume: 'Tiếp tục học',
+  ready: 'Bạn đã hoàn thành khóa học!',
+  name: 'Tên của bạn',
+  privacy: 'Tên bạn sẽ hiện trên giấy chứng nhận. Rattlify không lưu tên bạn.',
+  sample: 'Bản xem trước',
+  heading: 'Giấy chứng nhận hoàn thành',
+  award: 'Trao cho',
+  statement: 'Vì đã hoàn thành toàn bộ # bài học của khóa lập trình Rattle.',
+  issued: 'Ngày cấp',
+  record: 'Tiến độ do học viên tự khai',
+  save: 'Tải xuống',
+  error: 'Không thể tải tệp xuống. Hãy thử in trang này.',
+};

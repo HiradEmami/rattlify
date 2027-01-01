@@ -1,0 +1,79 @@
+<p class="goal">เชื่อมประพจน์ด้วยคำว่า และ, หรือ, ถ้า…แล้ว และสำหรับทุกตัวได้</p>
+
+<p>ข้อสัญญาแต่ละข้อเก็บ<strong>ประพจน์</strong> ซึ่งเป็นข้อความที่พิสูจน์ได้ คุณสามารถสร้างประพจน์ใหญ่ขึ้นจากประพจน์ย่อยๆ</p>
+
+<table>
+<tr><th>สิ่งที่คุณอยากสื่อ</th><th>สิ่งที่คุณเขียน</th></tr>
+<tr><td>A และ B</td><td><code>A × B</code></td></tr>
+<tr><td>A หรือ B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>ถ้า A แล้ว B</td><td><code>A → B</code></td></tr>
+<tr><td>A เป็นเท็จ</td><td><code>¬ A</code></td></tr>
+<tr><td>สำหรับทุกจำนวน <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>มีจำนวน <code>i</code> อย่างน้อยหนึ่งตัวที่ …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“สำหรับทุกตัว” มีหน้าตาเหมือนฟังก์ชันที่รับ <code>i</code> เข้ามา ซึ่งไม่ใช่เรื่องบังเอิญ บทพิสูจน์ของ “สำหรับทุก <code>i</code> ข้อความนี้เป็นจริง” ก็คือฟังก์ชันจริงๆ นั่นแหละ: ส่งค่า <code>i</code> ใดๆ ให้มัน แล้วมันจะคืนบทพิสูจน์สำหรับค่า <code>i</code> นั้นกลับมา ในทำนองเดียวกัน บทพิสูจน์ของ “A และ B” ก็คือคู่อันดับของบทพิสูจน์สองอัน</p>
+
+<h2>ลองอ่านข้อสัญญานี้ช้าๆ</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>ส่วนย่อย</th><th>ความหมาย</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>ถ้าผลลัพธ์คือ <code>None</code> แล้ว</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>สำหรับทุกตำแหน่ง <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>สมาชิกที่ตำแหน่ง <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>ไม่ใช่ <code>key</code></td></tr>
+</table>
+
+<p>แล้วถ้า <code>i</code> เลยท้ายลิสต์ไปล่ะ? <code>item_at</code> จะคืน <code>None</code> ออกมา และ <code>None</code> ก็ไม่ใช่ <code>Some key</code> ประพจน์นี้จึงยังคงเป็นจริง</p>
+
+<h2>กับดักในการจับคู่รูปแบบ</h2>
+
+<p>บางครั้งคุณอยากดูโครงสร้างของผลลัพธ์ ซึ่ง <code>elim</code> ทำหน้าที่นั้นเหมือน <code>match</code> ใน Rattle แต่ต้องระวังเรื่องชื่อให้ดี:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>ดูเผินๆ เหมือนจะแปลว่า “ผลลัพธ์คือ <code>Some</code> ของค่าคงที่ <code>LIMIT</code> ของฉัน” แต่ชื่อธรรมดาที่อยู่ในแพตเทิร์นคือ<strong>ตัวแปรใหม่</strong> ข้อความนี้จึงยอมรับ <code>Some</code> <em>ทุกตัว</em> โดยไม่มีคำเตือนใดๆ ให้เขียนเป็นสมการแทน (<code>types.</code> คือคำนำหน้าสำหรับอ้างถึงชนิดข้อมูลและค่าคงที่จากโค้ดของคุณ เช่นเดียวกับที่ <code>specs.</code> ใช้อ้างถึงนิยามที่คุณเขียนเอง)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>แบบฝึกหัด: แปลเป็น AnTT</h2>
+
+<p>เขียนข้อความต่อไปนี้ให้เป็นประพจน์ โดย <code>xs</code> คือลิสต์ของตัวเลข และ <code>item_at xs i</code> คืนค่า <code>Some</code> พร้อมสมาชิก หรือ <code>None</code></p>
+
+<ol>
+<li><code>a</code> น้อยกว่า 10 หรือ <code>b</code> เท่ากับ 0</li>
+<li>ถ้า <code>n</code> มากกว่า 5 แล้ว <code>m</code> ต้องมีค่าอย่างน้อยเท่ากับ <code>n</code></li>
+<li>สมาชิกทุกตัวใน <code>xs</code> น้อยกว่า 100</li>
+</ol>
+
+<hint>
+<p>สำหรับข้อที่สาม ลองเริ่มจาก “สำหรับทุกตำแหน่ง <code>i</code> และทุกค่า <code>v</code>: ถ้าสมาชิกที่ตำแหน่ง <code>i</code> คือ <code>v</code> แล้ว …”</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>ประพจน์ <code>n &lt; 0 → result ≡ 5</code> เป็นจริงเมื่อไร สำหรับจำนวนนับ <code>n</code>?</question>
+<right>เป็นจริงเสมอ เพราะ <code>n &lt; 0</code> ไม่มีวันเกิดขึ้น</right>
+<wrong>เฉพาะเมื่อฟังก์ชันคืนค่า 5 เท่านั้น</wrong>
+<wrong>ไม่มีวันเป็นจริง เพราะ <code>n &lt; 0</code> เป็นเท็จ</wrong>
+<why>“ถ้า A แล้ว B” ไม่ได้บังคับอะไรเลยเมื่อ A เป็นเท็จ สัญญาที่เต็มไปด้วยเงื่อนไขที่เป็นไปไม่ได้จึงไม่ได้สัญญาอะไรเลย ดังนั้นตรวจสอบให้ดีว่าเงื่อนไขของคุณเกิดขึ้นได้จริง</why>
+</quiz>

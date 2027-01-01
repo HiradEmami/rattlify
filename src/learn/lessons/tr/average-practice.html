@@ -1,0 +1,44 @@
+<p class="goal">Güvenli ama yanlış olan bir fonksiyonu onar.</p>
+
+<p><a href="#prove-macro">Bir önceki bölümdeki</a> <code>average</code> fonksiyonunu hatırlıyor musun? Güvenli, ama <code>average(1, 1)</code> sonucu 0 veriyor.</p>
+
+<exercise>
+<h2>Alıştırma: Ona bir sözleşme ver, sonra gövdeyi düzelt</h2>
+
+<ol>
+<li>Aşağı yuvarlanmış ortalamanın ne olduğunu söyleyen bir <code>ensures</code> yaz.</li>
+<li>Doğal gövde olan <code>(a + b) / 2</code> düz Rattle’da bir açık hedef bırakır. Hangisi?</li>
+<li>Yalnızca <code>u8</code> kullanan ve asla taşma yapmayan bir gövde yaz.</li>
+</ol>
+
+<hint>
+<p>Önce iki sayıyı da ikiye böldüğünde her tek sayı için bir yarım kaybedersin. <code>a % 2</code>, <code>a</code> tekse 1 olur. Kaybedilen iki yarım ne zaman bir bütün eder?</p>
+</hint>
+
+<solution>
+<p>Sözleşme sınırsız matematik kullanır, bu yüzden basit formül orada sorunsuzdur:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>Gövdede <code>(a + b) / 2</code>, <code>a + b</code> toplamının taşma yapmaması hedefini açık bırakır. Bu doğru değildir: 200 + 100 bir <code>u8</code> içine sığmaz.</p>
+
+<p>Yukarıdaki gövde önce ikiye böler, sonra her iki sayı da tekse 1 geri ekler. En büyük değeri 127 + 127 + 1 = 255’tir, dolayısıyla her zaman sığar. Rattle da onaylar: varsayılan taktiği bu gövdeyi elle kanıt yazmadan sözleşmeye göre kanıtlar.</p>
+</solution>
+</exercise>
+
+<p>İşin artık nasıl bölündüğüne bak. Sözleşme herkesin okuyabileceği bir formüldür. Gövde üzerinde düşünmen gereken bir numaradır. Kanıt da ikisini birbirine bağlar, böylece hiçbir okuyucu numaraya güvenmek zorunda kalmaz.</p>
+
+<quiz>
+<question>Gövde <code>(a + b) / 2</code> diyemezken sözleşme neden diyebilir?</question>
+<wrong>Sözleşmeler daha büyük türlerle çalıştırılır.</wrong>
+<right>Sözleşme sınırı olmayan doğal sayıları kullanır.</right>
+<wrong>Sözleşmeler taşmayı yok sayar, bu yüzden orada yanlış olabilir.</wrong>
+<why>Sözleşmede <code>a + b</code> gerçek toplamdır. Program tarafından asla hesaplanmaz.</why>
+</quiz>

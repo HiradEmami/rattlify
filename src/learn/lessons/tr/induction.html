@@ -1,0 +1,91 @@
+<p class="goal">kendi kendini çağıran bir fonksiyonla tüm listeler hakkında bir gerçeği kanıtla.</p>
+
+<p>Bazen bir hedef, kendi belirtimin hakkında hiçbir taktiğin bilmediği bir gerçeğe ihtiyaç duyar. O zaman bu gerçeği bir kez <strong>yardımcı teorem</strong> olarak kanıtlar ve taktiğe verirsin.</p>
+
+<p>Bir sınırın altındaki sayıları tutan <code>below</code> belirtimini ele al. Şu doğru olmalıdır: birleştirilmiş iki listeyi süzmek, her birini ayrı ayrı süzüp sonuçları birleştirmekle aynıdır.</p>
+
+<p>Bu neden <em>herhangi bir</em> uzunluktaki listeler için doğrudur? Bu akıl yürütmeye <strong>tümevarım</strong> denir:</p>
+
+<ol>
+<li>İlk liste boşsa doğrudur.</li>
+<li>Bir liste için doğruysa, başına bir öğe daha eklendiğinde de doğrudur.</li>
+</ol>
+
+<p>Böylece uzunluk 0 için, sonra 1 için, sonra 2 için ve sonsuza dek doğru olur. AnTT içinde tümevarımla kanıt, kendi kendini çağıran bir fonksiyondur:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>İlk satır ifadedir: “her sınır ve tüm <code>xs</code>, <code>ys</code> listeleri için, …”.</li>
+<li>İkinci satır boş liste durumudur. Her iki taraf da aynı şeye hesaplanır; dolayısıyla <code>refl</code> yeterlidir.</li>
+<li>Üçüncü satır adımdır. <code>below-append limit xs ys</code>, daha kısa olan <code>xs</code> listesi için aynı yardımcı teoremdir. <code>grind</code> bu gerçeği alır ve gerisini halleder.</li>
+</ul>
+
+<p><strong>Örüntü neredeyse her zaman aynıdır:</strong> belirtiminin her durumu için bir satır ve adımda yardımcı teoremin kendisini <code>rest</code> üzerinde çağırmak.</p>
+
+<h2>Bunu kullan</h2>
+
+<p>Yardımcı teoremi <code>proofs/Lib.antt</code> içine, varsayılan taktiğin bulunduğu satırın üstüne koy ve kümeye ekle:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Alıştırma: Kendi yardımcı teoremini kanıtla</h2>
+
+<p>5. bölümde <code>sum</code> yazmıştın. Şunu ifade et ve kanıtla: birleştirilmiş iki listenin toplamı, ilkinin toplamı artı ikincisinin toplamıdır.</p>
+
+<hint>
+<p><code>below-append</code> kalıbını kopyala. Sınır yoktur ve sağdaki <code>++</code> işareti <code>+</code> olur.</p>
+</hint>
+
+<solution>
+<p>AnTT kılavuzu kendi <code>sum</code> sürümü için tam olarak bu yardımcı teoremi içerir:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p><code>unfolding sum</code> satırı tanımı açar. Buna burada ihtiyaç vardır, çünkü o <code>sum</code> bir <code>abbrev</code> değildir. <code>sum</code> aynı dosyada olduğu için işe yarar. Başka bir dosyadan <code>unfolding</code> düz bir <code>pub</code> tanımını açamaz; bu yüzden belirtimlerinde <code>abbrev pub</code> yaz.</p>
+
+<p>İlk durum için <code>below-append</code> içindeki gibi <code>refl</code> mi yazdın? Burada bu yetmez. Bir taraf <code>sum ys</code>, diğer taraf <code>0 + sum ys</code> olur ve AnTT bunların aynı olduğunu tek başına görmez. Bu yüzden kanıt, <code>0 + n</code> ifadesinin <code>n</code> olduğunu söyleyen küçük bir kütüphane gerçeğini, <code>zero-add</code>’i kullanır. <code>sym</code> bir eşitliği ters çevirir.</p>
+
+<p>Seninki farklı görünebilir; örneğin her iki durumda da <code>grind</code> kullanmış olabilirsin. AnTT kabul ediyorsa doğrudur.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle derleyicisi olmadan dene</p>
+<p>Bunun için yalnızca AnTT’ye ihtiyacın var. <code>ANTT</code>, <code>antt</code> klasörünün yolu olmak üzere şöyle bir <code>antt-project.json</code> dosyası içeren bir klasör oluştur:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Kodunu <code>src/Lib.antt</code> içine koy. Dosyaya <code>sum</code> ve <code>sum-append</code>’in kullandıklarını içe aktaran şu satırlarla başla:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Henüz tek başına AnTT yoksa, <code>antt</code> klasöründe <code>cargo build --release -p antt</code> komutunu çalıştır. Bu, <code>antt</code> programını <code>ANTT/target/release</code> klasörüne koyar. (Rattle’ın büyük derlemesi onu başka bir yere koyar.) Komut şudur: <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Bir tümevarım kanıtının adımında, yardımcı teoremin kendi kendini çağırması sana ne verir?</question>
+<wrong>Aynı liste için olan gerçeği, ki bu hile olurdu</wrong>
+<right>Daha kısa liste için olan gerçeği</right>
+<wrong>Boş listeyi</wrong>
+<why>Çağrı daha küçük bir şey üzerinde olmalıdır; burada <code>x ∷ xs</code> yerine <code>xs</code>. AnTT daha küçük olmayan bir şey üzerinde kendini çağıran kanıtı reddeder.</why>
+</quiz>

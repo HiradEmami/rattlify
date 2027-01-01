@@ -1,0 +1,66 @@
+<p class="goal">এক লাইনের পাটিগণিত নিয়ে Rattle কী কী প্রশ্ন করবে তার তালিকা করা।</p>
+
+<p>বেশিরভাগ ভাষায় <code>a + b</code> নীরবে ভুল হয়ে যেতে পারে। ফলাফলটি হয়তো টাইপে আঁটে না, আর তখন সংখ্যাটি ঘুরে শূন্যে ফিরে যায় বা প্রোগ্রাম থেমে যায়।</p>
+
+<p>সাধারণ Rattle ভিন্ন পথ বেছে নেয়। প্রোগ্রাম চলার সময় এটি কিছুই যাচাই করে না, বরং <strong>তার বদলে আপনার কাছে প্রমাণ চায়</strong>।</p>
+
+<table>
+<tr><th>আপনি যা লেখেন</th><th>আপনাকে যা দেখাতে হবে</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>ফলাফলটি টাইপের ভেতর আঁটে</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> শূন্য নয়, এবং <code>a / b</code>-এর ফলাফল টাইপে আঁটে</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> ঋণাত্মক নয়, এবং বিটের সংখ্যার চেয়ে ছোট</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> তালিকার ভেতরে আছে</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>পরিসরটি তালিকার ভেতরে আছে, এবং টেক্সটের ক্ষেত্রে এটি কোনো অক্ষরকে মাঝখান থেকে কেটে ফেলে না</td></tr>
+<tr><td><code>n as u8</code></td><td>সংখ্যাটি ছোট টাইপটিতে আঁটে</td></tr>
+<tr><td><code>f64</code> দিয়ে <code>x + y</code></td><td>ফলাফলটি NaN নয়</td></tr>
+</table>
+
+<p>এগুলোর প্রতিটিই <code>overflow_add-sum</code> বা <code>in_bounds-items</code>-এর মতো নামযুক্ত একটি লক্ষ্যে পরিণত হয়। পাটিগণিতের ক্ষেত্রে শেষ অংশটি সাধারণত সেই ভেরিয়েবল যা ফলাফল পায়। আর ইনডেক্সের ক্ষেত্রে এটি সেই তালিকা যার ভেতরে আপনি খুঁজছেন।</p>
+
+<h2>মনে হওয়ার চেয়ে কাজ কম</h2>
+
+<p>প্রায়ই আশপাশের কোড থেকেই উত্তরটি স্পষ্ট বোঝা যায়, আর তখন কম্পাইলার বা ডিফল্ট কৌশল নিজেই সেটি খুঁজে নেয়।</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>প্রশ্নগুলো গুনুন: <code>i - 1</code> শূন্যের নিচে যেতে পারবে না, আর <code>i - 1</code> ও <code>i</code> দুটোই তালিকার ভেতরে থাকতে হবে। তিনটিই লুপ থেকে অনুসৃত হয়। <code>1..bytes.len()</code> হলো Python-এর <code>range(1, len(bytes))</code>-এর মতো: <code>i</code> শুরু হয় ১ থেকে এবং দৈর্ঘ্যের ঠিক আগে থামে। কোনো পরিসরের ওপর <code>for</code> লুপ তার কাউন্টারের সীমা নিজেই জানে।</p>
+
+<exercise>
+<h2>অনুশীলন: লক্ষ্যগুলো গুনুন</h2>
+
+<p>এই ফাংশনের কোন কোন অপারেটরের জন্য কারণ দেখাতে হবে, এবং প্রতিটির কারণ কী?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>তাদের মধ্যে দুটি:</p>
+
+<ul>
+<li><code>total / people</code>-এর জন্য দরকার <code>people</code> যেন ০ ছাড়া অন্য কিছু হয়।</li>
+<li><code>+</code>-টির জন্য দরকার যোগফলটি যেন একটি <code>u32</code>-এ আঁটে।</li>
+</ul>
+
+<p>ফাংশনের ভেতর কোনো কিছুই এদের একটিকেও সত্য করে না, তাই দুটি লক্ষ্যই খোলা থেকে যায়। পরের পাঠে দেখানো হয়েছে কী করতে হবে।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>প্রোগ্রাম চলার সময় সাধারণ Rattle কেন <code>a[i]</code> যাচাই করে না?</question>
+<wrong>কারণ ভুল ইনডেক্স ০ দেয়, আর তাতে কোনো ক্ষতি হয় না</wrong>
+<wrong>কারণ <code>i</code> বেশি বড় হলে তালিকাটি নিজে থেকেই বড় হয়ে যায়</wrong>
+<right>কারণ <code>i</code> যে সীমার ভেতরে আছে তার প্রমাণ থাকলেই কেবল বিল্ড উত্তীর্ণ হয়</right>
+<why>ওই যাচাইটি সময়ের অপচয় হতো। প্রমাণ দেখিয়ে দেয় যে এটি কখনোই ব্যর্থ হতে পারবে না।</why>
+</quiz>

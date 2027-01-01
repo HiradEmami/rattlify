@@ -1,0 +1,17 @@
+export default {
+  title: '통합 검색',
+  description: '수업을 찾고 기호의 뜻을 알아보거나 도전 과제를 풀어 보세요.',
+  placeholder: 'Rattlify 검색',
+  all: '전체',
+  lessons: '수업',
+  reference: '참고 자료',
+  practice: '연습',
+  explore: '둘러보기',
+  featured: '여기서 시작',
+  results: '검색 결과',
+  empty: '검색 결과가 없어요',
+  hint: '더 짧은 단어나 다른 분류로 시도해 보세요.',
+  more: '더 보기',
+  suggest: '혹시 찾으신 단어',
+  clear: '검색어 지우기',
+};

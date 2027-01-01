@@ -1,0 +1,17 @@
+export default {
+  title: 'पूरी साइट पर खोजें',
+  description: 'पाठ खोजें, किसी चिह्न का अर्थ जानें या चुनौती आज़माएँ।',
+  placeholder: 'Rattlify में खोजें',
+  all: 'सभी',
+  lessons: 'पाठ',
+  reference: 'संदर्भ',
+  practice: 'अभ्यास',
+  explore: 'खोजें',
+  featured: 'यहाँ से शुरू करें',
+  results: 'नतीजे',
+  empty: 'कोई नतीजा नहीं मिला',
+  hint: 'छोटा शब्द या दूसरी श्रेणी आज़माएँ।',
+  more: 'और दिखाएँ',
+  suggest: 'क्या आपका मतलब यह था',
+  clear: 'खोज साफ़ करें',
+};

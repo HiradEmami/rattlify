@@ -1,0 +1,43 @@
+<p class="goal">menamakan bahagian-bahagian Rattle yang tidak dibuktikan.</p>
+
+<p>Sesuatu bukti hanya sebaik alat yang menyemaknya. Maka setiap sistem seperti ini mempunyai <strong>asas dipercayai (trusted base)</strong>: bahagian-bahagian di mana satu pepijat boleh menyebabkan pernyataan palsu lulus.</p>
+
+<table>
+<tr><th>Bahagian</th><th>Apa yang dilakukannya</th><th>Dibuktikan?</th></tr>
+<tr><td>Kontrak dan spesifikasi anda</td><td>Menyatakan apa maksud “betul”</td><td>Tidak. <strong>Itu tugas anda.</strong></td></tr>
+<tr><td>Bahagian hadapan (front end)</td><td>Membaca kod sumber anda dan menukarnya kepada kod lebih ringkas, dipanggil MIR</td><td>Tidak. Ia dipercayai, dan ia mempunyai pepijat yang diketahui.</td></tr>
+<tr><td>Penjana bukti, dan penyemak pinjaman yang menyemak peraturan bagi <code>&amp;</code> dan <code>&amp;mut</code></td><td>Menghasilkan bukti</td><td>Tidak, tetapi ia tidak perlu dibuktikan. AnTT menyemak apa yang dihasilkannya.</td></tr>
+<tr><td>AnTT</td><td>Menyemak semua bukti</td><td>Tidak. Ia dipercayai.</td></tr>
+<tr><td>Bahagian belakang (backend)</td><td>Menukar MIR kepada kod mesin</td><td>Kod sumbernya dibuktikan. Tetapi pengkompil yang anda jalankan, iaitu fail <code>rattle</code>, dibina tanpa menyemak bukti. Jadi fail itu dipercayai.</td></tr>
+<tr><td>Bazel dan kod yang memulakan AnTT</td><td>Menjalankan setiap langkah dan bertindak mengikut jawapannya</td><td>Tidak. Ia dipercayai.</td></tr>
+<tr><td>Model pemproses dan Linux</td><td>Menyatakan apa yang dilakukan oleh setiap arahan dan permintaan</td><td>Tidak. Ia diuji.</td></tr>
+</table>
+
+<h2>Baris paling penting dalam jadual itu</h2>
+
+<p>Bukti adalah tentang <strong>MIR</strong>, dan bukan tentang teks yang anda taip. Jika bahagian hadapan tersalah baca sumber anda, maka Rattle membuktikan perkara tentang program yang sedikit berbeza. Penciptanya menyatakan secara terbuka bahawa ia “tersalah mengompil beberapa program secara senyap”.</p>
+
+<h2>Adakah ini menjadikannya sia-sia?</h2>
+
+<p>Tidak. Bandingkannya dengan keadaan biasa, di mana anda mempercayai pengkompil, pustaka, pemproses <em>dan keseluruhan kod anda sendiri</em>. Di sini, badan fungsi anda sendiri gugur daripada senarai itu, dan hanya kontrak serta spesifikasi anda kekal di dalamnya. Selebihnya dikongsi oleh semua pengguna Rattle, jadi pepijat di situ lebih berkemungkinan ditemui.</p>
+
+<p>Namun ini memang bermaksud “disahkan” tidak pernah bermaksud “pasti sepenuhnya”. Jadi:</p>
+
+<ul>
+<li><strong>Jalankan program anda.</strong> Program yang kehabisan tindanan serta-merta memenuhi setiap kontrak.</li>
+<li><strong>Ujinya juga.</strong> Ujian menyemak perkara-perkara yang diandaikan oleh bukti.</li>
+</ul>
+
+<quiz>
+<question>Penyemak pinjaman dalam Rattle mempunyai pepijat dan menghasilkan bukti yang salah. Apakah yang berlaku?</question>
+<wrong>Program yang salah diterima, dan tiada siapa menyedarinya.</wrong>
+<wrong>Program berjaya dibina, tetapi ia ranap apabila dijalankan.</wrong>
+<right>AnTT menolak bukti itu, dan binaan gagal.</right>
+<why>Bahagian yang hanya <em>menghasilkan</em> bukti tidak perlu dipercayai, kerana ada alat lain yang menyemak kerjanya.</why>
+
+<question>Anda mahu tahu sama ada anda boleh bergantung pada sesuatu program yang disahkan. Apakah yang perlu anda baca?</question>
+<right>Kontrak dan spesifikasinya, serta apa yang diimportnya</right>
+<wrong>Semua buktinya, dari yang pertama hingga yang terakhir</wrong>
+<wrong>Tiada apa-apa, kerana binaan sudah menyemak kesemuanya</wrong>
+<why>Penyemak membaca bukti-buktinya. Hanya manusia yang dapat menyatakan sama ada kontrak itu meminta perkara yang betul.</why>
+</quiz>

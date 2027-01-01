@@ -1,0 +1,92 @@
+<p class="goal">να γράψεις την αναλλοίωτη ενός βρόχου μέτρησης.</p>
+
+<p>Αυτή η συνάρτηση μετράει τις μετρήσεις που ξεπερνούν ένα όριο. Η προδιαγραφή της, <code>above</code>, είναι εκείνη από την <a href="#lists-recursion">ενότητα 5</a>.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>Δες την να τρέχει</h2>
+
+<p>Πάρε τις μετρήσεις 5, 12, 9 και 20 με όριο το 10. Το <code>count</code> είναι όσα έχουμε μέχρι στιγμής. Η προδιαγραφή μπορεί να μας πει πόσα μένουν ακόμα να έρθουν.</p>
+
+<table>
+<tr><th>Στιγμή</th><th><code>count</code></th><th>Τι απομένει</th><th><code>above 10</code> όσων απομένουν</th><th>Μαζί</th></tr>
+<tr><td>Αρχή</td><td>0</td><td>5, 12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Μετά το 5</td><td>0</td><td>12, 9, 20</td><td>2</td><td><strong>2</strong></td></tr>
+<tr><td>Μετά το 12</td><td>1</td><td>9, 20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Μετά το 9</td><td>1</td><td>20</td><td>1</td><td><strong>2</strong></td></tr>
+<tr><td>Μετά το 20</td><td>2</td><td>τίποτα</td><td>0</td><td><strong>2</strong></td></tr>
+</table>
+
+<p>Η τελευταία στήλη δεν αλλάζει ποτέ. <strong>Αυτή είναι η αναλλοίωτη:</strong> το πλήθος μέχρι στιγμής, συν το πλήθος όσων απομένουν, είναι το πλήθος ολόκληρης της λίστας.</p>
+
+<h2>Γράψ’ την</h2>
+
+<p>Οι αναλλοίωτες μπαίνουν στο δικό τους αρχείο:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>Το crate λέγεται <code>spikes</code>, οπότε το όνομά του βρίσκεται στα imports.</li>
+<li>Το <code>count_above-given</code> είναι μια φόρμα που έφτιαξε ο μεταγλωττιστής, όπως το <code>max-needs</code> στην <a href="#goals-and-answers">ενότητα 6</a>. Το <code>needs</code> είναι ό,τι πρέπει να αποδείξεις. Το <code>given</code> είναι ό,τι πρέπει να δώσεις, εδώ μια αναλλοίωτη για τον βρόχο. Αντίγραψε το <code>{𝓁, _}</code> όπως είναι.</li>
+<li>Το <code>loop-x</code> είναι το όνομα του βρόχου. Ένας βρόχος <code>for</code> παίρνει το όνομά του από τη μεταβλητή του, εδώ <code>x</code>.</li>
+<li>Το <code>λ now. …</code> σου δίνει τις μεταβλητές όπως είναι εκείνη τη στιγμή: <code>now.count</code>, <code>now.limit</code> και ούτω καθεξής.</li>
+<li>Το <code>now.readings.now</code> έχει τη λέξη <code>now</code> δύο φορές, με δύο σημασίες. Η πρώτη είναι η στιγμή στον βρόχο. Η δεύτερη είναι το <code>.now</code> από την <a href="#old-new-now">ενότητα 4</a>: το <code>readings</code> είναι μια αναφορά, και το <code>.now</code> είναι η λίστα στην οποία δείχνει.</li>
+<li>Το <code>now.x-iterator</code> είναι η λίστα με όσα απομένουν.</li>
+</ul>
+
+<p>Μετά το <code>×</code> υπάρχει ένα δεύτερο μέρος: το πλήθος, συν τον <em>αριθμό</em> των στοιχείων που απομένουν, είναι το πολύ όσο το μήκος της λίστας. Γιατί χρειάζεται αυτό; Λόγω του <code>count += 1</code>. Είναι ένα συν, οπότε η Rattle ρωτάει αν χωράει. Το μήκος μιας λίστας χωράει πάντα σε έναν <code>usize</code>, και αυτό λέει ότι το <code>count</code> δεν ξεπερνάει ποτέ το μήκος.</p>
+
+<p>Με αυτά τα δύο μέρη, η προεπιλεγμένη τακτική αποδεικνύει κάθε στόχο.</p>
+
+<exercise>
+<h2>Άσκηση: Τι γίνεται αν παραλείψεις το ένα από τα δύο;</h2>
+
+<ol>
+<li>Χωρίς το δεύτερο μέρος, ποιος στόχος μένει ανοιχτός;</li>
+<li>Χωρίς το πρώτο μέρος, ποιος στόχος μένει ανοιχτός;</li>
+</ol>
+
+<solution>
+<ol>
+<li>Ο στόχος για το <code>count += 1</code>. Η τακτική δεν ξέρει πια ότι το <code>count</code> είναι το πολύ όσο το μήκος της λίστας.</li>
+<li>Ο στόχος <code>returns</code>, αφού μετά τον βρόχο κανείς δεν ξέρει τι σχέση έχει το <code>count</code> με τη λίστα.</li>
+</ol>
+
+<p>Άρα κάθε μέρος μιας αναλλοίωτης έχει μια δουλειά. Όταν ένας στόχος μένει ανοιχτός, ρώτα ποιο μέρος θα έπρεπε να τον είχε βοηθήσει.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Στο τέλος του βρόχου, το <code>now.x-iterator</code> είναι η κενή λίστα. Τι λέει τότε το πρώτο μέρος της αναλλοίωτης;</question>
+<wrong>Το <code>count</code> είναι 0</wrong>
+<wrong>Τίποτα. Η αναλλοίωτη είναι μόνο για τη μέση.</wrong>
+<right>Το <code>count + 0</code> ισούται με το πλήθος ολόκληρης της λίστας</right>
+<why>Το <code>above limit []</code> είναι 0 από την πρώτη γραμμή της προδιαγραφής. Άρα το <code>count</code> είναι ακριβώς αυτό που υπόσχεται το συμβόλαιο.</why>
+</quiz>

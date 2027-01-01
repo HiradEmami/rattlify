@@ -1,0 +1,64 @@
+<p class="goal">mengenal pasti siapa pemilik sesuatu nilai, dan bila <code>&amp;</code> atau <code>&amp;mut</code> diperlukan.</p>
+
+<p>Inilah satu idea dalam Rust yang tidak dimiliki oleh kebanyakan bahasa lain. Rattle juga menggunakannya.</p>
+
+<p><strong>Setiap nilai mempunyai satu pemilik.</strong> Apabila anda menyerahkan nilai seperti <code>String</code> atau senarai kepada fungsi, anda menyerahkan pemilikannya, dan anda tidak boleh menggunakannya lagi. Nilai kecil seperti nombor ialah pengecualian. Ia disalin, jadi anda masih boleh terus menggunakan milik anda.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust menolak program ini. <code>shout(name)</code> telah menyerahkan rentetan itu, jadi baris terakhir tiada apa-apa untuk dicetak.</p>
+
+<h2>Pinjamkan sahaja sebaliknya</h2>
+
+<p>Selalunya anda hanya mahu meminjamkan sesuatu nilai. Itu dipanggil <strong>peminjaman</strong>, dan terdapat dua jenis:</p>
+
+<ul>
+<li><code>&amp;</code> membenarkan seseorang <strong>melihat</strong>. Anda boleh meminjamkannya kepada ramai pembaca pada masa yang sama.</li>
+<li><code>&amp;mut</code> membenarkan seseorang <strong>mengubahnya</strong>. Hanya seorang pada satu masa, dan orang lain tidak boleh melihat buat sementara waktu.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>Bayangkan dokumen kertas. Ramai orang boleh membacanya serentak. Tetapi jika seseorang sedang menyuntingnya, anda mahu dia memegangnya seorang diri.</p>
+
+<h2>Mengapa ini membantu bukti</h2>
+
+<p>Semasa anda memegang <code>&amp;mut</code>, tiada siapa lain boleh mengubah nilai tersebut. Jadi apabila Rattle membuktikan sesuatu tentang fungsi anda, ia tidak perlu bimbang tentang bahagian lain program. Sebab itulah kebanyakan fakta tentang memori dapat dibuktikan tanpa bantuan anda.</p>
+
+<quiz>
+<question>Satu fungsi patut mengisih senarai di tempatnya sendiri. Bagaimanakah ia patut menerima senarai itu?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>, dan tidak memulangkan apa-apa</wrong>
+<why>Mengisih mengubah senarai, jadi fungsi perlukan <code>&amp;mut</code>. Dengan <code>&amp;</code> ia hanya boleh melihat. Jika ia mengambil senarai itu dan tidak memulangkan apa-apa, pemanggil telah kehilangannya.</why>
+</quiz>

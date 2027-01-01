@@ -1,0 +1,61 @@
+<p class="goal">gawing function na nagbabalik ng <code>None</code> ang isang function na puwedeng mag-panic.</p>
+
+<p>Oras na para magsulat. Puwede mo itong gawin sa <a href="https://play.rust-lang.org">Rust Playground</a>.</p>
+
+<exercise>
+<h2>Pagsasanay: Isang kabuuang hindi kailanman nagpa-panic</h2>
+
+<p>Pinagsasama-sama ng function na ito ang mga halaga sa sentimo. Sa malalaking halaga, nagpa-panic ito sa diyalektong Rust dahil hindi kasya ang kabuuan sa isang <code>u32</code>.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>Baguhin ito para magbalik ito ng <code>Option&lt;u32&gt;</code>: ang kabuuan kung kasya ito, at <code>None</code> kung hindi.</p>
+
+<hint>
+<p>May method na <code>checked_add</code> ang mga buong numero sa Rust. Nagbibigay ang <code>a.checked_add(b)</code> ng <code>Some(a + b)</code> kung kasya ang kabuuan, at <code>None</code> kung hindi. At gumagana rin ang <code>?</code> sa isang <code>Option</code>.</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>Nagsasabi na ngayon ng totoo ang header: maaaring walang kabuuan. Pero hindi pa rin nito sinasabi kung <em>ano</em> ang numero. Pareho ang header ng isang bersyong laging nagbabalik ng <code>None</code>. Trabaho ng kontrata ang magsabi kung ano ang ibig sabihin ng resulta.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ano ang ipinapangako ng header na <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code>?</question>
+<wrong>Na ang resulta ay ang kabuuan ng mga halaga</wrong>
+<wrong>Na nagbabalik lang ito ng <code>None</code> kapag masyadong malaki ang kabuuan</wrong>
+<right>Tanging ang mga uri lang ng value na pumapasok at lumalabas</right>
+<why>Sinasabi ng type kung anong <em>uri</em> ng value ang makukuha mo. Sinasabi ng kontrata kung <em>aling</em> value.</why>
+</quiz>

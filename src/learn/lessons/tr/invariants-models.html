@@ -1,0 +1,80 @@
+<p class="goal">bir türe her zaman geçerli olan bir kural ve sözleşmeler için yalın bir değer ver.</p>
+
+<p>Bazı kurallar tek bir fonksiyona değil, bir türe aittir. “Bir aralığın başlangıcı asla sonundan sonra gelmez.” “Bu sayı her zaman çifttir.” Kuralı her sözleşmede tekrarlayabilirsin. Ama tür üzerinde bir kez söylemek daha iyidir.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Değişmez</h2>
+
+<p><code>ghost even: { … }</code> bir alana benzer, ama bir <strong>tür değişmezidir</strong>. <code>ghost</code>, bunun yalnızca kanıtlar için var olduğu anlamına gelir; dolayısıyla bellekte yer kaplamaz.</p>
+
+<ul>
+<li><strong>Bir <code>Even</code> oluşturur veya değiştirirsen,</strong> <code>n</code> sayısının çift olduğunu kanıtlaman gerekir.</li>
+<li><strong>Sana bir <code>Even</code> verilirse,</strong> <code>n</code> sayısının çift olduğu gerçeğini bedavadan elde edersin. Kodun <code>n</code> alanını kullandığında Rattle bunu öğrenir. <code>n</code> alanını göremeyen kod ise bunu söyleyen bir <code>ensures</code> maddesine ihtiyaç duyar.</li>
+</ul>
+
+<h2>Model</h2>
+
+<p>Bir model, bir değerin ne <em>anlama geldiğini</em> söyler ve değerin nasıl saklandığını gizler. <code>Value = { ℕ }</code> şu demektir: “sözleşmelerde bir <code>Even</code> yalnızca bir sayıdır.” Sonraki satır, o sayının alanlardan nasıl elde edileceğini söyler.</p>
+
+<p><code>new</code> sözleşmesinin, sonuç gerçekte bir struct olduğu hâlde <code>result ≡ 0</code> diyebilmesinin nedeni budur.</p>
+
+<p><code>Even</code> için bu küçük bir rahatlıktır. Daha büyük türler içinse sözleşmeleri okunabilir kılan şey budur. Bir arama ağacının modeli “bir sayılar kümesi” olabilir. O zaman <code>insert</code> metodunun sözleşmesi kümeler hakkında olur ve dışarıdaki kimsenin içeride bir ağaç olduğunu bilmesi gerekmez.</p>
+
+<h2>Değişmezler karşılığını verir</h2>
+
+<p>Burada kural bir enum’un tek bir durumu üzerindedir. <code>width</code> metoduna bak:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Çıkarma işlemi sıfırın altına inmediğine dair bir kanıt ister. Hiç <code>requires</code> ve hiç test gerekmez, çünkü her <code>Span</code> zaten <code>low ≤ high</code> gerçeğini taşır.</p>
+
+<quiz>
+<question>Bir türün değişmezini kim kanıtlamak zorundadır?</question>
+<wrong>O türden bir değeri okuyan tüm kodlar</wrong>
+<wrong>Hiç kimse, çünkü değişmez bir varsayımdır</wrong>
+<right>O türden bir değeri oluşturan veya değiştiren kod</right>
+<why>Okuyanlar bu gerçeği bedavadan alır, çünkü her yazan onu kanıtlamak zorunda kalmıştır.</why>
+
+<question>Yukarıdaki kodda, bir <code>Even</code> değerinden söz eden bir sözleşmeyi okuyan çağıran ne görür?</question>
+<right>Bir doğal sayı</right>
+<wrong><code>n</code> alanına sahip bir struct</wrong>
+<wrong>Bellekteki baytlar</wrong>
+<why>Model <code>Value = { ℕ }</code> ile bunu söyler.</why>
+</quiz>

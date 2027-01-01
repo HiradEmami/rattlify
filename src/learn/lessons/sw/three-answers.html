@@ -1,0 +1,59 @@
+<p class="goal">kuchagua kati ya kumwomba mwitaji, kukagua, na kuzungusha (wrapping).</p>
+
+<p>Lengo kuhusu kiendeshaji linapobaki wazi, una chaguo tatu za uaminifu. Chukua kitendakazi hiki:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Mwombe mwitaji</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Sasa kila mwitaji lazima aonyeshe kuwa jumla inatoshea. Chagua hii wakati waitaji wanapaswa kujua zaidi, kama ndani ya msimbo wako mwenyewe.</p>
+
+<h2>Kikague</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Sasa inafanya kazi kwa kila ingizo, na mwitaji lazima ashughulikie <code>None</code>. Chagua hii kwa data kutoka nje, kama faili na watumiaji.</p>
+
+<h2>Badilisha maana</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> huanza tena kwenye 0 baada ya 255. Hakuna cha kuthibitisha. Chagua hii tu ikiwa kuzunguka ndicho <em>unachotaka</em>, kama katika vihesabu vya ukaguzi (checksums).</p>
+
+<aside class="warn">
+<p class="lead">Usichague kuzungusha ili tu kunyamazisha lengo</p>
+<p>Kwa <code>wrapping_add</code>, 250 jumlisha 10 ni 4. Lengo hutoweka na hitilafu inabaki. Lengo lililo wazi ni swali kuhusu muundo wako, kwa hivyo jibu swali hilo.</p>
+</aside>
+
+<h2>Au tumia aina kubwa zaidi</h2>
+
+<p>Wakati mwingine jibu bora ni aina ambayo matokeo yanatoshea daima. <code>score as u16 + bonus as u16</code> haiwezi kufurika, kwani thamani mbili za <code>u8</code> hujumlisha hadi 510 pekee.</p>
+
+<quiz>
+<question>Unajumlisha ukubwa wa faili ambazo mtumiaji alichagua. Jibu lipi linafaa zaidi?</question>
+<right><code>checked_add</code>, na kosa inapokuwa haitoshei</right>
+<wrong><code>requires</code> kwamba jumla inatoshea, ili mwitaji alazimike kujua</wrong>
+<wrong><code>wrapping_add</code>, kwa sababu haipati mshtuko (panic) kamwe na haishindwi kamwe</wrong>
+<why>Data inatoka nje, kwa hivyo hakuna mwitaji anayeweza kuahidi chochote kuihusu. Kuzungusha kungetoa jumla isiyo sahihi.</why>
+</quiz>

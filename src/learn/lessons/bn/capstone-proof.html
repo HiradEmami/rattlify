@@ -1,0 +1,84 @@
+<p class="goal">ক্রেটটি সম্পূর্ণ করা এবং পরীক্ষা করা যে এর প্রমাণগুলোর সত্যিই অর্থ আছে।</p>
+
+<p>এখানে পুরো প্রমাণ ফাইলটি দেওয়া হলো:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>এই দুটি লেমা কেন?</h2>
+
+<p><code>small</code>-এর একটি পালার কথা ভাবুন। এর আগে <code>kept</code> যুক্ত আছে <code>x ∷ rest</code>-এর উত্তরের সঙ্গে। এর পরে <code>x</code> ডান অংশ থেকে সরে বাম অংশের শেষে চলে এসেছে। কিছুই যে বদলায়নি তা দেখতে হলে কৌশলটিকে জানতে হবে যে বন্ধনী সরানো যায়: <code>(a ++ b) ++ c</code> হলো <code>a ++ (b ++ c)</code>। সেটিই হলো <code>append_assoc</code>। শেষে ডান অংশটি খালি থাকে, আর <code>append-nil</code> বলে যে খালি তালিকার সঙ্গে যুক্ত করলে কিছুই বদলায় না।</p>
+
+<h2>যে একটি লক্ষ্য বাকি থাকে</h2>
+
+<p>কৌশলটি একটি লক্ষ্য ছাড়া বাকি সব করে দেয়: <code>find</code>-এর <code>miss</code> ধারাটি। এর নাম <code>find-returns-clause-miss</code> দেখেই বোঝা যায় এটি কোথা থেকে এসেছে। এটি <code>find</code> ফাংশনের সেই জায়গাটি নিয়ে যেখানে এটি রিটার্ন করে, <code>miss</code> নামের ধারার জন্য। <a href="#goals-and-answers">অধ্যায় ৬</a>-এ আপনি একটি ফাংশনের সব লক্ষ্যসহ একটি <code>record</code> পূরণ করেছিলেন। এখানকার মতো নাম ধরে একটি মাত্র লক্ষ্যের উত্তরও আপনি দিতে পারেন। উত্তরটি একটি ফাংশন, এবং এর ইনপুটগুলো ধারাটিকে বাম থেকে ডানে অনুসরণ করে:</p>
+
+<ul>
+<li><code>known</code> হলো সেই বিন্দুতে যা কিছু জানা আছে।</li>
+<li><code>_</code> হলো এই তথ্য যে ফলাফলটি <code>None</code>। উত্তরটির এটি দরকার নেই।</li>
+<li><code>i</code> হলো অবস্থানটি।</li>
+<li><code>found</code> হলো এই দাবি যে <code>i</code> অবস্থানে কাঙ্ক্ষিত মানটি <em>আছে</em>। <code>≢</code> প্রমাণ করতে আপনি <code>≡</code> ধরে নেন এবং দেখান যে এটি অসম্ভব।</li>
+</ul>
+
+<p>তাই উত্তরটি বলে: “ধরুন <code>i</code> অবস্থানে কাঙ্ক্ষিত মানটি আছে। <code>i</code>-এর জন্য অপরিবর্তনীয়টি নিন, তালিকার উপাদান সম্পর্কে লাইব্রেরির তথ্যগুলো যোগ করুন, তাহলেই আপনি একটি স্ববিরোধিতা পাবেন।”</p>
+
+<h2>এবার এটিকে ভেঙে দিন</h2>
+
+<p>একটি প্রমাণ তখনই অর্থবহ যখন তা ভুল কোডের ক্ষেত্রে ব্যর্থ হয়। নিচের পরিবর্তনগুলো একে একে চেষ্টা করুন, এবং প্রতিটির পর <code>.dev</code> চালান। শেষটির ক্ষেত্রে পুরোনো প্রমাণের লেখা রেখে দিলে মুছে ফেলা নামগুলো নিয়ে ত্রুটি দেখাবে।</p>
+
+<table>
+<tr><th>পরিবর্তন</th><th>কী ঘটা উচিত</th></tr>
+<tr><td><code>x &lt; limit</code> বদলে <code>x &lt;= limit</code> করুন</td><td><code>small</code>-এ একটি খোলা লক্ষ্য থাকবে। নতুন কোডটি সীমার সমান সংখ্যাগুলোও রেখে দেয়।</td></tr>
+<tr><td><code>i += 1</code> বদলে <code>i += 2</code> করুন</td><td><code>find</code>-এ একটি খোলা লক্ষ্য থাকবে। অর্ধেক অবস্থান কখনো দেখাই হয়নি।</td></tr>
+<tr><td><code>miss</code> ধারাটি মুছে দিন, এবং কোনো লুপ ছাড়াই সরাসরি <code>None</code> রিটার্ন করুন। তারপর প্রমাণগুলোতে <code>find</code> সম্পর্কে যা বলা আছে তাও মুছে দিন: এর অপরিবর্তনীয়, <code>miss</code>-এর উত্তর, এবং সেগুলো যে দুটি নাম ইমপোর্ট করে, অর্থাৎ <code>find-given</code> ও <code>find-returns-clause-miss-goal</code>। <code>small-given</code> রেখে দিন, কারণ <code>small</code>-এর এখনো এটি দরকার।</td><td>এটি <strong>উত্তীর্ণ হয়</strong>। এবার বুঝতে পারছেন ধারাটি কীসের জন্য ছিল।</td></tr>
+</table>
+
+<exercise>
+<h2>অনুশীলন: ক্রেটটি বাড়ান</h2>
+
+<p><code>count_small</code> নামের তৃতীয় একটি ফাংশন যোগ করুন, যা ফেরত দেয় <em>কতগুলো</em> সংখ্যা সীমার নিচে আছে। কোনো নতুন স্পেক ছাড়াই এর চুক্তি লিখুন। তারপর এর অপরিবর্তনীয় নিয়ে ভাবুন।</p>
+
+<hint>
+<p>আপনার কাছে ইতিমধ্যেই <code>below</code> আছে। এর ফলাফলের দৈর্ঘ্য কী?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>এর অপরিবর্তনীয়ের অংশ দুটি <a href="#count-loop">অধ্যায় ৮</a>-এর <code>count_above</code>-এর মতোই: এখন পর্যন্ত গণনা যোগ বাকি অংশের জন্য <code>below</code>-এর দৈর্ঘ্য সমান চূড়ান্ত উত্তর, এবং <code>count</code> যোগ বাকি থাকা উপাদানের সংখ্যা তালিকার দৈর্ঘ্যের সমান বা কম।</p>
+
+<p>আপনার হয়তো নতুন কোনো লেমা লাগবে না। ডিফল্ট কৌশল ইতিমধ্যেই জানে যে দুটি যুক্ত তালিকার দৈর্ঘ্য তাদের দৈর্ঘ্যের যোগফলের সমান। তবুও কোনো লক্ষ্য খোলা থাকলে সেটি পড়ুন, এবং ভাবুন কোন তথ্যটি বাদ পড়েছে।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>আপনি <code>i += 1</code> বদলে <code>i += 2</code> করলেন, এবং অপরিবর্তনীয়-সংক্রান্ত লক্ষ্যটি খোলা থেকে গেল। কেন?</question>
+<wrong>লুপটি আর শেষ হয় না, তাই পরিমাপটি ভুল।</wrong>
+<wrong>একটি বড় তালিকার শেষে <code>i</code> একটি <code>usize</code>-এর তুলনায় খুব বড় হয়ে যায়।</wrong>
+<right>একটি অবস্থান বাদ পড়ে গেছে, তাই কেউ জানে না সেখানে কাঙ্ক্ষিত মানটি নেই।</right>
+<why>অপরিবর্তনীয়টি বলে “<code>i</code>-এর আগের কোনো অবস্থানেই কাঙ্ক্ষিত মানটি নেই”। ২ ধাপ লাফ দিলে এর মধ্যে এমন একটি অবস্থান ঢুকে পড়ে যা কখনো পরীক্ষাই করা হয়নি।</why>
+</quiz>

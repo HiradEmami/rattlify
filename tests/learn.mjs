@@ -143,7 +143,7 @@ async function everyLesson({ open, run, inPage, wait, same, is, none, click, add
   });
   none('no link leads nowhere', nowhere);
   none('no id is used twice', twice);
-  const pages = ['../cheatsheet/index.html', '../index.html', '../puzzles/index.html'];
+  const pages = ['../cheatsheet/index.html', '../index.html', '../puzzles/index.html', '../search/index.html'];
   const translations = Object.keys(languages())
     .filter((lang) => lang !== 'en' && speaks('learn', lang))
     .map((lang) => `../${lang}/learn/index.html`);
@@ -193,6 +193,8 @@ async function goalsAndMemory({
   run,
   inPage,
   wait,
+  until,
+  layoutReady,
   same,
   is,
   click,
@@ -285,8 +287,11 @@ async function goalsAndMemory({
   await open('ensures');
   const source = `Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })`;
   const { identifier } = await cdp('Page.addScriptToEvaluateOnNewDocument', { source });
-  await run('location.reload()');
-  await wait(900);
+  // Wait for the new document, then move the goal clear of the sticky header.
+  await run('window.beforeReload = true; location.reload()');
+  await until("!window.beforeReload && document.readyState === 'complete' && document.body.dataset.view === 'lesson'");
+  await layoutReady();
+  await run("document.querySelector('#ensures .done').scrollIntoView({ block: 'center', behavior: 'instant' })");
   await click('#ensures .done');
   await run(`document.querySelector('#requires .done').click()`);
   same('it also counts if the browser saves nothing', await progress(), '2 of 65 goals closed');

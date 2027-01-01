@@ -1,0 +1,18 @@
+export default {
+  title: '수료증',
+  description: '수업 목표 #개를 모두 달성하고 Rattlify 수료증을 받으세요.',
+  open: '수료증 보기',
+  goals: '수업 목표',
+  resume: '계속 학습하기',
+  ready: '과정을 모두 마쳤어요!',
+  name: '이름',
+  privacy: '이름은 수료증에 표시되며 Rattlify에 저장되지 않습니다.',
+  sample: '미리 보기',
+  heading: '수료증',
+  award: '수료자',
+  statement: '위 사람은 Rattle 프로그래밍 과정의 #개 수업을 모두 마쳤습니다.',
+  issued: '발급일',
+  record: '학습자가 직접 기록한 진도',
+  save: '다운로드',
+  error: '파일을 다운로드하지 못했습니다. 이 페이지를 인쇄해 보세요.',
+};

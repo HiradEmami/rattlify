@@ -1,0 +1,34 @@
+<p class="goal">เปิดดูอาการที่พบแล้วหาสาเหตุที่พบบ่อยได้ทันที</p>
+
+<p>เก็บหน้านี้ไว้เปิดดูภายหลัง ในคลังซอร์สโค้ดยังมี<a href="repo:skills/rattle/references/errors.md">รายการที่ยาวกว่านี้</a>อีกด้วย</p>
+
+<table>
+<tr><th>สิ่งที่คุณเห็น</th><th>สาเหตุที่พบบ่อย</th><th>วิธีแก้</th></tr>
+<tr><td>เป้าหมายที่ยังเปิดอยู่ <code>result ≡ specs.f a</code> ที่ดูชัดเจนอยู่แล้ว</td><td><code>f</code> ปิดไม่ให้บทพิสูจน์มองข้างใน</td><td>เขียน <code>abbrev pub f</code> ใน <code>specs/Lib.antt</code></td></tr>
+<tr><td>หาชื่อไม่เจอ แม้กระทั่ง <code>ℕ</code> หรือ <code>≡</code></td><td>ยังไม่ได้อิมพอร์ต</td><td>เพิ่มบรรทัด <code>from … use …</code></td></tr>
+<tr><td>หา <code>a+b</code> ไม่เจอ</td><td>ขาดช่องว่าง</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> ไม่ใช่ฟิลด์</td><td>ลูปมีชื่ออื่น</td><td>ดูจากเป้าหมายที่พิมพ์ออกมา หรือตั้งป้ายชื่อให้ลูป</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>ผสมเลขมีเครื่องหมายกับไม่มีเครื่องหมาย</td><td>ใช้ <code>&lt;ℤ</code>, <code>+ℤ</code> และ <code>pos 5</code> สำหรับเลขมีเครื่องหมาย</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>นำ <code>Bool</code> ไปใช้แทนประพจน์</td><td>เขียน <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>ค่านี้เป็นชนิดเชิงเส้น</td><td><code>#[derive(Drop)]</code> หรือ <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>คุณใช้ <code>println!</code></td><td>เพิ่มเครื่องหมายกำกับนั้น ถ้าเป็น <code>main</code> ให้ย้ายสัญญาไปไว้ที่ฟังก์ชันที่มันเรียกแทน</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>ขาดข้อเท็จจริง หรือไม่ใช่เลขคณิตอย่างง่าย</td><td>อ่านตัวเลขที่มันพิมพ์ออกมา หรือลองใช้ <code>grind</code></td></tr>
+<tr><td>เป้าหมายเกี่ยวกับลิสต์ยังเปิดอยู่หลังการ push</td><td><code>auto</code> รู้แค่เรื่องความยาว</td><td>เพิ่ม <code>append-nil</code> และ <code>append_assoc</code></td></tr>
+<tr><td>บิลด์ผ่านทั้งที่โค้ดผิด</td><td>สัญญาอ่อนเกินไป</td><td>ดู<a href="#misleading">สัญญาที่ชวนให้เข้าใจผิด</a></td></tr>
+</table>
+
+<h2>ความเคยชินจาก Rust ที่ควรเลิกใช้</h2>
+
+<ul>
+<li>ในสัญญา ให้เขียน <code>max a b</code> ไม่ใช่ <code>max(a, b)</code> และเขียน <code>length xs.now</code> ไม่ใช่ <code>xs.len()</code></li>
+<li>ระบุชนิดตัวเลขในลูปให้ชัด: <code>let mut i = 0</code> อาจกลายเป็น <code>i32</code> ถ้าไม่มีอะไรบอกเป็นอย่างอื่น</li>
+<li>ใน <code>impl</code> ของเทรต คุณเติม <code>requires</code> หรือ <code>ensures</code> ไม่ได้ ให้วางไว้ที่ตัวเทรต แต่ใน <code>impl</code> ของชนิดข้อมูลเอง คุณเติมได้</li>
+</ul>
+
+<quiz>
+<question>บทพิสูจน์เกี่ยวกับฟังก์ชันสเปกติดค้างอยู่ โดย <code>f</code> ถูกประกาศไว้ว่า <code>pub f : ℕ → ℕ</code> คุณควรลองทำอะไรเป็นอย่างแรก?</question>
+<wrong>ลบ <code>pub</code> ออก</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>เขียน <code>f</code> ใหม่อีกครั้งในไฟล์บทพิสูจน์</wrong>
+<why>ถ้าไม่มี <code>abbrev</code> บทพิสูจน์จากนอกไฟล์จะไม่สามารถมองเข้าไปดูเนื้อในของ <code>f</code> ได้</why>
+</quiz>

@@ -1,0 +1,80 @@
+<p class="goal">ఒక టైప్‌కు ఎప్పుడూ నిజమయ్యే నియమాన్ని, మరియు ఒప్పందాల కోసం ఒక సరళమైన విలువను ఇవ్వు.</p>
+
+<p>కొన్ని నియమాలు ఒక ఫంక్షన్‌కు కాదు, ఒక టైప్‌కు చెందుతాయి. "పరిధి ప్రారంభం ఎప్పుడూ దాని ముగింపు తర్వాత ఉండదు." "ఈ సంఖ్య ఎప్పుడూ సరి సంఖ్యే." నువ్వు ప్రతి ఒప్పందంలోనూ ఆ నియమాన్ని మళ్ళీ మళ్ళీ రాయవచ్చు. దాన్ని టైప్ మీద ఒక్కసారి చెప్పడం మంచిది.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>ఇన్వేరియంట్</h2>
+
+<p><code>ghost even: { … }</code> ఒక ఫీల్డ్ లాగా కనిపిస్తుంది, కానీ అది ఒక <strong>టైప్ ఇన్వేరియంట్</strong>. <code>ghost</code> అంటే అది నిరూపణల కోసం మాత్రమే ఉంటుంది, కాబట్టి అది ఏ మెమరీనీ తీసుకోదు.</p>
+
+<ul>
+<li><strong>నువ్వు ఒక <code>Even</code> ను తయారు చేసినా లేదా మార్చినా,</strong> <code>n</code> సరి సంఖ్య అని నువ్వు నిరూపించాలి.</li>
+<li><strong>నీకు ఒక <code>Even</code> ఇవ్వబడితే,</strong> <code>n</code> సరి సంఖ్య అనే సత్యం నీకు ఉచితంగా లభిస్తుంది. నీ కోడ్ <code>n</code> ఫీల్డ్‌ను వాడినప్పుడు Rattle దాన్ని తెలుసుకుంటుంది. <code>n</code> ను చూడలేని కోడ్‌కు అది చెప్పే ఒక <code>ensures</code> కావాలి.</li>
+</ul>
+
+<h2>మోడల్</h2>
+
+<p>ఒక మోడల్ విలువ యొక్క <em>అర్థం</em> ఏమిటో చెబుతుంది, మరియు ఆ విలువ ఎలా నిల్వ చేయబడిందో దాస్తుంది. <code>Value = { ℕ }</code> ఇలా చెబుతుంది: "ఒప్పందాలలో, ఒక <code>Even</code> అనేది కేవలం ఒక సంఖ్య." ఫీల్డ్‌ల నుండి ఆ సంఖ్యను ఎలా పొందాలో తర్వాతి లైన్ చెబుతుంది.</p>
+
+<p>అందుకే ఫలితం నిజానికి ఒక స్ట్రక్ట్ అయినప్పటికీ, <code>new</code> యొక్క ఒప్పందం <code>result ≡ 0</code> అని చెప్పగలదు.</p>
+
+<p><code>Even</code> కు ఇది చిన్న సౌకర్యం మాత్రమే. పెద్ద టైప్‌లకు ఇదే ఒప్పందాలను చదవగలిగేలా చేస్తుంది. ఒక శోధన ట్రీకి "సంఖ్యల సమితి" అనే మోడల్ ఉండవచ్చు. అప్పుడు దాని <code>insert</code> కు సమితుల గురించిన ఒప్పందం ఉంటుంది, బయట ఉన్న ఎవరికీ లోపల ట్రీ ఉందని తెలియాల్సిన అవసరం లేదు.</p>
+
+<h2>ఇన్వేరియంట్‌లు నీకు తిరిగి ప్రయోజనం ఇస్తాయి</h2>
+
+<p>ఇక్కడ ఆ నియమం ఒక enum యొక్క ఒక సందర్భం మీద ఉంది. <code>width</code> ను చూడు:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>ఆ తీసివేతకు అది సున్నా కంటే కిందకు వెళ్ళదని నిరూపణ కావాలి. దానికి ఏ <code>requires</code> గానీ పరీక్ష గానీ అవసరం లేదు, ఎందుకంటే ప్రతి <code>Span</code> లోనూ ఇప్పటికే <code>low ≤ high</code> ఉంది.</p>
+
+<quiz>
+<question>ఒక టైప్ యొక్క ఇన్వేరియంట్‌ను ఎవరు నిరూపించాలి?</question>
+<wrong>ఆ టైప్ యొక్క విలువను చదివే అన్ని కోడ్‌లు</wrong>
+<wrong>ఎవరూ కాదు, ఎందుకంటే ఇన్వేరియంట్ అనేది ఒక ఊహ</wrong>
+<right>ఆ టైప్ యొక్క విలువను సృష్టించే లేదా మార్చే కోడ్</right>
+<why>చదివేవారికి ఆ సత్యం ఉచితంగా లభిస్తుంది, ఎందుకంటే రాసే ప్రతి ఒక్కరూ దాన్ని నిరూపించాల్సి వచ్చింది.</why>
+
+<question>పై కోడ్‌లో, ఒక <code>Even</code> ను ప్రస్తావించే ఒప్పందాన్ని కాలర్ చదివినప్పుడు దానికి ఏం కనిపిస్తుంది?</question>
+<right>ఒక సహజ సంఖ్య</right>
+<wrong><code>n</code> అనే ఫీల్డ్ ఉన్న ఒక స్ట్రక్ట్</wrong>
+<wrong>మెమరీలోని బైట్లు</wrong>
+<why><code>Value = { ℕ }</code> తో మోడల్ చెప్పేది అదే.</why>
+</quiz>

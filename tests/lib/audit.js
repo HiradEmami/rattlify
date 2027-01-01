@@ -31,7 +31,10 @@
     const r = e.getBoundingClientRect(),
       name = e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30);
     if (own) {
-      if (r.left < -1 || r.right > wide + 1) out.push('outside ' + name);
+      // Only the moving copy of a headline can extend past the viewport.
+      // Keep auditing contrast, hit areas and the complete stationary list.
+      if ((r.left < -1 || r.right > wide + 1) && !e.closest('.bulletin .wire[aria-hidden="true"] .roll'))
+        out.push('outside ' + name);
       let b = e,
         stops = null,
         half = [];
@@ -64,7 +67,7 @@
       e.scrollWidth > e.clientWidth + 1 &&
       e.clientWidth &&
       getComputedStyle(e).overflowX !== 'visible' &&
-      !e.matches('input,.stage,.way,.top,body,html')
+      !e.matches('input,.stage,.way,.top,body,html,.bulletin .wire[aria-hidden="true"]')
     )
       out.push('cut ' + name);
   }

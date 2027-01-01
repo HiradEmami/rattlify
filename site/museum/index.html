@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum of Software Bugs</title>
+<meta name="description" content="Explore four real failures. Change an input, break a promise and try a fix.">
+<meta name="author" content="HiradEmami">
+<meta name="copyright" content="© 2026 HiradEmami · Rattlify text and illustrations · CC BY 4.0">
+<meta name="dcterms.source" content="https://hirademami.github.io/rattlify/museum/">
+<link rel="license" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">
+<link rel="canonical" href="https://hirademami.github.io/rattlify/museum/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rattlify">
+<meta property="og:title" content="The Museum of Software Bugs">
+<meta property="og:description" content="Explore four real failures. Change an input, break a promise and try a fix.">
+<meta property="og:url" content="https://hirademami.github.io/rattlify/museum/">
+<meta property="og:image" content="https://hirademami.github.io/rattlify/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Rattlify in big letters, with five little figures on top of them. Below it says: Learn Rattle in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&display=swap"></noscript>
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #fff8e9;
+  --panel: #fffdf6;
+  --surface: #fff1d9;
+  --ink: #30143e;
+  --frame: #30143e;
+  --soft: #664961;
+  --rule: #e6d6c6;
+  --accent: #ac1359;
+  --teal: #086353;
+  --mint: #d6f8e9;
+  --sky: #b1f3ea;
+  --dusk: #fff4bb;
+  --shade: #e9c691;
+  --plum: #32173e;
+  --gold: #ffcf42;
+  --code: "Fira Code", Consolas, monospace;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --head: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#fff8e9, #150e23);
+    --panel: light-dark(#fffdf6, #311d40);
+    --surface: light-dark(#fff1d9, #442750);
+    --ink: light-dark(#30143e, #fff4e5);
+    --soft: light-dark(#654761, #e3c9e6);
+    --frame: light-dark(#30143e, #875780);
+    --rule: light-dark(#e6d6c6, #684970);
+    --accent: light-dark(#ac1359, #ffa5c9);
+    --teal: light-dark(#086353, #83f7d8);
+    --mint: light-dark(#d6f8e9, #134640);
+    --sky: light-dark(#b1f3ea, #141734);
+    --dusk: light-dark(#fff4bb, #305257);
+    --shade: light-dark(#e9c691, #090512);
+  }
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 17px/1.35 var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p,
+pre {
+  margin: 0;
+}
+button,
+textarea,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a,
+summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 13px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+svg {
+  flex: none;
+}
+:focus-visible {
+  outline: 3px solid #3476dd;
+  outline-offset: 3px;
+}
+button:active {
+  transform: translateY(2px);
+}
+code {
+  font: 600 0.94em var(--code);
+}
+.wrap {
+  width: min(1136px, 92%);
+  margin-inline: auto;
+}
+header {
+  background: linear-gradient(180deg, var(--sky), var(--dusk));
+  position: relative;
+}
+.top,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+}
+.top {
+  position: relative;
+  min-height: 68px;
+  z-index: 3;
+  gap: 12px;
+}
+.tools {
+  gap: 12px;
+}
+.home {
+  font: 700 23px/1.15 var(--head);
+  font-synthesis: none;
+  text-decoration: none;
+  flex: none;
+}
+#theme,
+#share,
+.picker summary {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#theme {
+  width: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+#theme svg + svg,
+[data-theme="dark"] #theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] #theme svg + svg {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #theme svg:first-child {
+    display: none;
+  }
+  :root:not([data-theme]) #theme svg + svg {
+    display: block;
+  }
+}
+#share,
+.picker summary {
+  padding: 0 16px;
+}
+.picker summary {
+  list-style: none;
+  border-radius: 14px;
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker .languages {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  max-height: 70vh;
+  overflow: auto;
+  width: min(320px, 100%);
+  background: var(--panel);
+  border: 2px solid;
+  border-radius: 16px;
+  box-shadow: 0 4px var(--ink);
+  margin-top: 8px;
+  padding: 8px;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.picker[open] .languages {
+  display: grid;
+}
+.picker .languages > * {
+  padding: 7px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px;
+}
+.picker span[aria-current],
+.picker .languages a:hover,
+#theme:hover,
+#share:hover,
+.picker summary:hover {
+  color: var(--plum);
+  background: var(--gold);
+}
+.intro {
+  position: relative;
+  width: 65%;
+  min-height: 170px;
+  padding: 8px 0 61px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 {
+  font: 800 clamp(40px, 5vw, 68px)/1.07 var(--head);
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+  word-spacing: 0.02em;
+  text-shadow: 0 4px var(--shade);
+  padding-bottom: 10px;
+}
+.intro p {
+  font-size: clamp(17px, 1.58vw, 22px);
+  font-weight: 600;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 46%;
+  height: min(18vw, 178px);
+  pointer-events: none;
+  overflow: hidden;
+}
+[dir="rtl"] :is(.scene, .home svg) {
+  transform: scaleX(-1);
+}
+header {
+  --sky: #ffceb0;
+  --dusk: #ffedb9;
+}
+@supports (color: light-dark(#fff, #000)) {
+  header {
+    --sky: light-dark(#ffceb0, #281936);
+    --dusk: light-dark(#ffedb9, #873950);
+  }
+}
+header .wrap {
+  position: relative;
+}
+.scene {
+  width: 37%;
+  height: auto;
+  max-height: 166px;
+}
+.intro {
+  min-height: 145px;
+  width: 65%;
+  padding: 5px 0 42px;
+}
+h1 {
+  font-size: clamp(32px, 3.8vw, 53px);
+  line-height: 1.04;
+  padding-bottom: 9px;
+  text-wrap: balance;
+}
+.intro p {
+  font-size: clamp(17px, 1.52vw, 22px);
+  text-wrap: balance;
+}
+main {
+  position: relative;
+  margin-top: -26px;
+  flex: 1;
+}
+#message {
+  font-weight: 700;
+  background: var(--panel);
+  padding: 10px 15px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.display {
+  background: var(--panel);
+  border: 2px solid var(--frame);
+  box-shadow:
+    0 5px var(--frame),
+    0 12px var(--shade);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  padding: 12px 15px;
+  background: var(--surface);
+  border-bottom: 2px solid var(--frame);
+}
+.gallery button {
+  position: relative;
+  border: 2px solid transparent;
+  text-align: start;
+  justify-content: start;
+  padding: 8px 14px;
+  gap: 12px;
+  line-height: 1.15;
+  font-size: 18px;
+}
+.gallery small {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  letter-spacing: 0.04em;
+}
+.gallery button:hover,
+.track button:enabled:hover,
+#reset:hover,
+form button:hover,
+#next:hover,
+#ticket:hover,
+#lab:hover {
+  background: var(--rule);
+}
+.gallery [aria-pressed="true"],
+.gallery [aria-pressed="true"]:hover,
+.gold,
+#ticket.done {
+  background: var(--gold);
+  color: var(--plum);
+  border: 2px solid var(--plum);
+  box-shadow: 0 3px var(--plum);
+}
+.gallery [aria-pressed="true"] small {
+  color: #663447;
+}
+.gallery i,
+.gallery b,
+#ticket i,
+#stamps i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.gallery i {
+  width: 41px;
+  height: 41px;
+  border-radius: 13px;
+  background: #ffe6bb;
+  color: #8f224e;
+}
+.gallery button:first-child i svg,
+#stamps > div:first-child svg {
+  transform: rotate(35deg);
+}
+[data-id="mars"] i {
+  background: #ffdfde;
+  color: #9e2644;
+}
+[data-id="azure"] i {
+  background: #d6eafa;
+  color: #255784;
+}
+[data-id="s3"] i {
+  background: #d0f0dd;
+  color: #195c58;
+}
+.gallery [aria-pressed="true"] i {
+  background: transparent;
+  color: inherit;
+}
+.gallery b {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 5px;
+  background: #086353;
+  color: white;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+}
+.gallery b svg {
+  width: 16px;
+}
+.hall {
+  display: grid;
+  grid-template-columns: 43% minmax(0, 1fr);
+}
+article {
+  border-inline-end: 2px solid var(--frame);
+  display: flex;
+  flex-direction: column;
+}
+.frame {
+  position: relative;
+  background: #32204c;
+}
+.plate {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#number {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 16px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #251534;
+  color: #fff4cd;
+  font-size: 14px;
+  font-weight: 800;
+  border: 1px solid #fff3cc6b;
+  max-width: 90%;
+}
+.label {
+  padding: 18px 26px 8px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: flex-start;
+}
+#topic {
+  color: var(--accent);
+  font-size: 14px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+h2 {
+  font-size: clamp(23px, 2.1vw, 30px);
+  letter-spacing: -0.02em;
+  line-height: 1.11;
+  font-weight: 800;
+}
+#heading {
+  margin: 5px 0 9px;
+}
+#history {
+  line-height: 1.38;
+  color: var(--soft);
+  margin-bottom: 5px;
+}
+#source {
+  color: var(--accent);
+  font-size: 16px;
+  margin-top: auto;
+  text-decoration-thickness: 1.4px;
+}
+#source svg,
+#lab svg {
+  width: 17px;
+}
+section {
+  display: flex;
+  flex-direction: column;
+}
+.editor {
+  background: #231632;
+  color: #fff9dd;
+  text-align: start;
+}
+.file,
+.file bdi,
+#status,
+.variable,
+.track,
+.actions,
+.rail,
+.heading,
+.end,
+.mast,
+aside {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.file,
+.variable,
+.rail,
+.heading,
+aside {
+  justify-content: space-between;
+}
+.file {
+  padding: 11px 24px;
+  background: #311e44;
+  border-bottom: 1px solid #544262;
+  flex-wrap: wrap;
+}
+.file bdi {
+  direction: ltr;
+  font: 600 16px var(--code);
+  color: #fff3dd;
+}
+.file bdi svg {
+  color: #ffcd54;
+}
+#status {
+  border-radius: 20px;
+  color: #ffd9e2;
+  background: #702448;
+  padding: 5px 12px;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 800;
+  gap: 6px;
+}
+#status[data-kind="pass"] {
+  background: #0e504b;
+  color: #9af7df;
+}
+#status[data-kind="skip"] {
+  background: #574074;
+  color: #f0dcff;
+}
+#status svg {
+  display: none;
+  width: 17px;
+  height: 18px;
+}
+#status[data-kind="fail"] svg:first-child,
+#status[data-kind="pass"] svg:nth-child(2),
+#status[data-kind="skip"] svg:nth-child(3) {
+  display: block;
+}
+pre {
+  margin: 0;
+  padding: 16px 25px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.58;
+  display: flex;
+  align-items: center;
+  min-height: 139px;
+  text-align: left;
+}
+pre code {
+  font: 500 clamp(15px, 1.24vw, 17px)/1.56 var(--code);
+  min-width: 0;
+  flex: 1;
+}
+.keyword {
+  color: #ff96c6;
+}
+.contract {
+  color: #61eadc;
+}
+.num {
+  color: #ffda6d;
+}
+.changed {
+  background: #175048;
+  box-shadow: 0 0 0 3px #175048;
+  border-radius: 3px;
+}
+.experiment {
+  padding: 17px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.variable {
+  font-size: 19px;
+  font-weight: 800;
+}
+output {
+  display: block;
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  padding: 3px 11px;
+  font: 600 18px var(--code);
+  min-width: 64px;
+  text-align: center;
+}
+.track {
+  gap: 15px;
+}
+.track button,
+#reset,
+.heading button {
+  border: 2px solid var(--rule);
+  width: 44px;
+  background: var(--panel);
+  flex: none;
+}
+.track button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+input[type="range"] {
+  appearance: none;
+  min-width: 0;
+  height: 44px;
+  flex: 1;
+  cursor: pointer;
+  margin: 0;
+  background: transparent;
+  --bar: linear-gradient(to right, var(--accent) var(--pos), var(--rule) var(--pos));
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--bar);
+  height: 10px;
+  border-radius: 10px;
+}
+input[type="range"]::-moz-range-track {
+  background: var(--bar);
+  height: 10px;
+  border-radius: 10px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  background: var(--gold);
+  border: 3px solid #341639;
+  box-shadow: 0 2px #341639;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  margin-top: -9px;
+}
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  background: var(--gold);
+  border: 3px solid #341639;
+  box-shadow: 0 2px #341639;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+#feedback {
+  font-size: 17px;
+  color: var(--soft);
+  min-height: 2.8em;
+  margin: 2px 0 6px;
+}
+.actions {
+  margin-top: auto;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.gold,
+#lab {
+  border: 2px solid var(--ink);
+  min-height: 49px;
+  padding: 9px 16px;
+  border-radius: 14px;
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+}
+.gold {
+  border-color: var(--plum);
+  box-shadow: 0 4px var(--plum);
+}
+.gold:hover {
+  background: #ffdf70;
+}
+#reset {
+  min-height: 48px;
+}
+#fix:not(.undo) svg:nth-child(2),
+#fix.undo svg:first-child {
+  display: none;
+}
+#fix.undo {
+  background: var(--mint);
+  color: var(--teal);
+  border-color: var(--teal);
+  box-shadow: 0 3px var(--teal);
+}
+.rail {
+  padding: 9px 20px;
+  gap: 20px;
+  background: var(--surface);
+  border-top: 2px solid var(--frame);
+}
+#next,
+#ticket {
+  padding: 4px 10px;
+  color: var(--accent);
+}
+#next {
+  flex: none;
+}
+[dir="rtl"] #next svg {
+  transform: scaleX(-1);
+}
+#ticket {
+  color: var(--ink);
+}
+#ticket i {
+  gap: 5px;
+  margin-inline-start: 3px;
+}
+#ticket b {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--soft);
+  border-radius: 50%;
+  display: block;
+}
+#ticket b.earned {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+#ticket.done b {
+  background: #097259;
+  border-color: #097259;
+}
+#ticket.done {
+  color: var(--plum);
+}
+#hint {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--soft);
+  max-width: 55%;
+}
+#hint.earned {
+  color: var(--teal);
+  font-weight: 800;
+}
+aside {
+  align-items: flex-start;
+  padding: 24px 4px 26px;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 44px;
+  color: var(--soft);
+}
+aside p {
+  flex: 1;
+}
+aside p:last-child {
+  text-align: end;
+}
+dialog {
+  width: min(540px, 94%);
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--frame);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 6px var(--frame);
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #1e102ec7;
+}
+dialog p {
+  margin: 14px 0;
+}
+#link {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  padding: 9px;
+  resize: vertical;
+  font: 15px/1.45 var(--code);
+  overflow-wrap: anywhere;
+}
+#copy {
+  width: 100%;
+}
+.end {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.end form button {
+  padding: 9px;
+  text-decoration: underline;
+}
+.souvenir {
+  margin-top: 18px;
+  border: 2px dashed #9f592d;
+  border-radius: 20px;
+  background: #fff0c8;
+  color: var(--plum);
+  padding: 17px;
+  text-align: center;
+}
+.mast {
+  justify-content: center;
+  color: #821546;
+  gap: 6px;
+  font: 700 19px var(--head);
+}
+.souvenir h3 {
+  margin: 8px 0 18px;
+  font: 700 28px/1.16 var(--head);
+}
+#stamps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  line-height: 1.12;
+  font-size: 14px;
+}
+#stamps strong {
+  display: block;
+  margin: 7px 0 3px;
+}
+#stamps i {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px dashed #806c65;
+  margin: auto;
+  color: #806c65;
+}
+#stamps .earned i {
+  border: 5px double currentColor;
+  color: #087067;
+  transform: rotate(-9deg);
+}
+#stamps .earned:nth-child(even) i {
+  transform: rotate(11deg);
+  color: #ab1b57;
+}
+#total {
+  font-weight: 800;
+  border-top: 2px dashed #c6854d;
+  padding-top: 12px;
+  margin: 17px 0 0;
+}
+#pass {
+  width: min(610px, 94%);
+}
+@media (min-width: 901px) and (max-height: 840px) {
+  .top {
+    min-height: 57px;
+  }
+  .intro {
+    min-height: 120px;
+    padding: 3px 0 37px;
+  }
+  .scene {
+    max-height: 126px;
+  }
+  .gallery {
+    padding-block: 8px 10px;
+  }
+  .gallery button {
+    padding-block: 6px;
+  }
+  .label {
+    padding-block: 12px 4px;
+  }
+  #heading {
+    margin-block: 4px 7px;
+  }
+  #history {
+    margin: 0;
+  }
+  pre {
+    min-height: 126px;
+    padding-block: 10px;
+  }
+  .file {
+    padding-block: 9px;
+  }
+  .experiment {
+    padding-block: 12px 18px;
+    gap: 7px;
+  }
+  .rail {
+    padding-block: 6px;
+  }
+}
+@media (max-width: 1100px) {
+  .wrap {
+    width: 94%;
+  }
+  .gallery button {
+    font-size: 16px;
+    padding-inline: 8px;
+    gap: 7px;
+  }
+  .gallery i {
+    width: 33px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .gallery i svg {
+    width: 24px;
+  }
+  .label,
+  .file,
+  .experiment,
+  pre {
+    padding-inline: 19px;
+  }
+  .actions {
+    gap: 9px;
+  }
+  .gold,
+  #lab {
+    font-size: 16px;
+    padding-inline: 9px;
+  }
+  .rail {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  #ticket,
+  #next {
+    font-size: 16px;
+    padding-inline: 6px;
+  }
+  #hint {
+    max-width: 49%;
+  }
+}
+@media (max-width: 900px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 9px;
+  }
+  .gallery button {
+    padding: 7px 9px;
+    gap: 9px;
+  }
+  .hall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  article {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    align-items: center;
+    border: 0;
+  }
+  .label {
+    padding-block: 14px 4px;
+  }
+  .frame {
+    border-radius: 14px;
+    overflow: hidden;
+    margin-inline-start: 14px;
+  }
+  .intro {
+    padding-bottom: 38px;
+    min-height: 125px;
+    width: 62%;
+  }
+  .intro p {
+    font-size: 16px;
+  }
+  .experiment {
+    padding-block: 13px 20px;
+    gap: 7px;
+  }
+  pre {
+    min-height: 122px;
+  }
+  #feedback {
+    min-height: 0;
+  }
+  #hint {
+    max-width: 100%;
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+    padding: 8px 15px 14px;
+  }
+  #ticket {
+    justify-self: start;
+  }
+  #history {
+    font-size: 16px;
+    margin-bottom: 0;
+  }
+  #number {
+    font-size: 13px;
+    inset-block-start: 9px;
+    inset-inline-start: 10px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .picker summary,
+  .picker ~ #share {
+    padding: 0;
+    width: 44px;
+  }
+  .picker summary span,
+  .picker ~ #share span {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .home {
+    font-size: 20px;
+  }
+  .top {
+    min-height: 57px;
+  }
+  .intro {
+    padding-bottom: 30px;
+    min-height: 116px;
+    width: 58%;
+  }
+  .intro p {
+    display: none;
+  }
+  h1 {
+    font-size: clamp(26px, 5.9vw, 36px);
+    padding-bottom: 6px;
+    text-shadow: 0 3px var(--shade);
+  }
+  .scene {
+    width: 45%;
+    inset-inline-end: -2%;
+  }
+  main {
+    margin-top: max(-20px, -3.3vw);
+  }
+  .gallery {
+    padding: 7px 7px 9px;
+  }
+  .gallery button {
+    gap: 7px;
+    padding: 6px;
+    position: relative;
+    font-size: 15px;
+  }
+  .gallery small {
+    font-size: 13px;
+  }
+  .gallery b {
+    inset-inline-end: 4px;
+    top: 3px;
+    height: 17px;
+    width: 17px;
+  }
+  .gallery b svg {
+    width: 13px;
+  }
+  article {
+    display: flex;
+    align-items: stretch;
+  }
+  .frame {
+    margin: 0;
+    border-radius: 0;
+  }
+  .plate {
+    max-height: 235px;
+  }
+  .label {
+    padding: 15px 18px 4px;
+  }
+  .file {
+    padding: 10px 15px;
+  }
+  .file bdi {
+    font-size: 14px;
+  }
+  #status {
+    font-size: 14px;
+    padding: 5px 8px;
+  }
+  .variable {
+    font-size: 17px;
+  }
+  .experiment {
+    padding-inline: 16px;
+  }
+  pre {
+    padding: 13px 15px;
+  }
+  pre code {
+    font-size: clamp(13px, 3.55vw, 16px);
+  }
+  .actions .gold {
+    flex: 1 1 54%;
+  }
+  #lab {
+    flex: 1 1 100%;
+    order: 3;
+    min-height: 44px;
+    border: 0;
+    text-decoration: underline;
+  }
+  #feedback {
+    font-size: 16px;
+  }
+  .experiment {
+    padding-bottom: 9px;
+  }
+  .rail {
+    padding-inline: 10px;
+  }
+  #ticket i {
+    display: none;
+  }
+  #ticket,
+  #next {
+    font-size: 15px;
+    padding-inline: 4px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  aside {
+    flex-direction: column;
+    gap: 10px;
+  }
+  aside p:last-child {
+    text-align: start;
+  }
+  dialog {
+    padding: 15px;
+  }
+  .souvenir {
+    padding: 12px;
+  }
+  #stamps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (max-width: 430px) {
+  .gallery i {
+    width: 25px;
+    height: 30px;
+    background: transparent;
+  }
+  .gallery i svg {
+    width: 22px;
+  }
+  #share {
+    padding-inline: 10px;
+  }
+  .display {
+    border-radius: 18px;
+  }
+  .scene {
+    width: 48%;
+  }
+  .rail {
+    grid-template-columns: 1fr 1fr;
+  }
+  #next {
+    justify-self: end;
+  }
+}
+@media (max-width: 370px) {
+  .gallery i {
+    display: none;
+  }
+  .gallery button {
+    font-size: 14px;
+  }
+  #ticket,
+  #next {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .home {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .file {
+    padding-inline: 11px;
+    gap: 5px;
+  }
+  .file bdi {
+    gap: 5px;
+  }
+  .file bdi svg {
+    display: none;
+  }
+}
+@media screen {
+  #pass .byline {
+    display: none;
+  }
+}
+@media print {
+  #pass .byline .original::after {
+    content: attr(href);
+  }
+  #pass .byline::after {
+    content: none;
+  }
+  #pass .byline [rel="license"]::after {
+    content: attr(href);
+  }
+  html,
+  body {
+    color-scheme: light;
+    background: white;
+    min-height: 0;
+  }
+  .souvenir {
+    print-color-adjust: exact;
+  }
+  body > *:not(#pass),
+  #pass .heading,
+  #pass .end {
+    display: none !important;
+  }
+  #pass {
+    display: block;
+    position: static;
+    width: 100%;
+    max-width: none;
+    box-shadow: none;
+    border: 0;
+    color: #231634;
+    background: white;
+    overflow: visible;
+  }
+  #pass::backdrop {
+    background: none;
+  }
+  .souvenir {
+    break-inside: avoid;
+  }
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512;--sky:#281936;--dusk:#873950}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512;--sky:#281936;--dusk:#873950}}}</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+/* Keep the original and the terms visible on mirrors, offline copies and paper. */
+.byline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 10px 12px;
+  color: #eadeef;
+  background: #291437;
+  font:
+    600 15px/1.35 var(--text, system-ui),
+    sans-serif;
+}
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.byline .original {
+  color: #ffda69;
+  font-weight: 800;
+}
+.byline a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .byline {
+    font-size: 14px;
+    column-gap: 8px;
+    padding-inline: 5px;
+  }
+}
+@media print {
+  .byline {
+    flex-wrap: wrap;
+    background: white;
+    color: black;
+    font: 10pt/1.3 sans-serif;
+    break-inside: avoid;
+  }
+  .byline .original {
+    color: black;
+  }
+  .byline a {
+    min-height: auto;
+  }
+  .byline::after {
+    content: "hirademami.github.io/rattlify/ · creativecommons.org/licenses/by/4.0/";
+    flex-basis: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+<script>
+try{const mode=JSON.parse(localStorage.getItem('learn-rattle.theme'));if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode;}catch{}
+</script>
+<style>a.find-site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 7px;
+  box-sizing: border-box;
+  font: 700 16px/1.25 var(--text, system-ui);
+  text-decoration: none;
+}
+a.find-site svg {
+  display: block;
+  flex: none;
+}
+a.find-site kbd {
+  font: bold 12px/1.35 system-ui;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+.byline a.find-site {
+  color: #ffdc76;
+  text-decoration: none;
+}
+.byline a.find-site:hover {
+  text-decoration: underline;
+}
+#lessons a.find-site {
+  margin: 4px 0 12px;
+  padding: 9px 10px;
+  width: 100%;
+  border-radius: 14px;
+  background: #ffdd78;
+  color: #31143f;
+  border: 2px solid #31143f;
+}
+#lessons a.find-site kbd,
+.shortcuts a.find-site span {
+  display: none;
+}
+.shortcuts a.find-site {
+  background: #ffda5c;
+  color: #301539;
+  padding-inline: 10px;
+}
+.shortcuts a.find-site svg:first-child {
+  display: block;
+}
+.shortcuts a.find-site:hover,
+#lessons a.find-site:hover {
+  background: #ffefb5;
+  color: #301539;
+}
+@media (max-width: 980px), (max-height: 640px) {
+  .shortcuts a.find-site kbd {
+    display: none;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts .repository svg {
+    display: none;
+  }
+  .shortcuts .repository {
+    padding-inline: 7px;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .shortcuts {
+    gap: 4px;
+    inset-inline-start: 8px;
+  }
+  .shortcuts .picker summary {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .shortcuts .picker summary svg {
+    display: none;
+  }
+}
+#rattlify-finder {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  border: 3px solid #301539;
+  border-radius: 24px;
+  width: min(940px, 94vw);
+  max-width: 100%;
+  height: min(820px, 90vh);
+  height: min(820px, 90dvh);
+  max-height: 100%;
+  box-sizing: border-box;
+  background: #fff3d9;
+  overflow: hidden;
+  box-shadow: 0 12px 55px #160a25aa;
+}
+#rattlify-finder iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#rattlify-finder::backdrop {
+  background: #21112cc7;
+}
+html:has(#rattlify-finder[open]) {
+  overflow: hidden;
+}
+@media (max-width: 620px) {
+  #rattlify-finder {
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    border: none;
+    border-radius: 0;
+  }
+}
+@media print {
+  a.find-site,
+  #rattlify-finder {
+    display: none !important;
+  }
+}
+</style></head>
+<body>
+<header>
+<div class="wrap">
+<svg class="scene" viewBox="0 0 540 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<path fill="#f7ad70" d="M30 190V86h470v104"/>
+<path fill="#d77866" d="M118 180V45h260v135"/>
+<path fill="#7c3961" d="M171 164V87a83 63 0 0 1 166 0v77"/>
+<path d="M44 145V86m39 59V86m340 59V86m39 59V86" stroke="#ffe0a2" stroke-width="14"/>
+<path fill="#ffdf92" d="M15 78h487v12H15z"/>
+<g transform="translate(128 0)"><rect x="-14" y="55" width="28" height="106" fill="#f3a965"/><path d="M-9 68v83m9-83v83m9-83v83" stroke="#ffd99b" stroke-width="5"/><path d="M-21 51h42v9h-42zM-17 60h34v6h-34zM-17 148h34v5h-34z" fill="#ffe5ae"/></g><g transform="translate(174 0)"><rect x="-14" y="55" width="28" height="106" fill="#f3a965"/><path d="M-9 68v83m9-83v83m9-83v83" stroke="#ffd99b" stroke-width="5"/><path d="M-21 51h42v9h-42zM-17 60h34v6h-34zM-17 148h34v5h-34z" fill="#ffe5ae"/></g><g transform="translate(344 0)"><rect x="-14" y="55" width="28" height="106" fill="#f3a965"/><path d="M-9 68v83m9-83v83m9-83v83" stroke="#ffd99b" stroke-width="5"/><path d="M-21 51h42v9h-42zM-17 60h34v6h-34zM-17 148h34v5h-34z" fill="#ffe5ae"/></g><g transform="translate(390 0)"><rect x="-14" y="55" width="28" height="106" fill="#f3a965"/><path d="M-9 68v83m9-83v83m9-83v83" stroke="#ffd99b" stroke-width="5"/><path d="M-21 51h42v9h-42zM-17 60h34v6h-34zM-17 148h34v5h-34z" fill="#ffe5ae"/></g>
+<path d="M88 51 259 0l171 51v5H88z" fill="#f49b4e"/><path d="M97 50 259 5l162 45z" fill="#ffe6aa"/>
+<path d="M153 43 259 15l106 28" fill="#d5834d"/>
+<path d="M253 23h12l-2 6 7 4-6 4 1 5-6-3-6 3 1-5-6-4 7-4" fill="#fff3ac"/>
+<path fill="#ae5457" d="M71 151h379v35H71z"/><path d="M92 154h337M57 166h418" stroke="#ffdb8d" stroke-width="7"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<rect x="217" y="128" width="88" height="28" fill="#f4ab5c"/><path stroke="#ffe395" stroke-width="9" d="M214 130h95"/>
+<path d="M224 124V98a37 37 0 0 1 74 0v26z" fill="#a2ecec" fill-opacity=".29" stroke="#fff6c1" stroke-width="3"/>
+<path d="M232 104v-8q0-12 10-19" fill="none" stroke="white" opacity=".8" stroke-width="4"/>
+<g transform="translate(261 98)" fill="none" stroke="#ffba36" stroke-width="4">
+<path d="m-4-11-6-9m14 9 6-9M-9-4l-10-6M-9 3h-11M-9 10l-8 6M9-4l10-6M9 3h11M9 10l8 6"/><circle cy="-9" r="6" fill="#ffb92a"/><ellipse cy="5" rx="12" ry="13" fill="#ffdd4f"/><path d="M0-7v23" stroke="#ce7110" stroke-width="2.5"/><circle fill="#fff" cx="-5" cy="0" r="3" stroke="none"/></g>
+<path d="M81 122q32 40 65 0m47 0q68 45 136 0m44 0q42 44 84 0" fill="none" stroke="#c82963" stroke-width="7"/>
+<g transform="translate(81 0)"><path d="M0 123v35" stroke="#b65c39" stroke-width="7"/><path d="M-11 158h22" stroke="#ffb747" stroke-width="6"/><circle cy="121" r="8" fill="#fdaa3f"/><circle cx="-2" cy="118" r="3" fill="#fff297"/></g><g transform="translate(146 0)"><path d="M0 123v35" stroke="#b65c39" stroke-width="7"/><path d="M-11 158h22" stroke="#ffb747" stroke-width="6"/><circle cy="121" r="8" fill="#fdaa3f"/><circle cx="-2" cy="118" r="3" fill="#fff297"/></g><g transform="translate(193 0)"><path d="M0 123v35" stroke="#b65c39" stroke-width="7"/><path d="M-11 158h22" stroke="#ffb747" stroke-width="6"/><circle cy="121" r="8" fill="#fdaa3f"/><circle cx="-2" cy="118" r="3" fill="#fff297"/></g><g transform="translate(329 0)"><path d="M0 123v35" stroke="#b65c39" stroke-width="7"/><path d="M-11 158h22" stroke="#ffb747" stroke-width="6"/><circle cy="121" r="8" fill="#fdaa3f"/><circle cx="-2" cy="118" r="3" fill="#fff297"/></g><g transform="translate(373 0)"><path d="M0 123v35" stroke="#b65c39" stroke-width="7"/><path d="M-11 158h22" stroke="#ffb747" stroke-width="6"/><circle cy="121" r="8" fill="#fdaa3f"/><circle cx="-2" cy="118" r="3" fill="#fff297"/></g><g transform="translate(457 0)"><path d="M0 123v35" stroke="#b65c39" stroke-width="7"/><path d="M-11 158h22" stroke="#ffb747" stroke-width="6"/><circle cy="121" r="8" fill="#fdaa3f"/><circle cx="-2" cy="118" r="3" fill="#fff297"/></g>
+<g transform="translate(363 155) scale(-1.85 1.85)">
+<path d="M-8-13v10h3M7-13v10h3" stroke="#891b46" stroke-width="6" fill="none"/>
+<path d="M-14-12q-10 3-12-9M12-15q9 9 18-6" fill="none" stroke="#b21d55" stroke-width="7"/>
+<path d="M29-20 41-36" stroke="#452447" stroke-width="2"/>
+<path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="#e0276c"/><path d="M-10-18Q-1-11 5-16" fill="none" stroke="#ff65a4" stroke-width="6"/>
+<g fill="white" stroke="#51224b" stroke-width="1.6"><circle cx="2" cy="-31" r="6"/><circle cx="14" cy="-31" r="6"/></g><circle cx="4" cy="-30" r="3" fill="#32173e"/><circle cx="16" cy="-30" r="3" fill="#32173e"/>
+<path d="M3-21q4 5 8 0" fill="none" stroke="#32173e" stroke-width="2.4"/><path d="m-6-16 7 3 6-3v7l-6-3-7 3Z" fill="#ffdc58"/>
+<path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.500h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/></g></g><path transform="translate(206 89) scale(0.85)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(305 71) scale(0.65)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(445 52) scale(1.05)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(77 42) scale(1.3)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/></svg>
+<div class="top">
+<a class="home" aria-label="Back to Rattlify" href="../index.html"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Rattlify</a>
+<div class="tools">
+<details class="picker"><summary title="Language" aria-label="Language"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2"/></svg><span>English</span></summary><nav class="languages" aria-label="Language"><span lang="en" dir="ltr" aria-current="true">English</span> <a lang="nl" hreflang="nl" dir="ltr" href="../nl/museum/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../fr/museum/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../es/museum/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../pt/museum/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../ru/museum/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../ar/museum/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../fa/museum/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../ko/museum/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../ja/museum/index.html">日本語</a> <a lang="de" hreflang="de" dir="ltr" href="../de/museum/index.html">Deutsch</a> <a lang="it" hreflang="it" dir="ltr" href="../it/museum/index.html">Italiano</a> <a lang="id" hreflang="id" dir="ltr" href="../id/museum/index.html">Bahasa Indonesia</a> <a lang="tr" hreflang="tr" dir="ltr" href="../tr/museum/index.html">Türkçe</a> <a lang="pl" hreflang="pl" dir="ltr" href="../pl/museum/index.html">Polski</a> <a lang="vi" hreflang="vi" dir="ltr" href="../vi/museum/index.html">Tiếng Việt</a> <a lang="ur" hreflang="ur" dir="rtl" href="../ur/museum/index.html">اردو</a> <a lang="hi" hreflang="hi" dir="ltr" href="../hi/museum/index.html">हिन्दी</a> <a lang="bn" hreflang="bn" dir="ltr" href="../bn/museum/index.html">বাংলা</a> <a lang="th" hreflang="th" dir="ltr" href="../th/museum/index.html">ไทย</a> <a lang="uk" hreflang="uk" dir="ltr" href="../uk/museum/index.html">Українська</a> <a lang="el" hreflang="el" dir="ltr" href="../el/museum/index.html">Ελληνικά</a> <a lang="he" hreflang="he" dir="rtl" href="../he/museum/index.html">עברית</a> <a lang="ms" hreflang="ms" dir="ltr" href="../ms/museum/index.html">Bahasa Melayu</a> <a lang="fil" hreflang="fil" dir="ltr" href="../fil/museum/index.html">Filipino</a> <a lang="sw" hreflang="sw" dir="ltr" href="../sw/museum/index.html">Kiswahili</a> <a lang="mr" hreflang="mr" dir="ltr" href="../mr/museum/index.html">मराठी</a> <a lang="ta" hreflang="ta" dir="ltr" href="../ta/museum/index.html">தமிழ்</a> <a lang="te" hreflang="te" dir="ltr" href="../te/museum/index.html">తెలుగు</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../zh/museum/index.html">简体中文</a></nav></details>
+<button id="theme" title="Switch light and dark mode" aria-label="Switch light and dark mode"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg></button>
+<button id="share" aria-label="Share"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Share</span></button>
+</div></div>
+<div class="intro"><h1>The Museum of Software Bugs</h1><p>Four real failures. Can you catch them with a contract?</p></div>
+</div></header>
+<noscript><div class="wrap"><p>Enable JavaScript to try the contracts.</p>
+<h2>Ariane 5</h2><p>On Ariane 5’s first flight, a value exceeded the range of a signed 16-bit integer. The same conversion error shut down both inertial reference systems.</p><a href="https://docenti.ing.unipi.it/~a009435/issw/extra/esa-x-1819eng.pdf#page=8">Flight 501 inquiry (PDF)</a>
+<h2>Mars Climate Orbiter</h2><p>Ground software sent thruster impulses in pound-force seconds. Navigation expected newton-seconds and underestimated the effect by a factor of about 4.45. NASA lost the orbiter.</p><a href="https://discovery.larc.nasa.gov/discovery/PDF_FILES/MCO_report_2.pdf#page=16">NASA mishap report (PDF)</a>
+<h2>Windows Azure</h2><p>On February 29, 2012, Azure added a year to set a certificate’s expiry date. February 29, 2013 did not exist. The error disrupted service.</p><a href="https://azure.microsoft.com/en-us/blog/summary-of-windows-azure-service-disruption-on-feb-29th-2012/">Microsoft incident report</a>
+<h2>Amazon S3</h2><p>During maintenance in Northern Virginia, an incorrect input took more servers offline than intended. Two S3 subsystems had to restart, interrupting service.</p><a href="https://aws.amazon.com/message/41926/">AWS incident report</a></div></noscript>
+<main class="wrap" hidden>
+<p id="message" role="status" hidden></p>
+<div class="display">
+<div class="gallery" role="group" aria-label="Choose an exhibit">
+<button data-id="ariane"><i><svg width="29" height="29" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="none" aria-hidden="true"><path d="M12 2C6 7 8 12 8 16h8c0-4 2-9-4-14ZM8 10l-4 5v4l4-3m8-6 4 5v4l-4-3m-6 3 2 3 2-3"/><circle cx="12" cy="10" r="1"/></svg></i><span><small>1996</small>Ariane 5</span><b hidden aria-label="Stamp collected" role="img"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></b></button>
+<button data-id="mars"><i><svg width="29" height="29" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="none" aria-hidden="true"><path d="m9 8 7 7-4 4-7-7zM7 9 2 4l3-3 5 5M14 18l5 5 3-3-5-5M4 18q-1 3 2 2M14 5q5-2 5 5M15 1q8 0 8 8"/></svg></i><span><small>1999</small>Mars Climate Orbiter</span><b hidden aria-label="Stamp collected" role="img"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></b></button>
+<button data-id="azure"><i><svg width="29" height="29" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M7 15l3 3 6-5"/></svg></i><span><small>2012</small>Windows Azure</span><b hidden aria-label="Stamp collected" role="img"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></b></button>
+<button data-id="s3"><i><svg width="29" height="29" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.2M7 17.5h.2M13 6.5h4m-4 11h4"/></svg></i><span><small>2017</small>Amazon S3</span><b hidden aria-label="Stamp collected" role="img"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></b></button>
+</div>
+<div class="hall">
+<article aria-labelledby="heading">
+<div class="frame"><svg class="plate" data-art="ariane" viewBox="0 0 480 222" aria-hidden="true" hidden><defs><linearGradient id="ariane-sky" x2="0" y2="1"><stop stop-color="#2c215b"/><stop offset="1" stop-color="#d34f89"/></linearGradient></defs><rect width="480" height="222" fill="url(#ariane-sky)"/><circle cx="17" cy="23" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="160" cy="54" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="303" cy="147" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="446" cy="115" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="110" cy="145" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="253" cy="50" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="396" cy="17" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="60" cy="46" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="203" cy="137" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="346" cy="103" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="10" cy="131" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="153" cy="34" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="296" cy="186" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="439" cy="26" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="103" cy="115" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="246" cy="79" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="389" cy="105" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="53" cy="6" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="196" cy="156" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="339" cy="181" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="3" cy="81" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="146" cy="43" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="289" cy="67" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="432" cy="153" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="96" cy="114" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="239" cy="137" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="382" cy="35" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="46" cy="182" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="189" cy="17" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="332" cy="101" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="475" cy="60" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="139" cy="81" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="282" cy="164" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="425" cy="122" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="89" cy="142" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="232" cy="37" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="375" cy="181" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="39" cy="13" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="182" cy="94" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="325" cy="50" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="468" cy="68" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="132" cy="148" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="275" cy="103" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="418" cy="120" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="82" cy="12" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="225" cy="153" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="368" cy="169" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="32" cy="60" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="175" cy="13" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="318" cy="28" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="461" cy="105" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="125" cy="57" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="268" cy="71" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="411" cy="147" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="75" cy="98" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="218" cy="111" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="361" cy="186" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="25" cy="136" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="168" cy="148" r="0.85" fill="#fff9df" opacity="0.95"/><path transform="translate(115 89) scale(0.72)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(379 36) scale(0.59)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(413 87) scale(0.9)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(64 57) scale(0.49)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/>
+<circle cx="255" cy="142" r="118" fill="#ff9262" opacity=".25"/><circle cx="255" cy="142" r="98" fill="#ffab61"/><path d="M164 109h182l6 15H158Zm-7 29h196v7H157Zm2 19h192v5H159z" fill="#ff8864"/>
+<g stroke="#f8a6c1" stroke-width="2.5" stroke-linecap="round"><path d="m329 91 46-45m-255 91 39-39M34 128l22-22M321 56l21-21"/></g>
+<path d="M0 123q43 8 79 46l49-33 63 55 142-5 84-56 68 18v83H0" fill="#733d88"/>
+<path d="M0 166l66-9 108 52 149-31 93 1 77-37v95H0" fill="#472a6a"/>
+<g fill="#ec82a0" transform="translate(0 209)"><circle cx="0" cy="15" r="46"/><circle cx="44" cy="25.995309633456557" r="32"/><circle cx="80" cy="14.35788442229662" r="32"/><circle cx="124" cy="4.042189302805754" r="46"/><circle cx="165" cy="16.28204125335543" r="32"/><circle cx="204" cy="25.8829407128572" r="32"/><circle cx="258" cy="13.082405406547204" r="46"/><circle cx="303" cy="4.229044979335514" r="32"/><circle cx="351" cy="17.54660807611693" r="32"/><circle cx="398" cy="25.622235542042052" r="46"/><circle cx="436" cy="11.833063516684282" r="32"/><circle cx="478" cy="4.562710522900636" r="32"/></g>
+<g transform="translate(249 99) rotate(33)">
+<path d="M-27 53 24 52 66 221H-63Z" fill="#ff8c35"/><path d="M-12 44 14 44 34 217H-42Z" fill="#ffdf53"/><path d="M-9 46H8L0 197Z" fill="#fff5c3"/>
+<path d="M-21 45v-97q3-24 21-43 18 19 21 43v97Z" fill="#fff5d5"/>
+<path d="M0-95q18 20 21 43v98H6Q16-57 0-95" fill="#d0bade"/>
+<path d="M-21-46h42v8h-42zM-21 13h42v25h-42z" fill="#ef6753"/>
+<path d="M-20 41h40l-6 10h-28z" fill="#583369"/>
+<path d="m-11-6 11-21 11 21-11-5z" fill="#544094"/>
+<path d="M-9 51H9l6 10h-30z" fill="#341d50"/>
+<g transform="translate(-29 12)"><path d="M-9 44v-94l9-15 9 15v94" fill="#fff9dc"/><path d="M3-58v101h6v-93" fill="#bba9d5"/><path d="M-9-33H9M-9 36H9" stroke="#674574" stroke-width="4"/><path d="M-5 44h10l4 14H-9z" fill="#462651"/><path d="M-10 57h20l-4 64-7 12-6-13z" fill="#ffb238"/><path d="M-7 57H7L0 110Z" fill="#fff8a0"/></g><g transform="translate(29 12)"><path d="M-9 44v-94l9-15 9 15v94" fill="#fff9dc"/><path d="M3-58v101h6v-93" fill="#bba9d5"/><path d="M-9-33H9M-9 36H9" stroke="#674574" stroke-width="4"/><path d="M-5 44h10l4 14H-9z" fill="#462651"/><path d="M-10 57h20l-4 64-7 12-6-13z" fill="#ffb238"/><path d="M-7 57H7L0 110Z" fill="#fff8a0"/></g>
+</g>
+<g fill="#ffb37c" transform="translate(0 224)"><circle cx="0" cy="15" r="46"/><circle cx="44" cy="25.995309633456557" r="32"/><circle cx="80" cy="14.35788442229662" r="32"/><circle cx="124" cy="4.042189302805754" r="46"/><circle cx="165" cy="16.28204125335543" r="32"/><circle cx="204" cy="25.8829407128572" r="32"/><circle cx="258" cy="13.082405406547204" r="46"/><circle cx="303" cy="4.229044979335514" r="32"/><circle cx="351" cy="17.54660807611693" r="32"/><circle cx="398" cy="25.622235542042052" r="46"/><circle cx="436" cy="11.833063516684282" r="32"/><circle cx="478" cy="4.562710522900636" r="32"/></g><g fill="#ffdc98"><circle cx="86" cy="196" r="23"/><circle cx="124" cy="214" r="37"/><circle cx="177" cy="204" r="32"/><circle cx="213" cy="219" r="24"/></g>
+<g fill="#fff2bf" transform="translate(0 244)"><circle cx="0" cy="15" r="46"/><circle cx="44" cy="25.995309633456557" r="32"/><circle cx="80" cy="14.35788442229662" r="32"/><circle cx="124" cy="4.042189302805754" r="46"/><circle cx="165" cy="16.28204125335543" r="32"/><circle cx="204" cy="25.8829407128572" r="32"/><circle cx="258" cy="13.082405406547204" r="46"/><circle cx="303" cy="4.229044979335514" r="32"/><circle cx="351" cy="17.54660807611693" r="32"/><circle cx="398" cy="25.622235542042052" r="46"/><circle cx="436" cy="11.833063516684282" r="32"/><circle cx="478" cy="4.562710522900636" r="32"/></g></svg>
+<svg class="plate" data-art="mars" viewBox="0 0 480 222" aria-hidden="true" hidden><defs><linearGradient id="mars-sky" x2="0" y2="1"><stop stop-color="#171744"/><stop offset="1" stop-color="#663582"/></linearGradient></defs><rect width="480" height="222" fill="url(#mars-sky)"/><circle cx="17" cy="23" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="160" cy="54" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="303" cy="147" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="446" cy="115" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="110" cy="145" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="253" cy="50" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="396" cy="17" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="60" cy="46" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="203" cy="137" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="346" cy="103" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="10" cy="131" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="153" cy="34" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="296" cy="186" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="439" cy="26" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="103" cy="115" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="246" cy="79" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="389" cy="105" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="53" cy="6" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="196" cy="156" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="339" cy="181" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="3" cy="81" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="146" cy="43" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="289" cy="67" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="432" cy="153" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="96" cy="114" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="239" cy="137" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="382" cy="35" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="46" cy="182" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="189" cy="17" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="332" cy="101" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="475" cy="60" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="139" cy="81" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="282" cy="164" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="425" cy="122" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="89" cy="142" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="232" cy="37" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="375" cy="181" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="39" cy="13" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="182" cy="94" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="325" cy="50" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="468" cy="68" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="132" cy="148" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="275" cy="103" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="418" cy="120" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="82" cy="12" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="225" cy="153" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="368" cy="169" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="32" cy="60" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="175" cy="13" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="318" cy="28" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="461" cy="105" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="125" cy="57" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="268" cy="71" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="411" cy="147" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="75" cy="98" r="0.85" fill="#fff9df" opacity="0.95"/><circle cx="218" cy="111" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="361" cy="186" r="1.6" fill="#fff9df" opacity="0.95"/><circle cx="25" cy="136" r="0.85" fill="#fff9df" opacity="0.6"/><circle cx="168" cy="148" r="0.85" fill="#fff9df" opacity="0.95"/><path transform="translate(115 89) scale(0.72)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(379 36) scale(0.59)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(413 87) scale(0.9)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(64 57) scale(0.49)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/>
+<circle cx="404" cy="237" r="188" fill="#e05a62" opacity=".3"/><circle cx="404" cy="237" r="182" fill="#ffb564"/><circle cx="410" cy="247" r="184" fill="#f17450"/>
+<path fill="#cb4b48" d="M247 185q43-75 127-73t119 47v71H233Z"/>
+<g transform="rotate(-13 398 165)" fill="#f69155"><ellipse cx="335" cy="115" rx="47" ry="12"/><ellipse cx="426" cy="161" rx="34" ry="10"/><ellipse cx="344" cy="190" rx="63" ry="11"/><ellipse cx="467" cy="126" rx="22" ry="5"/></g>
+<path d="M78 248Q330 253 444-18" fill="none" stroke="#ffdc7f" stroke-width="3" stroke-dasharray="9 9"/>
+<g transform="translate(189 117) rotate(-19)">
+<path stroke="#bdb6fa" stroke-width="10" d="M-92 0H44"/>
+<g transform="translate(-140 -21)" stroke="#82dcf0" stroke-width="2"><rect width="105" height="44" rx="3" fill="#3764b9"/><path d="M21 0v44M42 0v44M63 0v44M84 0v44M0 22h105"/><path d="M53 22h52v22H53Z" fill="#7688f1" opacity=".42"/></g><g transform="translate(39 -21)" stroke="#82dcf0" stroke-width="2"><rect width="105" height="44" rx="3" fill="#3764b9"/><path d="M21 0v44M42 0v44M63 0v44M84 0v44M0 22h105"/><path d="M53 22h52v22H53Z" fill="#7688f1" opacity=".42"/></g>
+<rect x="-32" y="-25" width="64" height="60" rx="5" fill="#ffac46"/>
+<path d="M-32-12h64v9h-64zM-32 19h64v6h-64z" fill="#ffdd6e"/><rect x="-26" y="-5" width="13" height="16" rx="2" fill="#6b3f58"/><circle cx="14" cy="4" r="9" fill="#48336a"/><circle cx="14" cy="4" r="5" fill="#79dadb"/>
+<path d="M0-25v-24" stroke="#b7adce" stroke-width="10"/>
+<g transform="translate(0 -57) rotate(37)"><path d="M-37-4Q0 54 37-4Z" fill="#f7ebe0"/><ellipse cy="-4" rx="37" ry="9" fill="#c6b6dd"/><path d="M0-1v-21" stroke="#f8eaca" stroke-width="4"/><circle cy="-20" r="5" fill="#ffbd50"/></g>
+<path d="M-15 35 0 57 15 35" fill="#d8c6df"/>
+</g><path transform="translate(73 172) scale(1.05)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/></svg>
+<svg class="plate" data-art="azure" viewBox="0 0 480 222" aria-hidden="true" hidden><defs><linearGradient id="azure-sky" x2="0" y2="1"><stop stop-color="#276396"/><stop offset="1" stop-color="#84dddb"/></linearGradient></defs><rect width="480" height="222" fill="url(#azure-sky)"/><path transform="translate(115 82) scale(1)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(420 51) scale(0.7)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/>
+<circle cx="340" cy="93" r="73" fill="#ffda74"/>
+<path transform="translate(38 109) scale(0.72)" fill="#90d7ea" d="M-89 16Q-99-9-67-11Q-51-48-25-25Q5-94 40-29Q62-34 68-11Q104-15 91 16Z"/><path transform="translate(407 155) scale(1.3)" fill="#b4eff2" d="M-89 16Q-99-9-67-11Q-51-48-25-25Q5-94 40-29Q62-34 68-11Q104-15 91 16Z"/><path transform="translate(70 170) scale(1.5)" fill="#c8f5eb" d="M-89 16Q-99-9-67-11Q-51-48-25-25Q5-94 40-29Q62-34 68-11Q104-15 91 16Z"/>
+<g transform="translate(229 113) rotate(-9)">
+<rect x="-86" y="-75" width="172" height="164" rx="18" fill="#335386"/>
+<rect x="-86" y="-82" width="172" height="161" rx="16" fill="#efb2ab"/>
+<rect x="-86" y="-85" width="172" height="155" rx="16" fill="#fff5ce"/>
+<path d="M-86-45v-24q0-16 16-16H70q16 0 16 16v24Z" fill="#f34664"/>
+<path d="M-50-94v24M0-94v24M50-94v24" stroke="#33345f" stroke-linecap="round" stroke-width="11"/>
+<path d="M-48-5Q-46-27-24-25C-7-25 1-3-15 12L-48 43H-5M47-1C47-34 7-34 7-4C7 17 45 21 47-3Q50 44 14 44" fill="none" stroke="#392257" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path transform="translate(397 223) scale(1.8)" fill="#fff9e2" d="M-89 16Q-99-9-67-11Q-51-48-25-25Q5-94 40-29Q62-34 68-11Q104-15 91 16Z"/><path transform="translate(44 231) scale(1.5)" fill="#fff9e2" d="M-89 16Q-99-9-67-11Q-51-48-25-25Q5-94 40-29Q62-34 68-11Q104-15 91 16Z"/><path transform="translate(341 133) scale(1)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(75 41) scale(0.8)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/></svg>
+<svg class="plate" data-art="s3" viewBox="0 0 480 222" aria-hidden="true" hidden><defs><linearGradient id="s3-sky" x2="0" y2="1"><stop stop-color="#302255"/><stop offset="1" stop-color="#ab599e"/></linearGradient></defs><rect width="480" height="222" fill="url(#s3-sky)"/><circle cx="240" cy="144" r="126" fill="#ffb562" opacity=".58"/>
+<path d="M0 164h480v58H0Z" fill="#624389"/><path d="M0 185h480M0 208h480M54 164l-53 58m450-58 45 58M140 164l-28 58m234-58 28 58" stroke="#ac72bb" stroke-width="2"/>
+<g transform="translate(65 118) scale(0.72)">
+<path d="M-54-95h108l25 16V90H-28l-26-16Z" fill="#392657"/>
+<path d="M-54-95h108l25 16H-28Z" fill="#69e7cd"/>
+<path d="M-54-95l26 16V90L-54 74Z" fill="#5c4884"/>
+<g transform="translate(-22 -73)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 -41)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 -9)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 23)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 55)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g></g><g transform="translate(392 118) scale(0.72)">
+<path d="M-54-95h108l25 16V90H-28l-26-16Z" fill="#392657"/>
+<path d="M-54-95h108l25 16H-28Z" fill="#69e7cd"/>
+<path d="M-54-95l26 16V90L-54 74Z" fill="#5c4884"/>
+<g transform="translate(-22 -73)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 -41)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 -9)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 23)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 55)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#69e7cd"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g></g><g transform="translate(161 110) scale(1)">
+<path d="M-54-95h108l25 16V90H-28l-26-16Z" fill="#392657"/>
+<path d="M-54-95h108l25 16H-28Z" fill="#ff778c"/>
+<path d="M-54-95l26 16V90L-54 74Z" fill="#5c4884"/>
+<g transform="translate(-22 -73)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 -41)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 -9)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 23)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 55)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g></g><g transform="translate(281 110) scale(1)">
+<path d="M-54-95h108l25 16V90H-28l-26-16Z" fill="#392657"/>
+<path d="M-54-95h108l25 16H-28Z" fill="#ff778c"/>
+<path d="M-54-95l26 16V90L-54 74Z" fill="#5c4884"/>
+<g transform="translate(-22 -73)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 -41)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 -9)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 23)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(-22 55)">
+<rect width="95" height="26" rx="5" fill="#251c44"/>
+<circle cx="13" cy="13" r="5" fill="#ff778c"/><path d="M29 13h8m11 0h8M66 9v8m6-8v8m6-8v8m6-8v8" stroke="#c193dd" stroke-width="3" stroke-linecap="round"/></g></g>
+<path d="M162 210h95q14 0 14-7v-8m-99-7v8q0 7 28 7h30" fill="none" stroke="#eeab60" stroke-width="5"/>
+<g transform="translate(241 106)"><path d="M-8-50q8-11 16 0l44 76q7 13-7 13h-90q-14 0-7-13Z" stroke="#472454" fill="#ffcc47" stroke-width="6"/><path d="M0-22V5M0 22v.4" stroke="#401840" stroke-width="11" stroke-linecap="round"/></g><path transform="translate(89 33) scale(1)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/><path transform="translate(390 24) scale(0.75)" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12" fill="#fff5b4"/></svg><span id="number"></span></div>
+<div class="label">
+<strong id="topic"></strong>
+<h2 id="heading" tabindex="-1"></h2>
+<p id="history"></p>
+<a id="source" target="_blank" rel="noopener noreferrer"><span></span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></a>
+</div>
+</article>
+<section aria-label="Try it yourself">
+<div class="editor">
+<div class="file"><bdi><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg><span></span></bdi>
+<div id="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M12 8v5m0 3.5v.2M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M5 12h14"/></svg><span></span></div>
+</div>
+<pre dir="ltr"><code></code></pre>
+</div>
+<div class="experiment">
+<div class="variable"><label for="value" id="input-label"></label><output for="value"></output></div>
+<div class="track" dir="ltr">
+<button id="down" aria-label="Decrease input"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/></svg></button>
+<input type="range" id="value">
+<button id="up" aria-label="Increase input"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg></button>
+</div>
+<p id="feedback" aria-live="polite" aria-atomic="true"></p>
+<div class="actions">
+<button class="gold" id="fix"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a6 6 0 0 1 7-6l-4 4 2 2 4-4a6 6 0 0 1-7 7L6 21a2 2 0 0 1-3-3l10-9Z"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M5 10a8 8 0 1 1 1 7"/></svg><span></span></button>
+<a id="lab" href="../playground/index.html" target="_blank" rel="noopener">Open in Playground <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></a>
+<button id="reset" title="Reset example" aria-label="Reset example"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M5 10a8 8 0 1 1 1 7"/></svg></button>
+</div>
+</div>
+</section>
+</div>
+<div class="rail">
+<button id="ticket" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4V5ZM15 5v2m0 4v2m0 4v2"/></svg><span></span><i aria-hidden="true"><b></b><b></b><b></b><b></b></i></button>
+<p id="hint" role="status"></p>
+<button id="next"><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</div>
+</div>
+<aside><p id="note"></p><p>These simplified examples run in Rattlify’s simulator. The original systems used different software.</p></aside>
+</main>
+<dialog id="pass" aria-labelledby="pass-title">
+<div class="heading"><h2 id="pass-title">Museum ticket</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<div class="souvenir">
+<div class="mast"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l10-6 10 6H2Zm1 13h18M6 11v7m6-7v7m6-7v7"/></svg> Rattlify</div>
+<h3>The Museum of Software Bugs</h3>
+<div id="stamps"><div><i><svg width="29" height="29" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="none" aria-hidden="true"><path d="M12 2C6 7 8 12 8 16h8c0-4 2-9-4-14ZM8 10l-4 5v4l4-3m8-6 4 5v4l-4-3m-6 3 2 3 2-3"/><circle cx="12" cy="10" r="1"/></svg></i><strong>1996</strong><span>Ariane 5</span></div>
+<div><i><svg width="29" height="29" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="none" aria-hidden="true"><path d="m9 8 7 7-4 4-7-7zM7 9 2 4l3-3 5 5M14 18l5 5 3-3-5-5M4 18q-1 3 2 2M14 5q5-2 5 5M15 1q8 0 8 8"/></svg></i><strong>1999</strong><span>Mars Climate Orbiter</span></div>
+<div><i><svg width="29" height="29" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M7 15l3 3 6-5"/></svg></i><strong>2012</strong><span>Windows Azure</span></div>
+<div><i><svg width="29" height="29" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.2M7 17.5h.2M13 6.5h4m-4 11h4"/></svg></i><strong>2017</strong><span>Amazon S3</span></div></div>
+<p id="total"></p>
+</div>
+<p id="caption"></p>
+<div class="byline" dir="ltr"><a class="find-site" aria-label="Universal Search" title="Universal Search (Ctrl / ⌘ K)" aria-keyshortcuts="Control+k Meta+k" href="../search/index.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span dir="auto">Universal Search</span><kbd dir="ltr">Ctrl K</kbd></a><a class="original" href="https://hirademami.github.io/rattlify/museum/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<div class="end"><form method="dialog"><button>Back to exhibits</button></form><button id="print" class="gold"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h1"/></svg>Print ticket</button></div>
+</dialog>
+<dialog id="sheet" aria-labelledby="share-title">
+<div class="heading"><h2 id="share-title">Share this exhibit</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<p id="notice"></p>
+<textarea id="link" dir="ltr" readonly rows="3" aria-labelledby="share-title"></textarea>
+<button id="copy" class="gold"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Copy link</span></button>
+</dialog>
+<div class="byline" dir="ltr"><a class="original" href="https://hirademami.github.io/rattlify/museum/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<script>
+'use strict';
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+title: "The Museum of Software Bugs",
+description: "Explore four real failures. Change an input, break a promise and try a fix.",
+intro: "Four real failures. Can you catch them with a contract?",
+open: "Visit the museum",
+home: "Back to Rattlify",
+language: "Language",
+theme: "Switch light and dark mode",
+share: "Share",
+close: "Close",
+gallery: "Choose an exhibit",
+exhibit: ((n) => 'Exhibit ' + n),
+run: "Try it yourself",
+fail: "Promise broken",
+pass: "Promise kept",
+skip: "Call excluded",
+fix: "Try a fix",
+undo: "Undo fix",
+reset: "Reset example",
+playground: "Open in Playground",
+draft: "Museum example",
+next: "Next exhibit",
+first: "First exhibit",
+decrease: "Decrease input",
+increase: "Increase input",
+tiny: "These simplified examples run in Rattlify’s simulator. The original systems used different software.",
+noScript: "Enable JavaScript to try the contracts.",
+badLink: "This exhibit link is invalid. The tour starts here.",
+shareTitle: "Share this exhibit",
+shareNote: "The link opens this exhibit with the same input and code. Your stamps stay in this browser.",
+copy: "Copy link",
+copied: "Copied",
+fallback: "Select the link and copy it manually.",
+ticket: "Museum ticket",
+stamps: ((n, total) => n + ' / ' + total + ' stamps'),
+earned: "Stamp collected",
+unearned: "Still to collect",
+hint: "Break the promise, then fix it with the same input to collect a stamp.",
+complete: "Tour complete!",
+finale: "You caught all four bugs. Each stamp marks a case you tested and repaired.",
+print: "Print ticket",
+revisit: "Back to exhibits",
+cases: {
+ariane: {
+name: "Ariane 5",
+topic: "Integer overflow",
+title: "One number too large",
+history: "On Ariane 5’s first flight, a value exceeded the range of a signed 16-bit integer. The same conversion error shut down both inertial reference systems.",
+source: "Flight 501 inquiry (PDF)",
+label: "Amount above 32,700",
+fail: ((n, result) =>
+        '32,700 + ' +
+        n +
+        ' = ' +
+        Number(result).toLocaleString('en') +
+        '. The largest signed 16-bit integer is 32,767. Try 67.'),
+skip: ((n) =>
+        'The new requirement excludes ' +
+        (32700 + n).toLocaleString('en') +
+        ' before conversion. The caller still needs a fallback or a wider type.'),
+pass: ((n, result) =>
+        'The result is ' + Number(result).toLocaleString('en') + '. It fits. Move past 67 to cross the limit.'),
+note: "We use u64 to calculate the value and model only the upper limit of the conversion."
+},
+mars: {
+name: "Mars Climate Orbiter",
+topic: "Unit mismatch",
+title: "A missing conversion",
+history: "Ground software sent thruster impulses in pound-force seconds. Navigation expected newton-seconds and underestimated the effect by a factor of about 4.45. NASA lost the orbiter.",
+source: "NASA mishap report (PDF)",
+label: "Impulse in lbf·s",
+fail: ((n, result, want) =>
+        'Reading ' +
+        n +
+        ' lbf·s as ' +
+        result +
+        ' N·s makes the impulse too small. The model expects ' +
+        want +
+        ' N·s.'),
+pass: ((n, want) =>
+        n === 0
+          ? 'Zero looks the same in either unit. Try a positive impulse to expose the difference.'
+          : 'The function now converts ' + n + ' lbf·s to about ' + want + ' N·s. The units agree.'),
+note: "We approximate the factor as 445 / 100 and use multiples of 20 so the model needs no rounding."
+},
+azure: {
+name: "Windows Azure",
+topic: "Leap day",
+title: "The date that never was",
+history: "On February 29, 2012, Azure added a year to set a certificate’s expiry date. February 29, 2013 did not exist. The error disrupted service.",
+source: "Microsoft incident report",
+label: "Day in February 2012",
+fail: (() => 'Copying day 29 into 2013 produces an invalid date. That February had only 28 days.'),
+pass: ((n, result) =>
+        n === 29
+          ? 'The model uses February 28, 2013, the last valid day of that month.'
+          : 'February ' + result + ' exists in both years. Try day 29.'),
+note: "We chose to use the last valid day. A different expiry policy might choose March 1."
+},
+s3: {
+name: "Amazon S3",
+topic: "Capacity limit",
+title: "Too few left running",
+history: "During maintenance in Northern Virginia, an incorrect input took more servers offline than intended. Two S3 subsystems had to restart, interrupting service.",
+source: "AWS incident report",
+label: "Servers to take offline",
+fail: ((n, result) =>
+        'Taking ' + n + ' of 12 offline leaves ' + result + '. This example needs at least 4 running.'),
+pass: ((n, result) => 'The pool keeps ' + result + ' of 12 running. Try taking more than 8 offline.'),
+skip: ((n) =>
+        'The precondition blocks a request for ' + n + '. The caller must leave at least 4 of the 12 online.'),
+note: "The server counts are illustrative. AWS added checks for minimum capacity after the incident."
+}
+},
+address: "https://hirademami.github.io/rattlify/museum/"
+};
+// An interpreter for small classroom experiments. User text is only ever tokenized.
+// The body has machine limits. Clauses use natural numbers, including saturating subtraction.
+const maxLength = 1800;
+const operators = new Map([
+  ['→', 1],
+  ['||', 2],
+  ['∨', 2],
+  ['&&', 3],
+  ['∧', 3],
+  ['==', 4],
+  ['≡', 4],
+  ['!=', 4],
+  ['≠', 4],
+  ['<', 4],
+  ['>', 4],
+  ['<=', 4],
+  ['>=', 4],
+  ['≤', 4],
+  ['≥', 4],
+  ['+', 5],
+  ['-', 5],
+  ['*', 6],
+  ['/', 6],
+  ['%', 6],
+]);
+const limit = { u8: 255n, u64: 18446744073709551615n };
+const mathLimit = (1n << 128n) - 1n;
+const reserved = new Set('fn pub let if else true false result requires ensures prove u8 u64 bool Option'.split(' '));
+class Problem extends Error {
+  constructor(key, at, detail = '') {
+    super(key);
+    this.key = key;
+    this.at = at;
+    this.detail = detail;
+  }
+}
+function tokenize(source) {
+  if (source.length > maxLength) throw new Problem('length', maxLength);
+  const items = [];
+  for (const match of source.matchAll(/\/\/[^\n]*|\s+|[A-Za-z_]\w*|\d+|->|<=|>=|==|!=|&&|\|\||./gu)) {
+    const value = match[0];
+    if (/^\s|^\/\//.test(value)) continue;
+    if (items.length >= 180) throw new Problem('complex', match.index);
+    items.push({ value, at: match.index });
+  }
+  items.push({ value: '', at: source.length });
+  return items;
+}
+
+function apply(op, x, y) {
+  switch (op) {
+    case '+':
+      return x + y;
+    case '-':
+      return x - y;
+    case '*':
+      return x * y;
+    case '/':
+      return x / y;
+    case '%':
+      return x % y;
+    case '<':
+      return x < y;
+    case '>':
+      return x > y;
+    case '≤':
+    case '<=':
+      return x <= y;
+    case '≥':
+    case '>=':
+      return x >= y;
+    case '≡':
+    case '==':
+      return x === y;
+    case '≠':
+    case '!=':
+      return x !== y;
+  }
+}
+
+function parse(source) {
+  const tokens = tokenize(source);
+  let i = 0,
+    slots = 0;
+  const token = () => tokens[i];
+  const next = () => tokens[i++];
+  const take = (s) => token().value === s && next();
+  const fail = (key, where = token(), detail = where.value) => {
+    throw new Problem(key, where.at, detail);
+  };
+  const need = (s) => take(s) || fail('expected', token(), s);
+  const name = () => {
+    if (!/^[A-Za-z_]\w*$/.test(token().value) || reserved.has(token().value)) fail('name');
+    return next().value;
+  };
+  const names = new Map();
+  const add = (id, type, where) => {
+    if (names.has(id)) fail('duplicate', where, id);
+    const index = slots++;
+    names.set(id, { type, index });
+    return index;
+  };
+  const typed = (node, type, where) => {
+    if (type === 'claim' && node.type === 'bool') fail('claim', where);
+    if (node.type !== type) fail('type', where, type);
+    return node;
+  };
+  if (take('#')) {
+    need('[');
+    need('total');
+    need(']');
+  }
+  take('pub');
+  need('fn');
+  const fn = name();
+  need('(');
+  const args = [];
+  let width;
+  do {
+    const where = token();
+    if (args.length === 2) fail('arity');
+    const id = name();
+    need(':');
+    if (!['u8', 'u64'].includes(token().value) || (width && token().value !== width)) fail('width');
+    width = next().value;
+    args.push(id);
+    add(id, 'number', where);
+  } while (take(',') && token().value !== ')');
+  need(')');
+  need('->');
+  const max = limit[width];
+  let resultType = 'number';
+  if (take('bool')) resultType = 'bool';
+  else if (take('Option')) {
+    need('<');
+    need(width);
+    need('>');
+    resultType = 'option';
+  } else need(width);
+
+  // A typed expression is a function of the slots in one call. No loops or function calls.
+  const node = (type, run) => ({ type, run });
+  function atom(math) {
+    const t = token();
+    if (take('(')) {
+      const term = expr(math);
+      need(')');
+      return term;
+    }
+    if (take('!')) {
+      const arg = typed(atom(math), 'bool', t);
+      return node('bool', (env) => !arg.run(env));
+    }
+    if (!math && take('if')) {
+      const condition = typed(expr(false), 'bool', t);
+      need('{');
+      const yes = expr(false);
+      need('}');
+      need('else');
+      need('{');
+      const no = typed(expr(false), yes.type, t);
+      need('}');
+      return node(yes.type, (env) => (condition.run(env) ? yes.run(env) : no.run(env)));
+    }
+    if (take('true') || take('false')) return node('bool', () => t.value === 'true');
+    if (/^\d+$/.test(t.value)) {
+      next();
+      const n = BigInt(t.value);
+      if (n > (math ? mathLimit : max)) fail('literal', t, String(math ? mathLimit : max));
+      return node('number', () => n);
+    }
+    if (!names.has(t.value)) fail(t.value && /^\w/.test(t.value) ? 'unknown' : 'expression', t);
+    next();
+    const { index, type } = names.get(t.value);
+    return node(type, (env) => env[index]);
+  }
+  function expr(math, min = 1) {
+    const predicate = math ? 'claim' : 'bool';
+    let left = atom(math);
+    while (!math && take('.')) {
+      const base = typed(left, 'number', token());
+      const checked = take('checked_add');
+      if (!checked && !take('wrapping_add')) fail('method');
+      need('(');
+      const other = typed(expr(false), 'number', token());
+      need(')');
+      left = node(checked ? 'option' : 'number', (env) => {
+        const sum = base.run(env) + other.run(env);
+        return checked ? (sum > max ? 'None' : 'Some(' + sum + ')') : sum % (max + 1n);
+      });
+    }
+    while ((operators.get(token().value) ?? 0) >= min) {
+      const t = next(),
+        op = t.value,
+        precedence = operators.get(op);
+      if (!math && ['≡', '≠', '≤', '≥', '∧', '∨', '→'].includes(op)) fail('bodyOperator', t);
+      const x = left,
+        y = expr(math, precedence + (op === '→' ? 0 : 1));
+      if (precedence <= 3) {
+        typed(x, predicate, t);
+        typed(y, predicate, t);
+        if (precedence === 1) left = node(predicate, (env) => !x.run(env) || y.run(env));
+        else if (precedence === 2) left = node(predicate, (env) => x.run(env) || y.run(env));
+        else left = node(predicate, (env) => x.run(env) && y.run(env));
+      } else {
+        const equality = ['≡', '≠', '==', '!='].includes(op);
+        if (!equality) typed(x, 'number', t);
+        typed(y, x.type, t);
+        const zero = { key: math ? 'mathZero' : 'zero', at: t.at };
+        left = node(precedence === 4 ? predicate : 'number', (env) => {
+          const a = x.run(env),
+            b = y.run(env);
+          if ((op === '/' || op === '%') && b === 0n) throw zero;
+          const value = apply(op, a, b);
+          if (precedence === 4) return value;
+          if (value < 0n) {
+            if (math) return 0n;
+            throw { key: 'underflow', at: t.at, value: String(value) + ' < 0' };
+          }
+          if (value > (math ? mathLimit : max))
+            throw {
+              key: math ? 'capacity' : 'overflow',
+              at: t.at,
+              value: math ? undefined : String(value) + ' > ' + max,
+            };
+          return value;
+        });
+      }
+    }
+    return left;
+  }
+  const requires = [],
+    ensures = [],
+    body = [];
+  const clause = (t) => {
+    if (token().value !== '{') name();
+    need('{');
+    const test = typed(expr(true), 'claim', t);
+    need('}');
+    return { kind: t.value, at: t.at, run: test.run };
+  };
+  while (take('requires')) requires.push(clause(tokens[i - 1]));
+  const resultSlot = add('result', resultType, token());
+  while (take('ensures')) ensures.push(clause(tokens[i - 1]));
+  names.delete('result');
+
+  need('{');
+  while (token().value === 'let' || token().value === 'prove') {
+    const t = next();
+    if (t.value === 'prove') {
+      need('!');
+      body.push(clause(t));
+    } else {
+      const tuple = take('(');
+      const ids = [name()];
+      if (tuple) {
+        need(',');
+        ids.push(name());
+        need(')');
+      }
+      need('=');
+      if (tuple) need('(');
+      const values = [expr(false)];
+      if (tuple) {
+        need(',');
+        values.push(expr(false));
+        need(')');
+      }
+      ids.forEach((id, j) =>
+        body.push({ kind: 'let', at: t.at, slot: add(id, values[j].type, t), run: values[j].run }),
+      );
+    }
+    need(';');
+  }
+  const start = token();
+  const result = typed(expr(false), resultType, start);
+  need('}');
+  need('');
+  body.push({ kind: 'return', at: start.at, run: result.run, slot: resultSlot });
+  return { fn, args, width, steps: [...requires, ...body, ...ensures] };
+}
+
+// Non-admitted inputs are skipped, never counted as successful tests.
+function call(program, a, b, explain = true) {
+  const env = [BigInt(a), BigInt(b)];
+  const steps = explain ? [] : null;
+  let result;
+  for (const step of program.steps) {
+    let value;
+    try {
+      value = step.run(env);
+    } catch (error) {
+      if (!error.key) throw error;
+      return { kind: ['capacity', 'mathZero'].includes(error.key) ? 'unknown' : 'fail', ...error, steps, result };
+    }
+    const { kind, at, slot } = step;
+    if (steps) steps.push({ kind, at, value: String(value) });
+    if (slot !== undefined) {
+      env[slot] = value;
+      if (kind === 'return') result = String(value);
+    } else if (!value) {
+      return { kind: kind === 'requires' ? 'skip' : 'fail', key: kind, at, steps, result };
+    }
+  }
+  return { kind: 'pass', steps, result };
+}
+
+// Yield between batches so another edit can cancel a sweep before it finishes.
+function* sweep(program) {
+  const per = program.args.length === 2 ? 256 : 1;
+  const counts = { pass: 0, skip: 0, fail: 0, unknown: 0 };
+  const first = {};
+  for (let a = 0; a < 256; a++) {
+    for (let b = 0; b < per; b++) {
+      const { kind, key, at } = call(program, a, b, false);
+      counts[kind]++;
+      first[kind] ??= { a, b, key, at };
+    }
+    if (per > 1 && a % 16 === 15 && a !== 255) yield;
+  }
+  return { counts, first, total: 256 * per };
+}
+
+const isImport = (mode) => mode === 'mutation' || mode === 'museum' || mode === 'duel';
+// Use a URL fragment only when a learner chooses to share. No account or network service.
+function encode({ mode, a, b, code }) {
+  const bytes = new TextEncoder().encode(code);
+  const payload = btoa(String.fromCharCode(...bytes))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '');
+  return '#p1/' + [mode, a, b, payload].join('/');
+}
+function decode(hash, catalog) {
+  if (hash.length > 7400) return null;
+  const starter = /^#v1\/([a-z]+)\/(\d{1,3})\/(\d{1,3})\/0$/.exec(hash);
+  if (
+    starter &&
+    !isImport(starter[1]) &&
+    Object.hasOwn(catalog, starter[1]) &&
+    Number(starter[2]) <= 255 &&
+    Number(starter[3]) <= 255
+  ) {
+    return { mode: starter[1], a: Number(starter[2]), b: Number(starter[3]), code: catalog[starter[1]].code };
+  }
+  const m = /^#p1\/([a-z]+)\/(\d{1,3})\/(\d{1,3})\/([A-Za-z0-9_-]*)$/.exec(hash);
+  if (!m || (!isImport(m[1]) && !Object.hasOwn(catalog, m[1])) || Number(m[2]) > 255 || Number(m[3]) > 255) return null;
+  try {
+    const bytes = Uint8Array.from(atob(m[4].replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
+    const code = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    if (code.length > maxLength || /[\0\r]/.test(code)) return null;
+    const state = { mode: m[1], a: Number(m[2]), b: Number(m[3]), code };
+    return encode(state) === hash ? state : null;
+  } catch {
+    return null;
+  }
+}
+
+// The reports document the events. All functions and example inputs below are
+// original teaching models for the Playground interpreter.
+const exhibits = [
+  {
+    id: 'ariane',
+    year: 1996,
+    source: 'https://docenti.ing.unipi.it/~a009435/issw/extra/esa-x-1819eng.pdf#page=8',
+    min: 0,
+    max: 100,
+    step: 1,
+    start: 68,
+    code: [
+      `fn pack(extra: u64) -> u64
+    ensures { result ≤ 32767 }
+{ 32700 + extra }`,
+      `fn pack(extra: u64) -> u64
+    requires { 32700 + extra ≤ 32767 }
+    ensures { result ≤ 32767 }
+{ 32700 + extra }`,
+    ],
+  },
+  {
+    id: 'mars',
+    year: 1999,
+    source: 'https://discovery.larc.nasa.gov/discovery/PDF_FILES/MCO_report_2.pdf#page=16',
+    min: 0,
+    max: 200,
+    step: 20,
+    start: 20,
+    code: [
+      `fn to_metric(lbf_s: u64) -> u64
+    ensures { result ≡ lbf_s * 445 / 100 }
+{ lbf_s }`,
+      `fn to_metric(lbf_s: u64) -> u64
+    ensures { result ≡ lbf_s * 445 / 100 }
+{ lbf_s * 445 / 100 }`,
+    ],
+  },
+  {
+    id: 'azure',
+    year: 2012,
+    source: 'https://azure.microsoft.com/en-us/blog/summary-of-windows-azure-service-disruption-on-feb-29th-2012/',
+    min: 1,
+    max: 29,
+    step: 1,
+    start: 29,
+    code: [
+      `fn next_feb(day: u8) -> u8
+    requires { 1 ≤ day ∧ day ≤ 29 }
+    ensures { 1 ≤ result ∧ result ≤ 28 }
+{ day }`,
+      `fn next_feb(day: u8) -> u8
+    requires { 1 ≤ day ∧ day ≤ 29 }
+    ensures { 1 ≤ result ∧ result ≤ 28 }
+{ if day == 29 { 28 } else { day } }`,
+    ],
+  },
+  {
+    id: 's3',
+    year: 2017,
+    source: 'https://aws.amazon.com/message/41926/',
+    min: 0,
+    max: 12,
+    step: 1,
+    start: 9,
+    code: [
+      `fn remaining(remove: u8) -> u8
+    requires { remove ≤ 12 }
+    ensures { result ≥ 4 }
+{ 12 - remove }`,
+      `fn remaining(remove: u8) -> u8
+    requires { remove + 4 ≤ 12 }
+    ensures { result ≥ 4 }
+{ 12 - remove }`,
+    ],
+  },
+];
+function initial(item) {
+  return { id: item.id, value: item.start, fixed: false };
+}
+function shareHash({ id, value, fixed }) {
+  return '#b1/' + id + '/' + value + '/' + Number(fixed);
+}
+function readHash(hash) {
+  const parts = /^#b1\/([a-z0-9]+)\/(0|[1-9]\d{0,2})\/([01])$/.exec(hash);
+  if (!parts) return null;
+  const [, id, num, flag] = parts;
+  const item = exhibits.find((e) => e.id === id);
+  const value = Number(num);
+  if (!item || value < item.min || value > item.max || (value - item.min) % item.step !== 0) return null;
+  return { id, value, fixed: flag === '1' };
+}
+
+
+const $ = (s) => document.querySelector(s);
+const put = (s, v) => {
+  $(s).textContent = v;
+};
+const lab = $('#lab').getAttribute('href');
+const picker = $('.picker');
+const slider = $('#value');
+const tabs = [...document.querySelectorAll('.gallery button')];
+const programs = exhibits.map((item) => item.code.map(parse));
+const states = exhibits.map(initial);
+const seen = exhibits.map(() => new Set());
+const stamps = new Set();
+let index = 0;
+const storageKey = 'rattlify.museum.v1.';
+for (const { id } of exhibits) {
+  try {
+    if (localStorage.getItem(storageKey + id) === '1') stamps.add(id);
+  } catch {}
+}
+function stampBook() {
+  const count = T.stamps(stamps.size, exhibits.length);
+  const done = stamps.size === exhibits.length;
+  put('#ticket span', done ? T.complete : count);
+  $('#ticket').classList.toggle('done', done);
+  $('#ticket').setAttribute('aria-label', T.ticket + ' · ' + count);
+  put('#total', count);
+  put('#caption', done ? T.finale : T.hint);
+  const seals = $('#stamps').children;
+  exhibits.forEach(({ id }, i) => {
+    const earned = stamps.has(id);
+    tabs[i].querySelector('b').hidden = !earned;
+    $('#ticket i').children[i].classList.toggle('earned', earned);
+    seals[i].classList.toggle('earned', earned);
+    seals[i].querySelector('i').setAttribute('aria-label', earned ? T.earned : T.unearned);
+    seals[i].querySelector('i').setAttribute('role', 'img');
+  });
+}
+function listing(code) {
+  const root = $('pre code');
+  root.replaceChildren();
+  for (const line of code.split('\n')) {
+    const row = document.createElement('span');
+    if (states[index].fixed && !exhibits[index].code[0].split('\n').includes(line)) row.className = 'changed';
+    for (const word of line.match(/[a-z_]+\w*|\d+|./gu)) {
+      const cls = /^(fn|if|else)$/.test(word)
+        ? 'keyword'
+        : /^(u8|u64|\d+)$/.test(word)
+          ? 'num'
+          : /^(requires|ensures|result)$/.test(word)
+            ? 'contract'
+            : '';
+      if (cls) {
+        const token = document.createElement('span');
+        token.className = cls;
+        token.textContent = word;
+        row.append(token);
+      } else row.append(word);
+    }
+    root.append(row, '\n');
+  }
+  root.lastChild.remove();
+}
+function update() {
+  const { id, value, fixed } = states[index];
+  const item = exhibits[index],
+    copy = T.cases[id];
+  const code = item.code[Number(fixed)];
+  const original = call(programs[index][0], value, 0);
+  const repair = call(programs[index][1], value, 0);
+  const outcome = fixed ? repair : original;
+  if (!fixed && original.kind === 'fail') seen[index].add(value);
+  if (fixed && seen[index].has(value) && repair.kind !== 'fail' && !stamps.has(id)) {
+    stamps.add(id);
+    try {
+      localStorage.setItem(storageKey + id, '1');
+    } catch {}
+    stampBook();
+  }
+  put('#hint', stamps.has(id) ? (stamps.size === exhibits.length ? T.finale : T.earned + ' · ' + copy.name) : T.hint);
+  $('#hint').classList.toggle('earned', stamps.has(id));
+  slider.value = String(value);
+  slider.style.setProperty('--pos', ((value - item.min) * 100) / (item.max - item.min) + '%');
+  put('output', value);
+  $('#down').disabled = value === item.min;
+  $('#up').disabled = value === item.max;
+  $('#status').dataset.kind = outcome.kind;
+  put('#status span', T[outcome.kind]);
+  put('#feedback', copy[outcome.kind](value, outcome.result, repair.result));
+  $('#fix').classList.toggle('undo', fixed);
+  put('#fix span', fixed ? T.undo : T.fix);
+  $('#lab').setAttribute('href', lab + encode({ mode: 'museum', a: value, b: 0, code }));
+}
+function display() {
+  const item = exhibits[index],
+    copy = T.cases[item.id];
+  tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)));
+  for (const art of document.querySelectorAll('[data-art]')) art.toggleAttribute('hidden', art.dataset.art !== item.id);
+  put('#number', T.exhibit(String(index + 1).padStart(2, '0')));
+  put('#topic', copy.topic);
+  put('#heading', copy.title);
+  put('#history', copy.history);
+  put('#source span', copy.source);
+  $('#source').href = item.source;
+  put('.file bdi span', programs[index][0].fn + '.rt');
+  put('#input-label', copy.label);
+  put('#next span', index === exhibits.length - 1 ? T.first : T.next);
+  put('#note', copy.note);
+  slider.min = item.min;
+  slider.max = item.max;
+  slider.step = item.step;
+  listing(item.code[Number(states[index].fixed)]);
+  update();
+}
+function select(i) {
+  index = i;
+  $('#message').hidden = true;
+  display();
+}
+function load() {
+  const state = readHash(location.hash);
+  const i = state ? exhibits.findIndex((item) => item.id === state.id) : 0;
+  states[i] = state || initial(exhibits[i]);
+  select(i);
+  $('#message').hidden = !location.hash || !!state;
+}
+tabs.forEach((tab, i) => (tab.onclick = () => select(i)));
+$('#next').onclick = () => {
+  select((index + 1) % exhibits.length);
+  tabs[index].focus({ preventScroll: true });
+  if ($('.gallery').getBoundingClientRect().top < 0) $('.gallery').scrollIntoView({ block: 'start' });
+};
+slider.oninput = () => {
+  states[index].value = slider.valueAsNumber;
+  update();
+};
+$('#down').onclick = () => {
+  slider.stepDown();
+  slider.oninput();
+};
+$('#up').onclick = () => {
+  slider.stepUp();
+  slider.oninput();
+};
+$('#fix').onclick = () => {
+  states[index].fixed = !states[index].fixed;
+  listing(exhibits[index].code[Number(states[index].fixed)]);
+  update();
+};
+$('#reset').onclick = () => {
+  states[index] = initial(exhibits[index]);
+  select(index);
+};
+$('#ticket').onclick = () => $('#pass').showModal();
+$('#print').onclick = () => window.print();
+$('#theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+};
+$('#share').onclick = () => {
+  const page = location.protocol === 'file:' ? T.address : location.href.split(/[?#]/)[0];
+  $('#link').value = page + shareHash(states[index]);
+  put('#notice', T.shareNote);
+  put('#copy span', T.copy);
+  $('#sheet').showModal();
+  $('#link').select();
+};
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('#link').value);
+    put('#copy span', T.copied);
+  } catch {
+    put('#notice', T.fallback);
+    $('#link').select();
+  }
+};
+if (picker) {
+  picker.ontoggle = () => {
+    if (!picker.open) return;
+    for (const a of picker.querySelectorAll('a'))
+      a.setAttribute('href', a.getAttribute('href').split('#')[0] + shareHash(states[index]));
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!picker.contains(e.target)) picker.open = false;
+  });
+}
+window.addEventListener('hashchange', load);
+put('#message', T.badLink);
+stampBook();
+load();
+$('main').hidden = false;
+
+</script>
+<script>
+// Use a separate document so search never changes an activity's hash, input or history.
+(() => {
+  const link = document.querySelector('a.find-site');
+  if (!link || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+  const open = () => {
+    if (document.querySelector('dialog[open]')) return;
+    const dialog = document.createElement('dialog');
+    const label = link.getAttribute('aria-label');
+    dialog.id = 'rattlify-finder';
+    dialog.setAttribute('aria-label', label);
+    const frame = document.createElement('iframe');
+    frame.title = label;
+    frame.name = 'rattlify-search';
+    frame.src = link.href;
+    const dismiss = () => dialog.close();
+    const receive = (event) => {
+      if (event.source === frame.contentWindow && event.data === 'rattlify-close-search') dismiss();
+    };
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dismiss();
+    });
+    dialog.addEventListener(
+      'close',
+      () => {
+        window.removeEventListener('message', receive);
+        window.removeEventListener('hashchange', dismiss);
+        window.removeEventListener('pagehide', dismiss);
+        dialog.remove();
+      },
+      { once: true },
+    );
+    window.addEventListener('message', receive);
+    window.addEventListener('hashchange', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    dialog.append(frame);
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    open();
+  });
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.ctrlKey || event.metaKey)
+      )
+        return;
+      if (event.code !== 'KeyK' && event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (!event.repeat) open();
+    },
+    true,
+  );
+})();
+
+</script></body>
+</html>

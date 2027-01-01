@@ -1,8 +1,9 @@
 // The words are in T, see text/. saved(), useSavedMode(), wantsChristmas() and dressUp() are in head.js.
 
 // Back for more? Then the button of the course says so.
+const courseButton = document.querySelector('.dusk .button');
 const nameCourseButton = () => {
-  document.querySelector('.dusk .button').textContent = saved('closed')?.length ? T.goOn : T.learn;
+  courseButton.textContent = saved('closed')?.length ? T.goOn : T.learn;
 };
 nameCourseButton();
 

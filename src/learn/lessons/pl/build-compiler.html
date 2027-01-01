@@ -1,0 +1,39 @@
+<p class="goal">mieć działający kompilator w <code>build/rattle</code>.</p>
+
+<p>Najpierw pobierz repozytorium:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Tak, <code>rattle</code> dwa razy. Repozytorium składa się z trzech części: <code>rattle/</code> to język, <code>antt/</code> to asystent dowodzenia, a <code>x86-model/</code> opisuje procesor.</p>
+
+<aside class="note">
+<p class="lead">Nie masz czasu na budowanie?</p>
+<p>Kompilator, który sprawdził kod w tym kursie, można pobrać tutaj: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">kompilator Rattle dla x86-64 Linux</a>. To kod źródłowy Anthropic bez żadnych zmian, zbudowany przez Rattlify, a nie przez Anthropic. Odpowiada jednemu commitowi Rattle, a na jego stronie znajdziesz polecenia, które pobierają ten commit i umieszczają kompilator w <code>build/rattle</code>. Po ich wykonaniu pomiń resztę tej lekcji.</p>
+</aside>
+
+<p>Teraz uruchom te dwa wiersze z tego wewnętrznego folderu:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Potem zostaw go w spokoju na kilka godzin. <strong>Może milczeć przez godzinę i nadal wszystko będzie w porządku.</strong> Wypisuje też komunikat, że część funkcji nie jest kompilowana — to nieszkodliwe.</p>
+
+<p>Gdy skończy, kompilator będzie w <code>build/rattle</code>.</p>
+
+<h2>Jeśli coś pójdzie nie tak</h2>
+
+<ul>
+<li><strong>Przerywa działanie z błędem braku pamięci.</strong> Budowanie wymaga 32 GB. Zamknij inne programy albo użyj większej maszyny.</li>
+<li><strong>Nie może znaleźć narzędzia.</strong> Sprawdź, czy <code>gcc</code>, <code>bazel</code> i <code>rustup</code> działają w tym samym terminalu.</li>
+<li><strong>Zmodyfikowano kod samego kompilatora.</strong> Uruchom <code>./bootstrap.sh build/rattle</code>. Zaczyna od kompilatora, który już masz, i trwa około 45 minut.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Chcesz wypróbować tylko dowody?</p>
+<p>AnTT działa bez reszty pakietu. Buduje się w około 15 minut poleceniem <code>cargo build --release -p antt</code> w folderze <code>antt</code> i potrzebuje około 9 GB pamięci. Rozdziały 5 i 8 zawierają ćwiczenia, do których wystarczy samo AnTT.</p>
+</aside>

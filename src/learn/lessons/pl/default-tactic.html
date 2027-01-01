@@ -1,0 +1,36 @@
+<p class="goal">ustawić domyślną taktykę, aby proste cele nie wymagały pisania dowodu.</p>
+
+<p>Nie chcesz pisać dowodu takiego jak poprzedni dla każdej funkcji. Ten jeden wiersz w <code>proofs/Lib.antt</code> prosi taktykę o wypróbowanie dowodu dla każdego celu, na który nie podano odpowiedzi:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>W wielu crate’ach <strong>to cały plik dowodów.</strong> Umieszczaj go w każdym nowym crate’cie.</p>
+
+<h2>Naucz ją więcej</h2>
+
+<p><code>auto</code> zna liczby całkowite, długości list i operacje bitowe. Nie zna jednak każdego faktu. Gdy potrzebuje dodatkowego, usuń powyższy wiersz i napisz w jego miejsce własny zestaw:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+</pre>
+
+<p>Ten zestaw zawiera również <code>append-nil</code> („lista połączona z pustą listą to ta sama lista”) oraz <code>append_assoc</code> („gdy łączysz trzy listy, nie ma znaczenia, które dwie połączysz najpierw”). Każdą nazwę w zestawie trzeba najpierw zaimportować — dotyczy to także <code>auto</code>. Kompletny plik zobaczysz w <a href="#capstone-proof">projekcie końcowym</a>, gdzie przydadzą się dokładnie te dwa fakty.</p>
+
+<p>Istnieją też gotowe większe zestawy. Na przykład <code>with_elements</code> pomaga przy pozycjach w listach, a <code>with_powers</code> przy przesunięciach bitowych takich jak <code>1 &lt;&lt; k</code>.</p>
+
+<h2>Czego nie potrafi</h2>
+
+<ul>
+<li>Nic nie <strong>wymyśla</strong>. Pętle potrzebują faktu podanego przez ciebie — tym zajmuje się <a href="#why-invariants">rozdział 8</a>.</li>
+<li>Nie wykonuje <strong>indukcji</strong>, czyli rozumowania dla list dowolnej długości. Takie krótkie dowody piszesz samodzielnie, jak zobaczysz w <a href="#induction">rozdziale 8</a>. Mały udowodniony fakt pomagający udowodnić inne nazywa się <strong>lematem</strong>.</li>
+</ul>
+
+<quiz>
+<question>Twój crate ma domyślną taktykę, a jeden cel nadal pozostaje otwarty. Jaki jest najlepszy pierwszy krok?</question>
+<wrong>Usunąć domyślną taktykę i napisać wszystkie dowody ręcznie, żeby zobaczyć, który jest trudny.</wrong>
+<right>Przeczytać ten cel i zapytać, czy wynika z faktów wypisanych razem z nim.</right>
+<wrong>Dać taktyce więcej czasu, bo w końcu do tego dojdzie.</wrong>
+<why>Zamknięte cele pozostają zamknięte. Zajmij się tym jednym, który został. Często brakuje jakiegoś faktu albo kod naprawdę ma błąd.</why>
+</quiz>

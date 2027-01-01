@@ -1,0 +1,39 @@
+<p class="goal"><code>build/rattle</code> içinde çalışan bir derleyiciye sahip ol.</p>
+
+<p>Önce depoyu indir:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Evet, iki kez <code>rattle</code>. Deponun üç parçası vardır: <code>rattle/</code> dildir, <code>antt/</code> kanıt yardımcısıdır ve <code>x86-model/</code> işlemciyi tanımlar.</p>
+
+<aside class="note">
+<p class="lead">Derleme için vaktin yok mu?</p>
+<p>Bu kursun kodlarını denetleyen derleyici indirilebilir durumda: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">x86-64 Linux için Rattle derleyicisi</a>. Anthropic’in değiştirilmemiş kaynağıdır; Anthropic tarafından değil, Rattlify tarafından derlenmiştir. Rattle’ın tek bir commit’ine aittir ve sayfasında o commit’i alıp derleyiciyi <code>build/rattle</code> içine koyan komutlar bulunur. Onlardan sonra bu dersin geri kalanını atla.</p>
+</aside>
+
+<p>Şimdi o iç klasörden şu iki satırı çalıştır:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Sonra onu birkaç saat kendi hâline bırak. <strong>Bir saat boyunca sessiz kalabilir ve yine de her şey yolunda olabilir.</strong> Bazı fonksiyonların derlenmediğine dair bir not da yazdırır; zararsızdır.</p>
+
+<p>Bittiğinde derleyici <code>build/rattle</code> içindedir.</p>
+
+<h2>Bir şeyler ters giderse</h2>
+
+<ul>
+<li><strong>Bellek yetersiz hatasıyla duruyor.</strong> Derleme 32 GB gerektirir. Diğer programları kapat ya da daha büyük bir makine kullan.</li>
+<li><strong>Bir aracı bulamıyor.</strong> Aynı uçbirimde <code>gcc</code>, <code>bazel</code> ve <code>rustup</code> komutlarının çalıştığını denetle.</li>
+<li><strong>Derleyicinin kendi kodunu değiştirdin.</strong> <code>./bootstrap.sh build/rattle</code> çalıştır. Elindeki derleyiciden başlar ve yaklaşık 45 dakika sürer.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Yalnızca kanıtları mı denemek istiyorsun?</p>
+<p>AnTT geri kalanı olmadan da çalışır. <code>antt</code> klasöründe <code>cargo build --release -p antt</code> ile yaklaşık 15 dakikada derlenir ve yaklaşık 9 GB bellek ister. 5 ve 8. bölümlerde yalnızca AnTT gerektiren alıştırmalar var.</p>
+</aside>

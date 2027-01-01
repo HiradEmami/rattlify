@@ -1,0 +1,45 @@
+<p class="goal">לשים עובדה מועילה באמצע פונקציה.</p>
+
+<p>לפעמים כמה יעדים צריכים את אותה עובדה קטנה. כתוב אותה בתוך הגוף בעזרת <code>prove!</code>. הדוגמה הזו לקוחה מהבדיקות של המהדר:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>זה מוסיף יעד בשם <code>prove</code>. ברגע שהוא מוכח, כל היעדים שאחריו יכולים להשתמש בו כ-<code>known.prove</code>. כאן ה-<code>+</code> צריך לדעת שהסכום נכנס ב-<code>u8</code>, וזה בדיוק מה שהיא אומרת:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>היעד <code>prove</code> הוא חשבון פשוט, לכן <code>omega</code> פותרת אותו. חצי מ-255 הוא 127, ו-127 + 127 הוא 254.</li>
+<li>היעד <code>overflow_add-result</code>, ״הפלוס הזה לא גולש״, הוא אז בדיוק העובדה שיש לנו.</li>
+</ul>
+
+<p><code>prove!</code> לעולם אינו רץ. הוא גם אינו חלק מהחוזה, לכן קוראים לפונקציה לא רואים אותו. זו הערה להוכחה, כמו שורה בחישוב שתרצה להצביע עליה בחזרה.</p>
+
+<exercise>
+<h2>תרגיל: האם הפונקציה הזו נכונה?</h2>
+
+<p><code>average</code> הוכחה כבטוחה, והיא לעולם אינה גולשת. חשב ביד את <code>average(3, 5)</code> ואת <code>average(1, 1)</code>. למה אתה שם לב?</p>
+
+<solution>
+<p><code>average(3, 5)</code> היא <code>1 + 2 = 3</code>, אבל הממוצע הוא 4. <code>average(1, 1)</code> היא <code>0 + 0 = 0</code>, אבל הממוצע הוא 1.</p>
+
+<p>חלוקה מוקדמת מאבדת את החצאים. ההוכחה בסדר, כי לפונקציה אין חוזה. כל מה שהוכח הוא שהיא <em>בטוחה</em>. תתקן אותה בשיעור <a href="#average-practice">תרגול: ממוצע נכון</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>מי יכול להשתמש בעובדה מתוך <code>prove!</code>?</question>
+<right>יעדים מאוחרים יותר באותה פונקציה</right>
+<wrong>כל מי שקורא לפונקציה</wrong>
+<wrong>כל פונקציה באותה חבילה</wrong>
+<why>כדי לספר משהו למי שקורא לפונקציה שלך, שים אותו בתוך <code>ensures</code>.</why>
+</quiz>

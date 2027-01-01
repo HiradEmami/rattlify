@@ -1,0 +1,86 @@
+<p class="goal">కొన్ని సెకన్లలో ఏ సింటాక్స్ భాగాన్నైనా కనుగొను.</p>
+
+<p>ఇది చిన్నది. దీని స్వంత పేజీలో <a href="page:cheatsheet">పెద్ద చీట్ షీట్</a> కూడా ఉంది, దాన్ని నువ్వు వెతకవచ్చు, ప్రింట్ చేయవచ్చు మరియు డౌన్‌లోడ్ చేయవచ్చు.</p>
+
+<h2>నిబంధనలు మరియు గుర్తులు</h2>
+
+<table>
+<tr><th>రాయి</th><th>అర్థం</th></tr>
+<tr><td><code>requires { P }</code></td><td>కాలర్లు <code>P</code> ను నిరూపించాలి</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>ఫంక్షన్ రిటర్న్ అయితే <code>Q</code> నిజమవుతుంది</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>అదే, ఒక పేరుతో</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>ప్యానిక్ కాదు</td></tr>
+<tr><td><code>#[total]</code></td><td>ప్యానిక్ కాదు, మరియు ముగుస్తుంది</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>ప్రింట్ చేయవచ్చు, ఏ ఇన్‌పుట్ అవుట్‌పుట్ అయినా చేయవచ్చు, మరియు ఎగ్జిట్ కావచ్చు</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td><code>P</code> అయితేనే ప్యానిక్ కాగలదు</td></tr>
+<tr><td><code>total_if { P }</code></td><td><code>P</code> అయితే ఖచ్చితంగా ముగుస్తుంది</td></tr>
+<tr><td><code>#![total]</code></td><td>క్రేట్‌లోని ప్రతి ఫంక్షనూ టోటల్</td></tr>
+<tr><td><code>#[partial]</code></td><td>ఇది మాత్రం కాదు</td></tr>
+<tr><td><code>prove! { P };</code></td><td>ఇక్కడ <code>P</code> ను నిరూపించి, తర్వాత వాడు</td></tr>
+<tr><td>స్ట్రక్ట్‌లో <code>ghost name: { P }</code></td><td>ఆ టైప్ యొక్క ఇన్వేరియంట్</td></tr>
+</table>
+
+<h2>ఒప్పందంలోని పేర్లు</h2>
+
+<table>
+<tr><th>రాయి</th><th>అర్థం</th></tr>
+<tr><td><code>result</code></td><td>ఫంక్షన్ తిరిగి ఇచ్చేది</td></tr>
+<tr><td><code>x.now</code></td><td>ఒక <code>&amp;</code> సూచించేది</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>ఒక <code>&amp;mut</code> సూచించేది, ముందు మరియు తర్వాత</td></tr>
+<tr><td><code>specs.f</code></td><td><code>specs/</code> నుండి నీ నిర్వచనం <code>f</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>నీ స్థిరాంకం <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>ఒక జాబితా పొడవు</td></tr>
+<tr><td><code>pos 5</code></td><td>గుర్తు ఉన్న సంఖ్య 5</td></tr>
+</table>
+
+<h2>కాపీ చేయడానికి గుర్తులు</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>ఒక స్పెక్ ఫైల్</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>మొదలుపెట్టడానికి నిరూపణ ఫైల్</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>ఒక ఇన్వేరియంట్</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>కమాండ్‌లు</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>పూర్తయిందని చెప్పే ముందు</h2>
+
+<ol>
+<li>ప్రతి రకం ఫలితానికీ ఒక నిబంధన ఉంది.</li>
+<li>మారగల ప్రతిదీ వివరించబడింది.</li>
+<li>అది ముగియాల్సి ఉంటే, <code>#[total]</code>.</li>
+<li>ఏ <code>requires</code> అసాధ్యమైనది కాదు.</li>
+<li><code>bazel build</code> ఎగ్జిట్ స్టేటస్ 0 తో ముగుస్తుంది.</li>
+<li>విచ్ఛిన్నమైన కోడ్ బిల్డ్‌ను విఫలం చేస్తుంది.</li>
+</ol>

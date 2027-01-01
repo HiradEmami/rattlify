@@ -1,0 +1,17 @@
+export default {
+  title: 'Paghahanap sa buong site',
+  description: 'Maghanap ng aralin, alamin ang ibig sabihin ng simbolo o sumubok ng hamon.',
+  placeholder: 'Maghanap sa Rattlify',
+  all: 'Lahat',
+  lessons: 'Mga aralin',
+  reference: 'Sanggunian',
+  practice: 'Pagsasanay',
+  explore: 'Tuklasin',
+  featured: 'Magsimula rito',
+  results: 'Mga resulta',
+  empty: 'Walang tugma',
+  hint: 'Subukan ang mas maikling salita o ibang kategorya.',
+  more: 'Ipakita pa',
+  suggest: 'Ang ibig mo bang sabihin ay',
+  clear: 'Burahin ang paghahanap',
+};

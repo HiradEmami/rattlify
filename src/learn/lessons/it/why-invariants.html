@@ -1,0 +1,37 @@
+<p class="goal">spiegare cos’è un invariante di ciclo e perché Rattle non può indovinarlo.</p>
+
+<p>Il codice senza cicli è facile da analizzare. Lo segui dall’alto in basso e ogni riga aggiunge un fatto.</p>
+
+<p>Un ciclo è diverso. Può fare 3 giri o 3 miliardi di giri. Nessuno può seguire ogni singolo giro, quindi ci serve una sola affermazione che copra <strong>tutti</strong> i giri insieme. Si chiama <strong>invariante di ciclo</strong>: qualcosa che è vero prima che il ciclo inizi e resta vero dopo ogni giro.</p>
+
+<h2>Un esempio di tutti i giorni</h2>
+
+<p>Stai contando delle monete spostandole da un mucchio a un barattolo, e dici il numero ad alta voce man mano che procedi. In ogni momento vale questo:</p>
+
+<blockquote><p>monete nel barattolo + monete rimaste nel mucchio = tutte le monete</p></blockquote>
+
+<p>Vale all’inizio, quando il barattolo è vuoto. Ogni giro sposta una moneta, quindi continua a valere. Alla fine il mucchio è vuoto, e perciò il barattolo contiene tutte le monete. Hai dimostrato di aver contato bene, e non hai mai avuto bisogno di sapere quante monete ci fossero.</p>
+
+<h2>Le tre domande</h2>
+
+<p>Rattle trasforma un invariante in obiettivi che seguono esattamente questa storia:</p>
+
+<table>
+<tr><th>Domanda</th><th>Il nome dell’obiettivo finisce in</th></tr>
+<tr><td>È vero all’inizio?</td><td><code>-init</code></td></tr>
+<tr><td>Se è vero prima di un giro, è vero anche dopo?</td><td><code>-preserved</code></td></tr>
+<tr><td>Quando il ciclo è finito, mi dà ciò che ho promesso?</td><td>spesso <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">Ciò che il ciclo modifica viene dimenticato</p>
+<p>Di tutto ciò che il ciclo modifica, dopo restano solo due cose: ciò che dice il tuo invariante e il fatto che il ciclo è terminato. Supponi che il ciclo cambi gli elementi di una lista ma non la sua lunghezza, e che più avanti ti serva la lunghezza. Allora l’invariante deve dire che resta uguale.</p>
+</aside>
+
+<quiz>
+<question>Un ciclo somma gli elementi di una lista, tenendo un <code>total</code> parziale. Quale affermazione è l’invariante migliore?</question>
+<right><code>total</code> più la somma di ciò che resta è uguale alla somma dell’intera lista.</right>
+<wrong><code>total</code> è la somma dell’intera lista, a ogni giro del ciclo.</wrong>
+<wrong><code>total</code> è grande almeno quanto al giro precedente.</wrong>
+<why>“La somma dell’intera lista” è falsa fino alla fine. “Grande almeno quanto prima” può essere vera, ma non aiuta. “<code>total</code> più la somma di ciò che resta” è giusta in ogni momento e, quando non resta più nulla, dice esattamente ciò che vuoi.</why>
+</quiz>

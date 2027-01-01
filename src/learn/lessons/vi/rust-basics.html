@@ -1,0 +1,118 @@
+<p class="goal">đọc được các hàm, struct, enum và vòng lặp đơn giản trong Rust.</p>
+
+<p>Mã Rattle trông giống Rust. Bài học này là chuyến dạo nhanh cho những ai đến từ ngôn ngữ khác. Nếu bạn đã biết Rust, hãy chuyển sang bài <a href="#rust-dialect">phương ngữ Rust</a>.</p>
+
+<h2>Hàm, điều kiện và vòng lặp</h2>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> grade(score: u32) -&gt; char {
+    <b>if</b> score &gt;= 90 {
+        <i class="s">'A'</i>
+    } <b>else</b> <b>if</b> score &gt;= 80 {
+        <i class="s">'B'</i>
+    } <b>else</b> {
+        <i class="s">'C'</i>
+    }
+}
+
+<b>fn</b> main() {
+    <b>let</b> scores = [93, 71, 88];
+    <b>let</b> <b>mut</b> total = 0;
+    <b>for</b> score <b>in</b> scores {
+        total += score;
+        println!(<i class="s">&quot;{score} gets {}&quot;</i>, grade(score));
+    }
+    println!(<i class="s">&quot;total: {total}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+93 gets A
+71 gets C
+88 gets B
+total: 252
+</pre>
+
+<ul>
+<li><code>fn grade(score: u32) -&gt; char</code> nhận một số và trả về một ký tự. Các kiểu dữ liệu nằm ngay trong phần khai báo đầu hàm.</li>
+<li>Dòng cuối cùng của một hàm, không có dấu chấm phẩy, chính là giá trị hàm trả về. Vì vậy <code>'A'</code> ở đây nghĩa là "trả về A".</li>
+<li><code>let</code> tạo một biến. Biến đó không thể thay đổi trừ khi bạn viết <code>let mut</code>.</li>
+<li><code>println!</code> dùng để in ra màn hình. Các cặp <code>{}</code> sẽ được điền giá trị vào.</li>
+</ul>
+
+<h2>Các kiểu số</h2>
+
+<p>Tên của một kiểu số cho biết độ lớn của nó. <code>u8</code> là số nguyên không âm 8-bit, từ 0 đến 255. <code>u32</code> và <code>u64</code> lớn hơn. <code>i32</code> có thể âm. <code>usize</code> dùng cho độ dài và vị trí. <code>f64</code> có phần thập phân.</p>
+
+<p><strong>Điều này rất quan trọng trong Rattle.</strong> Nếu bạn cộng 1 vào một biến <code>u8</code> đang giữ 255, kết quả không vừa chỗ chứa, gọi là <strong>tràn số</strong>. Rattle muốn biết vì sao chuyện đó không thể xảy ra.</p>
+
+<h2>Struct và enum</h2>
+
+<p>Một <strong>struct</strong> gom nhiều giá trị lại với nhau. Một <strong>enum</strong> là một trong nhiều dạng có thể có, và <code>match</code> xem nó đang là dạng nào.</p>
+
+<pre class="rust" note="runs as Rust">
+<b>enum</b> Shape {
+    Square { side: u32 },
+    Rectangle { width: u32, height: u32 },
+}
+
+<b>fn</b> area(shape: &amp;Shape) -&gt; u32 {
+    <b>match</b> shape {
+        Shape::Square { side } =&gt; side * side,
+        Shape::Rectangle { width, height } =&gt; width * height,
+    }
+}
+
+<b>fn</b> first_even(numbers: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>for</b> &amp;n <b>in</b> numbers {
+        <b>if</b> n % 2 == 0 {
+            <b>return</b> Some(n);
+        }
+    }
+    None
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Square { side: 5 }));
+    println!(<i class="s">&quot;{}&quot;</i>, area(&amp;Shape::Rectangle { width: 2, height: 7 }));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9, 4, 6]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, first_even(&amp;[3, 9]));
+}
+</pre>
+
+<pre class="output">
+25
+14
+Some(4)
+None
+</pre>
+
+<p><code>Option</code> là một enum có sẵn trong ngôn ngữ. Nó hoặc là <code>Some(value)</code> hoặc là <code>None</code>, và bạn sẽ gặp nó suốt khóa học. Người anh em của nó là <code>Result</code>, có thể là <code>Ok(value)</code> hoặc <code>Err(problem)</code>.</p>
+
+<h2>Thêm vài mảnh ghép nữa</h2>
+
+<p>Bạn không cần học thuộc bảng này. Hãy quay lại xem khi gặp một trong những ký hiệu này.</p>
+
+<table>
+<tr><th>Thứ bạn sẽ thấy</th><th>Đọc thành lời</th></tr>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>Một danh sách các số <code>u32</code> có thể mở rộng kích thước</td></tr>
+<tr><td><code>&amp;[u32]</code></td><td>Một danh sách, hoặc một phần của danh sách, mà bạn chỉ được phép xem</td></tr>
+<tr><td><code>T</code>, như trong <code>Vec&lt;T&gt;</code></td><td>Bất kỳ kiểu dữ liệu nào. Mã có <code>T</code> như vậy được gọi là <strong>tổng quát</strong>.</td></tr>
+<tr><td><code>impl Bank { … }</code></td><td>Các hàm thuộc về kiểu <code>Bank</code>. Phần lớn chúng được gọi là <strong>phương thức</strong>.</td></tr>
+<tr><td><code>self</code></td><td>Giá trị mà phương thức được gọi trên đó, giống như trong Python</td></tr>
+<tr><td><code>*x</code></td><td>Giá trị mà <code>x</code> trỏ tới. Một biến <code>x</code> như vậy, tạo bằng <code>&amp;</code> hoặc <code>&amp;mut</code>, gọi là một <strong>tham chiếu</strong>. Bài học tiếp theo sẽ giải thích rõ.</td></tr>
+<tr><td><code>for &amp;n in numbers</code></td><td>Duyệt qua một danh sách chỉ để xem. <code>n</code> là bản thân từng phần tử, không phải tham chiếu tới nó.</td></tr>
+<tr><td><code>1..5</code></td><td>Các số 1, 2, 3 và 4, giống <code>range(1, 5)</code> trong Python</td></tr>
+<tr><td><code>n as u64</code></td><td>Số <code>n</code> được đổi sang kiểu <code>u64</code></td></tr>
+<tr><td><code>()</code></td><td>"Không có gì ở đây", giống <code>None</code> trong Python</td></tr>
+<tr><td><code>#[derive(…)]</code></td><td>Yêu cầu trình biên dịch tự viết một số mã chuẩn cho một kiểu dữ liệu</td></tr>
+<tr><td><code>{:?}</code> trong <code>println!</code></td><td>In một giá trị theo cách bạn viết nó trong mã, chẳng hạn <code>Some(4)</code></td></tr>
+</table>
+
+<quiz>
+<question><code>first_even(&amp;[3, 8, 4])</code> trả về gì?</question>
+<wrong><code>Some(4)</code></wrong>
+<wrong><code>8</code></wrong>
+<right><code>Some(8)</code></right>
+<why>Vòng lặp trả về ngay khi gặp số chẵn đầu tiên là 8, và hàm bọc nó trong <code>Some</code>.</why>
+</quiz>

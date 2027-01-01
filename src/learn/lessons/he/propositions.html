@@ -1,0 +1,79 @@
+<p class="goal">לחבר טענות בעזרת וגם, או, אם ולכל.</p>
+
+<p>סעיף של חוזה מכיל <strong>טענה לוגית (proposition)</strong>, כלומר אמירה שאפשר להוכיח. בונים טענות גדולות מתוך קטנות.</p>
+
+<table>
+<tr><th>מה שאתה רוצה לומר</th><th>מה שאתה כותב</th></tr>
+<tr><td>A וגם B</td><td><code>A × B</code></td></tr>
+<tr><td>A או B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>אם A, אז B</td><td><code>A → B</code></td></tr>
+<tr><td>A שקרי</td><td><code>¬ A</code></td></tr>
+<tr><td>לכל מספר <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>קיים מספר <code>i</code> כך ש-…</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>״לכל״ נראה כמו פונקציה שמקבלת <code>i</code>. זה לא מקרי. הוכחה של ״לכל <code>i</code>, זה מתקיים״ היא באמת פונקציה: תן לה כל <code>i</code>, והיא תחזיר לך את ההוכחה עבור אותו <code>i</code>. באותו אופן, הוכחה של ״A וגם B״ היא זוג של הוכחות.</p>
+
+<h2>קרא את זו לאט</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>חלק</th><th>משמעות</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>אם התוצאה היא <code>None</code>, אז</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>לכל מיקום <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>האיבר במיקום <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>אינו <code>key</code></td></tr>
+</table>
+
+<p>ומה אם <code>i</code> נמצא מעבר לסוף הרשימה? <code>item_at</code> מחזירה שם <code>None</code>, ו-<code>None</code> אינו <code>Some key</code>, כך שהטענה עדיין מתקיימת.</p>
+
+<h2>מלכודת בתבניות</h2>
+
+<p>לפעמים אתה רוצה לבדוק את הצורה של תוצאה. <code>elim</code> עושה זאת, כמו <code>match</code> ב-Rattle. היזהר עם שמות:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>זה נראה כמו ״התוצאה היא <code>Some</code> של הקבוע שלי <code>LIMIT</code>״. אבל שם רגיל בתוך תבנית הוא <strong>משתנה חדש</strong>, כך שזה מקבל <em>כל</em> <code>Some</code>. אין אזהרה. כתוב את המשוואה במקום זאת. (<code>types.</code> היא הדרך שבה חוזה קורא לטיפוסים ולקבועים מתוך הקוד שלך, כמו ש-<code>specs.</code> מיועד להגדרות שלך.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>תרגיל: תרגם ל-AnTT</h2>
+
+<p>כתוב את המשפטים הבאים כטענות לוגיות. <code>xs</code> היא רשימת מספרים, ו-<code>item_at xs i</code> נותנת <code>Some</code> של איבר או <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> קטן מ-10, או <code>b</code> שווה ל-0.</li>
+<li>אם <code>n</code> גדול מ-5, אז <code>m</code> גדול או שווה ל-<code>n</code>.</li>
+<li>כל איבר ב-<code>xs</code> קטן מ-100.</li>
+</ol>
+
+<hint>
+<p>עבור השלישי, התחל ב-״לכל מיקום <code>i</code> ולכל ערך <code>v</code>: אם האיבר ב-<code>i</code> הוא <code>v</code>, אז …״.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>מתי הטענה <code>n &lt; 0 → result ≡ 5</code> נכונה עבור מספר טבעי <code>n</code>?</question>
+<right>תמיד, כי <code>n &lt; 0</code> לעולם לא קורה</right>
+<wrong>רק אם הפונקציה מחזירה 5</wrong>
+<wrong>לעולם לא, כי <code>n &lt; 0</code> שקרי</wrong>
+<why>״אם A אז B״ לא אומר דבר כש-A שקרי. חוזה מלא בתנאים שלעולם לא יכולים להתקיים אינו מבטיח דבר, לכן בדוק שהתנאים שלך אכן אפשריים.</why>
+</quiz>

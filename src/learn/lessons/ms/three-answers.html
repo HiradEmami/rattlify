@@ -1,0 +1,59 @@
+<p class="goal">memilih antara meminta daripada pemanggil, menguji dan berpusing semula.</p>
+
+<p>Apabila matlamat tentang sesuatu pengendali kekal terbuka, anda mempunyai tiga pilihan yang jujur. Ambil fungsi ini:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Minta daripada pemanggil</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Kini setiap pemanggil mesti menunjukkan bahawa hasil tambahnya muat. Pilih ini apabila pemanggil sepatutnya tahu keadaannya, seperti di dalam kod anda sendiri.</p>
+
+<h2>Ujinya</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Kini ia berfungsi bagi setiap input, dan pemanggil perlu mengendalikan <code>None</code>. Pilih ini bagi data dari luar, seperti fail dan pengguna.</p>
+
+<h2>Tukar maksudnya</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> bermula semula pada 0 selepas 255. Tiada apa yang perlu dibuktikan. Pilih ini hanya jika pusingan semula sememangnya apa yang anda <em>mahukan</em>, seperti dalam hasil tambah semak.</p>
+
+<aside class="warn">
+<p class="lead">Jangan pilih pusingan semula semata-mata untuk menutup matlamat</p>
+<p>Dengan <code>wrapping_add</code>, 250 tambah 10 ialah 4. Matlamat hilang tetapi pepijat tetap ada. Matlamat terbuka ialah soalan tentang reka bentuk anda, jadi jawablah soalan itu.</p>
+</aside>
+
+<h2>Atau gunakan jenis yang lebih besar</h2>
+
+<p>Kadangkala jawapan terbaik ialah jenis yang sentiasa muat menampung hasilnya. <code>score as u16 + bonus as u16</code> tidak boleh mengalami limpahan, kerana dua nilai <code>u8</code> berjumlah paling banyak 510.</p>
+
+<quiz>
+<question>Anda menjumlahkan saiz fail-fail yang dipilih oleh pengguna. Jawapan manakah yang paling sesuai?</question>
+<right><code>checked_add</code>, dan satu ralat apabila ia tidak muat</right>
+<wrong><code>requires</code> bahawa jumlahnya muat, supaya pemanggil perlu mengetahuinya</wrong>
+<wrong><code>wrapping_add</code>, kerana ia tidak pernah panik dan tidak pernah gagal</wrong>
+<why>Data datang dari luar, jadi tiada pemanggil yang boleh menjanjikan apa-apa tentangnya. Pusingan semula akan memberikan jumlah yang salah.</why>
+</quiz>

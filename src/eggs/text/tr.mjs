@@ -1,0 +1,21 @@
+export default {
+  title: 'Gizli yumurtalar',
+  description: 'Rattlify’da altı yumurta gizli. İpucu için birini seç, sonra yumurta belirdiğinde ona dokun.',
+  open: 'Ava başla',
+  hint: 'İpucunu gör',
+  hatch: 'Yumurtayı aç',
+  found: 'Çıktı!',
+  bonus: 'Altın çıkartma için altısını da bul',
+  complete: 'Altısı da yumurtadan çıktı! Altın çıkartman hazır.',
+  share: 'Sonucu kopyala',
+  temporary: 'Geçici koleksiyon. Çıkmadan önce çıkartmalarını indir.',
+  names: ['Yörünge', 'Kıvılcım', 'Yıldız tozu', 'Filiz', 'Ay ışığı', 'Şerif', 'Altın Ra'],
+  clues: [
+    'Genel aramaya 42 yaz.',
+    'Ana sayfadaki örneği boz ve onar. Bunu iki kez yap.',
+    'Maskot Stüdyosu’nda Ra’ya bir büyücü şapkası ve sihirli değnek ver.',
+    'Bulmaca numaralarına bu sırayla dokun. 1 → 3 → 2 → 1.',
+    'Bu derste açık ve koyu mod arasında iki kez geçiş yap.',
+    'Pasaportundaki ilk damgayı açıp kapat, ardından son damgayı da açıp kapat.',
+  ],
+};

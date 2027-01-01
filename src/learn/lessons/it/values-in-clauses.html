@@ -1,0 +1,54 @@
+<p class="goal">tradurre i tipi Rattle nei loro corrispondenti in AnTT.</p>
+
+<p>Un contratto non vede byte e puntatori. Vede il valore matematico che c’è dietro.</p>
+
+<table>
+<tr><th>Nel codice</th><th>In un contratto</th><th>Attenzione</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Un numero naturale, <code>ℕ</code></td><td><code>-</code> si ferma a 0, quindi <code>3 - 5</code> fa <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Un numero intero, <code>ℤ</code></td><td>Ha i propri simboli: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Non è un enunciato da solo. Scrivi <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Una lista</td><td><code>xs.len()</code> si scrive <code>length xs</code>. Se <code>xs</code> è un <code>&amp;</code>, scrivi <code>length xs.now</code>. Se è un <code>&amp;mut</code>, scrivi <code>length xs.old</code> o <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Semplicemente <code>T</code></td><td>Il box è invisibile</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Una lista dei suoi byte</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Una coppia, con <code>.0</code> e <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Pochi strumenti aiutano qui. Vedi <a href="#floats-simd">Decimali</a>.</td></tr>
+</table>
+
+<h2>La sottrazione si ferma a zero</h2>
+
+<p>Questo inganna tutti. I numeri naturali non possono essere negativi, quindi AnTT definisce <code>3 - 5</code> come <code>0</code>. Anche la divisione per zero dà <code>0</code>. Guarda questo contratto:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Sembra a posto. Ma se <code>amount</code> è maggiore di <code>balance</code>, promette <code>0</code>, e il cliente ottiene soldi gratis. Se non è ciò che vuoi, dichiaralo con <code>requires { amount ≤ balance }</code> oppure con un risultato che possa essere un errore.</p>
+
+<h2>Un <code>bool</code> non è un enunciato</h2>
+
+<p><code>a &lt; 3</code> in un contratto è un <strong>enunciato</strong>, qualcosa che si può dimostrare. <code>true</code> nel codice è un <strong>valore</strong>. Per collegarli, usa un confronto che restituisce un <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> è “minore di” come funzione che restituisce un <code>Bool</code>. I suoi fratelli sono <code>leb</code> per “minore o uguale a” ed <code>eqb</code> per “uguale a”.</p>
+
+<quiz>
+<question>Un contratto dice <code>result ≡ a - b</code>, e la funzione viene chiamata con <code>a = 2</code> e <code>b = 7</code>. Quale risultato promette?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Nessuno. La sottrazione è un errore.</wrong>
+<why>Per i numeri senza segno, il contratto usa i numeri naturali, in cui la sottrazione si ferma a 0.</why>
+
+<question>Come scrivi “la lista a cui punta <code>items: &amp;[u32]</code> ha 4 elementi”?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> è un riferimento, quindi ti serve <code>.now</code> per arrivare alla lista. Metodi come <code>.len()</code> non esistono in un contratto.</why>
+</quiz>

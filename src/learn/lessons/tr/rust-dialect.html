@@ -1,0 +1,63 @@
+<p class="goal">Rust lehçesini kullan ve tam olarak neyi kanıtladığını söyle.</p>
+
+<p>Kanıtlarla başlamak zorunda değilsin. Rattle’ın <strong>Rust lehçesi</strong> denen bir kipi vardır. Bunu iki yoldan biriyle etkinleştirirsin:</p>
+
+<ul>
+<li>bir <code>.rt</code> dosyasının en üstüne <code>#![dialect(Rust)]</code> koyarak ya da</li>
+<li>dosyaya <code>.rs</code> uzantısını vererek.</li>
+</ul>
+
+<p>Bu kipte sıradan Rust yazarsın ve Rattle genellikle senin yardımın olmadan kodun bellek açısından güvenli olduğunu kanıtlar. İşte deponun test programlarından birinden bir fonksiyon. Ne sözleşmesi ne de kanıtı var:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Bir sözcük alır, harfleri tutar ve onları küçük harfe çevirir.</p>
+
+<h2>Kanıt olmadan nasıl çalışabiliyor?</h2>
+
+<p>Lehçe, program çalışırken yapılan denetimler ekler. Düz Rattle’da bunların hiçbiri yoktur.</p>
+
+<table>
+<tr><th>Ne ters gidebilir</th><th>Rust lehçesinde</th><th>Düz Rattle’da</th></tr>
+<tr><td>Bir toplam türü için fazla büyük</td><td>Program panikler</td><td>Bunun olamayacağını kanıtlarsın</td></tr>
+<tr><td>Bir indeks sonun ötesinde</td><td>Program panikler</td><td>Bunun olamayacağını kanıtlarsın</td></tr>
+<tr><td>Bir tam sayı <code>as u8</code> içine sığmıyor</td><td>Fazla bitler kesilir</td><td>Sığdığını kanıtlarsın</td></tr>
+<tr><td>Ondalıklı bir hesap NaN (“sayı değil”) veriyor</td><td>Buna izin verilir</td><td>Bunun olamayacağını kanıtlarsın</td></tr>
+<tr><td>Bir değer kapsam dışına çıkıyor</td><td>Temizlenir</td><td>Yalnızca türü buna izin veriyorsa. Bkz. <a href="#linear-types">9. bölüm</a>.</td></tr>
+</table>
+
+<p><strong>Paniklemek</strong>, bir şey ters gittiği için tüm programı anında durdurmaktır. Bu can sıkıcıdır ama <em>güvenlidir</em>. Program asla okumaması gereken bir belleği okumaz.</p>
+
+<aside class="warn">
+<p class="lead">Güvenli olmak doğru olmakla aynı şey değildir</p>
+<p>Lehçe yalnızca güvenliği kanıtlar. Programın yine de panikleyebilir, sonsuza dek çalışabilir ya da yanlış cevap yazdırabilir.</p>
+</aside>
+
+<h2>Buradan ileriye geçmek</h2>
+
+<p>İki kip birbirini çağırabilir. Dolayısıyla küçük bir Rust programını genellikle az değişiklikle taşıyabilir, sonra her seferinde önemli bir fonksiyonu gerçek bir sözleşmeyle düz Rattle’a geçirebilirsin. Her Rust programı çalışmaz. Bazı özellikler eksiktir; standart kütüphanenin bazı bölümleri ve başkalarının paketlerinin tümü de öyledir.</p>
+
+<p>Unutulmaması gereken bir kural: bir <code>.rs</code> dosyası sözleşme barındıramaz. Sözleşme eklemek istediğinde adını <code>.rt</code> yap ve <code>#![dialect(Rust)]</code> ekle.</p>
+
+<p>Ve ikinci bir kural: <code>#![dialect(Rust)]</code> içeren bir <code>.rt</code> dosyasının <code>mod</code> ile içeri çektiği dosyalar da bu lehçededir. Böyle bir dosya <code>#![dialect(Rattle)]</code> ile başladığında yeniden düz Rattle olur.</p>
+
+<quiz>
+<question>Rust lehçesinde 3 öğeli bir listede <code>items[10]</code> kullanılıyor. Ne olur?</question>
+<wrong>Derleme açık bir hedefle başarısız olur.</wrong>
+<right>Program oraya geldiğinde panikler.</right>
+<wrong>Program bellekte ne varsa onu okur.</wrong>
+<why>Lehçe indeksleri program çalışırken denetler. Düz Rattle’da 10’un aralık içinde olduğunu kanıtlayamayacağın için derleme başarısız olurdu.</why>
+
+<question>Rattle, Rust lehçesindeki programını kabul ediyor. Ne kanıtlanmış oldu?</question>
+<right>Tanımsız davranışı olmadığı.</right>
+<wrong>Asla paniklemediği.</wrong>
+<wrong>Doğru cevabı yazdırdığı.</wrong>
+<why>Yalnızca bellek güvenliği. Bundan fazlası için bir sözleşmeye ihtiyacın var.</why>
+</quiz>

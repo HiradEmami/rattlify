@@ -1,0 +1,69 @@
+<p class="goal">leggere ad alta voce una piccola funzione Rattle e il suo contratto.</p>
+
+<p>Ecco una funzione Rattle completa tratta dal repository ufficiale. Restituisce il maggiore tra due numeri.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Guardiamola una riga alla volta.</p>
+
+<table>
+<tr><th>Riga</th><th>Leggila così</th></tr>
+<tr><td><code>#[total]</code></td><td>Questa funzione termina sempre e non si blocca mai con un panic.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>Una funzione pubblica chiamata <code>max</code>. Prende due numeri interi da 0 a 255 e ne restituisce uno.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>Quando termina, vale quanto segue.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>Il risultato è uguale al maggiore tra <code>x</code> e <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>Il codice che viene eseguito.</td></tr>
+</table>
+
+<p>La parte verde è il testo del contratto. <strong>In tutto questo corso, il codice verde è matematica che non viene mai eseguita.</strong></p>
+
+<p>Qui ci sono tre simboli nuovi. <code>≡</code> significa “è uguale a”. <code>result</code> è il valore che la funzione restituisce. E <code>specs.larger x y</code> chiama una funzione di nome <code>larger</code> con <code>x</code> e <code>y</code>: AnTT scrive <code>f x y</code> dove la maggior parte dei linguaggi scrive <code>f(x, y)</code>.</p>
+
+<h2>Chi stabilisce cosa significa “maggiore”?</h2>
+
+<p>Tu. <code>larger</code> vive nella cartella <code>specs</code> del progetto:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> è l’insieme dei numeri naturali: 0, 1, 2 e così via, senza un limite superiore. La prima riga dice che <code>larger</code> ne prende due e ne restituisce uno. La seconda dice: se <code>x</code> è minore di <code>y</code>, la risposta è <code>y</code>, altrimenti <code>x</code>.</p>
+
+<p>Forse ti sembra che il codice e la specifica dicano quasi la stessa cosa. Per una funzione così piccola è vero. Il divario si apre con i programmi reali, dove la specifica resta di poche righe mentre il codice diventa lungo e ingegnoso per essere veloce.</p>
+
+<exercise>
+<h2>Esercizio: Dillo con parole tue</h2>
+
+<p>Leggi questo contratto ad alta voce come un’unica frase in italiano. È il contratto di un metodo che aggiunge un valore a una lista.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> unisce due liste, e <code>[ value ]</code> è una lista con un solo elemento. <code>old</code> è prima della chiamata e <code>new</code> è dopo.</p>
+</hint>
+
+<solution>
+<p>“Dopo <code>push</code>, la lista è la vecchia lista con <code>value</code> aggiunto in fondo.”</p>
+
+<p>Nota quante cose esclude quella singola riga. Il metodo non può riordinare la lista, perdere un elemento né aggiungere il valore due volte.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Cosa fa <code>ensures { result ≡ specs.larger x y }</code> mentre il programma è in esecuzione?</question>
+<right>Niente. È stato verificato durante la compilazione.</right>
+<wrong>Controlla il risultato e ferma il programma se è sbagliato.</wrong>
+<wrong>Stampa un avviso se il risultato è sbagliato.</wrong>
+<why>I contratti non costano nulla a tempo di esecuzione. Vengono dimostrati una sola volta, quando compili.</why>
+</quiz>

@@ -1,0 +1,59 @@
+<p class="goal">কলকারীর কাছে চাওয়া, পরীক্ষা করা এবং র‍্যাপিং করার মধ্য থেকে সঠিক উপায়টি বেছে নেওয়া।</p>
+
+<p>কোনো অপারেটর নিয়ে একটি লক্ষ্য খোলা থাকলে আপনার হাতে তিনটি সৎ উপায় আছে। এই ফাংশনটি দেখুন:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>কলকারীর কাছে চান</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>এখন প্রতিটি কলকারীকে দেখাতে হবে যে যোগফলটি আঁটে। এটি বেছে নিন যখন কলকারীদের বিষয়টি জানার কথা, যেমন আপনার নিজের কোডের ভেতরে।</p>
+
+<h2>পরীক্ষা করে দেখুন</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>এখন এটি প্রতিটি ইনপুটের জন্যই কাজ করে, আর কলকারীকে <code>None</code> সামলাতে হয়। বাইরের ডেটার জন্য এটি বেছে নিন, যেমন ফাইল এবং ব্যবহারকারীর ইনপুট।</p>
+
+<h2>অর্থটি বদলে দিন</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> ২৫৫-এর পর আবার ০ থেকে শুরু হয়। এখানে প্রমাণ করার কিছু নেই। এটি কেবল তখনই বেছে নিন যখন ঘুরে শূন্যে ফেরা (wrapping) আপনি সত্যিই <em>চান</em>, যেমন চেকসামে।</p>
+
+<aside class="warn">
+<p class="lead">শুধু লক্ষ্য চুপ করানোর জন্য র‍্যাপিং বেছে নেবেন না</p>
+<p><code>wrapping_add</code> দিলে ২৫০ যোগ ১০ হয় ৪। লক্ষ্যটি অদৃশ্য হয়ে যায় কিন্তু বাগটি থেকে যায়। একটি খোলা লক্ষ্য হলো আপনার ডিজাইন নিয়ে একটি প্রশ্ন, তাই প্রশ্নটির উত্তর দিন।</p>
+</aside>
+
+<h2>অথবা আরও বড় টাইপ ব্যবহার করুন</h2>
+
+<p>কখনো কখনো সবচেয়ে ভালো উত্তর হলো এমন একটি টাইপ যাতে ফলাফল সবসময়ই আঁটে। <code>score as u16 + bonus as u16</code> ওভারফ্লো করতে পারে না, কারণ দুটি <code>u8</code> মানের যোগফল সর্বোচ্চ ৫১০।</p>
+
+<quiz>
+<question>ব্যবহারকারীর বেছে নেওয়া ফাইলগুলোর আকার আপনি যোগ করছেন। কোন উত্তরটি সবচেয়ে মানানসই?</question>
+<right><code>checked_add</code>, এবং না আঁটলে একটি ত্রুটি</right>
+<wrong>যোগফল আঁটার <code>requires</code>, যেন কলকারীকে তা জানতে হয়</wrong>
+<wrong><code>wrapping_add</code>, কারণ এটি কখনো প্যানিক করে না এবং কখনো ব্যর্থ হয় না</wrong>
+<why>ডেটা আসছে বাইরে থেকে, তাই কোনো কলকারী এ সম্পর্কে কোনো প্রতিশ্রুতি দিতে পারে না। আর র‍্যাপিং ভুল মোট যোগফল দেবে।</why>
+</quiz>

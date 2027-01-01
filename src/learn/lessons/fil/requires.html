@@ -1,0 +1,43 @@
+<p class="goal">magamit ang precondition, at malaman kung sino ang dapat magpatunay nito.</p>
+
+<p>May mga function na gumagana lang para sa ilang input. Sinasabi ng <code>requires</code> kung alin ang mga iyon. Galing ito sa mga test ng repository:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> pick(all: &amp;[u8], index: usize) -&gt; &amp;u8
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.now }</span>
+{
+    &amp;all[index]
+}
+</pre>
+
+<p>Sa salita: "Para tawagin ang <code>pick</code>, dapat kang magbigay ng index na nasa loob ng listahan." Ang <code>length all.now</code> ay ang haba ng listahan. Makikilala mo ang <code>.now</code> sa susunod na aralin.</p>
+
+<p>Ngayon ay nahati sa dalawa ang trabaho:</p>
+
+<ul>
+<li><strong>Sa loob ng <code>pick</code>,</strong> puwede mong ituring bilang katotohanan na nasa saklaw ang <code>index</code>. Kaya ayos lang ang <code>all[index]</code>.</li>
+<li><strong>Lahat ng tumatawag sa <code>pick</code></strong> ay kailangang patunayan na nasa saklaw ang index nila.</li>
+</ul>
+
+<h2>Hindi ito sinusuri habang tumatakbo</h2>
+
+<p>Sa maraming wika, magsusulat ka ng pagsusuri na nagpapahinto sa program kapag mali ang input. Iba ang <code>requires</code>. Walang sumusuri nito habang tumatakbo, dahil napatunayan na ito ng bawat beripikadong tumatawag.</p>
+
+<aside class="warn">
+<p class="lead">Mga tumatawag na hindi beripikado</p>
+<p>Kung tinawag ng code na walang patunay ang <code>pick</code> nang may maling index, walang pipigil dito, at maaaring magbasa ang program ng memory na hindi dapat nitong basahin. Kaya poprotektahan ka lang ng <code>requires</code> kung beripikado rin ang lahat ng code na tumatawag sa function. Hindi pinapayagan ang isang beripikadong crate na umasa sa isang walang patunay, pero puwede pa ring tawagin ng isang walang patunay na crate ang sa iyo.</p>
+</aside>
+
+<h2>Kaunti lang ang hingin, marami ang ipangako</h2>
+
+<p>Madaling tawagin ang mahinang <code>requires</code>. Kapaki-pakinabang sa mga tumatawag ang matibay na <code>ensures</code>. Kung napapansin mong parami nang parami ang hinihingi mo sa <code>requires</code>, baka masyadong marami na ang ginagawa ng function.</p>
+
+<p>May bitag din dito. Kung hihingi ka ng isang bagay na <em>imposible</em>, tulad ng <code>requires { 2 &lt; 1 }</code>, mapapatunayan mo ang kahit ano sa loob ng function. Walang sinumang makakatawag dito kailanman, kaya walang silbi ang patunay. Kung biglang naging madali ang isang mahirap na patunay, suriin ang <code>requires</code> mo.</p>
+
+<quiz>
+<question>Tinawag ang <code>pick</code> gamit ang index na galing sa user. Saan dapat ilagay ang pagsusuri?</question>
+<wrong>Sa loob ng <code>pick</code>, na may panic kapag masyadong malaki ang index</wrong>
+<wrong>Wala kahit saan, dahil sinusuri ng Rattle ang bawat index habang tumatakbo ang program</wrong>
+<right>Sa tumatawag, gamit ang isang <code>if index &lt; items.len()</code> bago ang pagtawag</right>
+<why>Kailangang patunayan ng tumatawag ang <code>requires</code>. Ibinibigay ng <code>if</code> ang katotohanang iyon: sa loob ng <code>if</code>, alam ng Rattle na nasa saklaw ang index.</why>
+</quiz>

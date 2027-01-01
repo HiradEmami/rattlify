@@ -1,0 +1,92 @@
+<p class="goal">मोजणी करणाऱ्या लूपचा अपरिवर्ती लिहिणे.</p>
+
+<p>हे फंक्शन एका मर्यादेपेक्षा जास्त असलेली मोजमापे मोजते. त्याचा स्पेक, <code>above</code>, <a href="#lists-recursion">भाग ५</a> मधीलच आहे.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/docs/REFERENCE.md">
+<i class="a">#[total]</i>
+<b>fn</b> count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.above limit readings.now }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> readings {
+        <b>if</b> x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<h2>ते चालताना पहा</h2>
+
+<p>१० या मर्यादेसह ५, १२, ९ आणि २० ही मोजमापे घ्या. <code>count</code> म्हणजे आपल्याकडे आतापर्यंत असलेली संख्या. अजून किती येणार आहेत ते स्पेक आपल्याला सांगू शकतो.</p>
+
+<table>
+<tr><th>क्षण</th><th><code>count</code></th><th>काय उरले आहे</th><th>उरलेल्यांचा <code>above 10</code></th><th>एकत्रित</th></tr>
+<tr><td>सुरुवात</td><td>०</td><td>५, १२, ९, २०</td><td>२</td><td><strong>२</strong></td></tr>
+<tr><td>५ नंतर</td><td>०</td><td>१२, ९, २०</td><td>२</td><td><strong>२</strong></td></tr>
+<tr><td>१२ नंतर</td><td>१</td><td>९, २०</td><td>१</td><td><strong>२</strong></td></tr>
+<tr><td>९ नंतर</td><td>१</td><td>२०</td><td>१</td><td><strong>२</strong></td></tr>
+<tr><td>२० नंतर</td><td>२</td><td>काहीही नाही</td><td>०</td><td><strong>२</strong></td></tr>
+</table>
+
+<p>शेवटचा स्तंभ कधीच बदलत नाही. <strong>हाच अपरिवर्ती आहे:</strong> आतापर्यंतची मोजणी, अधिक उरलेल्यांची मोजणी, ही संपूर्ण यादीच्या मोजणीइतकी असते.</p>
+
+<h2>ते लिहून काढा</h2>
+
+<p>अपरिवर्ती त्यांच्या स्वतःच्या फाइलमध्ये जातात:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="rattle/docs/REFERENCE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.spikes.crate.given <b>use</b> count_above-given
+<b>from</b> Rattle.spikes.specs <b>use</b> above
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌, ◌-◌, ◌≤◌
+<b>from</b> native.List <b>use</b> length, take
+<b>from</b> std.Path <b>use</b> ◌≡◌
+
+<b>abbrev</b> <b>pub</b> count_above {𝓁} : count_above-given {𝓁, _}
+count_above = <b>record</b> {
+  loop-x = λ now. (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now) × (now.count + length now.x-iterator ≤ length now.readings.now);
+}
+</pre>
+
+<ul>
+<li>क्रेटचे नाव <code>spikes</code> आहे, म्हणून इम्पोर्ट्समध्ये त्याचे नाव आहे.</li>
+<li><code>count_above-given</code> हा कंपायलरने बनवलेला एक फॉर्म आहे, <a href="#goals-and-answers">भाग ६</a> मधील <code>max-needs</code> सारखा. <code>needs</code> म्हणजे तुम्हाला जे सिद्ध करायचे आहे. <code>given</code> म्हणजे तुम्हाला जे द्यायचे आहे, येथे लूपसाठी एक अपरिवर्ती. <code>{𝓁, _}</code> जसेच्या तसे कॉपी करा.</li>
+<li><code>loop-x</code> हे लूपचे नाव आहे. <code>for</code> लूपला त्याच्या चलानुसार नाव दिले जाते, येथे <code>x</code>.</li>
+<li><code>λ now. …</code> तुम्हाला त्या क्षणी असलेली चले देते: <code>now.count</code>, <code>now.limit</code> इत्यादी.</li>
+<li><code>now.readings.now</code> मध्ये <code>now</code> हा शब्द दोनदा आला आहे, दोन वेगवेगळ्या अर्थांनी. पहिला म्हणजे लूपमधील क्षण. दुसरा म्हणजे <a href="#old-new-now">भाग ४</a> मधील <code>.now</code>: <code>readings</code> हा एक संदर्भ आहे, आणि <code>.now</code> म्हणजे तो संदर्भ ज्या यादीकडे निर्देश करतो ती यादी.</li>
+<li><code>now.x-iterator</code> ही उरलेल्या घटकांची यादी आहे.</li>
+</ul>
+
+<p><code>×</code> नंतर एक दुसरा भाग आहे: मोजणी, अधिक उरलेल्या घटकांची <em>संख्या</em>, ही जास्तीत जास्त यादीच्या लांबीइतकी असते. याची गरज का आहे? <code>count += 1</code> मुळे. ते एक अधिक चिन्ह आहे, म्हणून ते मावते का असे Rattle विचारते. यादीची लांबी नेहमी <code>usize</code> मध्ये मावते, आणि हे सांगते की <code>count</code> कधीही लांबीच्या पुढे जात नाही.</p>
+
+<p>या दोन भागांसह, डीफॉल्ट युक्ती प्रत्येक ध्येय सिद्ध करते.</p>
+
+<exercise>
+<h2>सराव: तुम्ही एक भाग वगळलात तर काय होईल?</h2>
+
+<ol>
+<li>दुसऱ्या भागाशिवाय, कोणते ध्येय उघडे राहते?</li>
+<li>पहिल्या भागाशिवाय, कोणते ध्येय उघडे राहते?</li>
+</ol>
+
+<solution>
+<ol>
+<li><code>count += 1</code> बद्दलचे ध्येय. <code>count</code> जास्तीत जास्त यादीच्या लांबीइतका आहे हे युक्तीला आता माहीत नसते.</li>
+<li><code>returns</code> हे ध्येय, कारण लूपनंतर <code>count</code> चा यादीशी काय संबंध आहे हे कोणालाच माहीत नसते.</li>
+</ol>
+
+<p>म्हणून अपरिवर्तीच्या प्रत्येक भागाचे एक काम असते. एखादे ध्येय उघडे असेल, तर कोणत्या भागाने त्याला मदत करायला हवी होती ते विचारा.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>लूपच्या शेवटी, <code>now.x-iterator</code> ही रिकामी यादी असते. मग अपरिवर्तीचा पहिला भाग काय सांगतो?</question>
+<wrong><code>count</code> हा ० आहे</wrong>
+<wrong>काहीही नाही. अपरिवर्ती फक्त मधल्या भागासाठी असतो.</wrong>
+<right><code>count + 0</code> हे संपूर्ण यादीच्या मोजणीइतके असते</right>
+<why>स्पेकच्या पहिल्या ओळीनुसार <code>above limit []</code> हे ० असते. म्हणून <code>count</code> नेमके तेच आहे ज्याचे कराराने वचन दिले आहे.</why>
+</quiz>

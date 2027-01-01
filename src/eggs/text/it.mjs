@@ -1,0 +1,21 @@
+export default {
+  title: 'Caccia alle uova',
+  description: 'In Rattlify si nascondono sei uova. Scegline uno per avere un indizio e toccalo quando appare.',
+  open: 'Inizia la caccia',
+  hint: 'Indizio',
+  hatch: 'Fai schiudere',
+  found: 'È nato!',
+  bonus: 'Trova tutte e sei le uova per un adesivo dorato',
+  complete: 'Si sono schiuse tutte! Il tuo adesivo dorato è pronto.',
+  share: 'Copia risultato',
+  temporary: 'Collezione temporanea. Scarica gli adesivi prima di uscire.',
+  names: ['Orbita', 'Scintilla', 'Polvere di stelle', 'Germoglio', 'Raggio di luna', 'Sceriffo', 'Ra dorato'],
+  clues: [
+    'Digita 42 nella ricerca globale.',
+    'Rompi l’esempio della pagina iniziale e riparalo. Fallo due volte.',
+    'Nello studio della mascotte dai a Ra un cappello da mago e una bacchetta magica.',
+    'Tocca i numeri degli enigmi in quest’ordine. 1 → 3 → 2 → 1.',
+    'In questa lezione usa due volte il pulsante del tema chiaro o scuro.',
+    'Apri e chiudi il primo timbro del passaporto, poi fai lo stesso con l’ultimo.',
+  ],
+};

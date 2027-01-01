@@ -1,0 +1,60 @@
+export default {
+  title: 'Dunia Pembelajaran Rattlify',
+  name: 'Dunia Pembelajaran',
+  headline: 'Lima pulau. Seorang nakhoda kecil. Pilih pelajaran seterusnya.',
+  open: 'Terokai peta',
+  description:
+    'Belayar antara lima pulau, ikuti kemajuan pelajaran anda dan singgah di beberapa tempat sepanjang perjalanan.',
+  home: 'Kembali ke Rattlify',
+  language: 'Bahasa peta',
+  theme: 'Tukar mod cerah dan gelap',
+  course: 'Bahasa pelajaran',
+  intro: 'Pilih pulau untuk menerokai pelajaran dan tempat persinggahannya.',
+  map: 'Pilih pulau',
+  prev: 'Pulau sebelumnya',
+  next: 'Pulau seterusnya',
+  islands: {
+    camp: { name: 'Kem Asas', goal: 'Baca kontrak pertama anda, sediakan Rattle dan kenali Rust.' },
+    canyon: {
+      name: 'Ngarai Kontrak',
+      goal: 'Tulis satu janji, tentukan maksudnya dengan tepat dan buktikan bahawa janji itu ditepati.',
+    },
+    lagoon: {
+      name: 'Lagun Gelung',
+      goal: 'Kesan limpahan, pastikan gelung berjalan mengikut rancangan dan jejaki pemilik setiap nilai.',
+    },
+    ridge: {
+      name: 'Rabung Penyahpepijatan',
+      goal: 'Masukkan janji ke dalam jenis data dan selidik sebab pembuktian tersekat.',
+    },
+    keep: {
+      name: 'Kubu Puncak',
+      goal: 'Semak perkara yang menjadi asas sesuatu bukti, siapkan projek sift dan jawab kuiz akhir.',
+    },
+  },
+  island: (i, n) => `Pulau ${i} daripada ${n}`,
+  progress: (done, total) => `${done} daripada ${total} pelajaran`,
+  start: 'Mula di sini',
+  resume: 'Teruskan',
+  review: 'Ulang kaji',
+  back: 'Kembali ke pulau saya',
+  finished: 'Kelima-lima pulau selesai!',
+  complete: 'Pulau selesai',
+  closed: 'Matlamat ditutup',
+  time: (n) => `${n} min`,
+  side: 'Persinggahan',
+  progressHelp:
+    'Tutup matlamat pada akhir pelajaran untuk menandakannya pada peta. Selesaikan satu pulau untuk mengibarkan benderanya. Persinggahan tidak wajib.',
+  private: 'Kemajuan anda disimpan dalam pelayar ini sahaja.',
+  unavailable:
+    'Pelayar ini tidak berkongsi kemajuan yang disimpan dengan peta. Anda masih boleh membuka semua pelajaran.',
+  onDisk: 'Apabila anda membuka fail setempat, pelayar mungkin menyimpan kemajuan setiap halaman secara berasingan.',
+  english: 'Bahasa Inggeris',
+  copy: 'Salin pautan pulau',
+  copied: 'Pautan pulau disalin',
+  manual: 'Salin pautan pulau ini',
+  passport: 'Pasport',
+  offline: 'Simpan di luar talian',
+  noScript:
+    'Buka mana-mana pelajaran di bawah. Hidupkan JavaScript untuk menggunakan peta interaktif dan menjejaki kemajuan.',
+};

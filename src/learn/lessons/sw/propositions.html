@@ -1,0 +1,79 @@
+<p class="goal">kuunganisha kauli kwa na, au, ikiwa na kwa kila.</p>
+
+<p>Kifungu cha mkataba kina <strong>kauli ya mantiki (proposition)</strong>, ambayo ni kauli inayoweza kuthibitishwa. Unajenga kubwa kutoka kwa ndogo.</p>
+
+<table>
+<tr><th>Unataka kusema</th><th>Unaandika</th></tr>
+<tr><td>A na B</td><td><code>A × B</code></td></tr>
+<tr><td>A au B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Ikiwa A, basi B</td><td><code>A → B</code></td></tr>
+<tr><td>A ni si kweli</td><td><code>¬ A</code></td></tr>
+<tr><td>Kwa kila nambari <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Kuna nambari <code>i</code> ambapo …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>"Kwa kila" inaonekana kama kitendakazi kinachopokea <code>i</code>. Hiyo si bahati mbaya. Uthibitisho wa "kwa kila <code>i</code>, hili linatimia" kweli ni kitendakazi: kipe <code>i</code> yoyote, nacho kinakupa uthibitisho wa <code>i</code> hiyo. Kwa njia hiyohiyo, uthibitisho wa "A na B" ni jozi ya uthibitisho.</p>
+
+<h2>Soma hii polepole</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Kipande</th><th>Maana</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Ikiwa matokeo ni <code>None</code>, basi</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>kwa kila nafasi <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>kipengele katika nafasi <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>si <code>key</code></td></tr>
+</table>
+
+<p>Vipi ikiwa <code>i</code> imevuka mwisho wa orodha? <code>item_at</code> hutoa <code>None</code> hapo, na <code>None</code> si <code>Some key</code>, kwa hivyo kauli bado inatimia.</p>
+
+<h2>Mtego katika mifumo (patterns)</h2>
+
+<p>Wakati mwingine unataka kutazama umbo la matokeo. <code>elim</code> hufanya hivyo, kama <code>match</code> katika Rattle. Kuwa makini na majina:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Inaonekana kama "matokeo ni <code>Some</code> ya kigezo changu kisichobadilika <code>LIMIT</code>". Lakini jina la kawaida katika mfumo ni <strong>kigezo kipya</strong>, kwa hivyo hii inakubali <code>Some</code> <em>yoyote</em>. Hakuna onyo. Andika mlinganyo badala yake. (<code>types.</code> ndivyo mkataba unavyotaja aina na thamani zisizobadilika kutoka kwenye msimbo wako, kama <code>specs.</code> ilivyo kwa ufafanuzi wako mwenyewe.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Zoezi: Tafsiri kwenda AnTT</h2>
+
+<p>Andika hizi kama kauli za mantiki. <code>xs</code> ni orodha ya nambari, na <code>item_at xs i</code> hutoa <code>Some</code> ya kipengele au <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> ni ndogo kuliko 10, au <code>b</code> ni 0.</li>
+<li>Ikiwa <code>n</code> iko juu ya 5, basi <code>m</code> ni angalau <code>n</code>.</li>
+<li>Kila kipengele katika <code>xs</code> ni kidogo kuliko 100.</li>
+</ol>
+
+<hint>
+<p>Kwa ya tatu, anza na "kwa kila nafasi <code>i</code> na kila thamani <code>v</code>: ikiwa kipengele katika <code>i</code> ni <code>v</code>, basi …".</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ni lini kauli <code>n &lt; 0 → result ≡ 5</code> ni kweli kwa nambari asilia <code>n</code>?</question>
+<right>Daima, kwa sababu <code>n &lt; 0</code> haitokei kamwe</right>
+<wrong>Ikiwa tu kitendakazi kinarudisha 5</wrong>
+<wrong>Kamwe, kwa sababu <code>n &lt; 0</code> ni si kweli</wrong>
+<why>"Ikiwa A basi B" haisemi chochote wakati A ni si kweli. Mkataba uliojaa masharti yasiyoweza kutokea hauahidi chochote, kwa hivyo hakikisha yako yanaweza.</why>
+</quiz>

@@ -1,0 +1,67 @@
+<p class="goal">thiết lập các tệp cho một dự án Rattle nhỏ.</p>
+
+<p>Mã Rattle được tổ chức thành các <strong>crate</strong>, giống như trong Rust. Một crate là một thư mục có mã nguồn, đặc tả và chứng minh của riêng nó, và một dự án có thể có nhiều crate. Đây là một dự án có một crate tên là <code>hello</code>:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p><code>specs</code> và <code>proofs</code> có thể để sau khi nào cần hãy tạo. Hãy bắt đầu với ba tệp nhỏ.</p>
+
+<p><strong><code>MODULE.bazel</code></strong> cho Bazel biết bản sao Rattle của bạn nằm ở đâu. Hãy đổi đường dẫn cho khớp với máy của bạn.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> mô tả crate đó:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>Dùng <code>rattle_binary</code> cho một chương trình và <code>rattle_library</code> cho mã mà các crate khác sử dụng. Tên bạn đặt ở đây là tên của crate, và bạn sẽ gặp lại nó trong các chứng minh.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> là chương trình. Tệp này được lấy từ các phép thử trong kho mã nguồn:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>Cuối cùng, hãy sao chép tệp <code>.bazelversion</code> từ thư mục <code>rattle</code> vào <code>my-project</code>. Rồi chạy nó:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>Thư mục <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> trong kho mã nguồn là một dự án tí hon đúng theo kiểu này. Nếu dự án của bạn không dựng được, hãy so sánh hai bên.</p>
+
+<quiz>
+<question>Một đồng nghiệp muốn biết crate của bạn hứa hẹn điều gì mà không cần đọc các chứng minh của bạn. Họ nên đọc gì?</question>
+<right>Các hợp đồng trong <code>src/</code>, các định nghĩa trong <code>specs/</code> và tệp Bazel</right>
+<wrong>Mọi thứ trong <code>proofs/</code>, bắt đầu từ tệp dài nhất rồi đến các bất biến</wrong>
+<wrong>Chỉ tên các hàm trong <code>src/</code>, vì phần còn lại đã được quá trình dựng kiểm tra</wrong>
+<why>AnTT kiểm tra các chứng minh nên con người không cần phải kiểm tra. Nhưng chỉ con người mới đánh giá được lời hứa đó có đúng là điều ta muốn hay không.</why>
+</quiz>

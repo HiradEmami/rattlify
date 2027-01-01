@@ -1,0 +1,54 @@
+<p class="goal">przełożyć typy Rattle na ich odpowiedniki w AnTT.</p>
+
+<p>Kontrakt nie widzi bajtów ani wskaźników. Widzi stojącą za nimi wartość matematyczną.</p>
+
+<table>
+<tr><th>W kodzie</th><th>W kontrakcie</th><th>Uwaga</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Liczba naturalna, <code>ℕ</code></td><td><code>-</code> zatrzymuje się na 0, więc <code>3 - 5</code> wynosi <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Liczba całkowita, <code>ℤ</code></td><td>Ma własne operatory: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Samo w sobie nie jest zdaniem logicznym. Pisz <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Lista</td><td><code>xs.len()</code> zapisuje się <code>length xs</code>. Jeśli <code>xs</code> to <code>&amp;</code>, pisz <code>length xs.now</code>. Jeśli to <code>&amp;mut</code>, pisz <code>length xs.old</code> lub <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Po prostu <code>T</code></td><td>Pudełko jest niewidoczne</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Lista swoich bajtów</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Para, z polami <code>.0</code> i <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Niewiele narzędzi tu pomaga. Zobacz <a href="#floats-simd">Liczby dziesiętne</a>.</td></tr>
+</table>
+
+<h2>Odejmowanie zatrzymuje się na zerze</h2>
+
+<p>To potrafi zaskoczyć każdego. Liczby naturalne nie mogą być ujemne, więc AnTT definiuje <code>3 - 5</code> jako <code>0</code>. Dzielenie przez zero również daje <code>0</code>. Spójrz na ten kontrakt:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Wygląda w porządku. Ale jeśli <code>amount</code> jest większe od <code>balance</code>, obiecuje <code>0</code>, a klient dostaje darmowe pieniądze. Jeśli nie o to ci chodzi, powiedz to wprost: dodaj <code>requires { amount ≤ balance }</code> albo zwróć wynik, który może być błędem.</p>
+
+<h2><code>bool</code> to nie zdanie logiczne</h2>
+
+<p><code>a &lt; 3</code> w kontrakcie to <strong>zdanie logiczne</strong>, coś, co można udowodnić. <code>true</code> w kodzie to <strong>wartość</strong>. Aby je połączyć, użyj porównania zwracającego <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> to „mniejsze niż” jako funkcja zwracająca <code>Bool</code>. Jej odpowiedniki to <code>leb</code> („mniejsze lub równe”) oraz <code>eqb</code> („równe”).</p>
+
+<quiz>
+<question>Kontrakt mówi <code>result ≡ a - b</code>, a funkcja zostaje wywołana z <code>a = 2</code> i <code>b = 7</code>. Jaki wynik obiecuje?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Żaden. Odejmowanie jest błędem.</wrong>
+<why>Dla liczb bez znaku kontrakt używa liczb naturalnych, gdzie odejmowanie zatrzymuje się na 0.</why>
+
+<question>Jak zapisać „lista, na którą wskazuje <code>items: &amp;[u32]</code>, ma 4 elementy”?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> to referencja, więc potrzebujesz <code>.now</code>, żeby dostać się do listy. Metody takie jak <code>.len()</code> nie istnieją w kontrakcie.</why>
+</quiz>

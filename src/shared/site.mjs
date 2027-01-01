@@ -32,6 +32,21 @@ export const PAGES = {
   passport: 'passport/',
   prints: 'prints/',
   bridge: 'bridge/',
+  xray: 'xray/',
+  playground: 'playground/',
+  mutations: 'mutations/',
+  museum: 'museum/',
+  duels: 'duels/',
+  academy: 'academy/',
+  explorer: 'explorer/',
+  compiler: 'compiler/',
+  cinema: 'cinema/',
+  offline: 'offline/',
+  world: 'world/',
+  graduate: 'graduate/',
+  studio: 'studio/',
+  search: 'search/',
+  eggs: 'eggs/',
 };
 
 // BUILD_LANGS=en,xx builds only these. xx and xr are not real languages, see pseudo.mjs.

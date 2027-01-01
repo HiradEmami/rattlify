@@ -1,0 +1,65 @@
+<p class="goal">למצוא את הסיבה לשגיאה כבר מהשורות הראשונות שלה.</p>
+
+<p>אתה תראה הרבה שגיאות. כולם רואים. החדשות הטובות הן שההודעות של Rattle ידידותיות ברגע שמכירים את המבנה שלהן.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>קרא אותה בסדר הזה:</p>
+
+<ol>
+<li><strong>השורה הראשונה</strong> אומרת מה לא בסדר.</li>
+<li><strong>החץ</strong> אומר איפה: קובץ, שורה, עמודה.</li>
+<li><strong>ההערה (note)</strong> מראה את המקום הנוסף שחשוב כאן. הפונקציה הזו משאילה משתנה מקומי שלה, שנעלם כשהפונקציה מסתיימת.</li>
+</ol>
+
+<h2>שתי שגיאות שמשתמשים חדשים פוגשים</h2>
+
+<p>זו נובעת מכתיבת חוזה בקובץ <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>וזו נובעת משרשור השוואות, כמו במתמטיקה:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>שתיהן אומרות מה לעשות, או כמעט. <strong>קרא תמיד את המשפט הראשון עד הסוף</strong> לפני שאתה משנה משהו.</p>
+
+<h2>שגיאות מצד ההוכחות</h2>
+
+<p>שגיאות בחוזים ובהוכחות מגיעות מ-AnTT, והן נראות אחרת. כמה רמזים:</p>
+
+<ul>
+<li>תקן שגיאת <strong><code>Parse</code></strong> קודם כול. היא מסתירה את כל שאר השגיאות באותו קובץ.</li>
+<li><strong><code>Scope</code></strong> אומר ששם מסוים אינו מוכר. כמעט בכל המקרים חסר ייבוא.</li>
+<li><strong><code>unsolved ?k</code></strong> אומר ש-AnTT לא הצליחה לנחש משהו. כתוב אותו במפורש.</li>
+</ul>
+
+<quiz>
+<question>בקובץ שלך יש שגיאת <code>Parse</code> אחת, וציפית לראות גם שגיאות נוספות. מה תעשה?</question>
+<wrong>תתקן קודם את האחרות, כי הן חשובות יותר.</wrong>
+<right>תתקן את שגיאת ה-<code>Parse</code> ותבנה שוב.</right>
+<wrong>תמחק את הקובץ.</wrong>
+<why>AnTT לא יכולה לקרוא מעבר לה, ולכן שאר השגיאות מופיעות רק אחרי שמתקנים אותה.</why>
+</quiz>

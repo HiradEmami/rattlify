@@ -1,0 +1,34 @@
+<p class="goal">அறிகுறியைத் தேடி வழக்கமான காரணத்தைக் கண்டுபிடிப்பது.</p>
+
+<p>இந்தப் பக்கத்தைப் பிறகு பயன்படுத்த வைத்துக்கொள். களஞ்சியத்தில் <a href="repo:skills/rattle/references/errors.md">இன்னும் நீண்ட பட்டியல்</a> உள்ளது.</p>
+
+<table>
+<tr><th>நீ பார்ப்பது</th><th>வழக்கமான காரணம்</th><th>என்ன செய்வது</th></tr>
+<tr><td>வெளிப்படையாகத் தோன்றும் <code>result ≡ specs.f a</code> என்ற திறந்த இலக்கு</td><td><code>f</code> நிரூபணங்களுக்கு மூடப்பட்டுள்ளது</td><td><code>specs/Lib.antt</code>-இல் <code>abbrev pub f</code> என எழுது</td></tr>
+<tr><td><code>ℕ</code> அல்லது <code>≡</code> கூடக் கிடைக்காத பெயர்</td><td>அது இறக்குமதி செய்யப்படவில்லை</td><td><code>from … use …</code> வரியைச் சேர்</td></tr>
+<tr><td><code>a+b</code> கிடைக்கவில்லை</td><td>இடைவெளிகள் இல்லை</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> ஒரு புலம் அல்ல</td><td>மடக்கிற்கு வேறு பெயர் உள்ளது</td><td>அச்சிடப்பட்ட இலக்குகளைப் பார், அல்லது மடக்கிற்கு ஓர் அடையாளப் பெயர் கொடு</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>குறியுள்ள மற்றும் குறியற்ற எண்கள் கலந்துள்ளன</td><td>குறியுள்ள எண்களுக்கு <code>&lt;ℤ</code>, <code>+ℤ</code> மற்றும் <code>pos 5</code> பயன்படுத்து</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>ஒரு <code>Bool</code> கூற்றாகப் பயன்படுத்தப்பட்டுள்ளது</td><td><code>b ≡ true</code> என எழுது</td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>மதிப்பு நேரியலானது</td><td><code>#[derive(Drop)]</code>, அல்லது <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>நீ <code>println!</code> பயன்படுத்தினாய்</td><td>அந்தக் குறியைச் சேர். அது <code>main</code> என்றால், அதன் ஒப்பந்தத்தை அது அழைக்கும் செயற்கூறுக்கு மாற்று</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>ஓர் உண்மை விடுபட்டுள்ளது, அல்லது அது எளிய எண்கணிதம் அல்ல</td><td>அது அச்சிடும் மதிப்புகளைப் படி, அல்லது <code>grind</code> முயற்சி செய்</td></tr>
+<tr><td>சேர்த்த பிறகு பட்டியல்கள் பற்றிய இலக்குகள் திறந்தே உள்ளன</td><td><code>auto</code>-க்கு நீளங்கள் மட்டுமே தெரியும்</td><td><code>append-nil</code> மற்றும் <code>append_assoc</code>-ஐச் சேர்</td></tr>
+<tr><td>தவறான குறிமுறையுடன் உருவாக்கம் தேர்ச்சி பெறுகிறது</td><td>ஒப்பந்தம் மிகப் பலவீனமானது</td><td><a href="#misleading">தவறாக வழிநடத்தும் ஒப்பந்தங்கள்</a> பாடத்தைப் பார்</td></tr>
+</table>
+
+<h2>விட வேண்டிய சில Rust பழக்கங்கள்</h2>
+
+<ul>
+<li>ஒப்பந்தத்தில் <code>max(a, b)</code> அல்ல <code>max a b</code> என எழுது; <code>xs.len()</code> அல்ல <code>length xs.now</code> என எழுது.</li>
+<li>மடக்குகளில் எண் வகைகளைக் குறிப்பிடு: வேறொன்றும் சொல்லாவிட்டால் <code>let mut i = 0</code> என்பது <code>i32</code> ஆக மாறலாம்.</li>
+<li>ஒரு பண்பின் <code>impl</code>-இல் <code>requires</code> அல்லது <code>ensures</code> சேர்க்க முடியாது. அவற்றைப் பண்பின் மீது வை. ஒரு வகையின் சொந்த <code>impl</code>-இல் சேர்க்கலாம்.</li>
+</ul>
+
+<quiz>
+<question>விவரக்குறிப்புச் செயற்கூறு பற்றிய நிரூபணம் சிக்கிக்கொண்டது. <code>f</code> என்பது <code>pub f : ℕ → ℕ</code> என்று அறிவிக்கப்பட்டுள்ளது. முதலில் எதை முயற்சிப்பாய்?</question>
+<wrong><code>pub</code>-ஐ நீக்குவது</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>நிரூபணக் கோப்பில் <code>f</code>-ஐ மீண்டும் எழுதுவது</wrong>
+<why><code>abbrev</code> இல்லாமல், கோப்புக்கு வெளியே உள்ள நிரூபணங்கள் <code>f</code>-க்கு உள்ளே பார்க்க முடியாது.</why>
+</quiz>

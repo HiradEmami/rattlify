@@ -1,0 +1,54 @@
+<p class="goal">kuunganisha msimbo, ubainishaji na uthibitisho kwa kreti nzima.</p>
+
+<p>Una vipande vyote vya kreti kamili iliyothibitishwa. Katika <a href="#first-spec">sehemu ya 5</a> uliandika ubainishaji, mkataba na mwili wa <code>min</code>.</p>
+
+<exercise>
+<h2>Zoezi: Andika faili zinazokosekana</h2>
+
+<p>Kreti inaitwa <code>least</code>. Andika faili yake ya Bazel na faili yake ya uthibitisho. Fanya uthibitisho kwa njia mbili: mara moja kwa mbinu chaguo-msingi, na mara moja kwa mkono kama uthibitisho wa <code>max</code>.</p>
+
+<hint>
+<p>Kwa uthibitisho wa mkono, anza kutoka uthibitisho wa <code>max</code> katika <a href="#goals-and-answers">Malengo, ukweli na majibu</a>. Ni majina yapi yanayopaswa kubadilika?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Kwa mbinu chaguo-msingi, faili ya uthibitisho ni mstari mmoja:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Kwa mkono, badilisha jina la kreti na jina la kitendakazi. Sehemu iliyobaki inabaki kama ilivyokuwa kwa <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Sasa ivunje</h2>
+
+<p>Ikiwa umesakinisha Rattle, fanya hili pia. Badilisha mwili uwe <code>if x &lt; y { y } else { x }</code> na uendeshe <code>.dev</code> tena. Lengo <code>returns</code> linapaswa kubaki wazi, kwa sababu msimbo sasa unatoa nambari kubwa zaidi.</p>
+
+<p><strong>Fanya hivi kwa kila uthibitisho unaoandika.</strong> Kuona uthibitisho ukishindwa msimbo unapokuwa na makosa ndivyo unavyojua kuwa una maana kweli.</p>
+
+<quiz>
+<question>Unabadilishana matawi mawili ya <code>min</code>, na kreti bado inajengwa. Hilo linakuambia nini?</question>
+<wrong>Mbinu ni werevu vya kutosha kuthibitisha matoleo yote mawili.</wrong>
+<right>Mkataba ni dhaifu mno, au si ule unaoufikiria.</right>
+<wrong>Hakuna, kwa sababu <code>min</code> ni sawa pande zote kwa maingizo yake mawili.</wrong>
+<why>Mkataba unaokubali msimbo sahihi na msimbo usio sahihi hausemi ulichotaka.</why>
+</quiz>

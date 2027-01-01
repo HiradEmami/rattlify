@@ -1,0 +1,49 @@
+<p class="goal">soma kile mkataba unachoweza kusema kuhusu faili na baiti ambazo programu inazigusa.</p>
+
+<p>Kufikia sasa, mikataba ilizungumzia thamani. Lakini mkataba pia unaweza kuzungumzia kile ambacho programu <em>inafanya</em>. Unakumbuka <code>cat</code>, ambayo hunakili ingizo lake kwenda kwenye matokeo yake? Hii hapa <code>main</code> yake:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>Katika <a href="#marks">sehemu ya 4</a>, kitendakazi kilihitaji <code>#[unconfined]</code> kwa ingizo na matokeo. <code>main</code> yenye alama hiyo inaweza kufanya chochote, na kwa hivyo haiwezi kuahidi chochote. Kuna njia ya pili, kwa programu zinazotaka kuahidi jambo fulani. Hazitumii <code>println!</code>, na vifungu vyao vya <code>io</code> vinasema hasa maombi yapi zinaweza kuyafanya.</p>
+
+<p>Rattle huweka <strong>kumbukumbu (log)</strong> ya kila ombi ambalo programu inatuma kwa mfumo wa uendeshaji. Kumbukumbu hiyo ipo katika uthibitisho pekee. Mikataba inaweza kuelezea kumbukumbu hiyo:</p>
+
+<table>
+<tr><th>Kifungu</th><th>Kinashika lini</th></tr>
+<tr><td><code>requires io</code></td><td>Kabla ya wito</td></tr>
+<tr><td><code>always io</code></td><td>Baada ya <strong>kila</strong> ombi, pia katikati</td></tr>
+<tr><td><code>ensures io</code></td><td>Kitendakazi kinaporudi</td></tr>
+</table>
+
+<p><code>always io</code> ndicho cha pekee hapa. Ingizo la <code>cat</code> linaweza kutokwisha kamwe, kwa hivyo ahadi kuhusu mwisho haingesaidia. <code>always</code> inasema kwamba wakati wowote ule, matokeo kufikia sasa ni sahihi.</p>
+
+<p>Majina <code>Copying</code> na <code>Exits</code> yanatoka kwenye folda ya <code>specs</code> ya programu. Kwa maneno, mkataba wa <code>cat</code> unasema:</p>
+
+<ul>
+<li><code>always io</code>: wakati wowote ule, kilichoandikwa ni mwanzo wa kilichosomwa.</li>
+<li><code>ensures io</code>: ikiwa <code>main</code> inarudisha 0, ingizo lote limenakiliwa. Ikiwa inarudisha 1, ombi fulani lilishindwa.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Kile inachofunika</p>
+<p>Mkataba kama huo unahusu maombi ambayo programu inafanya. Hauthibitishi kwamba baiti kweli zimefika kwenye diski. Hilo linategemea mfumo wa uendeshaji na vifaa (hardware).</p>
+</aside>
+
+<quiz>
+<question>Kwa nini <code>always io</code> ni muhimu kwa programu ambayo huenda isiishe kamwe?</question>
+<wrong>Inahakikisha kwamba programu inaisha wakati fulani.</wrong>
+<wrong>Inairuhusu programu kuandika matokeo yake kwa vipande vikubwa zaidi.</wrong>
+<right>Ahadi yake inashika wakati wote, na si mwishoni pekee.</right>
+<why><code>ensures</code> huhesabika tu wakati kitendakazi kinaporudi. Kwa seva au unakili usioisha, unataka kujua kwamba kila kitu ni sahihi <em>kufikia sasa</em>.</why>
+</quiz>

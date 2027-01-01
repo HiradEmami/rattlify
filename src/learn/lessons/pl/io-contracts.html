@@ -1,0 +1,49 @@
+<p class="goal">odczytać, co kontrakt może powiedzieć o plikach i bajtach, których dotyka program.</p>
+
+<p>Dotąd kontrakty mówiły o wartościach. Kontrakt może jednak mówić również o tym, co program <em>robi</em>. Pamiętasz <code>cat</code>, który kopiuje swoje wejście na wyjście? Oto jego funkcja <code>main</code>:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>W <a href="#marks">rozdziale 4</a> funkcja potrzebowała znacznika <code>#[unconfined]</code>, aby korzystać z wejścia i wyjścia. Funkcja <code>main</code> z tym znacznikiem może zrobić cokolwiek, a więc niczego nie może obiecać. Jest jednak drugi sposób — dla programów, które chcą złożyć obietnicę. Nie używają <code>println!</code>, a ich klauzule <code>io</code> mówią dokładnie, jakie żądania wolno im wysyłać.</p>
+
+<p>Rattle prowadzi <strong>dziennik (log)</strong> każdego żądania, jakie program wysyła do systemu operacyjnego. Istnieje on wyłącznie w dowodach. Kontrakty mogą ten dziennik opisywać:</p>
+
+<table>
+<tr><th>Klauzula</th><th>Kiedy obowiązuje</th></tr>
+<tr><td><code>requires io</code></td><td>Przed wywołaniem</td></tr>
+<tr><td><code>always io</code></td><td>Po <strong>każdym</strong> żądaniu, także w trakcie działania</td></tr>
+<tr><td><code>ensures io</code></td><td>Gdy funkcja wraca</td></tr>
+</table>
+
+<p>Najciekawsza jest tu klauzula <code>always io</code>. Wejście programu <code>cat</code> może nigdy się nie skończyć, więc obietnica dotycząca samego końca na nic by się nie zdała. <code>always</code> mówi, że w każdej chwili dotychczasowe wyjście jest poprawne.</p>
+
+<p>Nazwy <code>Copying</code> i <code>Exits</code> pochodzą z katalogu <code>specs</code> tego programu. Słownie kontrakt <code>cat</code> mówi:</p>
+
+<ul>
+<li><code>always io</code>: w każdej chwili to, co zostało zapisane, jest początkiem tego, co zostało przeczytane.</li>
+<li><code>ensures io</code>: jeśli <code>main</code> zwraca 0, skopiowano całe wejście. Jeśli zwraca 1, któreś żądanie się nie powiodło.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Czego to dotyczy</p>
+<p>Taki kontrakt dotyczy żądań, które program wysyła. Nie dowodzi, że bajty faktycznie dotarły na dysk. To już zależy od systemu operacyjnego i sprzętu.</p>
+</aside>
+
+<quiz>
+<question>Dlaczego <code>always io</code> przydaje się w programie, który może nigdy się nie zakończyć?</question>
+<wrong>Daje gwarancję, że program kiedyś się zakończy.</wrong>
+<wrong>Pozwala programowi zapisywać wyjście większymi porcjami.</wrong>
+<right>Jego obietnica obowiązuje cały czas, a nie dopiero na końcu.</right>
+<why>Klauzula <code>ensures</code> liczy się dopiero wtedy, gdy funkcja wraca. W przypadku serwera albo nieskończonego kopiowania chcesz wiedzieć, że wszystko jest poprawne <em>jak dotąd</em>.</why>
+</quiz>

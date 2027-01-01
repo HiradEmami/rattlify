@@ -1,0 +1,86 @@
+<p class="goal">למצוא כל חלק תחביר תוך כמה שניות.</p>
+
+<p>זה הדף הקצר. יש גם <a href="page:cheatsheet">דף עזר גדול יותר</a> בעמוד משלו, שאפשר לחפש בו, להדפיס ולהוריד.</p>
+
+<h2>סעיפים וסימונים</h2>
+
+<table>
+<tr><th>כתוב</th><th>משמעות</th></tr>
+<tr><td><code>requires { P }</code></td><td>הקוראים חייבים להוכיח <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> מתקיים אם הפונקציה חוזרת</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>אותו דבר, עם שם</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>אינה נכנסת לפאניקה</td></tr>
+<tr><td><code>#[total]</code></td><td>אינה נכנסת לפאניקה, ומסתיימת</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>רשאית להדפיס, לבצע כל קלט ופלט, ולצאת</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>עלולה להיכנס לפאניקה רק אם <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>מסתיימת בוודאות אם <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>כל פונקציה בחבילה היא total</td></tr>
+<tr><td><code>#[partial]</code></td><td>לא הפונקציה הזו</td></tr>
+<tr><td><code>prove! { P };</code></td><td>הוכח <code>P</code> כאן, והשתמש בו בהמשך</td></tr>
+<tr><td><code>ghost name: { P }</code> בתוך struct</td><td>שמורה של הטיפוס</td></tr>
+</table>
+
+<h2>שמות בתוך חוזה</h2>
+
+<table>
+<tr><th>כתוב</th><th>משמעות</th></tr>
+<tr><td><code>result</code></td><td>מה שהפונקציה מחזירה</td></tr>
+<tr><td><code>x.now</code></td><td>מה ש-<code>&amp;</code> מצביע אליו</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>מה ש-<code>&amp;mut</code> מצביע אליו, לפני ואחרי</td></tr>
+<tr><td><code>specs.f</code></td><td>ההגדרה <code>f</code> שלך מתיקיית <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>הקבוע <code>LIMIT</code> שלך</td></tr>
+<tr><td><code>length xs.now</code></td><td>האורך של רשימה</td></tr>
+<tr><td><code>pos 5</code></td><td>המספר המסומן 5</td></tr>
+</table>
+
+<h2>סמלים להעתקה</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>קובץ מפרט</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>קובץ ההוכחה שמתחילים איתו</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>שמורה</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>פקודות</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>לפני שתקרא לזה גמור</h2>
+
+<ol>
+<li>לכל סוג של תוצאה יש סעיף.</li>
+<li>כל מה שיכול להשתנות מתואר.</li>
+<li><code>#[total]</code>, אם היא חייבת להסתיים.</li>
+<li>אף <code>requires</code> אינו בלתי אפשרי.</li>
+<li><code>bazel build</code> מסתיימת עם קוד יציאה 0.</li>
+<li>קוד שבור גורם לבנייה להיכשל.</li>
+</ol>

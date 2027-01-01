@@ -1,0 +1,82 @@
+<p class="goal">viết một đặc tả duyệt qua một danh sách.</p>
+
+<p>Hầu hết các đặc tả thú vị đều nói về danh sách. Trong AnTT, một danh sách là một trong hai dạng:</p>
+
+<ul>
+<li><code>[]</code>, danh sách rỗng, hoặc</li>
+<li><code>x ∷ rest</code>, phần tử đầu tiên <code>x</code> theo sau bởi phần còn lại của danh sách.</li>
+</ul>
+
+<p>Vì vậy bên dưới dòng đầu tiên, một hàm trên danh sách có thêm hai dòng nữa, mỗi dòng cho một trường hợp. Đặc tả này đếm xem có bao nhiêu số lớn hơn một giới hạn:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Một danh sách rỗng có 0 số như vậy. <code>_</code> nghĩa là "tôi không quan tâm đến đầu vào này".</li>
+<li>Ngược lại, đếm 1 nếu phần tử đầu tiên lớn hơn giới hạn và 0 nếu không, rồi cộng với số đếm của phần còn lại.</li>
+<li>AnTT truyền các đầu vào cho hàm trước, rồi mới thực hiện dấu <code>+</code>. Do đó dòng cuối cùng có nghĩa là <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Điều tương tự áp dụng cho <code>++</code>.</li>
+</ul>
+
+<p>Hàm tự gọi chính nó trên một danh sách ngắn hơn. Cách làm này gọi là <strong>đệ quy</strong>. Nó sẽ dừng lại vì mỗi lời gọi bớt đi một phần tử.</p>
+
+<h2>Tự lần theo bằng tay</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> bung ra như sau:</p>
+
+<table>
+<tr><th>Bước</th><th>Giá trị</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Gộp lại hết</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Một hàm tạo ra danh sách</h2>
+
+<p>Hàm này giữ lại các số nhỏ hơn một giới hạn. <code>++</code> nối hai danh sách.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Hãy nhớ lấy hàm này. Nó sẽ quay lại trong <a href="#capstone-brief">dự án cuối khóa</a>.</p>
+
+<exercise>
+<h2>Bài tập: Viết đặc tả tính tổng của một danh sách</h2>
+
+<p>Hãy viết <code>sum</code>, hàm cộng tất cả các số trong một danh sách.</p>
+
+<hint>
+<p>Tổng của một danh sách rỗng là bao nhiêu? Và nếu bạn biết tổng của <code>rest</code>, làm sao có được tổng của <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Bạn có thể kiểm tra đoạn này trên một máy tính chỉ có AnTT. Ghi chú ở cuối bài <a href="#induction">Bổ đề bằng quy nạp</a> chỉ rõ cách làm.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Đơn giản thắng nhanh</p>
+<p>Một đặc tả không bao giờ chạy, nên nó không cần phải nhanh. Hãy viết nó theo cách hiển nhiên nhất có thể. Nếu đặc tả cũng tinh vi như mã nguồn thì người đọc không thể kiểm tra nổi, vậy viết nó để làm gì?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code> là gì?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 không nhỏ hơn 5 nên không thêm gì cả. 2 và 4 được giữ lại theo đúng thứ tự.</why>
+</quiz>

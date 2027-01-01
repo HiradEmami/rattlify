@@ -1,0 +1,82 @@
+<p class="goal">eine Spezifikation schreiben, die eine Liste durchläuft.</p>
+
+<p>Die meisten interessanten Spezifikationen handeln von Listen. In AnTT ist eine Liste eines von zwei Dingen:</p>
+
+<ul>
+<li><code>[]</code>, die leere Liste, oder</li>
+<li><code>x ∷ rest</code>, ein erstes Element <code>x</code>, gefolgt vom Rest der Liste.</li>
+</ul>
+
+<p>Unterhalb ihrer ersten Zeile hat eine Funktion auf Listen daher zwei weitere Zeilen, eine für jeden Fall. Diese Spezifikation zählt, wie viele Zahlen über einer Grenze liegen:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Eine leere Liste enthält 0 solche Zahlen. <code>_</code> bedeutet „diese Eingabe ist mir egal“.</li>
+<li>Andernfalls zähle 1, wenn das erste Element über der Grenze liegt, sonst 0, und addiere die Anzahl für den Rest.</li>
+<li>AnTT gibt zuerst einer Funktion ihre Eingaben und führt erst danach das <code>+</code> aus. Die letzte Zeile bedeutet also <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Bei <code>++</code> ist es genauso.</li>
+</ul>
+
+<p>Die Funktion ruft sich selbst auf einer kürzeren Liste auf. Das nennt man <strong>Rekursion</strong>. Sie endet, weil jeder Aufruf ein Element weniger hat.</p>
+
+<h2>Von Hand nachvollziehen</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> entfaltet sich so:</p>
+
+<table>
+<tr><th>Schritt</th><th>Wert</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Alles zusammen</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Eine, die eine Liste baut</h2>
+
+<p>Diese hier behält die Zahlen, die unter einer Grenze liegen. <code>++</code> hängt zwei Listen aneinander.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Behalte diese im Kopf. Sie kehrt im <a href="#capstone-brief">Abschlussprojekt</a> zurück.</p>
+
+<exercise>
+<h2>Übung: Schreibe eine Spezifikation: die Summe einer Liste</h2>
+
+<p>Schreibe <code>sum</code>, das alle Zahlen einer Liste addiert.</p>
+
+<hint>
+<p>Was ist die Summe einer leeren Liste? Und wenn du die Summe von <code>rest</code> kennst, wie bekommst du die Summe von <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Du kannst das auf einem Rechner prüfen, auf dem nur AnTT installiert ist. Der Hinweis am Ende von <a href="#induction">Lemmas durch Induktion</a> zeigt wie.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Einfach schlägt schnell</p>
+<p>Eine Spezifikation wird nie ausgeführt, also muss sie nicht schnell sein. Schreibe sie so offensichtlich wie möglich. Wenn die Spezifikation so ausgeklügelt ist wie der Code, kann ein Leser sie nicht prüfen – und wozu war das Ganze dann gut?</p>
+</aside>
+
+<quiz>
+<question>Was ist <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 ist nicht kleiner als 5 und trägt daher nichts bei. 2 und 4 bleiben in ihrer Reihenfolge erhalten.</why>
+</quiz>

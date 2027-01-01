@@ -1,0 +1,28 @@
+<p class="goal">chứng minh một chương trình, chạy nó và biết cách nhận ra chứng minh đã đạt.</p>
+
+<p>Vẫn đứng ở thư mục <code>rattle</code> bên trong và chạy:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>Lệnh đầu tiên dựng một chương trình sao chép đầu vào ra đầu ra, nên bạn sẽ thấy chữ <code>hello</code>. Ở lần chạy đầu tiên, Bazel cũng kiểm tra phần logic và thư viện chuẩn, mất khoảng 5 phút trên 12 nhân. Những lần chạy sau sẽ nhanh hơn nhiều.</p>
+
+<h2>Thông báo ghi "đã chứng minh" ở đâu?</h2>
+
+<p>Không có thông báo nào như vậy, và điều này thường khiến mọi người bất ngờ. Một lần dựng thành công thường không in gì về các chứng minh của nó. Dấu hiệu cho biết mọi thứ đã được chứng minh là <strong><code>bazel build</code> kết thúc mà không báo lỗi</strong>, điều mà lập trình viên gọi là mã thoát 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Đừng nhìn vào sự tồn tại của tệp thực thi để làm dấu hiệu. Sau một lần dựng thất bại, tệp từ lần dựng thành công gần nhất vẫn có thể nằm ở đó.</p>
+
+<quiz>
+<question>Làm sao bạn biết mọi chứng minh đều đã đạt?</question>
+<wrong>Quá trình dựng in ra chữ "verified".</wrong>
+<right>Quá trình dựng kết thúc với mã thoát 0.</right>
+<wrong>Có một tệp thực thi tồn tại.</wrong>
+<why>Một tệp thực thi cũ có thể còn sót lại từ lần dựng trước, còn lần dựng thành công thì không in gì thêm. Hãy dựa vào mã thoát.</why>
+</quiz>

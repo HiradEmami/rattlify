@@ -1,0 +1,51 @@
+<p class="goal">ثبوت کی فائل پڑھ سکیں اور بتا سکیں کہ اس کا ہر حصہ کیا کرتا ہے۔</p>
+
+<p>جب آپ کوئی کریٹ بناتے ہیں تو کمپائلر ان حقائق کی فہرست بناتا ہے جن کی اسے ضرورت ہوتی ہے۔ ہر ایک نام والا <strong>ہدف</strong> ہوتا ہے۔ آپ ہر ہدف کو ایک <strong>جواب</strong> دیتے ہیں، جو ایک ثبوت ہوتا ہے۔</p>
+
+<p><code>max</code> کا ایک ہدف ہے، جس کا نام <code>returns</code> ہے: نتیجے کو <code>ensures</code> پر پورا اترنا ہوگا۔ یہاں اس کی ثبوت کی فائل ہے، جیسا کہ سرکاری رہنما میں دکھائی گئی ہے:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>یہ خوفناک لگتی ہے۔ اس کا زیادہ تر حصہ ہر فائل میں ایک جیسا ہوتا ہے۔</p>
+
+<h2>وہ حصے جو آپ کاپی کرتے ہیں</h2>
+
+<ul>
+<li>پہلی دو سطریں ہر اس ثبوت فائل کا آغاز کرتی ہیں جو کسی ہدف کا نام سے جواب دیتی ہے، جیسا کہ یہ کر رہی ہے، اور اسی طرح غیر متغیرات والی فائل کا بھی۔ انہیں کاپی کر لیں۔ <code>mod</code> کے بعد کا لفظ <code>proofs/Lib.antt</code> میں <code>proofs</code> ہوتا ہے، اور <code>proofs/Invariants.antt</code> میں چھوٹے i کے ساتھ <code>invariants</code>۔ دیگر فائلوں میں یہ عموماً خود فائل کا نام ہوتا ہے۔</li>
+<li><code>{𝓁}</code> محض حساب کتاب ہے۔ جہاں نظر آئے اسے کاپی کر لیں۔</li>
+<li><code>needs.max-needs</code> دراصل <code>max</code> کے اہداف کی فہرست ہے۔ اسے کمپائلر نے بنایا ہے۔ <code>Rattle.a.crate.needs</code> میں <code>a</code> کریٹ کا نام ہے۔</li>
+</ul>
+
+<h2>وہ حصے جن کے بارے میں آپ سوچتے ہیں</h2>
+
+<ul>
+<li><code>record { returns = … }</code> ایک فارم بھرنے جیسا ہے۔ ہر ہدف کے لیے ایک خانہ ہوتا ہے، اور <code>max</code> کا ایک خانہ ہے۔</li>
+<li><code>λ known. …</code> آپ کو کوڈ کے اس مقام پر <strong>معلوم ہر بات</strong> دے دیتا ہے۔ آپ اسے کوئی بھی نام دے سکتے ہیں، مگر <code>known</code> رکھنا رواج ہے۔</li>
+<li><code>known.if-x-y.branch</code> بتاتا ہے کہ <code>if</code> کس راستے پر گیا۔</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> دونوں راستوں کو سنبھالتا ہے، جیسے دو شاخوں والا <code>match</code>۔ <code>inl</code> پہلے راستے کے لیے ہے اور <code>inr</code> دوسرے کے لیے۔ <code>way</code> وہ نام ہے جو ہم اس راستے کے حقائق کے لیے چنتے ہیں۔ <code>↦</code> کسی صورت اور اس کے ثبوت کے درمیان آتا ہے، جیسے <code>match</code> میں <code>=&gt;</code>۔</li>
+<li><code>grind_qf</code> ایک <strong>حکمتِ عملی</strong> ہے۔ یہ مساواتوں اور حساب کتاب کے ذریعے خود ثبوت تلاش کرتی ہے۔</li>
+</ul>
+
+<p>سادہ الفاظ میں: <em>«یہ دکھانے کے لیے کہ نتیجہ درست ہے، دیکھو <code>if</code> کس راستے گیا۔ پہلی صورت میں اسے خود حل کرو۔ دوسری صورت میں اسے خود حل کرو۔»</em></p>
+
+<aside class="note">
+<p class="lead">تقسیم کرنے کی ضرورت ہی کیوں پڑی؟</p>
+<p>ایک شاخ میں نتیجہ <code>y</code> ہے، اور دوسری میں <code>x</code>۔ ہر صورت آسان ہے، اور حکمتِ عملی اسے کر سکتی ہے۔ کسی مسئلے کو آسان صورتوں میں تقسیم کرنا آدھے ثبوت کے برابر ہوتا ہے۔</p>
+</aside>
+
+<quiz>
+<question>ثبوت میں <code>known</code> کیا ہے؟</question>
+<wrong>وہ تمام قضیے جو لائبریری نے ثابت کیے ہیں</wrong>
+<wrong>اس فنکشن کا معاہدہ جسے آپ ثابت کر رہے ہیں</wrong>
+<right>وہ حقائق جو کوڈ کے اس مقام پر درست ہیں</right>
+<why>مثال کے طور پر، اس میں وہ باتیں ہوتی ہیں جو <code>requires</code> کہتا ہے، کوئی <code>if</code> کس راستے گیا، اور آپ نے جن فنکشنز کو بلایا انہوں نے کیا وعدہ کیا۔</why>
+</quiz>

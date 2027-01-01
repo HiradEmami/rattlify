@@ -1,0 +1,61 @@
+<p class="goal">প্যানিক করতে পারে এমন একটি ফাংশনকে <code>None</code> ফেরত দেওয়া ফাংশনে রূপান্তর করা।</p>
+
+<p>এবার কিছু লেখার পালা। আপনি এটি <a href="https://play.rust-lang.org">Rust Playground</a>-এ করতে পারেন।</p>
+
+<exercise>
+<h2>অনুশীলন: এমন একটি মোট যোগফল যা কখনো প্যানিক করে না</h2>
+
+<p>এই ফাংশনটি সেন্টের অঙ্কগুলো যোগ করে। বড় অঙ্কের ক্ষেত্রে এটি Rust ডায়ালেক্টে প্যানিক করে, কারণ যোগফলটি <code>u32</code>-এ আঁটে না।</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>এটি এমনভাবে বদলান যেন এটি <code>Option&lt;u32&gt;</code> ফেরত দেয়: আঁটলে মোট যোগফল, আর না আঁটলে <code>None</code>।</p>
+
+<hint>
+<p>Rust-এ পূর্ণসংখ্যার <code>checked_add</code> নামে একটি মেথড আছে। যোগফল আঁটলে <code>a.checked_add(b)</code> দেয় <code>Some(a + b)</code>, আর না আঁটলে <code>None</code>। আর <code>?</code> চিহ্নটি <code>Option</code>-এর ক্ষেত্রেও কাজ করে।</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>হেডারটি এখন সত্য কথা বলছে: হয়তো কোনো মোট যোগফল নাও থাকতে পারে। কিন্তু এটি এখনো বলছে না সংখ্যাটি <em>কী</em>। যে সংস্করণটি সবসময় <code>None</code> ফেরত দেয় তার হেডারও একই। ফলাফলটির অর্থ কী তা বলা একটি চুক্তির কাজ।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> হেডারটি কী প্রতিশ্রুতি দেয়?</question>
+<wrong>যে ফলাফলটি হলো অঙ্কগুলোর যোগফল</wrong>
+<wrong>যে শুধু যোগফল বেশি বড় হলেই এটি <code>None</code> ফেরত দেয়</wrong>
+<right>শুধু কোন ধরনের মান ভেতরে যায় এবং বেরিয়ে আসে</right>
+<why>একটি টাইপ বলে আপনি কোন <em>ধরনের</em> মান পাচ্ছেন। একটি চুক্তি বলে <em>কোন</em> মানটি পাচ্ছেন।</why>
+</quiz>

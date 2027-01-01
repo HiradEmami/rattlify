@@ -1,0 +1,79 @@
+<p class="goal">menggabungkan pernyataan dengan dan, atau, jika dan bagi semua.</p>
+
+<p>Klausa kontrak menyimpan satu <strong>proposisi</strong>, iaitu pernyataan yang boleh dibuktikan. Anda membina yang besar daripada yang kecil.</p>
+
+<table>
+<tr><th>Anda mahu menyatakan</th><th>Anda menulis</th></tr>
+<tr><td>A dan B</td><td><code>A × B</code></td></tr>
+<tr><td>A atau B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Jika A, maka B</td><td><code>A → B</code></td></tr>
+<tr><td>A adalah palsu</td><td><code>¬ A</code></td></tr>
+<tr><td>Bagi setiap nombor <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Terdapat satu nombor <code>i</code> dengan …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“Bagi setiap” kelihatan seperti fungsi yang menerima <code>i</code>. Itu bukan kebetulan. Bukti bagi “bagi setiap <code>i</code>, ini benar” sememangnya satu fungsi: berikan ia sebarang <code>i</code>, dan ia memberikan anda bukti bagi <code>i</code> tersebut. Dengan cara yang sama, bukti bagi “A dan B” ialah satu pasangan bukti.</p>
+
+<h2>Baca yang ini perlahan-lahan</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Bahagian</th><th>Maksud</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Jika hasilnya ialah <code>None</code>, maka</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>bagi setiap kedudukan <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>item pada kedudukan <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>bukan <code>key</code></td></tr>
+</table>
+
+<p>Bagaimana jika <code>i</code> melepasi penghujung senarai? <code>item_at</code> memberikan <code>None</code> di situ, dan <code>None</code> bukanlah <code>Some key</code>, jadi pernyataan itu tetap benar.</p>
+
+<h2>Perangkap dalam corak</h2>
+
+<p>Kadangkala anda mahu melihat bentuk sesuatu hasil. <code>elim</code> melakukan itu, seperti <code>match</code> dalam Rattle. Berhati-hati dengan nama:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Ia kelihatan seperti “hasilnya ialah <code>Some</code> bagi pemalar <code>LIMIT</code> saya”. Tetapi nama biasa dalam corak ialah <strong>pemboleh ubah baharu</strong>, jadi ini menerima <em>mana-mana</em> <code>Some</code>. Tiada amaran diberikan. Tulis persamaan sebagai gantinya. (<code>types.</code> ialah cara kontrak menamakan jenis dan pemalar daripada kod anda, sebagaimana <code>specs.</code> adalah untuk takrif anda sendiri.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Latihan: Terjemahkan ke AnTT</h2>
+
+<p>Tulis pernyataan ini sebagai proposisi. <code>xs</code> ialah senarai nombor, dan <code>item_at xs i</code> memberikan <code>Some</code> item atau <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> kurang daripada 10, atau <code>b</code> ialah 0.</li>
+<li>Jika <code>n</code> melebihi 5, maka <code>m</code> adalah sekurang-kurangnya <code>n</code>.</li>
+<li>Setiap item dalam <code>xs</code> kurang daripada 100.</li>
+</ol>
+
+<hint>
+<p>Untuk yang ketiga, mulakan dengan “bagi setiap kedudukan <code>i</code> dan setiap nilai <code>v</code>: jika item pada <code>i</code> ialah <code>v</code>, maka …”.</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Bilakah pernyataan <code>n &lt; 0 → result ≡ 5</code> benar bagi nombor asli <code>n</code>?</question>
+<right>Sentiasa benar, kerana <code>n &lt; 0</code> tidak pernah berlaku</right>
+<wrong>Hanya jika fungsi itu memulangkan 5</wrong>
+<wrong>Tidak pernah benar, kerana <code>n &lt; 0</code> adalah palsu</wrong>
+<why>“Jika A maka B” tidak menyatakan apa-apa apabila A palsu. Kontrak yang penuh dengan syarat yang tidak mungkin berlaku tidak menjanjikan apa-apa, jadi semak bahawa syarat anda boleh berlaku.</why>
+</quiz>

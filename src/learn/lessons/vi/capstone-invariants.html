@@ -1,0 +1,72 @@
+<p class="goal">tìm bất biến cho cả hai vòng lặp.</p>
+
+<p>Hãy xem hai vòng lặp và tự thử trước nhé.</p>
+
+<exercise>
+<h2>Bài tập: Tìm chúng bằng lời thông thường</h2>
+
+<ol>
+<li>Trong <code>small</code>, bạn có thể nói gì về <code>kept</code> trong lúc vòng lặp đang chạy?</li>
+<li>Trong <code>find</code>, bạn biết gì về các vị trí đứng trước <code>i</code>?</li>
+<li>Điều gì giảm đi trong <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Với câu đầu tiên, hãy nhớ đến chiếc lọ đựng xu: những gì bạn đã có tính đến lúc này, ghép cùng những gì vẫn còn ở phía trước.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, nối tiếp với các số nhỏ hơn ngưỡng trong phần còn lại, chính là đáp án hoàn chỉnh.</li>
+<li>Không có vị trí nào trong số đó chứa khóa cần tìm.</li>
+<li>Số vị trí còn lại: độ dài trừ đi <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Giờ viết bằng AnTT. Hãy so sánh từng dòng với lời diễn đạt của riêng bạn:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> đại diện cho khối nhập dài ở trên.)</p>
+
+<h2>Tự kiểm tra bất biến đầu tiên bằng tay</h2>
+
+<p>Lấy danh sách 7, 2, 9, 4 với ngưỡng 5. Đáp án hoàn chỉnh là <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Thời điểm</th><th><code>kept</code></th><th>Các số nhỏ hơn 5 trong phần còn lại</th><th>Ghép lại</th></tr>
+<tr><td>Bắt đầu</td><td>rỗng</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Sau 7</td><td>rỗng</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Sau 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Sau 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Sau 4</td><td>2, 4</td><td>rỗng</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Cột cuối cùng không bao giờ đổi, nên bất biến đúng ở mọi lượt. Và đến cuối cùng, <code>kept</code> chính là đáp án.</p>
+
+<quiz>
+<question>Vì sao <code>small</code> không có thước đo?</question>
+<right>Đó là vòng lặp <code>for</code> trên một danh sách, nên nó tự kết thúc.</right>
+<wrong>Nó không có <code>#[total]</code>, nên không ai hỏi liệu nó có kết thúc hay không.</wrong>
+<wrong>Nó trả về một <code>Vec</code>, mà hàm trả về <code>Vec</code> thì lúc nào cũng kết thúc.</wrong>
+<why>Một vòng lặp <code>for</code> thường không cần thước đo. Một vòng lặp <code>while</code> trong hàm toàn phần (total) thì luôn luôn cần.</why>
+</quiz>

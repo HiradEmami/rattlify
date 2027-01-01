@@ -1,0 +1,17 @@
+export default {
+  title: 'Tìm kiếm toàn trang',
+  description: 'Tìm bài học, tra cứu ký hiệu hoặc tham gia thử thách.',
+  placeholder: 'Tìm trong Rattlify',
+  all: 'Tất cả',
+  lessons: 'Bài học',
+  reference: 'Tra cứu',
+  practice: 'Luyện tập',
+  explore: 'Khám phá',
+  featured: 'Bắt đầu từ đây',
+  results: 'Kết quả',
+  empty: 'Không có kết quả',
+  hint: 'Hãy thử từ ngắn hơn hoặc danh mục khác.',
+  more: 'Xem thêm',
+  suggest: 'Có phải bạn muốn tìm',
+  clear: 'Xóa tìm kiếm',
+};

@@ -1,0 +1,18 @@
+export default {
+  title: 'Sijil tamat kursus',
+  description: 'Capai matlamat kesemua # pelajaran untuk mendapatkan sijil Rattlify anda.',
+  open: 'Lihat sijil',
+  goals: 'Matlamat pelajaran',
+  resume: 'Teruskan belajar',
+  ready: 'Anda telah menamatkan kursus!',
+  name: 'Nama anda',
+  privacy: 'Nama anda tertera pada sijil. Rattlify tidak menyimpannya.',
+  sample: 'Pratonton',
+  heading: 'Sijil tamat kursus',
+  award: 'Dianugerahkan kepada',
+  statement: 'Kerana telah menyelesaikan kesemua # pelajaran dalam kursus pengaturcaraan Rattle.',
+  issued: 'Tarikh dikeluarkan',
+  record: 'Kemajuan dilaporkan sendiri oleh peserta',
+  save: 'Muat turun',
+  error: 'Fail tidak dapat dimuat turun. Cuba cetak halaman ini.',
+};

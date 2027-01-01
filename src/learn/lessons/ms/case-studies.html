@@ -1,0 +1,46 @@
+<p class="goal">melihat bagaimana idea yang sama berkembang kepada perisian berskala besar.</p>
+
+<p>Repositori ini mempunyai beberapa program besar yang disahkan. Dua daripadanya menunjukkan sejauh mana idea ini boleh pergi. Anda kini tahu cukup banyak untuk membaca janji utamanya.</p>
+
+<h2>Pengkompil yang disahkan</h2>
+
+<p><a href="repo:rattle/examples/exprc/README.md"><code>exprc</code></a> menukar rumus kecil menjadi program Linux. Anda memberinya <code>1 2 add 7 mul neg</code>, dan ia menghasilkan program yang mencetak <code>-21</code>. Keseluruhan janjinya ialah ini:</p>
+
+<pre class="rattle" from="rattle/examples/exprc/README.md">
+<b>pub</b> <b>fn</b> compile(expr: Expr) -&gt; Vec&lt;u8&gt;
+    <b class="g">ensures</b> <span class="cl">{ Prints result (twin.interpret expr) }</span>
+{
+    link(&amp;evaluate(expr))
+}
+</pre>
+
+<p>“Fail yang terhasil, apabila dijalankan oleh Linux, mencetak nilai yang dinyatakan oleh pentafsir bagi rumus itu.” Pentafsir itu hanya beberapa baris yang jelas. Ia ditulis dua kali: sekali dalam Rattle, dan sekali dalam AnTT sebagai <strong>kembarnya</strong>, kerana kontrak tidak boleh memanggil fungsi Rattle. Satu bukti menunjukkan bahawa kedua-duanya sepadan. Pengkompil menghasilkan kod mesin mentah, dan kontrak ini mengikatnya kepada kembar tersebut.</p>
+
+<h2>zlib yang disahkan</h2>
+
+<p><a href="repo:rattle/examples/zlib/README.md"><code>zlib</code></a> memampatkan dan menyahmampat data, seperti dalam fail <code>.zip</code> dan <code>.png</code>. Lihat kontrak ini:</p>
+
+<pre class="rattle" from="rattle/examples/zlib/README.md">
+<b>fn</b> round_trip(data: &amp;[u8], level: u8) -&gt; Option&lt;Vec&lt;u8&gt;&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some data.now }</span>
+</pre>
+
+<p>“Mampatkan sesuatu dan nyahmampatkannya, dan anda mendapat kembali tepat apa yang anda miliki.” Bagi <em>setiap</em> input.</p>
+
+<p>Terdapat tiga versinya: versi terus, versi lebih pantas, dan versi dengan kod mesin tulisan tangan. Ketiga-tiganya memenuhi spesifikasi 500 baris yang sama. Penciptanya mengukur penyahmampatan pada kira-kira 1.5 kali kelajuan libdeflate, iaitu pustaka biasa yang sangat pantas, dan mereka menyifatkan keputusan itu sebagai awal.</p>
+
+<h2>Apa yang boleh dipelajari daripadanya</h2>
+
+<ul>
+<li><strong>Tulis versi perlahan dan jelas dahulu.</strong> Gunakannya sebagai spesifikasi, atau untuk mencari lema.</li>
+<li><strong>Kontrak tidak berubah apabila kod menjadi lebih pantas.</strong> Jadi anda boleh menjadi sebijak yang anda suka, dan bukti akan memberitahu anda jika anda melampaui batas.</li>
+<li><strong>Pecahkan kerja kepada fungsi-fungsi kecil,</strong> setiap satunya dengan kontraknya sendiri. Tiada bukti patut perlu melihat segala-galanya sekali gus.</li>
+</ul>
+
+<quiz>
+<question>Versi-versi zlib berfungsi dengan cara berbeza di dalamnya. Apakah yang sama bagi ketiga-tiganya?</question>
+<wrong>Bukti-buktinya</wrong>
+<right>Kontraknya</right>
+<wrong>Kelajuannya</wrong>
+<why>Seseorang yang menggunakan pustaka itu membaca satu kontrak sahaja. Kemudian mereka boleh bertukar kepada versi lain, dan janjinya tetap sama. (Versi dengan kod mesin juga memerlukan pemproses dengan AVX-512.)</why>
+</quiz>

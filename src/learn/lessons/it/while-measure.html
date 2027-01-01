@@ -1,0 +1,64 @@
+<p class="goal">dimostrare che un ciclo finisce fornendo un numero che diminuisce.</p>
+
+<p>Un ciclo <code>for</code> su una lista finisce quando finisce la lista. Un ciclo <code>while</code> potrebbe continuare all’infinito. Se la funzione è <code>#[total]</code>, devi mostrare che non succede.</p>
+
+<p>Lo fai con una <strong>misura</strong>: un numero naturale che diventa più piccolo a ogni giro. Un numero naturale non può diminuire all’infinito, quindi il ciclo deve fermarsi.</p>
+
+<p>Ecco la funzione di ricerca di <a href="#weak-contracts">Contratti deboli</a>, con il suo corpo:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Fatti due domande:</p>
+
+<ol>
+<li><strong>Cosa è vero a ogni giro?</strong> Nulla prima della posizione <code>i</code> è la chiave. Altrimenti saremmo già usciti dalla funzione.</li>
+<li><strong>Cosa diminuisce?</strong> Il numero di elementi che non abbiamo ancora controllato: la lunghezza meno <code>i</code>.</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>Il ciclo si chiama <code>loop-i</code> dalla prima variabile nella sua condizione. La sua misura ha lo stesso nome con <code>-measure</code> aggiunto in fondo. <code>get_elem?</code> è il nome della libreria per <code>item_at</code>: restituisce l’elemento in una posizione, oppure <code>None</code>. Il <code>?</code> fa parte del nome e non è un buco.</p>
+
+<aside class="note">
+<p class="lead">Una piccola trappola</p>
+<p>Nell’invariante, la lista è <code>now.items.now</code>. Nella misura, è solo <code>now.items</code>. La misura vede direttamente ciò a cui punta un riferimento.</p>
+</aside>
+
+<h2>Dai a un ciclo il nome che vuoi tu</h2>
+
+<p>In una funzione con più cicli, le etichette aiutano. Se scrivi <code>'scan: while …</code>, allora i campi si chiamano <code>scan</code> e <code>scan-measure</code>.</p>
+
+<quiz>
+<question>Quale misura funziona per <code>while low &lt; high</code>, dove ogni giro aumenta <code>low</code> o diminuisce <code>high</code>?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>La distanza fra i due diminuisce a ogni giro. <code>low</code> può crescere o restare uguale, e la somma può andare in entrambe le direzioni.</why>
+
+<question>La tua funzione non è <code>#[total]</code> e ha un ciclo <code>while</code>. Ti serve una misura?</question>
+<wrong>Sì, perché ogni ciclo <code>while</code> ne ha bisogno</wrong>
+<wrong>Solo se la funzione ha un <code>ensures</code></wrong>
+<right>No, perché nulla promette che termini</right>
+<why>Senza <code>#[total]</code>, una funzione può girare all’infinito. Ha comunque bisogno di un invariante se vuoi dimostrare qualcosa sul suo risultato.</why>
+</quiz>

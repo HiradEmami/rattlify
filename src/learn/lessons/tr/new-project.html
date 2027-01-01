@@ -1,0 +1,67 @@
+<p class="goal">Küçük bir Rattle projesinin dosyalarını kur.</p>
+
+<p>Rattle kodu, Rust’ta olduğu gibi <strong>sandıklar (crate)</strong> hâlinde düzenlenir. Sandık; kendi kodunu, belirtimlerini ve kanıtlarını barındıran bir klasördür ve bir projede birden fazla sandık bulunabilir. İşte <code>hello</code> adlı tek sandıklı bir proje:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p><code>specs</code> ve <code>proofs</code>, onlara ihtiyaç duyana kadar bekleyebilir. Üç küçük dosyayla başla.</p>
+
+<p><strong><code>MODULE.bazel</code></strong>, Bazel’a Rattle kopyanın nerede olduğunu söyler. Yolu kendi bilgisayarına uyacak şekilde değiştir.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> sandığı tanımlar:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>Bir program için <code>rattle_binary</code>, başka sandıkların kullandığı kodlar için <code>rattle_library</code> kullan. Burada verdiğin ad sandığın adıdır ve onu kanıtlarda tekrar göreceksin.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> programın kendisidir. Bu örnek deponun testlerinden alınmıştır:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>Son olarak <code>rattle</code> klasöründeki <code>.bazelversion</code> dosyasını <code>my-project</code> içine kopyala. Sonra çalıştır:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>Depodaki <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> klasörü tam olarak bu türden minik bir projedir. Seninki derlenmezse ikisini karşılaştır.</p>
+
+<quiz>
+<question>Bir iş arkadaşın kanıtlarını okumadan sandığının ne söz verdiğini öğrenmek istiyor. Neleri okumalı?</question>
+<right><code>src/</code> içindeki sözleşmeleri, <code>specs/</code> içindeki tanımları ve Bazel dosyasını</right>
+<wrong><code>proofs/</code> içindeki her şeyi, en uzun dosyadan başlayarak ve ardından değişmezleri</wrong>
+<wrong>Yalnızca <code>src/</code> içindeki fonksiyonların adlarını, çünkü gerisini derleme denetler</wrong>
+<why>Kanıtları AnTT denetler, bu yüzden insanların denetlemesi gerekmez. Ama sözün doğru söz olup olmadığına yalnızca bir insan karar verebilir.</why>
+</quiz>

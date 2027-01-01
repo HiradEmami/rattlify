@@ -1,0 +1,49 @@
+<p class="goal">yalın Rattle’da bir kapanışı çağır ve kısıtlarının ne anlama geldiğini bil.</p>
+
+<h2>Genel kod bir kez kanıtlanır</h2>
+
+<p>Genel bir fonksiyon pek çok tür için çalışır. Rattle onu doğru trait’lere sahip her tür için <strong>bir kez</strong> kanıtlar. Çoğunlukla bir kez de derlenir. Rust ise bunun yerine her tür için yeni bir kopya üretir.</p>
+
+<p><a href="#linear-types">Doğrusal türler, Drop ve Copy</a> dersinden hatırla: genel bir <code>T</code> doğrusal olabilir. Fonksiyonun bir tanesini bırakıyorsa <code>T: Drop</code> yaz.</p>
+
+<h2>Bir kapanışın da sözleşmesi vardır</h2>
+
+<p>Kapanış, başka bir kodun ortasına yazdığın küçük bir fonksiyondur. Maddeleri olabilir:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Dolayısıyla bir fonksiyon bir kapanış alıp onu çağırıyorsa, bilmediği o kapanışın <code>requires</code> maddesini kanıtlamak zorundadır. İki çıkış yolu vardır:</p>
+
+<ul>
+<li><code>Unconditional</code> kısıtıyla <strong>her zaman</strong> çağrılabilen bir kapanış iste.</li>
+<li>Ya da kapanış hakkında bir <code>requires</code> ile soruyu bir üst katmana aktar.</li>
+</ul>
+
+<p>İlki daha yalındır. Bu örnek deponun testlerindendir:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> hiç argümansız çağrıldığını ve bir <code>u8</code> döndürdüğünü söyler. <code>Unconditional</code> hiçbir şartı olmadığı anlamına gelir. <code>Drop</code> ise sonda onu unutabileceğimiz anlamına gelir.</p>
+
+<aside class="note">
+<p class="lead">Bir şeyleri kanıtlamak istediğinde döngü yaz</p>
+<p><code>.iter().map(…).filter(…)</code> gibi zincirler okuması hoş olsa da haklarında bir şey kanıtlamak zordur. Sözleşmeleri vardır ama varsayılan taktik bunları çoğu zaman kullanamaz. Güçlü bir sözleşmeye sahip kod için düz bir <code>for</code> döngüsünü tercih et.</p>
+</aside>
+
+<quiz>
+<question><code>Unconditional</code> kısıtı bir kapanış hakkında ne söyler?</question>
+<right>Doğru türde herhangi bir girdiyle, her an çağrılabileceğini</right>
+<wrong>Kendi <code>requires</code> maddesi sağlandığı sürece asla paniklemeyeceğini</wrong>
+<wrong>Her çağrıldığında aynı değeri döndüreceğini</wrong>
+<why>Çağıranın kanıtlaması gereken hiçbir <code>requires</code> maddesi yoktur. Sözleşmesi bunu dışlamadığı sürece yine de panikleyebilir.</why>
+</quiz>

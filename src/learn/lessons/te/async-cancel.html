@@ -1,0 +1,44 @@
+<p class="goal"><code>canceled</code> నిబంధనను చదువు.</p>
+
+<p>ఒక <code>async</code> ఫంక్షన్ వేచి ఉన్నప్పుడు ఆగిపోయి ఇతర పనిని నడవనివ్వగలదు. అది చాలా భాషలు పట్టించుకోని ఒక ప్రశ్నను తెస్తుంది: <strong>ఆ పని పూర్తి కాకముందే ప్రోగ్రామ్ దాన్ని పారేస్తే ఏమవుతుంది?</strong> అప్పుడు ఆ పని <em>డ్రాప్</em> చేయబడుతుంది, దాన్ని <strong>రద్దు చేయబడింది</strong> అంటాము.</p>
+
+<p>దాని కోసం Rattle లో ఒక నిబంధన ఉంది:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>అది పూర్తయితే, నీ దగ్గర ఒక టికెట్ ఉంటుంది, మరియు కౌంటర్ ఒకటి పెరుగుతుంది.</li>
+<li>అది రద్దు చేయబడితే, కౌంటర్ ముందు ఉన్నట్లే ఉంటుంది.</li>
+</ul>
+
+<p>కాబట్టి కౌంటర్ పెరిగి ఎవరికీ టికెట్ దక్కని మూడవ సందర్భం ఉండదు. ఎందుకో చూడటానికి బాడీని చూడు. ఉన్న ఒకే ఒక విరామం, <code>.await</code>, మార్పుకు ముందే వస్తుంది.</p>
+
+<exercise>
+<h2>అభ్యాసం: దాన్ని విచ్ఛిన్నం చేయి</h2>
+
+<p>ఎవరైనా <code>*next += 1;</code> అనే లైన్‌ను <code>.await</code> పైకి జరిపారని అనుకో. ఏ నిబంధనను ఇక నిరూపించలేము?</p>
+
+<solution>
+<p><code>canceled</code>. విరామ సమయంలో ఆ పని రద్దు చేయబడితే, కౌంటర్ ఇప్పటికే పెరిగిపోయింది, మరియు ఎవరి దగ్గరా టికెట్ లేదు. నిజమైన సిస్టమ్‌లలో, ఇలాంటి బగ్ సీట్లు, స్టాక్ లేదా డబ్బును పోగొడుతుంది, మరియు పరీక్షలు దాన్ని దాదాపు ఎప్పుడూ కనుగొనలేవు.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>canceled</code> నిబంధన ఎప్పుడు లెక్కించబడుతుంది?</question>
+<wrong>ఫంక్షన్ పూర్తి కాకముందే ప్యానిక్ అయినప్పుడు</wrong>
+<wrong>ఫంక్షన్ ఎర్రర్‌ను తిరిగి ఇచ్చినప్పుడు</wrong>
+<right>ఆ పని పూర్తి కాకముందే డ్రాప్ చేయబడినప్పుడు</right>
+<why>ఆ పని ఎప్పుడూ మొదలవకపోయినా సరే, పూర్తి కాకముందే పారేయబడితే ఏం నిజమవుతుందో ఇది చెబుతుంది.</why>
+</quiz>

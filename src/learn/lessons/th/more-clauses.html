@@ -1,0 +1,63 @@
+<p class="goal">อ่านข้อสัญญาที่มีชื่อ เงื่อนไขการแพนิก และพารามิเตอร์แบบโกสต์ (ghost) ได้</p>
+
+<p>ตอนนี้คุณรู้จักข้อสัญญาหลักๆ แล้ว ข้อสัญญาอีกไม่กี่แบบต่อไปนี้ช่วยให้สัญญาอ่านง่ายขึ้นและพิสูจน์ได้ง่ายขึ้น ทั้งหมดนี้มาจาก<a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">เครตทดสอบเดียวกัน</a></p>
+
+<h2>ตั้งชื่อให้ข้อสัญญา</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> และ <code>ordered</code> เป็นเพียงชื่อเรียก คุณสามารถมีได้หลายข้อสัญญา และทุกข้อจะต้องเป็นจริง ในบทพิสูจน์คุณจะอ้างถึงข้อเท็จจริงแต่ละข้อด้วยชื่อของมันได้ ส่วน <code>result.0</code> และ <code>result.1</code> คือสมาชิกทั้งสองตัวของคู่อันดับ</p>
+
+<h2>ระบุว่าเมื่อไรแพนิกได้ และเมื่อไรจบการทำงานแน่ๆ</h2>
+
+<p><code>#[total]</code> แปลว่า “ทำงานจบเสมอและไม่แพนิกเลย” แต่บางครั้งเรื่องนั้นเป็นจริงเฉพาะกับอินพุตบางค่า <code>total_if</code> ใช้บอกว่าเมื่อไรที่มั่นใจว่าจะทำงานจบ ส่วน <code>panics_only_if</code> ใช้บอกว่ากรณีไหนบ้างที่อาจแพนิกได้:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> จะทำงานจบแน่นอนถ้า <code>forever</code> เป็นเท็จ สัญลักษณ์ <code>⊥</code> แปลว่า “ไม่มีวันเป็นจริง” จึงหมายความว่าไม่มีวันแพนิก ส่วน <code>checked</code> แพนิกได้เฉพาะเมื่อค่าเป็น 0 เท่านั้น</p>
+
+<h2>พารามิเตอร์แบบโกสต์ (Ghost parameters)</h2>
+
+<p><strong>โกสต์ (ghost)</strong> คือค่าที่มีอยู่เฉพาะในบทพิสูจน์เท่านั้น โปรแกรมตอนรันจริงไม่มีค่านี้อยู่</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“เลือกจำนวน <code>limit</code> ใดๆ มาหนึ่งจำนวน ถ้าค่าของคุณน้อยกว่ามัน ผลลัพธ์ก็จะน้อยกว่ามันด้วย” ผู้เรียกใช้เป็นคนเลือกค่า <code>limit</code> ในบทพิสูจน์ของตัวเอง และโปรแกรมจริงไม่ต้องเสียต้นทุนใดๆ ให้กับค่านี้เลย</p>
+
+<quiz>
+<question>คุณบอกอะไรได้บ้างเกี่ยวกับการเรียก <code>checked(5)</code>?</question>
+<right>มันจะไม่แพนิก</right>
+<wrong>มันอาจแพนิก เพราะฟังก์ชันมี <code>assert!</code></wrong>
+<wrong>มันคืนค่า 5</wrong>
+<why>มันแพนิกได้เฉพาะเมื่อ <code>n</code> เป็น 0 แต่ลองสังเกตอีกครั้ง: ฟังก์ชันนี้ไม่มี <code>ensures</code> ผู้เรียกใช้จึงไม่รู้ด้วยซ้ำว่ามันคืนค่าอะไร ถึงแม้เนื้อหาฟังก์ชันจะเห็นชัดๆ ว่าให้ 4 ก็ตาม</why>
+</quiz>

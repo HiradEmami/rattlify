@@ -1,0 +1,91 @@
+<p class="goal">einen Fakt über alle Listen mit einer Funktion beweisen, die sich selbst aufruft.</p>
+
+<p>Manchmal braucht ein Ziel einen Fakt über deine eigene Spezifikation, den keine Taktik kennt. Dann beweist du diesen Fakt einmal als <strong>Lemma</strong> und gibst ihn der Taktik mit.</p>
+
+<p>Nimm <code>below</code>, das die Zahlen unter einer Grenze behält. Folgendes sollte stimmen: Zwei zusammengehängte Listen zu filtern ergibt dasselbe, wie jede einzeln zu filtern und die Ergebnisse zusammenzuhängen.</p>
+
+<p>Warum gilt das für Listen <em>beliebiger</em> Länge? Das Argument heißt <strong>Induktion</strong>:</p>
+
+<ol>
+<li>Es stimmt, wenn die erste Liste leer ist.</li>
+<li>Wenn es für eine Liste stimmt, stimmt es auch mit einem weiteren Element davor.</li>
+</ol>
+
+<p>Damit stimmt es für Länge 0, dann 1, dann 2 und so immer weiter. In AnTT ist ein Beweis durch Induktion eine Funktion, die sich selbst aufruft:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>Die erste Zeile ist die Aussage: „Für jede Grenze und alle Listen <code>xs</code> und <code>ys</code> gilt …“</li>
+<li>Die zweite Zeile ist der Fall der leeren Liste. Beide Seiten werten zum selben Ergebnis aus, also reicht <code>refl</code>.</li>
+<li>Die dritte Zeile ist der Schritt. <code>below-append limit xs ys</code> ist dasselbe Lemma für die kürzere Liste <code>xs</code>. <code>grind</code> bekommt diesen Fakt und erledigt den Rest.</li>
+</ul>
+
+<p><strong>Das Muster ist fast immer dasselbe:</strong> eine Zeile für jeden Fall deiner Spezifikation, und im Schritt ein Aufruf des Lemmas selbst auf <code>rest</code>.</p>
+
+<h2>So nutzt du es</h2>
+
+<p>Setze das Lemma in <code>proofs/Lib.antt</code> über die Zeile mit der Standardtaktik und füge es der Regelmenge hinzu:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>Übung: Beweise dein eigenes Lemma</h2>
+
+<p>In Abschnitt 5 hast du <code>sum</code> geschrieben. Formuliere und beweise Folgendes: Die Summe zweier zusammengehängter Listen ist die Summe der ersten plus die Summe der zweiten.</p>
+
+<hint>
+<p>Übernimm die Form von <code>below-append</code>. Es gibt keine Grenze, und <code>++</code> auf der rechten Seite wird zu <code>+</code>.</p>
+</hint>
+
+<solution>
+<p>Die AnTT-Anleitung enthält genau dieses Lemma für ihre eigene Version von <code>sum</code>:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p>Die Zeile <code>unfolding sum</code> öffnet die Definition. Du brauchst sie dort, weil dieses <code>sum</code> kein <code>abbrev</code> ist. Das funktioniert, weil <code>sum</code> in derselben Datei steht. Aus einer anderen Datei kann <code>unfolding</code> eine einfache <code>pub</code>-Definition nicht öffnen, deshalb solltest du in deinen Spezifikationen <code>abbrev pub</code> schreiben.</p>
+
+<p>Hast du wie in <code>below-append</code> für den ersten Fall <code>refl</code> geschrieben? Das reicht hier nicht. Eine Seite ist <code>sum ys</code> und die andere ist <code>0 + sum ys</code>, und AnTT sieht nicht von selbst, dass beide gleich sind. Deshalb nutzt der Beweis einen kleinen Bibliotheksfakt, <code>zero-add</code>, der besagt, dass <code>0 + n</code> gleich <code>n</code> ist. <code>sym</code> dreht eine Gleichung um.</p>
+
+<p>Deine Lösung kann anders aussehen, zum Beispiel mit <code>grind</code> in beiden Fällen. Wenn AnTT sie akzeptiert, ist sie richtig.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Ohne Rattle-Compiler ausprobieren</p>
+<p>Dafür brauchst du nur AnTT. Lege einen Ordner mit einer Datei <code>antt-project.json</code> wie dieser an, wobei <code>ANTT</code> der Pfad zum Ordner <code>antt</code> ist:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>Lege deinen Code in <code>src/Lib.antt</code> ab. Beginne die Datei mit diesen Zeilen, die alles importieren, was <code>sum</code> und <code>sum-append</code> verwenden:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>Wenn du AnTT noch nicht einzeln hast, führe im Ordner <code>antt</code> den Befehl <code>cargo build --release -p antt</code> aus. Das legt das Programm <code>antt</code> im Ordner <code>ANTT/target/release</code> ab. (Der große Rattle-Build legt es woanders ab.) Der Befehl lautet <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>Was liefert dir im Schritt eines Induktionsbeweises der Aufruf des Lemmas selbst?</question>
+<wrong>Den Fakt für dieselbe Liste, was geschummelt wäre</wrong>
+<right>Den Fakt für die kürzere Liste</right>
+<wrong>Die leere Liste</wrong>
+<why>Der Aufruf muss auf etwas Kleinerem geschehen, hier auf <code>xs</code> statt <code>x ∷ xs</code>. AnTT lehnt einen Beweis ab, der sich selbst auf etwas aufruft, das nicht kleiner ist.</why>
+</quiz>

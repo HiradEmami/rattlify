@@ -1,0 +1,79 @@
+<p class="goal">kết hợp các phát biểu bằng và, hoặc, nếu-thì và với mọi.</p>
+
+<p>Mỗi mệnh đề trong hợp đồng chứa một <strong>phát biểu logic</strong>, tức một khẳng định có thể chứng minh được. Bạn xây dựng các phát biểu lớn từ các phát biểu nhỏ.</p>
+
+<table>
+<tr><th>Bạn muốn nói</th><th>Bạn viết</th></tr>
+<tr><td>A và B</td><td><code>A × B</code></td></tr>
+<tr><td>A hoặc B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>Nếu A thì B</td><td><code>A → B</code></td></tr>
+<tr><td>A sai</td><td><code>¬ A</code></td></tr>
+<tr><td>Với mọi số <code>i</code>, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>Có một số <code>i</code> sao cho …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>"Với mọi" trông giống như một hàm nhận vào một số <code>i</code>. Đó không phải là sự trùng hợp. Một chứng minh của "với mọi <code>i</code>, điều này đúng" thực sự là một hàm: đưa cho nó bất kỳ <code>i</code> nào, nó trả về cho bạn chứng minh ứng với <code>i</code> đó. Tương tự, một chứng minh của "A và B" là một cặp chứng minh.</p>
+
+<h2>Hãy đọc kỹ dòng này</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>Mảnh ghép</th><th>Ý nghĩa</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>Nếu kết quả là <code>None</code>, thì</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>với mọi vị trí <code>i</code></td></tr>
+<tr><td><code>item_at items.now i</code></td><td>phần tử tại vị trí <code>i</code></td></tr>
+<tr><td><code>≢ Some key</code></td><td>không phải là <code>key</code></td></tr>
+</table>
+
+<p>Nếu <code>i</code> vượt quá cuối danh sách thì sao? Khi đó <code>item_at</code> trả về <code>None</code>, và <code>None</code> không phải <code>Some key</code>, nên phát biểu vẫn đúng.</p>
+
+<h2>Một cái bẫy trong khớp mẫu</h2>
+
+<p>Đôi khi bạn muốn xem hình dạng của một kết quả. <code>elim</code> làm việc đó, giống <code>match</code> trong Rattle. Hãy cẩn thận với tên gọi:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>Trông nó giống như "kết quả là <code>Some</code> chứa hằng số <code>LIMIT</code> của tôi". Nhưng một cái tên thông thường trong mẫu là một <strong>biến mới</strong>, nên đoạn này chấp nhận <em>bất kỳ</em> giá trị <code>Some</code> nào. Không có cảnh báo nào cả. Thay vào đó hãy viết phương trình. (<code>types.</code> là cách hợp đồng gọi tên các kiểu và hằng số từ mã của bạn, giống như <code>specs.</code> dành cho các định nghĩa của riêng bạn.)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>Bài tập: Dịch sang AnTT</h2>
+
+<p>Hãy viết những câu sau thành các phát biểu logic. <code>xs</code> là một danh sách các số, và <code>item_at xs i</code> trả về <code>Some</code> kèm phần tử hoặc <code>None</code>.</p>
+
+<ol>
+<li><code>a</code> nhỏ hơn 10, hoặc <code>b</code> bằng 0.</li>
+<li>Nếu <code>n</code> lớn hơn 5, thì <code>m</code> ít nhất bằng <code>n</code>.</li>
+<li>Mọi phần tử trong <code>xs</code> đều nhỏ hơn 100.</li>
+</ol>
+
+<hint>
+<p>Với câu thứ ba, hãy bắt đầu bằng "với mọi vị trí <code>i</code> và mọi giá trị <code>v</code>: nếu phần tử tại <code>i</code> là <code>v</code>, thì …".</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>Phát biểu <code>n &lt; 0 → result ≡ 5</code> đúng khi nào với số tự nhiên <code>n</code>?</question>
+<right>Luôn đúng, vì <code>n &lt; 0</code> không bao giờ xảy ra</right>
+<wrong>Chỉ khi hàm trả về 5</wrong>
+<wrong>Không bao giờ đúng, vì <code>n &lt; 0</code> sai</wrong>
+<why>"Nếu A thì B" không nói gì khi A sai. Một hợp đồng đầy những điều kiện không bao giờ xảy ra sẽ chẳng hứa gì cả, nên hãy kiểm tra xem điều kiện của bạn có xảy ra được không.</why>
+</quiz>

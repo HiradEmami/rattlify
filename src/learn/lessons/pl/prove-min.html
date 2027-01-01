@@ -1,0 +1,54 @@
+<p class="goal">połączyć kod, specyfikację i dowód w cały crate.</p>
+
+<p>Masz już wszystkie części kompletnego zweryfikowanego crate’u. W <a href="#first-spec">rozdziale 5</a> napisaliśmy specyfikację, kontrakt i ciało funkcji <code>min</code>.</p>
+
+<exercise>
+<h2>Ćwiczenie: Napisz brakujące pliki</h2>
+
+<p>Crate nazywa się <code>least</code>. Napisz jego plik Bazela oraz plik dowodów. Zrób dowód na dwa sposoby: raz z domyślną taktyką, a raz ręcznie, tak jak dowód dla <code>max</code>.</p>
+
+<hint>
+<p>W dowodzie ręcznym zacznij od dowodu funkcji <code>max</code> z lekcji <a href="#goals-and-answers">Cele, fakty i odpowiedzi</a>. Które nazwy muszą się zmienić?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Z domyślną taktyką plik dowodów ma jeden wiersz:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Ręcznie zmień nazwę crate’u i nazwę funkcji. Reszta pozostaje taka sama jak dla <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Teraz to zepsuj</h2>
+
+<p>Jeśli masz zainstalowane Rattle, zrób jeszcze jedną rzecz. Zmień ciało na <code>if x &lt; y { y } else { x }</code> i uruchom <code>.dev</code> ponownie. Cel <code>returns</code> powinien zostać otwarty, bo kod zwraca teraz większą liczbę.</p>
+
+<p><strong>Rób tak z każdym dowodem, który piszesz.</strong> Dopiero gdy zobaczysz, że dowód zawodzi przy błędnym kodzie, masz pewność, że coś znaczy.</p>
+
+<quiz>
+<question>Zamieniasz miejscami obie gałęzie <code>min</code>, a crate nadal się buduje. Co to oznacza?</question>
+<wrong>Taktyka jest na tyle sprytna, że potrafi udowodnić obie wersje.</wrong>
+<right>Kontrakt jest za słaby albo nie oznacza tego, co ci się wydaje.</right>
+<wrong>Nic, bo <code>min</code> jest symetryczne względem obu wejść.</wrong>
+<why>Kontrakt akceptujący zarówno poprawny, jak i błędny kod nie wyraża tego, czego chcesz.</why>
+</quiz>

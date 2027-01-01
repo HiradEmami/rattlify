@@ -1,0 +1,64 @@
+<p class="goal">rozpoznać kontrakt, który mówi mniej, niż się wydaje.</p>
+
+<p>Wszystkie poniższe pułapki są prawdziwe. Rattle akceptuje każdą z nich <strong>bez ostrzeżenia</strong>.</p>
+
+<h2>1. Nazwa, która pasuje do wszystkiego</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>Miało to znaczyć „wynikiem jest <code>Some</code> ze stałej <code>LIMIT</code>”. Ale <code>LIMIT</code> we wzorcu to nowa zmienna, więc pasuje dowolne <code>Some</code>. Zamiast tego napisz <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. Odejmowanie, które zatrzymuje się na zerze</h2>
+
+<p><code>result ≡ a - b</code> obiecuje <code>0</code>, gdy <code>b</code> jest większe. Zobacz <a href="#values-in-clauses">Wartości Rattle w kontrakcie</a>.</p>
+
+<h2>3. Dzielenie przez zero</h2>
+
+<p>W kontrakcie <code>n / 0</code> wynosi <code>0</code>. Zdanie o średniej z pustej listy może więc być „prawdziwe” w sposób, którego wcale nie planujesz.</p>
+
+<h2>4. Dwa myślniki</h2>
+
+<p><code>--</code> zaczyna komentarz w AnTT. Wszystko za nim w tym wierszu znika.</p>
+
+<h2>5. Wartości, do których kontrakt nie może zajrzeć</h2>
+
+<p>Rust ma kilka typów, których zawartość może się zmieniać, nawet gdy trzymasz tylko zwykłe <code>&amp;</code>. Dwa z nich to <code>Cell</code> i <code>RefCell</code>. Kolejny to <code>Mutex</code>, czyli blokada wokół wartości. Kontrakt nie może zajrzeć do żadnego z nich. Dwie takie wartości wyglądają na równe, niezależnie od tego, co kryją w środku. Zatem <code>result ≡ a</code> niczego nie dowodzi o ich zawartości. (Z <code>Box&lt;T&gt;</code> wszystko jest w porządku — kontrakt widzi zawarte w nim <code>T</code>.)</p>
+
+<h2>6. Niemożliwe wymaganie</h2>
+
+<p>Jeśli nikt nie potrafi spełnić <code>requires</code>, wewnątrz funkcji prawdziwe jest wszystko.</p>
+
+<h2>Jak się chronić</h2>
+
+<ul>
+<li>Dla każdej klauzuli powiedz na głos, co mogłaby zrobić najbardziej leniwa implementacja. (<a href="#weak-contracts">Znasz już tę metodę.</a>)</li>
+<li>Celowo zepsuj treść funkcji i sprawdź, czy kompilacja zakończy się błędem.</li>
+<li>Poproś inną osobę o przeczytanie twojego katalogu <code>specs</code>. Jest krótki — i właśnie o to chodzi.</li>
+</ul>
+
+<exercise>
+<h2>Ćwiczenie: Znajdź problem</h2>
+
+<p>Co jest nie tak z tym kontraktem dla funkcji dzielącej pieniądze między ludzi?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Dla <code>people = 0</code> kontrakt mówi, że wynik to <code>0</code>, ponieważ dzielenie przez zero daje w AnTT 0. Ktoś wywołujący tę funkcję bez nikogo do podziału dostaje 0, jakby wszystko było w porządku, a pieniądze znikają bez śladu.</p>
+
+<p>Ponadto bez słowa ginie reszta: 10 podzielone między 3 osoby daje po 3, a 1 zostaje. Lepszy kontrakt ma <code>requires { 0 &lt; people }</code> i zwraca również resztę.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Przed czym z poniższej listy Rattle cię ostrzeże?</question>
+<wrong>Przed nazwą stałej we wzorcu</wrong>
+<wrong>Przed zbyt słabym kontraktem</wrong>
+<right>Przed żadną z tych rzeczy, ponieważ milczy</right>
+<why>Rattle bez ostrzeżenia akceptuje zarówno nazwę stałej we wzorcu, jak i zbyt słaby kontrakt. Właśnie dlatego lista kontrolna jest tak ważna.</why>
+</quiz>

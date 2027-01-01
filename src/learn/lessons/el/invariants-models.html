@@ -1,0 +1,80 @@
+<p class="goal">να δώσεις σε έναν τύπο έναν κανόνα που ισχύει πάντα, και μια απλή τιμή για συμβόλαια.</p>
+
+<p>Κάποιοι κανόνες ανήκουν σε έναν τύπο και όχι σε μία συνάρτηση. «Η αρχή ενός εύρους δεν είναι ποτέ μετά το τέλος του.» «Αυτός ο αριθμός είναι πάντα άρτιος.» Θα μπορούσες να επαναλαμβάνεις τον κανόνα σε κάθε συμβόλαιο. Είναι καλύτερα να τον πεις μία φορά, πάνω στον τύπο.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>use</b> std::marker::Model;
+
+<i class="a">#[derive(Drop)]</i>
+<b>pub</b> <b>struct</b> Even {
+    n: u8,
+    <b class="g">ghost</b> even: <span class="cl">{ n % 2 ≡ 0 }</span>,
+}
+
+<b>impl</b> Model <b>for</b> Even {
+    <b class="g">ghost</b> Value = <span class="cl">{ ℕ }</span>;
+    <b class="g">ghost</b> Even = <span class="cl">{ λ n. n }</span>;
+}
+
+<b>impl</b> Even {
+    <i class="a">#[total]</i>
+    <b>pub</b> <b>fn</b> new() -&gt; Even
+        <b class="g">ensures</b> <span class="cl">{ result ≡ 0 }</span>
+    {
+        Even { n: 0 }
+    }
+}
+</pre>
+
+<h2>Η αναλλοίωτη</h2>
+
+<p>Το <code>ghost even: { … }</code> μοιάζει με πεδίο, αλλά είναι μια <strong>αναλλοίωτη τύπου</strong>. Το <code>ghost</code> σημαίνει ότι υπάρχει μόνο για αποδείξεις, οπότε δεν πιάνει μνήμη.</p>
+
+<ul>
+<li><strong>Αν φτιάξεις ή αλλάξεις</strong> ένα <code>Even</code>, πρέπει να αποδείξεις ότι το <code>n</code> είναι άρτιο.</li>
+<li><strong>Αν σου δοθεί</strong> ένα <code>Even</code>, παίρνεις δωρεάν το γεγονός ότι το <code>n</code> είναι άρτιο. Η Rattle το μαθαίνει όταν ο κώδικάς σου χρησιμοποιεί το πεδίο <code>n</code>. Κώδικας που δεν μπορεί να δει το <code>n</code> χρειάζεται ένα <code>ensures</code> που το λέει.</li>
+</ul>
+
+<h2>Το μοντέλο</h2>
+
+<p>Ένα μοντέλο λέει τι <em>σημαίνει</em> μια τιμή, και κρύβει πώς αποθηκεύεται. Το <code>Value = { ℕ }</code> λέει: «στα συμβόλαια, ένα <code>Even</code> είναι απλώς ένας αριθμός.» Η επόμενη γραμμή λέει πώς να πάρεις αυτόν τον αριθμό από τα πεδία.</p>
+
+<p>Γι’ αυτό το συμβόλαιο της <code>new</code> μπορεί να πει <code>result ≡ 0</code>, παρότι το αποτέλεσμα στην πραγματικότητα είναι ένα struct.</p>
+
+<p>Για το <code>Even</code>, αυτό είναι μια μικρή ευκολία. Για μεγαλύτερους τύπους είναι αυτό που κάνει τα συμβόλαια ευανάγνωστα. Ένα δέντρο αναζήτησης μπορεί να έχει ως μοντέλο «ένα σύνολο αριθμών». Τότε η <code>insert</code> του έχει ένα συμβόλαιο για σύνολα, και κανείς έξω από αυτό δεν χρειάζεται να ξέρει ότι υπάρχει δέντρο.</p>
+
+<h2>Οι αναλλοίωτες αποδίδουν</h2>
+
+<p>Εδώ ο κανόνας είναι πάνω σε μία περίπτωση ενός enum. Κοίτα τη <code>width</code>:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/invariants/src/lib.rt">
+<b>pub</b> <b>enum</b> Shape {
+    Point,
+    Span { low: u8, high: u8, <b class="g">ghost</b> ordered: <span class="cl">{ low ≤ high }</span> },
+}
+
+<b>impl</b> Shape {
+    <i class="c">// …</i>
+    <b>pub</b> <b>fn</b> width(&amp;<b>self</b>) -&gt; u8 {
+        <b>match</b> <b>self</b> {
+            Shape::Point =&gt; 0,
+            Shape::Span { low, high } =&gt; *high - *low,
+        }
+    }
+</pre>
+
+<p>Η αφαίρεση χρειάζεται απόδειξη ότι δεν πάει κάτω από το μηδέν. Δεν χρειάζεται ούτε <code>requires</code> ούτε έλεγχο, γιατί κάθε <code>Span</code> έχει ήδη <code>low ≤ high</code>.</p>
+
+<quiz>
+<question>Ποιος πρέπει να αποδείξει την αναλλοίωτη ενός τύπου;</question>
+<wrong>Όλος ο κώδικας που διαβάζει μια τιμή αυτού του τύπου</wrong>
+<wrong>Κανείς, γιατί μια αναλλοίωτη είναι υπόθεση</wrong>
+<right>Ο κώδικας που δημιουργεί ή αλλάζει μια τιμή αυτού του τύπου</right>
+<why>Οι αναγνώστες παίρνουν το γεγονός δωρεάν, γιατί κάθε συγγραφέας χρειάστηκε να το αποδείξει.</why>
+
+<question>Στον παραπάνω κώδικα, τι βλέπει ένας καλών όταν διαβάζει ένα συμβόλαιο που αναφέρει ένα <code>Even</code>;</question>
+<right>Έναν φυσικό αριθμό</right>
+<wrong>Ένα struct με ένα πεδίο <code>n</code></wrong>
+<wrong>Τα bytes στη μνήμη</wrong>
+<why>Αυτό λέει το μοντέλο με το <code>Value = { ℕ }</code>.</why>
+</quiz>

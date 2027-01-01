@@ -1,0 +1,82 @@
+<p class="goal">לכתוב מפרט שעובר על רשימה.</p>
+
+<p>רוב המפרטים המעניינים עוסקים ברשימות. ב-AnTT, רשימה היא אחד משני דברים:</p>
+
+<ul>
+<li><code>[]</code>, הרשימה הריקה, או</li>
+<li><code>x ∷ rest</code>, איבר ראשון <code>x</code> ואחריו שאר הרשימה.</li>
+</ul>
+
+<p>לכן מתחת לשורה הראשונה שלה, לפונקציה על רשימות יש עוד שתי שורות, אחת לכל מקרה. המפרט הזה סופר כמה מספרים גדולים ממגבלה:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>ברשימה ריקה יש 0 מספרים כאלה. <code>_</code> פירושו ״לא אכפת לי מהקלט הזה״.</li>
+<li>אחרת, ספור 1 אם האיבר הראשון גדול מהמגבלה ו-0 אם לא, והוסף את הספירה של השאר.</li>
+<li>AnTT נותנת קודם לפונקציה את הקלטים שלה, ורק אחר כך מבצעת את ה-<code>+</code>. לכן השורה האחרונה פירושה <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. אותו דבר עם <code>++</code>.</li>
+</ul>
+
+<p>הפונקציה קוראת לעצמה על רשימה קצרה יותר. זה נקרא <strong>רקורסיה</strong>. היא נעצרת, כי בכל קריאה יש איבר אחד פחות.</p>
+
+<h2>עקוב אחריה ביד</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> נפרשת כך:</p>
+
+<table>
+<tr><th>צעד</th><th>ערך</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>הכול יחד</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>אחת שבונה רשימה</h2>
+
+<p>הפונקציה הזו שומרת את המספרים שמתחת למגבלה. <code>++</code> מחבר שתי רשימות.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>שמור את זו בזיכרון. היא תחזור ב<a href="#capstone-brief">פרויקט הגמר</a>.</p>
+
+<exercise>
+<h2>תרגיל: כתוב מפרט: סכום של רשימה</h2>
+
+<p>כתוב את <code>sum</code>, שמחברת את כל המספרים ברשימה.</p>
+
+<hint>
+<p>מהו הסכום של רשימה ריקה? ואם אתה יודע את הסכום של <code>rest</code>, איך מקבלים את הסכום של <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>אפשר לבדוק זאת על מחשב שיש עליו רק AnTT. ההערה בסוף השיעור <a href="#induction">למות באינדוקציה</a> מראה איך.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">פשוט מנצח מהיר</p>
+<p>מפרט לעולם אינו רץ, לכן הוא לא צריך להיות מהיר. כתוב אותו בצורה הכי מובנת מאליה שאפשר. אם המפרט מתוחכם כמו הקוד, הקורא לא יוכל לבדוק אותו, ואז מה היה הטעם?</p>
+</aside>
+
+<quiz>
+<question>מהו <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 אינו קטן מ-5, לכן הוא לא מוסיף כלום. 2 ו-4 נשמרים לפי הסדר שלהם.</why>
+</quiz>

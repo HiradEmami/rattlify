@@ -1,0 +1,84 @@
+<p class="goal">malizia kreti na uhakikishe kwamba uthibitisho wake una maana.</p>
+
+<p>Hili hapa faili zima la uthibitisho:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Kwa nini lema hizi mbili?</h2>
+
+<p>Fikiria zamu moja ya <code>small</code>. Kabla yake, <code>kept</code> imeunganishwa na jibu la <code>x ∷ rest</code>. Baada yake, <code>x</code> imehama kutoka sehemu ya kulia kwenda mwishoni mwa sehemu ya kushoto. Ili kuona kwamba hakuna kilichobadilika, mbinu lazima ijue kwamba unaweza kuhamisha mabano: <code>(a ++ b) ++ c</code> ni <code>a ++ (b ++ c)</code>. Hiyo ni <code>append_assoc</code>. Mwishoni, sehemu ya kulia ni tupu, na <code>append-nil</code> inasema kwamba kuunganisha na orodha tupu hakubadilishi chochote.</p>
+
+<h2>Lengo moja lililobaki</h2>
+
+<p>Mbinu inafanya kila kitu isipokuwa lengo moja: kifungu <code>miss</code> cha <code>find</code>. Jina lake, <code>find-returns-clause-miss</code>, linakuambia linatoka wapi. Linahusu kitendakazi <code>find</code>, mahali kinaporudi, kwa kifungu kinachoitwa <code>miss</code>. Katika <a href="#goals-and-answers">sehemu ya 6</a> ulijaza <code>record</code> yenye malengo yote ya kitendakazi. Unaweza pia kujibu lengo moja peke yake, kwa jina lake, kama hapa. Jibu ni kitendakazi, na maingizo yake yanafuata kifungu kutoka kushoto kwenda kulia:</p>
+
+<ul>
+<li><code>known</code> ni kile kinachojulikana wakati huo.</li>
+<li><code>_</code> ni ukweli kwamba matokeo ni <code>None</code>. Jibu halihitaji hilo.</li>
+<li><code>i</code> ni nafasi.</li>
+<li><code>found</code> ni dai kwamba ufunguo <em>upo</em> kwenye nafasi <code>i</code>. Ili kuthibitisha <code>≢</code>, unachukulia <code>≡</code> kisha unaonyesha kwamba hilo haliwezekani.</li>
+</ul>
+
+<p>Kwa hivyo jibu linasema: "Tuseme ufunguo uko kwenye nafasi <code>i</code>. Chukua kisichobadilika kwa <code>i</code>, ongeza ukweli wa maktaba kuhusu vipengee katika orodha, na unapata mkanganyiko."</p>
+
+<h2>Sasa kivunje</h2>
+
+<p>Uthibitisho una thamani tu ikiwa unashindwa kwa msimbo wenye kosa. Jaribu haya moja baada ya jingine, na endesha <code>.dev</code> baada ya kila moja. Katika la mwisho, maandishi ya zamani ya uthibitisho utakayoyaacha yatatoa makosa kuhusu majina ambayo hayapo tena.</p>
+
+<table>
+<tr><th>Badiliko</th><th>Kinachopaswa kutokea</th></tr>
+<tr><td><code>x &lt; limit</code> inakuwa <code>x &lt;= limit</code></td><td><code>small</code> ina lengo lililo wazi. Msimbo mpya pia unahifadhi nambari zilizo sawa na kikomo.</td></tr>
+<tr><td><code>i += 1</code> inakuwa <code>i += 2</code></td><td><code>find</code> ina lengo lililo wazi. Nusu ya nafasi hazikuwahi kutazamwa.</td></tr>
+<tr><td>Futa kifungu cha <code>miss</code>, na urudishe <code>None</code> papo hapo, bila kitanzi. Kisha futa pia kile uthibitisho unaosema kuhusu <code>find</code>: kisichobadilika chake, jibu lake kwa <code>miss</code>, na majina mawili yanayoingizwa nayo, <code>find-given</code> na <code>find-returns-clause-miss-goal</code>. Acha <code>small-given</code>, kwa sababu <code>small</code> bado inaihitaji.</td><td><strong>Inafaulu.</strong> Sasa unaona kifungu hicho kilikuwa cha nini.</td></tr>
+</table>
+
+<exercise>
+<h2>Zoezi: Panua kreti</h2>
+
+<p>Ongeza kitendakazi cha tatu, <code>count_small</code>, kinachorudisha nambari <em>ngapi</em> ziko chini ya kikomo. Andika mkataba wake bila ubainishaji wowote mpya. Kisha fikiria kisichobadilika chake.</p>
+
+<hint>
+<p>Tayari unayo <code>below</code>. Urefu wa matokeo yake ni nini?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Kisichobadilika chake kina sehemu zilezile mbili kama <code>count_above</code> katika <a href="#count-loop">sehemu ya 8</a>: idadi kufikia sasa ukijumlisha na urefu wa <code>below</code> kwa vilivyobaki ni jibu la mwisho, na <code>count</code> ukijumlisha na idadi ya vipengee vilivyobaki haizidi urefu wa orodha.</p>
+
+<p>Huenda usihitaji lema mpya. Mbinu chaguo-msingi tayari inajua kwamba urefu wa orodha mbili zilizounganishwa ni jumla ya urefu wake. Ikiwa lengo litabaki wazi hata hivyo, lisome, na uulize ni ukweli upi unaokosekana.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Ulibadilisha <code>i += 1</code> kuwa <code>i += 2</code>, na lengo kuhusu kisichobadilika linabaki wazi. Kwa nini?</question>
+<wrong>Kitanzi hakiishi tena, kwa hivyo kipimo si sahihi.</wrong>
+<wrong><code>i</code> inakuwa kubwa mno kwa <code>usize</code> mwishoni mwa orodha ndefu.</wrong>
+<right>Nafasi moja ilirukwa, kwa hivyo hakuna anayejua kwamba ufunguo haupo hapo.</right>
+<why>Kisichobadilika kinasema "hakuna nafasi kabla ya <code>i</code> yenye ufunguo". Baada ya kuruka 2, hilo linajumuisha nafasi ambayo haikuwahi kukaguliwa.</why>
+</quiz>

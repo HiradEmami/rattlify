@@ -1,0 +1,65 @@
+<p class="goal">خرابی کے پیغام کی ابتدائی سطروں سے اصل وجہ معلوم کرنا۔</p>
+
+<p>آپ بہت سی خرابیاں دیکھیں گے۔ ہر کوئی دیکھتا ہے۔ اچھی بات یہ ہے کہ جب آپ ان کی ساخت سمجھ لیں تو Rattle کے پیغامات خاصے مددگار ہوتے ہیں۔</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>اسے اس ترتیب سے پڑھیں:</p>
+
+<ol>
+<li><strong>پہلی سطر</strong> بتاتی ہے کہ غلطی کیا ہے۔</li>
+<li><strong>تیر</strong> بتاتا ہے کہ کہاں ہے: فائل، سطر، کالم۔</li>
+<li><strong>نوٹ</strong> دوسری اہم جگہ دکھاتا ہے۔ یہ فنکشن اپنا ایک مقامی متغیر ادھار دے رہا ہے، جو فنکشن ختم ہوتے ہی مٹ جاتا ہے۔</li>
+</ol>
+
+<h2>دو خرابیاں جو نئے صارفین کے سامنے آتی ہیں</h2>
+
+<p>یہ والی کسی <code>.rs</code> فائل میں معاہدہ لکھنے سے آتی ہے:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>اور یہ والی ریاضی کی طرح موازنوں کو زنجیر کی صورت جوڑنے سے:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>دونوں بتاتے ہیں کہ کیا کرنا ہے، یا کم از کم قریب قریب۔ کچھ بھی بدلنے سے پہلے <strong>پہلا جملہ ہمیشہ آخر تک پڑھیں</strong>۔</p>
+
+<h2>ثبوت کی جانب سے آنے والی خرابیاں</h2>
+
+<p>معاہدوں اور ثبوتوں میں خرابیاں AnTT کی طرف سے آتی ہیں، اور وہ مختلف دکھتی ہیں۔ چند اشارے:</p>
+
+<ul>
+<li>پہلے <strong><code>Parse</code></strong> خرابی ٹھیک کریں۔ یہ اس فائل کی باقی تمام خرابیاں چھپا دیتی ہے۔</li>
+<li><strong><code>Scope</code></strong> کا مطلب ہے کہ کوئی نام پہچانا نہیں گیا۔ تقریباً ہر معاملے میں کوئی امپورٹ غائب ہوتی ہے۔</li>
+<li><strong><code>unsolved ?k</code></strong> کا مطلب ہے کہ AnTT کسی چیز کا اندازہ نہیں لگا سکا۔ اسے واضح طور پر لکھ دیں۔</li>
+</ul>
+
+<quiz>
+<question>آپ کی فائل میں ایک <code>Parse</code> خرابی ہے اور آپ کو مزید خرابیوں کی بھی توقع تھی۔ آپ کیا کریں گے؟</question>
+<wrong>پہلے باقی خرابیاں ٹھیک کریں، کیونکہ وہ زیادہ اہم ہیں۔</wrong>
+<right><code>Parse</code> خرابی ٹھیک کریں اور دوبارہ بلڈ چلائیں۔</right>
+<wrong>فائل حذف کر دیں۔</wrong>
+<why>AnTT اس سے آگے نہیں پڑھ پاتا، اس لیے باقی خرابیاں اس کے بعد ہی ظاہر ہوتی ہیں۔</why>
+</quiz>

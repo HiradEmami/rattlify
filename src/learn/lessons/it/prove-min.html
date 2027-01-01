@@ -1,0 +1,54 @@
+<p class="goal">mettere insieme codice, specifica e dimostrazione per un intero crate.</p>
+
+<p>Hai tutti i pezzi per un crate verificato completo. Nella <a href="#first-spec">sezione 5</a> hai scritto una specifica, un contratto e un corpo per <code>min</code>.</p>
+
+<exercise>
+<h2>Esercizio: Scrivi i file mancanti</h2>
+
+<p>Il crate si chiama <code>least</code>. Scrivi il suo file Bazel e il suo file di dimostrazione. Fai la dimostrazione in due modi: una volta con la tattica predefinita e una volta a mano come la dimostrazione di <code>max</code>.</p>
+
+<hint>
+<p>Per la dimostrazione a mano, parti dalla dimostrazione di <code>max</code> in <a href="#goals-and-answers">Obiettivi, fatti e risposte</a>. Quali nomi devono cambiare?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Con la tattica predefinita, il file di dimostrazione è una sola riga:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>A mano, cambia il nome del crate e il nome della funzione. Il resto resta com’era per <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Ora rompila</h2>
+
+<p>Se hai Rattle installato, fai anche questo. Cambia il corpo in <code>if x &lt; y { y } else { x }</code> ed esegui di nuovo <code>.dev</code>. L’obiettivo <code>returns</code> dovrebbe restare aperto, perché ora il codice restituisce il numero più grande.</p>
+
+<p><strong>Fallo con ogni dimostrazione che scrivi.</strong> Vedere una dimostrazione fallire quando il codice è sbagliato è il modo per sapere che significa davvero qualcosa.</p>
+
+<quiz>
+<question>Scambi i due rami di <code>min</code>, e il crate si compila ancora. Che cosa ti dice questo?</question>
+<wrong>La tattica è abbastanza astuta da dimostrare entrambe le versioni.</wrong>
+<right>Il contratto è troppo debole, oppure non è quello che pensi.</right>
+<wrong>Nulla, perché <code>min</code> è simmetrica nei suoi due ingressi.</wrong>
+<why>Un contratto che accetta sia il codice giusto sia quello sbagliato non dice ciò che volevi.</why>
+</quiz>

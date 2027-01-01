@@ -1,0 +1,91 @@
+<p class="goal">తనను తాను కాల్ చేసుకునే ఫంక్షన్‌తో అన్ని జాబితాల గురించిన సత్యాన్ని నిరూపించు.</p>
+
+<p>కొన్నిసార్లు ఒక లక్ష్యానికి నీ స్వంత స్పెక్ గురించి ఏ వ్యూహానికీ తెలియని ఒక సత్యం అవసరమవుతుంది. అప్పుడు నువ్వు ఆ సత్యాన్ని ఒక <strong>లెమ్మా</strong> గా ఒక్కసారి నిరూపించి, దాన్ని వ్యూహానికి ఇస్తావు.</p>
+
+<p>పరిమితి కంటే తక్కువ ఉన్న సంఖ్యలను ఉంచుకునే <code>below</code> ను తీసుకో. ఇది నిజమవ్వాలి: కలిపిన రెండు జాబితాలను ఫిల్టర్ చేయడం అనేది, ఒక్కొక్కదాన్ని ఫిల్టర్ చేసి ఫలితాలను కలపడంతో సమానం.</p>
+
+<p><em>ఏ</em> పొడవు ఉన్న జాబితాలకైనా అది ఎందుకు నిజం? ఆ వాదనను <strong>ఆగమనం</strong> అంటారు:</p>
+
+<ol>
+<li>మొదటి జాబితా ఖాళీగా ఉంటే అది నిజం.</li>
+<li>ఏదో ఒక జాబితాకు అది నిజమైతే, ముందు ఇంకొక అంశాన్ని చేర్చినప్పుడు కూడా అది నిజం.</li>
+</ol>
+
+<p>కాబట్టి అది పొడవు 0 కు నిజం, తర్వాత 1 కు, తర్వాత 2 కు, అలా ఎప్పటికీ నిజమవుతుంది. AnTT లో, ఆగమనంతో చేసే నిరూపణ తనను తాను కాల్ చేసుకునే ఒక ఫంక్షన్:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>మొదటి లైన్ వాక్యం, "ప్రతి పరిమితికి మరియు అన్ని జాబితాలు <code>xs</code>, <code>ys</code> లకు, …".</li>
+<li>రెండవ లైన్ ఖాళీ జాబితా సందర్భం. రెండు వైపులా ఒకే విలువ వస్తుంది, కాబట్టి <code>refl</code> సరిపోతుంది.</li>
+<li>మూడవ లైన్ ఆ అడుగు. <code>below-append limit xs ys</code> అనేది చిన్నదైన జాబితా <code>xs</code> కోసం అదే లెమ్మా. <code>grind</code> ఆ సత్యాన్ని తీసుకుని మిగిలినది చేస్తుంది.</li>
+</ul>
+
+<p><strong>ఈ నమూనా దాదాపు ఎప్పుడూ ఒకేలా ఉంటుంది:</strong> నీ స్పెక్ యొక్క ప్రతి సందర్భానికీ ఒక లైన్, మరియు అడుగులో, <code>rest</code> పై అదే లెమ్మాను కాల్ చేయడం.</p>
+
+<h2>దాన్ని వాడు</h2>
+
+<p>ఆ లెమ్మాను <code>proofs/Lib.antt</code> లో, డిఫాల్ట్ వ్యూహం ఉన్న లైన్ పైన పెట్టి, దాన్ని ఆ సమితిలో చేర్చు:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>అభ్యాసం: నీ స్వంత లెమ్మాను నిరూపించు</h2>
+
+<p>విభాగం 5 లో నువ్వు <code>sum</code> రాశావు. దీన్ని ప్రకటించి నిరూపించు: కలిపిన రెండు జాబితాల మొత్తం అనేది మొదటిదాని మొత్తం ప్లస్ రెండవదాని మొత్తం.</p>
+
+<hint>
+<p><code>below-append</code> ఆకారాన్ని కాపీ చేయి. ఇక్కడ పరిమితి లేదు, మరియు కుడి వైపున ఉన్న <code>++</code> కాస్తా <code>+</code> అవుతుంది.</p>
+</hint>
+
+<solution>
+<p>AnTT గైడ్‌లో దాని స్వంత <code>sum</code> కోసం ఇదే లెమ్మా ఉంది:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p><code>unfolding sum</code> అనే లైన్ నిర్వచనాన్ని తెరుస్తుంది. ఆ <code>sum</code> ఒక <code>abbrev</code> కాదు కాబట్టి నీకు అక్కడ అది అవసరం. <code>sum</code> అదే ఫైల్‌లో ఉంది కాబట్టి అది పనిచేస్తుంది. వేరే ఫైల్ నుండి, <code>unfolding</code> ఒక సాధారణ <code>pub</code> నిర్వచనాన్ని తెరవలేదు, కాబట్టి నీ స్పెక్‌లలో <code>abbrev pub</code> రాయి. </p>
+
+<p><code>below-append</code> లో లాగే నువ్వు మొదటి సందర్భానికి <code>refl</code> రాశావా? ఇక్కడ అది సరిపోదు. ఒక వైపు <code>sum ys</code> ఉంది, మరో వైపు <code>0 + sum ys</code> ఉంది, ఇవి రెండూ ఒకటే అని AnTT దానంతట అదే చూడదు. కాబట్టి ఆ నిరూపణ <code>0 + n</code> అనేది <code>n</code> అని చెప్పే <code>zero-add</code> అనే చిన్న లైబ్రరీ సత్యాన్ని వాడుతుంది. <code>sym</code> ఒక సమీకరణాన్ని తిరగేస్తుంది.</p>
+
+<p>నీది భిన్నంగా కనిపించవచ్చు, ఉదాహరణకు రెండు సందర్భాలలోనూ <code>grind</code> తో. AnTT దాన్ని ఆమోదిస్తే, అది సరైనదే.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle కంపైలర్ లేకుండా ప్రయత్నించు</p>
+<p>దీనికి నీకు AnTT మాత్రమే చాలు. <code>ANTT</code> అనేది <code>antt</code> ఫోల్డర్ యొక్క పాత్ అయ్యేలా, ఇలాంటి <code>antt-project.json</code> ఫైల్‌తో ఒక ఫోల్డర్ తయారు చేయి:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>నీ కోడ్‌ను <code>src/Lib.antt</code> లో పెట్టు. <code>sum</code> మరియు <code>sum-append</code> వాడే వాటిని ఇంపోర్ట్ చేసే ఈ లైన్లతో ఫైల్‌ను మొదలుపెట్టు:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>నీ దగ్గర ఇంకా విడిగా AnTT లేకపోతే, <code>antt</code> ఫోల్డర్‌లో <code>cargo build --release -p antt</code> నడుపు. అది <code>antt</code> ప్రోగ్రామ్‌ను <code>ANTT/target/release</code> ఫోల్డర్‌లో పెడుతుంది. (Rattle పెద్ద బిల్డ్ దాన్ని వేరే చోట పెడుతుంది.) ఆ కమాండ్ <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>.</p>
+</aside>
+
+<quiz>
+<question>ఆగమన నిరూపణ యొక్క అడుగులో, ఆ లెమ్మాను తానే కాల్ చేసుకోవడం నీకు ఏమి ఇస్తుంది?</question>
+<wrong>అదే జాబితాకు ఆ సత్యాన్ని, అది మోసం అవుతుంది</wrong>
+<right>చిన్నదైన జాబితాకు ఆ సత్యాన్ని</right>
+<wrong>ఖాళీ జాబితాను</wrong>
+<why>ఆ కాల్ చిన్నదైన దాని మీద జరగాలి, ఇక్కడ <code>x ∷ xs</code> కు బదులుగా <code>xs</code> మీద. చిన్నది కాని దాని మీద తనను తాను కాల్ చేసుకునే నిరూపణను AnTT నిరాకరిస్తుంది.</why>
+</quiz>

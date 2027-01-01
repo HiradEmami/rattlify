@@ -1,0 +1,69 @@
+<p class="goal">एक छोटे Rattle फंक्शन आणि त्याचा करार मोठ्याने वाचून दाखवणे.</p>
+
+<p>अधिकृत रिपॉझिटरीमधील हे एक संपूर्ण Rattle फंक्शन आहे. ते दोन संख्यांपैकी मोठी संख्या परत देते.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>आता एक-एक ओळ समजून घेऊया.</p>
+
+<table>
+<tr><th>ओळ</th><th>याचा अर्थ असा वाचा</th></tr>
+<tr><td><code>#[total]</code></td><td>हे फंक्शन नेहमी पूर्ण होते आणि कधीही पॅनिक होऊन क्रॅश होत नाही.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td><code>max</code> नावाचे पब्लिक फंक्शन. ते ० ते २५५ मधील दोन पूर्ण संख्या घेते आणि एक परत देते.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>ते उत्तर परत देते तेव्हा खालील गोष्ट खरी असते.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>परिणाम हा <code>x</code> आणि <code>y</code> यांपैकी मोठ्या संख्येइतका असतो.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>प्रत्यक्षात चालणारा कोड.</td></tr>
+</table>
+
+<p>हिरवा भाग हा कराराचा मजकूर आहे. <strong>या संपूर्ण अभ्यासक्रमात हिरवा कोड म्हणजे कधीही न चालणारे गणित.</strong></p>
+
+<p>येथे तीन चिन्हे नवीन आहेत. <code>≡</code> म्हणजे "बरोबर आहे". <code>result</code> हे फंक्शनने परत दिलेले मूल्य आहे. आणि <code>specs.larger x y</code> हे <code>x</code> व <code>y</code> देऊन <code>larger</code> नावाच्या फंक्शनला कॉल करते: बहुतेक भाषा जिथे <code>f(x, y)</code> लिहितात तिथे AnTT <code>f x y</code> लिहिते.</p>
+
+<h2>"larger" चा अर्थ कोण ठरवते?</h2>
+
+<p>तुम्ही ठरवता. <code>larger</code> हे प्रकल्पाच्या <code>specs</code> फोल्डरमध्ये असते:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> हा नैसर्गिक संख्यांचा संच आहे: ०, १, २ इत्यादी, कमाल मर्यादेशिवाय. पहिली ओळ सांगते की <code>larger</code> त्यातील दोन संख्या घेते आणि एक परत देते. दुसरी ओळ सांगते: जर <code>x</code> हे <code>y</code> पेक्षा लहान असेल, तर उत्तर <code>y</code>, अन्यथा <code>x</code>.</p>
+
+<p>तुम्हाला वाटेल की कोड आणि स्पेक जवळपास एकच गोष्ट सांगत आहेत. इतक्या लहान फंक्शनसाठी ते खरेच आहे. खऱ्या प्रोग्रॅम्समध्ये हा फरक मोठा होतो, जिथे स्पेक काही ओळींचाच राहतो आणि वेग वाढवण्यासाठी कोड लांबलचक व क्लिष्ट होतो.</p>
+
+<exercise>
+<h2>सराव: तुमच्या स्वतःच्या शब्दांत सांगा</h2>
+
+<p>हा करार एका मराठी वाक्यात मोठ्याने वाचा. हा यादीत एक मूल्य जोडणाऱ्या मेथडसाठी आहे.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> दोन याद्या जोडते, आणि <code>[ value ]</code> ही एक घटक असलेली यादी आहे. <code>old</code> म्हणजे कॉलच्या आधी आणि <code>new</code> म्हणजे कॉलनंतर.</p>
+</hint>
+
+<solution>
+<p>"<code>push</code> नंतर, यादी म्हणजे जुन्या यादीच्या शेवटी <code>value</code> जोडलेली यादी असते."</p>
+
+<p>या एका ओळीमुळे किती गोष्टी बाद होतात ते पहा. ही मेथड यादीचा क्रम बदलू शकत नाही, एखादा घटक गमावू शकत नाही, किंवा ते मूल्य दोनदा जोडू शकत नाही.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>प्रोग्रॅम चालू असताना <code>ensures { result ≡ specs.larger x y }</code> काय करते?</question>
+<right>काहीही नाही. ते बिल्ड दरम्यान तपासले गेले आहे.</right>
+<wrong>ते परिणाम तपासते आणि चुकीचा असल्यास प्रोग्रॅम थांबवते.</wrong>
+<wrong>परिणाम चुकीचा असल्यास ते चेतावणी छापते.</wrong>
+<why>रन टाइमला करारांचा कोणताही खर्च नसतो. तुम्ही बिल्ड करता तेव्हा ते एकदाच सिद्ध केले जातात.</why>
+</quiz>

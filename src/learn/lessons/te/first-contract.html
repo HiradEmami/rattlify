@@ -1,0 +1,69 @@
+<p class="goal">ఒక చిన్న Rattle ఫంక్షన్‌ను మరియు దాని ఒప్పందాన్ని గట్టిగా చదవడం.</p>
+
+<p>అధికారిక రిపోజిటరీ నుండి తీసుకున్న పూర్తి Rattle ఫంక్షన్ ఇక్కడ ఉంది. ఇది రెండు సంఖ్యలలో పెద్దదాన్ని తిరిగి ఇస్తుంది.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>దీన్ని ఒక్కో లైన్‌గా చూద్దాం.</p>
+
+<table>
+<tr><th>లైన్</th><th>ఇలా చదువు</th></tr>
+<tr><td><code>#[total]</code></td><td>ఈ ఫంక్షన్ ఎప్పుడూ ముగుస్తుంది, ఎప్పటికీ ప్యానిక్‌తో క్రాష్ కాదు.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td><code>max</code> అనే పేరు గల పబ్లిక్ ఫంక్షన్. ఇది 0 నుండి 255 వరకు ఉండే రెండు పూర్ణాంకాలను తీసుకుని ఒకదాన్ని తిరిగి ఇస్తుంది.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>అది తిరిగి ఇచ్చినప్పుడు, ఈ కిందిది నిజమవుతుంది.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>ఫలితం <code>x</code> మరియు <code>y</code> లలో పెద్దదానికి సమానం.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>నడిచే కోడ్.</td></tr>
+</table>
+
+<p>ఆకుపచ్చ భాగం ఒప్పందం యొక్క టెక్స్ట్. <strong>ఈ కోర్సు అంతటా, ఆకుపచ్చ కోడ్ అనేది ఎప్పటికీ నడవని గణితం.</strong></p>
+
+<p>ఇక్కడ మూడు గుర్తులు కొత్తవి. <code>≡</code> అంటే “సమానం”. <code>result</code> అనేది ఫంక్షన్ తిరిగి ఇచ్చే విలువ. ఇక <code>specs.larger x y</code> అనేది <code>larger</code> అనే ఫంక్షన్‌ను <code>x</code> మరియు <code>y</code> లతో పిలుస్తుంది: చాలా భాషలు <code>f(x, y)</code> అని రాసే చోట AnTT <code>f x y</code> అని రాస్తుంది.</p>
+
+<h2>“larger” అంటే ఏమిటో ఎవరు చెబుతారు?</h2>
+
+<p>నువ్వే చెబుతావు. <code>larger</code> అనేది ప్రాజెక్ట్‌లోని <code>specs</code> ఫోల్డర్‌లో ఉంటుంది:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> అనేది సహజ సంఖ్యల సమితి: 0, 1, 2 ఇలాగే, గరిష్ఠ పరిమితి లేకుండా. మొదటి లైన్ <code>larger</code> వాటిలో రెండింటిని తీసుకుని ఒకదాన్ని తిరిగి ఇస్తుందని చెబుతుంది. రెండో లైన్ ఇలా చెబుతుంది: <code>x</code> అనేది <code>y</code> కంటే చిన్నదైతే సమాధానం <code>y</code>, లేకపోతే <code>x</code>.</p>
+
+<p>కోడ్ మరియు స్పెక్ దాదాపు ఒకే విషయం చెబుతున్నాయని నీకు అనిపించవచ్చు. ఇంత చిన్న ఫంక్షన్‌కు నిజంగానే అలా ఉంటుంది. అసలు ప్రోగ్రామ్‌లలో ఆ తేడా బయటపడుతుంది — అక్కడ స్పెక్ కొన్ని లైన్లలోనే ఉంటుంది, కానీ వేగం కోసం కోడ్ పొడవుగా, చాకచక్యంగా మారుతుంది.</p>
+
+<exercise>
+<h2>అభ్యాసం: నీ స్వంత మాటల్లో చెప్పు</h2>
+
+<p>ఈ ఒప్పందాన్ని ఒకే తెలుగు వాక్యంగా గట్టిగా చదువు. ఇది ఒక జాబితాకు విలువను జోడించే మెథడ్ కోసం రాసింది.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> రెండు జాబితాలను కలుపుతుంది, <code>[ value ]</code> అనేది ఒక్క అంశం మాత్రమే ఉన్న జాబితా. <code>old</code> అనేది పిలుపుకు ముందు, <code>new</code> అనేది పిలుపు తర్వాత.</p>
+</hint>
+
+<solution>
+<p>“<code>push</code> తర్వాత, ఆ జాబితా అనేది పాత జాబితా చివరలో <code>value</code> జోడించబడిన జాబితా అవుతుంది.”</p>
+
+<p>ఆ ఒక్క లైన్ ఎన్ని తప్పులను ఆపుతుందో గమనించు. ఈ మెథడ్ జాబితా క్రమాన్ని మార్చలేదు, ఒక అంశాన్ని పోగొట్టలేదు, లేదా ఆ విలువను రెండుసార్లు జోడించలేదు.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>ప్రోగ్రామ్ నడుస్తున్నప్పుడు <code>ensures { result ≡ specs.larger x y }</code> ఏం చేస్తుంది?</question>
+<right>ఏమీ చేయదు. దీన్ని బిల్డ్ సమయంలోనే తనిఖీ చేశారు.</right>
+<wrong>అది ఫలితాన్ని తనిఖీ చేసి, తప్పుగా ఉంటే ప్రోగ్రామ్‌ను ఆపేస్తుంది.</wrong>
+<wrong>ఫలితం తప్పుగా ఉంటే అది ఒక హెచ్చరికను ప్రింట్ చేస్తుంది.</wrong>
+<why>రన్ సమయంలో ఒప్పందాలకు ఎలాంటి ఖర్చూ ఉండదు. నువ్వు బిల్డ్ చేసినప్పుడే వాటిని ఒకేసారి నిరూపిస్తారు.</why>
+</quiz>

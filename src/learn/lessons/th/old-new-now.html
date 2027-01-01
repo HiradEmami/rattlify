@@ -1,0 +1,61 @@
+<p class="goal">อธิบายการเปลี่ยนแปลงของข้อมูลที่ยืมมาในสัญญาได้</p>
+
+<p>การอ้างอิงชี้ไปยังข้อมูลบางอย่าง และข้อมูลนั้นสามารถเปลี่ยนแปลงได้ สัญญาจึงต้องระบุให้ชัดว่ากำลังมองข้อมูลนั้น<em>ในจังหวะไหน</em></p>
+
+<table>
+<tr><th>พารามิเตอร์</th><th>ในสัญญา</th><th>ความหมาย</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>ตัวค่าเองโดยตรง</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>สิ่งที่มันชี้อยู่</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>สิ่งที่มันชี้อยู่ตอนเริ่มเรียกฟังก์ชัน</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>สิ่งที่อยู่ตรงนั้นเมื่อการยืมสิ้นสุดลง</td></tr>
+</table>
+
+<p>นี่คือฟังก์ชันที่เปลี่ยนค่าในตำแหน่งหนึ่งของอาร์เรย์:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>“คุณต้องส่งดัชนีที่อยู่ในขอบเขตของลิสต์ตามสภาพปัจจุบัน หลังจากนั้น ลิสต์ใหม่จะเป็นลิสต์เดิมที่นำ <code>value</code> ไปวางไว้ที่ตำแหน่ง <code>index</code>”</p>
+
+<h2>บอกด้วยว่าอะไรที่คงเดิม</h2>
+
+<p>ลองสังเกตสิ่งที่ <code>ensures</code> <em>ไม่ได้</em>เขียน มันไม่ได้เขียนแค่ว่า “สมาชิกที่ตำแหน่ง <code>index</code> คือ <code>value</code>” เพราะถึงจะจริงแต่ก็อ่อนเกินไป มันจะเปิดช่องให้ฟังก์ชันล้างสมาชิกตำแหน่งอื่นทิ้งหมดได้</p>
+
+<p>การระบุว่าลิสต์ใหม่<strong>ทั้งลิสต์</strong>เท่ากับอะไรเป็นการล็อกทุกส่วนที่ไม่ได้เปลี่ยนเอาไว้ด้วย นี่คือนิสัยที่ดี เมื่อฟังก์ชันเปลี่ยนแปลงอะไรบางอย่าง ให้อธิบายสภาพใหม่ทั้งหมด ไม่ใช่แค่จุดที่คุณกำลังคิดถึงอยู่จุดเดียว</p>
+
+<exercise>
+<h2>แบบฝึกหัด: หาช่องโหว่</h2>
+
+<p>มีคนเขียนสัญญาให้ฟังก์ชันที่ล้างลิสต์ให้ว่างและคืนจำนวนสมาชิกเดิมที่เคยมีอยู่</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>เขาลืมอะไรไป?</p>
+
+<solution>
+<p>เขาไม่ได้พูดอะไรเกี่ยวกับ <code>items.new</code> เลย ฟังก์ชันที่คืนค่าความยาวแล้วปล่อยให้ลิสต์ยังมีของเต็มเหมือนเดิมก็จะผ่านได้ การเพิ่มข้อสัญญาข้อที่สองจะแก้ปัญหานี้:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>ใน <code>requires</code> คุณใช้ตัวไหนได้สำหรับพารามิเตอร์แบบ <code>&amp;mut</code> ที่ชื่อ <code>list</code>?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> พูดถึงจังหวะตอนเรียกฟังก์ชัน ดังนั้นจึงมีแค่ <code>old</code> ที่สมเหตุสมผล <code>new</code> ยังไม่เกิดขึ้น ส่วน <code>now</code> ใช้กับ <code>&amp;</code> แบบธรรมดา</why>
+</quiz>

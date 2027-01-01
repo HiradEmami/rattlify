@@ -1,0 +1,74 @@
+<p class="goal">৯০ লাইনের একটি প্রোগ্রাম অনুসরণ করা এবং সে সম্পর্কে কী প্রমাণিত হয়েছে তা বলতে পারা।</p>
+
+<p>এটি রিপোজিটরির টেস্ট থেকে নেওয়া ব্যাংক প্রোগ্রাম। এটি Rust ডায়ালেক্টে লেখা। আমরা এর মূল অংশটি দেখব, আর আপনি <a href="repo:rattle/tests/first_programs/bank/src/main.rt">এর পুরোটা এখানে পড়তে পারেন</a>।</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>টাকার হিসাব সেন্টে, পূর্ণসংখ্যা হিসেবে রাখা হয়েছে। এতে দশমিকের রাউন্ডিং ঝামেলা এড়ানো যায়।</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> মানে এই মেথডটি ব্যাংকটি পরিবর্তন করতে পারে।</li>
+<li><code>self.account_mut(id)</code> হলো ব্যাংকের আরেকটি মেথড। এটি ওই নম্বরের অ্যাকাউন্টটি খুঁজে বের করে এবং পরিবর্তনের জন্য ধার দেয়। এমন কোনো অ্যাকাউন্ট না থাকলে এটি একটি ত্রুটি দেয়।</li>
+<li><code>?</code> মানে “এটি ব্যর্থ হলে এখানেই থামো এবং ত্রুটিটি ফেরত দাও”।</li>
+<li><code>if</code> নিশ্চিত করে যে কোনো টাকা তোলার আগে যথেষ্ট টাকা রয়েছে।</li>
+</ul>
+
+<p>টেস্ট স্যুট এটি চালায় এবং নিচের আউটপুটটি আশা করে:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>তাহলে কী প্রমাণিত হলো?</h2>
+
+<p>শুধু এটুকুই যে প্রোগ্রামটি মেমরি-নিরাপদ। টাকা যে হুট করে তৈরি হতে বা উধাও হয়ে যেতে পারে না, এমন কিছুই বলা হয়নি। কেউ যদি <code>+= cents</code> লাইনটি মুছে দিত, তবে প্রোগ্রামটি টাকা হারিয়ে ফেলত, আর Rattle তখনো এটি গ্রহণ করত।</p>
+
+<p>তা ঠেকাতে হলে আপনাকে এমন একটি চুক্তি লিখতে হবে: “আগে ও পরে সব অ্যাকাউন্টের মোট পরিমাণ সমান”। পরের অধ্যায়টি সেটি নিয়েই শুরু হচ্ছে।</p>
+
+<exercise>
+<h2>অনুশীলন: এখনো কী ভুল হতে পারে তা খুঁজুন</h2>
+
+<p><code>transfer</code>-এর দিকে আবার তাকান। উৎস অ্যাকাউন্ট থেকে টাকা চলে যাওয়ার পরেও একটি লাইন এখনো প্যানিক করতে পারে। সেটি কোন লাইন, এবং কখন?</p>
+
+<hint>
+<p>কোন অপারেশনটি এমন একটি সংখ্যা দিতে পারে যা <code>u64</code>-এ আঁটে না?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>গন্তব্য অ্যাকাউন্টে যদি প্রায় সবচেয়ে বড় <code>u64</code> পরিমাণ টাকা থাকে, তবে যোগফলটি আর আঁটবে না। তখন ডায়ালেক্টটি প্যানিক করবে, এবং টাকা কাটা আর যোগ করার মাঝখানে প্রোগ্রামটি থেমে যাবে। বাস্তব অঙ্কের ক্ষেত্রে এমনটা কখনো ঘটে না, কিন্তু কোডে সে কথা কোথাও বলা নেই। সাধারণ Rattle-এ এই <code>+</code>-টি একটি খোলা লক্ষ্য হতো, এবং আপনাকে সেটি সামলাতে হতো।</p>
+
+<p>এর ওপরের বিয়োগটি ভুল হতে পারে না, কারণ ওপরে <code>if</code> আছে।</p>
+</solution>
+</exercise>

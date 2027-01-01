@@ -1,0 +1,63 @@
+<p class="goal">নামযুক্ত ধারা, প্যানিক শর্ত এবং ঘোস্ট প্যারামিটার পড়তে পারা।</p>
+
+<p>আপনি এখন প্রধান ধারাগুলো জানেন। নিচের কয়েকটি ধারা চুক্তি পড়া ও প্রমাণ করাকে আরও সহজ করে। এর সবগুলোই <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">একটি টেস্ট ক্রেট</a> থেকে নেওয়া।</p>
+
+<h2>ধারাগুলোর নাম দিন</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> এবং <code>ordered</code> হলো নিছকই নাম। আপনার একাধিক ধারা থাকতে পারে, এবং সেগুলোর সবকটিকেই সত্য হতে হবে। প্রমাণের সময় তখন নাম ধরে কোনো তথ্য চাওয়া যায়। <code>result.0</code> এবং <code>result.1</code> হলো জোড়াটির দুটি অংশ।</p>
+
+<h2>কখন প্যানিক হতে পারে এবং কখন শেষ হবে তা বলুন</h2>
+
+<p><code>#[total]</code> মানে “এটি সবসময় শেষ হয় এবং কখনো প্যানিক করে না”। কখনো কখনো তা শুধু নির্দিষ্ট কিছু ইনপুটের জন্যই সত্য হয়। <code>total_if</code> বলে কখন এটি নিশ্চিতভাবে শেষ হবে। <code>panics_only_if</code> বলে কখন এটি প্যানিক করতে পারে:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>forever</code> মিথ্যা হলে <code>wait</code> নিশ্চিতভাবে শেষ হবে। <code>⊥</code> চিহ্নের অর্থ “কখনোই সত্য নয়”, তাই এটি কখনো প্যানিক করে না। <code>checked</code> শুধু ০-এর জন্যই প্যানিক করতে পারে।</p>
+
+<h2>ঘোস্ট প্যারামিটার</h2>
+
+<p><strong>ঘোস্ট</strong> হলো এমন একটি মান যা শুধু প্রমাণেই থাকে। চলমান প্রোগ্রামে এর কোনো অস্তিত্ব নেই।</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“যেকোনো একটি সংখ্যা <code>limit</code> বেছে নিন। আপনার মান যদি তার চেয়ে ছোট হয়, তবে ফলাফলও তার চেয়ে ছোট হবে।” কলকারী তার প্রমাণের ভেতর <code>limit</code> বেছে নেয়, আর প্রোগ্রামকে এর জন্য কোনো খরচ গুনতে হয় না।</p>
+
+<quiz>
+<question><code>checked(5)</code> কল করা সম্পর্কে আপনি কী বলতে পারেন?</question>
+<right>এটি প্যানিক করে না।</right>
+<wrong>এটি প্যানিক করতে পারে, কারণ ফাংশনটিতে একটি <code>assert!</code> আছে।</wrong>
+<wrong>এটি ৫ ফেরত দেয়।</wrong>
+<why>এটি শুধু তখনই প্যানিক করে যদি <code>n</code> হয় ০। কিন্তু আরেকবার তাকান: এখানে কোনো <code>ensures</code> নেই, তাই কলকারী ফলাফলটি কী হবে তাও জানে না—যদিও বডি স্পষ্টতই ৪ দিচ্ছে।</why>
+</quiz>

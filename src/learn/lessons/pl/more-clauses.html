@@ -1,0 +1,63 @@
+<p class="goal">czytać nazwane klauzule, warunki paniki oraz parametry duchowe (ghost).</p>
+
+<p>Znasz już główne klauzule. Te kilka kolejnych sprawia, że kontrakty łatwiej się czyta i udowadnia. Wszystkie pochodzą z <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">jednego crate’u testowego</a>.</p>
+
+<h2>Nadawaj klauzulom nazwy</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> i <code>ordered</code> to zwykłe nazwy. Możesz mieć kilka klauzul i wszystkie muszą być spełnione. W dowodzie możesz później odwołać się do faktu po jego nazwie. <code>result.0</code> i <code>result.1</code> to dwa elementy pary.</p>
+
+<h2>Określ, kiedy wolno panikować i kiedy funkcja się kończy</h2>
+
+<p><code>#[total]</code> oznacza „zawsze się kończy i nigdy nie panikuje”. Czasem jest to prawda tylko dla części wejść. <code>total_if</code> mówi, kiedy funkcja na pewno się zakończy. <code>panics_only_if</code> mówi, kiedy wolno jej spanikować:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> na pewno się zakończy, jeśli <code>forever</code> jest fałszem. Znak <code>⊥</code> oznacza „nigdy nie jest prawdą”, więc funkcja nigdy nie panikuje. <code>checked</code> może spanikować tylko dla 0.</p>
+
+<h2>Parametry ghost</h2>
+
+<p>Wartość <strong>ghost</strong> (duchowa) istnieje wyłącznie w dowodach. Działający program w ogóle jej nie ma.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>„Wybierz dowolną liczbę <code>limit</code>. Jeśli twoja wartość jest od niej mniejsza, wynik też będzie od niej mniejszy.” Wywołujący dobiera <code>limit</code> w swoim dowodzie, a program nic za to nie płaci.</p>
+
+<quiz>
+<question>Co możesz powiedzieć o wywołaniu <code>checked(5)</code>?</question>
+<right>Nie panikuje.</right>
+<wrong>Może spanikować, bo funkcja zawiera <code>assert!</code>.</wrong>
+<wrong>Zwraca 5.</wrong>
+<why>Panikuje tylko wtedy, gdy <code>n</code> wynosi 0. Ale spójrz raz jeszcze: nie ma żadnego <code>ensures</code>, więc wywołujący nie zna też wyniku, mimo że ciało wyraźnie daje 4.</why>
+</quiz>

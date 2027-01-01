@@ -1,0 +1,77 @@
+<p class="goal">maisulat ang unang kalahati ng crate.</p>
+
+<h2>Ang paglalarawan ng crate</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>Kailangan nito ng standard library, dahil bumubuo ng <code>Vec</code> ang <code>small</code>.</p>
+
+<h2>Ang code kasama ang mga kontrata nito</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>Bago ang dalawang linya sa itaas:</p>
+
+<ul>
+<li>Sinasabi ng <code>#![targets(&quot;x86_64-linux&quot;)]</code> na para lang sa 64-bit na Linux ang crate na ito. Kung wala ito, kailangan ding gumana ng bawat patunay para sa mga computer kung saan 32 bit ang isang <code>usize</code>.</li>
+<li>Nag-i-import ang <code>ghost { from … use … };</code> ng isang pangalan para sa mga kontrata sa file na ito. Tinatawag itong <code>get_elem?</code> ng library, at dito ay binibigyan ito ng mas madaling pangalang <code>item_at</code>.</li>
+</ul>
+
+<h2>Ang spec</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Sa itaas ng depinisyong ito, kailangan ng file ng mga import nito. May isang mahabang block sa gabay na gumagana para sa bawat file, at puwede mo itong i-paste nang ganoon mismo.</p>
+
+<aside class="note">
+<p class="lead">Ihambing ang dalawa</p>
+<p>Gumagawa ang code ng walang lamang <code>Vec</code>, lumalakad sa listahan at nagpu-push. Sinasabi ng spec kung ano <em>ang</em> resulta, sa dalawang linya. Ang sinumang gustong gumamit ng <code>small</code> ay ang spec lang ang babasahin.</p>
+</aside>
+
+<quiz>
+<question>Bakit ipinapangako ng <code>small</code> ang <code>result ≡ specs.below …</code>, at hindi lang "bawat item ng resulta ay mas mababa sa limit"?</question>
+<wrong>Hindi maisusulat sa AnTT ang mas mahinang pangako.</wrong>
+<wrong>Mas maikli ito.</wrong>
+<right>Matutupad ng isang walang lamang listahan ang mas mahinang pangako.</right>
+<why>Laging isipin ang pinakatamad na code. Gamit ang equation, walang maaaring mawala, madagdag, o magkagulo ang pagkakasunod-sunod.</why>
+</quiz>

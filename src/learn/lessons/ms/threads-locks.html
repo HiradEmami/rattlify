@@ -1,0 +1,49 @@
+<p class="goal">menyatakan apa yang Rattle buktikan tentang bebenang secara percuma, dan apa yang memerlukan usaha lebih.</p>
+
+<p>Bebenang membolehkan program melakukan beberapa perkara serentak. Dua pepijat klasik datang bersamanya:</p>
+
+<ul>
+<li><strong>Perlumbaan data (data race)</strong>: dua bebenang menyentuh memori yang sama pada masa yang sama, dan sekurang-kurangnya satu menulis. Dalam Rattle, program yang disahkan tidak boleh mengalaminya. Anda mendapatnya secara percuma.</li>
+<li><strong>Kebuntuan (deadlock)</strong>: dua bebenang saling menunggu buat selama-lamanya. Itu memerlukan usaha lebih.</li>
+</ul>
+
+<h2>Menolak kemungkinan kebuntuan</h2>
+
+<p><code>Mutex</code> biasa, iaitu kunci di sekeliling sesuatu nilai, tidak memerlukan bukti tetapi boleh mengalami kebuntuan. <code>Mutex&lt;T, Leveled&gt;</code> boleh mempunyai satu nombor, yang dipanggil <strong>arasnya (level)</strong>. Anda kemudian membuktikan bahawa kod anda sentiasa mengambil kunci daripada aras lebih tinggi ke aras lebih rendah. Jika semua pihak turun bukit, tiada siapa boleh menunggu dalam bulatan.</p>
+
+<p>Ini sebahagian daripada program ujian di mana dua bebenang mengira bersama-sama:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+    <b>while</b> done &lt; 50 {
+        <b>let</b> <b>mut</b> guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+</pre>
+
+<p>Dan <code>main</code> miliknya menjanjikan hasilnya:</p>
+
+<pre class="rattle" from="rattle/tests/programs/counter/src/main.rt">
+<i class="a">#[total]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 200 }</span>
+</pre>
+
+<p>Fikirkan apa yang dinyatakannya. Walau bagaimana pun kedua-dua bebenang itu bercampur gilirannya, tiada kiraan yang hilang, tiada siapa menunggu selamanya, dan program tamat dengan 200. Seberapa banyak ujian pun tidak dapat menunjukkannya, kerana anda tidak dapat menguji setiap susunan bebenang yang mungkin berjalan.</p>
+
+<p>Harganya ialah bukti-buktinya memerlukan alat yang lebih maju daripada yang diliputi oleh kursus ini.</p>
+
+<h2>Perbezaan daripada Rust</h2>
+
+<p><code>lock()</code> dan <code>join()</code> tidak memerlukan <code>unwrap()</code>. Dalam Rust, ia boleh gagal kerana bebenang lain panik. Dalam Rattle, panik menghentikan keseluruhan program, jadi tiada sesiapa yang tinggal untuk diberitahu.</p>
+
+<quiz>
+<question>Dua bebenang masing-masing memerlukan kunci A dan B. Satu mengambil A kemudian B, dan satu lagi mengambil B kemudian A. Apakah yang boleh berlaku?</question>
+<right>Kebuntuan. Masing-masing memegang satu kunci dan menunggu yang satu lagi.</right>
+<wrong>Perlumbaan data. Kedua-dua bebenang menulis ke tempat yang sama serentak.</wrong>
+<wrong>Tiada perkara buruk. Kunci sentiasa diserahkan mengikut susunan yang betul.</wrong>
+<why>Dengan aras, hanya satu daripada dua susunan itu yang bergerak dari tinggi ke rendah. Yang satu lagi tidak dapat dibuktikan, jadi binaan menolaknya.</why>
+</quiz>

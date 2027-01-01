@@ -1,0 +1,39 @@
+<p class="goal">rozpoznać moment, w którym opuszczasz prostą część Rattle.</p>
+
+<p>Czasami kod potrzebuje <strong>surowego wskaźnika</strong>, czyli gołego adresu w pamięci. Kompilator nie potrafi go śledzić, więc w Ruście oznaczasz taki kod jako <code>unsafe</code> i obiecujesz uważać.</p>
+
+<p>W Rattle bezpieczeństwo kodu <code>unsafe</code> również trzeba <em>udowodnić</em>. Ten mały program zapisuje przez jeden wskaźnik i odczytuje przez drugi:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Dowód wykonuje się <strong>ręcznie</strong>, w stylu zwanym <em>logiką separacji</em>. Jej głównym znakiem jest <code>∗</code>, który oznacza „a to są rozłączne kawałki pamięci”. Dowód przechodzi przez kod krok po kroku i pilnuje, który kawałek do kogo należy. Dla powyższego małego programu wymaga to już 14 kroków.</p>
+
+<p>To znacznie więcej pracy niż wszystko, co było dotąd w tym kursie. Obecnie także niektóre fragmenty bezpiecznego kodu wymagają ręcznego dowodu — na przykład oczekiwanie na wątek w funkcji, która musi się zakończyć.</p>
+
+<h2>Co robić</h2>
+
+<ul>
+<li>Unikaj surowych wskaźników, jeśli możesz. Indeksy na liście albo podzielenie wycinka na dwa często w zupełności wystarczą.</li>
+<li>Jeśli ich potrzebujesz, zamknij je w jednym małym crate’cie z czytelnym kontraktem i używaj go w pozostałych miejscach.</li>
+<li>Gdy zechcesz pójść dalej, przeczytaj <a href="repo:rattle/docs/BY_HAND.md">Dowód ręczny</a>.</li>
+</ul>
+
+<quiz>
+<question>Co oznacza <code>unsafe</code> w zweryfikowanym programie Rattle?</question>
+<wrong>Kompilacja pomija tę część, więc nikt jej nie sprawdził. Należy ją starannie przetestować.</wrong>
+<wrong>Ta część może się wysypać, a reszta programu jest przed nią chroniona.</wrong>
+<right>Zwykłe reguły kompilatora tu nie wystarczają, więc ten fragment wymaga własnego dowodu bezpieczeństwa.</right>
+<why>W Ruście kompilator ufa ci w części <code>unsafe</code>. W Rattle ta część także wymaga dowodu. Słowo <code>unsafe</code> zmienia więc tylko sposób wykazywania bezpieczeństwa.</why>
+</quiz>

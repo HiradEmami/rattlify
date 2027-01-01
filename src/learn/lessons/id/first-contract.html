@@ -1,0 +1,69 @@
+<p class="goal">membaca sebuah fungsi Rattle kecil beserta kontraknya dengan lantang.</p>
+
+<p>Ini adalah fungsi Rattle utuh dari repositori resmi. Fungsinya mengembalikan angka yang lebih besar dari dua angka.</p>
+
+<pre class="rattle" file="src/lib.rt" from="rattle/tests/programs/separate/a/src/lib.rt">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> max(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.larger x y }</span>
+{
+    <b>if</b> x &lt; y { y } <b>else</b> { x }
+}
+</pre>
+
+<p>Mari kita baca satu baris demi satu baris.</p>
+
+<table>
+<tr><th>Baris</th><th>Artinya</th></tr>
+<tr><td><code>#[total]</code></td><td>Fungsi ini selalu selesai dan tidak pernah macet karena panic.</td></tr>
+<tr><td><code>pub fn max(x: u8, y: u8) -&gt; u8</code></td><td>Fungsi publik bernama <code>max</code>. Ia menerima dua bilangan bulat dari 0 sampai 255 dan mengembalikan satu bilangan.</td></tr>
+<tr><td><code>ensures { … }</code></td><td>Saat fungsi kembali, hal berikut pasti benar.</td></tr>
+<tr><td><code>result ≡ specs.larger x y</code></td><td>Hasilnya sama dengan nilai yang lebih besar antara <code>x</code> dan <code>y</code>.</td></tr>
+<tr><td><code>if x &lt; y { y } else { x }</code></td><td>Kode yang dijalankan.</td></tr>
+</table>
+
+<p>Bagian berwarna hijau adalah teks kontrak. <strong>Di seluruh kursus ini, kode berwarna hijau adalah matematika yang tidak pernah dijalankan.</strong></p>
+
+<p>Ada tiga simbol baru di sini. <code>≡</code> berarti “sama dengan”. <code>result</code> adalah nilai yang dikembalikan fungsi. Lalu <code>specs.larger x y</code> memanggil fungsi bernama <code>larger</code> dengan <code>x</code> dan <code>y</code>: AnTT menulis <code>f x y</code>, sementara sebagian besar bahasa menulis <code>f(x, y)</code>.</p>
+
+<h2>Siapa yang menentukan arti “lebih besar”?</h2>
+
+<p>Kamu sendiri. <code>larger</code> berada di folder <code>specs</code> milik proyek:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<p><code>ℕ</code> adalah himpunan bilangan asli: 0, 1, 2, dan seterusnya tanpa batas atas. Baris pertama menyatakan bahwa <code>larger</code> menerima dua bilangan asli dan mengembalikan satu. Baris kedua menyatakan: jika <code>x</code> lebih kecil dari <code>y</code>, jawabannya <code>y</code>, jika tidak, jawabannya <code>x</code>.</p>
+
+<p>Mungkin menurutmu kode dan spesifikasinya tampak hampir sama. Untuk fungsi sekecil ini, memang begitu. Jaraknya baru terasa pada program nyata, ketika spesifikasi tetap beberapa baris saja sementara kodenya menjadi panjang dan rumit agar cepat.</p>
+
+<exercise>
+<h2>Latihan: Ucapkan dengan kata-katamu sendiri</h2>
+
+<p>Bacalah kontrak ini dengan lantang sebagai satu kalimat bahasa Indonesia. Ini untuk metode yang menambahkan nilai ke sebuah daftar.</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<hint>
+<p><code>++</code> menggabungkan dua daftar, dan <code>[ value ]</code> adalah daftar berisi satu item. <code>old</code> berarti sebelum pemanggilan dan <code>new</code> berarti sesudahnya.</p>
+</hint>
+
+<solution>
+<p>“Setelah <code>push</code>, daftarnya adalah daftar lama dengan <code>value</code> ditambahkan di bagian akhir.”</p>
+
+<p>Perhatikan betapa banyak hal yang disingkirkan oleh satu baris itu. Metode tersebut tidak bisa mengacak urutan daftar, menghilangkan item, atau menambahkan nilai dua kali.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Apa yang dilakukan <code>ensures { result ≡ specs.larger x y }</code> saat program berjalan?</question>
+<right>Tidak ada. Itu sudah diperiksa saat program dibangun.</right>
+<wrong>Ia memeriksa hasilnya dan menghentikan program jika salah.</wrong>
+<wrong>Ia mencetak peringatan jika hasilnya salah.</wrong>
+<why>Kontrak tidak memakan biaya apa pun saat dijalankan. Semuanya dibuktikan sekali saja, saat kamu membangun program.</why>
+</quiz>

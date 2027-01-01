@@ -1,0 +1,66 @@
+<p class="goal">liệt kê những gì Rattle sẽ hỏi về một dòng phép tính số học.</p>
+
+<p>Ở hầu hết ngôn ngữ, <code>a + b</code> có thể âm thầm sai lệch. Kết quả có thể không vừa chỗ chứa, rồi con số quay vòng lại hoặc chương trình dừng đột ngột.</p>
+
+<p>Rattle thuần chọn hướng đi khác. Nó không kiểm tra gì khi chương trình chạy, mà <strong>yêu cầu bạn đưa ra chứng minh thay vào đó</strong>.</p>
+
+<table>
+<tr><th>Bạn viết</th><th>Bạn phải chứng tỏ</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>Kết quả vừa trong kiểu dữ liệu</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> khác 0, và kết quả của <code>a / b</code> vừa trong kiểu dữ liệu</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> không âm và nhỏ hơn số bit của kiểu</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> nằm bên trong danh sách</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>Khoảng nằm bên trong danh sách, và với văn bản thì không cắt đôi một ký tự</td></tr>
+<tr><td><code>n as u8</code></td><td>Con số vừa trong kiểu nhỏ hơn</td></tr>
+<tr><td><code>x + y</code> với <code>f64</code></td><td>Kết quả không phải NaN</td></tr>
+</table>
+
+<p>Mỗi phép tính như vậy trở thành một mục tiêu có tên kiểu như <code>overflow_add-sum</code> hoặc <code>in_bounds-items</code>. Với số học, phần cuối thường là tên biến nhận kết quả. Với chỉ mục, đó là danh sách bạn đang tra cứu.</p>
+
+<h2>Ít việc hơn bạn tưởng</h2>
+
+<p>Thường thì câu trả lời đã hiển nhiên từ đoạn mã xung quanh, và khi đó trình biên dịch hoặc chiến thuật mặc định sẽ tự tìm ra nó.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Hãy đếm các câu hỏi: <code>i - 1</code> không được tụt xuống dưới 0, và cả <code>i - 1</code> lẫn <code>i</code> đều phải nằm trong danh sách. Cả ba đều suy ra từ vòng lặp. <code>1..bytes.len()</code> giống <code>range(1, len(bytes))</code> trong Python: <code>i</code> bắt đầu từ 1 và dừng ngay trước độ dài danh sách. Một vòng <code>for</code> trên một khoảng tự biết các giới hạn của biến đếm.</p>
+
+<exercise>
+<h2>Bài tập: Đếm các mục tiêu</h2>
+
+<p>Những toán tử nào trong hàm này cần một lý do, và lý do của mỗi toán tử là gì?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Có hai toán tử:</p>
+
+<ul>
+<li><code>total / people</code> cần <code>people</code> khác 0.</li>
+<li>Dấu <code>+</code> cần tổng vừa trong một <code>u32</code>.</li>
+</ul>
+
+<p>Không có gì trong hàm làm cho hai điều đó đúng, nên cả hai mục tiêu đều vẫn mở. Bài học tiếp theo chỉ ra phải làm gì.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Vì sao Rattle thuần không kiểm tra <code>a[i]</code> trong lúc chương trình chạy?</question>
+<wrong>Vì một chỉ mục xấu sẽ cho ra 0 và điều đó vô hại</wrong>
+<wrong>Vì danh sách tự mở rộng khi <code>i</code> quá lớn</wrong>
+<right>Vì quá trình dựng chỉ vượt qua khi có chứng minh rằng <code>i</code> nằm trong phạm vi</right>
+<why>Kiểm tra lúc chạy sẽ lãng phí thời gian. Chứng minh đã cho thấy phép kiểm tra đó không bao giờ có thể thất bại.</why>
+</quiz>

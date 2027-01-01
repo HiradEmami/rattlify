@@ -1,0 +1,55 @@
+<p class="goal">dùng hết một giá trị tuyến tính, và hiểu hàm hủy (destructor) làm gì.</p>
+
+<p>Làm thế nào để xử lý gọn gàng một giá trị tuyến tính đúng cách? Hãy tháo rời nó ra. Một mẫu khớp gọi tên <strong>tất cả</strong> các trường của nó sẽ dùng hết nó:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/linear/src/main.rt">
+<b>struct</b> Ticket(u8);
+
+<b>fn</b> main() -&gt; u8 {
+    <b>let</b> <b>mut</b> ring = Ring { items: Vec::new() };
+    ring.items.push(Ticket(7));
+    <b>let</b> Ticket(number) = ring.items.remove(0);
+    ring.destroy_empty();
+    number
+}
+</pre>
+
+<p>Một hàm <code>main</code> trả về <code>u8</code> sẽ trao con số đó cho hệ điều hành làm mã thoát. Dòng <code>let Ticket(number) = …</code> mở tấm vé ra và lấy con số bên trong. Tấm vé đã biến mất theo một cách trật tự.</p>
+
+<p>Hãy nhìn dòng tiếp theo. <code>ring</code> là một vật chứa có thể giữ các phần tử tuyến tính. Bạn không thể đơn giản quên nó đi, vì bên trong có thể vẫn còn vé. Vì thế nó có một phương thức để kết thúc nó, và phương thức ấy đòi hỏi một chứng minh rằng nó đang rỗng:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+    <b>fn</b> destroy_empty(<b>mut</b> <b>self</b>)
+        <b class="g">requires</b> <span class="cl">{ length self.items ≡ 0 }</span>
+</pre>
+
+<h2>Hàm hủy (destructor)</h2>
+
+<p>Một kiểu dữ liệu có thể có đoạn mã tự chạy khi một giá trị bị loại bỏ (drop). Đoạn mã đó được gọi là hàm hủy:</p>
+
+<pre class="rattle" from="rattle/tests/programs/linear/src/main.rt">
+<b>impl</b>&lt;T: Drop&gt; Drop <b>for</b> Ring&lt;T&gt; {
+    <b>fn</b> drop(&amp;<b>mut</b> <b>self</b>) {
+        <b>self</b>.items.pop();
+    }
+}
+</pre>
+
+<p>Sau khi nó chạy xong, trình biên dịch sẽ loại bỏ từng trường. Vì vậy một kiểu có trường tuyến tính không thể có hàm hủy.</p>
+
+<aside class="note">
+<p class="lead">Tuyến tính không phải là bảo đảm chống rò rỉ</p>
+<p>Mã an toàn vẫn có thể cất giữ một giá trị ở nơi chẳng ai ngó tới, chẳng hạn trong một biến <code>static</code> sống suốt vòng đời chương trình. Kiểu tuyến tính giúp bắt lỗi sơ suất. Chúng không chứng minh được rằng mọi tấm vé đều sẽ được nộp lại.</p>
+</aside>
+
+<h2>Panic không dọn dẹp gì cả</h2>
+
+<p>Trong Rust, một lỗi panic thường chạy các hàm hủy trên đường thoát ra. Trong Rattle, một lỗi panic kết thúc tiến trình ngay lập tức, và không có hàm hủy nào chạy cả. Đừng dựa vào hàm hủy cho những việc bắt buộc phải xảy ra.</p>
+
+<quiz>
+<question>Vì sao <code>destroy_empty</code> lại có một mệnh đề <code>requires</code>?</question>
+<right>Các phần tử vẫn còn bên trong sẽ bị thất lạc, mà chúng có thể là kiểu tuyến tính.</right>
+<wrong>Một danh sách rỗng giải phóng nhanh hơn, và phương thức này phải chạy nhanh.</wrong>
+<wrong>Mọi phương thức nhận <code>self</code> theo giá trị đều cần một <code>requires</code>.</wrong>
+<why>Bên gọi phải chứng tỏ rằng không còn gì bên trong nữa, để không có phần tử tuyến tính nào biến mất cùng vật chứa.</why>
+</quiz>

@@ -1,0 +1,82 @@
+<p class="goal">একটি তালিকার ভেতর দিয়ে ঘুরে আসে এমন স্পেক লেখা।</p>
+
+<p>বেশিরভাগ চমৎকার স্পেকই তালিকা নিয়ে। AnTT-তে একটি তালিকা দুটি জিনিসের যেকোনো একটি:</p>
+
+<ul>
+<li><code>[]</code>, অর্থাৎ খালি তালিকা, অথবা</li>
+<li><code>x ∷ rest</code>, অর্থাৎ প্রথম উপাদান <code>x</code> এবং তার পরের বাকি তালিকা।</li>
+</ul>
+
+<p>তাই প্রথম লাইনের নিচে তালিকার ওপর কাজ করা একটি ফাংশনের আরও দুটি লাইন থাকে, প্রতিটি ক্ষেত্রের জন্য একটি করে। এই স্পেকটি গুনে দেখে কতগুলো সংখ্যা একটি সীমার চেয়ে বড়:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>একটি খালি তালিকায় এমন সংখ্যা ০টি। <code>_</code> মানে “এই ইনপুটটি আমার দরকার নেই”।</li>
+<li>অন্যথায়, প্রথম উপাদানটি সীমার চেয়ে বড় হলে ১ গোনো আর না হলে ০, এবং বাকি অংশের গণনার সঙ্গে তা যোগ করো।</li>
+<li>AnTT আগে ফাংশনকে তার ইনপুটগুলো দেয়, এবং তারপর <code>+</code> করে। তাই শেষ লাইনটির অর্থ <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>। <code>++</code>-এর ক্ষেত্রেও একই নিয়ম।</li>
+</ul>
+
+<p>ফাংশনটি ছোট একটি তালিকার ওপর নিজেকেই কল করে। একে বলে <strong>রিকার্শন</strong>। এটি থামে, কারণ প্রতিটি কলে একটি করে উপাদান কম থাকে।</p>
+
+<h2>হাতে-কলমে অনুসরণ করুন</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> এভাবে ভেঙে যায়:</p>
+
+<table>
+<tr><th>ধাপ</th><th>মান</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>সব মিলিয়ে</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>এমন একটি যা তালিকা তৈরি করে</h2>
+
+<p>এটি সেই সংখ্যাগুলো রাখে যেগুলো একটি সীমার নিচে। <code>++</code> দুটি তালিকা জোড়া লাগায়।</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>এটি মনে রাখুন। <a href="#capstone-brief">চূড়ান্ত প্রকল্পে</a> এটি আবার ফিরে আসবে।</p>
+
+<exercise>
+<h2>অনুশীলন: একটি স্পেক লিখুন: তালিকার যোগফল</h2>
+
+<p><code>sum</code> লিখুন, যা একটি তালিকার সব সংখ্যা যোগ করে।</p>
+
+<hint>
+<p>একটি খালি তালিকার যোগফল কত? আর আপনি যদি <code>rest</code>-এর যোগফল জানেন, তবে <code>x ∷ rest</code>-এর যোগফল কীভাবে পাবেন?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>শুধু AnTT আছে এমন কম্পিউটারেও আপনি এটি যাচাই করে দেখতে পারেন। <a href="#induction">আরোহ পদ্ধতিতে লেমা</a> পাঠের শেষের নোটটি দেখায় কীভাবে।</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">দ্রুতের চেয়ে সরল ভালো</p>
+<p>কোনো স্পেক কখনোই চালানো হয় না, তাই এর দ্রুত হওয়ার দরকার নেই। যতটা সম্ভব স্পষ্ট ও সহজভাবে এটি লিখুন। স্পেকটিও যদি কোডের মতোই চতুর হয়, তবে পাঠক সেটি যাচাই করতে পারবেন না—তাহলে আর লাভ কী হলো?</p>
+</aside>
+
+<quiz>
+<question><code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>-এর মান কী?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>৭, ৫-এর নিচে নয়, তাই এটি কিছু যোগ করে না। ২ এবং ৪ তাদের ক্রম অনুযায়ী থেকে যায়।</why>
+</quiz>

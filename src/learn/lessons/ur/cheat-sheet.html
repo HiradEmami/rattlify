@@ -1,0 +1,86 @@
+<p class="goal">چند سیکنڈوں میں نحو کا کوئی بھی ٹکڑا تلاش کرنا۔</p>
+
+<p>یہ مختصر نسخہ ہے۔ الگ صفحے پر <a href="page:cheatsheet">ایک بڑا مختصر رہنما</a> بھی موجود ہے، جسے آپ تلاش کر سکتے ہیں، پرنٹ کر سکتے ہیں اور ڈاؤن لوڈ کر سکتے ہیں۔</p>
+
+<h2>شقیں اور نشانات</h2>
+
+<table>
+<tr><th>لکھیں</th><th>مطلب</th></tr>
+<tr><td><code>requires { P }</code></td><td>کال کرنے والوں کو <code>P</code> ثابت کرنا ہوگا</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>اگر فنکشن واپس لوٹے تو <code>Q</code> درست ہے</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>وہی بات، ایک نام کے ساتھ</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>پینک نہیں کرتا</td></tr>
+<tr><td><code>#[total]</code></td><td>پینک نہیں کرتا، اور ختم ہوتا ہے</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>پرنٹ کر سکتا ہے، کوئی بھی اِن پُٹ/آؤٹ پُٹ کر سکتا ہے، اور باہر نکل سکتا ہے</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>صرف تب پینک کر سکتا ہے جب <code>P</code> درست ہو</td></tr>
+<tr><td><code>total_if { P }</code></td><td>اگر <code>P</code> درست ہو تو یقیناً ختم ہوتا ہے</td></tr>
+<tr><td><code>#![total]</code></td><td>کریٹ کا ہر فنکشن کلّی (total) ہے</td></tr>
+<tr><td><code>#[partial]</code></td><td>یہ والا نہیں</td></tr>
+<tr><td><code>prove! { P };</code></td><td>یہاں <code>P</code> ثابت کریں، اور بعد میں استعمال کریں</td></tr>
+<tr><td>struct میں <code>ghost name: { P }</code></td><td>اس قسم کا ایک غیر متغیر</td></tr>
+</table>
+
+<h2>معاہدے میں نام</h2>
+
+<table>
+<tr><th>لکھیں</th><th>مطلب</th></tr>
+<tr><td><code>result</code></td><td>جو فنکشن واپس کرتا ہے</td></tr>
+<tr><td><code>x.now</code></td><td>جس کی طرف <code>&amp;</code> اشارہ کرتا ہے</td></tr>
+<tr><td><code>x.old</code>، <code>x.new</code></td><td>جس کی طرف <code>&amp;mut</code> اشارہ کرتا ہے، پہلے اور بعد میں</td></tr>
+<tr><td><code>specs.f</code></td><td><code>specs/</code> سے آپ کی تعریف <code>f</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>آپ کا مستقل <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>فہرست کی لمبائی</td></tr>
+<tr><td><code>pos 5</code></td><td>نشان والا (signed) عدد 5</td></tr>
+</table>
+
+<h2>کاپی کرنے کی علامات</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>تخصیص کی ایک فائل</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>آغاز کے لیے ثبوت کی فائل</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>ایک غیر متغیر</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>کمانڈز</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>مکمل کہنے سے پہلے</h2>
+
+<ol>
+<li>ہر قسم کے نتیجے کے لیے ایک شق موجود ہے۔</li>
+<li>ہر وہ چیز جو بدل سکتی ہے بیان کی گئی ہے۔</li>
+<li><code>#[total]</code>، اگر اسے ختم ہونا لازمی ہے۔</li>
+<li>کوئی <code>requires</code> ناممکن نہیں ہے۔</li>
+<li><code>bazel build</code> اختتامی اسٹیٹس 0 کے ساتھ ختم ہوتی ہے۔</li>
+<li>خراب کوڈ بلڈ کو ناکام بنا دیتا ہے۔</li>
+</ol>

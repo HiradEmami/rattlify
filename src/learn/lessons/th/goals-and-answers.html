@@ -1,0 +1,51 @@
+<p class="goal">อ่านไฟล์บทพิสูจน์และบอกได้ว่าแต่ละส่วนทำหน้าที่อะไร</p>
+
+<p>เมื่อคุณบิลด์เครต คอมไพเลอร์จะสร้างรายการข้อเท็จจริงที่มันต้องการขึ้นมา แต่ละข้อคือ<strong>เป้าหมาย</strong>ที่มีชื่อกำกับ และคุณจะให้<strong>คำตอบ</strong>แก่แต่ละเป้าหมาย ซึ่งก็คือบทพิสูจน์</p>
+
+<p><code>max</code> มีเป้าหมายเดียวชื่อ <code>returns</code> นั่นคือผลลัพธ์ต้องเป็นไปตาม <code>ensures</code> นี่คือไฟล์บทพิสูจน์ของมันตามที่แสดงในคู่มือทางการ:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>หน้าตาอาจดูน่ากลัว แต่ส่วนใหญ่จะเหมือนกันในทุกไฟล์</p>
+
+<h2>ส่วนที่คุณแค่คัดลอกมาใช้</h2>
+
+<ul>
+<li>สองบรรทัดแรกใช้เปิดไฟล์บทพิสูจน์ทุกไฟล์ที่ตอบเป้าหมายด้วยการระบุชื่อแบบนี้ รวมถึงไฟล์ที่มีเงื่อนไขคงตัวด้วย คัดลอกมาใช้ได้เลย คำที่อยู่หลัง <code>mod</code> จะเป็น <code>proofs</code> ใน <code>proofs/Lib.antt</code> และเป็น <code>invariants</code> (ตัว i พิมพ์เล็ก) ใน <code>proofs/Invariants.antt</code> ส่วนในไฟล์อื่นมักจะเป็นชื่อของไฟล์นั้นเอง</li>
+<li><code>{𝓁}</code> เป็นส่วนจัดการภายในของระบบ คัดลอกตามที่เห็นได้เลย</li>
+<li><code>needs.max-needs</code> คือรายการเป้าหมายของ <code>max</code> ซึ่งคอมไพเลอร์สร้างให้ ตัว <code>a</code> ใน <code>Rattle.a.crate.needs</code> คือชื่อของเครต</li>
+</ul>
+
+<h2>ส่วนที่คุณต้องคิดเอง</h2>
+
+<ul>
+<li><code>record { returns = … }</code> เหมือนการกรอกแบบฟอร์ม มีหนึ่งช่องต่อหนึ่งเป้าหมาย และ <code>max</code> มีหนึ่งช่อง</li>
+<li><code>λ known. …</code> มอบ<strong>ทุกอย่างที่เป็นที่รู้กันอยู่แล้ว</strong>ณ จุดนั้นของโค้ด คุณจะตั้งชื่อตัวแปรว่าอะไรก็ได้ แต่ทั่วไปนิยมตั้งว่า <code>known</code></li>
+<li><code>known.if-x-y.branch</code> บอกว่า <code>if</code> แยกไปทางไหน</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> จัดการทั้งสองทาง เหมือน <code>match</code> ที่มีสองแขนง โดย <code>inl</code> แทนทางแรกและ <code>inr</code> แทนทางที่สอง <code>way</code> คือชื่อที่เราเลือกตั้งให้ข้อเท็จจริงของทางนั้น และ <code>↦</code> คั่นระหว่างกรณีกับบทพิสูจน์ เหมือน <code>=&gt;</code> ใน <code>match</code></li>
+<li><code>grind_qf</code> คือ<strong>กลยุทธ์พิสูจน์</strong> มันค้นหาบทพิสูจน์ด้วยตัวเองโดยใช้สมการและเลขคณิต</li>
+</ul>
+
+<p>แปลเป็นภาษาคนธรรมดาได้ว่า <em>“เพื่อแสดงว่าผลลัพธ์ถูกต้อง ให้ดูว่า <code>if</code> แยกไปทางไหน ในกรณีแรกให้คำนวณพิสูจน์ดู ในกรณีที่สองก็ให้คำนวณพิสูจน์ดู”</em></p>
+
+<aside class="note">
+<p class="lead">ทำไมต้องแยกกรณีด้วย?</p>
+<p>ในแขนงหนึ่งผลลัพธ์คือ <code>y</code> ส่วนอีกแขนงหนึ่งคือ <code>x</code> แต่ละกรณีนั้นง่ายและกลยุทธ์พิสูจน์จัดการได้เอง การแยกปัญหาออกเป็นกรณีย่อยที่ง่ายคือหัวใจครึ่งหนึ่งของการพิสูจน์ทั้งหมด</p>
+</aside>
+
+<quiz>
+<question><code>known</code> ในบทพิสูจน์คืออะไร?</question>
+<wrong>ทฤษฎีบททั้งหมดที่ไลบรารีพิสูจน์ไว้แล้ว</wrong>
+<wrong>สัญญาของฟังก์ชันที่คุณกำลังพิสูจน์</wrong>
+<right>ข้อเท็จจริงที่เป็นจริงอยู่ ณ จุดนั้นของโค้ด</right>
+<why>ตัวอย่างเช่น มันรวมสิ่งที่ <code>requires</code> ระบุไว้ ทางที่ <code>if</code> แยกไป และสิ่งที่ฟังก์ชันที่คุณเรียกใช้สัญญาเอาไว้</why>
+</quiz>

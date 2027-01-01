@@ -1,0 +1,45 @@
+<p class="goal">একটি ফাংশনের মাঝখানে একটি সহায়ক তথ্য বসানো।</p>
+
+<p>কখনো কখনো একাধিক লক্ষ্যের একই ছোট তথ্যটির দরকার হয়। <code>prove!</code> দিয়ে সেটি বডির ভেতরে লিখে দিন। এটি কম্পাইলারের টেস্ট থেকে নেওয়া:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>এটি <code>prove</code> নামের একটি লক্ষ্য যোগ করে। সেটি একবার প্রমাণিত হয়ে গেলে পরের সব লক্ষ্য এটিকে <code>known.prove</code> হিসেবে ব্যবহার করতে পারে। এখানে <code>+</code>-টির জানা দরকার যে যোগফলটি একটি <code>u8</code>-এ আঁটে, আর এটি ঠিক সেটাই বলে:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li><code>prove</code> লক্ষ্যটি সহজ পাটিগণিত, তাই <code>omega</code> এটি করে ফেলে। ২৫৫-এর অর্ধেক ১২৭, আর ১২৭ + ১২৭ হলো ২৫৪।</li>
+<li>এরপর <code>overflow_add-result</code> লক্ষ্যটি—“এই যোগটি ওভারফ্লো করে না”—হুবহু আমাদের হাতে থাকা সেই তথ্যটিই।</li>
+</ul>
+
+<p><code>prove!</code> কখনোই চালানো হয় না। এটি চুক্তির অংশও নয়, তাই কলকারীরা এটি দেখতে পায় না। এটি প্রমাণের জন্য একটি নোট, ঠিক হিসাবের মাঝখানের এমন একটি লাইনের মতো যার দিকে আপনি পরে নির্দেশ করতে চান।</p>
+
+<exercise>
+<h2>অনুশীলন: এই ফাংশনটি কি সঠিক?</h2>
+
+<p><code>average</code> নিরাপদ হিসেবে প্রমাণিত হয়েছে, এবং এটি কখনো ওভারফ্লো করে না। হাতে-কলমে <code>average(3, 5)</code> এবং <code>average(1, 1)</code> হিসাব করুন। কী লক্ষ করলেন?</p>
+
+<solution>
+<p><code>average(3, 5)</code> হয় <code>1 + 2 = 3</code>, অথচ গড় হলো ৪। <code>average(1, 1)</code> হয় <code>0 + 0 = 0</code>, অথচ গড় হলো ১।</p>
+
+<p>আগে ভাগ করে ফেলায় অর্ধেকগুলো হারিয়ে যায়। প্রমাণটি ঠিকই আছে, কারণ ফাংশনটির কোনো চুক্তি নেই। যা দেখানো হয়েছে তা শুধু এটুকুই যে এটি <em>নিরাপদ</em>। <a href="#average-practice">অনুশীলন: একটি সঠিক গড়</a> পাঠে আপনি এটি মেরামত করবেন।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>একটি <code>prove!</code> থেকে পাওয়া তথ্য কারা ব্যবহার করতে পারে?</question>
+<right>একই ফাংশনের পরবর্তী লক্ষ্যগুলো</right>
+<wrong>যারা এই ফাংশনটি কল করে তাদের প্রত্যেকে</wrong>
+<wrong>একই ক্রেটের প্রতিটি ফাংশন</wrong>
+<why>আপনার কলকারীদের কিছু জানাতে হলে তা একটি <code>ensures</code>-এ লিখুন।</why>
+</quiz>

@@ -1,0 +1,18 @@
+export default {
+  title: 'Attestato di completamento',
+  description: 'Raggiungi gli obiettivi di tutte le # lezioni per ottenere il tuo attestato Rattlify.',
+  open: 'Vedi attestato',
+  goals: 'Obiettivi delle lezioni',
+  resume: 'Continua il corso',
+  ready: 'Hai completato il corso!',
+  name: 'Il tuo nome',
+  privacy: 'Il tuo nome compare sull’attestato. Rattlify non lo memorizza.',
+  sample: 'Anteprima',
+  heading: 'Attestato di completamento',
+  award: 'Rilasciato a',
+  statement: 'Per aver completato tutte le # lezioni del corso di programmazione in Rattle.',
+  issued: 'Data di rilascio',
+  record: 'Progressi dichiarati da chi ha seguito il corso',
+  save: 'Scarica',
+  error: 'Impossibile scaricare il file. Prova a stampare questa pagina.',
+};

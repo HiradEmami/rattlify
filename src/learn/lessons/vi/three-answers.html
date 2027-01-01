@@ -1,0 +1,59 @@
+<p class="goal">chọn giữa yêu cầu bên gọi, kiểm tra lúc chạy và cộng quay vòng.</p>
+
+<p>Khi một mục tiêu về toán tử vẫn mở, bạn có ba lựa chọn trung thực. Hãy xét hàm này:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Yêu cầu bên gọi</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Giờ mọi bên gọi đều phải chứng tỏ tổng vừa chỗ chứa. Hãy chọn cách này khi bên gọi đáng lẽ phải nắm rõ đầu vào, chẳng hạn bên trong chính mã của bạn.</p>
+
+<h2>Kiểm tra lúc chạy</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Giờ hàm chạy được với mọi đầu vào, và bên gọi phải xử lý trường hợp <code>None</code>. Hãy chọn cách này cho dữ liệu từ bên ngoài, như tệp và người dùng.</p>
+
+<h2>Đổi ý nghĩa phép toán</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> quay lại từ 0 sau 255. Không cần chứng minh gì cả. Chỉ chọn cách này nếu quay vòng đúng là điều bạn <em>muốn</em>, chẳng hạn trong các mã kiểm tra tổng (checksum).</p>
+
+<aside class="warn">
+<p class="lead">Đừng chọn quay vòng chỉ để bịt miệng một mục tiêu</p>
+<p>Với <code>wrapping_add</code>, 250 cộng 10 ra 4. Mục tiêu biến mất nhưng lỗi vẫn ở lại. Một mục tiêu mở là một câu hỏi về thiết kế của bạn, vì vậy hãy trả lời câu hỏi đó.</p>
+</aside>
+
+<h2>Hoặc dùng kiểu dữ liệu lớn hơn</h2>
+
+<p>Đôi khi câu trả lời tốt nhất là một kiểu dữ liệu mà kết quả luôn vừa. <code>score as u16 + bonus as u16</code> không thể tràn số, vì hai giá trị <code>u8</code> cộng lại tối đa là 510.</p>
+
+<quiz>
+<question>Bạn cộng kích thước các tệp do người dùng chọn. Câu trả lời nào phù hợp nhất?</question>
+<right><code>checked_add</code>, và báo lỗi khi tổng không vừa</right>
+<wrong><code>requires</code> tổng phải vừa, để bên gọi tự biết</wrong>
+<wrong><code>wrapping_add</code>, vì nó không bao giờ panic và không bao giờ thất bại</wrong>
+<why>Dữ liệu đến từ bên ngoài, nên không bên gọi nào có thể hứa gì về nó. Cộng quay vòng sẽ cho ra một tổng sai.</why>
+</quiz>

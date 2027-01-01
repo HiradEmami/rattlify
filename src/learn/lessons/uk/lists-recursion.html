@@ -1,0 +1,82 @@
+<p class="goal">написати специфікацію, яка проходить по списку.</p>
+
+<p>Більшість цікавих специфікацій стосуються списків. В AnTT список — це одне з двох:</p>
+
+<ul>
+<li><code>[]</code> — порожній список, або</li>
+<li><code>x ∷ rest</code> — перший елемент <code>x</code>, за яким іде решта списку.</li>
+</ul>
+
+<p>Тому після першого рядка функція над списками має ще два рядки — по одному на кожен випадок. Ця специфікація рахує, скільки чисел більші за межу:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>У порожньому списку таких чисел 0. Знак <code>_</code> означає «цей аргумент мене не цікавить».</li>
+<li>Інакше додай 1, якщо перший елемент більший за межу, і 0, якщо ні, а потім додай кількість для решти.</li>
+<li>AnTT спершу передає функції її аргументи, і лише потім виконує <code>+</code>. Тож останній рядок означає <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Так само працює і <code>++</code>.</li>
+</ul>
+
+<p>Функція викликає сама себе на коротшому списку. Це називається <strong>рекурсією</strong>. Вона зупиняється, бо з кожним викликом елементів стає на один менше.</p>
+
+<h2>Простеж вручну</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> розгортається так:</p>
+
+<table>
+<tr><th>Крок</th><th>Значення</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Усе разом</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Специфікація, що будує список</h2>
+
+<p>Ця функція залишає числа, менші за межу. Оператор <code>++</code> з’єднує два списки.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Запам’ятай її — вона повернеться у <a href="#capstone-brief">фінальному проєкті</a>.</p>
+
+<exercise>
+<h2>Вправа: напиши специфікацію — сума списку</h2>
+
+<p>Напиши <code>sum</code>, яка додає всі числа зі списку.</p>
+
+<hint>
+<p>Яка сума порожнього списку? І якщо ти знаєш суму <code>rest</code>, як отримати суму <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Це можна перевірити на комп’ютері, де встановлено лише AnTT. Примітка наприкінці уроку <a href="#induction">Леми за індукцією</a> показує, як саме.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Простота важливіша за швидкість</p>
+<p>Специфікація ніколи не виконується, тому їй не потрібно бути швидкою. Пиши її максимально очевидно. Якщо специфікація така сама хитромудра, як і код, читач не зможе її перевірити — і який тоді в цьому сенс?</p>
+</aside>
+
+<quiz>
+<question>Чому дорівнює <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 не менше за 5, тому воно нічого не додає. 2 і 4 залишаються у своєму порядку.</why>
+</quiz>

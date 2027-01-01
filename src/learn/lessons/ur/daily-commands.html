@@ -1,0 +1,43 @@
+<p class="goal">ہر کام کے لیے درست کمانڈ چن سکیں۔</p>
+
+<p>مکمل بلڈ ہر ترمیم کے بعد پورے کریٹ کو دوبارہ ثابت کرتی ہے۔ کام کرتے وقت یہ بہت سست ہوتا ہے، اس لیے ہلکی کمانڈز موجود ہیں۔</p>
+
+<p>جدول میں <code>PACKAGE</code> کریٹ کا فولڈر ہے، اور <code>NAME</code> اس کی Bazel فائل میں درج نام ہے۔ چنانچہ پچھلے سبق کے کریٹ کے لیے پہلی کمانڈ <code>bazel run //hello:hello.dev</code> ہے۔ اسے اسی فولڈر میں چلائیں جس میں <code>MODULE.bazel</code> موجود ہو۔</p>
+
+<table>
+<tr><th>کمانڈ</th><th>یہ کیا کرتی ہے</th><th>یہ کیا وعدہ کرتی ہے</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>صرف وہی دوبارہ جانچتی ہے جو آپ نے بدلا، اور کھلے اہداف دکھاتی ہے</td><td>کوئی حتمی فیصلہ نہیں</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>وہی کام، مگر صرف ان فنکشنز کے لیے جن کے نام <code>PREFIX</code> سے شروع ہوں</td><td>کوئی حتمی فیصلہ نہیں</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>ہر چیز ثابت کرتی ہے</td><td><strong>اصل جواب</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>آپ کے <code>#[test]</code> فنکشنز جانچتی ہے</td><td>کوئی حتمی فیصلہ نہیں</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>تمام ثبوت چھوڑ دیتی ہے، اور Bazel کے بغیر کام کرتی ہے</td><td>بالکل کچھ نہیں</td></tr>
+</table>
+
+<p>کام کرنے کی ایک اچھی ترتیب یوں ہوتی ہے:</p>
+
+<ol>
+<li>ترمیم کریں، پھر <code>.dev</code> چلائیں۔ تب تک دہرائیں جب تک کوئی کھلا ہدف نہ بچے۔</li>
+<li><code>bazel build</code> چلائیں۔ صرف اب یہ ثابت شدہ ہے۔</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">بغیر ثبوت کی بلڈز واقعی غیر محفوظ ہوتی ہیں</p>
+<p>عام Rust میں محفوظ کوڈ ہر بلڈ میں محفوظ رہتا ہے۔ Rattle مختلف ہے۔ سادہ Rattle میں رن ٹائم پر اوور فلو یا غلط انڈیکس کی <em>کوئی</em> جانچ نہیں ہوتی، کیونکہ ثبوت انہیں خارج کرنے کے لیے ہوتے ہیں۔ اس لیے اگر آپ ثبوت چھوڑ دیں تو ایسا کوڈ بھی جس میں <code>unsafe</code> نہ ہو، میموری خراب کر سکتا ہے۔</p>
+</aside>
+
+<h2>Bazel فائل کی ترتیبات</h2>
+
+<table>
+<tr><th>آپ لکھتے ہیں</th><th>آپ کو ملتا ہے</th></tr>
+<tr><td><code>o3 = True</code></td><td>ایک بہتر بنایا گیا (optimized) پروگرام</td></tr>
+<tr><td><code>proved = False</code></td><td>اس کریٹ اور اس کے زیرِ استعمال کریٹس کے لیے کوئی ثبوت نہیں۔ کوئی تصدیق شدہ کریٹ اس پر انحصار نہیں کر سکتا۔</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>ان مسلمات کے استعمال کی اجازت جو آپ درج کرتے ہیں۔ <a href="#axioms-and-ffi">اس پر مزید بعد میں</a>۔</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> کوئی کھلا ہدف نہیں دکھاتا۔ کیا آپ کا کام مکمل ہو گیا؟</question>
+<wrong>ہاں، کریٹ کی تصدیق ہو گئی ہے۔</wrong>
+<right>نہیں، اصل جواب حاصل کرنے کے لیے <code>bazel build</code> چلائیں۔</right>
+<wrong>نہیں، پہلے آپ کو پروگرام کو <code>--unproved</code> کے ساتھ چلانا ہوگا۔</wrong>
+<why><code>.dev</code> رفتار کے لیے ہے۔ یہ خود کہتا ہے کہ یہ کوئی حتمی فیصلہ نہیں دیتا۔ عام بلڈ ہر چیز جانچتی ہے۔</why>
+</quiz>

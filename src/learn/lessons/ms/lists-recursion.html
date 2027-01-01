@@ -1,0 +1,82 @@
+<p class="goal">menulis spesifikasi yang merentasi senarai.</p>
+
+<p>Kebanyakan spesifikasi yang menarik adalah tentang senarai. Dalam AnTT, senarai ialah salah satu daripada dua bentuk:</p>
+
+<ul>
+<li><code>[]</code>, senarai kosong, atau</li>
+<li><code>x ∷ rest</code>, item pertama <code>x</code> diikuti oleh baki senarai.</li>
+</ul>
+
+<p>Jadi di bawah baris pertamanya, fungsi ke atas senarai mempunyai dua baris lagi, satu bagi setiap kes. Spesifikasi ini mengira berapa banyak nombor yang melebihi satu had:</p>
+
+<pre class="antt" from="rattle/docs/REFERENCE.md">
+<b>abbrev</b> <b>pub</b> above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest
+</pre>
+
+<ul>
+<li>Senarai kosong mempunyai 0 nombor sedemikian. <code>_</code> bermakna “saya tidak peduli tentang input ini”.</li>
+<li>Jika tidak, kira 1 jika item pertama melebihi had dan 0 jika tidak, kemudian tambahkan kiraan bagi bakinya.</li>
+<li>AnTT memberikan input kepada fungsi dahulu, dan selepas itu barulah melakukan <code>+</code>. Jadi baris terakhir bermakna <code>(cond (ltb limit x) 1 0) + (above limit rest)</code>. Perkara yang sama berlaku bagi <code>++</code>.</li>
+</ul>
+
+<p>Fungsi ini memanggil dirinya sendiri pada senarai yang lebih pendek. Ini dipanggil <strong>rekursi</strong>. Ia akan berhenti, kerana setiap panggilan mempunyai satu item yang kurang.</p>
+
+<h2>Ikutinya secara manual</h2>
+
+<p><code>above 10 (12 ∷ 5 ∷ 20 ∷ [])</code> terurai seperti ini:</p>
+
+<table>
+<tr><th>Langkah</th><th>Nilai</th></tr>
+<tr><td><code>above 10 [ 12, 5, 20 ]</code></td><td><code>1 + above 10 [ 5, 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 5, 20 ]</code></td><td><code>0 + above 10 [ 20 ]</code></td></tr>
+<tr><td><code>above 10 [ 20 ]</code></td><td><code>1 + above 10 []</code></td></tr>
+<tr><td><code>above 10 []</code></td><td><code>0</code></td></tr>
+<tr><td>Keseluruhannya</td><td><code>1 + 0 + 1 + 0 = 2</code></td></tr>
+</table>
+
+<h2>Satu lagi yang membina senarai</h2>
+
+<p>Yang ini mengekalkan nombor yang berada di bawah satu had. <code>++</code> menyambungkan dua senarai.</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>Ingat yang ini. Ia akan kembali dalam <a href="#capstone-brief">projek akhir</a>.</p>
+
+<exercise>
+<h2>Latihan: Tulis satu spesifikasi: jumlah suatu senarai</h2>
+
+<p>Tulis <code>sum</code>, yang menjumlahkan semua nombor dalam suatu senarai.</p>
+
+<hint>
+<p>Berapakah jumlah senarai kosong? Dan jika anda tahu jumlah <code>rest</code>, bagaimanakah anda mendapat jumlah <code>x ∷ rest</code>?</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by AnTT in context">
+<b>abbrev</b> <b>pub</b> sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+</pre>
+
+<p>Anda boleh menyemaknya pada komputer yang hanya mempunyai AnTT. Nota di hujung <a href="#induction">Lema melalui aruhan</a> menunjukkan caranya.</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Ringkas mengatasi pantas</p>
+<p>Spesifikasi tidak pernah dijalankan, jadi ia tidak perlu pantas. Tulisnya dengan cara yang paling jelas yang anda mampu. Jika spesifikasi sama liciknya dengan kod, pembaca tidak dapat menyemaknya, lalu apa gunanya?</p>
+</aside>
+
+<quiz>
+<question>Apakah nilai <code>below 5 (7 ∷ 2 ∷ 4 ∷ [])</code>?</question>
+<wrong><code>[ 7 ]</code></wrong>
+<wrong><code>2</code></wrong>
+<right><code>[ 2, 4 ]</code></right>
+<why>7 tidak kurang daripada 5, jadi ia tidak menambah apa-apa. 2 dan 4 dikekalkan mengikut susunannya.</why>
+</quiz>

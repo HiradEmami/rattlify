@@ -1,0 +1,39 @@
+<p class="goal"><code>build/rattle</code>-এ একটি কার্যকর কম্পাইলার প্রস্তুত রাখা।</p>
+
+<p>প্রথমে রিপোজিটরিটি নামিয়ে নিন:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>হ্যাঁ, <code>rattle</code> দুবার। রিপোজিটরিটির তিনটি অংশ রয়েছে: <code>rattle/</code> হলো ভাষাটি, <code>antt/</code> হলো প্রুফ অ্যাসিস্ট্যান্ট, আর <code>x86-model/</code> প্রসেসরটির বিবরণ দেয়।</p>
+
+<aside class="note">
+<p class="lead">বিল্ড করার সময় নেই?</p>
+<p>এই কোর্সের কোড যে কম্পাইলারটি দিয়ে যাচাই করা হয়েছে সেটি ডাউনলোডের জন্য আছে: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">x86-64 Linux-এর জন্য Rattle কম্পাইলার</a>। এটি Anthropic-এর অপরিবর্তিত সোর্স থেকে তৈরি, তবে Anthropic নয় বরং Rattlify এটি তৈরি করেছে। এটি Rattle-এর একটি নির্দিষ্ট কমিটের সঙ্গে যুক্ত, আর ওই পাতাতেই সেই কমিট নামিয়ে কম্পাইলারটিকে <code>build/rattle</code>-এ রাখার কমান্ডগুলো দেওয়া আছে। সেগুলো করার পর এই পাঠের বাকি অংশ এড়িয়ে যান।</p>
+</aside>
+
+<p>এবার সেই ভেতরের ফোল্ডার থেকে নিচের দুটি লাইন চালান:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>তারপর কয়েক ঘণ্টার জন্য এটিকে নিজের মতো চলতে দিন। <strong>এটি এক ঘণ্টা ধরে কোনো বার্তা না দিয়েও সম্পূর্ণ ঠিকঠাক চলতে থাকতে পারে।</strong> কিছু ফাংশন কম্পাইল করা হয়নি বলে এটি একটি নোটও প্রিন্ট করে, যা ক্ষতিকর নয়।</p>
+
+<p>শেষ হলে কম্পাইলারটি <code>build/rattle</code>-এ থাকবে।</p>
+
+<h2>কোনো সমস্যা হলে</h2>
+
+<ul>
+<li><strong>মেমরি ফুরিয়ে যাওয়ার ত্রুটি দেখিয়ে থেমে যায়।</strong> বিল্ডটির জন্য ৩২ GB দরকার। অন্যান্য প্রোগ্রাম বন্ধ করুন, অথবা বড় কোনো মেশিন ব্যবহার করুন।</li>
+<li><strong>কোনো টুল খুঁজে পায় না।</strong> একই টার্মিনালে <code>gcc</code>, <code>bazel</code> এবং <code>rustup</code> কাজ করছে কি না যাচাই করুন।</li>
+<li><strong>আপনি কম্পাইলারের নিজের কোডে পরিবর্তন করেছেন।</strong> <code>./bootstrap.sh build/rattle</code> চালান। এটি আপনার কাছে থাকা কম্পাইলার থেকেই শুরু করে এবং প্রায় ৪৫ মিনিট সময় নেয়।</li>
+</ul>
+
+<aside class="note">
+<p class="lead">শুধু প্রমাণ নিয়ে কাজ করে দেখতে চান?</p>
+<p>বাকি অংশ ছাড়াও AnTT কাজ করে। <code>antt</code> ফোল্ডারে <code>cargo build --release -p antt</code> চালালে এটি প্রায় ১৫ মিনিটে তৈরি হয়, এবং এতে প্রায় ৯ GB মেমরি লাগে। অধ্যায় ৫ এবং ৮-এ এমন অনুশীলন আছে যেগুলোর জন্য শুধু AnTT-ই যথেষ্ট।</p>
+</aside>

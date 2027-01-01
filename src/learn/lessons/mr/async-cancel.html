@@ -1,0 +1,44 @@
+<p class="goal"><code>canceled</code> हे कलम वाचणे.</p>
+
+<p><code>async</code> फंक्शन वाट पाहत असताना थांबू शकते आणि इतर काम चालू देऊ शकते. यामुळे एक असा प्रश्न निर्माण होतो ज्याकडे अनेक भाषा दुर्लक्ष करतात: <strong>काम पूर्ण होण्यापूर्वीच प्रोग्रॅमने ते फेकून दिले तर काय?</strong> मग ते काम <em>ड्रॉप</em> केले जाते, आणि आपण म्हणतो की ते <strong>रद्द झाले</strong>.</p>
+
+<p>त्यासाठी Rattle कडे एक कलम आहे:</p>
+
+<pre class="rattle" from="rattle/tests/programs/cancel/src/main.rt">
+<i class="c">/// Takes the next ticket. Canceling it takes none.</i>
+<b>async</b> <b>fn</b> take_ticket(next: &amp;<b>mut</b> u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ next.old &lt; 255 }</span>
+    <b class="g">ensures</b> <span class="cl">{ (result ≡ next.old) × (next.new ≡ next.old + 1) }</span>
+    <b class="g">canceled</b> <span class="cl">{ next.new ≡ next.old }</span>
+{
+    Pause { is_over: <b>false</b> }.<b>await</b>;
+
+    *next += 1;
+    *next - 1
+}
+</pre>
+
+<ul>
+<li>ते पूर्ण झाले, तर तुम्हाला तिकीट मिळते, आणि काउंटर एकने वाढतो.</li>
+<li>ते रद्द झाले, तर काउंटर होता तसाच राहतो.</li>
+</ul>
+
+<p>त्यामुळे अशी तिसरी कोणतीही केस नाही जिथे काउंटर वाढला आणि कोणालाच तिकीट मिळाले नाही. असे का होते ते पाहण्यासाठी मुख्य भाग पहा. एकमेव थांबा, <code>.await</code>, बदलाच्या आधी येतो.</p>
+
+<exercise>
+<h2>सराव: ते मोडा</h2>
+
+<p>समजा कोणीतरी <code>*next += 1;</code> ही ओळ <code>.await</code> च्या वर हलवली. कोणते कलम आता सिद्ध करता येणार नाही?</p>
+
+<solution>
+<p><code>canceled</code>. थांब्याच्या दरम्यान काम रद्द झाले, तर काउंटर आधीच वाढलेला असतो, आणि कोणाकडेही तिकीट नसते. खऱ्या प्रणालींमध्ये अशा प्रकारचा बग जागा, साठा किंवा पैसे गमावतो, आणि चाचण्यांना तो क्वचितच सापडतो.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>canceled</code> हे कलम कधी लागू होते?</question>
+<wrong>जेव्हा फंक्शन पूर्ण होण्यापूर्वी पॅनिक होते</wrong>
+<wrong>जेव्हा फंक्शन त्रुटी परत देते</wrong>
+<right>जेव्हा काम पूर्ण होण्यापूर्वी ड्रॉप केले जाते</right>
+<why>ते सांगते की काम पूर्ण होण्यापूर्वी फेकून दिले गेले तर काय खरे राहते, अगदी ते कधी सुरू झाले नसले तरीही.</why>
+</quiz>

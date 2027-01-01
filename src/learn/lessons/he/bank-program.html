@@ -1,0 +1,74 @@
+<p class="goal">לעקוב אחר תוכנית בת 90 שורות ולומר מה מוכח עליה.</p>
+
+<p>זו תוכנית הבנק מתוך הבדיקות שבמאגר. היא כתובה בניב ה-Rust. נסתכל על הלב שלה, ותוכל <a href="repo:rattle/tests/first_programs/bank/src/main.rt">לקרוא את כולה כאן</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>כסף נשמר בסנטים, כמספר שלם. זה מונע את בעיות העיגול של מספרים עשרוניים.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> אומר שהמתודה רשאית לשנות את הבנק.</li>
+<li><code>self.account_mut(id)</code> היא מתודה אחרת של הבנק. היא מוצאת את החשבון עם המספר הזה ומשאילה אותו לשינויים. אם אין חשבון כזה, היא מחזירה שגיאה.</li>
+<li><code>?</code> פירושו ״אם זה נכשל, עצור כאן והחזר את השגיאה״.</li>
+<li>ה-<code>if</code> מוודא שיש מספיק כסף לפני שמוציאים סכום כלשהו.</li>
+</ul>
+
+<p>ערכת הבדיקות מריצה אותה ומצפה לפלט הזה:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>אז מה מוכח?</h2>
+
+<p>רק שהתוכנית בטוחה בזיכרון. שום דבר לא אומר שכסף לא יכול להופיע יש מאין או להיעלם. אם מישהו היה מוחק את השורה עם <code>+= cents</code>, התוכנית הייתה מאבדת כסף, ו-Rattle עדיין הייתה מקבלת אותה.</p>
+
+<p>כדי לשלול זאת, היית כותב חוזה כמו ״סך כל החשבונות זהה לפני ואחרי״. החלק הבא מתחיל בדיוק בזה.</p>
+
+<exercise>
+<h2>תרגיל: מצא מה עדיין יכול להשתבש</h2>
+
+<p>הסתכל שוב על <code>transfer</code>. יש שורה אחת שעדיין יכולה להיכנס לפאניקה אחרי שכסף כבר עזב את חשבון המקור. איזו שורה, ומתי?</p>
+
+<hint>
+<p>איזו פעולה יכולה לתת מספר שלא נכנס בתוך <code>u64</code>?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>אם חשבון היעד מחזיק כמעט את ה-<code>u64</code> הגדול ביותר, הסכום לא נכנס בו. אז הניב נכנס לפאניקה, והתוכנית עוצרת בין הוצאת הכסף להוספתו. בסכומים אמיתיים זה לעולם לא קורה, אבל שום דבר בקוד לא אומר זאת. ב-Rattle רגילה, ה-<code>+</code> הזה היה הופך ליעד פתוח, והיית חייב לטפל בו.</p>
+
+<p>החיסור שמעליו לא יכול להשתבש, בזכות ה-<code>if</code>.</p>
+</solution>
+</exercise>

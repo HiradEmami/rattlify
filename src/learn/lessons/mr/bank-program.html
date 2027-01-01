@@ -1,0 +1,74 @@
+<p class="goal">९० ओळींचा प्रोग्रॅम समजून घेणे आणि त्याबद्दल काय सिद्ध झाले आहे ते सांगणे.</p>
+
+<p>हा रिपॉझिटरीच्या चाचण्यांमधील बँक प्रोग्रॅम आहे. तो Rust बोलीमध्ये आहे. आपण त्याचा गाभा पाहूया, आणि तुम्ही <a href="repo:rattle/tests/first_programs/bank/src/main.rt">संपूर्ण प्रोग्रॅम येथे वाचू शकता</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>पैसे पूर्ण संख्या म्हणून सेंटमध्ये ठेवले आहेत. यामुळे दशांश संख्यांतील राउंडिंगच्या अडचणी टळतात.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> म्हणजे ही मेथड बँक बदलू शकते.</li>
+<li><code>self.account_mut(id)</code> ही बँकेची दुसरी मेथड आहे. ती त्या क्रमांकाचे खाते शोधते आणि बदलासाठी उसने देते. तसे खाते नसेल, तर ती त्रुटी देते.</li>
+<li><code>?</code> म्हणजे "हे अयशस्वी झाले, तर येथेच थांबा आणि त्रुटी परत द्या".</li>
+<li><code>if</code> खात्री करते की कोणतेही पैसे काढण्यापूर्वी खात्यात पुरेसे पैसे आहेत.</li>
+</ul>
+
+<p>चाचणी संच हा प्रोग्रॅम चालवतो आणि खालील आउटपुटची अपेक्षा करतो:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>मग यात काय सिद्ध झाले आहे?</h2>
+
+<p>फक्त एवढेच की प्रोग्रॅम मेमरी-सुरक्षित आहे. पैसे अचानक तयार होऊ शकत नाहीत किंवा गायब होऊ शकत नाहीत असे काहीही सांगितलेले नाही. कोणी <code>+= cents</code> असलेली ओळ काढून टाकली, तर प्रोग्रॅम पैसे गमावेल, आणि तरीही Rattle तो स्वीकारेल.</p>
+
+<p>ते टाळण्यासाठी तुम्हाला असा करार लिहावा लागेल की "सर्व खात्यांची एकूण रक्कम आधी आणि नंतर सारखीच आहे". पुढचा भाग तिथूनच सुरू होतो.</p>
+
+<exercise>
+<h2>सराव: अजून काय बिघडू शकते ते शोधा</h2>
+
+<p><code>transfer</code> पुन्हा पहा. मूळ खात्यातून पैसे काढल्यानंतरही पॅनिक होऊ शकणारी एक ओळ आहे. ती कोणती, आणि कधी?</p>
+
+<hint>
+<p>कोणत्या क्रियेमुळे <code>u64</code> मध्ये न बसणारी संख्या येऊ शकते?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>लक्ष्य खात्यात जवळपास सर्वात मोठ्या <code>u64</code> इतकी रक्कम असल्यास बेरीज त्यात बसत नाही. मग बोली पॅनिक होते, आणि पैसे काढणे व जमा करणे यांच्या मध्येच प्रोग्रॅम थांबतो. खऱ्या रकमांसाठी असे कधी होत नाही, पण कोडमध्ये तसे काही लिहिलेले नाही. साध्या Rattle मध्ये हा <code>+</code> एक उघडे ध्येय बनला असता, आणि तुम्हाला ते हाताळावे लागले असते.</p>
+
+<p>त्याच्या वरची वजाबाकी चुकीची होऊ शकत नाही, कारण तिथे <code>if</code> आहे.</p>
+</solution>
+</exercise>

@@ -1,0 +1,43 @@
+<p class="goal">Rattle’ın kanıtlanmamış kısımlarını say.</p>
+
+<p>Bir kanıt yalnızca onu denetleyen şey kadar iyidir. Bu yüzden bunun gibi her sistemin bir <strong>güvenilen temeli</strong> vardır: bir hatanın yanlış bir ifadeyi geçirebileceği kısımlar.</p>
+
+<table>
+<tr><th>Kısım</th><th>Ne yapar</th><th>Kanıtlı mı?</th></tr>
+<tr><td>Sözleşmelerin ve belirtimlerin</td><td>“Doğru”nun ne anlama geldiğini söyler</td><td>Hayır. <strong>Bu senin işin.</strong></td></tr>
+<tr><td>Ön yüz</td><td>Kaynağını okur ve MIR denen daha sade bir koda dönüştürür</td><td>Hayır. Güvenilir kabul edilir ve bilinen hataları vardır.</td></tr>
+<tr><td>Kanıt üreticisi ve <code>&amp;</code> ile <code>&amp;mut</code> kurallarını denetleyen ödünç alma denetleyicisi</td><td>Kanıtları üretir</td><td>Hayır, ama olmaları gerekmez. Ürettiklerini AnTT denetler.</td></tr>
+<tr><td>AnTT</td><td>Tüm kanıtları denetler</td><td>Hayır. Güvenilir kabul edilir.</td></tr>
+<tr><td>Arka yüz</td><td>MIR’i makine koduna dönüştürür</td><td>Kaynağı kanıtlanmıştır. Ancak çalıştırdığın derleyici olan <code>rattle</code> dosyası kanıtlar denetlenmeden derlenmiştir. Dolayısıyla o dosya güvenilir kabul edilir.</td></tr>
+<tr><td>Bazel ve AnTT’yi başlatan kod</td><td>Her adımı çalıştırır ve sonuca göre hareket eder</td><td>Hayır. Güvenilir kabul edilirler.</td></tr>
+<tr><td>İşlemci ve Linux modelleri</td><td>Her komutun ve isteğin ne yaptığını söyler</td><td>Hayır. Test edilirler.</td></tr>
+</table>
+
+<h2>O tablodaki en önemli satır</h2>
+
+<p>Kanıtlar yazdığın metin hakkında değil, <strong>MIR</strong> hakkındadır. Ön yüz kaynağını yanlış okursa Rattle biraz farklı bir program hakkında kanıt yapar. Yazarları açıkça “bazı programları sessizce yanlış derlediğini” söylüyor.</p>
+
+<h2>Bu her şeyi anlamsız mı kılar?</h2>
+
+<p>Hayır. Bunu derleyiciye, kütüphanelere, işlemciye <em>ve kendi kodunun tamamına</em> güvendiğin olağan durumla karşılaştır. Burada kendi fonksiyonlarının gövdeleri listeden düşer; yalnızca sözleşmelerin ve belirtimlerin listede kalır. Geri kalanı Rattle kullanan herkesçe paylaşılır; dolayısıyla oradaki bir hatanın bulunma olasılığı daha yüksektir.</p>
+
+<p>Ama bu, “doğrulanmış”ın hiçbir zaman “kesin” anlamına gelmediği demektir. O yüzden:</p>
+
+<ul>
+<li><strong>Programını çalıştır.</strong> Yığın belleğini anında tüketen bir program her sözleşmeyi karşılar.</li>
+<li><strong>Yine de test et.</strong> Testler kanıtların varsaydığı şeyleri denetler.</li>
+</ul>
+
+<quiz>
+<question>Rattle’daki ödünç alma denetleyicisinde bir hata var ve yanlış bir kanıt üretiyor. Ne olur?</question>
+<wrong>Yanlış program kabul edilir ve kimse fark etmez.</wrong>
+<wrong>Program derlenir ama çalıştığında çöker.</wrong>
+<right>AnTT kanıtı reddeder ve derleme başarısız olur.</right>
+<why>Yalnızca kanıt <em>üreten</em> kısımlara güvenmek gerekmez, çünkü başka bir şey onların işini denetler.</why>
+
+<question>Doğrulanmış bir programa güvenip güvenemeyeceğini bilmek istiyorsun. Neyi okuman gerekir?</question>
+<right>Sözleşmelerini, belirtimlerini ve bunların içe aktardıklarını</right>
+<wrong>Baştan sona tüm kanıtlarını</wrong>
+<wrong>Hiçbir şeyi, çünkü derleme her şeyi denetledi</wrong>
+<why>Kanıtları denetleyici okur. Sözleşmenin doğru şeyi isteyip istemediğini yalnızca bir insan söyleyebilir.</why>
+</quiz>

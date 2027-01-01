@@ -1,0 +1,63 @@
+<p class="goal">leggere clausole con nome, condizioni di panic e parametri ghost.</p>
+
+<p>Ora conosci le clausole principali. Queste poche rendono i contratti più facili da leggere e da dimostrare. Provengono tutte da <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">un unico crate di test</a>.</p>
+
+<h2>Dai un nome alle clausole</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> e <code>ordered</code> sono solo nomi. Puoi avere diverse clausole, e devono valere tutte. In una dimostrazione potrai poi richiamare un fatto per nome. <code>result.0</code> e <code>result.1</code> sono le due parti della coppia.</p>
+
+<h2>Dì quando può andare in panic e quando termina</h2>
+
+<p><code>#[total]</code> significa “termina sempre e non va mai in panic”. A volte questo è vero solo per certi ingressi. <code>total_if</code> dice quando è sicuro che termini. <code>panics_only_if</code> dice quando può andare in panic:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> termina di sicuro se <code>forever</code> è falso. Il simbolo <code>⊥</code> significa “mai vero”, quindi non va mai in panic. <code>checked</code> può andare in panic solo per 0.</p>
+
+<h2>Parametri ghost</h2>
+
+<p>Un <strong>ghost</strong> è un valore che esiste solo nelle dimostrazioni. Il programma in esecuzione non lo possiede.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“Scegli qualsiasi numero <code>limit</code>. Se il tuo valore è sotto quel limite, anche il risultato è sotto quel limite.” Il chiamante sceglie <code>limit</code> nella propria dimostrazione, e il programma non paga mai alcun costo per questo.</p>
+
+<quiz>
+<question>Che cosa puoi dire di una chiamata a <code>checked(5)</code>?</question>
+<right>Non va in panic.</right>
+<wrong>Può andare in panic, perché la funzione contiene un <code>assert!</code>.</wrong>
+<wrong>Restituisce 5.</wrong>
+<why>Va in panic solo se <code>n</code> è 0. Ma guarda di nuovo: non c’è alcun <code>ensures</code>, quindi un chiamante non conosce nemmeno il risultato, anche se il corpo restituisce chiaramente 4.</why>
+</quiz>

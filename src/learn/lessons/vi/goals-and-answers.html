@@ -1,0 +1,51 @@
+<p class="goal">đọc một tệp chứng minh và nêu mỗi phần làm gì.</p>
+
+<p>Khi bạn dựng một crate, trình biên dịch lập ra danh sách các dữ kiện mà nó cần. Mỗi dữ kiện là một <strong>mục tiêu</strong> có tên riêng. Bạn đưa cho mỗi mục tiêu một <strong>câu trả lời</strong>, tức là một chứng minh.</p>
+
+<p><code>max</code> có một mục tiêu, tên là <code>returns</code>: kết quả phải thỏa mãn <code>ensures</code>. Đây là tệp chứng minh của nó, như tài liệu hướng dẫn chính thức trình bày:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Trông nó hơi đáng sợ. Phần lớn trong đó giống hệt nhau ở mọi tệp.</p>
+
+<h2>Những phần bạn cứ sao chép</h2>
+
+<ul>
+<li>Hai dòng đầu tiên mở đầu mọi tệp chứng minh trả lời mục tiêu theo tên như tệp này, cũng như tệp chứa các bất biến. Cứ sao chép chúng. Từ đứng sau <code>mod</code> là <code>proofs</code> trong <code>proofs/Lib.antt</code>, và <code>invariants</code>, với chữ i thường, trong <code>proofs/Invariants.antt</code>. Ở các tệp khác, nó thường là tên của chính tệp đó.</li>
+<li><code>{𝓁}</code> là phần ghi chép kỹ thuật. Cứ sao chép ở nơi bạn thấy nó.</li>
+<li><code>needs.max-needs</code> là danh sách các mục tiêu của <code>max</code>. Trình biên dịch tự tạo ra nó. Chữ <code>a</code> trong <code>Rattle.a.crate.needs</code> là tên của crate.</li>
+</ul>
+
+<h2>Những phần bạn cần suy nghĩ</h2>
+
+<ul>
+<li><code>record { returns = … }</code> giống như điền vào một biểu mẫu. Mỗi mục tiêu có một trường, và <code>max</code> có một trường.</li>
+<li><code>λ known. …</code> đưa cho bạn <strong>mọi thứ đã biết</strong> tại điểm đó trong mã. Bạn đặt tên gì cũng được, nhưng <code>known</code> là thói quen chung.</li>
+<li><code>known.if-x-y.branch</code> cho biết câu lệnh <code>if</code> đã rẽ theo nhánh nào.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> xử lý cả hai nhánh, giống như một <code>match</code> có hai nhánh. <code>inl</code> đại diện cho nhánh thứ nhất còn <code>inr</code> cho nhánh thứ hai. <code>way</code> là tên ta tự đặt cho các dữ kiện của nhánh đó. <code>↦</code> đứng giữa một trường hợp và chứng minh của nó, giống <code>=&gt;</code> trong <code>match</code>.</li>
+<li><code>grind_qf</code> là một <strong>chiến thuật</strong>. Nó tự đi tìm chứng minh bằng cách dùng các đẳng thức và số học.</li>
+</ul>
+
+<p>Nói bằng lời thường: <em>"Để chứng tỏ kết quả đúng, hãy xem câu lệnh <code>if</code> đã rẽ theo nhánh nào. Ở trường hợp thứ nhất, tự tính ra. Ở trường hợp thứ hai, tự tính ra."</em></p>
+
+<aside class="note">
+<p class="lead">Vì sao lại phải chia nhánh?</p>
+<p>Ở một nhánh kết quả là <code>y</code>, còn ở nhánh kia là <code>x</code>. Mỗi trường hợp đều dễ, và chiến thuật làm được. Chia nhỏ một bài toán thành các trường hợp dễ chiếm một nửa công việc chứng minh.</p>
+</aside>
+
+<quiz>
+<question><code>known</code> trong một chứng minh là gì?</question>
+<wrong>Tất cả các định lý mà thư viện đã chứng minh</wrong>
+<wrong>Hợp đồng của hàm mà bạn đang chứng minh</wrong>
+<right>Các dữ kiện đang đúng tại điểm đó trong mã nguồn</right>
+<why>Chẳng hạn, nó chứa những gì <code>requires</code> nêu ra, nhánh mà một câu lệnh <code>if</code> đã đi qua, và những gì các hàm bạn đã gọi đã hứa.</why>
+</quiz>

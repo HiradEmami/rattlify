@@ -1,0 +1,76 @@
+<p class="goal">opracować niezmienniki na kartce, zanim napiszesz choćby wiersz w AnTT.</p>
+
+<p>Trudną częścią jest pomysł, a nie składnia. Dlatego to ćwiczenie wykonamy zwykłymi słowami.</p>
+
+<h2>Metoda, która działa</h2>
+
+<ol>
+<li>Prześledź pętlę na kartce dla 3 lub 4 elementów i zapisuj wartości zmiennych po każdym kroku.</li>
+<li>Powiedz słowami, co one oznaczają: „<code>best</code> to największy element <em>jak dotąd</em>”.</li>
+<li>Sprawdź: czy to prawda przed pierwszym krokiem? Czy pozostaje prawdą po jednym kroku? Czy daje wynik na końcu?</li>
+</ol>
+
+<exercise>
+<h2>Ćwiczenie: Największy element</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Znajdź niezmiennik wystarczająco silny, by pokazać, że każdy element jest co najwyżej równy wynikowi. O których elementach powinien mówić?</p>
+
+<solution>
+<p>„Każdy element, który <strong>już widzieliśmy</strong>, jest co najwyżej równy <code>best</code>.”</p>
+
+<ul>
+<li>Przed pierwszym obrotem nie widzieliśmy jeszcze niczego, więc zdanie jest prawdziwe.</li>
+<li>Jeden obrót sprawdza <code>x</code>. Po nim <code>best</code> jest co najmniej równe <code>x</code> i nigdy nie maleje, więc wszystkie wcześniejsze elementy też spełniają warunek.</li>
+<li>Na końcu widzieliśmy już każdy element.</li>
+</ul>
+
+<p>Częsty błąd to napisanie „każdy element jest co najwyżej równy <code>best</code>”. Tego chcemy na końcu, ale w trakcie pętli to fałsz.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Ćwiczenie: Dzielenie przez dwa</h2>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Ta funkcja liczy, ile cyfr binarnych ma liczba (a dla 0 daje 0). Jaka będzie miara dla tej pętli?</p>
+
+<hint>
+<p>Która zmienna maleje w każdym obrocie, dopóki zachodzi warunek pętli?</p>
+</hint>
+
+<solution>
+<p>Samo <code>n</code>. Dopóki <code>n</code> jest większe od 0, jego połowa (zaokrąglona w dół) jest mniejsza od <code>n</code>. Warunek ma tu znaczenie: dla 0 połowa wynosi 0, a to już nie jest mniej. Ale wtedy pętla się kończy.</p>
+<p>W obecnej postaci Rattle odrzuca tę funkcję z powodu niezwiązanego z miarą. Każdy krok dodaje 1 do <code>count</code>, a nic nie mówi, że suma zmieści się w <code>u32</code>, więc cel <code>overflow_add-count</code> pozostaje otwarty. Z <code>#[total]</code>, tą miarą oraz niezmiennikiem mówiącym, że <code>count + n</code> jest co najwyżej równe <code>start</code>, kompilacja przechodzi.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Cel <code>loop-i-preserved</code> jest otwarty, a masz pewność, że kod jest poprawny. Co może być przyczyną?</question>
+<wrong>Miara jest zła, więc pętla może działać bez końca.</wrong>
+<wrong>Taktyce zabrakło czasu i szybszy komputer by sobie poradził.</wrong>
+<right>Niezmiennik jest prawdziwy, ale zbyt słaby, by dowieść samego siebie dla następnego kroku.</right>
+<why>„Preserved” oznacza, że niezmiennik <em>przed</em> krokiem musi wystarczyć do udowodnienia go <em>po</em> kroku. Jeśli nie wystarcza, dopisz brakujący fakt. Jeśli na kartce wystarcza, taktyka może potrzebować od ciebie lematu.</why>
+</quiz>

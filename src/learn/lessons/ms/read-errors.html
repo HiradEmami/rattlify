@@ -1,0 +1,65 @@
+<p class="goal">mencari punca ralat daripada baris-baris pertamanya.</p>
+
+<p>Anda akan melihat banyak ralat. Semua orang mengalaminya. Berita baiknya ialah ralat Rattle mudah difahami sebaik sahaja anda mengenali bentuknya.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Bacanya mengikut susunan ini:</p>
+
+<ol>
+<li><strong>Baris pertama</strong> menyatakan apa yang salah.</li>
+<li><strong>Anak panah</strong> menyatakan di mana: fail, baris, lajur.</li>
+<li><strong>Nota</strong> menunjukkan tempat lain yang berkaitan. Fungsi ini meminjamkan pemboleh ubah miliknya sendiri, yang lenyap apabila fungsi tamat.</li>
+</ol>
+
+<h2>Dua ralat yang sering ditemui pengguna baharu</h2>
+
+<p>Yang ini datang daripada menulis kontrak dalam fail <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>Dan yang ini daripada merantaikan perbandingan, seperti dalam matematik:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Kedua-duanya memberitahu apa yang perlu dilakukan, atau hampir sepenuhnya. <strong>Sentiasa baca ayat pertama hingga habis</strong> sebelum anda mengubah apa-apa.</p>
+
+<h2>Ralat daripada bahagian bukti</h2>
+
+<p>Ralat dalam kontrak dan bukti datang daripada AnTT, dan rupanya berbeza. Beberapa petunjuk:</p>
+
+<ul>
+<li>Baiki ralat <strong><code>Parse</code></strong> terlebih dahulu. Ia menyembunyikan semua ralat lain dalam fail tersebut.</li>
+<li><strong><code>Scope</code></strong> bermaksud sesuatu nama tidak dikenali. Dalam hampir semua kes, satu import tertinggal.</li>
+<li><strong><code>unsolved ?k</code></strong> bermaksud AnTT tidak dapat meneka sesuatu. Tuliskannya secara penuh.</li>
+</ul>
+
+<quiz>
+<question>Fail anda mempunyai satu ralat <code>Parse</code> dan anda menjangkakan terdapat ralat lain juga. Apakah yang anda lakukan?</question>
+<wrong>Baiki ralat lain dahulu, kerana ia lebih penting.</wrong>
+<right>Baiki ralat <code>Parse</code> itu dan bina semula.</right>
+<wrong>Padam fail itu.</wrong>
+<why>AnTT tidak dapat membaca melangkauinya, jadi ralat lain hanya akan muncul selepas itu.</why>
+</quiz>

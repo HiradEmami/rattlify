@@ -1,0 +1,74 @@
+<p class="goal">mengikuti program sepanjang 90 baris dan menyebutkan apa yang dibuktikan tentangnya.</p>
+
+<p>Ini adalah program bank dari pengujian di repositori. Programnya ditulis dalam dialek Rust. Kita akan melihat bagian intinya, dan kamu bisa <a href="repo:rattle/tests/first_programs/bank/src/main.rt">membaca keseluruhannya di sini</a>.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>Uang disimpan dalam satuan sen, sebagai bilangan bulat. Cara ini menghindari masalah pembulatan angka desimal.</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> berarti metode ini boleh mengubah bank.</li>
+<li><code>self.account_mut(id)</code> adalah metode lain milik bank. Ia mencari rekening dengan nomor tersebut dan meminjamkannya untuk diubah. Jika rekeningnya tidak ada, ia mengembalikan galat.</li>
+<li><code>?</code> berarti “jika ini gagal, berhenti di sini dan kembalikan galatnya”.</li>
+<li>Blok <code>if</code> memastikan uangnya cukup sebelum ada uang yang diambil.</li>
+</ul>
+
+<p>Rangkaian pengujian menjalankannya dan mengharapkan keluaran ini:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>Jadi apa yang dibuktikan?</h2>
+
+<p>Hanya bahwa program ini aman secara memori. Tidak ada yang menyatakan bahwa uang tidak bisa muncul atau lenyap begitu saja. Jika seseorang menghapus baris <code>+= cents</code>, program akan menghilangkan uang, dan Rattle tetap akan menerimanya.</p>
+
+<p>Untuk menyingkirkan kemungkinan itu, kamu perlu menulis kontrak seperti “total seluruh rekening tetap sama sebelum dan sesudah”. Bagian berikutnya mulai membahas hal itu.</p>
+
+<exercise>
+<h2>Latihan: Temukan apa yang masih bisa salah</h2>
+
+<p>Lihat lagi fungsi <code>transfer</code>. Masih ada satu baris yang bisa panic setelah uang keluar dari rekening sumber. Baris yang mana, dan kapan itu terjadi?</p>
+
+<hint>
+<p>Operasi mana yang bisa menghasilkan angka yang tidak muat dalam <code>u64</code>?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>Jika rekening tujuan sudah menyimpan saldo yang hampir mencapai batas maksimum <code>u64</code>, hasil penjumlahannya tidak muat. Dialek ini lalu panic, dan program berhenti di antara pengambilan uang dan penambahannya. Dengan jumlah uang di dunia nyata itu tidak pernah terjadi, tetapi tidak ada satu pun dalam kode yang mengatakannya. Di Rattle polos, tanda <code>+</code> ini akan menjadi target terbuka, dan kamu harus menanganinya.</p>
+
+<p>Pengurangan di atasnya tidak bisa salah, berkat pemeriksaan <code>if</code>.</p>
+</solution>
+</exercise>

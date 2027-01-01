@@ -1,0 +1,66 @@
+<p class="goal">Rattle’ın bir aritmetik satırı hakkında neleri soracağını sırala.</p>
+
+<p>Çoğu dilde <code>a + b</code> sessizce ters gidebilir. Sonuç sığmayabilir ve o zaman sayı başa sarar ya da program durur.</p>
+
+<p>Düz Rattle başka bir yol seçer. Program çalışırken hiçbir şeyi denetlemez, <strong>bunun yerine senden bir kanıt ister</strong>.</p>
+
+<table>
+<tr><th>Şunu yazarsın</th><th>Şunu göstermen gerekir</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>Sonuç türe sığar</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> sıfır değildir ve <code>a / b</code> sonucu sığar</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> negatif değildir ve bit sayısından küçüktür</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> listenin içindedir</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>Aralık listenin içindedir ve metin için bir karakteri ikiye bölmez</td></tr>
+<tr><td><code>n as u8</code></td><td>Sayı daha küçük türe sığar</td></tr>
+<tr><td><code>f64</code> ile <code>x + y</code></td><td>Sonuç NaN değildir</td></tr>
+</table>
+
+<p>Bunların her biri <code>overflow_add-sum</code> veya <code>in_bounds-items</code> gibi bir ada sahip bir hedef olur. Aritmetik için son parça genellikle sonucu alan değişkendir. Bir indeks için ise içine baktığın listedir.</p>
+
+<h2>Göründüğünden daha az iş</h2>
+
+<p>Çoğu zaman cevap etraftaki koddan apaçık belli olur ve o zaman derleyici ya da varsayılan taktik onu bulur.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Soruları say: <code>i - 1</code> sıfırın altına inmemelidir ve hem <code>i - 1</code> hem <code>i</code> listenin içinde olmalıdır. Üçü de döngüden çıkar. <code>1..bytes.len()</code>, Python’daki <code>range(1, len(bytes))</code> gibidir: <code>i</code> 1’den başlar ve uzunluktan hemen önce durur. Bir aralık üzerindeki <code>for</code> döngüsü sayacının sınırlarını kendi başına bilir.</p>
+
+<exercise>
+<h2>Alıştırma: Hedefleri say</h2>
+
+<p>Bu fonksiyondaki hangi işleçlerin bir gerekçeye ihtiyacı var ve her biri için gerekçe nedir?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>İki tanesinin:</p>
+
+<ul>
+<li><code>total / people</code> için <code>people</code> değerinin 0’dan farklı olması gerekir.</li>
+<li><code>+</code> için toplamın bir <code>u32</code> içine sığması gerekir.</li>
+</ul>
+
+<p>Fonksiyondaki hiçbir şey bunların ikisini de doğru kılmaz, dolayısıyla iki hedef de açık kalır. Bir sonraki ders ne yapılacağını gösterir.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Düz Rattle, program çalışırken <code>a[i]</code> ifadesini neden denetlemez?</question>
+<wrong>Çünkü hatalı bir indeks 0 verir ve bunun zararı yoktur</wrong>
+<wrong>Çünkü <code>i</code> fazla büyük olduğunda liste kendiliğinden büyür</wrong>
+<right>Çünkü derleme ancak <code>i</code> değerinin aralıkta olduğuna dair bir kanıtla geçer</right>
+<why>Denetim boşa harcanan zaman olurdu. Kanıt, onun asla başarısız olamayacağını gösterir.</why>
+</quiz>

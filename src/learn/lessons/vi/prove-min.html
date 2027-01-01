@@ -1,0 +1,54 @@
+<p class="goal">ghép mã nguồn, đặc tả và chứng minh lại thành một crate hoàn chỉnh.</p>
+
+<p>Bạn đã có đủ các mảnh ghép cho một crate được xác minh hoàn chỉnh. Ở <a href="#first-spec">phần 5</a>, bạn đã viết đặc tả, hợp đồng và thân hàm cho <code>min</code>.</p>
+
+<exercise>
+<h2>Bài tập: Viết các tệp còn thiếu</h2>
+
+<p>Crate có tên là <code>least</code>. Hãy viết tệp Bazel và tệp chứng minh của nó. Thực hiện chứng minh theo hai cách: một lần dùng chiến thuật mặc định, và một lần viết tay giống như chứng minh của <code>max</code>.</p>
+
+<hint>
+<p>Với chứng minh viết tay, hãy bắt đầu từ chứng minh của <code>max</code> trong bài <a href="#goals-and-answers">Mục tiêu, dữ kiện và câu trả lời</a>. Những cái tên nào cần thay đổi?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>Với chiến thuật mặc định, tệp chứng minh chỉ gồm một dòng:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>Viết tay thì đổi tên crate và tên hàm. Phần còn lại giữ nguyên như với <code>max</code>:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>Giờ hãy làm hỏng nó</h2>
+
+<p>Nếu bạn đã cài Rattle, hãy làm thêm bước này. Đổi thân hàm thành <code>if x &lt; y { y } else { x }</code> rồi chạy lại <code>.dev</code>. Mục tiêu <code>returns</code> phải vẫn mở, vì đoạn mã giờ trả về số lớn hơn.</p>
+
+<p><strong>Hãy làm bước này với mọi chứng minh bạn viết.</strong> Thấy một chứng minh thất bại khi mã sai là cách để bạn biết nó thực sự có ý nghĩa.</p>
+
+<quiz>
+<question>Bạn hoán đổi hai nhánh của <code>min</code>, mà crate vẫn dựng thành công. Điều đó cho bạn biết gì?</question>
+<wrong>Chiến thuật đủ thông minh để chứng minh cả hai phiên bản.</wrong>
+<right>Hợp đồng quá yếu, hoặc không phải hợp đồng mà bạn nghĩ.</right>
+<wrong>Không nói lên gì cả, vì <code>min</code> đối xứng theo hai đầu vào.</wrong>
+<why>Một hợp đồng chấp nhận cả mã đúng lẫn mã sai không diễn đạt điều bạn muốn.</why>
+</quiz>

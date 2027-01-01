@@ -1,0 +1,34 @@
+<p class="goal">একটি উপসর্গ খুঁজে দেখে তার সাধারণ কারণটি বের করা।</p>
+
+<p>পরের জন্য এই পাতাটি রেখে দিন। রিপোজিটরিতে <a href="repo:skills/rattle/references/errors.md">আরও দীর্ঘ একটি তালিকা</a> আছে।</p>
+
+<table>
+<tr><th>আপনি যা দেখেন</th><th>সাধারণ কারণ</th><th>কী করবেন</th></tr>
+<tr><td>একটি খোলা লক্ষ্য <code>result ≡ specs.f a</code> যা স্পষ্ট মনে হয়</td><td><code>f</code> প্রমাণের জন্য বন্ধ আছে</td><td><code>specs/Lib.antt</code>-এ <code>abbrev pub f</code> লিখুন</td></tr>
+<tr><td>কোনো নাম খুঁজে পাওয়া যাচ্ছে না, এমনকি <code>ℕ</code> বা <code>≡</code>-ও</td><td>এটি ইমপোর্ট করা হয়নি</td><td>একটি <code>from … use …</code> লাইন যোগ করুন</td></tr>
+<tr><td><code>a+b</code> খুঁজে পাওয়া যাচ্ছে না</td><td>স্পেস বাদ পড়েছে</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> কোনো ফিল্ড নয়</td><td>লুপটির নাম অন্য কিছু</td><td>ছাপা হওয়া লক্ষ্যগুলো দেখুন, অথবা লুপটিকে একটি লেবেল দিন</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>চিহ্নযুক্ত ও চিহ্নহীন সংখ্যা মিশে গেছে</td><td>চিহ্নযুক্ত সংখ্যার জন্য <code>&lt;ℤ</code>, <code>+ℤ</code> এবং <code>pos 5</code> ব্যবহার করুন</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>একটি <code>Bool</code>-কে বিবৃতি হিসেবে ব্যবহার করা হয়েছে</td><td><code>b ≡ true</code> লিখুন</td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>মানটি লিনিয়ার</td><td><code>#[derive(Drop)]</code>, অথবা <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>আপনি <code>println!</code> ব্যবহার করেছেন</td><td>চিহ্নটি যোগ করুন। এটি <code>main</code> হলে এর চুক্তিটি এমন একটি ফাংশনে সরিয়ে নিন যা এটি কল করে</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>কোনো তথ্য বাদ পড়েছে, অথবা এটি সাধারণ পাটিগণিত নয়</td><td>এটি যে মানগুলো ছাপে সেগুলো পড়ুন, অথবা <code>grind</code> চেষ্টা করুন</td></tr>
+<tr><td>পুশ করার পর তালিকা-সংক্রান্ত লক্ষ্যগুলো খোলা থেকে যায়</td><td><code>auto</code> কেবল দৈর্ঘ্য সম্পর্কে জানে</td><td><code>append-nil</code> এবং <code>append_assoc</code> যোগ করুন</td></tr>
+<tr><td>ভুল কোড নিয়েও বিল্ড সফল হয়</td><td>চুক্তিটি খুব দুর্বল</td><td><a href="#misleading">বিভ্রান্তিকর চুক্তি</a> দেখুন</td></tr>
+</table>
+
+<h2>Rust-এর কয়েকটি অভ্যাস যা বদলাতে হবে</h2>
+
+<ul>
+<li>চুক্তিতে <code>max(a, b)</code> নয়, <code>max a b</code> লিখুন, এবং <code>xs.len()</code> নয়, <code>length xs.now</code> লিখুন।</li>
+<li>লুপে সংখ্যার টাইপ বলে দিন: অন্য কিছু না বললে <code>let mut i = 0</code> একটি <code>i32</code> হয়ে যেতে পারে।</li>
+<li>কোনো ট্রেইটের <code>impl</code>-এ আপনি <code>requires</code> বা <code>ensures</code> যোগ করতে পারবেন না। সেগুলো ট্রেইটে রাখুন। তবে কোনো টাইপের নিজস্ব <code>impl</code>-এ আপনি তা পারেন।</li>
+</ul>
+
+<quiz>
+<question>একটি স্পেক ফাংশন নিয়ে একটি প্রমাণ আটকে আছে। <code>f</code> ঘোষণা করা হয়েছে <code>pub f : ℕ → ℕ</code> হিসেবে। আপনি প্রথমে কী চেষ্টা করবেন?</question>
+<wrong><code>pub</code> সরিয়ে ফেলা</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>প্রমাণের ফাইলে <code>f</code> আবার লেখা</wrong>
+<why><code>abbrev</code> ছাড়া ফাইলের বাইরের প্রমাণগুলো <code>f</code>-এর ভেতরে তাকাতে পারে না।</why>
+</quiz>

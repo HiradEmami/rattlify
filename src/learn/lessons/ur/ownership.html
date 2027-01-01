@@ -1,0 +1,64 @@
+<p class="goal">بتا سکیں کہ کسی قدر کا مالک کون ہے، اور <code>&amp;</code> یا <code>&amp;mut</code> کی ضرورت کب پڑتی ہے۔</p>
+
+<p>Rust میں یہی وہ ایک خیال ہے جو زیادہ تر دوسری زبانوں میں نہیں ہوتا۔ Rattle بھی اسے استعمال کرتی ہے۔</p>
+
+<p><strong>ہر قدر کا ایک مالک ہوتا ہے۔</strong> جب آپ کوئی قدر جیسے <code>String</code> یا فہرست کسی فنکشن کو دیتے ہیں تو آپ اسے حوالے کر دیتے ہیں، اور پھر آپ اسے مزید استعمال نہیں کر سکتے۔ چھوٹی قدریں جیسے اعداد اس سے مستثنیٰ ہیں۔ ان کی کاپی بن جاتی ہے، اس لیے آپ اپنی قدر کا استعمال جاری رکھ سکتے ہیں۔</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust اس پروگرام کو مسترد کر دیتی ہے۔ <code>shout(name)</code> نے اسٹرنگ آگے دے دی، اس لیے آخری سطر کے پاس پرنٹ کرنے کے لیے کچھ نہیں بچا۔</p>
+
+<h2>اس کے بجائے ادھار دیں</h2>
+
+<p>زیادہ تر وقت آپ صرف کسی قدر کو عارضی طور پر دینا چاہتے ہیں۔ اسے <strong>ادھار</strong> (borrowing) کہتے ہیں، اور اس کی دو قسمیں ہیں:</p>
+
+<ul>
+<li><code>&amp;</code> کسی کو صرف <strong>دیکھنے</strong> کی اجازت دیتا ہے۔ آپ ایک ہی وقت میں کئی دیکھنے والوں کو ادھار دے سکتے ہیں۔</li>
+<li><code>&amp;mut</code> کسی کو اسے <strong>بدلنے</strong> کی اجازت دیتا ہے۔ ایک وقت میں صرف ایک کو، اور اس دوران کوئی اور دیکھ بھی نہیں سکتا۔</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>کسی کاغذی دستاویز کا تصور کریں۔ بہت سے لوگ اسے ایک ساتھ پڑھ سکتے ہیں۔ لیکن اگر کوئی اس میں ترمیم کر رہا ہو تو آپ چاہتے ہیں کہ وہ صرف اسی کے پاس ہو۔</p>
+
+<h2>یہ ثبوتوں میں مدد کیوں کرتا ہے</h2>
+
+<p>جب آپ کے پاس <code>&amp;mut</code> ہو تو کوئی اور اس قدر کو نہیں بدل سکتا۔ اس لیے جب Rattle آپ کے فنکشن کے بارے میں کچھ ثابت کرتی ہے تو اسے باقی پروگرام کی فکر نہیں کرنی پڑتی۔ یہی وجہ ہے کہ میموری سے متعلق زیادہ تر حقائق آپ کی مدد کے بغیر ثابت ہو جاتے ہیں۔</p>
+
+<quiz>
+<question>ایک فنکشن کو فہرست کو اپنی جگہ پر ترتیب دینا ہے۔ اسے فہرست کیسے لینی چاہیے؟</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>، اور کچھ واپس نہ کرے</wrong>
+<why>ترتیب دینے سے فہرست بدلتی ہے، اس لیے فنکشن کو <code>&amp;mut</code> چاہیے۔ <code>&amp;</code> کے ساتھ وہ صرف دیکھ سکتا ہے۔ اگر وہ فہرست لے کر کچھ واپس نہ کرے تو بلانے والا اسے کھو دیتا ہے۔</why>
+</quiz>

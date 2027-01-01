@@ -1,0 +1,86 @@
+<p class="goal">makahanap ng anumang piraso ng syntax sa loob ng ilang segundo.</p>
+
+<p>Ito ang maikli. Mayroon ding <a href="page:cheatsheet">mas malaking cheat sheet</a> sa sarili nitong pahina, na puwede mong hanapan, i-print, at i-download.</p>
+
+<h2>Mga clause at marka</h2>
+
+<table>
+<tr><th>Isulat</th><th>Kahulugan</th></tr>
+<tr><td><code>requires { P }</code></td><td>Kailangang patunayan ng tumatawag ang <code>P</code></td></tr>
+<tr><td><code>ensures { Q }</code></td><td>Totoo ang <code>Q</code> kung magre-return ang function</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>Pareho rin, may pangalan</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Hindi nagpa-panic</td></tr>
+<tr><td><code>#[total]</code></td><td>Hindi nagpa-panic, at natatapos</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Puwedeng mag-print, gumawa ng anumang input at output, at mag-exit</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Puwede lang mag-panic kung <code>P</code></td></tr>
+<tr><td><code>total_if { P }</code></td><td>Siguradong matatapos kung <code>P</code></td></tr>
+<tr><td><code>#![total]</code></td><td>Total ang bawat function sa crate</td></tr>
+<tr><td><code>#[partial]</code></td><td>Hindi ang isang ito</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Patunayan ang <code>P</code> rito, at gamitin ito pagkatapos</td></tr>
+<tr><td><code>ghost name: { P }</code> sa loob ng struct</td><td>Isang invariant ng type</td></tr>
+</table>
+
+<h2>Mga pangalan sa isang kontrata</h2>
+
+<table>
+<tr><th>Isulat</th><th>Kahulugan</th></tr>
+<tr><td><code>result</code></td><td>Ang ibinabalik ng function</td></tr>
+<tr><td><code>x.now</code></td><td>Ang tinuturo ng isang <code>&amp;</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Ang tinuturo ng isang <code>&amp;mut</code>, bago at pagkatapos</td></tr>
+<tr><td><code>specs.f</code></td><td>Ang depinisyon mong <code>f</code> mula sa <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Ang constant mong <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>Ang haba ng isang listahan</td></tr>
+<tr><td><code>pos 5</code></td><td>Ang signed na numerong 5</td></tr>
+</table>
+
+<h2>Mga tandang makokopya</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Isang spec file</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Ang file ng patunay na pagsisimulan</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Isang invariant</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Mga utos</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Bago mo sabihing tapos na ito</h2>
+
+<ol>
+<li>May clause ang bawat uri ng resulta.</li>
+<li>Nakalarawan ang lahat ng puwedeng magbago.</li>
+<li><code>#[total]</code>, kung kailangan nitong matapos.</li>
+<li>Walang <code>requires</code> na imposible.</li>
+<li>Nagtatapos ang <code>bazel build</code> na may exit status 0.</li>
+<li>Nagdudulot ng kabiguan sa build ang sirang code.</li>
+</ol>

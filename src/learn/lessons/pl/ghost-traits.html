@@ -1,0 +1,45 @@
+<p class="goal">przeczytać trait, który obiecuje coś o wszystkich swoich implementacjach.</p>
+
+<p><strong>Trait</strong> to lista metod, jakie może udostępniać typ — podobnie jak interfejs w innych językach. W Rattle trait może dodatkowo mówić, co jego metody <em>oznaczają</em>.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Trait ma <strong>składową ghost</strong> o nazwie <code>value</code>. Jest to matematyczna funkcja przekształcająca wartość tego typu w liczbę.</li>
+<li>Metoda <code>score</code> obiecuje zwrócić dokładnie tę liczbę.</li>
+<li>Każdy typ implementujący ten trait określa, czym jest jego własne <code>value</code>. Dla karty jest to jej ranga.</li>
+</ul>
+
+<p>Teraz możesz napisać kod działający dla <em>czegokolwiek</em>, co ma wynik punktowy, i udowodnić go raz. Nie wiesz, ile ten wynik wynosi, ale wiesz, że <code>score()</code> zwraca dokładnie tę wartość.</p>
+
+<h2>Gdzie trafiają klauzule?</h2>
+
+<p>Na sam trait. Blok <code>impl</code> traitu nie może dodawać własnych klauzul <code>requires</code> ani <code>ensures</code>. Może natomiast dodać znaczniki określające, kiedy metoda się kończy i co jej wolno, na przykład <code>#[total]</code> albo <code>#[unconfined]</code>. Jeśli dwa typy muszą obiecywać różne rzeczy, umieść w traicie składową ghost i pozwól każdemu typowi ją wypełnić.</p>
+
+<h2>Prawa</h2>
+
+<p>Niektóre traity niosą ze sobą reguły. Jeśli piszesz własne porównanie przez <code>Ord</code>, musisz udowodnić, że ma ono sens: jeśli <code>a</code> jest co najwyżej równe <code>b</code>, a <code>b</code> co najwyżej równe <code>c</code>, to <code>a</code> jest co najwyżej równe <code>c</code>. Sortowanie opiera się na takich prawach, a w większości języków nikt ich nie sprawdza.</p>
+
+<quiz>
+<question>Nowy typ implementuje <code>Score</code>, ale jego metoda <code>score</code> zwraca złą liczbę. Co się stanie?</question>
+<wrong>Kompilacja przejdzie, a pomyłka wyjdzie na jaw dopiero wtedy, gdy ktoś ją zauważy.</wrong>
+<right>Kompilacja zakończy się błędem, ponieważ metoda nie spełnia klauzuli <code>ensures</code> traitu.</right>
+<wrong>Składowa <code>value</code> traitu zmieni się tak, by pasować do tego, co zwraca <code>score</code>.</wrong>
+<why>Implementacja musi udowodnić obietnicę traitu z użyciem własnej definicji <code>value</code>.</why>
+</quiz>

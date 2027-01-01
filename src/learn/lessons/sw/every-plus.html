@@ -1,0 +1,66 @@
+<p class="goal">kuorodhesha kile ambacho Rattle itauliza kuhusu mstari wa hisabati.</p>
+
+<p>Katika lugha nyingi, <code>a + b</code> inaweza kwenda vibaya kimyakimya. Matokeo yanaweza yasitoshee, na kisha nambari inazunguka kurudi chini au programu inasimama.</p>
+
+<p>Rattle ya kawaida huchukua njia nyingine. Haikagui chochote programu inapoendeshwa, na <strong>inakuomba uthibitisho badala yake</strong>.</p>
+
+<table>
+<tr><th>Unaandika</th><th>Lazima uonyeshe</th></tr>
+<tr><td><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td>Matokeo yanatoshea katika aina yake</td></tr>
+<tr><td><code>a / b</code>, <code>a % b</code></td><td><code>b</code> si sifuri, na matokeo ya <code>a / b</code> yanatoshea</td></tr>
+<tr><td><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td><code>n</code> si hasi, na ni ndogo kuliko idadi ya biti</td></tr>
+<tr><td><code>a[i]</code></td><td><code>i</code> imo ndani ya orodha</td></tr>
+<tr><td><code>&amp;a[i..j]</code></td><td>Masafa yamo ndani ya orodha, na kwa maandishi hayakati herufi katikati</td></tr>
+<tr><td><code>n as u8</code></td><td>Nambari inatoshea katika aina ndogo zaidi</td></tr>
+<tr><td><code>x + y</code> kwa <code>f64</code></td><td>Matokeo si NaN</td></tr>
+</table>
+
+<p>Kila mojawapo ya hizi huwa lengo lenye jina kama <code>overflow_add-sum</code> au <code>in_bounds-items</code>. Kwa hisabati, sehemu ya mwisho kwa kawaida ni kigezo kinachopokea matokeo. Kwa faharasa, ni orodha unayotazama ndani yake.</p>
+
+<h2>Kazi kidogo kuliko inavyoonekana</h2>
+
+<p>Mara nyingi jibu liko wazi kutoka kwenye msimbo unaolizunguka, na kisha kikusanyaji au mbinu chaguo-msingi hulipata.</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/scalars/counters/src/lib.rt">
+<b>pub</b> <b>fn</b> is_sorted(bytes: &amp;[u8]) -&gt; bool {
+    <b>for</b> i <b>in</b> 1..bytes.len() {
+        <b>if</b> bytes[i - 1] &gt; bytes[i] {
+            <b>return</b> <b>false</b>;
+        }
+    }
+    <b>true</b>
+}
+</pre>
+
+<p>Hesabu maswali: <code>i - 1</code> haipaswi kwenda chini ya sifuri, na <code>i - 1</code> na <code>i</code> zote mbili lazima ziwe ndani ya orodha. Yote matatu yanafuata kutoka kwenye kitanzi. <code>1..bytes.len()</code> ni kama <code>range(1, len(bytes))</code> katika Python: <code>i</code> huanza kwenye 1 na kusimama mara tu kabla ya urefu. <code>for</code> kwenye masafa hujua mipaka ya kihesabio chake yenyewe.</p>
+
+<exercise>
+<h2>Zoezi: Hesabu malengo</h2>
+
+<p>Ni viendeshaji vipi katika kitendakazi hiki vinahitaji sababu, na sababu ni ipi kwa kila kimoja?</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> share(total: u32, people: u32, bonus: u32) -&gt; u32 {
+    total / people + bonus
+}
+</pre>
+
+<solution>
+<p>Viwili kati yavyo:</p>
+
+<ul>
+<li><code>total / people</code> inahitaji <code>people</code> iwe kitu kingine mbali na 0.</li>
+<li>Alama ya <code>+</code> inahitaji jumla itoshee katika <code>u32</code>.</li>
+</ul>
+
+<p>Hakuna kitu katika kitendakazi kinachofanya mojawapo kuwa kweli, kwa hivyo malengo yote mawili hubaki wazi. Somo linalofuata linaonyesha cha kufanya.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kwa nini Rattle ya kawaida haikagui <code>a[i]</code> programu inapoendeshwa?</question>
+<wrong>Kwa sababu faharasa mbaya hutoa 0, na hilo halina madhara</wrong>
+<wrong>Kwa sababu orodha hukua yenyewe wakati <code>i</code> ni kubwa mno</wrong>
+<right>Kwa sababu ujenzi unafaulu tu kukiwa na uthibitisho kuwa <code>i</code> imo ndani ya mipaka</right>
+<why>Ukaguzi ungekuwa kupoteza muda. Uthibitisho unaonyesha kuwa haungeweza kushindwa kamwe.</why>
+</quiz>

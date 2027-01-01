@@ -1,0 +1,54 @@
+<p class="goal">మొత్తం క్రేట్ కోసం కోడ్, స్పెక్ మరియు నిరూపణను ఒకచోట చేర్చడం.</p>
+
+<p>పూర్తి ధృవీకరించబడిన క్రేట్ కోసం నీ దగ్గర అన్ని ముక్కలూ ఉన్నాయి. <a href="#first-spec">విభాగం 5</a> లో నువ్వు <code>min</code> కోసం స్పెక్, ఒప్పందం మరియు బాడీని రాశావు.</p>
+
+<exercise>
+<h2>అభ్యాసం: మిస్ అయిన ఫైళ్ళను రాయి</h2>
+
+<p>క్రేట్ పేరు <code>least</code>. దాని Bazel ఫైల్ మరియు నిరూపణ ఫైల్ రాయి. నిరూపణను రెండు విధాలుగా చేయి: ఒకసారి డిఫాల్ట్ వ్యూహంతో, ఒకసారి <code>max</code> నిరూపణ లాగా చేత్తో.</p>
+
+<hint>
+<p>చేత్తో చేసే నిరూపణ కోసం, <a href="#goals-and-answers">లక్ష్యాలు, సత్యాలు మరియు సమాధానాలు</a> లోని <code>max</code> నిరూపణ నుండి మొదలుపెట్టు. ఏ పేర్లు మారాలి?</p>
+</hint>
+
+<solution>
+<pre class="bazel" file="BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;least&quot;)
+</pre>
+
+<p>డిఫాల్ట్ వ్యూహంతో, నిరూపణ ఫైల్ ఒకే ఒక్క లైన్:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<p>చేత్తో, క్రేట్ పేరు మరియు ఫంక్షన్ పేరు మార్చు. మిగతాదంతా <code>max</code> కు ఉన్నట్లే ఉంటుంది:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.least.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> min {𝓁} : needs.min-needs {𝓁}
+min = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+</solution>
+</exercise>
+
+<h2>ఇప్పుడు దాన్ని విరగ్గొట్టు</h2>
+
+<p>నీ దగ్గర Rattle ఇన్‌స్టాల్ చేసి ఉంటే, ఇది కూడా చేయి. బాడీని <code>if x &lt; y { y } else { x }</code> గా మార్చి మళ్ళీ <code>.dev</code> నడుపు. కోడ్ ఇప్పుడు పెద్ద సంఖ్యను ఇస్తోంది కాబట్టి <code>returns</code> లక్ష్యం తెరిచే ఉండాలి.</p>
+
+<p><strong>నువ్వు రాసే ప్రతి నిరూపణతోనూ ఇలా చేయి.</strong> కోడ్ తప్పుగా ఉన్నప్పుడు నిరూపణ విఫలం కావడం చూడటం ద్వారానే దానికి అర్థం ఉందని నీకు తెలుస్తుంది.</p>
+
+<quiz>
+<question>నువ్వు <code>min</code> యొక్క రెండు కొమ్మలను తారుమారు చేశావు, అయినా క్రేట్ బిల్డ్ అవుతోంది. అది నీకు ఏం చెబుతుంది?</question>
+<wrong>రెండు వెర్షన్లనూ నిరూపించేంత తెలివి వ్యూహానికి ఉంది.</wrong>
+<right>ఒప్పందం మరీ బలహీనంగా ఉంది, లేదా నువ్వు అనుకుంటున్న ఒప్పందం అది కాదు.</right>
+<wrong>ఏమీ లేదు, ఎందుకంటే <code>min</code> తన రెండు ఇన్‌పుట్‌లలో సౌష్ఠవంగా ఉంటుంది.</wrong>
+<why>సరైన కోడ్ మరియు తప్పుడు కోడ్ రెండింటినీ ఆమోదించే ఒప్పందం నీకు కావాల్సినదాన్ని చెప్పడం లేదు.</why>
+</quiz>

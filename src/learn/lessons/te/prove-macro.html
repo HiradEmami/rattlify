@@ -1,0 +1,45 @@
+<p class="goal">ఒక ఫంక్షన్ మధ్యలో ఉపయోగకరమైన సత్యాన్ని ఉంచడం.</p>
+
+<p>కొన్నిసార్లు అనేక లక్ష్యాలకు ఒకే చిన్న సత్యం అవసరమవుతుంది. దాన్ని <code>prove!</code> తో బాడీ లోపల రాయి. ఇది కంపైలర్ పరీక్షల నుండి తీసుకున్నది:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>ఇది <code>prove</code> అనే పేరుతో ఒక లక్ష్యాన్ని జోడిస్తుంది. అది నిరూపితమైన తర్వాత, తర్వాతి లక్ష్యాలన్నీ దాన్ని <code>known.prove</code> గా వాడుకోవచ్చు. ఇక్కడ <code>+</code> కు మొత్తం <code>u8</code> లో పడుతుందని తెలియాలి, ఇది సరిగ్గా అదే చెబుతుంది:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li><code>prove</code> లక్ష్యం సరళమైన అంకగణితం, కాబట్టి <code>omega</code> దాన్ని చేస్తుంది. 255 లో సగం 127, ఇంకా 127 + 127 అంటే 254.</li>
+<li>“ఈ కూడిక ఓవర్‌ఫ్లో కాదు” అనే <code>overflow_add-result</code> లక్ష్యం అప్పుడు సరిగ్గా మన దగ్గర ఉన్న సత్యమే అవుతుంది.</li>
+</ul>
+
+<p><code>prove!</code> ఎప్పటికీ నడవదు. ఇది ఒప్పందంలో భాగం కూడా కాదు, కాబట్టి కాలర్లకు ఇది కనిపించదు. ఇది నిరూపణకు ఒక గమనిక — లెక్కింపులో నువ్వు మళ్ళీ సూచించాలనుకునే ఒక లైన్ లాంటిది.</p>
+
+<exercise>
+<h2>అభ్యాసం: ఈ ఫంక్షన్ సరైనదేనా?</h2>
+
+<p><code>average</code> సురక్షితమని నిరూపితమైంది, ఇది ఎప్పటికీ ఓవర్‌ఫ్లో కాదు. <code>average(3, 5)</code> మరియు <code>average(1, 1)</code> లను చేత్తో లెక్కించు. నువ్వు ఏం గమనిస్తావు?</p>
+
+<solution>
+<p><code>average(3, 5)</code> అనేది <code>1 + 2 = 3</code>, కానీ సగటు 4. <code>average(1, 1)</code> అనేది <code>0 + 0 = 0</code>, కానీ సగటు 1.</p>
+
+<p>ముందుగా భాగించడం వల్ల సగాలు పోతాయి. ఫంక్షన్‌కు ఒప్పందం లేదు కాబట్టి నిరూపణ బాగానే పాస్ అయింది. చూపించిందల్లా అది <em>సురక్షితం</em> అని మాత్రమే. నువ్వు దీన్ని <a href="#average-practice">అభ్యాసం: సరైన సగటు</a> లో బాగు చేస్తావు.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>prove!</code> నుండి వచ్చిన సత్యాన్ని ఎవరు వాడుకోవచ్చు?</question>
+<right>అదే ఫంక్షన్‌లోని తర్వాతి లక్ష్యాలు</right>
+<wrong>ఆ ఫంక్షన్‌ను పిలిచే ప్రతి ఒక్కరూ</wrong>
+<wrong>అదే క్రేట్‌లోని ప్రతి ఫంక్షన్</wrong>
+<why>నీ కాలర్లకు ఏదైనా చెప్పాలంటే, దాన్ని <code>ensures</code> లో పెట్టు.</why>
+</quiz>

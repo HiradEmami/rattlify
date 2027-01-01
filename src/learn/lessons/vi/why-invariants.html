@@ -1,0 +1,37 @@
+<p class="goal">giải thích bất biến vòng lặp là gì và vì sao Rattle không thể tự đoán nó.</p>
+
+<p>Mã không có vòng lặp rất dễ suy luận. Bạn chỉ cần đọc từ trên xuống dưới, và mỗi dòng lại thêm một dữ kiện.</p>
+
+<p>Vòng lặp thì khác. Nó có thể chạy 3 lượt hoặc 3 tỷ lượt. Không ai có thể lần theo từng lượt một, nên chúng ta cần một phát biểu duy nhất bao quát <strong>mọi</strong> lượt cùng lúc. Phát biểu đó được gọi là <strong>bất biến vòng lặp</strong>: một điều đúng trước khi vòng lặp bắt đầu, và vẫn đúng sau mỗi lượt.</p>
+
+<h2>Một ví dụ đời thường</h2>
+
+<p>Bạn đang đếm tiền xu từ một đống bỏ vào lọ, và vừa đếm vừa đọc to số lượng. Tại mọi thời điểm, điều này luôn đúng:</p>
+
+<blockquote><p>số xu trong lọ + số xu còn lại trong đống = toàn bộ số xu</p></blockquote>
+
+<p>Điều này đúng ngay từ đầu, khi lọ còn rỗng. Mỗi lượt chuyển một đồng xu, nên nó vẫn giữ nguyên tính đúng. Cuối cùng đống xu hết sạch, và nhờ đó lọ chứa toàn bộ số xu. Bạn đã chứng minh mình đếm đúng mà chẳng hề cần biết có tất cả bao nhiêu đồng xu.</p>
+
+<h2>Ba câu hỏi</h2>
+
+<p>Rattle biến một bất biến thành các mục tiêu khớp với câu chuyện này:</p>
+
+<table>
+<tr><th>Câu hỏi</th><th>Tên mục tiêu kết thúc bằng</th></tr>
+<tr><td>Nó có đúng ở lúc bắt đầu không?</td><td><code>-init</code></td></tr>
+<tr><td>Nếu nó đúng trước một lượt, nó có còn đúng sau lượt đó không?</td><td><code>-preserved</code></td></tr>
+<tr><td>Khi vòng lặp kết thúc, nó có cho ra điều tôi đã hứa không?</td><td>thường là <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">Những gì vòng lặp thay đổi sẽ bị quên đi</p>
+<p>Với mọi thứ mà vòng lặp làm thay đổi, sau khi vòng lặp kết thúc chỉ còn lại đúng hai điều: những gì bất biến của bạn nói, và việc vòng lặp đã kết thúc. Giả sử vòng lặp sửa các phần tử trong một danh sách nhưng không đổi độ dài của nó, và sau đó bạn cần đến độ dài này. Khi đó, bất biến phải nói rõ rằng độ dài vẫn giữ nguyên.</p>
+</aside>
+
+<quiz>
+<question>Một vòng lặp cộng dồn một danh sách với biến tổng đang chạy là <code>total</code>. Phát biểu nào là bất biến tốt nhất?</question>
+<right><code>total</code> cộng với tổng phần còn lại bằng tổng của cả danh sách.</right>
+<wrong><code>total</code> bằng tổng của cả danh sách ở mọi lượt của vòng lặp.</wrong>
+<wrong><code>total</code> ít nhất bằng giá trị của nó ở lượt trước.</wrong>
+<why>“Tổng của cả danh sách” bị sai cho đến tận lúc kết thúc. “Ít nhất bằng lượt trước” tuy có thể đúng nhưng không giúp ích gì. “<code>total</code> cộng với tổng phần còn lại” luôn đúng ở mọi thời điểm, và khi chẳng còn gì phía sau, nó nói chính xác điều bạn cần.</why>
+</quiz>

@@ -1,0 +1,49 @@
+<p class="goal">chiamare una closure in Rattle normale e sapere cosa significano i suoi vincoli.</p>
+
+<h2>Il codice generico si dimostra una volta sola</h2>
+
+<p>Una funzione generica funziona per molti tipi. Rattle la dimostra <strong>una volta sola</strong>, per ogni tipo che abbia i trait giusti. Di solito viene anche compilata una volta sola. Rust, invece, crea una nuova copia per ogni tipo.</p>
+
+<p>Ricorda da <a href="#linear-types">Tipi lineari, Drop e Copy</a> che un <code>T</code> generico può essere lineare. Se la tua funzione ne scarta uno, scrivi <code>T: Drop</code>.</p>
+
+<h2>Anche una closure ha un contratto</h2>
+
+<p>Una closure è una piccola funzione che scrivi nel mezzo di altro codice. Può avere clausole:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Quindi, se una funzione riceve una closure e la chiama, deve dimostrare il <code>requires</code> di quella closure, che però non conosce. Ci sono due vie d’uscita:</p>
+
+<ul>
+<li>Chiedere una closure che possa essere <strong>sempre</strong> chiamata, con il vincolo <code>Unconditional</code>.</li>
+<li>Oppure passare la domanda oltre, con un <code>requires</code> sulla closure.</li>
+</ul>
+
+<p>La prima è più semplice. Questa viene dai test del repository:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> dice che viene chiamata senza argomenti e restituisce un <code>u8</code>. <code>Unconditional</code> significa che non ha richieste. <code>Drop</code> significa che possiamo dimenticarla alla fine.</p>
+
+<aside class="note">
+<p class="lead">Scrivi cicli quando vuoi dimostrare qualcosa</p>
+<p>Catene come <code>.iter().map(…).filter(…)</code> sono piacevoli da leggere, ma difficili da dimostrare. Hanno comunque contratti, ma la tattica predefinita spesso non riesce a usarli. Per il codice con un contratto forte, preferisci un semplice ciclo <code>for</code>.</p>
+</aside>
+
+<quiz>
+<question>Cosa dice il vincolo <code>Unconditional</code> su una closure?</question>
+<right>Che può essere chiamata in qualsiasi momento, con qualsiasi ingresso del tipo giusto</right>
+<wrong>Che non va mai in panic, finché vale il suo <code>requires</code></wrong>
+<wrong>Che restituisce lo stesso valore ogni volta che viene chiamata</wrong>
+<why>Non ha alcun <code>requires</code> che il chiamante debba dimostrare. Può comunque andare in panic, a meno che il suo contratto non lo escluda.</why>
+</quiz>

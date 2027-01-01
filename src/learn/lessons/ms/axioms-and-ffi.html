@@ -1,0 +1,36 @@
+<p class="goal">mengetahui apa yang diandaikan oleh program yang disahkan.</p>
+
+<h2>Aksiom</h2>
+
+<p><strong>Aksiom</strong> ialah pernyataan yang diterima sebagai benar tanpa bukti. Secara lalai, Rattle tidak membenarkan sebarang aksiom. Sesetengah cabang matematik memerlukan satu atau dua aksiom yang terkenal, dan anda menyenaraikannya dalam fail Bazel:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>Yang pertama menyatakan bahawa setiap pernyataan adalah sama ada benar atau palsu. Yang kedua ialah aksiom pilihan (axiom of choice). Setiap pihak yang menggunakan crate anda mesti menyenaraikannya juga, supaya ia tidak dapat menyelinap masuk. Apabila program disahkan, semua aksiomnya dicetak.</p>
+
+<h2>Kod daripada bahasa lain</h2>
+
+<p>Anda boleh memanggil fungsi yang ditulis dalam bahasa C. Rattle tidak dapat melihat ke dalamnya, jadi ia menerima kontrak fungsi itu <strong>sebagai satu aksiom</strong>. Ia mempercayai apa yang anda tulis.</p>
+
+<aside class="warn">
+<p class="lead">Satu baris yang salah sudah cukup</p>
+<p>Jika kontrak satu fungsi asing itu palsu, maka setiap janji keseluruhan program menjadi terbatal, termasuk keselamatan memori. Pastikan kontrak-kontrak itu sedikit, ringkas dan sederhana.</p>
+</aside>
+
+<p>Selain itu, dengan kod asing bukti hanya sampai ke tahap MIR. Langkah-langkah daripada situ hingga ke program siap juga perlu dipercayai.</p>
+
+<h2>Di mana untuk menyemak</h2>
+
+<p>Selepas binaan, fail <code>NAME.verdict.axioms</code> menyenaraikan semua aksiom program tersebut. Jika program tiada kod asing dan fail Bazel miliknya tidak menyenaraikan sebarang aksiom, fail itu tidak wujud.</p>
+
+<p>Jika seseorang memberikan anda program yang “disahkan”, jangan percayai senarai yang disertakan bersamanya. Bina semula program itu sendiri, kemudian baca senarai tersebut.</p>
+
+<quiz>
+<question>Satu program yang disahkan memanggil pustaka C untuk menyahmampat imej. Apakah yang anda ketahui mengenainya?</question>
+<right>Ia tiada pepijat memori, <em>jika</em> kontrak yang ditulis untuk pustaka C itu benar.</right>
+<wrong>Ia tiada pepijat memori, kerana keseluruhan program lulus binaan, dan itu termasuk pustaka tersebut.</wrong>
+<wrong>Tiada apa-apa langsung. Satu panggilan kepada kod C menjadikan setiap bukti dalam program tidak bernilai.</wrong>
+<why>Kod C itu sendiri tidak pernah disemak. Kontraknya ialah andaian yang menjadi sandaran kepada segala-galanya.</why>
+</quiz>

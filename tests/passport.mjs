@@ -209,7 +209,9 @@ await test('passport', async ({ is, site, cdp, go, size, click, tap, run, key, u
   await until("!document.querySelector('#mine').hidden");
   await click('.picker summary');
   await click('.languages a[hreflang=fr]');
-  await until("document.documentElement.lang==='fr' && document.querySelector('#mine')");
+  // The button is parsed before the shared collection is rendered and laid out.
+  await until("document.documentElement.lang==='fr' && document.readyState==='complete'");
+  await layoutReady();
   is(
     'switch keeps shared data and personal stamps separate',
     (await shown('#mine')) && (await text('#count')) === '5 / 12' && (await run('location.hash')) === '#v1-741',

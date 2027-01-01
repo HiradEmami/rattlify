@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мутации контрактов</title>
+<meta name="description" content="Найди единственный изменённый символ. Успеешь раньше тестов?">
+<meta name="author" content="HiradEmami">
+<meta name="copyright" content="© 2026 HiradEmami · Rattlify text and illustrations · CC BY 4.0">
+<meta name="dcterms.source" content="https://hirademami.github.io/rattlify/ru/mutations/">
+<link rel="license" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">
+<link rel="canonical" href="https://hirademami.github.io/rattlify/ru/mutations/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rattlify">
+<meta property="og:title" content="Мутации контрактов">
+<meta property="og:description" content="Найди единственный изменённый символ. Успеешь раньше тестов?">
+<meta property="og:url" content="https://hirademami.github.io/rattlify/ru/mutations/">
+<meta property="og:image" content="https://hirademami.github.io/rattlify/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Rattlify in big letters, with five little figures on top of them. Below it says: Learn Rattle in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&family=Noto+Sans:wght@400;600;800&family=Rubik:wght@900&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&family=Noto+Sans:wght@400;600;800&family=Rubik:wght@900&display=swap"></noscript>
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #fff8e9;
+  --panel: #fffdf6;
+  --surface: #fff1d9;
+  --ink: #30143e;
+  --frame: #30143e;
+  --soft: #664961;
+  --rule: #e6d6c6;
+  --accent: #ac1359;
+  --teal: #086353;
+  --mint: #d6f8e9;
+  --sky: #b1f3ea;
+  --dusk: #fff4bb;
+  --shade: #e9c691;
+  --plum: #32173e;
+  --gold: #ffcf42;
+  --code: "Fira Code", Consolas, monospace;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --head: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#fff8e9, #150e23);
+    --panel: light-dark(#fffdf6, #311d40);
+    --surface: light-dark(#fff1d9, #442750);
+    --ink: light-dark(#30143e, #fff4e5);
+    --soft: light-dark(#654761, #e3c9e6);
+    --frame: light-dark(#30143e, #875780);
+    --rule: light-dark(#e6d6c6, #684970);
+    --accent: light-dark(#ac1359, #ffa5c9);
+    --teal: light-dark(#086353, #83f7d8);
+    --mint: light-dark(#d6f8e9, #134640);
+    --sky: light-dark(#b1f3ea, #141734);
+    --dusk: light-dark(#fff4bb, #305257);
+    --shade: light-dark(#e9c691, #090512);
+  }
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 17px/1.35 var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p,
+pre {
+  margin: 0;
+}
+button,
+textarea,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a,
+summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 13px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+svg {
+  flex: none;
+}
+:focus-visible {
+  outline: 3px solid #3476dd;
+  outline-offset: 3px;
+}
+button:active {
+  transform: translateY(2px);
+}
+code {
+  font: 600 0.94em var(--code);
+}
+.wrap {
+  width: min(1136px, 92%);
+  margin-inline: auto;
+}
+header {
+  background: linear-gradient(180deg, var(--sky), var(--dusk));
+  position: relative;
+}
+.top,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+}
+.top {
+  position: relative;
+  min-height: 68px;
+  z-index: 3;
+  gap: 12px;
+}
+.tools {
+  gap: 12px;
+}
+.home {
+  font: 700 23px/1.15 var(--head);
+  font-synthesis: none;
+  text-decoration: none;
+  flex: none;
+}
+#theme,
+#share,
+.picker summary {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#theme {
+  width: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+#theme svg + svg,
+[data-theme="dark"] #theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] #theme svg + svg {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #theme svg:first-child {
+    display: none;
+  }
+  :root:not([data-theme]) #theme svg + svg {
+    display: block;
+  }
+}
+#share,
+.picker summary {
+  padding: 0 16px;
+}
+.picker summary {
+  list-style: none;
+  border-radius: 14px;
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker .languages {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  max-height: 70vh;
+  overflow: auto;
+  width: min(320px, 100%);
+  background: var(--panel);
+  border: 2px solid;
+  border-radius: 16px;
+  box-shadow: 0 4px var(--ink);
+  margin-top: 8px;
+  padding: 8px;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.picker[open] .languages {
+  display: grid;
+}
+.picker .languages > * {
+  padding: 7px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px;
+}
+.picker span[aria-current],
+.picker .languages a:hover,
+#theme:hover,
+#share:hover,
+.picker summary:hover {
+  color: var(--plum);
+  background: var(--gold);
+}
+.intro {
+  position: relative;
+  width: 65%;
+  min-height: 170px;
+  padding: 8px 0 61px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 {
+  font: 800 clamp(40px, 5vw, 68px)/1.07 var(--head);
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+  word-spacing: 0.02em;
+  text-shadow: 0 4px var(--shade);
+  padding-bottom: 10px;
+}
+.intro p {
+  font-size: clamp(17px, 1.58vw, 22px);
+  font-weight: 600;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 46%;
+  height: min(18vw, 178px);
+  pointer-events: none;
+  overflow: hidden;
+}
+[dir="rtl"] :is(.scene, .home svg) {
+  transform: scaleX(-1);
+}
+header {
+  --sky: #d9ceff;
+  --dusk: #ffddbe;
+}
+@supports (color: light-dark(#fff, #000)) {
+  header {
+    --sky: light-dark(#d9ceff, #201637);
+    --dusk: light-dark(#ffddbe, #58305e);
+  }
+}
+.scene {
+  height: min(18vw, 177px);
+  width: 45%;
+}
+main {
+  position: relative;
+  flex: 1;
+  margin-top: -33px;
+  padding-bottom: 24px;
+}
+#message {
+  font-weight: 700;
+  background: var(--panel);
+  padding: 12px 20px;
+  margin-bottom: 12px;
+  border: 2px solid var(--frame);
+  border-radius: 16px;
+}
+.board {
+  overflow: hidden;
+  background: var(--panel);
+  border: 2px solid var(--frame);
+  border-radius: 25px;
+  box-shadow:
+    0 5px var(--frame),
+    0 12px var(--shade);
+}
+.bar,
+.modes,
+.levels,
+#health,
+#health span,
+.file,
+.round,
+#dots,
+.stats,
+.stats > div,
+.heading,
+.foot,
+.end-actions,
+#marks,
+#timer span,
+h3,
+#evidence p {
+  display: flex;
+  align-items: center;
+}
+.bar,
+.heading,
+.round,
+.foot,
+#evidence p {
+  justify-content: space-between;
+}
+.bar {
+  background: var(--surface);
+  padding: 12px 20px;
+  gap: 14px;
+  border-bottom: 2px solid var(--frame);
+}
+.modes {
+  gap: 6px;
+}
+.modes button,
+.levels button {
+  padding: 7px 17px;
+  font-size: 18px;
+  border: 2px solid transparent;
+  line-height: 1.15;
+}
+.modes button {
+  min-height: 48px;
+}
+.modes button:hover,
+.levels button:hover,
+#rules:hover {
+  background: var(--rule);
+}
+.modes button[aria-pressed="true"] {
+  background: var(--plum);
+  color: white;
+  box-shadow: 0 2px #190c21;
+}
+.practice {
+  color: var(--teal);
+}
+[aria-pressed="true"] .practice {
+  color: #86ffe6;
+}
+.heart {
+  stroke: #761641;
+  fill: #ff749f;
+}
+[aria-pressed="true"] .heart {
+  stroke: #ffc0d0;
+}
+.levels,
+#health {
+  gap: 5px;
+}
+.levels button {
+  font-size: 16px;
+  padding: 7px 13px;
+}
+.levels [aria-pressed="true"] {
+  color: var(--plum);
+  background: var(--gold);
+  border-color: var(--plum);
+  box-shadow: 0 2px var(--plum);
+}
+.levels i {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+.levels b {
+  display: block;
+  width: 4px;
+  height: 7px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.levels b:nth-child(2) {
+  height: 11px;
+}
+.levels b:nth-child(3) {
+  height: 15px;
+}
+#health b {
+  margin-inline-end: 12px;
+}
+#health span {
+  gap: 7px;
+}
+#health svg {
+  width: 26px;
+  height: 26px;
+}
+#health svg.lost {
+  stroke: var(--soft);
+  fill: none;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 59%) minmax(0, 1fr);
+}
+.source {
+  background: #21122e;
+  color: #fff4ea;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.file {
+  gap: 10px;
+  padding: 11px 26px;
+  background: #311d41;
+  border-bottom: 1px solid #553660;
+  min-height: 60px;
+}
+.file svg {
+  color: #ffcb54;
+}
+.file bdi {
+  font: 600 16px var(--code);
+}
+#badge {
+  margin-inline-start: auto;
+  border-radius: 24px;
+  padding: 6px 15px;
+  background: #144139;
+  color: #7bf5ce;
+  font-size: 15px;
+  font-weight: 800;
+}
+#badge::before {
+  content: "✓";
+  margin-inline-end: 6px;
+}
+main:not([data-phase="study"]) #badge {
+  color: #f3e7ff;
+  background: #5b327c;
+}
+main:not([data-phase="study"]) #badge::before {
+  content: "✦";
+  color: #ffce41;
+}
+#listing {
+  padding: 22px 23px 24px;
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  flex: 1;
+}
+#listing code {
+  font: 500 clamp(14px, 1.24vw, 16px)/1.55 var(--code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#signature,
+#body {
+  margin-inline: 8px;
+}
+.keyword {
+  color: #ff97c5;
+}
+.num {
+  color: #ffd47d;
+}
+.contract {
+  color: #80f5d6;
+}
+#lines {
+  display: grid;
+  gap: 7px;
+}
+#lines button {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 15px;
+  padding: 7px 13px;
+  min-height: 53px;
+  color: #f8edff;
+  border: 2px solid #4d345c;
+  background: #322040;
+  text-align: left;
+  border-radius: 13px;
+}
+#lines button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#lines b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  font-size: 15px;
+  border-radius: 9px;
+  color: #efe0ff;
+  background: #583969;
+}
+#lines button:enabled {
+  background: #422354;
+  border-color: #9468ab;
+}
+#lines button:enabled b {
+  background: #ffe5a0;
+  color: var(--plum);
+}
+#lines button:enabled:hover,
+#lines button:focus-visible {
+  background: #583573;
+  border-color: #ffd454;
+}
+#lines button.target {
+  background: #123d3c;
+  border-color: #51e7b3;
+}
+#lines button.target b {
+  color: #113530;
+  background: #83f9ce;
+}
+#lines button.miss {
+  background: #55203f;
+  border-color: #fc85af;
+}
+#lines button.miss b {
+  color: var(--plum);
+  background: #ff96b9;
+}
+del,
+ins {
+  display: inline-block;
+  font-weight: 800;
+  min-width: 1.45em;
+  text-align: center;
+  border-radius: 5px;
+}
+del {
+  color: #ffc1d6;
+  background: #772746;
+}
+ins {
+  color: #eaffef;
+  background: #146449;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main[data-phase="hunt"] #lines {
+    animation: swap 0.28s ease-out;
+  }
+  @keyframes swap {
+    0% {
+      opacity: 0.15;
+      transform: translateX(7px);
+    }
+    40% {
+      opacity: 0.4;
+      transform: translateX(-4px);
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+}
+.challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 25px 30px 28px;
+}
+.round {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.round strong {
+  font-weight: 800;
+  color: var(--accent);
+  font-size: 16px;
+}
+#dots,
+#marks {
+  gap: 5px;
+}
+#dots i,
+#marks i {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 5px;
+  background: var(--rule);
+}
+#dots .here {
+  box-shadow: inset 0 0 0 2px var(--plum);
+  background: var(--gold);
+}
+#dots .grade2,
+#marks .grade2 {
+  background: #129373;
+}
+#dots .grade1,
+#marks .grade1 {
+  background: #a777d5;
+}
+#dots .grade0,
+#marks .grade0 {
+  background: #d73269;
+}
+h2 {
+  font-size: clamp(23px, 2.2vw, 31px);
+  line-height: 1.15;
+}
+h3 {
+  font-size: 18px;
+  gap: 8px;
+  line-height: 1.2;
+}
+.copy p,
+dialog p,
+#prompt p,
+#bonus {
+  margin-top: 7px;
+  color: var(--soft);
+}
+#prompt,
+#evidence,
+#hunt {
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 15px 18px;
+  font-size: 16px;
+}
+#prompt svg,
+#evidence svg {
+  color: var(--accent);
+}
+#prompt p {
+  margin-top: 6px;
+}
+#evidence h3 {
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+#evidence code {
+  font-size: 15px;
+}
+#evidence p {
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--soft);
+}
+#evidence p b {
+  text-align: end;
+}
+#before {
+  color: var(--teal);
+}
+#after {
+  color: var(--accent);
+}
+#timer span {
+  gap: 7px;
+}
+#timer > div {
+  height: 9px;
+  margin: 9px 0;
+  background: var(--rule);
+  border-radius: 12px;
+}
+#timer i {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+  border-radius: 12px;
+}
+#timer[hidden] + p {
+  margin-top: 0;
+}
+.primary,
+.secondary {
+  padding: 10px 21px;
+  min-height: 49px;
+  line-height: 1.25;
+  font-size: 18px;
+  border-radius: 15px;
+}
+.primary {
+  color: var(--plum);
+  background: var(--gold);
+  box-shadow: 0 4px var(--plum);
+  border: 2px solid var(--plum);
+}
+.primary:hover {
+  background: #ffe59c;
+}
+.primary .bolt {
+  fill: #fff6c1;
+}
+.secondary {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 3px var(--ink);
+  border: 2px solid var(--ink);
+}
+.secondary:hover {
+  background: var(--surface);
+}
+.challenge button {
+  margin-top: auto;
+}
+[dir="rtl"] #next svg {
+  transform: scaleX(-1);
+}
+#lab {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 16px;
+  margin-block: -6px;
+}
+#lab:hover {
+  text-decoration: underline;
+}
+.stats {
+  border-top: 2px solid var(--frame);
+  padding: 11px 24px;
+  gap: 21px;
+  background: var(--surface);
+}
+.stats > div {
+  gap: 9px;
+  font-size: 17px;
+}
+.star {
+  stroke: #794520;
+}
+.best {
+  border-inline-start: 2px solid var(--rule);
+  padding-inline-start: 21px;
+  color: var(--soft);
+}
+#rules {
+  min-width: 44px;
+  margin-inline-start: auto;
+  padding: 0 8px;
+  color: var(--accent);
+}
+.foot {
+  gap: 25px;
+  margin: 26px 4px 0;
+  color: var(--soft);
+  align-items: flex-start;
+  font-size: 16px;
+}
+#tip {
+  font-weight: 700;
+  max-width: 49%;
+}
+.foot p:last-child {
+  text-align: end;
+}
+#final {
+  padding: 34px 18px;
+  text-align: center;
+}
+.medal {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--plum);
+  background: var(--gold);
+  box-shadow: 0 4px var(--plum);
+}
+.medal svg {
+  width: 45px;
+  height: 45px;
+  stroke: var(--plum);
+}
+#final h2 {
+  font: 800 clamp(32px, 3.8vw, 52px)/1.15 var(--head);
+  margin: 15px 0 8px;
+}
+#final > b {
+  display: block;
+  font-size: 21px;
+  color: var(--accent);
+  margin-top: 6px;
+}
+#marks {
+  justify-content: center;
+  gap: 6px;
+  margin: 15px auto 23px;
+}
+.end-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px var(--ink);
+  width: 100%;
+  max-width: min(91%, 33rem);
+  border-radius: 22px;
+  max-height: 86vh;
+  padding: 15px 22px 25px;
+}
+dialog::backdrop {
+  background: #160829a8;
+}
+dialog h3 {
+  margin-top: 14px;
+}
+dialog .heading {
+  gap: 12px;
+}
+dialog form button {
+  width: 44px;
+}
+#link {
+  display: block;
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 11px;
+  word-break: break-all;
+  resize: vertical;
+  font: 400 14px/1.5 var(--code);
+  margin-block: 14px;
+  width: 100%;
+  color: var(--ink);
+  border: 2px solid var(--rule);
+}
+@media (min-width: 801px) and (max-height: 850px) {
+  .top {
+    min-height: 58px;
+  }
+  .intro {
+    min-height: 140px;
+    padding: 5px 0 42px;
+  }
+  h1 {
+    font-size: clamp(41px, 4.7vw, 60px);
+    padding-bottom: 6px;
+  }
+  .scene {
+    height: min(17vw, 144px);
+  }
+  .bar {
+    padding-block: 7px;
+  }
+  .stats {
+    padding-block: 7px;
+  }
+  .challenge {
+    gap: 12px;
+    padding-block: 19px 22px;
+  }
+  #listing {
+    gap: 12px;
+    padding-block: 17px;
+  }
+  #lines button {
+    min-height: 47px;
+  }
+  #prompt,
+  #evidence,
+  #hunt {
+    padding-block: 12px;
+  }
+}
+@media (max-width: 1050px) {
+  .bar {
+    padding-inline: 13px;
+  }
+  .modes button,
+  .levels button {
+    padding-inline: 11px;
+  }
+  .work {
+    grid-template-columns: minmax(0, 57%) minmax(0, 1fr);
+  }
+  #listing {
+    padding-inline: 15px;
+  }
+  #lines button {
+    padding-inline: 10px;
+    gap: 11px;
+  }
+  .challenge {
+    padding-inline: 19px;
+  }
+  #dots {
+    gap: 4px;
+  }
+  #dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 4px;
+  }
+}
+@media (max-width: 800px) {
+  .wrap {
+    width: min(94%, 690px);
+  }
+  .work {
+    display: block;
+  }
+  .intro {
+    padding: 10px 0 48px;
+    min-height: 140px;
+    width: 62%;
+  }
+  .scene {
+    width: 52%;
+    height: 19vw;
+  }
+  .picker summary {
+    width: 44px;
+    padding: 0;
+  }
+  .picker summary span {
+    display: none;
+  }
+  .bar {
+    flex-wrap: wrap;
+    gap: 11px;
+    padding: 10px 12px;
+  }
+  .modes button {
+    font-size: 16px;
+    padding: 7px 9px;
+  }
+  .levels button {
+    font-size: 15px;
+    padding-inline: 9px;
+  }
+  .challenge {
+    padding: 18px 22px 22px;
+    gap: 12px;
+  }
+  .file {
+    padding: 7px 20px;
+    min-height: 51px;
+  }
+  #listing {
+    gap: 11px;
+    padding: 15px 19px;
+  }
+  #lines button {
+    min-height: 46px;
+  }
+  #prompt,
+  #evidence,
+  #hunt {
+    padding: 12px 15px;
+  }
+  .stats {
+    padding: 8px 17px;
+  }
+  .foot {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .foot p:last-child {
+    text-align: start;
+  }
+  #tip {
+    max-width: none;
+  }
+}
+@media (max-width: 680px) {
+  .bar {
+    justify-content: center;
+    gap: 7px;
+  }
+  .modes,
+  .levels {
+    width: 100%;
+  }
+  .modes button,
+  .levels button {
+    flex: 1;
+  }
+  .levels button {
+    padding: 6px 3px;
+  }
+  #health {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0 12px;
+    min-height: 44px;
+  }
+  .intro {
+    width: 52%;
+    padding-bottom: 44px;
+  }
+  h1 {
+    font-size: clamp(30px, 8vw, 42px);
+    line-height: 1.04;
+  }
+  .intro p {
+    font-size: 16px;
+  }
+  .scene {
+    width: 60%;
+    height: 24vw;
+  }
+  .top {
+    min-height: 60px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .home {
+    font-size: 20px;
+  }
+  .picker ~ #share {
+    padding: 0;
+    width: 44px;
+  }
+  .picker ~ #share span {
+    display: none;
+  }
+  main {
+    margin-top: max(-26px, -5vw);
+  }
+  .board {
+    border-radius: 20px;
+  }
+  .stats {
+    gap: 10px;
+  }
+  .stats > div,
+  #rules {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .best {
+    padding-inline-start: 10px;
+  }
+  #rules {
+    padding: 0;
+  }
+  .file bdi {
+    font-size: 14px;
+  }
+  .file {
+    padding-inline: 13px;
+    gap: 7px;
+  }
+  #badge {
+    font-size: 14px;
+    padding: 5px 10px;
+  }
+  #listing {
+    padding: 13px;
+  }
+  #listing code {
+    font-size: clamp(12px, 3.4vw, 15px);
+  }
+  #lines button {
+    padding: 7px;
+    gap: 8px;
+  }
+  #lines b {
+    width: 26px;
+    height: 26px;
+  }
+  .challenge {
+    padding: 15px 16px 21px;
+  }
+  .end-actions button {
+    width: 100%;
+  }
+  .foot {
+    font-size: 15px;
+  }
+}
+@media (max-width: 430px) {
+  .stats {
+    padding-inline: 10px;
+    gap: 7px;
+  }
+  .stats > div,
+  #rules {
+    font-size: 14px;
+  }
+  .stats svg {
+    width: 18px;
+  }
+  .stats .best {
+    padding-inline-start: 7px;
+  }
+  #rules svg {
+    display: none;
+  }
+  #listing {
+    padding-inline: 9px;
+  }
+  #lines button {
+    gap: 5px;
+  }
+  #lines b {
+    width: 23px;
+  }
+  .modes button {
+    padding-inline: 3px;
+  }
+  .levels i {
+    gap: 1px;
+  }
+  .levels button {
+    gap: 5px;
+  }
+  .file bdi {
+    font-size: 13px;
+  }
+}
+@media (max-width: 680px) and (max-height: 930px) {
+  .intro {
+    min-height: 106px;
+    padding-block: 4px 31px;
+  }
+  .intro p,
+  #prompt h3 {
+    display: none;
+  }
+  #prompt p {
+    margin: 0;
+  }
+  .challenge {
+    gap: 9px;
+  }
+}
+@media (max-width: 370px) {
+  .bar {
+    padding-inline: 7px;
+  }
+  #share {
+    padding: 0 9px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .levels i {
+    display: none;
+  }
+  .modes button {
+    font-size: 15px;
+  }
+  #listing code {
+    font-size: 12px;
+  }
+  #signature,
+  #body {
+    margin-inline: 3px;
+  }
+  .stats .best svg {
+    display: none;
+  }
+  .round {
+    gap: 4px;
+  }
+  #dots {
+    gap: 3px;
+  }
+  #dots i {
+    width: 9px;
+  }
+  .round strong {
+    font-size: 14px;
+  }
+  #badge {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512;--sky:#201637;--dusk:#58305e}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512;--sky:#201637;--dusk:#58305e}}}</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+/* Keep the original and the terms visible on mirrors, offline copies and paper. */
+.byline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 10px 12px;
+  color: #eadeef;
+  background: #291437;
+  font:
+    600 15px/1.35 var(--text, system-ui),
+    sans-serif;
+}
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.byline .original {
+  color: #ffda69;
+  font-weight: 800;
+}
+.byline a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .byline {
+    font-size: 14px;
+    column-gap: 8px;
+    padding-inline: 5px;
+  }
+}
+@media print {
+  .byline {
+    flex-wrap: wrap;
+    background: white;
+    color: black;
+    font: 10pt/1.3 sans-serif;
+    break-inside: avoid;
+  }
+  .byline .original {
+    color: black;
+  }
+  .byline a {
+    min-height: auto;
+  }
+  .byline::after {
+    content: "hirademami.github.io/rattlify/ · creativecommons.org/licenses/by/4.0/";
+    flex-basis: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+:root{--head:"Bagel Fat One","Rubik",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Noto Sans",system-ui,sans-serif}</style>
+<script>
+try{const mode=JSON.parse(localStorage.getItem('learn-rattle.theme'));if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode;}catch{}
+</script>
+<style>a.find-site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 7px;
+  box-sizing: border-box;
+  font: 700 16px/1.25 var(--text, system-ui);
+  text-decoration: none;
+}
+a.find-site svg {
+  display: block;
+  flex: none;
+}
+a.find-site kbd {
+  font: bold 12px/1.35 system-ui;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+.byline a.find-site {
+  color: #ffdc76;
+  text-decoration: none;
+}
+.byline a.find-site:hover {
+  text-decoration: underline;
+}
+#lessons a.find-site {
+  margin: 4px 0 12px;
+  padding: 9px 10px;
+  width: 100%;
+  border-radius: 14px;
+  background: #ffdd78;
+  color: #31143f;
+  border: 2px solid #31143f;
+}
+#lessons a.find-site kbd,
+.shortcuts a.find-site span {
+  display: none;
+}
+.shortcuts a.find-site {
+  background: #ffda5c;
+  color: #301539;
+  padding-inline: 10px;
+}
+.shortcuts a.find-site svg:first-child {
+  display: block;
+}
+.shortcuts a.find-site:hover,
+#lessons a.find-site:hover {
+  background: #ffefb5;
+  color: #301539;
+}
+@media (max-width: 980px), (max-height: 640px) {
+  .shortcuts a.find-site kbd {
+    display: none;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts .repository svg {
+    display: none;
+  }
+  .shortcuts .repository {
+    padding-inline: 7px;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .shortcuts {
+    gap: 4px;
+    inset-inline-start: 8px;
+  }
+  .shortcuts .picker summary {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .shortcuts .picker summary svg {
+    display: none;
+  }
+}
+#rattlify-finder {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  border: 3px solid #301539;
+  border-radius: 24px;
+  width: min(940px, 94vw);
+  max-width: 100%;
+  height: min(820px, 90vh);
+  height: min(820px, 90dvh);
+  max-height: 100%;
+  box-sizing: border-box;
+  background: #fff3d9;
+  overflow: hidden;
+  box-shadow: 0 12px 55px #160a25aa;
+}
+#rattlify-finder iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#rattlify-finder::backdrop {
+  background: #21112cc7;
+}
+html:has(#rattlify-finder[open]) {
+  overflow: hidden;
+}
+@media (max-width: 620px) {
+  #rattlify-finder {
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    border: none;
+    border-radius: 0;
+  }
+}
+@media print {
+  a.find-site,
+  #rattlify-finder {
+    display: none !important;
+  }
+}
+</style></head>
+<body>
+<header>
+<svg class="scene" viewBox="0 0 200 200" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+<circle cx="304" cy="114" r="106" fill="#fff0a8" opacity=".6"/><circle cx="304" cy="114" r="92" fill="#ffd561"/>
+<g opacity=".79"><path transform="translate(123 79) scale(0.78)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(473 64) scale(0.68)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/><path transform="translate(567 42) scale(0.49)" d="M0 0a9 9 0 0 1 4-17 15 15 0 0 1 28-5 12 12 0 0 1 20 7 8 8 0 0 1 2 15z" fill="#fff"/></g>
+<path d="M54 184C62.5 167.8 71 161.32 73.55 155.92L76.1 130Q96.5 126 116.9 130L119.45 155.92C122 161.32 130.5 167.8 139 184z" fill="#da9bcc"/><path d="M101.6 128Q109.25 128.5 116.9 130L119.45 155.92C122 161.32 130.5 167.8 139 184H96.5C106.7 162.4 98.2 151.6 101.6 128z" fill="#b180c6" opacity=".45"/><path d="M102 177C107.6 166.5 113.2 162.3 114.88 158.8L116.56 142Q130 138 143.44 142L145.12 158.8C146.8 162.3 152.4 166.5 158 177z" fill="#c67ac2"/><path d="M133.36 140Q138.4 140.5 143.44 142L145.12 158.8C146.8 162.3 152.4 166.5 158 177H130C136.72 163 131.12 156 133.36 140z" fill="#a068b9" opacity=".45"/>
+<path d="M496 184C505.3 161.2 514.6 152.08 517.39 144.48L520.18 108Q542.5 104 564.8199999999999 108L567.61 144.48C570.4 152.08 579.7 161.2 589 184z" fill="#a573c7"/><path d="M548.08 106Q556.45 106.5 564.8199999999999 108L567.61 144.48C570.4 152.08 579.7 161.2 589 184H542.5C553.66 153.6 544.36 138.4 548.08 106z" fill="#8559b7" opacity=".45"/><path d="M571 187C584.3 157.6 597.6 145.84 601.59 136.04L605.58 89Q637.5 85 669.42 89L673.41 136.04C677.4 145.84 690.7 157.6 704 187z" fill="#956bc4"/><path d="M645.48 87Q657.45 87.5 669.42 89L673.41 136.04C677.4 145.84 690.7 157.6 704 187H637.5C653.46 147.8 640.16 128.2 645.48 87z" fill="#734ba2" opacity=".45"/>
+<path d="M0 200Q68 127 202 156T406 138T610 151T880 153L3200 160V200" fill="#9360b2"/>
+<path d="M30 200Q96 156 187 165L422 169Q495 121 601 161T834 145L3200 177V200" fill="#613983"/>
+<path d="M95 200l58-51h116l25 27 33-27h130l65 51" fill="#4a285e"/>
+<path d="M137 165l16-16h116l-25 16Zm177 0 13-16h130l21 16Z" fill="#ffae66"/>
+<ellipse cx="215" cy="152" rx="46" ry="5" fill="#ad5267"/><ellipse cx="400" cy="152" rx="46" ry="5" fill="#ad5267"/>
+<g transform="translate(215 151) scale(2.02 2.02)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-13-15Q-27-10-28-29" fill="none" stroke="#aa144a" stroke-width="7"/>
+<g fill="#ffce61" stroke="#944729" stroke-width="1.3" transform="rotate(-17 -28 -32)">
+<rect x="-32" y="-44" width="7" height="8" rx="4"/><rect x="-33" y="-39" width="9" height="8" rx="4"/><rect x="-34" y="-33" width="11" height="8" rx="4"/></g>
+<path d="M-8-13v10h3M7-13v10h3" stroke="#9e1249" stroke-width="6" fill="none"/>
+<path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="#e02266"/>
+<path d="M-13-30q0-5 4-9" stroke="#ff86ab" fill="none" stroke-width="3"/>
+<path d="M-10-18Q-1-11 5-16M14-15q9 1 10-9" fill="none" stroke="#ff548e" stroke-width="6"/>
+<circle cx="2" cy="-32" r="6" fill="white"/><circle cx="14" cy="-32" r="5.5" fill="white"/>
+<circle cx="4" cy="-32" r="3" fill="#321534"/><circle cx="16" cy="-32" r="2.8" fill="#321534"/>
+<path d="M3-21q4 5 9-1" fill="none" stroke="#391034" stroke-width="2.7"/><path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.500h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/>
+</g><g transform="translate(400 151) scale(-2.02 2.02)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-13-15Q-27-10-28-29" fill="none" stroke="#4c268d" stroke-width="7"/>
+<g fill="#97fa78" stroke="#492885" stroke-width="1.3" transform="rotate(-17 -28 -32)">
+<rect x="-32" y="-44" width="7" height="8" rx="4"/><rect x="-33" y="-39" width="9" height="8" rx="4"/><rect x="-34" y="-33" width="11" height="8" rx="4"/></g>
+<path d="M-8-13v10h3M7-13v10h3" stroke="#44218b" stroke-width="6" fill="none"/>
+<path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="#7b48db"/>
+<path d="M-13-30q0-5 4-9" stroke="#ab90ff" fill="none" stroke-width="3"/>
+<path d="M-10-18Q-1-11 5-16M14-15q9 1 10-9" fill="none" stroke="#ac80ff" stroke-width="6"/>
+<path d="M-10-42Q-22-58-8-55M8-41 Q16-59 21-55" stroke="#57328b" fill="none" stroke-width="3.5"/>
+<circle cx="-11" cy="-55" r="4" fill="#b6ff79" stroke="#46297d" stroke-width="2"/><circle cx="20" cy="-55" r="4" fill="#b6ff79" stroke="#46297d" stroke-width="2"/>
+<path d="M-6-34Q7-42 19-33C20-22-4-21-6-34" fill="#bbff8d"/>
+<circle cx="9" cy="-31" r="5.4" fill="#311345"/><circle cx="11" cy="-33" r="1.8" fill="#fff"/>
+<path d="M0-21q7 6 13 0" fill="#2c1440" stroke="#2c1440" stroke-width="2"/>
+<path d="m8-21 1 4 3-4" fill="white"/>
+</g>
+<path d="m322 26-44 66h25l-15 51 49-72h-26z" fill="#fffcbe" stroke="#703661" stroke-width="5" stroke-linejoin="round"/>
+<g fill="#fffada"><path d="m125 45 4 12 12 4-12 4-4 12-4-12-12-4 12-4Zm353 52 4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/></g>
+<g fill="#8d41b4"><rect x="474" y="46" width="14" height="14" rx="3"/><rect x="491" y="30" width="10" height="10" rx="2"/><rect x="495" y="66" width="9" height="9" rx="2"/></g>
+<path d="M105 170v-38m0 24q-12 0-12-13m12 4q10 0 10-12m436 23v-49m0 21q-12 0-12-12m12 27q15 0 15-16" stroke="#603778" stroke-width="8" fill="none" stroke-linecap="round"/>
+</svg>
+<div class="wrap">
+<div class="top">
+<a class="home" aria-label="Назад к Rattlify" href="../index.html"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Rattlify</a>
+<div class="tools">
+<details class="picker"><summary title="Язык" aria-label="Язык"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2"/></svg><span>Русский</span></summary><nav class="languages" aria-label="Язык"><a lang="en" hreflang="en" dir="ltr" href="../../mutations/index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../../nl/mutations/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/mutations/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/mutations/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/mutations/index.html">Português</a> <span lang="ru" dir="ltr" aria-current="true">Русский</span> <a lang="ar" hreflang="ar" dir="rtl" href="../../ar/mutations/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../../fa/mutations/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/mutations/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/mutations/index.html">日本語</a> <a lang="de" hreflang="de" dir="ltr" href="../../de/mutations/index.html">Deutsch</a> <a lang="it" hreflang="it" dir="ltr" href="../../it/mutations/index.html">Italiano</a> <a lang="id" hreflang="id" dir="ltr" href="../../id/mutations/index.html">Bahasa Indonesia</a> <a lang="tr" hreflang="tr" dir="ltr" href="../../tr/mutations/index.html">Türkçe</a> <a lang="pl" hreflang="pl" dir="ltr" href="../../pl/mutations/index.html">Polski</a> <a lang="vi" hreflang="vi" dir="ltr" href="../../vi/mutations/index.html">Tiếng Việt</a> <a lang="ur" hreflang="ur" dir="rtl" href="../../ur/mutations/index.html">اردو</a> <a lang="hi" hreflang="hi" dir="ltr" href="../../hi/mutations/index.html">हिन्दी</a> <a lang="bn" hreflang="bn" dir="ltr" href="../../bn/mutations/index.html">বাংলা</a> <a lang="th" hreflang="th" dir="ltr" href="../../th/mutations/index.html">ไทย</a> <a lang="uk" hreflang="uk" dir="ltr" href="../../uk/mutations/index.html">Українська</a> <a lang="el" hreflang="el" dir="ltr" href="../../el/mutations/index.html">Ελληνικά</a> <a lang="he" hreflang="he" dir="rtl" href="../../he/mutations/index.html">עברית</a> <a lang="ms" hreflang="ms" dir="ltr" href="../../ms/mutations/index.html">Bahasa Melayu</a> <a lang="fil" hreflang="fil" dir="ltr" href="../../fil/mutations/index.html">Filipino</a> <a lang="sw" hreflang="sw" dir="ltr" href="../../sw/mutations/index.html">Kiswahili</a> <a lang="mr" hreflang="mr" dir="ltr" href="../../mr/mutations/index.html">मराठी</a> <a lang="ta" hreflang="ta" dir="ltr" href="../../ta/mutations/index.html">தமிழ்</a> <a lang="te" hreflang="te" dir="ltr" href="../../te/mutations/index.html">తెలుగు</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/mutations/index.html">简体中文</a></nav></details>
+<button id="theme" title="Переключить светлую и тёмную тему" aria-label="Переключить светлую и тёмную тему"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg></button>
+<button id="share" aria-label="Поделиться"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Поделиться</span></button>
+</div></div>
+<div class="intro"><h1>Мутации контрактов</h1><p>Меняется один символ. Заметишь его раньше тестов?</p></div>
+</div></header>
+<noscript><p class="wrap">Включи JavaScript для игры «Мутации контрактов».</p></noscript>
+<main class="wrap" hidden>
+<p id="message" hidden role="status"></p>
+<div class="board">
+<div class="bar">
+<div class="modes" role="group" aria-label="Режим игры">
+<button id="practice"><svg class="practice" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4 5-5m0 0V4l4-3v4h3l-4 3z"/></svg>Практика</button>
+<button id="survival"><svg class="heart" viewBox="0 0 24 24" width="22" height="22" fill="#ff6791" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6Z"/></svg>Выживание</button>
+</div>
+<div class="levels" role="group" aria-label="Сложность">
+<button data-level="0"><i aria-hidden="true"><b></b></i>Легко</button><button data-level="1"><i aria-hidden="true"><b></b><b></b></i>С подвохом</button><button data-level="2"><i aria-hidden="true"><b></b><b></b><b></b></i>Эксперт</button>
+</div>
+<div id="health" hidden><b></b><span role="img"><svg class="heart" viewBox="0 0 24 24" width="22" height="22" fill="#ff6791" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6Z"/></svg><svg class="heart" viewBox="0 0 24 24" width="22" height="22" fill="#ff6791" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6Z"/></svg><svg class="heart" viewBox="0 0 24 24" width="22" height="22" fill="#ff6791" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6Z"/></svg></span></div>
+</div>
+<div class="work">
+<section class="source" dir="ltr">
+<div class="file"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg><bdi></bdi><span id="badge"></span></div>
+<div id="listing">
+<code id="signature"></code>
+<div id="lines"></div>
+<code id="body"></code>
+</div>
+</section>
+<section class="challenge">
+<div class="round"><strong id="round"></strong><div id="dots" aria-hidden="true"></div></div>
+<div class="copy" aria-live="polite" aria-atomic="true">
+<h2 id="title"></h2>
+<p id="goal"></p>
+</div>
+<div id="prompt">
+<h3><svg class="eye" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12-4 22 12 12 28 2 12Zm7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>Изучи контракт</h3>
+<p>Запомни строки с номерами. На старте изменится один символ.</p>
+</div>
+<div id="hunt" hidden>
+<div id="timer" hidden><span><svg class="clock" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18m0 4v5l4 2"/></svg><b></b></span><div><i></i></div></div>
+<p id="bonus">Найди без теста и получи 2 очка.</p>
+</div>
+<div id="evidence" hidden aria-live="polite">
+<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M8 3h8m-7 0v7l-6 9q-.6 2 2 2h14q2.6 0 2-2l-6-9V3M7 14q3-1 5 0t5 0"/></svg><span>Тестовый пример</span><code dir="ltr"></code></h3>
+<p>До<b id="before"></b></p>
+<p>После<b id="after"></b></p>
+</div>
+<button class="primary" id="mutate"><svg class="bolt" viewBox="0 0 24 24" width="22" height="22" fill="#ffce39" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>Изменить контракт</button>
+<button class="secondary" id="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M8 3h8m-7 0v7l-6 9q-.6 2 2 2h14q2.6 0 2-2l-6-9V3M7 14q3-1 5 0t5 0"/></svg>Запустить тест</button>
+<button class="primary" id="next"><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<a id="lab" href="../playground/index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg>Проверить в песочнице ↗</a>
+</section>
+</div>
+<section id="final" hidden>
+<div class="medal"><svg class="trophy" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v5c0 11-12 11-12 0Zm6 13v5m-5 0h10M6 5H2q0 7 5 7m11-7h4q0 7-5 7"/></svg></div>
+<h2 tabindex="-1"></h2>
+<p></p>
+<b></b>
+<div id="marks" aria-hidden="true"></div>
+<div class="end-actions"><button class="secondary" id="replay"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M5 10a8 8 0 1 1 1 7"/></svg>Повторить серию</button>
+<button class="primary" id="new"><svg class="bolt" viewBox="0 0 24 24" width="22" height="22" fill="#ffce39" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 3 14h7l-1 8 12-13h-8z"/></svg>Новые мутации</button>
+<button class="secondary" id="send"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg>Поделиться результатом</button></div>
+</section>
+<div class="stats">
+<div class="score"><svg class="star" viewBox="0 0 24 24" width="22" height="22" fill="#ffcb43" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3 6.4 7 1-5 5 1 7-6-3.4-6 3.4 1-7-5-5 7-1z"/></svg><strong id="points"></strong></div>
+<div class="best"><svg class="trophy" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v5c0 11-12 11-12 0Zm6 13v5m-5 0h10M6 5H2q0 7 5 7m11-7h4q0 7-5 7"/></svg><b></b></div>
+<button id="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.1"/></svg>Как играть</button>
+</div>
+</div>
+<div class="foot"><p id="tip"></p><p>Примеры работают в симуляторе Rattlify. Тесты охватывают входные значения от 0 до 255.</p></div>
+</main>
+<dialog id="guide" aria-labelledby="guide-title"><div class="heading"><h2 id="guide-title">Как играть</h2><form method="dialog"><button aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<h3>Изучение</h3><p>Прочитай исходную функцию. Строки с номерами — её контракт. Предусловие определяет допустимые вызовы. Обещание описывает результат.</p><h3>Поиск</h3><p>Запусти мутацию и выбери изменённую строку или нажми её номер. Тело функции всегда остаётся прежним.</p><h3>Счёт</h3><p>Верный ответ даёт 2 очка. Если запустить тест для подсказки, получишь за ответ 1 очко. За ошибку — 0. После каждого раунда проверь, что изменилось.</p><h3>Практика</h3><p>Выбери сложность серии из четырёх задач. Время не ограничено. Чтобы отложить серию, смени уровень.</p><h3>Выживание</h3><p>Найди до 12 мутаций с тремя жизнями. Ошибка стоит одной жизни. Тесты появляются сами через 18, 14 или 10 секунд. По времени ограничен только бонус.</p><h3>Обмен</h3><p>Поделись тренировочной задачей, всей игрой на выживание или итогами серии. Рекорды остаются в этом браузере.</p>
+</dialog>
+<dialog id="sheet" aria-labelledby="share-title"><div class="heading"><h2 id="share-title"></h2><form method="dialog"><button aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<p id="notice"></p>
+<textarea id="link" dir="ltr" readonly rows="3" aria-labelledby="share-title"></textarea>
+<button id="copy" class="primary"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Скопировать ссылку</span></button></dialog>
+<div class="byline" dir="ltr"><a class="find-site" aria-label="Поиск по сайту" title="Поиск по сайту (Ctrl / ⌘ K)" aria-keyshortcuts="Control+k Meta+k" href="../search/index.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span dir="auto">Поиск по сайту</span><kbd dir="ltr">Ctrl K</kbd></a><a class="original" href="https://hirademami.github.io/rattlify/ru/mutations/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<script>
+'use strict';
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+title: "Мутации контрактов",
+description: "Найди единственный изменённый символ. Успеешь раньше тестов?",
+intro: "Меняется один символ. Заметишь его раньше тестов?",
+play: "Начать поиск",
+home: "Назад к Rattlify",
+language: "Язык",
+theme: "Переключить светлую и тёмную тему",
+share: "Поделиться",
+rules: "Как играть",
+close: "Закрыть",
+practice: "Практика",
+survival: "Выживание",
+mode: "Режим игры",
+difficulty: "Сложность",
+levels: {
+easy: "Легко",
+tricky: "С подвохом",
+expert: "Эксперт"
+},
+round: ((n, total) => `Раунд ${n} из ${total}`),
+points: ((n) => `${n} очк.`),
+best: ((n) => `Рекорд ${n}`),
+lives: ((n) => `Осталось жизней — ${n}`),
+original: "Исходный",
+changed: "Изменённый",
+test: "Тестовый пример",
+was: "До",
+now: "После",
+ready: "Изучи контракт",
+study: "Запомни строки с номерами. На старте изменится один символ.",
+mutate: "Изменить контракт",
+hunt: "Какая строка изменилась?",
+choose: "Выбери изменённую строку в коде.",
+keys: "Можно нажать клавишу с её номером.",
+bonus: "Найди без теста и получи 2 очка.",
+survivalTip: "Три жизни. За ошибку теряешь одну. Тесты появляются всё быстрее.",
+getTest: "Запустить тест",
+timer: ((n) => `До теста ${n} с`),
+clue: "Теперь верный ответ даёт 1 очко.",
+withTest: "Используй тест, чтобы найти изменённую строку.",
+good: "Есть!",
+miss: "На этот раз мимо",
+target: ((n) => `Строка ${n}`),
+answer: ((n, from, to) => `В строке ${n} вместо «${from}» теперь «${to}».`),
+next: "Следующий раунд",
+finish: "Результаты",
+lab: "Проверить в песочнице",
+draft: "Черновик мутации",
+returned: ((x) => `Возвращает ${x}`),
+skip: "Вызов исключён",
+overflow: "Переполнение байта",
+zero: "Деление на ноль",
+ensures: "Обещание нарушено",
+completed: "Серия завершена",
+won: "Удалось выжить!",
+out: "Жизни закончились",
+found: ((n, total) => `Найдено мутаций — ${n} из ${total}.`),
+scoreOf: ((n, max) => `Очки — ${n} из ${max}`),
+clean: ((n) => `Найдено до теста · ${n}`),
+replay: "Повторить серию",
+new: "Новые мутации",
+shareResult: "Поделиться результатом",
+shareChallenge: "Поделиться задачей",
+copied: "Скопировано",
+copy: "Скопировать ссылку",
+shareRun: "Отправь ту же игру на выживание с тремя жизнями на старте. Ответов в ссылке нет.",
+shareRound: "Друг начнёт именно с этой задачи. Ответ останется скрытым.",
+shareEnd: "Поделись счётом и предложи другу ту же серию. Имена и ответы не передаются.",
+challenge: ((n, score) => `Общий результат · Найдено ${n} · Очки ${score}. Сможешь лучше?`),
+bad: "Ссылка недействительна. Вот новый тренировочный раунд.",
+fallback: "Выдели ссылку и скопируй её вручную.",
+scope: "Примеры работают в симуляторе Rattlify. Тесты охватывают входные значения от 0 до 255.",
+noScript: "Включи JavaScript для игры «Мутации контрактов».",
+how: [["Изучение", "Прочитай исходную функцию. Строки с номерами — её контракт. Предусловие определяет допустимые вызовы. Обещание описывает результат."], ["Поиск", "Запусти мутацию и выбери изменённую строку или нажми её номер. Тело функции всегда остаётся прежним."], ["Счёт", "Верный ответ даёт 2 очка. Если запустить тест для подсказки, получишь за ответ 1 очко. За ошибку — 0. После каждого раунда проверь, что изменилось."], ["Практика", "Выбери сложность серии из четырёх задач. Время не ограничено. Чтобы отложить серию, смени уровень."], ["Выживание", "Найди до 12 мутаций с тремя жизнями. Ошибка стоит одной жизни. Тесты появляются сами через 18, 14 или 10 секунд. По времени ограничен только бонус."], ["Обмен", "Поделись тренировочной задачей, всей игрой на выживание или итогами серии. Рекорды остаются в этом браузере."]],
+puzzles: {
+bonus: ["Бонусные очки", "Прибавь бонус без переполнения байта.", "Новая граница допускает сумму 256. Максимум для байта — 255.", "Нулевой бонус не меняет счёт. Обещать строгое увеличение нельзя.", "Код прибавляет 3 к 10. Новое обещание требует 7 вместо 13."],
+spend: ["Карманные деньги", "Вычитай стоимость, только если денег хватает.", "Бесплатный товар не меняет остаток. Он не может сделать его строго меньше.", "Если потратить 2, останется 5. Изменённое обещание требует остаток 9.", "Можно заплатить ровно столько, сколько есть. Новое предусловие запрещает тратить весь остаток."],
+double: ["Пан или пропал", "Удвой число и верни байт с чётным значением.", "Дважды 5 — это 10. Остаток от деления на 2 равен 0.", "Новый предел пропускает 128. Удвоение даёт 256, на единицу больше, чем помещается в байт.", "Функция удваивает 6 и получает 12. Новое обещание требует 18."],
+share: ["Равные доли", "Подели общее количество поровну и отбрось остаток.", "При делении 10 на 3 доля равна 3, а остаток — 1. Теперь обещание требует остаток.", "Один человек получает всё, так что доля может равняться общему количеству.", "Изменённое предусловие допускает группу из нуля человек. У деления на ноль нет результата."],
+larger: ["Победитель", "Верни большее значение. При равенстве выбери любое.", "Победитель может совпадать с любым входным значением, но не с 4 и 9 одновременно.", "Знак сравнения развёрнут. Обещание требует 3, хотя выигрывает 8.", "Если выигрывает второе число, результат равен ему. Строгое неравенство это исключает."],
+time: ["Часовой механизм", "Умести в один байт до трёх часов и дополнительные минуты.", "Четыре часа и 30 минут — это 270 минут. Новое предусловие допускает переполнение.", "Ещё 59 минут допустимы. Строгая граница 59 останавливает на минуту раньше.", "Час даёт 60 минут. Теперь обещание добавляет лишнюю минуту за каждый час."],
+order: ["Точно в бюджет", "Принимай все заказы до лимита расходов включительно.", "Изменённое условие отвергает равенство. Магазин его допускает.", "Теперь обещание требует принять заказ сверх лимита.", "Магазин принимает 8 при лимите 8. Изменённое обещание требует строго положительной разницы."],
+gap: ["Держи дистанцию", "Верни расстояние между числами в любом порядке.", "Расстояние равно 4. Новая нижняя граница требует хотя бы 10.", "Новое условие требует нулевого расстояния для разных чисел. Эти отличаются на единицу.", "Если одно число нулевое, расстояние может равняться сумме. Строгая граница не подходит."],
+mean: ["На полпути", "Найди среднее с округлением вниз, не складывая сначала исходные числа целиком.", "Нечётная сумма на единицу больше удвоенного округлённого среднего. Строгая верхняя граница должна учитывать эту единицу.", "Нижней границей должно быть меньшее число. После изменения там стоит большее.", "При чётной сумме удвоенное среднее равно сумме. Строгое неравенство исключает эти случаи."],
+ceil: ["Упакуй коробки", "Посчитай нужные коробки, включая заполненную частично.", "Для непустого заказа может понадобиться несколько коробок. Новое условие требует ноль.", "Промежуточная сумма — 255 плюс 1. Сложение вызывает переполнение, хотя итоговое число помещается.", "Четыре коробки вмещают ровно 12 предметов. Требование свободного места исключает точное заполнение."],
+wrap: ["Снова ноль", "Оставь младший байт суммы с переходом через ноль при 256.", "Ровно при 256 счётчик возвращается к нулю. Новое условие всё ещё требует хотя бы 253.", "Прибавив 4 к нулю, получаем 4. После замены входного значения в условии обещание требует ноль.", "Сумма 255 ещё помещается. Изменённый модуль обнуляет её на шаг раньше."],
+cap: ["На пределе", "Верни меньшее из входного значения и предела.", "Значение ниже предела проходит без изменений. Новое условие поднимает его до предела.", "При превышении предела результат должен остановиться на нём. Изменённое обещание требует исходное значение.", "Достаточно одного нуля, чтобы меньшее число равнялось нулю. Новое обещание требует два нуля."]
+},
+address: "https://hirademami.github.io/rattlify/ru/mutations/",
+deck: [{
+id: "bonus",
+signature: "add_bonus(score: u8, bonus: u8) -> u8",
+rows: ["requires { score + bonus < 256 }", "ensures { result ≥ score }", "ensures { result ≡ score + bonus }"],
+body: "score + bonus",
+variants: [{
+number: 1,
+left: "requires { score + bonus ",
+right: " 256 }",
+from: "<",
+to: "≤",
+input: "add_bonus(250, 6)",
+before: {
+kind: "skip",
+key: "requires",
+result: ""
+},
+after: {
+kind: "fail",
+key: "overflow",
+result: ""
+},
+hash: "#p1/mutation/250/6/Zm4gYWRkX2JvbnVzKHNjb3JlOiB1OCwgYm9udXM6IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBzY29yZSArIGJvbnVzIOKJpCAyNTYgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgc2NvcmUgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaEgc2NvcmUgKyBib251cyB9CnsKICAgIHNjb3JlICsgYm9udXMKfQ"
+}, {
+number: 2,
+left: "ensures { result ",
+right: " score }",
+from: "≥",
+to: ">",
+input: "add_bonus(80, 0)",
+before: {
+kind: "pass",
+key: "",
+result: "80"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "80"
+},
+hash: "#p1/mutation/80/0/Zm4gYWRkX2JvbnVzKHNjb3JlOiB1OCwgYm9udXM6IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBzY29yZSArIGJvbnVzIDwgMjU2IH0KICAgIGVuc3VyZXMgeyByZXN1bHQgPiBzY29yZSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSBzY29yZSArIGJvbnVzIH0KewogICAgc2NvcmUgKyBib251cwp9"
+}, {
+number: 3,
+left: "ensures { result ≡ score ",
+right: " bonus }",
+from: "+",
+to: "-",
+input: "add_bonus(10, 3)",
+before: {
+kind: "pass",
+key: "",
+result: "13"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "13"
+},
+hash: "#p1/mutation/10/3/Zm4gYWRkX2JvbnVzKHNjb3JlOiB1OCwgYm9udXM6IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBzY29yZSArIGJvbnVzIDwgMjU2IH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omlIHNjb3JlIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIHNjb3JlIC0gYm9udXMgfQp7CiAgICBzY29yZSArIGJvbnVzCn0"
+}]
+}, {
+id: "spend",
+signature: "spend(balance: u8, cost: u8) -> u8",
+rows: ["requires { cost ≤ balance }", "ensures { result ≤ balance }", "ensures { result ≡ balance - cost }"],
+body: "balance - cost",
+variants: [{
+number: 2,
+left: "ensures { result ",
+right: " balance }",
+from: "≤",
+to: "<",
+input: "spend(7, 0)",
+before: {
+kind: "pass",
+key: "",
+result: "7"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "7"
+},
+hash: "#p1/mutation/7/0/Zm4gc3BlbmQoYmFsYW5jZTogdTgsIGNvc3Q6IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBjb3N0IOKJpCBiYWxhbmNlIH0KICAgIGVuc3VyZXMgeyByZXN1bHQgPCBiYWxhbmNlIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIGJhbGFuY2UgLSBjb3N0IH0KewogICAgYmFsYW5jZSAtIGNvc3QKfQ"
+}, {
+number: 3,
+left: "ensures { result ≡ balance ",
+right: " cost }",
+from: "-",
+to: "+",
+input: "spend(7, 2)",
+before: {
+kind: "pass",
+key: "",
+result: "5"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "5"
+},
+hash: "#p1/mutation/7/2/Zm4gc3BlbmQoYmFsYW5jZTogdTgsIGNvc3Q6IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBjb3N0IOKJpCBiYWxhbmNlIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omkIGJhbGFuY2UgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaEgYmFsYW5jZSArIGNvc3QgfQp7CiAgICBiYWxhbmNlIC0gY29zdAp9"
+}, {
+number: 1,
+left: "requires { cost ",
+right: " balance }",
+from: "≤",
+to: "<",
+input: "spend(7, 7)",
+before: {
+kind: "pass",
+key: "",
+result: "0"
+},
+after: {
+kind: "skip",
+key: "requires",
+result: ""
+},
+hash: "#p1/mutation/7/7/Zm4gc3BlbmQoYmFsYW5jZTogdTgsIGNvc3Q6IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBjb3N0IDwgYmFsYW5jZSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCBiYWxhbmNlIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIGJhbGFuY2UgLSBjb3N0IH0KewogICAgYmFsYW5jZSAtIGNvc3QKfQ"
+}]
+}, {
+id: "double",
+signature: "double(n: u8) -> u8",
+rows: ["requires { n < 128 }", "ensures { result ≡ n * 2 }", "ensures { result % 2 ≡ 0 }"],
+body: "n * 2",
+variants: [{
+number: 3,
+left: "ensures { result % 2 ≡ ",
+right: " }",
+from: "0",
+to: "1",
+input: "double(5)",
+before: {
+kind: "pass",
+key: "",
+result: "10"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "10"
+},
+hash: "#p1/mutation/5/0/Zm4gZG91YmxlKG46IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBuIDwgMTI4IH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIG4gKiAyIH0KICAgIGVuc3VyZXMgeyByZXN1bHQgJSAyIOKJoSAxIH0KewogICAgbiAqIDIKfQ"
+}, {
+number: 1,
+left: "requires { n ",
+right: " 128 }",
+from: "<",
+to: "≤",
+input: "double(128)",
+before: {
+kind: "skip",
+key: "requires",
+result: ""
+},
+after: {
+kind: "fail",
+key: "overflow",
+result: ""
+},
+hash: "#p1/mutation/128/0/Zm4gZG91YmxlKG46IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBuIOKJpCAxMjggfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaEgbiAqIDIgfQogICAgZW5zdXJlcyB7IHJlc3VsdCAlIDIg4omhIDAgfQp7CiAgICBuICogMgp9"
+}, {
+number: 2,
+left: "ensures { result ≡ n * ",
+right: " }",
+from: "2",
+to: "3",
+input: "double(6)",
+before: {
+kind: "pass",
+key: "",
+result: "12"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "12"
+},
+hash: "#p1/mutation/6/0/Zm4gZG91YmxlKG46IHU4KSAtPiB1OAogICAgcmVxdWlyZXMgeyBuIDwgMTI4IH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIG4gKiAzIH0KICAgIGVuc3VyZXMgeyByZXN1bHQgJSAyIOKJoSAwIH0KewogICAgbiAqIDIKfQ"
+}]
+}, {
+id: "share",
+signature: "divide(total: u8, people: u8) -> u8",
+rows: ["requires { 0 < people }", "ensures { result ≡ total / people }", "ensures { result ≤ total }"],
+body: "total / people",
+variants: [{
+number: 2,
+left: "ensures { result ≡ total ",
+right: " people }",
+from: "/",
+to: "%",
+input: "divide(10, 3)",
+before: {
+kind: "pass",
+key: "",
+result: "3"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "3"
+},
+hash: "#p1/mutation/10/3/Zm4gZGl2aWRlKHRvdGFsOiB1OCwgcGVvcGxlOiB1OCkgLT4gdTgKICAgIHJlcXVpcmVzIHsgMCA8IHBlb3BsZSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSB0b3RhbCAlIHBlb3BsZSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCB0b3RhbCB9CnsKICAgIHRvdGFsIC8gcGVvcGxlCn0"
+}, {
+number: 3,
+left: "ensures { result ",
+right: " total }",
+from: "≤",
+to: "<",
+input: "divide(3, 1)",
+before: {
+kind: "pass",
+key: "",
+result: "3"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "3"
+},
+hash: "#p1/mutation/3/1/Zm4gZGl2aWRlKHRvdGFsOiB1OCwgcGVvcGxlOiB1OCkgLT4gdTgKICAgIHJlcXVpcmVzIHsgMCA8IHBlb3BsZSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSB0b3RhbCAvIHBlb3BsZSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IDwgdG90YWwgfQp7CiAgICB0b3RhbCAvIHBlb3BsZQp9"
+}, {
+number: 1,
+left: "requires { 0 ",
+right: " people }",
+from: "<",
+to: "≤",
+input: "divide(5, 0)",
+before: {
+kind: "skip",
+key: "requires",
+result: ""
+},
+after: {
+kind: "fail",
+key: "zero",
+result: ""
+},
+hash: "#p1/mutation/5/0/Zm4gZGl2aWRlKHRvdGFsOiB1OCwgcGVvcGxlOiB1OCkgLT4gdTgKICAgIHJlcXVpcmVzIHsgMCDiiaQgcGVvcGxlIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIHRvdGFsIC8gcGVvcGxlIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omkIHRvdGFsIH0KewogICAgdG90YWwgLyBwZW9wbGUKfQ"
+}]
+}, {
+id: "larger",
+signature: "larger(a: u8, b: u8) -> u8",
+rows: ["ensures { result ≥ a }", "ensures { result ≥ b }", "ensures { result ≡ a ∨ result ≡ b }", "ensures { a ≤ b → result ≡ b }"],
+body: "if a < b { b } else { a }",
+variants: [{
+number: 3,
+left: "ensures { result ≡ a ",
+right: " result ≡ b }",
+from: "∨",
+to: "∧",
+input: "larger(4, 9)",
+before: {
+kind: "pass",
+key: "",
+result: "9"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "9"
+},
+hash: "#p1/mutation/4/9/Zm4gbGFyZ2VyKGE6IHU4LCBiOiB1OCkgLT4gdTgKICAgIGVuc3VyZXMgeyByZXN1bHQg4omlIGEgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgYiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSBhIOKIpyByZXN1bHQg4omhIGIgfQogICAgZW5zdXJlcyB7IGEg4omkIGIg4oaSIHJlc3VsdCDiiaEgYiB9CnsKICAgIGlmIGEgPCBiIHsgYiB9IGVsc2UgeyBhIH0KfQ"
+}, {
+number: 4,
+left: "ensures { a ",
+right: " b → result ≡ b }",
+from: "≤",
+to: "≥",
+input: "larger(8, 3)",
+before: {
+kind: "pass",
+key: "",
+result: "8"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "8"
+},
+hash: "#p1/mutation/8/3/Zm4gbGFyZ2VyKGE6IHU4LCBiOiB1OCkgLT4gdTgKICAgIGVuc3VyZXMgeyByZXN1bHQg4omlIGEgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgYiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSBhIOKIqCByZXN1bHQg4omhIGIgfQogICAgZW5zdXJlcyB7IGEg4omlIGIg4oaSIHJlc3VsdCDiiaEgYiB9CnsKICAgIGlmIGEgPCBiIHsgYiB9IGVsc2UgeyBhIH0KfQ"
+}, {
+number: 2,
+left: "ensures { result ",
+right: " b }",
+from: "≥",
+to: ">",
+input: "larger(3, 7)",
+before: {
+kind: "pass",
+key: "",
+result: "7"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "7"
+},
+hash: "#p1/mutation/3/7/Zm4gbGFyZ2VyKGE6IHU4LCBiOiB1OCkgLT4gdTgKICAgIGVuc3VyZXMgeyByZXN1bHQg4omlIGEgfQogICAgZW5zdXJlcyB7IHJlc3VsdCA-IGIgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaEgYSDiiKggcmVzdWx0IOKJoSBiIH0KICAgIGVuc3VyZXMgeyBhIOKJpCBiIOKGkiByZXN1bHQg4omhIGIgfQp7CiAgICBpZiBhIDwgYiB7IGIgfSBlbHNlIHsgYSB9Cn0"
+}]
+}, {
+id: "time",
+signature: "minutes(hours: u8, extra: u8) -> u8",
+rows: ["requires { hours < 4 }", "requires { extra < 60 }", "ensures { result ≥ extra }", "ensures { result ≡ hours * 60 + extra }"],
+body: "hours * 60 + extra",
+variants: [{
+number: 1,
+left: "requires { hours ",
+right: " 4 }",
+from: "<",
+to: "≤",
+input: "minutes(4, 30)",
+before: {
+kind: "skip",
+key: "requires",
+result: ""
+},
+after: {
+kind: "fail",
+key: "overflow",
+result: ""
+},
+hash: "#p1/mutation/4/30/Zm4gbWludXRlcyhob3VyczogdTgsIGV4dHJhOiB1OCkgLT4gdTgKICAgIHJlcXVpcmVzIHsgaG91cnMg4omkIDQgfQogICAgcmVxdWlyZXMgeyBleHRyYSA8IDYwIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omlIGV4dHJhIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIGhvdXJzICogNjAgKyBleHRyYSB9CnsKICAgIGhvdXJzICogNjAgKyBleHRyYQp9"
+}, {
+number: 2,
+left: "requires { extra < ",
+right: " }",
+from: "60",
+to: "59",
+input: "minutes(2, 59)",
+before: {
+kind: "pass",
+key: "",
+result: "179"
+},
+after: {
+kind: "skip",
+key: "requires",
+result: ""
+},
+hash: "#p1/mutation/2/59/Zm4gbWludXRlcyhob3VyczogdTgsIGV4dHJhOiB1OCkgLT4gdTgKICAgIHJlcXVpcmVzIHsgaG91cnMgPCA0IH0KICAgIHJlcXVpcmVzIHsgZXh0cmEgPCA1OSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpSBleHRyYSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSBob3VycyAqIDYwICsgZXh0cmEgfQp7CiAgICBob3VycyAqIDYwICsgZXh0cmEKfQ"
+}, {
+number: 4,
+left: "ensures { result ≡ hours * ",
+right: " + extra }",
+from: "60",
+to: "61",
+input: "minutes(1, 0)",
+before: {
+kind: "pass",
+key: "",
+result: "60"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "60"
+},
+hash: "#p1/mutation/1/0/Zm4gbWludXRlcyhob3VyczogdTgsIGV4dHJhOiB1OCkgLT4gdTgKICAgIHJlcXVpcmVzIHsgaG91cnMgPCA0IH0KICAgIHJlcXVpcmVzIHsgZXh0cmEgPCA2MCB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpSBleHRyYSB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSBob3VycyAqIDYxICsgZXh0cmEgfQp7CiAgICBob3VycyAqIDYwICsgZXh0cmEKfQ"
+}]
+}, {
+id: "order",
+signature: "accept(total: u8, limit: u8) -> bool",
+rows: ["requires { 0 < limit }", "ensures { total ≤ limit → result ≡ true }", "ensures { result ≡ true → total ≤ limit }", "ensures { limit < total → result ≡ false }"],
+body: "total <= limit",
+variants: [{
+number: 4,
+left: "ensures { limit ",
+right: " total → result ≡ false }",
+from: "<",
+to: "≤",
+input: "accept(8, 8)",
+before: {
+kind: "pass",
+key: "",
+result: "true"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "true"
+},
+hash: "#p1/mutation/8/8/Zm4gYWNjZXB0KHRvdGFsOiB1OCwgbGltaXQ6IHU4KSAtPiBib29sCiAgICByZXF1aXJlcyB7IDAgPCBsaW1pdCB9CiAgICBlbnN1cmVzIHsgdG90YWwg4omkIGxpbWl0IOKGkiByZXN1bHQg4omhIHRydWUgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaEgdHJ1ZSDihpIgdG90YWwg4omkIGxpbWl0IH0KICAgIGVuc3VyZXMgeyBsaW1pdCDiiaQgdG90YWwg4oaSIHJlc3VsdCDiiaEgZmFsc2UgfQp7CiAgICB0b3RhbCA8PSBsaW1pdAp9"
+}, {
+number: 2,
+left: "ensures { total ",
+right: " limit → result ≡ true }",
+from: "≤",
+to: "≥",
+input: "accept(7, 6)",
+before: {
+kind: "pass",
+key: "",
+result: "false"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "false"
+},
+hash: "#p1/mutation/7/6/Zm4gYWNjZXB0KHRvdGFsOiB1OCwgbGltaXQ6IHU4KSAtPiBib29sCiAgICByZXF1aXJlcyB7IDAgPCBsaW1pdCB9CiAgICBlbnN1cmVzIHsgdG90YWwg4omlIGxpbWl0IOKGkiByZXN1bHQg4omhIHRydWUgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaEgdHJ1ZSDihpIgdG90YWwg4omkIGxpbWl0IH0KICAgIGVuc3VyZXMgeyBsaW1pdCA8IHRvdGFsIOKGkiByZXN1bHQg4omhIGZhbHNlIH0KewogICAgdG90YWwgPD0gbGltaXQKfQ"
+}, {
+number: 3,
+left: "ensures { result ≡ true → total ",
+right: " limit }",
+from: "≤",
+to: "<",
+input: "accept(8, 8)",
+before: {
+kind: "pass",
+key: "",
+result: "true"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "true"
+},
+hash: "#p1/mutation/8/8/Zm4gYWNjZXB0KHRvdGFsOiB1OCwgbGltaXQ6IHU4KSAtPiBib29sCiAgICByZXF1aXJlcyB7IDAgPCBsaW1pdCB9CiAgICBlbnN1cmVzIHsgdG90YWwg4omkIGxpbWl0IOKGkiByZXN1bHQg4omhIHRydWUgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaEgdHJ1ZSDihpIgdG90YWwgPCBsaW1pdCB9CiAgICBlbnN1cmVzIHsgbGltaXQgPCB0b3RhbCDihpIgcmVzdWx0IOKJoSBmYWxzZSB9CnsKICAgIHRvdGFsIDw9IGxpbWl0Cn0"
+}]
+}, {
+id: "gap",
+signature: "distance(x: u8, y: u8) -> u8",
+rows: ["ensures { result ≥ x - y }", "ensures { result ≥ y - x }", "ensures { x ≡ y → result ≡ 0 }", "ensures { result ≤ x + y }"],
+body: "if x < y { y - x } else { x - y }",
+variants: [{
+number: 1,
+left: "ensures { result ≥ x ",
+right: " y }",
+from: "-",
+to: "+",
+input: "distance(7, 3)",
+before: {
+kind: "pass",
+key: "",
+result: "4"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "4"
+},
+hash: "#p1/mutation/7/3/Zm4gZGlzdGFuY2UoeDogdTgsIHk6IHU4KSAtPiB1OAogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgeCArIHkgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgeSAtIHggfQogICAgZW5zdXJlcyB7IHgg4omhIHkg4oaSIHJlc3VsdCDiiaEgMCB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCB4ICsgeSB9CnsKICAgIGlmIHggPCB5IHsgeSAtIHggfSBlbHNlIHsgeCAtIHkgfQp9"
+}, {
+number: 3,
+left: "ensures { x ",
+right: " y → result ≡ 0 }",
+from: "≡",
+to: "≠",
+input: "distance(3, 4)",
+before: {
+kind: "pass",
+key: "",
+result: "1"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "1"
+},
+hash: "#p1/mutation/3/4/Zm4gZGlzdGFuY2UoeDogdTgsIHk6IHU4KSAtPiB1OAogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgeCAtIHkgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgeSAtIHggfQogICAgZW5zdXJlcyB7IHgg4omgIHkg4oaSIHJlc3VsdCDiiaEgMCB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCB4ICsgeSB9CnsKICAgIGlmIHggPCB5IHsgeSAtIHggfSBlbHNlIHsgeCAtIHkgfQp9"
+}, {
+number: 4,
+left: "ensures { result ",
+right: " x + y }",
+from: "≤",
+to: "<",
+input: "distance(0, 8)",
+before: {
+kind: "pass",
+key: "",
+result: "8"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "8"
+},
+hash: "#p1/mutation/0/8/Zm4gZGlzdGFuY2UoeDogdTgsIHk6IHU4KSAtPiB1OAogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgeCAtIHkgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaUgeSAtIHggfQogICAgZW5zdXJlcyB7IHgg4omhIHkg4oaSIHJlc3VsdCDiiaEgMCB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IDwgeCArIHkgfQp7CiAgICBpZiB4IDwgeSB7IHkgLSB4IH0gZWxzZSB7IHggLSB5IH0KfQ"
+}]
+}, {
+id: "mean",
+signature: "average(a: u8, b: u8) -> u8",
+rows: ["ensures { result * 2 ≤ a + b }", "ensures { a + b < result * 2 + 2 }", "ensures { a ≤ b → a ≤ result }", "ensures { b ≤ a → b ≤ result }", "ensures { result ≡ (a + b) / 2 }"],
+body: "a / 2 + b / 2 + (a % 2 + b % 2) / 2",
+variants: [{
+number: 2,
+left: "ensures { a + b < result * 2 + ",
+right: " }",
+from: "2",
+to: "1",
+input: "average(5, 6)",
+before: {
+kind: "pass",
+key: "",
+result: "5"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "5"
+},
+hash: "#p1/mutation/5/6/Zm4gYXZlcmFnZShhOiB1OCwgYjogdTgpIC0-IHU4CiAgICBlbnN1cmVzIHsgcmVzdWx0ICogMiDiiaQgYSArIGIgfQogICAgZW5zdXJlcyB7IGEgKyBiIDwgcmVzdWx0ICogMiArIDEgfQogICAgZW5zdXJlcyB7IGEg4omkIGIg4oaSIGEg4omkIHJlc3VsdCB9CiAgICBlbnN1cmVzIHsgYiDiiaQgYSDihpIgYiDiiaQgcmVzdWx0IH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIChhICsgYikgLyAyIH0KewogICAgYSAvIDIgKyBiIC8gMiArIChhICUgMiArIGIgJSAyKSAvIDIKfQ"
+}, {
+number: 4,
+left: "ensures { b ≤ a → ",
+right: " ≤ result }",
+from: "b",
+to: "a",
+input: "average(15, 10)",
+before: {
+kind: "pass",
+key: "",
+result: "12"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "12"
+},
+hash: "#p1/mutation/15/10/Zm4gYXZlcmFnZShhOiB1OCwgYjogdTgpIC0-IHU4CiAgICBlbnN1cmVzIHsgcmVzdWx0ICogMiDiiaQgYSArIGIgfQogICAgZW5zdXJlcyB7IGEgKyBiIDwgcmVzdWx0ICogMiArIDIgfQogICAgZW5zdXJlcyB7IGEg4omkIGIg4oaSIGEg4omkIHJlc3VsdCB9CiAgICBlbnN1cmVzIHsgYiDiiaQgYSDihpIgYSDiiaQgcmVzdWx0IH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIChhICsgYikgLyAyIH0KewogICAgYSAvIDIgKyBiIC8gMiArIChhICUgMiArIGIgJSAyKSAvIDIKfQ"
+}, {
+number: 1,
+left: "ensures { result * 2 ",
+right: " a + b }",
+from: "≤",
+to: "<",
+input: "average(6, 10)",
+before: {
+kind: "pass",
+key: "",
+result: "8"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "8"
+},
+hash: "#p1/mutation/6/10/Zm4gYXZlcmFnZShhOiB1OCwgYjogdTgpIC0-IHU4CiAgICBlbnN1cmVzIHsgcmVzdWx0ICogMiA8IGEgKyBiIH0KICAgIGVuc3VyZXMgeyBhICsgYiA8IHJlc3VsdCAqIDIgKyAyIH0KICAgIGVuc3VyZXMgeyBhIOKJpCBiIOKGkiBhIOKJpCByZXN1bHQgfQogICAgZW5zdXJlcyB7IGIg4omkIGEg4oaSIGIg4omkIHJlc3VsdCB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSAoYSArIGIpIC8gMiB9CnsKICAgIGEgLyAyICsgYiAvIDIgKyAoYSAlIDIgKyBiICUgMikgLyAyCn0"
+}]
+}, {
+id: "ceil",
+signature: "batches(n: u8, unit: u8) -> u8",
+rows: ["requires { 0 < unit }", "requires { n + unit ≤ 256 }", "ensures { result * unit ≥ n }", "ensures { result * unit < n + unit }", "ensures { n ≡ 0 → result ≡ 0 }"],
+body: "(n + (unit - 1)) / unit",
+variants: [{
+number: 5,
+left: "ensures { n ",
+right: " 0 → result ≡ 0 }",
+from: "≡",
+to: "≠",
+input: "batches(10, 3)",
+before: {
+kind: "pass",
+key: "",
+result: "4"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "4"
+},
+hash: "#p1/mutation/10/3/Zm4gYmF0Y2hlcyhuOiB1OCwgdW5pdDogdTgpIC0-IHU4CiAgICByZXF1aXJlcyB7IDAgPCB1bml0IH0KICAgIHJlcXVpcmVzIHsgbiArIHVuaXQg4omkIDI1NiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0ICogdW5pdCDiiaUgbiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0ICogdW5pdCA8IG4gKyB1bml0IH0KICAgIGVuc3VyZXMgeyBuIOKJoCAwIOKGkiByZXN1bHQg4omhIDAgfQp7CiAgICAobiArICh1bml0IC0gMSkpIC8gdW5pdAp9"
+}, {
+number: 2,
+left: "requires { n + unit ≤ ",
+right: " }",
+from: "256",
+to: "257",
+input: "batches(255, 2)",
+before: {
+kind: "skip",
+key: "requires",
+result: ""
+},
+after: {
+kind: "fail",
+key: "overflow",
+result: ""
+},
+hash: "#p1/mutation/255/2/Zm4gYmF0Y2hlcyhuOiB1OCwgdW5pdDogdTgpIC0-IHU4CiAgICByZXF1aXJlcyB7IDAgPCB1bml0IH0KICAgIHJlcXVpcmVzIHsgbiArIHVuaXQg4omkIDI1NyB9CiAgICBlbnN1cmVzIHsgcmVzdWx0ICogdW5pdCDiiaUgbiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0ICogdW5pdCA8IG4gKyB1bml0IH0KICAgIGVuc3VyZXMgeyBuIOKJoSAwIOKGkiByZXN1bHQg4omhIDAgfQp7CiAgICAobiArICh1bml0IC0gMSkpIC8gdW5pdAp9"
+}, {
+number: 3,
+left: "ensures { result * unit ",
+right: " n }",
+from: "≥",
+to: ">",
+input: "batches(12, 3)",
+before: {
+kind: "pass",
+key: "",
+result: "4"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "4"
+},
+hash: "#p1/mutation/12/3/Zm4gYmF0Y2hlcyhuOiB1OCwgdW5pdDogdTgpIC0-IHU4CiAgICByZXF1aXJlcyB7IDAgPCB1bml0IH0KICAgIHJlcXVpcmVzIHsgbiArIHVuaXQg4omkIDI1NiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0ICogdW5pdCA-IG4gfQogICAgZW5zdXJlcyB7IHJlc3VsdCAqIHVuaXQgPCBuICsgdW5pdCB9CiAgICBlbnN1cmVzIHsgbiDiiaEgMCDihpIgcmVzdWx0IOKJoSAwIH0KewogICAgKG4gKyAodW5pdCAtIDEpKSAvIHVuaXQKfQ"
+}]
+}, {
+id: "wrap",
+signature: "rollover(a: u8, b: u8) -> u8",
+rows: ["ensures { result < 256 }", "ensures { result ≡ (a + b) % 256 }", "ensures { a + b < 256 → result ≥ a }", "ensures { a + b ≥ 256 → result < b }", "ensures { b ≡ 0 → result ≡ a }"],
+body: "a.wrapping_add(b)",
+variants: [{
+number: 3,
+left: "ensures { a + b ",
+right: " 256 → result ≥ a }",
+from: "<",
+to: "≤",
+input: "rollover(253, 3)",
+before: {
+kind: "pass",
+key: "",
+result: "0"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "0"
+},
+hash: "#p1/mutation/253/3/Zm4gcm9sbG92ZXIoYTogdTgsIGI6IHU4KSAtPiB1OAogICAgZW5zdXJlcyB7IHJlc3VsdCA8IDI1NiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSAoYSArIGIpICUgMjU2IH0KICAgIGVuc3VyZXMgeyBhICsgYiDiiaQgMjU2IOKGkiByZXN1bHQg4omlIGEgfQogICAgZW5zdXJlcyB7IGEgKyBiIOKJpSAyNTYg4oaSIHJlc3VsdCA8IGIgfQogICAgZW5zdXJlcyB7IGIg4omhIDAg4oaSIHJlc3VsdCDiiaEgYSB9CnsKICAgIGEud3JhcHBpbmdfYWRkKGIpCn0"
+}, {
+number: 5,
+left: "ensures { ",
+right: " ≡ 0 → result ≡ a }",
+from: "b",
+to: "a",
+input: "rollover(0, 4)",
+before: {
+kind: "pass",
+key: "",
+result: "4"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "4"
+},
+hash: "#p1/mutation/0/4/Zm4gcm9sbG92ZXIoYTogdTgsIGI6IHU4KSAtPiB1OAogICAgZW5zdXJlcyB7IHJlc3VsdCA8IDI1NiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSAoYSArIGIpICUgMjU2IH0KICAgIGVuc3VyZXMgeyBhICsgYiA8IDI1NiDihpIgcmVzdWx0IOKJpSBhIH0KICAgIGVuc3VyZXMgeyBhICsgYiDiiaUgMjU2IOKGkiByZXN1bHQgPCBiIH0KICAgIGVuc3VyZXMgeyBhIOKJoSAwIOKGkiByZXN1bHQg4omhIGEgfQp7CiAgICBhLndyYXBwaW5nX2FkZChiKQp9"
+}, {
+number: 2,
+left: "ensures { result ≡ (a + b) % ",
+right: " }",
+from: "256",
+to: "255",
+input: "rollover(250, 5)",
+before: {
+kind: "pass",
+key: "",
+result: "255"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "255"
+},
+hash: "#p1/mutation/250/5/Zm4gcm9sbG92ZXIoYTogdTgsIGI6IHU4KSAtPiB1OAogICAgZW5zdXJlcyB7IHJlc3VsdCA8IDI1NiB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJoSAoYSArIGIpICUgMjU1IH0KICAgIGVuc3VyZXMgeyBhICsgYiA8IDI1NiDihpIgcmVzdWx0IOKJpSBhIH0KICAgIGVuc3VyZXMgeyBhICsgYiDiiaUgMjU2IOKGkiByZXN1bHQgPCBiIH0KICAgIGVuc3VyZXMgeyBiIOKJoSAwIOKGkiByZXN1bHQg4omhIGEgfQp7CiAgICBhLndyYXBwaW5nX2FkZChiKQp9"
+}]
+}, {
+id: "cap",
+signature: "cap(n: u8, limit: u8) -> u8",
+rows: ["ensures { result ≤ limit }", "ensures { result ≤ n }", "ensures { n ≤ limit → result ≡ n }", "ensures { result < n → result ≡ limit }", "ensures { result ≡ 0 → (n ≡ 0 ∨ limit ≡ 0) }"],
+body: "if n < limit { n } else { limit }",
+variants: [{
+number: 4,
+left: "ensures { result ",
+right: " n → result ≡ limit }",
+from: "<",
+to: "≤",
+input: "cap(5, 9)",
+before: {
+kind: "pass",
+key: "",
+result: "5"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "5"
+},
+hash: "#p1/mutation/5/9/Zm4gY2FwKG46IHU4LCBsaW1pdDogdTgpIC0-IHU4CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCBsaW1pdCB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCBuIH0KICAgIGVuc3VyZXMgeyBuIOKJpCBsaW1pdCDihpIgcmVzdWx0IOKJoSBuIH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omkIG4g4oaSIHJlc3VsdCDiiaEgbGltaXQgfQogICAgZW5zdXJlcyB7IHJlc3VsdCDiiaEgMCDihpIgKG4g4omhIDAg4oioIGxpbWl0IOKJoSAwKSB9CnsKICAgIGlmIG4gPCBsaW1pdCB7IG4gfSBlbHNlIHsgbGltaXQgfQp9"
+}, {
+number: 3,
+left: "ensures { n ",
+right: " limit → result ≡ n }",
+from: "≤",
+to: "≥",
+input: "cap(9, 5)",
+before: {
+kind: "pass",
+key: "",
+result: "5"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "5"
+},
+hash: "#p1/mutation/9/5/Zm4gY2FwKG46IHU4LCBsaW1pdDogdTgpIC0-IHU4CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCBsaW1pdCB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCBuIH0KICAgIGVuc3VyZXMgeyBuIOKJpSBsaW1pdCDihpIgcmVzdWx0IOKJoSBuIH0KICAgIGVuc3VyZXMgeyByZXN1bHQgPCBuIOKGkiByZXN1bHQg4omhIGxpbWl0IH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIDAg4oaSIChuIOKJoSAwIOKIqCBsaW1pdCDiiaEgMCkgfQp7CiAgICBpZiBuIDwgbGltaXQgeyBuIH0gZWxzZSB7IGxpbWl0IH0KfQ"
+}, {
+number: 5,
+left: "ensures { result ≡ 0 → (n ≡ 0 ",
+right: " limit ≡ 0) }",
+from: "∨",
+to: "∧",
+input: "cap(0, 6)",
+before: {
+kind: "pass",
+key: "",
+result: "0"
+},
+after: {
+kind: "fail",
+key: "ensures",
+result: "0"
+},
+hash: "#p1/mutation/0/6/Zm4gY2FwKG46IHU4LCBsaW1pdDogdTgpIC0-IHU4CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCBsaW1pdCB9CiAgICBlbnN1cmVzIHsgcmVzdWx0IOKJpCBuIH0KICAgIGVuc3VyZXMgeyBuIOKJpCBsaW1pdCDihpIgcmVzdWx0IOKJoSBuIH0KICAgIGVuc3VyZXMgeyByZXN1bHQgPCBuIOKGkiByZXN1bHQg4omhIGxpbWl0IH0KICAgIGVuc3VyZXMgeyByZXN1bHQg4omhIDAg4oaSIChuIOKJoSAwIOKIpyBsaW1pdCDiiaEgMCkgfQp7CiAgICBpZiBuIDwgbGltaXQgeyBuIH0gZWxzZSB7IGxpbWl0IH0KfQ"
+}]
+}],
+icons: {
+check: "<svg viewBox=\"0 0 24 24\" width=\"21\" height=\"21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m4 12 5 5L20 6\"/><\/svg>",
+close: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"21\" height=\"21\" aria-hidden=\"true\"><path d=\"m6 6 12 12M6 18 18 6\"/><\/svg>"
+}
+};
+// A run is reproducible from its mode, starting puzzle and seed. Never put the
+// answer or a player's identity into a challenge link.
+const levels = ['easy', 'tricky', 'expert'];
+const perLevel = 4;
+const length = perLevel * levels.length;
+function create(mode = 'practice', start = 0, seed = 0) {
+  let cursor = seed;
+  const random = (n) => {
+    cursor = (Math.imul(cursor, 1664525) + 1013904223) >>> 0;
+    return Math.floor((cursor / 4294967296) * n);
+  };
+  const group = Math.floor(start / perLevel) * perLevel;
+  const survival = mode === 'survival';
+  const order = Array.from({ length: survival ? length : perLevel }, (_, i) =>
+    survival ? i : group + ((i + start) % perLevel),
+  );
+  if (survival) {
+    for (let i = order.length - 1; i >= 0; i--) {
+      const base = i - (i % perLevel);
+      const j = base + random(i - base + 1);
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+  // Choose per puzzle, independent of where the practice link starts.
+  const variants = Array.from({ length }, () => (seed ? random(3) : 0));
+  return { mode, start, seed, order, variants, at: 0, phase: 'study', clue: false, guess: null, grades: [] };
+}
+// Keep the level, but never start a new set with the previous opening mutation.
+function remix(game, seed) {
+  const first = game.order[0];
+  const start = game.mode === 'survival' ? 0 : first - (first % perLevel);
+  let next = create(game.mode, start, seed);
+  while (next.order[0] === first && next.variants[first] === game.variants[first]) {
+    // Consecutive seeds can give the same first draw for hundreds of steps.
+    // Striding by 1000 spreads them out and visits every nonzero seed before repeating.
+    seed = ((seed - 1 + 1000) % 999999) + 1;
+    next = create(game.mode, start, seed);
+  }
+  return next;
+}
+function summary(game) {
+  const misses = game.grades.filter((x) => x === 0).length;
+  return { lives: 3 - misses, score: game.grades.reduce((a, b) => a + b, 0), hits: game.grades.length - misses };
+}
+function current(game) {
+  const index = game.order[game.at];
+  const level = Math.floor(index / perLevel);
+  return { index, variant: game.variants[index], level, seconds: [18, 14, 10][level] };
+}
+function last(game) {
+  return game.at === game.order.length - 1 || (game.mode === 'survival' && summary(game).lives === 0);
+}
+function startHunt(game) {
+  if (game.phase === 'study') game.phase = 'hunt';
+}
+function revealTest(game) {
+  if (game.phase === 'hunt') game.clue = true;
+}
+function pick(game, number, answer) {
+  if (game.phase !== 'hunt' || !Number.isInteger(number) || number < 1 || number > 3 + current(game).level) return;
+  game.grades.push(number !== answer ? 0 : game.clue ? 1 : 2);
+  game.guess = number;
+  game.phase = 'answer';
+}
+function advance(game) {
+  if (game.phase !== 'answer') return;
+  if (last(game)) {
+    game.phase = 'finished';
+    return;
+  }
+  game.at++;
+  game.guess = null;
+  game.clue = false;
+  game.phase = 'study';
+}
+function link(game) {
+  const finished = game.phase === 'finished';
+  const first = game.mode === 'survival' ? 0 : finished ? game.start : current(game).index;
+  return '#m1/' + [game.mode, first, game.seed].join('/') + (finished ? '/' + game.grades.join('') : '');
+}
+function readLink(hash) {
+  const match = /^#m1\/(practice|survival)\/(0|[1-9]\d?)\/(0|[1-9]\d{0,5})(?:\/([012]{1,12}))?$/.exec(hash);
+  if (!match) return null;
+  const [, mode, id, s, grades] = match;
+  const start = Number(id);
+  if (start >= length || (mode === 'survival' && start !== 0)) return null;
+  const game = create(mode, start, Number(s));
+  if (!grades) return { game };
+  const result = { ...game, grades: [...grades].map(Number) };
+  const n = grades.length;
+  if (mode === 'practice') {
+    if (n !== perLevel) return null;
+  } else {
+    const lives = summary(result).lives;
+    // A run ends on the third miss or after the last puzzle, whichever comes first.
+    if (lives < 0 || (lives === 0 && !grades.endsWith('0')) || (n !== length && lives !== 0)) return null;
+  }
+  return { game, result: summary(result) };
+}
+
+
+const $ = (s) => document.querySelector(s);
+const put = (s, v) => {
+  $(s).textContent = v;
+};
+const lab = $('#lab').getAttribute('href');
+const sessions = new Map();
+const picker = $('.picker');
+const timers = new WeakMap();
+let game;
+let previousTick;
+let countdown;
+let practiceLevel = 0;
+const running = () => game.mode === 'survival';
+const key = (g) => (g.mode === 'practice' ? levels[current(g).level] : 'survival');
+const newSeed = () => 1 + Math.floor(Math.random() * 999999);
+const puzzle = () => T.deck[current(game).index];
+const mutation = () => puzzle().variants[current(game).variant];
+
+function best() {
+  const id = 'rattlify.mutations.v1.' + key(game);
+  const { score } = summary(game);
+  try {
+    const stored = Number(localStorage.getItem(id));
+    const previous = Number.isInteger(stored) && stored >= 0 && stored <= game.order.length * 2 ? stored : 0;
+    if (score > previous) localStorage.setItem(id, String(score));
+    return Math.max(previous, score);
+  } catch {
+    return score;
+  }
+}
+function selectGame(next) {
+  game = next;
+  sessions.set(key(game), game);
+  if (!running()) practiceLevel = current(game).level;
+  $('#message').hidden = true;
+  render();
+}
+function load() {
+  sessions.clear();
+  practiceLevel = 0;
+  const entry = readLink(location.hash);
+  selectGame(entry?.game ?? create());
+  if (location.hash && !entry) {
+    put('#message', T.bad);
+    $('#message').hidden = false;
+  } else if (entry?.result) {
+    put('#message', T.challenge(entry.result.hits, entry.result.score));
+    $('#message').hidden = false;
+  }
+}
+function chooseLevel(n) {
+  selectGame(sessions.get(levels[n]) ?? create('practice', n * perLevel));
+}
+$('#practice').onclick = () => chooseLevel(practiceLevel);
+$('#survival').onclick = () => selectGame(sessions.get('survival') ?? create('survival', 0, newSeed()));
+for (const b of document.querySelectorAll('[data-level]')) b.onclick = () => chooseLevel(Number(b.dataset.level));
+
+function add(parent, tag, text, style) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (style) el.className = style;
+  parent.append(el);
+  return el;
+}
+function highlight(node, code) {
+  for (const token of code.match(/[a-zA-Z_]\w*|\d+|./gu) ?? []) {
+    if (/^(?:fn|if|else|true|false)$/.test(token)) add(node, 'span', token, 'keyword');
+    else if (/^(?:u8|bool|\d+)$/.test(token)) add(node, 'span', token, 'num');
+    else if (/^(?:requires|ensures|result)$/.test(token)) add(node, 'span', token, 'contract');
+    else node.append(token);
+  }
+}
+function codeBlock() {
+  const p = puzzle(),
+    v = mutation();
+  const study = game.phase === 'study',
+    answer = game.phase === 'answer';
+  put('.file bdi', p.signature.split('(')[0] + '.rt');
+  put('#badge', study ? T.original : T.changed);
+  $('#signature').replaceChildren();
+  highlight($('#signature'), 'fn ' + p.signature);
+  $('#body').replaceChildren();
+  highlight($('#body'), '{ ' + p.body + ' }');
+  const root = $('#lines');
+  root.replaceChildren();
+  p.rows.forEach((source, i) => {
+    const n = i + 1;
+    const line = document.createElement('button');
+    line.dataset.pick = n;
+    line.disabled = game.phase !== 'hunt';
+    const label = add(line, 'b', n);
+    const text = add(line, 'code', '');
+    if (n === v.number && !study) {
+      if (answer) {
+        line.className = 'target';
+        highlight(text, v.left);
+        add(text, 'del', v.from).setAttribute('aria-label', T.was + ' ' + v.from);
+        text.append(' ');
+        add(text, 'ins', v.to).setAttribute('aria-label', T.now + ' ' + v.to);
+        highlight(text, v.right);
+        label.innerHTML = T.icons.check;
+      } else highlight(text, v.left + v.to + v.right);
+    } else {
+      highlight(text, source);
+      if (answer && game.guess === n) {
+        line.className = 'miss';
+        label.innerHTML = T.icons.close;
+      }
+    }
+    line.setAttribute(
+      'aria-label',
+      answer && n === v.number
+        ? T.answer(n, v.from, v.to) + ' ' + v.left + v.to + v.right
+        : T.target(n) + ' · ' + text.textContent,
+    );
+    line.onclick = (e) => guess(n, !e.detail);
+    root.append(line);
+  });
+}
+function outcome({ kind, key, result }) {
+  return kind === 'pass' ? T.returned(result) : kind === 'skip' ? T.skip : T[key];
+}
+function evidence() {
+  const show = game.phase === 'answer' || (game.phase === 'hunt' && game.clue);
+  $('#evidence').hidden = !show;
+  $('#hunt').hidden = game.phase !== 'hunt' || show;
+  $('#test').hidden = game.phase !== 'hunt' || show;
+  if (!show) return;
+  const v = mutation();
+  put('#evidence code', v.input);
+  put('#before', outcome(v.before));
+  put('#after', outcome(v.after));
+}
+function stats() {
+  const { score, lives } = summary(game);
+  const { level } = current(game);
+  for (const id of ['practice', 'survival']) $('#' + id).setAttribute('aria-pressed', String(game.mode === id));
+  $('.levels').hidden = running();
+  for (const b of document.querySelectorAll('[data-level]'))
+    b.setAttribute('aria-pressed', String(Number(b.dataset.level) === level));
+  $('#health').hidden = !running();
+  put('#health b', T.levels[levels[level]]);
+  $('#health span').setAttribute('aria-label', T.lives(lives));
+  $('#health span').title = T.lives(lives);
+  [...document.querySelectorAll('#health svg')].forEach((heart, i) => heart.classList.toggle('lost', i >= lives));
+  put('#points', T.points(score));
+  put('.best b', T.best(best()));
+  put('#round', T.round(game.at + 1, game.order.length));
+  const marks = game.phase === 'finished' ? '#marks' : '#dots';
+  $(marks).replaceChildren();
+  game.order.forEach((_, i) =>
+    add($(marks), 'i', '', i < game.grades.length ? 'grade' + game.grades[i] : i === game.at ? 'here' : ''),
+  );
+}
+function result() {
+  const { score, lives, hits } = summary(game);
+  put('#final h2', running() ? (lives ? T.won : T.out) : T.completed);
+  put('#final p', T.found(hits, game.grades.length));
+  put('#final b', T.scoreOf(score, game.order.length * 2));
+  put('#tip', T.clean(game.grades.filter((x) => x === 2).length));
+}
+function render() {
+  clearInterval(countdown);
+  $('main').dataset.phase = game.phase;
+  stats();
+  const complete = game.phase === 'finished';
+  $('.work').hidden = complete;
+  $('#final').hidden = !complete;
+  if (complete) {
+    result();
+    return;
+  }
+  const study = game.phase === 'study',
+    answer = game.phase === 'answer';
+  const v = mutation(),
+    p = puzzle(),
+    text = T.puzzles[p.id];
+  const { variant } = current(game);
+  codeBlock();
+  $('#prompt').hidden = $('#mutate').hidden = !study;
+  $('#next').hidden = $('#lab').hidden = !answer;
+  $('#timer').hidden = !running();
+  $('#lab').setAttribute('href', answer ? lab + v.hash : lab);
+  put(
+    '#tip',
+    study
+      ? running()
+        ? T.survivalTip
+        : T.bonus
+      : answer
+        ? T.answer(v.number, v.from, v.to)
+        : game.clue
+          ? T.clue
+          : T.keys,
+  );
+  if (study) {
+    put('#title', text[0]);
+    put('#goal', text[1]);
+  } else if (answer) {
+    const points = game.grades[game.at];
+    put('#title', points ? T.good + ' +' + points : T.miss);
+    put('#goal', T.target(v.number) + ' · ' + text[2 + variant]);
+    put('#next span', last(game) ? T.finish : T.next);
+  } else {
+    put('#title', T.hunt);
+    put('#goal', game.clue ? T.withTest : T.choose);
+    if (running() && !game.clue) {
+      previousTick = performance.now();
+      clock();
+      countdown = setInterval(tick, 160);
+    }
+  }
+  evidence();
+}
+function moveTo(selector, focus) {
+  const node = $(selector);
+  if (focus) node.focus({ preventScroll: true });
+  if (node.getBoundingClientRect().top < 0 || node.getBoundingClientRect().bottom > innerHeight)
+    node.scrollIntoView({ block: 'nearest' });
+}
+$('#mutate').onclick = (e) => {
+  const keyboard = !e.detail;
+  startHunt(game);
+  if (running()) timers.set(game, current(game).seconds * 1000);
+  render();
+  moveTo('[data-pick="1"]', keyboard);
+};
+function guess(n, keyboard = false) {
+  if (game.phase !== 'hunt' || n > puzzle().rows.length) return;
+  pick(game, n, mutation().number);
+  render();
+  moveTo('#next', keyboard);
+}
+function showTest() {
+  clearInterval(countdown);
+  const returnFocus = document.activeElement === $('#test') && $('#test').matches(':focus-visible');
+  revealTest(game);
+  evidence();
+  put('#goal', T.withTest);
+  put('#tip', T.clue);
+  if (returnFocus) moveTo('[data-pick="1"]', true);
+}
+$('#test').onclick = () => showTest();
+$('#next').onclick = (e) => {
+  advance(game);
+  render();
+  moveTo(game.phase === 'finished' ? '#final h2' : '#signature', false);
+  if (!e.detail) $(game.phase === 'finished' ? '#final h2' : '#mutate').focus({ preventScroll: true });
+};
+function restart(same, keyboard) {
+  selectGame(same ? create(game.mode, game.start, game.seed) : remix(game, newSeed()));
+  moveTo('#signature', false);
+  if (keyboard) $('#mutate').focus({ preventScroll: true });
+}
+$('#replay').onclick = (e) => restart(true, !e.detail);
+$('#new').onclick = (e) => restart(false, !e.detail);
+
+function clock() {
+  const left = timers.get(game) ?? 0;
+  put('#timer b', T.timer(Math.ceil(left / 1000)));
+  $('#timer i').style.width = (100 * left) / (current(game).seconds * 1000) + '%';
+}
+// The countdown gives a clue, never a loss. Pause it while a dialog or another tab is open.
+function tick() {
+  const now = performance.now(),
+    dt = now - previousTick;
+  previousTick = now;
+  if (!running() || game.phase !== 'hunt' || game.clue || document.hidden || $('dialog[open]') || picker?.open) return;
+  const left = Math.max(0, timers.get(game) - dt);
+  timers.set(game, left);
+  if (!left) showTest();
+  else clock();
+}
+document.addEventListener('visibilitychange', () => {
+  previousTick = performance.now();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && picker?.open) {
+    picker.open = false;
+    picker.querySelector('summary').focus();
+    return;
+  }
+  if (
+    !e.repeat &&
+    !e.altKey &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !$('dialog[open]') &&
+    !picker?.open &&
+    /^[1-5]$/.test(e.key)
+  )
+    guess(Number(e.key), true);
+});
+$('#rules').onclick = () => $('#guide').showModal();
+
+function share() {
+  const finished = game.phase === 'finished';
+  put('#share-title', finished ? T.shareResult : T.shareChallenge);
+  put('#notice', finished ? T.shareEnd : running() ? T.shareRun : T.shareRound);
+  const url = location.protocol === 'file:' ? T.address : location.href.split(/[?#]/)[0];
+  $('#link').value = url + link(game);
+  put('#copy span', T.copy);
+  $('#sheet').showModal();
+  $('#link').select();
+}
+$('#share').onclick = $('#send').onclick = share;
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('#link').value);
+    put('#copy span', T.copied);
+  } catch {
+    put('#notice', T.fallback);
+    $('#link').select();
+  }
+};
+$('#theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+};
+if (picker) {
+  picker.ontoggle = () => {
+    if (!picker.open) return;
+    for (const a of picker.querySelectorAll('a'))
+      a.setAttribute('href', a.getAttribute('href').split('#')[0] + link(game));
+  };
+  document.addEventListener('click', (e) => {
+    if (!picker.contains(e.target)) picker.open = false;
+  });
+}
+window.addEventListener('hashchange', load);
+$('main').hidden = false;
+load();
+
+</script>
+<script>
+// Use a separate document so search never changes an activity's hash, input or history.
+(() => {
+  const link = document.querySelector('a.find-site');
+  if (!link || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+  const open = () => {
+    if (document.querySelector('dialog[open]')) return;
+    const dialog = document.createElement('dialog');
+    const label = link.getAttribute('aria-label');
+    dialog.id = 'rattlify-finder';
+    dialog.setAttribute('aria-label', label);
+    const frame = document.createElement('iframe');
+    frame.title = label;
+    frame.name = 'rattlify-search';
+    frame.src = link.href;
+    const dismiss = () => dialog.close();
+    const receive = (event) => {
+      if (event.source === frame.contentWindow && event.data === 'rattlify-close-search') dismiss();
+    };
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dismiss();
+    });
+    dialog.addEventListener(
+      'close',
+      () => {
+        window.removeEventListener('message', receive);
+        window.removeEventListener('hashchange', dismiss);
+        window.removeEventListener('pagehide', dismiss);
+        dialog.remove();
+      },
+      { once: true },
+    );
+    window.addEventListener('message', receive);
+    window.addEventListener('hashchange', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    dialog.append(frame);
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    open();
+  });
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.ctrlKey || event.metaKey)
+      )
+        return;
+      if (event.code !== 'KeyK' && event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (!event.repeat) open();
+    },
+    true,
+  );
+})();
+
+</script></body>
+</html>

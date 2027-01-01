@@ -1,0 +1,51 @@
+<p class="goal">memprediksi apakah sebuah nilai boleh keluar dari lingkup.</p>
+
+<p>Sebuah variabel ada sampai akhir blok <code>{ … }</code> tempat ia dibuat. Pada titik itu ia <strong>keluar dari lingkup</strong>. Di Rust, kamu boleh melupakan nilainya, karena Rust akan membersihkannya. Di Rattle murni, <strong>kamu tidak boleh, kecuali tipenya mengizinkannya</strong>.</p>
+
+<table>
+<tr><th>Jenis</th><th>Cara mendapatkannya</th><th>Yang boleh kamu lakukan pada nilainya</th></tr>
+<tr><td><strong>Linear</strong></td><td>Bawaan untuk tipemu sendiri</td><td>Habiskan tepat satu kali. Kehilangannya adalah galat.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Biarkan keluar dari lingkup. Nilai dibersihkan, seperti di Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Tipe <code>Copy</code>, seperti angka apa pun</td><td>Salin sesering yang kamu mau, dan boleh dilupakan.</td></tr>
+</table>
+
+<h2>Mengapa orang menginginkan tipe linear?</h2>
+
+<p>Karena ada hal-hal yang tidak boleh dilupakan. Bayangkan sebuah tiket yang harus diserahkan, atau pembayaran yang harus diselesaikan atau dibatalkan. Dengan tipe linear, kompiler akan mengingatkanmu. Seperti buku perpustakaan: kamu bisa menyimpannya, meminjamkannya, atau mengembalikannya, tetapi kamu tidak bisa berpura-pura tidak pernah memegangnya.</p>
+
+<h2>Pesan galat yang akan kamu lihat</h2>
+
+<p>Ini pesan asli dari kompiler, diambil dari pengujiannya:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>Fungsi ini menerima sebuah nilai lalu berakhir. Maka nilai itu hilang. Pesannya juga memberi tahu apa yang harus dilakukan:</p>
+
+<ul>
+<li><strong>Teruskan nilainya.</strong> Kembalikan, atau berikan ke pihak lain.</li>
+<li><strong>Tambahkan derive <code>Drop</code>,</strong> jika itu tipemu sendiri dan melupakannya tidak masalah.</li>
+<li><strong>Tambahkan batasan (bound),</strong> jika tipenya berupa <code>T</code>, yang mewakili tipe apa saja: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. Bagian <code>T: Drop</code> disebut <strong>batasan</strong>. Artinya tipe apa pun boleh, selama ia bisa di-drop.</li>
+</ul>
+
+<p>Sebagian besar struct buatanmu akan cocok dengan cara kedua:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Kamu menulis <code>struct Point { x: u32, y: u32 }</code> di Rattle murni, lalu sebuah fungsi membuatnya dan mengabaikannya. Apa yang terjadi?</question>
+<wrong>Nilai itu dibersihkan di akhir, seperti di Rust.</wrong>
+<right>Build gagal, karena <code>Point</code> bersifat linear.</right>
+<wrong>Program mengalami panic di akhir fungsi.</wrong>
+<why>Tipemu sendiri bersifat linear kecuali kamu menyatakan sebaliknya. Tambahkan <code>#[derive(Drop)]</code>, maka ia bekerja seperti di Rust. Dalam dialek Rust, hal itu terjadi otomatis.</why>
+</quiz>

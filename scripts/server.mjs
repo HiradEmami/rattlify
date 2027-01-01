@@ -7,6 +7,9 @@ import { SITE } from '../src/shared/site.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.pdf': 'application/pdf',
   '.png': 'image/png',
   '.webp': 'image/webp',
@@ -35,7 +38,15 @@ export function startServer({ root = SITE, port = 0, base = '/' } = {}) {
   });
   return new Promise((done) =>
     server.listen(port, '127.0.0.1', () =>
-      done({ url: `http://127.0.0.1:${server.address().port}${base}`, close: () => server.close() }),
+      done({
+        url: `http://127.0.0.1:${server.address().port}${base}`,
+        close: () =>
+          new Promise((resolve) => {
+            server.close(resolve);
+            // End keep-alive connections too, including in-flight requests.
+            server.closeAllConnections();
+          }),
+      }),
     ),
   );
 }

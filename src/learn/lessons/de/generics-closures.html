@@ -1,0 +1,49 @@
+<p class="goal">eine Closure in reinem Rattle aufrufen und wissen, was ihre Bounds bedeuten.</p>
+
+<h2>Generischer Code wird einmal bewiesen</h2>
+
+<p>Eine generische Funktion funktioniert für viele Typen. Rattle beweist sie <strong>einmal</strong>, für jeden Typ, der die passenden Traits hat. Meistens wird sie auch nur einmal kompiliert. Rust erzeugt stattdessen für jeden Typ eine neue Kopie.</p>
+
+<p>Erinnere dich aus <a href="#linear-types">Linear, Drop und Copy</a> daran, dass ein generisches <code>T</code> linear sein kann. Wenn deine Funktion eines verwirft, schreib <code>T: Drop</code>.</p>
+
+<h2>Auch eine Closure hat einen Vertrag</h2>
+
+<p>Eine Closure ist eine kleine Funktion, die du mitten in anderem Code schreibst. Sie kann Klauseln haben:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+    <b>let</b> next = |n: u8| -&gt; u8
+        <b class="g">requires</b> <span class="cl">{ n &lt; 9 }</span>
+        <b class="g">ensures</b> <span class="cl">{ result ≡ n + 1 }</span>
+    { n + 1 };
+    next(1)
+</pre>
+
+<p>Wenn eine Funktion also eine Closure übernimmt und aufruft, muss sie das <code>requires</code> dieser Closure beweisen, obwohl sie es nicht kennt. Es gibt zwei Auswege:</p>
+
+<ul>
+<li>Verlange eine Closure, die <strong>immer</strong> aufgerufen werden darf, mit dem Bound <code>Unconditional</code>.</li>
+<li>Oder gib die Frage weiter, mit einem <code>requires</code> über die Closure.</li>
+</ul>
+
+<p>Der erste Weg ist einfacher. Dieses Beispiel stammt aus den Tests des Repositorys:</p>
+
+<pre class="rattle" from="rattle/tests/runner/stack/src/lib.rt">
+<b>fn</b> twice&lt;F: Fn() -&gt; u8 + Unconditional + Drop&gt;(function: F) -&gt; u8 {
+    function().wrapping_add(function())
+}
+</pre>
+
+<p><code>Fn() -&gt; u8</code> sagt, dass sie ohne Argumente aufgerufen wird und ein <code>u8</code> zurückgibt. <code>Unconditional</code> bedeutet, dass sie keine Bedingungen stellt. <code>Drop</code> bedeutet, dass wir sie am Ende vergessen dürfen.</p>
+
+<aside class="note">
+<p class="lead">Schreib Schleifen, wenn du etwas beweisen willst</p>
+<p>Ketten wie <code>.iter().map(…).filter(…)</code> lesen sich schön, sind aber schwer zu beweisen. Sie haben zwar Verträge, aber die Standardtaktik kann sie oft nicht nutzen. Für Code mit einem starken Vertrag greif lieber zu einer einfachen <code>for</code>-Schleife.</p>
+</aside>
+
+<quiz>
+<question>Was sagt der Bound <code>Unconditional</code> über eine Closure aus?</question>
+<right>Dass sie jederzeit mit jeder Eingabe des passenden Typs aufgerufen werden kann</right>
+<wrong>Dass sie nie in Panik gerät, solange ihr eigenes <code>requires</code> gilt</wrong>
+<wrong>Dass sie bei jedem Aufruf denselben Wert zurückgibt</wrong>
+<why>Sie hat kein <code>requires</code>, das der Aufrufer beweisen müsste. In Panik geraten kann sie trotzdem, solange ihr Vertrag das nicht ausschließt.</why>
+</quiz>

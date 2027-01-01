@@ -1,0 +1,65 @@
+<p class="goal">ఒక ఎర్రర్ మొదటి లైన్ల నుండి దాని కారణాన్ని కనుగొను.</p>
+
+<p>నీకు చాలా ఎర్రర్‌లు కనిపిస్తాయి. అందరికీ కనిపిస్తాయి. మంచి విషయం ఏమిటంటే, వాటి ఆకారం తెలిసిన తర్వాత Rattle ఎర్రర్‌లు స్నేహపూర్వకంగా ఉంటాయి.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>దాన్ని ఈ క్రమంలో చదువు:</p>
+
+<ol>
+<li><strong>మొదటి లైన్</strong> ఏం తప్పు జరిగిందో చెబుతుంది.</li>
+<li><strong>బాణం</strong> ఎక్కడో చెబుతుంది: ఫైల్, లైన్, నిలువు వరుస.</li>
+<li><strong>గమనిక</strong> ముఖ్యమైన మరొక చోటును చూపిస్తుంది. ఈ ఫంక్షన్ తన స్వంత వేరియబుల్‌ను అరువు ఇస్తోంది, అది ఫంక్షన్ ముగిసినప్పుడు పోతుంది.</li>
+</ol>
+
+<h2>కొత్త వినియోగదారులకు ఎదురయ్యే రెండు ఎర్రర్‌లు</h2>
+
+<p>ఇది ఒక <code>.rs</code> ఫైల్‌లో ఒప్పందం రాయడం వల్ల వస్తుంది:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>మరియు ఇది గణితంలో లాగా పోలికలను గొలుసుగా రాయడం వల్ల వస్తుంది:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>రెండూ ఏం చేయాలో చెబుతాయి, లేదా దాదాపు చెబుతాయి. ఏదైనా మార్చే ముందు <strong>మొదటి వాక్యాన్ని ఎప్పుడూ చివరి వరకు చదువు</strong>.</p>
+
+<h2>నిరూపణ వైపు నుండి వచ్చే ఎర్రర్‌లు</h2>
+
+<p>ఒప్పందాలు మరియు నిరూపణలలోని ఎర్రర్‌లు AnTT నుండి వస్తాయి, మరియు అవి భిన్నంగా కనిపిస్తాయి. కొన్ని సూచనలు:</p>
+
+<ul>
+<li>ముందు <strong><code>Parse</code></strong> ఎర్రర్‌ను సరిచేయి. అది ఆ ఫైల్‌లోని మిగతా అన్ని ఎర్రర్‌లనూ దాచేస్తుంది.</li>
+<li><strong><code>Scope</code></strong> అంటే ఆ పేరు తెలియదని అర్థం. దాదాపు అన్ని సందర్భాలలోనూ ఒక ఇంపోర్ట్ లోపించి ఉంటుంది.</li>
+<li><strong><code>unsolved ?k</code></strong> అంటే AnTT దేనినో ఊహించలేకపోయిందని అర్థం. దాన్ని స్పష్టంగా రాయి.</li>
+</ul>
+
+<quiz>
+<question>నీ ఫైల్‌లో ఒక <code>Parse</code> ఎర్రర్ ఉంది, ఇంకా ఇతర ఎర్రర్‌లు కూడా ఉంటాయని నువ్వు ఆశించావు. నువ్వు ఏం చేస్తావు?</question>
+<wrong>మిగతావి ఎక్కువ ముఖ్యం కాబట్టి ముందు వాటిని సరిచేస్తావు.</wrong>
+<right><code>Parse</code> ఎర్రర్‌ను సరిచేసి మళ్ళీ బిల్డ్ చేస్తావు.</right>
+<wrong>ఆ ఫైల్‌ను తొలగిస్తావు.</wrong>
+<why>AnTT దాని దాటి చదవలేదు, కాబట్టి ఇతర ఎర్రర్‌లు ఆ తర్వాతే కనిపిస్తాయి.</why>
+</quiz>

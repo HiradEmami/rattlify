@@ -1,0 +1,51 @@
+<p class="goal">tabiri kama thamani inaweza kuondoka kwenye wigo.</p>
+
+<p>Kibadilishaji huwepo hadi mwisho wa kizuizi <code>{ … }</code> ambamo kilitengenezwa. Wakati huo <strong>huondoka kwenye wigo</strong>. Katika Rust, unaweza kuisahau thamani yake wakati huo, kwa sababu Rust huisafisha. Katika Rattle ya kawaida, <strong>huwezi, isipokuwa aina yake iseme hivyo</strong>.</p>
+
+<table>
+<tr><th>Aina</th><th>Jinsi unavyoipata</th><th>Unachoweza kufanya na thamani</th></tr>
+<tr><td><strong>Linear</strong></td><td>Chaguo-msingi kwa aina zako mwenyewe</td><td>Itumie yote mara moja hasa. Kuipoteza ni kosa.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Irudishe nje ya wigo. Husafishwa, kama katika Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Aina ya <code>Copy</code>, kama nambari yoyote</td><td>Inakili mara nyingi upendavyo, na uisahau.</td></tr>
+</table>
+
+<h2>Kwa nini mtu yeyote atake linear?</h2>
+
+<p>Kwa sababu baadhi ya mambo hayapaswi kusahaulika. Fikiria tiketi inayopaswa kukabidhiwa, au malipo yanayopaswa kukamilishwa au kughairiwa. Kwa kutumia aina ya linear, kikusanyaji kinakukumbusha. Ni kama kitabu cha maktaba: unaweza kukiweka, kukiazima au kukirudisha, lakini huwezi kujifanya kuwa hukuwahi kuwa nacho.</p>
+
+<h2>Kosa utakaloliona</h2>
+
+<p>Huu ni ujumbe wa kikusanyaji chenyewe, kutoka kwenye majaribio yake:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>Kitendakazi huchukua thamani kisha kinamalizika. Kwa hivyo thamani hiyo inapotea. Ujumbe pia unakuambia cha kufanya:</p>
+
+<ul>
+<li><strong>Ipeleke mbele.</strong> Irudishe, au mpe mtu mwingine.</li>
+<li><strong>Tumia derive <code>Drop</code>,</strong> ikiwa ni aina yako mwenyewe na kuisahau ni sawa.</li>
+<li><strong>Ongeza kikomo (bound),</strong> ikiwa aina ni <code>T</code>, inayowakilisha aina yoyote: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. Sehemu ya <code>T: Drop</code> huitwa <strong>kikomo (bound)</strong>. Inasema kwamba aina yoyote inafaa, mradi tu inaweza kuachwa (dropped).</li>
+</ul>
+
+<p>Nyingi za structs zako zitakuwa sawa na njia ya pili:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Unaandika <code>struct Point { x: u32, y: u32 }</code> katika Rattle ya kawaida, na kitendakazi kinatengeneza moja na kuipuuza. Nini hutokea?</question>
+<wrong>Husafishwa mwishoni, kama katika Rust.</wrong>
+<right>Ujenzi unashindwa, kwa sababu <code>Point</code> ni linear.</right>
+<wrong>Programu inapata mshtuko (panic) mwishoni mwa kitendakazi.</wrong>
+<why>Aina zako mwenyewe ni linear isipokuwa useme vinginevyo. Ongeza <code>#[derive(Drop)]</code>, na itafanya kazi kama katika Rust. Katika lahaja ya Rust, hilo hutokea lenyewe.</why>
+</quiz>

@@ -1,0 +1,45 @@
+<p class="goal">کسی فنکشن کے بیچ ایک مددگار حقیقت رکھ سکیں۔</p>
+
+<p>کبھی کبھار کئی اہداف کو ایک ہی چھوٹی حقیقت کی ضرورت ہوتی ہے۔ اسے جسم میں <code>prove!</code> کے ساتھ لکھ دیں۔ یہ کمپائلر کے ٹیسٹس سے لیا گیا ہے:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>یہ <code>prove</code> نام کا ایک ہدف شامل کر دیتا ہے۔ ایک بار جب یہ ثابت ہو جائے تو بعد کے تمام اہداف اسے <code>known.prove</code> کے طور پر استعمال کر سکتے ہیں۔ یہاں <code>+</code> کو یہ جاننا ہے کہ مجموعہ <code>u8</code> میں سما جاتا ہے، اور یہ بالکل یہی کہتا ہے:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>ہدف <code>prove</code> سادہ حساب کتاب ہے، اس لیے <code>omega</code> اسے کر دیتا ہے۔ 255 کا نصف 127 ہے، اور 127 + 127 برابر ہے 254 کے۔</li>
+<li>ہدف <code>overflow_add-result</code>، یعنی «یہ جمع اوور فلو نہیں ہوتا»، پھر عین وہی حقیقت ہے جو ہمارے پاس موجود ہے۔</li>
+</ul>
+
+<p><code>prove!</code> کبھی نہیں چلتا۔ یہ معاہدے کا حصہ بھی نہیں ہوتا، اس لیے بلانے والوں کو نظر نہیں آتا۔ یہ ثبوت کے لیے ایک نوٹ ہے، جیسے کسی حساب کتاب میں ایک ایسی سطر جس کی طرف آپ دوبارہ اشارہ کرنا چاہتے ہوں۔</p>
+
+<exercise>
+<h2>مشق: کیا یہ فنکشن درست ہے؟</h2>
+
+<p><code>average</code> محفوظ ثابت ہو چکا ہے، اور یہ کبھی اوور فلو نہیں ہوتا۔ ہاتھ سے <code>average(3, 5)</code> اور <code>average(1, 1)</code> کا حساب لگائیں۔ آپ نے کیا نوٹ کیا؟</p>
+
+<solution>
+<p><code>average(3, 5)</code> سے <code>1 + 2 = 3</code> آتا ہے، جبکہ اوسط 4 ہے۔ <code>average(1, 1)</code> سے <code>0 + 0 = 0</code> آتا ہے، جبکہ اوسط 1 ہے۔</p>
+
+<p>پہلے تقسیم کرنے سے آدھے حصے کھو جاتے ہیں۔ ثبوت بالکل ٹھیک ہے، کیونکہ فنکشن کا کوئی معاہدہ ہی نہیں۔ بس اتنا دکھایا گیا کہ یہ <em>محفوظ</em> ہے۔ آپ اسے <a href="#average-practice">مشق: درست اوسط</a> میں ٹھیک کریں گے۔</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>prove!</code> سے ملنے والی حقیقت کون استعمال کر سکتا ہے؟</question>
+<right>اسی فنکشن میں بعد کے اہداف</right>
+<wrong>ہر وہ شخص جو فنکشن کو بلاتا ہے</wrong>
+<wrong>اسی کریٹ کا ہر فنکشن</wrong>
+<why>بلانے والوں کو کچھ بتانے کے لیے اسے <code>ensures</code> میں رکھیں۔</why>
+</quiz>

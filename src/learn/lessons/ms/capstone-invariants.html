@@ -1,0 +1,72 @@
+<p class="goal">mencari invarian bagi kedua-dua gelung.</p>
+
+<p>Lihat kedua-dua gelung itu dan cuba sendiri terlebih dahulu.</p>
+
+<exercise>
+<h2>Latihan: Carinya dalam bahasa mudah</h2>
+
+<ol>
+<li>Dalam <code>small</code>, apakah yang boleh anda nyatakan tentang <code>kept</code> semasa gelung berjalan?</li>
+<li>Dalam <code>find</code>, apakah yang anda ketahui tentang kedudukan sebelum <code>i</code>?</li>
+<li>Apakah yang mengecil dalam <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Bagi yang pertama, fikirkan balang syiling: apa yang anda ada setakat ini, digabungkan dengan apa yang masih berbaki.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, diikuti oleh nombor-nombor di bawah had dalam bahagian yang berbaki, ialah jawapan lengkap.</li>
+<li>Tiada satu pun daripadanya menyimpan kekunci tersebut.</li>
+<li>Bilangan kedudukan yang berbaki: panjang senarai ditolak <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Kini dalam AnTT. Bandingkan setiap baris dengan kata-kata anda sendiri:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> mewakili blok import yang panjang itu.)</p>
+
+<h2>Semak yang pertama secara manual</h2>
+
+<p>Ambil senarai 7, 2, 9, 4 dengan had 5. Jawapan lengkapnya ialah <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Saat</th><th><code>kept</code></th><th>Di bawah 5 dalam baki</th><th>Digabungkan</th></tr>
+<tr><td>Mula</td><td>kosong</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Selepas 7</td><td>kosong</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Selepas 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Selepas 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Selepas 4</td><td>2, 4</td><td>kosong</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Lajur terakhir tidak pernah berubah, jadi invarian kekal benar pada setiap giliran. Dan pada akhirnya, <code>kept</code> ialah jawapannya.</p>
+
+<quiz>
+<question>Mengapakah <code>small</code> tidak mempunyai ukuran?</question>
+<right>Ia ialah gelung <code>for</code> ke atas satu senarai, dan gelung itu tamat dengan sendirinya.</right>
+<wrong>Ia tidak bertanda <code>#[total]</code>, jadi tiada siapa bertanya sama ada ia tamat.</wrong>
+<wrong>Ia memulangkan <code>Vec</code>, dan fungsi yang memulangkan <code>Vec</code> sentiasa tamat.</wrong>
+<why>Gelung <code>for</code> biasanya tidak memerlukan ukuran. Gelung <code>while</code> dalam fungsi menyeluruh sentiasa memerlukannya.</why>
+</quiz>

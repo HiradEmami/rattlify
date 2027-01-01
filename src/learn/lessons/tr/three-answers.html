@@ -1,0 +1,59 @@
+<p class="goal">Çağıranı şart koşmak, sınamak ve başa sarmak arasında seçim yap.</p>
+
+<p>Bir işleçle ilgili bir hedef açık kaldığında üç dürüst seçeneğin vardır. Şu fonksiyonu ele al:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Çağıranı şart koş</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Artık her çağıran toplamın sığdığını göstermek zorundadır. Kendi kodunun içinde olduğu gibi, çağıranların bunu bilmesi gerektiğinde bu yolu seç.</p>
+
+<h2>Sına</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Artık her girdi için çalışır ve çağıranın <code>None</code> durumuyla ilgilenmesi gerekir. Dosyalar ve kullanıcılar gibi dışarıdan gelen veriler için bu yolu seç.</p>
+
+<h2>Anlamı değiştir</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code>, 255’ten sonra yeniden 0’dan başlar. Kanıtlanacak bir şey yoktur. Bunu yalnızca sağlama toplamlarında olduğu gibi başa sarmayı gerçekten <em>istiyorsan</em> seç.</p>
+
+<aside class="warn">
+<p class="lead">Sırf bir hedefi susturmak için başa sarmayı seçme</p>
+<p><code>wrapping_add</code> ile 250 artı 10, 4 eder. Hedef ortadan kalkar ve hata kalır. Açık bir hedef tasarımın hakkında bir sorudur; soruyu cevapla.</p>
+</aside>
+
+<h2>Ya da daha büyük bir tür kullan</h2>
+
+<p>Bazen en iyi cevap sonucun her zaman sığdığı bir türdür. <code>score as u16 + bonus as u16</code> taşma yapamaz, çünkü iki <code>u8</code> değerinin toplamı en fazla 510’dur.</p>
+
+<quiz>
+<question>Kullanıcının seçtiği dosyaların boyutlarını topluyorsun. En iyi cevap hangisi?</question>
+<right><code>checked_add</code> ve sığmadığında bir hata</right>
+<wrong>Toplamın sığdığını söyleyen bir <code>requires</code>, böylece çağıran bilmek zorunda kalır</wrong>
+<wrong><code>wrapping_add</code>, çünkü asla paniklemez ve asla başarısız olmaz</wrong>
+<why>Veri dışarıdan gelir, bu yüzden hiçbir çağıran onun hakkında söz veremez. Başa sarmak ise yanlış bir toplam verir.</why>
+</quiz>

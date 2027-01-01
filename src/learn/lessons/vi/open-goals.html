@@ -1,0 +1,53 @@
+<p class="goal">đóng một mục tiêu cứng đầu từng bước một một cách bình tĩnh.</p>
+
+<p>Một mục tiêu mở không phải là thất bại. Đó là trạng thái bình thường trong lúc bạn đang làm việc. Đây là quy trình xử lý cho nó.</p>
+
+<h2>1. Đọc mục tiêu, rồi diễn đạt bằng lời thông thường</h2>
+
+<p>“Kết quả phải bằng biến đếm.” “Tổng này phải vừa trong một <code>u32</code>.”</p>
+
+<h2>2. Tự hỏi xem nó có thật sự đúng không</h2>
+
+<p>Đọc các dữ kiện được in kèm theo nó. Trên giấy, chỉ dựa vào riêng những dữ kiện đó, bạn có tin rằng mục tiêu là đúng không?</p>
+
+<h2>3a. Nếu không, hãy tìm xem thiếu gì</h2>
+
+<table>
+<tr><th>Dữ kiện còn thiếu nói về…</th><th>Hãy đặt nó vào…</th></tr>
+<tr><td>điều gì đó trước vòng lặp hoặc từ lượt trước</td><td>bất biến của vòng lặp</td></tr>
+<tr><td>kết quả của một hàm bạn gọi</td><td>mệnh đề <code>ensures</code> của hàm đó</td></tr>
+<tr><td>một đầu vào</td><td>mệnh đề <code>requires</code> của chính bạn</td></tr>
+<tr><td>một giá trị thuộc kiểu do bạn tự tạo</td><td>bất biến của kiểu đó</td></tr>
+</table>
+
+<p>Và đôi khi chẳng thiếu dữ kiện nào cả. Chính mã nguồn đang sai, và bạn vừa tìm ra một lỗi mà chưa cần chạy chương trình lần nào.</p>
+
+<h2>3b. Nếu nó đúng, hãy hỗ trợ chiến thuật</h2>
+
+<ul>
+<li>Thêm một bổ đề vào tập quy tắc của chiến thuật mặc định.</li>
+<li>Chia nhỏ thành các trường hợp, nếu mã có nhánh rẽ.</li>
+<li>Nêu ra dữ kiện trung gian bằng <code>prove!</code>.</li>
+</ul>
+
+<h2>4. Đọc các con số</h2>
+
+<p>Khi <code>omega</code> hoặc <code>grind_qf</code> thất bại, nó thường in ra những giá trị khiến mục tiêu bị sai. Hãy thử thay chúng vào hàm của bạn trong đầu.</p>
+
+<ul>
+<li><strong>Những giá trị này có thực sự xảy ra được không?</strong> Nếu có, bạn đang có một lỗi trong mã, hoặc hợp đồng của bạn đòi hỏi quá ít.</li>
+<li><strong>Chúng là bất khả thi?</strong> Khi đó bạn đang thiếu một dữ kiện giúp loại trừ chúng.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Đừng tự lừa mình</p>
+<p>Có những cách làm mục tiêu biến mất: đưa ra lời hứa yếu hơn, viết <code>requires</code> chặt hơn, hoặc đặt <code>proved = False</code>. Mỗi cách đó đều thay đổi <em>những gì được chứng minh về chương trình của bạn</em>. Với <code>proved = False</code>, chẳng còn gì được chứng minh nữa. Chỉ làm vậy nếu đó thực sự là điều bạn muốn.</p>
+</aside>
+
+<quiz>
+<question><code>omega</code> in ra <code>count = 900, length = 3</code> cho một mục tiêu mở. Đếm ra 900 với chỉ 3 phần tử là điều bất khả thi trong vòng lặp của bạn. Điều đó có nghĩa là gì?</question>
+<right>Chứng minh chưa biết rằng <code>count</code> không vượt quá độ dài. Hãy thêm điều đó vào bất biến.</right>
+<wrong>Mã nguồn có lỗi. Ở đâu đó, <code>count</code> thật sự tăng lên tới 900 với một danh sách 3 phần tử.</wrong>
+<wrong><code>omega</code> đã nhầm lẫn. Hãy dùng <code>grind</code> cho mục tiêu này, vì nó biết nhiều hơn về danh sách.</wrong>
+<why>Bạn biết điều đó là bất khả thi, nhưng chưa ai nói cho chứng minh biết.</why>
+</quiz>

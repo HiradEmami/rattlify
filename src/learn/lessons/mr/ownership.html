@@ -1,0 +1,64 @@
+<p class="goal">मूल्याची मालकी कोणाकडे आहे, आणि <code>&amp;</code> किंवा <code>&amp;mut</code> कधी लागते ते ओळखणे.</p>
+
+<p>Rust मधील ही एक अशी कल्पना आहे जी इतर बहुतेक भाषांमध्ये नसते. Rattle सुद्धा तिचा वापर करते.</p>
+
+<p><strong>प्रत्येक मूल्याचा एक मालक असतो.</strong> तुम्ही जेव्हा <code>String</code> किंवा यादीसारखे मूल्य एखाद्या फंक्शनला देता, तेव्हा तुम्ही ते सुपूर्द करता, आणि त्यानंतर तुम्ही ते वापरू शकत नाही. संख्यांसारखी लहान मूल्ये याला अपवाद आहेत. त्यांची प्रत (copy) बनवली जाते, त्यामुळे तुम्ही तुमचे मूल्य वापरत राहू शकता.</p>
+
+<pre class="rust" note="Rust refuses it">
+<b>fn</b> shout(text: String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> main() {
+    <b>let</b> name = String::from(<i class="s">&quot;ada&quot;</i>);
+    shout(name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<p>Rust हा प्रोग्रॅम नाकारते. <code>shout(name)</code> ने स्ट्रिंग देऊन टाकली, त्यामुळे शेवटच्या ओळीकडे छापण्यासाठी काहीच उरत नाही.</p>
+
+<h2>त्याऐवजी उसने द्या</h2>
+
+<p>बऱ्याचदा तुम्हाला फक्त मूल्य उसने द्यायचे असते. याला <strong>उसने घेणे</strong> (borrowing) म्हणतात, आणि त्याचे दोन प्रकार आहेत:</p>
+
+<ul>
+<li><code>&amp;</code> कोणाला तरी फक्त <strong>पाहण्याची</strong> परवानगी देते. तुम्ही एकाच वेळी अनेक पाहणाऱ्यांना उसने देऊ शकता.</li>
+<li><code>&amp;mut</code> कोणाला तरी त्यात <strong>बदल</strong> करण्याची परवानगी देते. एका वेळी फक्त एकालाच, आणि दरम्यान इतर कोणालाही पाहता येत नाही.</li>
+</ul>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> shout(text: &amp;String) {
+    println!(<i class="s">&quot;{}!&quot;</i>, text.to_uppercase());
+}
+
+<b>fn</b> add_title(text: &amp;<b>mut</b> String) {
+    text.insert_str(0, <i class="s">&quot;Dr. &quot;</i>);
+}
+
+<b>fn</b> main() {
+    <b>let</b> <b>mut</b> name = String::from(<i class="s">&quot;Ada&quot;</i>);
+    shout(&amp;name);
+    add_title(&amp;<b>mut</b> name);
+    println!(<i class="s">&quot;{name}&quot;</i>);
+}
+</pre>
+
+<pre class="output">
+ADA!
+Dr. Ada
+</pre>
+
+<p>कागदी दस्तऐवजाचा विचार करा. अनेक जण तो एकाच वेळी वाचू शकतात. पण कोणी त्यात बदल करत असेल, तर तो दस्तऐवज फक्त त्यांच्याकडेच असावा असे तुम्हाला वाटते.</p>
+
+<h2>याचा सिद्धतांना कसा उपयोग होतो</h2>
+
+<p>तुमच्याकडे <code>&amp;mut</code> असताना इतर कोणीही ते मूल्य बदलू शकत नाही. त्यामुळे Rattle तुमच्या फंक्शनबद्दल काही सिद्ध करत असताना त्याला उर्वरित प्रोग्रॅमची काळजी करावी लागत नाही. म्हणूनच मेमरीविषयीची बहुतेक तथ्ये तुमच्या मदतीशिवाय सिद्ध केली जातात.</p>
+
+<quiz>
+<question>एका फंक्शनने यादी जागीच क्रमाने लावावी. त्याने ती यादी कशी घ्यावी?</question>
+<right><code>items: &amp;mut Vec&lt;u32&gt;</code></right>
+<wrong><code>items: &amp;Vec&lt;u32&gt;</code></wrong>
+<wrong><code>items: Vec&lt;u32&gt;</code>, आणि काहीही परत देऊ नये</wrong>
+<why>क्रमाने लावल्याने यादी बदलते, म्हणून फंक्शनला <code>&amp;mut</code> लागते. <code>&amp;</code> ने ते फक्त पाहू शकते. जर त्याने यादी घेतली आणि काहीही परत दिले नाही, तर कॉल करणाऱ्याकडे ती यादी उरत नाही.</why>
+</quiz>

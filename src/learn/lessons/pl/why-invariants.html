@@ -1,0 +1,37 @@
+<p class="goal">wyjaśnić, czym jest niezmiennik pętli i dlaczego Rattle nie potrafi go odgadnąć.</p>
+
+<p>O kodzie bez pętli łatwo rozumować. Śledzisz go od góry do dołu, a każdy wiersz dodaje kolejny fakt.</p>
+
+<p>Z pętlą jest inaczej. Może wykonać się 3 razy albo 3 miliardy razy. Nikt nie jest w stanie prześledzić każdego kroku, więc potrzebujemy jednego zdania, które obejmuje <strong>wszystkie</strong> kroki naraz. Nazywa się ono <strong>niezmiennikiem pętli</strong>: to coś, co jest prawdą przed startem pętli i pozostaje prawdą po każdym jej obrocie.</p>
+
+<h2>Codzienny przykład</h2>
+
+<p>Przeliczasz monety ze stosu do słoika i mówisz liczbę na głos w trakcie liczenia. W każdej chwili prawdą jest:</p>
+
+<blockquote><p>monety w słoiku + monety pozostałe na stosie = wszystkie monety</p></blockquote>
+
+<p>To zdanie jest prawdziwe na początku, gdy słoik jest pusty. Każdy krok przekłada jedną monetę, więc nadal pozostaje prawdziwe. Na końcu stos jest pusty, a zatem w słoiku są wszystkie monety. W ten sposób dowód poprawności liczenia jest gotowy — bez potrzeby wiedzieć z góry, ile było monet.</p>
+
+<h2>Trzy pytania</h2>
+
+<p>Rattle zamienia niezmiennik na cele odpowiadające tej historii:</p>
+
+<table>
+<tr><th>Pytanie</th><th>Nazwa celu kończy się na</th></tr>
+<tr><td>Czy to prawda na początku?</td><td><code>-init</code></td></tr>
+<tr><td>Jeśli to prawda przed krokiem, czy pozostaje prawdą po nim?</td><td><code>-preserved</code></td></tr>
+<tr><td>Gdy pętla się kończy, czy daje to to, co obiecasz w kontrakcie?</td><td>często <code>returns</code></td></tr>
+</table>
+
+<aside class="warn">
+<p class="lead">To, co pętla zmienia, zostaje zapomniane</p>
+<p>Dla wszystkiego, co pętla modyfikuje, po jej zakończeniu zostają tylko dwie rzeczy: to, co mówi twój niezmiennik, oraz fakt, że pętla dobiegła końca. Załóżmy, że pętla zmienia elementy listy, ale nie jej długość, a później tej długości potrzebujesz. Wtedy niezmiennik musi powiedzieć, że długość pozostaje taka sama.</p>
+</aside>
+
+<quiz>
+<question>Pętla sumuje elementy listy w zmiennej <code>total</code>. Które zdanie jest najlepszym niezmiennikiem?</question>
+<right><code>total</code> plus suma tego, co zostało, daje sumę całej listy.</right>
+<wrong><code>total</code> jest sumą całej listy w każdym obrocie pętli.</wrong>
+<wrong><code>total</code> jest co najmniej tak duże jak w poprzednim obrocie.</wrong>
+<why>„Suma całej listy” jest fałszywa aż do samego końca. „Co najmniej tak duże jak wcześniej” może być prawdą, ale w niczym nie pomaga. „<code>total</code> plus suma tego, co zostało” jest prawdziwe przez cały czas, a gdy nic już nie zostało, mówi dokładnie to, czego chcesz.</why>
+</quiz>

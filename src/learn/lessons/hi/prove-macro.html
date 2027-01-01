@@ -1,0 +1,45 @@
+<p class="goal">किसी फ़ंक्शन के बीच में एक सहायक तथ्य रख सकें।</p>
+
+<p>कभी-कभी कई लक्ष्यों को एक ही छोटे तथ्य की ज़रूरत होती है। उसे <code>prove!</code> के साथ बॉडी में लिख दें। यह कंपाइलर के परीक्षणों से है:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>यह <code>prove</code> नाम का एक लक्ष्य जोड़ता है। एक बार वह साबित हो जाए, तो बाद के सभी लक्ष्य उसे <code>known.prove</code> के रूप में उपयोग कर सकते हैं। यहाँ <code>+</code> को जानना ज़रूरी है कि योग <code>u8</code> में समाता है, और यह ठीक वही कहता है:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li><code>prove</code> लक्ष्य सरल अंकगणित है, इसलिए <code>omega</code> उसे कर देता है। 255 का आधा 127 है, और 127 + 127 बराबर 254।</li>
+<li>तब <code>overflow_add-result</code> लक्ष्य, «यह जोड़ ओवरफ़्लो नहीं करता», ठीक वही तथ्य है जो हमारे पास मौजूद है।</li>
+</ul>
+
+<p><code>prove!</code> कभी चलता नहीं। यह अनुबंध का हिस्सा भी नहीं होता, इसलिए कॉलर इसे नहीं देखते। यह प्रमाण के लिए एक नोट है, जैसे किसी गणना की एक पंक्ति जिसकी ओर आप बाद में संकेत करना चाहते हों।</p>
+
+<exercise>
+<h2>अभ्यास: क्या यह फ़ंक्शन सही है?</h2>
+
+<p><code>average</code> सुरक्षित साबित हो चुका है, और यह कभी ओवरफ़्लो नहीं करता। <code>average(3, 5)</code> और <code>average(1, 1)</code> को हाथ से निकालें। आप क्या देखते हैं?</p>
+
+<solution>
+<p><code>average(3, 5)</code> आता है <code>1 + 2 = 3</code>, पर औसत 4 है। <code>average(1, 1)</code> आता है <code>0 + 0 = 0</code>, पर औसत 1 है।</p>
+
+<p>पहले भाग देने से आधे हिस्से खो जाते हैं। प्रमाण फिर भी ठीक है, क्योंकि फ़ंक्शन का कोई अनुबंध नहीं है। जो साबित हुआ वह केवल इतना है कि यह <em>सुरक्षित</em> है। आप इसे <a href="#average-practice">अभ्यास: सही औसत</a> में सुधारेंगे।</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>prove!</code> से मिलने वाले तथ्य का उपयोग कौन कर सकता है?</question>
+<right>उसी फ़ंक्शन के बाद वाले लक्ष्य</right>
+<wrong>हर कोई जो उस फ़ंक्शन को कॉल करता है</wrong>
+<wrong>उसी क्रेट का हर फ़ंक्शन</wrong>
+<why>अपने कॉलर को कुछ बताने के लिए उसे <code>ensures</code> में रखें।</why>
+</quiz>

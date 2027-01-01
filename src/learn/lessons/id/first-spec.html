@@ -1,0 +1,75 @@
+<p class="goal">membuat definisi di <code>specs/</code> dan memakainya dalam kontrak.</p>
+
+<p>Kembali ke <code>max</code>. Ini spesifikasinya lagi, lengkap dengan baris impor yang sebelumnya kita lewati:</p>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Impor</h2>
+
+<p>Berkas <code>.antt</code> dimulai dari kosong. <strong>Bahkan <code>ℕ</code> harus diimpor.</strong> Baris <code>from A use b, c</code> mengambil <code>b</code> dan <code>c</code> dari pustaka <code>A</code>.</p>
+
+<p>Kontrak di dalam berkas <code>.rt</code> berbeda. Ia otomatis mendapatkan nama-nama paling umum, seperti <code>ℕ</code>, <code>≡</code>, <code>length</code>, <code>ltb</code>, dan <code>cond</code>. Nama lain, seperti <code>item_at</code>, memerlukan baris <code>ghost { from … use … };</code> di bagian atas berkas <code>.rt</code>. Kamu akan melihat contohnya di <a href="#capstone-code">proyek akhir</a>.</p>
+
+<p>Lupa mengimpor adalah galat paling umum, sedangkan impor tambahan tidak merugikan apa pun. Jadi banyak orang menyimpan satu blok impor besar lalu menempelkannya ke setiap berkas. Repositori memiliki <a href="repo:skills/rattle/SKILL.md">blok semacam itu</a>.</p>
+
+<p>Operator juga diimpor dengan namanya. Di sana, <code>◌</code> menandai tempat masukannya berada, jadi tanda tambah adalah <code>◌+◌</code>.</p>
+
+<h2>Memilih dengan cond</h2>
+
+<p><code>cond test a b</code> menghasilkan <code>a</code> jika pengujiannya benar, dan <code>b</code> jika tidak. Ini adalah “if” milik AnTT. Perhatikan urutannya: <strong>uji, jika benar, jika salah</strong>.</p>
+
+<h2>Kata abbrev dan pub</h2>
+
+<ul>
+<li><code>pub</code> membuat namanya terlihat di luar berkas. Tanpa itu, kontrakmu tidak bisa memakainya.</li>
+<li><code>abbrev</code> mengizinkan bukti melihat ke dalam definisinya. Tanpa itu, <code>larger</code> akan menjadi kotak tertutup: bukti hanya tahu bahwa ia ada dan tidak lebih.</li>
+</ul>
+
+<p>Untuk spesifikasi yang dipakai kontrak, mulailah dengan <code>abbrev pub</code>.</p>
+
+<exercise>
+<h2>Latihan: Tulis kebalikannya</h2>
+
+<p>Tulis spesifikasi <code>smaller</code>, beserta kontrak dan isi fungsi <code>min</code> yang mengembalikan angka lebih kecil dari dua <code>u8</code>.</p>
+
+<hint>
+<p>Salin <code>larger</code> dan pikirkan mana dari keduanya yang kamu inginkan ketika <code>x</code> lebih kecil dari <code>y</code>.</p>
+</hint>
+
+<solution>
+<pre class="antt" file="specs/Lib.antt" note="checked by Rattle">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+</pre>
+
+<pre class="rattle" file="src/lib.rt" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> min(x: u8, y: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.smaller x y }</span>
+{
+    <b>if</b> x &lt; y { x } <b>else</b> { y }
+}
+</pre>
+
+<p>Kamu akan membuktikan yang ini di <a href="#prove-min">bagian 6</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Bukti tentang fungsimu macet, dan target terbukanya masih bertuliskan <code>specs.larger x y</code>. Definisimu dimulai dengan <code>pub larger : …</code>. Apa kemungkinan perbaikannya?</question>
+<right>Tulis <code>abbrev pub larger</code>, agar bukti bisa melihat isinya.</right>
+<wrong>Impor <code>larger</code> dengan namanya di bagian atas berkas bukti.</wrong>
+<wrong>Hapus <code>pub</code>, agar hanya crate ini yang bisa memakainya.</wrong>
+<why>Definisi biasa bersifat tertutup. Dengan <code>abbrev</code>, alat bukti bisa mengganti <code>larger x y</code> dengan artinya.</why>
+</quiz>

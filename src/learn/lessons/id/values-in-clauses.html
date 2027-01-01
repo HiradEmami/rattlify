@@ -1,0 +1,54 @@
+<p class="goal">menerjemahkan tipe Rattle ke padanan AnTT-nya.</p>
+
+<p>Kontrak tidak melihat byte dan pointer. Kontrak melihat nilai matematis di baliknya.</p>
+
+<table>
+<tr><th>Di dalam kode</th><th>Di dalam kontrak</th><th>Perhatikan</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Bilangan asli, <code>ℕ</code></td><td><code>-</code> berhenti di 0, jadi <code>3 - 5</code> adalah <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Bilangan bulat, <code>ℤ</code></td><td>Punya simbol sendiri: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Bukan pernyataan sendiri. Tulis <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Daftar</td><td><code>xs.len()</code> ditulis <code>length xs</code>. Jika <code>xs</code> adalah <code>&amp;</code>, tulis <code>length xs.now</code>. Jika <code>&amp;mut</code>, tulis <code>length xs.old</code> atau <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Cukup <code>T</code></td><td>Kotaknya tidak terlihat</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Daftar byte-nya</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Pasangan, dengan <code>.0</code> dan <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Sedikit alat bantu di sini. Lihat <a href="#floats-simd">Desimal</a>.</td></tr>
+</table>
+
+<h2>Pengurangan berhenti di nol</h2>
+
+<p>Hal ini sering menjebak semua orang. Bilangan asli tidak bisa negatif, jadi AnTT mendefinisikan <code>3 - 5</code> sebagai <code>0</code>. Pembagian dengan nol juga menghasilkan <code>0</code>. Lihat kontrak ini:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Tampak baik-baik saja. Namun jika <code>amount</code> lebih besar dari <code>balance</code>, kontrak ini menjanjikan <code>0</code>, dan nasabah mendapat uang gratis. Jika bukan itu yang kamu mau, nyatakan dengan <code>requires { amount ≤ balance }</code> atau dengan hasil yang bisa berupa galat.</p>
+
+<h2><code>bool</code> bukan sebuah pernyataan</h2>
+
+<p><code>a &lt; 3</code> di dalam kontrak adalah <strong>pernyataan</strong>, sesuatu yang bisa dibuktikan. <code>true</code> di dalam kode adalah <strong>nilai</strong>. Untuk menghubungkannya, pakai perbandingan yang menghasilkan <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> adalah “lebih kecil dari” sebagai fungsi yang mengembalikan <code>Bool</code>. Kerabatnya adalah <code>leb</code> untuk “paling besar sama dengan” dan <code>eqb</code> untuk “sama dengan”.</p>
+
+<quiz>
+<question>Sebuah kontrak menyatakan <code>result ≡ a - b</code>, dan fungsinya dipanggil dengan <code>a = 2</code> dan <code>b = 7</code>. Hasil apa yang dijanjikannya?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Tidak ada. Pengurangannya adalah galat.</wrong>
+<why>Untuk bilangan tanpa tanda, kontrak memakai bilangan asli, tempat pengurangan berhenti di 0.</why>
+
+<question>Bagaimana kamu menulis “daftar yang ditunjuk <code>items: &amp;[u32]</code> memiliki 4 item”?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> adalah referensi, jadi kamu butuh <code>.now</code> untuk mengakses daftarnya. Metode seperti <code>.len()</code> tidak ada di dalam kontrak.</why>
+</quiz>

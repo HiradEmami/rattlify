@@ -1,0 +1,77 @@
+<p class="goal">क्रेट का पहला आधा हिस्सा लिखें।</p>
+
+<h2>क्रेट का विवरण</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p>इसे मानक लाइब्रेरी चाहिए, क्योंकि <code>small</code> एक <code>Vec</code> बनाता है।</p>
+
+<h2>अनुबंधों के साथ कोड</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>शीर्ष की दो पंक्तियाँ नई हैं:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> कहता है कि यह क्रेट केवल 64-बिट Linux के लिए है। इसके बिना, हर प्रमाण को ऐसे कंप्यूटरों के लिए भी काम करना होता है जहाँ <code>usize</code> 32 बिट का हो।</li>
+<li><code>ghost { from … use … };</code> इस फ़ाइल के अनुबंधों के लिए एक नाम इम्पोर्ट करता है। लाइब्रेरी इसे <code>get_elem?</code> कहती है, और यहाँ इसे अधिक सरल नाम <code>item_at</code> मिलता है।</li>
+</ul>
+
+<h2>विनिर्देश</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>इस परिभाषा के ऊपर फ़ाइल को अपने इम्पोर्ट चाहिए। गाइड में एक लंबा ब्लॉक है जो हर फ़ाइल के लिए काम करता है, और आप उसे ज्यों का त्यों पेस्ट कर सकते हैं।</p>
+
+<aside class="note">
+<p class="lead">दोनों की तुलना करें</p>
+<p>कोड एक खाली <code>Vec</code> बनाता है, सूची से गुज़रता है और push करता है। विनिर्देश दो पंक्तियों में बताता है कि परिणाम <em>क्या है</em>। जो कोई <code>small</code> का उपयोग करना चाहता है, वह केवल विनिर्देश पढ़ता है।</p>
+</aside>
+
+<quiz>
+<question><code>small</code> केवल यह वादा करने के बजाय कि «परिणाम का हर आइटम सीमा से कम है», <code>result ≡ specs.below …</code> का वादा क्यों करता है?</question>
+<wrong>कमज़ोर वाला AnTT में नहीं लिखा जा सकता।</wrong>
+<wrong>यह छोटा है।</wrong>
+<right>एक खाली सूची भी कमज़ोर वादे को पूरा कर देती।</right>
+<why>हमेशा सबसे आलसी कोड के बारे में सोचें। समीकरण के साथ कुछ भी छूट नहीं सकता, जुड़ नहीं सकता या क्रम से बाहर नहीं जा सकता।</why>
+</quiz>

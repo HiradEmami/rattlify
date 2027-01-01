@@ -1,0 +1,54 @@
+<p class="goal">Rattle türlerini AnTT karşılıklarına çevir.</p>
+
+<p>Bir sözleşme baytları ve işaretçileri görmez. Onların arkasındaki matematiksel değeri görür.</p>
+
+<table>
+<tr><th>Kodda</th><th>Sözleşmede</th><th>Dikkat et</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Bir doğal sayı, <code>ℕ</code></td><td><code>-</code> sıfırda durur, bu yüzden <code>3 - 5</code> sonucu <code>0</code> olur</td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Bir tam sayı, <code>ℤ</code></td><td>Kendi işaretleri vardır: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Tek başına bir ifade değildir. <code>result ≡ true</code> yaz.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Bir liste</td><td><code>xs.len()</code> yerine <code>length xs</code> yazılır. <code>xs</code> bir <code>&amp;</code> ise <code>length xs.now</code> yaz. <code>&amp;mut</code> ise <code>length xs.old</code> veya <code>length xs.new</code> yaz.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Yalnızca <code>T</code></td><td>Kutu görünmezdir</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Baytlarının bir listesi</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td><code>.0</code> ve <code>.1</code> parçaları olan bir ikili</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Burada çok az araç yardımcı olur. Bkz. <a href="#floats-simd">Ondalık sayılar</a>.</td></tr>
+</table>
+
+<h2>Çıkarma sıfırda durur</h2>
+
+<p>Bu herkesi yakalar. Doğal sayılar negatif olamaz, bu yüzden AnTT <code>3 - 5</code> işlemini <code>0</code> olarak tanımlar. Sıfıra bölmek de <code>0</code> verir. Şu sözleşmeye bak:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>İyi görünüyor. Ama <code>amount</code>, <code>balance</code> değerinden büyükse sözleşme <code>0</code> sözü verir ve müşteri bedava para alır. İstediğin bu değilse bunu <code>requires { amount ≤ balance }</code> ile ya da hata döndürebilen bir sonuçla açıkça söyle.</p>
+
+<h2>Bir <code>bool</code> bir ifade değildir</h2>
+
+<p>Bir sözleşmede <code>a &lt; 3</code> kanıtlanabilen bir <strong>ifadedir</strong>. Koddaki <code>true</code> ise bir <strong>değerdir</strong>. İkisini bağlamak için <code>Bool</code> veren bir karşılaştırma kullan:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code>, <code>Bool</code> veren bir fonksiyon olarak “küçüktür” demektir. Akrabaları “en fazla” için <code>leb</code> ve “eşittir” için <code>eqb</code> fonksiyonlarıdır.</p>
+
+<quiz>
+<question>Bir sözleşme <code>result ≡ a - b</code> diyor ve fonksiyon <code>a = 2</code> ve <code>b = 7</code> ile çağrılıyor. Hangi sonuca söz veriyor?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Hiçbirine. Çıkarma bir hatadır.</wrong>
+<why>İşaretsiz sayılar için sözleşme, çıkarmanın 0’da durduğu doğal sayıları kullanır.</why>
+
+<question>“<code>items: &amp;[u32]</code> referansının gösterdiği listenin 4 öğesi vardır” ifadesini nasıl yazarsın?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> bir referanstır, bu yüzden listeye ulaşmak için <code>.now</code> gerekir. <code>.len()</code> gibi metotlar sözleşmede yoktur.</why>
+</quiz>

@@ -1,0 +1,63 @@
+<p class="goal">membaca klausa bernama, kondisi panic, dan parameter ghost.</p>
+
+<p>Sekarang kamu sudah mengenal klausa-klausa utama. Beberapa klausa berikut membuat kontrak lebih mudah dibaca dan dibuktikan. Semuanya berasal dari <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">satu crate uji</a>.</p>
+
+<h2>Beri nama pada klausa</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code>, dan <code>ordered</code> hanyalah nama. Kamu bisa punya beberapa klausa, dan semuanya harus berlaku. Di dalam bukti kamu lalu bisa merujuk sebuah fakta dengan namanya. <code>result.0</code> dan <code>result.1</code> adalah dua bagian dari pasangan tersebut.</p>
+
+<h2>Nyatakan kapan boleh panic, dan kapan pasti selesai</h2>
+
+<p><code>#[total]</code> berarti “selalu selesai dan tidak pernah panic”. Kadang hal itu hanya berlaku untuk sebagian masukan. <code>total_if</code> menyatakan kapan fungsi pasti selesai. <code>panics_only_if</code> menyatakan kapan ia boleh panic:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>wait</code> pasti selesai jika <code>forever</code> bernilai false. Simbol <code>⊥</code> berarti “tidak pernah benar”, jadi ia tidak pernah panic. <code>checked</code> hanya bisa panic untuk 0.</p>
+
+<h2>Parameter ghost</h2>
+
+<p><strong>Ghost</strong> adalah nilai yang hanya ada di dalam bukti. Program yang berjalan tidak memilikinya.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>“Pilih angka <code>limit</code> berapa saja. Jika nilaimu di bawahnya, hasilnya juga di bawahnya.” Pemanggil memilih <code>limit</code> di dalam buktinya, dan program tidak pernah menanggung biayanya.</p>
+
+<quiz>
+<question>Apa yang bisa kamu katakan tentang pemanggilan <code>checked(5)</code>?</question>
+<right>Pemanggilan itu tidak panic.</right>
+<wrong>Pemanggilan itu mungkin panic, karena fungsinya memiliki <code>assert!</code>.</wrong>
+<wrong>Pemanggilan itu mengembalikan 5.</wrong>
+<why>Fungsi itu hanya panic jika <code>n</code> bernilai 0. Namun lihat lagi: tidak ada <code>ensures</code>, jadi pemanggil juga tidak tahu hasilnya, meski isi fungsinya jelas menghasilkan 4.</why>
+</quiz>

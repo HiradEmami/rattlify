@@ -1,0 +1,51 @@
+<p class="goal">читати файл доведення й пояснювати, що робить кожна його частина.</p>
+
+<p>Коли ти збираєш крейт, компілятор складає список потрібних йому фактів. Кожен із них — це <strong>ціль</strong> з ім’ям. Ти даєш кожній цілі <strong>відповідь</strong> — тобто доведення.</p>
+
+<p>Функція <code>max</code> має одну ціль під назвою <code>returns</code>: результат має задовольняти <code>ensures</code>. Ось її файл доведення, як його показано в офіційному посібнику:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>use</b> Rattle.a.crate.needs <b>as</b> needs
+<b>from</b> std.Logic <b>use</b> inl, inr
+
+<b>pub</b> max {𝓁} : needs.max-needs {𝓁}
+max = <b>record</b> { returns = λ known. <b>elim</b> known.if-x-y.branch [ inl way ↦ <b>grind_qf</b> | inr way ↦ <b>grind_qf</b> ] }
+</pre>
+
+<p>Має страшнуватий вигляд. Але більшість цього коду однакова в кожному файлі.</p>
+
+<h2>Частини, які ти просто копіюєш</h2>
+
+<ul>
+<li>Перші два рядки відкривають кожен файл доведень, який відповідає на цілі за іменами, як цей, а також файл з інваріантами. Просто копіюй їх. Слово після <code>mod</code> — це <code>proofs</code> у <code>proofs/Lib.antt</code> та <code>invariants</code> (з малої i) у <code>proofs/Invariants.antt</code>. В інших файлах це зазвичай назва самого файлу.</li>
+<li><code>{𝓁}</code> — це технічна деталь. Просто копіюй її там, де бачиш.</li>
+<li><code>needs.max-needs</code> — це список цілей функції <code>max</code>. Його створив компілятор. Літера <code>a</code> в <code>Rattle.a.crate.needs</code> — це назва крейта.</li>
+</ul>
+
+<h2>Частини, над якими ти думаєш</h2>
+
+<ul>
+<li><code>record { returns = … }</code> схоже на заповнення форми. На кожну ціль припадає одне поле, і в <code>max</code> це поле одне.</li>
+<li><code>λ known. …</code> дає тобі <strong>усе, що відомо</strong> в цій точці коду. Можеш назвати параметр як завгодно, але <code>known</code> — звичне ім’я.</li>
+<li><code>known.if-x-y.branch</code> вказує, якою гілкою пішов <code>if</code>.</li>
+<li><code>elim … [ inl way ↦ … | inr way ↦ … ]</code> розбирає обидва шляхи, як <code>match</code> із двома гілками. <code>inl</code> відповідає першому шляху, а <code>inr</code> — другому. <code>way</code> — це ім’я, яке ми обираємо для фактів цього шляху. <code>↦</code> стоїть між випадком і його доведенням, як <code>=&gt;</code> у <code>match</code>.</li>
+<li><code>grind_qf</code> — це <strong>тактика</strong>. Вона самостійно шукає доведення за допомогою рівностей та арифметики.</li>
+</ul>
+
+<p>Простими словами: <em>«Щоб показати, що результат правильний, подивись, якою гілкою пішов <code>if</code>. У першому випадку розберися з ним. У другому випадку розберися з ним».</em></p>
+
+<aside class="note">
+<p class="lead">Навіщо взагалі розділяти випадки?</p>
+<p>В одній гілці результат — це <code>y</code>, а в іншій — <code>x</code>. Кожен окремий випадок простий, і тактика легко з ним справляється. Розбиття задачі на прості випадки — це половина всіх доведень.</p>
+</aside>
+
+<quiz>
+<question>Що таке <code>known</code> у доведенні?</question>
+<wrong>Усі теореми, які довела бібліотека</wrong>
+<wrong>Контракт функції, яку ти доводиш</wrong>
+<right>Факти, що виконуються в цій точці коду</right>
+<why>Наприклад, там є те, що каже <code>requires</code>, якою гілкою пішов <code>if</code> і що пообіцяли викликані тобою функції.</why>
+</quiz>

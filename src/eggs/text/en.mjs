@@ -1,0 +1,21 @@
+export default {
+  title: 'Easter Eggs',
+  description: 'Six eggs are hiding in Rattlify. Pick one for a clue, then tap the egg when it appears.',
+  open: 'Join the hunt',
+  hint: 'See clue',
+  hatch: 'Hatch it!',
+  found: 'Hatched!',
+  bonus: 'Find all six for a golden sticker',
+  complete: 'All six hatched! Your golden sticker is ready.',
+  share: 'Copy result',
+  temporary: 'Temporary collection. Download your stickers before leaving.',
+  names: ['Orbit', 'Spark', 'Stardust', 'Sprout', 'Moonbeam', 'Sheriff', 'Golden Ra'],
+  clues: [
+    'Type 42 into Universal Search.',
+    'Break the homepage example and repair it. Do it twice.',
+    'Give Ra a wizard hat and a magic wand in Mascot Studio.',
+    'Tap the puzzle numbers in this order. 1 → 3 → 2 → 1.',
+    'In this lesson, switch between light and dark twice.',
+    'Open and close the first stamp, then the last stamp in your Passport.',
+  ],
+};

@@ -1,0 +1,63 @@
+<p class="goal">usare il dialetto Rust e dire esattamente che cosa dimostra.</p>
+
+<p>Non devi partire subito dalle dimostrazioni. Rattle ha una modalità chiamata <strong>dialetto Rust</strong>. La attivi in uno di questi due modi:</p>
+
+<ul>
+<li>metti <code>#![dialect(Rust)]</code> all’inizio di un file <code>.rt</code>, oppure</li>
+<li>dai al file l’estensione <code>.rs</code>.</li>
+</ul>
+
+<p>In questa modalità scrivi Rust ordinario, e Rattle dimostra che è sicuro per la memoria, di solito senza alcun aiuto da parte tua. Ecco una funzione tratta da uno dei programmi di test del repository. Non ha contratto né dimostrazione:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Prende una parola, mantiene solo le lettere e le trasforma in minuscolo.</p>
+
+<h2>Come fa a funzionare senza dimostrazioni?</h2>
+
+<p>Il dialetto aggiunge dei controlli che avvengono mentre il programma gira. Il Rattle normale non ne ha nessuno.</p>
+
+<table>
+<tr><th>Cosa può andare storto</th><th>Nel dialetto Rust</th><th>Nel Rattle normale</th></tr>
+<tr><td>Una somma è troppo grande per il suo tipo</td><td>Il programma va in panic</td><td>Dimostri che non può succedere</td></tr>
+<tr><td>Un indice supera la fine</td><td>Il programma va in panic</td><td>Dimostri che non può succedere</td></tr>
+<tr><td>Un numero intero non entra in <code>as u8</code></td><td>I bit in più vengono troncati</td><td>Dimostri che ci sta</td></tr>
+<tr><td>Un calcolo con i decimali produce NaN (“non è un numero”)</td><td>È permesso</td><td>Dimostri che non può succedere</td></tr>
+<tr><td>Un valore esce di visibilità</td><td>Viene ripulito</td><td>Solo se il suo tipo lo permette. Vedi la <a href="#linear-types">sezione 9</a>.</td></tr>
+</table>
+
+<p>Andare in <strong>panic</strong> significa fermare subito l’intero programma perché qualcosa non va. È fastidioso, ma è <em>sicuro</em>: il programma non legge mai memoria che non dovrebbe toccare.</p>
+
+<aside class="warn">
+<p class="lead">Sicuro non significa corretto</p>
+<p>Il dialetto dimostra solo la sicurezza. Il tuo programma può comunque andare in panic, girare all’infinito o stampare la risposta sbagliata.</p>
+</aside>
+
+<h2>Andare oltre</h2>
+
+<p>Le due modalità possono chiamarsi a vicenda. Così puoi portare un piccolo programma Rust in Rattle, spesso con poche modifiche, e poi spostare una funzione importante alla volta nel Rattle normale, con un vero contratto. Non tutti i programmi Rust funzioneranno: mancano alcune funzionalità, parti della libreria standard e tutti i pacchetti di terze parti.</p>
+
+<p>Una regola da ricordare: un file <code>.rs</code> non può contenere contratti. Rinominalo in <code>.rt</code> e aggiungi <code>#![dialect(Rust)]</code> quando vuoi aggiungerne uno.</p>
+
+<p>E una seconda regola: anche i file inclusi con <code>mod</code> da un file <code>.rt</code> con <code>#![dialect(Rust)]</code> ereditano il dialetto. Un file del genere torna al Rattle normale quando inizia con <code>#![dialect(Rattle)]</code>.</p>
+
+<quiz>
+<question>Nel dialetto Rust, si usa <code>items[10]</code> su una lista di 3 elementi. Cosa succede?</question>
+<wrong>La compilazione fallisce con un obiettivo aperto.</wrong>
+<right>Il programma va in panic quando arriva a quel punto.</right>
+<wrong>Il programma legge qualsiasi cosa si trovi in memoria.</wrong>
+<why>Il dialetto controlla gli indici mentre il programma è in esecuzione. Nel Rattle normale la compilazione fallirebbe, perché non potresti dimostrare che 10 è nell’intervallo.</why>
+
+<question>Rattle accetta il tuo programma nel dialetto Rust. Che cosa è stato dimostrato?</question>
+<right>Non ha comportamenti indefiniti.</right>
+<wrong>Non va mai in panic.</wrong>
+<wrong>Stampa la risposta giusta.</wrong>
+<why>Solo la sicurezza della memoria. Per qualsiasi cosa in più ti serve un contratto.</why>
+</quiz>

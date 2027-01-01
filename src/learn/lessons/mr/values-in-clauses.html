@@ -1,0 +1,54 @@
+<p class="goal">Rattle प्रकारांचे त्यांच्या AnTT समतुल्य प्रकारांत भाषांतर करणे.</p>
+
+<p>कराराला बाइट्स आणि पॉइंटर्स दिसत नाहीत. त्याला त्यांच्यामागचे गणिती मूल्य दिसते.</p>
+
+<table>
+<tr><th>कोडमध्ये</th><th>करारात</th><th>लक्षात ठेवा</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>नैसर्गिक संख्या, <code>ℕ</code></td><td><code>-</code> शून्यावर थांबते, म्हणून <code>3 - 5</code> म्हणजे <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>पूर्णांक संख्या, <code>ℤ</code></td><td>याची स्वतःची चिन्हे आहेत: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>स्वतःहून विधान नाही. <code>result ≡ true</code> लिहा.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>एक यादी</td><td><code>xs.len()</code> ला <code>length xs</code> लिहितात. <code>xs</code> हा <code>&amp;</code> असल्यास <code>length xs.now</code> लिहा. तो <code>&amp;mut</code> असल्यास <code>length xs.old</code> किंवा <code>length xs.new</code> लिहा.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>फक्त <code>T</code></td><td>बॉक्स अदृश्य असतो</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>त्याच्या बाइट्सची यादी</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td><code>.0</code> आणि <code>.1</code> असलेली जोडी</td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>येथे फार कमी साधने मदत करतात. पहा <a href="#floats-simd">दशांश</a>.</td></tr>
+</table>
+
+<h2>वजाबाकी शून्यावर थांबते</h2>
+
+<p>या सापळ्यात प्रत्येक जण अडकतो. नैसर्गिक संख्या ऋण असू शकत नाहीत, त्यामुळे AnTT मध्ये <code>3 - 5</code> ची व्याख्या <code>0</code> अशी केली आहे. शून्याने भागल्यावरही <code>0</code> मिळते. हा करार पहा:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>हे ठीक वाटते. पण जर <code>amount</code> हे <code>balance</code> पेक्षा मोठे असेल, तर ते <code>0</code> चे वचन देते, आणि ग्राहकाला फुकट पैसे मिळतात. तुम्हाला तसे नको असल्यास, <code>requires { amount ≤ balance }</code> ने किंवा त्रुटी देऊ शकणाऱ्या परिणामाने ते स्पष्ट सांगा.</p>
+
+<h2><code>bool</code> हे विधान नसते</h2>
+
+<p>करारातील <code>a &lt; 3</code> हे एक <strong>विधान</strong> आहे, जे सिद्ध करता येते. कोडमधील <code>true</code> हे एक <strong>मूल्य</strong> आहे. त्यांना जोडण्यासाठी <code>Bool</code> देणारी तुलना वापरा:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> म्हणजे <code>Bool</code> देणारे "पेक्षा लहान" फंक्शन. त्याचे जोडीदार आहेत "जास्तीत जास्त" साठी <code>leb</code> आणि "बरोबर" साठी <code>eqb</code>.</p>
+
+<quiz>
+<question>एका करारात <code>result ≡ a - b</code> लिहिले आहे, आणि फंक्शनला <code>a = 2</code> व <code>b = 7</code> सह कॉल केले जाते. ते कोणत्या परिणामाचे वचन देते?</question>
+<right>०</right>
+<wrong>-५</wrong>
+<wrong>काहीही नाही. वजाबाकी ही त्रुटी आहे.</wrong>
+<why>अचिन्हांकित (unsigned) संख्यांसाठी करार नैसर्गिक संख्या वापरतो, जिथे वजाबाकी ० वर थांबते.</why>
+
+<question>"<code>items: &amp;[u32]</code> ज्या यादीकडे निर्देश करते तिच्यात ४ घटक आहेत" हे कसे लिहावे?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> हा रेफरन्स आहे, त्यामुळे यादीपर्यंत पोहोचण्यासाठी तुम्हाला <code>.now</code> लागते. करारात <code>.len()</code> सारख्या मेथड्स नसतात.</why>
+</quiz>

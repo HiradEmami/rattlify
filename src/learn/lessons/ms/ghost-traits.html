@@ -1,0 +1,45 @@
+<p class="goal">membaca trait yang menjanjikan sesuatu tentang semua pelaksanaannya.</p>
+
+<p><strong>Trait</strong> ialah senarai kaedah yang boleh ditawarkan oleh sesuatu jenis, seperti antara muka dalam bahasa lain. Dalam Rattle, trait juga boleh menyatakan apa <em>makna</em> kaedah-kaedahnya.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Trait ini mempunyai <strong>ahli ghost</strong>, iaitu <code>value</code>. Ia ialah fungsi matematik daripada jenis tersebut kepada satu nombor.</li>
+<li>Kaedah <code>score</code> berjanji untuk memulangkan tepat nombor tersebut.</li>
+<li>Setiap jenis yang melaksanakan trait ini menyatakan apa <code>value</code> miliknya sendiri. Bagi kad, ia ialah pangkatnya (rank).</li>
+</ul>
+
+<p>Kini anda boleh menulis kod yang berfungsi untuk <em>apa-apa sahaja</em> yang mempunyai skor, dan membuktikannya sekali sahaja. Anda tidak tahu apakah skornya, tetapi anda tahu bahawa <code>score()</code> memulangkan nilai tersebut.</p>
+
+<h2>Di manakah klausa diletakkan?</h2>
+
+<p>Pada trait. Sesuatu <code>impl</code> bagi trait tidak boleh menambah <code>requires</code> atau <code>ensures</code> sendiri. Ia masih boleh menambah tanda yang menyatakan bila kaedah itu tamat dan apa yang boleh dilakukannya, seperti <code>#[total]</code> atau <code>#[unconfined]</code>. Jika dua jenis perlu menjanjikan perkara yang berbeza, letakkan ahli ghost pada trait, dan biarkan setiap jenis mengisinya.</p>
+
+<h2>Undang-undang</h2>
+
+<p>Sesetengah trait disertakan dengan peraturan. Jika anda menulis perbandingan sendiri dengan <code>Ord</code>, anda mesti membuktikan bahawa ia masuk akal: jika <code>a</code> paling banyak sama dengan <code>b</code>, dan <code>b</code> paling banyak sama dengan <code>c</code>, maka <code>a</code> paling banyak sama dengan <code>c</code>. Pengisihan bergantung pada peraturan seperti ini, dan dalam kebanyakan bahasa tiada sesiapa yang menyemaknya.</p>
+
+<quiz>
+<question>Satu jenis baharu melaksanakan <code>Score</code>, tetapi kaedah <code>score</code> miliknya memulangkan nombor yang salah. Apakah yang berlaku?</question>
+<wrong>Binaan lulus, dan kesilapan hanya kelihatan apabila seseorang menyedarinya.</wrong>
+<right>Binaan gagal, kerana kaedah itu tidak memenuhi <code>ensures</code> milik trait.</right>
+<wrong><code>value</code> milik trait berubah, supaya ia sepadan dengan apa yang dipulangkan oleh <code>score</code>.</wrong>
+<why>Pelaksanaan (impl) mesti membuktikan janji trait menggunakan <code>value</code> miliknya sendiri.</why>
+</quiz>

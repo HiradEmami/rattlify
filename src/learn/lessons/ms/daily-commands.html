@@ -1,0 +1,43 @@
+<p class="goal">memilih perintah yang tepat bagi setiap tugas.</p>
+
+<p>Binaan penuh membuktikan semula keseluruhan crate selepas setiap suntingan. Itu terlalu perlahan semasa anda bekerja, jadi terdapat perintah yang lebih ringan.</p>
+
+<p>Dalam jadual ini, <code>PACKAGE</code> ialah folder crate tersebut, dan <code>NAME</code> ialah nama dalam fail Bazel miliknya. Jadi bagi crate daripada pelajaran lalu, perintah pertama ialah <code>bazel run //hello:hello.dev</code>. Jalankannya dalam folder yang mengandungi <code>MODULE.bazel</code>.</p>
+
+<table>
+<tr><th>Perintah</th><th>Apa yang dilakukan</th><th>Apa yang dijanjikan</th></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev</code></td><td>Menyemak semula bahagian yang anda ubah sahaja, dan menunjukkan matlamat terbuka</td><td>Tiada yang muktamad</td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></td><td>Sama, tetapi hanya untuk fungsi yang namanya bermula dengan <code>PREFIX</code></td><td>Tiada yang muktamad</td></tr>
+<tr><td><code>bazel build //PACKAGE:NAME</code></td><td>Membuktikan segala-galanya</td><td><strong>Jawapan sebenar</strong></td></tr>
+<tr><td><code>bazel run //PACKAGE:NAME.tests.dev</code></td><td>Menyemak fungsi <code>#[test]</code> anda</td><td>Tiada yang muktamad</td></tr>
+<tr><td><code>rattle build --unproved</code></td><td>Melangkau semua bukti, dan berfungsi tanpa Bazel</td><td>Tiada apa-apa langsung</td></tr>
+</table>
+
+<p>Rentak kerja yang baik kelihatan seperti ini:</p>
+
+<ol>
+<li>Sunting, kemudian jalankan <code>.dev</code>. Ulang sehingga ia tidak menunjukkan sebarang matlamat terbuka.</li>
+<li>Jalankan <code>bazel build</code>. Hanya sekarang barulah ia dibuktikan.</li>
+</ol>
+
+<aside class="warn">
+<p class="lead">Binaan tanpa bukti sememangnya tidak selamat</p>
+<p>Dalam Rust biasa, kod selamat kekal selamat dalam setiap binaan. Rattle berbeza. Rattle biasa <em>tidak</em> mempunyai semakan limpahan atau indeks buruk semasa jalanan, kerana bukti sepatutnya menolak kemungkinan tersebut. Jadi jika anda melangkau bukti, malah kod tanpa <code>unsafe</code> di dalamnya boleh merosakkan memori.</p>
+</aside>
+
+<h2>Tetapan dalam fail Bazel</h2>
+
+<table>
+<tr><th>Anda tulis</th><th>Anda dapat</th></tr>
+<tr><td><code>o3 = True</code></td><td>Program yang dioptimumkan</td></tr>
+<tr><td><code>proved = False</code></td><td>Tiada bukti bagi crate ini dan crate yang digunakannya. Crate yang disahkan tidak boleh bergantung padanya.</td></tr>
+<tr><td><code>axioms = [ … ]</code></td><td>Kebenaran untuk menggunakan aksiom yang anda senaraikan. <a href="#axioms-and-ffi">Lanjut tentang itu nanti</a>.</td></tr>
+</table>
+
+<quiz>
+<question><code>.dev</code> tidak menunjukkan sebarang matlamat terbuka. Adakah anda sudah selesai?</question>
+<wrong>Ya, crate tersebut telah disahkan.</wrong>
+<right>Belum, jalankan <code>bazel build</code> untuk mendapatkan jawapan sebenar.</right>
+<wrong>Belum, anda mesti menjalankan program dengan <code>--unproved</code> dahulu.</wrong>
+<why><code>.dev</code> adalah untuk kelajuan. Ia sendiri menyatakan bahawa ia tidak memberi keputusan muktamad. Binaan biasa menyemak segala-galanya.</why>
+</quiz>

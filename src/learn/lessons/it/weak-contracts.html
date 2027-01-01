@@ -1,0 +1,92 @@
+<p class="goal">mettere alla prova un contratto immaginando la funzione più pigra che lo rispetta comunque.</p>
+
+<p>Questa è forse la lezione più utile del corso, anche fuori da Rattle.</p>
+
+<p>Una dimostrazione non può dirti che il tuo contratto è troppo debole: passa e basta. Quindi, prima di dimostrare qualsiasi cosa, chiediti: <strong>qual è il codice più pigro o più subdolo che rispetta comunque questo contratto?</strong></p>
+
+<h2>Un esempio</h2>
+
+<p><code>find</code> cerca un numero in una lista e ne restituisce la posizione. Ecco un primo tentativo di contratto:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>A parole: “Per ogni <code>i</code>: se il risultato è <code>Some i</code>, allora l’elemento alla posizione <code>i</code> è <code>key</code>.” (<code>item_at</code> cerca una posizione in una lista: restituisce <code>Some</code> elemento, oppure <code>None</code> se la posizione è oltre la fine. Quindi <code>≡ Some key</code> significa “c’è un elemento, ed è <code>key</code>”.) Sembra giusto. Ora sii pigro:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+{
+    None
+}
+</pre>
+
+<p>Questo passa. Non restituisce mai <code>Some</code>, quindi la promessa su <code>Some</code> non viene mai messa alla prova. Ci serve una seconda clausola per l’altro caso. Questo è il vero contratto dal repository:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>“E se il risultato è <code>None</code>, allora nessuna posizione contiene <code>key</code>.” Adesso la versione pigra fallisce.</p>
+
+<h2>Una lista di controllo</h2>
+
+<ol>
+<li>Hai coperto <strong>ogni caso</strong> del risultato? <code>Some</code> e <code>None</code>, <code>Ok</code> ed <code>Err</code>, <code>true</code> e <code>false</code>.</li>
+<li>Hai detto cosa succede a <strong>tutto ciò che può cambiare</strong>?</li>
+<li>Deve terminare? Allora scrivi <code>#[total]</code>.</li>
+<li>Il <code>requires</code> è possibile? Pensa a un ingresso reale che lo rispetti.</li>
+<li>Quando passa tutto, <strong>rompi il corpo apposta</strong> in modo che dia una risposta sbagliata, e ricompila. Se passa ancora, il contratto è troppo debole.</li>
+</ol>
+
+<p>La risposta sbagliata conta. In <code>if x &lt; y { y } else { x }</code>, puoi scrivere <code>&lt;=</code> al posto di <code>&lt;</code>, e ottieni comunque ogni volta il numero più grande. Un buon contratto lascia passare quella modifica.</p>
+
+<exercise>
+<h2>Esercizio: Fai il programmatore pigro</h2>
+
+<p>Una funzione deve restituire il numero più grande di una lista non vuota. Il suo contratto dice: “ogni elemento nella lista è al massimo <code>result</code>.” Scrivi un corpo pigro che lo rispetti. Poi dì che cosa manca.</p>
+
+<solution>
+<p>Il corpo pigro restituisce il più grande <code>u32</code> esistente, <code>u32::MAX</code>. Ogni elemento è al massimo uguale a quello.</p>
+
+<p>Ciò che manca è: “<code>result</code> è uno degli elementi della lista.” Servono entrambe le metà: una impedisce che la risposta sia troppo piccola, l’altra impedisce che sia inventata.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Esercizio: Esattamente al limite</h2>
+
+<p>Un negozio accetta un ordine solo se il totale è uguale o inferiore a un limite:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>Qualcuno cambia <code>&lt;=</code> in <code>&lt;</code>. Passa ancora? Quale ordine mostra l’errore? E che cosa manca nel contratto?</p>
+
+<solution>
+<p>Passa ancora. Un totale inferiore al limite è anche uguale o inferiore al limite, quindi la promessa è mantenuta.</p>
+
+<p>L’errore emerge quando un ordine cade esattamente sul limite, per esempio un totale di 100 con un limite di 100. Il negozio dovrebbe accettarlo, e invece ora lo rifiuta.</p>
+
+<p>Manca l’altra direzione: <code>(total ≤ limit) → (result ≡ true)</code>. A parole: “Se rientra nel limite, accettalo.” Senza questa parte, persino un negozio che rifiuta ogni ordine mantiene la propria promessa.</p>
+
+<p>La stessa modifica è stata provata in <a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">un vero esperimento con Rattle</a>. I test se ne sono accorti. La dimostrazione è passata, perché il contratto non diceva quando un ordine deve essere accettato.</p>
+</solution>
+
+<p>Vuoi fare più pratica? In <a href="page:puzzles">Batti in astuzia l’aiutante pigro</a>, otto brevi rompicapi, scegli tu le promesse e qualcuno molto pigro le mantiene.</p>
+</exercise>
+
+<quiz>
+<question>Una funzione di ordinamento promette “il risultato è ordinato” e “il risultato è lungo quanto l’ingresso”. Qual è il corpo più pigro che passa comunque?</question>
+<wrong>Restituire una lista vuota, qualunque sia l’ingresso</wrong>
+<right>Restituire una lista di zeri lunga quanto l’ingresso</right>
+<wrong>Non ce n’è nessuno, perché il contratto è completo</wrong>
+<why>Una lista di zeri è ordinata e ha la lunghezza giusta. Il contratto deve anche dire che il risultato contiene gli stessi elementi in un altro ordine.</why>
+</quiz>

@@ -1,0 +1,17 @@
+export default {
+  title: 'Wyszukiwanie w serwisie',
+  description: 'Znajdź lekcję, sprawdź znaczenie symbolu lub podejmij wyzwanie.',
+  placeholder: 'Szukaj w Rattlify',
+  all: 'Wszystko',
+  lessons: 'Lekcje',
+  reference: 'Materiały',
+  practice: 'Ćwiczenia',
+  explore: 'Odkrywaj',
+  featured: 'Zacznij tutaj',
+  results: 'Wyniki',
+  empty: 'Brak wyników',
+  hint: 'Spróbuj krótszego słowa lub innej kategorii.',
+  more: 'Pokaż więcej',
+  suggest: 'Czy chodziło o',
+  clear: 'Wyczyść wyszukiwanie',
+};

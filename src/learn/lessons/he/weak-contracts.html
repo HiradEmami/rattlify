@@ -1,0 +1,92 @@
+<p class="goal">לבחון חוזה על ידי דמיון הפונקציה העצלנית ביותר שעדיין עומדת בו.</p>
+
+<p>ייתכן שזהו השיעור השימושי ביותר בקורס, גם מחוץ ל-Rattle.</p>
+
+<p>הוכחה לא יכולה לספר לך שהחוזה שלך חלש מדי. היא פשוט עוברת. לכן לפני שאתה מוכיח משהו, שאל: <strong>מהו הקוד העצלן או הנבזי ביותר שעדיין עומד בחוזה הזה?</strong></p>
+
+<h2>דוגמה</h2>
+
+<p><code>find</code> מחפשת מספר ברשימה ומחזירה את המיקום שלו. הנה ניסיון ראשון לחוזה:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+</pre>
+
+<p>במילים: ״לכל <code>i</code>: אם התוצאה היא <code>Some i</code>, אז האיבר במקום <code>i</code> הוא <code>key</code>.״ (<code>item_at</code> בודקת מיקום ברשימה. היא נותנת <code>Some</code> של איבר, או <code>None</code> אם המיקום חורג מהסוף. לכן <code>≡ Some key</code> פירושו ״יש שם איבר, והוא <code>key</code>״.) זה נשמע נכון. עכשיו היה עצלן:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+{
+    None
+}
+</pre>
+
+<p>זה עובר. היא לעולם לא אומרת <code>Some</code>, לכן ההבטחה לגבי <code>Some</code> לעולם לא נבחנת. צריך סעיף שני עבור המקרה האחר. זהו החוזה האמיתי מהמאגר:</p>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<p>״ואם התוצאה היא <code>None</code>, אז באף מיקום לא נמצא <code>key</code>.״ עכשיו הגרסה העצלנית נכשלת.</p>
+
+<h2>רשימת בדיקה</h2>
+
+<ol>
+<li>האם כיסית <strong>כל מקרה</strong> של התוצאה? <code>Some</code> ו-<code>None</code>, <code>Ok</code> ו-<code>Err</code>, <code>true</code> ו-<code>false</code>.</li>
+<li>האם אמרת מה קורה ל<strong>כל דבר שיכול להשתנות</strong>?</li>
+<li>האם היא צריכה להסתיים? אז כתוב <code>#[total]</code>.</li>
+<li>האם ה-<code>requires</code> אפשרי? חשוב על קלט אמיתי אחד שמקיים אותו.</li>
+<li>כשהכול עובר, <strong>שבור את הגוף בכוונה</strong> כך שייתן תשובה שגויה, ובנה שוב. אם זה עדיין עובר, החוזה חלש מדי.</li>
+</ol>
+
+<p>התשובה השגויה חשובה. ב-<code>if x &lt; y { y } else { x }</code> אפשר לכתוב <code>&lt;=</code> במקום <code>&lt;</code>, ועדיין לקבל את המספר הגדול יותר בכל פעם. חוזה טוב מאפשר לשינוי הזה לעבור.</p>
+
+<exercise>
+<h2>תרגיל: היה המתכנת העצלן</h2>
+
+<p>פונקציה אמורה להחזיר את המספר הגדול ביותר ברשימה שאינה ריקה. החוזה שלה אומר: ״כל איבר ברשימה הוא לכל היותר <code>result</code>.״ כתוב גוף עצלן שעומד בזה. ואז אמור מה חסר.</p>
+
+<solution>
+<p>הגוף העצלן מחזיר את ה-<code>u32</code> הגדול ביותר שיש, <code>u32::MAX</code>. כל איבר הוא לכל היותר זה.</p>
+
+<p>מה שחסר הוא: ״<code>result</code> הוא אחד האיברים ברשימה.״ צריך את שני החצאים. אחד מונע מהתשובה להיות קטנה מדי, והשני מונע ממנה להיות מומצאת.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>תרגיל: בדיוק על הגבול</h2>
+
+<p>חנות מקבלת הזמנה רק אם הסכום הכולל שלה קטן ממגבלה או שווה לה:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>pub</b> <b>fn</b> accept(total: u64, limit: u64) -&gt; bool
+    <b class="g">ensures</b> within <span class="cl">{ (result ≡ true) → (total ≤ limit) }</span>
+{
+    total &lt;= limit
+}
+</pre>
+
+<p>מישהו משנה את <code>&lt;=</code> ל-<code>&lt;</code>. האם זה עדיין עובר? איזו הזמנה חושפת את הטעות? ומה חסר בחוזה?</p>
+
+<solution>
+<p>זה עדיין עובר. סכום שנמוך מהמגבלה הוא גם קטן ממנה או שווה לה, לכן ההבטחה מתקיימת.</p>
+
+<p>הטעות נחשפת כשההזמנה נוחתת בדיוק על המגבלה, למשל סכום של 100 עם מגבלה של 100. החנות אמורה לקבל אותה, ועכשיו היא דוחה אותה.</p>
+
+<p>מה שחסר הוא הכיוון ההפוך: <code>(total ≤ limit) → (result ≡ true)</code>. במילים: ״אם זה נכנס, קבל את זה.״ בלי זה, אפילו חנות שדוחה כל הזמנה מקיימת את ההבטחה שלה.</p>
+
+<p>אותו שינוי נוסה ב<a href="https://github.com/alsopgroup/rattle-policy-gate-experiment/blob/82656597cccbfe7ed84ff96c8748a811186965d3/README.md#5-results-and-limits">ניסוי אמיתי עם Rattle</a>. הבדיקות הבחינו בו. ההוכחה עברה, כי החוזה לא אמר מתי חובה לקבל הזמנה.</p>
+</solution>
+
+<p>רוצה עוד תרגול? ב<a href="page:puzzles">הערם על העוזר העצלן</a>, שמונה חידות קצרות, אתה בוחר את ההבטחות ומישהו עצלן מאוד מקיים אותן.</p>
+</exercise>
+
+<quiz>
+<question>פונקציית מיון מבטיחה ״התוצאה ממוינת״ ו״התוצאה באותו אורך כמו הקלט״. מהו הגוף העצלן ביותר שעדיין עובר?</question>
+<wrong>להחזיר רשימה ריקה, לא משנה מה הקלט</wrong>
+<right>להחזיר רשימה של אפסים באותו אורך כמו הקלט</right>
+<wrong>אין כזה, כי החוזה שלם</wrong>
+<why>רשימה של אפסים היא ממוינת ויש לה האורך הנכון. החוזה צריך גם לומר שהתוצאה מחזיקה את אותם איברים בסדר אחר.</why>
+</quiz>

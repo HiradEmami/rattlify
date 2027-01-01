@@ -1,0 +1,34 @@
+<p class="goal">ఒక లక్షణాన్ని చూసి దాని సాధారణ కారణాన్ని కనుగొను.</p>
+
+<p>ఈ పేజీని తర్వాత కోసం ఉంచుకో. రిపోజిటరీలో <a href="repo:skills/rattle/references/errors.md">మరింత పొడవైన జాబితా</a> ఉంది.</p>
+
+<table>
+<tr><th>నీకు ఏం కనిపిస్తుంది</th><th>సాధారణ కారణం</th><th>ఏం చేయాలి</th></tr>
+<tr><td>స్పష్టంగా కనిపించే <code>result ≡ specs.f a</code> అనే తెరిచి ఉన్న లక్ష్యం</td><td><code>f</code> నిరూపణలకు మూసి ఉంది</td><td><code>specs/Lib.antt</code> లో <code>abbrev pub f</code> రాయి</td></tr>
+<tr><td>ఒక పేరు దొరకడం లేదు, <code>ℕ</code> లేదా <code>≡</code> కూడా</td><td>అది ఇంపోర్ట్ కాలేదు</td><td><code>from … use …</code> లైన్ చేర్చు</td></tr>
+<tr><td><code>a+b</code> దొరకడం లేదు</td><td>ఖాళీలు (స్పేస్‌లు) లోపించాయి</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> ఒక ఫీల్డ్ కాదు</td><td>ఆ లూప్‌కు వేరే పేరు ఉంది</td><td>ప్రింట్ అయిన లక్ష్యాలను చూడు, లేదా లూప్‌కు లేబుల్ ఇవ్వు</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>గుర్తు ఉన్న మరియు గుర్తు లేని సంఖ్యలు కలిశాయి</td><td>గుర్తు ఉన్న వాటి కోసం <code>&lt;ℤ</code>, <code>+ℤ</code> మరియు <code>pos 5</code> వాడు</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>ఒక <code>Bool</code> ను వాక్యంగా వాడారు</td><td><code>b ≡ true</code> అని రాయి</td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>ఆ విలువ లీనియర్</td><td><code>#[derive(Drop)]</code>, లేదా <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>నువ్వు <code>println!</code> వాడావు</td><td>ఆ గుర్తును చేర్చు. అది <code>main</code> అయితే, దాని ఒప్పందాన్ని అది కాల్ చేసే ఫంక్షన్‌కు మార్చు</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>ఒక సత్యం లోపించింది, లేదా అది సాధారణ అంకగణితం కాదు</td><td>అది ప్రింట్ చేసే విలువలను చదువు, లేదా <code>grind</code> ప్రయత్నించు</td></tr>
+<tr><td>push తర్వాత జాబితాల గురించిన లక్ష్యాలు తెరిచి ఉంటాయి</td><td><code>auto</code> కు పొడవులు మాత్రమే తెలుసు</td><td><code>append-nil</code> మరియు <code>append_assoc</code> చేర్చు</td></tr>
+<tr><td>తప్పు కోడ్‌తో పాస్ అయ్యే బిల్డ్</td><td>ఒప్పందం మరీ బలహీనంగా ఉంది</td><td><a href="#misleading">తప్పుదోవ పట్టించే ఒప్పందాలు</a> చూడు</td></tr>
+</table>
+
+<h2>వదిలేయాల్సిన కొన్ని Rust అలవాట్లు</h2>
+
+<ul>
+<li>ఒప్పందంలో, <code>max(a, b)</code> కాకుండా <code>max a b</code> అని, మరియు <code>xs.len()</code> కాకుండా <code>length xs.now</code> అని రాయి.</li>
+<li>లూప్‌లలో సంఖ్య టైప్‌లను ఇవ్వు: వేరే ఏమీ చెప్పకపోతే <code>let mut i = 0</code> అనేది <code>i32</code> కావచ్చు.</li>
+<li>ఒక ట్రెయిట్ యొక్క <code>impl</code> లో నువ్వు <code>requires</code> లేదా <code>ensures</code> చేర్చలేవు. వాటిని ట్రెయిట్ మీద పెట్టు. ఒక టైప్ యొక్క స్వంత <code>impl</code> లో నువ్వు చేర్చవచ్చు.</li>
+</ul>
+
+<quiz>
+<question>ఒక స్పెక్ ఫంక్షన్ గురించిన నిరూపణ ఆగిపోయింది. <code>f</code> అనేది <code>pub f : ℕ → ℕ</code> గా ప్రకటించబడింది. నువ్వు ముందుగా ఏం ప్రయత్నిస్తావు?</question>
+<wrong><code>pub</code> ను తీసేయడం</wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>నిరూపణ ఫైల్‌లో <code>f</code> ను మళ్ళీ రాయడం</wrong>
+<why><code>abbrev</code> లేకుండా, ఆ ఫైల్ బయట ఉన్న నిరూపణలు <code>f</code> లోపలికి చూడలేవు.</why>
+</quiz>

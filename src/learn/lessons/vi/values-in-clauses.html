@@ -1,0 +1,54 @@
+<p class="goal">chuyển đổi các kiểu dữ liệu Rattle sang bản tương ứng trong AnTT.</p>
+
+<p>Một hợp đồng không nhìn thấy byte hay con trỏ. Nó nhìn thấy giá trị toán học ẩn sau chúng.</p>
+
+<table>
+<tr><th>Trong mã nguồn</th><th>Trong hợp đồng</th><th>Lưu ý</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Một số tự nhiên, <code>ℕ</code></td><td>Phép <code>-</code> dừng lại ở 0, nên <code>3 - 5</code> là <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Một số nguyên, <code>ℤ</code></td><td>Nó có ký hiệu riêng: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Tự nó không phải một phát biểu. Hãy viết <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Một danh sách</td><td><code>xs.len()</code> được viết là <code>length xs</code>. Nếu <code>xs</code> là <code>&amp;</code>, viết <code>length xs.now</code>. Nếu là <code>&amp;mut</code>, viết <code>length xs.old</code> hoặc <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Chỉ là <code>T</code></td><td>Cái hộp là vô hình</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Danh sách các byte của nó</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Một cặp, với <code>.0</code> và <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Rất ít công cụ hỗ trợ ở đây. Xem <a href="#floats-simd">Số thập phân</a>.</td></tr>
+</table>
+
+<h2>Phép trừ dừng lại ở số 0</h2>
+
+<p>Chỗ này khiến ai cũng từng vấp. Số tự nhiên không thể âm, nên AnTT định nghĩa <code>3 - 5</code> là <code>0</code>. Chia cho 0 cũng cho ra <code>0</code>. Hãy nhìn hợp đồng này:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Trông có vẻ ổn. Nhưng nếu <code>amount</code> lớn hơn <code>balance</code>, nó hứa trả về <code>0</code>, và khách hàng nhận được tiền miễn phí. Nếu đó không phải điều bạn muốn, hãy nói rõ, bằng <code>requires { amount ≤ balance }</code> hoặc dùng một kiểu kết quả có thể báo lỗi.</p>
+
+<h2>Một <code>bool</code> không phải là một phát biểu</h2>
+
+<p><code>a &lt; 3</code> trong hợp đồng là một <strong>phát biểu</strong>, thứ có thể được chứng minh. <code>true</code> trong mã nguồn là một <strong>giá trị</strong>. Để nối chúng lại, hãy dùng một phép so sánh trả về <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p><code>ltb</code> là "nhỏ hơn" dưới dạng một hàm trả về <code>Bool</code>. Họ hàng của nó là <code>leb</code> cho "nhỏ hơn hoặc bằng" và <code>eqb</code> cho "bằng".</p>
+
+<quiz>
+<question>Một hợp đồng viết <code>result ≡ a - b</code>, và hàm được gọi với <code>a = 2</code> cùng <code>b = 7</code>. Nó hứa kết quả nào?</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Không hứa gì. Phép trừ bị lỗi.</wrong>
+<why>Với số không dấu, hợp đồng dùng số tự nhiên, nơi phép trừ dừng lại ở 0.</why>
+
+<question>Bạn viết "danh sách mà <code>items: &amp;[u32]</code> trỏ tới có 4 phần tử" như thế nào?</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why><code>items</code> là một tham chiếu, nên bạn cần <code>.now</code> để lấy danh sách. Các phương thức như <code>.len()</code> không tồn tại trong hợp đồng.</why>
+</quiz>

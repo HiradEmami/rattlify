@@ -1,0 +1,63 @@
+<p class="goal">użyć dialektu Rust i powiedzieć dokładnie, co on udowadnia.</p>
+
+<p>Nie musisz zaczynać od dowodów. Rattle ma tryb zwany <strong>dialektem Rust</strong>. Włączasz go na jeden z dwóch sposobów:</p>
+
+<ul>
+<li>umieszczasz <code>#![dialect(Rust)]</code> na górze pliku <code>.rt</code>, albo</li>
+<li>nadajesz plikowi rozszerzenie <code>.rs</code>.</li>
+</ul>
+
+<p>W tym trybie piszesz zwykłego Rusta, a Rattle udowadnia, że kod jest bezpieczny pamięciowo — zwykle bez żadnej pomocy z twojej strony. Oto funkcja z jednego z programów testowych w repozytorium. Nie ma ani kontraktu, ani dowodu:</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/word_frequency/src/main.rt">
+<b>fn</b> normalize(word: &amp;str) -&gt; String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::&lt;String&gt;()
+        .to_lowercase()
+}
+</pre>
+
+<p>Przyjmuje słowo, zostawia tylko litery i zamienia je na małe.</p>
+
+<h2>Jak to działa bez dowodów?</h2>
+
+<p>Dialekt dodaje sprawdzenia wykonywane w czasie działania programu. Zwykłe Rattle ich nie ma.</p>
+
+<table>
+<tr><th>Co może pójść nie tak</th><th>W dialekcie Rust</th><th>W zwykłym Rattle</th></tr>
+<tr><td>Suma jest za duża dla swojego typu</td><td>Program panikuje</td><td>Udowadniasz, że to nie może się zdarzyć</td></tr>
+<tr><td>Indeks wykracza poza koniec</td><td>Program panikuje</td><td>Udowadniasz, że to nie może się zdarzyć</td></tr>
+<tr><td>Liczba całkowita nie mieści się w <code>as u8</code></td><td>Nadmiarowe bity są ucinane</td><td>Udowadniasz, że się mieści</td></tr>
+<tr><td>Obliczenie dziesiętne daje NaN („nie jest liczbą”)</td><td>Jest to dozwolone</td><td>Udowadniasz, że to nie może się zdarzyć</td></tr>
+<tr><td>Wartość wychodzi z zakresu</td><td>Jest sprzątana</td><td>Tylko jeśli jej typ na to pozwala. Zobacz <a href="#linear-types">rozdział 9</a>.</td></tr>
+</table>
+
+<p><strong>Panikować</strong> znaczy natychmiast zatrzymać cały program, bo coś poszło nie tak. Bywa to uciążliwe, ale jest <em>bezpieczne</em> — program nigdy nie czyta pamięci, do której nie powinien zaglądać.</p>
+
+<aside class="warn">
+<p class="lead">Bezpieczny to nie to samo co poprawny</p>
+<p>Dialekt udowadnia wyłącznie bezpieczeństwo. Twój program nadal może spanikować, działać w nieskończoność albo wypisać błędną odpowiedź.</p>
+</aside>
+
+<h2>Co dalej stąd</h2>
+
+<p>Oba tryby mogą wywoływać się nawzajem. Możesz więc przenieść mały program w Ruście — często z niewielkimi zmianami — a potem po jednej ważnej funkcji przenosić go do zwykłego Rattle z prawdziwym kontraktem. Nie każdy program w Ruście zadziała: brakuje części funkcji języka, fragmentów biblioteki standardowej oraz wszystkich zewnętrznych pakietów.</p>
+
+<p>Jedna zasada do zapamiętania: plik <code>.rs</code> nie może zawierać kontraktów. Zmień jego nazwę na <code>.rt</code> i dodaj <code>#![dialect(Rust)]</code>, gdy zechcesz dodać kontrakt.</p>
+
+<p>I druga: pliki, które plik <code>.rt</code> z <code>#![dialect(Rust)]</code> dołącza przez <code>mod</code>, również są w tym dialekcie. Taki plik znów staje się zwykłym Rattle, gdy zaczyna się od <code>#![dialect(Rattle)]</code>.</p>
+
+<quiz>
+<question>W dialekcie Rust użyto <code>items[10]</code> na liście z 3 elementami. Co się wydarzy?</question>
+<wrong>Budowanie kończy się błędem z otwartym celem.</wrong>
+<right>Program panikuje, gdy dotrze do tego miejsca.</right>
+<wrong>Program odczytuje to, co akurat znajduje się w pamięci.</wrong>
+<why>Dialekt sprawdza indeksy w czasie działania programu. W zwykłym Rattle budowanie zakończyłoby się błędem, bo nie dałoby się udowodnić, że 10 mieści się w zakresie.</why>
+
+<question>Rattle akceptuje twój program w dialekcie Rust. Co zostało udowodnione?</question>
+<right>Nie ma niezdefiniowanego zachowania.</right>
+<wrong>Nigdy nie panikuje.</wrong>
+<wrong>Wypisuje poprawną odpowiedź.</wrong>
+<why>Tylko bezpieczeństwo pamięci. Do wszystkiego więcej potrzebujesz kontraktu.</why>
+</quiz>

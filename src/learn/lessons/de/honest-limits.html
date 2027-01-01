@@ -1,0 +1,40 @@
+<p class="goal">sagen, was ein verifiziertes Programm dir trotzdem nicht versprechen kann.</p>
+
+<p>Beweise sind stark, und man erwartet leicht zu viel von ihnen. Richte deine Erwartungen jetzt richtig aus, dann ergibt der Rest des Kurses mehr Sinn. <a href="#trusted-base">Abschnitt 13</a> geht tiefer ins Detail.</p>
+
+<h2>Was du bekommst</h2>
+
+<p>Wenn die Werkzeuge selbst korrekt sind, dann gilt für jeden Lauf eines verifizierten Programms:</p>
+
+<ul>
+<li>Es hat kein undefiniertes Verhalten – es liest oder schreibt also niemals Speicher, auf den es nicht zugreifen dürfte, wie fehlerhafte C-Programme es tun (kann aber trotzdem vergessen, etwas Speicher freizugeben);</li>
+<li>es tut, was der Vertrag von <code>main</code> sagt;</li>
+<li>es gerät nie in Panik, wenn der Vertrag das sagt;</li>
+<li>es endet, wenn der Vertrag das sagt.</li>
+</ul>
+
+<h2>Was du nicht bekommst</h2>
+
+<ul>
+<li><strong>Schutz vor einem falschen Vertrag.</strong> Wenn du das Falsche versprichst, beweist Rattle bereitwillig das Falsche.</li>
+<li><strong>Schutz davor, dass Speicher oder Stack ausgehen.</strong> Ein verifiziertes Programm kann deswegen trotzdem vorzeitig abbrechen.</li>
+<li><strong>Irgendein Versprechen über Geschwindigkeit oder Speicherverbrauch</strong> oder darüber, ob Geheimnisse über Laufzeiten durchsickern.</li>
+<li><strong>Null Vertrauen.</strong> Ein Teil der Werkzeuge wird als vertrauenswürdig vorausgesetzt und nicht bewiesen. Der Teil, der deinen Quellcode liest, gehört dazu, und seine Entwickler sagen, dass er manche Programme stillschweigend falsch kompiliert.</li>
+</ul>
+
+<aside class="warn">
+<p class="lead">Dies ist eine Forschungsvorschau</p>
+<p>Im Repository steht, dass es nicht gepflegt wird und keine Beiträge annimmt. Niemand hat eine Sicherheitsprüfung dafür durchgeführt. Lerne daraus und hab Spaß damit, aber setze es nicht in der Produktion ein.</p>
+</aside>
+
+<h2>Lohnt es sich dann überhaupt, es zu lernen?</h2>
+
+<p>Ja, wenn du neugierig bist, wohin sich das Programmieren entwickeln könnte. Die Ideen hier sind älter und größer als Rattle: Verträge, Invarianten, Maße und Beweise durch Induktion. Du triffst sie in Werkzeugen wie Lean, Dafny und Verus wieder. Und ein präzises Versprechen aufzuschreiben macht dich auch beim ganz normalen Programmieren besser.</p>
+
+<quiz>
+<question>Deine verifizierte Sortierfunktion hat den Vertrag „das Ergebnis ist sortiert“. Ein Kollege ändert sie so, dass sie immer eine leere Liste zurückgibt. Lässt sie sich noch verifizieren?</question>
+<wrong>Nein. Rattle merkt, dass die Elemente fehlen.</wrong>
+<wrong>Nein. Eine leere Liste zurückzugeben ist undefiniertes Verhalten.</wrong>
+<right>Ja. Eine leere Liste ist sortiert.</right>
+<why>Der Beweis zeigt, dass der Code den Vertrag erfüllt, und eine leere Liste erfüllt diesen Vertrag. Der Vertrag hat vergessen zu sagen, dass es dieselben Elemente sein müssen. Gute Verträge zu wählen ist deine Aufgabe, und du übst sie in <a href="#weak-contracts">Schwache Verträge</a>.</why>
+</quiz>

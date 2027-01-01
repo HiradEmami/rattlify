@@ -1,0 +1,21 @@
+export default {
+  title: 'Huevos de Pascua',
+  description: 'Hay seis huevos escondidos en Rattlify. Elige uno para ver una pista y tócalo cuando aparezca.',
+  open: 'Ir a buscar',
+  hint: 'Ver pista',
+  hatch: '¡Abrir el huevo!',
+  found: '¡Ha nacido!',
+  bonus: 'Encuentra los seis para ganar una pegatina dorada',
+  complete: '¡Ya han nacido los seis! Tu pegatina dorada está lista.',
+  share: 'Copiar resultado',
+  temporary: 'Colección temporal. Descarga tus pegatinas antes de salir.',
+  names: ['Órbita', 'Chispa', 'Polvo de estrellas', 'Brote', 'Rayo de luna', 'Alguacil', 'Ra dorado'],
+  clues: [
+    'Escribe 42 en la búsqueda global.',
+    'Rompe el ejemplo de la página de inicio y repáralo. Hazlo dos veces.',
+    'En el estudio de mascotas, dale a Ra un sombrero de mago y una varita.',
+    'Toca los números de los acertijos en este orden. 1 → 3 → 2 → 1.',
+    'En esta lección, cambia dos veces entre el modo claro y el oscuro.',
+    'Abre y cierra el primer sello del pasaporte y luego haz lo mismo con el último.',
+  ],
+};

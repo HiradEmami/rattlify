@@ -1,0 +1,49 @@
+<p class="goal">mabasa ang puwedeng sabihin ng isang kontrata tungkol sa mga file at byte na hinahawakan ng isang program.</p>
+
+<p>Sa ngayon, tungkol sa mga value ang pinag-uusapan ng mga kontrata. Pero puwede ring magsalita ang isang kontrata tungkol sa <em>ginagawa</em> ng isang program. Natatandaan mo ang <code>cat</code>, na kumokopya ng input nito papunta sa output nito? Ito ang <code>main</code> nito:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/cat/src/main.rt">
+<i class="a">#[never_panics]</i>
+<b>fn</b> main() -&gt; u8
+    <b class="g">always</b> <b class="g">io</b> <span class="cl">{ specs.Own specs.Copying io.log }</span>
+    <b class="g">ensures</b> <b class="g">io</b> <span class="cl">{ specs.Exits result (specs.all_calls io.log) }</span>
+{
+    <b>match</b> copy() {
+        Ok(()) =&gt; 0,
+        Err(_) =&gt; 1,
+    }
+}
+</pre>
+
+<p>Sa <a href="#marks">seksyon 4</a>, nangailangan ng <code>#[unconfined]</code> ang isang function para sa input at output. Puwedeng gumawa ng kahit ano ang isang <code>main</code> na may markang iyon, kaya wala itong maipapangako. May ikalawang paraan, para sa mga program na gustong mangako ng isang bagay. Hindi sila gumagamit ng <code>println!</code>, at eksaktong sinasabi ng mga clause nilang <code>io</code> kung aling mga kahilingan ang puwede nilang gawin.</p>
+
+<p>Nagtatago ang Rattle ng isang <strong>log</strong> ng bawat kahilingan na ginagawa ng program sa operating system. Umiiral lang ito sa mga patunay. Puwedeng ilarawan ng mga kontrata ang log na iyon:</p>
+
+<table>
+<tr><th>Clause</th><th>Kailan ito totoo</th></tr>
+<tr><td><code>requires io</code></td><td>Bago ang tawag</td></tr>
+<tr><td><code>always io</code></td><td>Pagkatapos ng <strong>bawat</strong> kahilingan, pati sa gitna</td></tr>
+<tr><td><code>ensures io</code></td><td>Kapag nag-return ang function</td></tr>
+</table>
+
+<p>Ang <code>always io</code> ang espesyal dito. Maaaring hindi kailanman matapos ang input ng <code>cat</code>, kaya hindi makakatulong ang isang pangako tungkol sa dulo. Sinasabi ng <code>always</code> na sa bawat sandali, tama ang output sa ngayon.</p>
+
+<p>Nagmumula ang mga pangalang <code>Copying</code> at <code>Exits</code> sa folder na <code>specs</code> ng program. Sa salita, sinasabi ng kontrata ng <code>cat</code>:</p>
+
+<ul>
+<li><code>always io</code>: sa bawat sandali, ang naisulat na ay ang simula ng nabasa na.</li>
+<li><code>ensures io</code>: kung magbabalik ng 0 ang <code>main</code>, nakopya na ang buong input. Kung magbabalik ito ng 1, may nabigong kahilingan.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Ang saklaw nito</p>
+<p>Tungkol sa mga kahilingang ginagawa ng program ang ganitong kontrata. Hindi nito pinapatunayan na talagang nakarating sa disk ang mga byte. Nakasalalay iyon sa operating system at sa hardware.</p>
+</aside>
+
+<quiz>
+<question>Bakit kapaki-pakinabang ang <code>always io</code> para sa isang program na maaaring hindi kailanman matapos?</question>
+<wrong>Tinitiyak nito na matatapos ang program sa isang punto.</wrong>
+<wrong>Hinahayaan nito ang program na isulat ang output nito nang mas malalaking bahagi.</wrong>
+<right>Totoo ang pangako nito sa lahat ng oras, at hindi lang sa dulo.</right>
+<why>Umiiral lang ang <code>ensures</code> kapag nag-return ang function. Para sa isang server o walang katapusang kopya, gusto mong malaman na tama ang lahat <em>sa ngayon</em>.</why>
+</quiz>

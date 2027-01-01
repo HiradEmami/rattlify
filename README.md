@@ -1,202 +1,297 @@
 # Rattlify
 
-[![Start learning Rattle in your browser. Open Rattlify, with 65 lessons in 11 languages.](docs/start-learning.svg)](https://hirademami.github.io/rattlify/)
+[![Start learning Rattle in your browser. Open Rattlify for 65 lessons in 30 languages.](docs/start-learning.svg)](https://hirademami.github.io/rattlify/)
 
-**[Open Rattlify](https://hirademami.github.io/rattlify/)** · [Try a puzzle](https://hirademami.github.io/rattlify/puzzles/#biggest) · [Start the course](https://hirademami.github.io/rattlify/learn/) · [Download for offline use](https://github.com/HiradEmami/rattlify/releases/latest)
+**[Open Rattlify](https://hirademami.github.io/rattlify/)** · [Start the course](https://hirademami.github.io/rattlify/learn/) · [Play today’s puzzle](https://hirademami.github.io/rattlify/daily/) · [Find the Easter Eggs](https://hirademami.github.io/rattlify/eggs/) · [Choose a language](#learn-in-your-language)
 
-**A friendly, unofficial guide to [Rattle](https://github.com/anthropics/rattle), Anthropic's new programming
-language.** Rattle looks like Rust, but a function can also _promise_ what it does, and the compiler checks a proof that
-it keeps its promise.
+Rattlify is a free, unofficial guide to [Rattle](https://github.com/anthropics/rattle), Anthropic’s experimental
+programming language. You write a promise about what a function does. Rattle checks a proof that the promise holds
+for every input the function accepts. **How do you know you wrote the right promise?**
 
-[![Open Rattlify. The canyon leads to the bridge, the game, the course and the cheat sheet.](docs/start.webp)](https://hirademami.github.io/rattlify/)
-
-- **The course**: 65 short lessons with exercises and quizzes, from your first contract to proofs about loops. It also
-  teaches the bit of Rust that you need.
-- **Stampede!**: numbers storm towards a bridge, and you stop the ones that break the rule. Until 256 come at once, and
-  only a proof can help.
-- **Puzzles**: the lazy helper keeps every promise you ask for, with as little work as possible. Can you ask for the
-  right ones?
-- **The cheat sheet**: the language on one page, with a search that understands questions. Also as a PDF.
-- **Posters, desk mats and mouse pads**: the cheat sheet for your wall and your desk, bright and dark, ready to print.
-- **The bridge**: five programming languages cross a bridge with a missing plank. Watch what each one does.
-
-The course comes in two looks, the canyon and a plain one, each of them bright and dark. All pages are made for phones
-and big screens. It is a static website without a server, a framework, cookies or tracking. What you have done in the
-course stays in your browser. Only the fonts come from elsewhere, from Google Fonts.
-
-> [!NOTE]
-> Rattlify is not made, checked or supported by Anthropic. It was written from Rattle's public
-> documentation and source code in December 2026. Its code was checked with a compiler built from that source, as the
-> next section says, but Rattle's syntax is still changing. If you find a mistake, please
-> [open an issue](../../issues/new/choose).
-
-## Is the code in the course right?
-
-Every piece of code in the course says where it comes from, and a check that runs with every change keeps those
-labels true. The course is about one commit of Rattle,
-[`3237c14`](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56), and so is every
-check.
-
-**The compiler.** Anthropic offers no compiler to download, so one was built for this course from Anthropic's source
-at that commit, with the steps of Rattle's own `bootstrap.sh`, on GitHub's runners: [the
-build](https://github.com/HiradEmami/rattlify/actions/runs/52426530934) took 6 hours and 25 minutes. It ended as
-Rattle's bootstrap has to end, with stages 4 and 5 of the compiler equal byte for byte.
-[verification/compiler/RECORD.txt](verification/compiler/RECORD.txt) has the checksums, the tools and the machines. No
-fork and no compiler that somebody else built was used. You can [download that
-compiler](#get-the-compiler-without-the-build).
-
-**What it checked.** 73 cases put the code of the course in front of the real tools, and all 73 give the result that
-the course says they give.
-
-| Code in the course                           | Samples | What was checked                                                                                                                                                                          |
-| -------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Excerpts of Rattle's repository              | 68      | Each is compared with the file it names at that commit: 66 word for word, 2 with lines left out and marked. 37 also went through Rattle's compiler or AnTT, as the second list below says |
-| Rust programs of the first lessons           | 6       | `rustc` compiles and runs them, their output is the panel on the page, and the one that should fail does                                                                                  |
-| Rattle, AnTT and Bazel samples of the course | 35      | All of them went through the tools that were built from Rattle's source: 32 through the compiler, and 3 through AnTT alone. The list below says how                                       |
-
-Of those 35 samples:
-
-- **26 build with their proofs checked.** 13 are whole files that Rattle builds as they stand on the page. 13 are
-  fragments, checked inside a small crate that adds what they leave out, such as a body or an import. The page says
-  "in context" above those.
-- **3 are refused, as their lessons say.** Each lesson names the goals that stay open, and the compiler names exactly
-  those goals and no other.
-- **3 are accepted by AnTT**, without holes, under the imports that they need. AnTT is the language of Rattle's
-  specs and proofs. Its own tool, `antt check`, ran alone here, and the compiler did not see these three.
-- **3 are files of projects that Bazel builds**, such as the two-line `MODULE.bazel` of the lesson "A new project",
-  which builds and runs outside Rattle's own folder.
-
-Of the 68 excerpts:
-
-- **34 are cut from crates and tests of Rattle's own**, and the compiler went through each of those where it stands in
-  Rattle's repository, with nothing added. 9 crates build with their proofs checked. 8 programs build with their
-  proofs and pass Rattle's own test, which runs the program and compares its status and its output. 2 more of Rattle's
-  tests pass only if the compiler prints, word for word, the errors that the lessons quote.
-- **3 more, cut from Rattle's two skills, went through a case of the course**, like the fragments above. Two stand
-  inside a small crate that Rattle builds with its proofs, and one inside a file that AnTT accepts.
-- **The other 31 are cut from Rattle's documentation**: its guide, its reference, its two skills and its READMEs.
-  They are compared as text, and no compiler saw them here.
-
-Twelve more cases check what lessons say in words. The three changes of "Now break it" in the final project do what
-the lesson predicts, for example: two fail with the goal that it names, and the third still passes. Six cases do the
-same for the page "The bridge", which is no part of the course. Rattle refuses a list item that may be missing, a
-full counter and two swapped answers, and it builds each program once the mistake is put right.
-
-The words are kept apart on purpose:
-
-- **A proof is a proving build**: `bazel build` with Rattle's rules, which checks the contracts, the theorem and the
-  typing of a crate. No case uses `--unproved`, `--allow-holes` or a `.dev` target as evidence, and a compilation
-  alone is never called a proof.
-- **A refusal has to be the right refusal.** A case that should fail names the function and the goals. Any other
-  error fails the case.
-- **A fragment stays a fragment.** The report shows every file of every case and which lines this repository added.
-
-The compiler also corrected the course twice. The lesson on the average said that its proof had not been checked:
-Rattle's default tactic proves it. And the function of the exercise "Halving" is refused as it stands, because
-nothing says that its counter fits in a `u32`. The lesson now says so, and a full answer is one of the cases.
-
-What no compiler checked: the explanations in prose beyond those cases, the 31 excerpts of Rattle's documentation,
-and the game, the puzzles and the other activities. Those are small simulations in the browser, and of them only the
-bridge has cases behind what it says about Rattle.
-
-[A workflow](.github/workflows/samples.yml) runs all 73 cases again with that compiler, in minutes, and fails unless
-it gives the committed records again, to the letter.
-[verification/README.md](verification/README.md) explains what each label claims, which evidence it needs and how to
-repeat every check. [verification/REPORT.md](verification/REPORT.md) has the results, sample by sample, with the
-tools' own words.
-
-## Get the compiler without the build
-
-Rattle's compiler takes four to six hours to build, on a machine with 32 GiB of memory. The compiler that checked
-this course is there to download:
-[Rattle's compiler for x86-64 Linux](https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14).
-
-- It is Anthropic's source at the commit of the course, with nothing changed, built by
-  [a workflow of this repository](.github/workflows/compiler.yml). It is not a release by Anthropic.
-- The pack has the compiler, AnTT, [the record of their build](verification/compiler/RECORD.txt) with their
-  checksums, and the licence and notice of every part of Rattle's source.
-- [Another workflow](.github/workflows/package-compiler.yml) made the pack and tried it as a reader would: in an
-  empty folder, with a fresh copy of Rattle's source, it ran the first command of Rattle's README.
-- You still need what Rattle asks for to use it: x86-64 Linux with AVX2, 16 GiB of memory, gcc and Bazelisk. The page
-  of the download has the commands, and the lesson "Build the compiler" points to it.
+Try it in your browser. You can read, play and save progress without an account or a compiler.
+[See the canyon](docs/start.webp) or [save the site for offline use](#take-rattlify-offline).
 
 ## Try a contract challenge
 
-- [Daily Rattle](https://hirademami.github.io/rattlify/daily/) gives everyone the same puzzle each day at midnight UTC. Find the wrong answer that still keeps every promise.
-- [Break My Contract](https://hirademami.github.io/rattlify/break/#max) lets you build a counterexample. Then [Fix My Contract](https://hirademami.github.io/rattlify/fix/#max) lets you tighten the promises until only the correct results remain.
-- [Rattle Detective](https://hirademami.github.io/rattlify/detective/#bell) gives you three theories and a failing example. Choose tests that rule out two of the theories.
-- [Rattlify Passport](https://hirademami.github.io/rattlify/passport/) collects 12 stamps from the course, puzzles and games. Pick a stamp to open the next unfinished activity.
+You ask for the larger of **3** and **7**. The answer comes back **42**.
+The only promise was “the answer is at least as large as both inputs.” Which rule would you add to get just **7**?
 
-Share a challenge or copy your result. Result links include a score or a snapshot of earned stamps. Opening one leaves your own progress alone. The challenges use small examples with bounded inputs and run entirely in your browser.
+[Break My Contract](https://hirademami.github.io/rattlify/break/#max) → [Fix My Contract](https://hirademami.github.io/rattlify/fix/#max) → [Read the real Rattle function](https://hirademami.github.io/rattlify/learn/#first-contract)
+
+<details>
+<summary>Show the missing rule and see what the compiler checked</summary>
+
+Require the result to be **one of the inputs** too. The first rule excludes 3. The second rules out 42.
+Only 7 satisfies both.
+
+The [bridge example](https://hirademami.github.io/rattlify/explorer/#bridge-max) uses `ensures { result ≡ specs.larger x y }`.
+It promises the result equals the larger input. [Swap the answers in the demo](https://hirademami.github.io/rattlify/#how)
+and inspect [the compiler’s response](https://hirademami.github.io/rattlify/explorer/#bridge-max-swapped).
+
+</details>
+
+## Pick a starting point
+
+| If you want to…                 | Try this                                                                                                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| See what makes Rattle different | Choose plank 6 on [the bridge](https://hirademami.github.io/rattlify/bridge/). Watch TypeScript, Python, Rust, C and Rattle deal with a missing item.                                                                     |
+| Learn by reading                | Read [your first contract](https://hirademami.github.io/rattlify/learn/#first-contract) in four minutes, then try the exercise about adding an item to a list.                                                            |
+| Work through the course         | Open [Learning World](https://hirademami.github.io/rattlify/world/), pick one of five islands and close a lesson goal to mark it on the map.                                                                              |
+| Trace a bug                     | Step through [`average(1, 1)` in Proof X-Ray](https://hirademami.github.io/rattlify/xray/#v1/halves/1/1/0). Why does it return zero? [Try a repair](https://hirademami.github.io/rattlify/learn/#average-practice).       |
+| Teach a class                   | Open [Rattlify Academy](https://hirademami.github.io/rattlify/academy/), or go straight to [the first assignment](https://hirademami.github.io/rattlify/academy/#a1/first-contract,requires,weak-contracts) as a student. |
+| Check a claim                   | Search [Proof Explorer](https://hirademami.github.io/rattlify/explorer/) for a function or compiler message.                                                                                                              |
+
+**Looking for something else?** Press <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd> on the site to open
+[Universal Search](https://hirademami.github.io/rattlify/search/). Try `ensures`, `≤` or `overflow`. Use the arrow keys to pick a result and Enter to open it.
+
+[Games and experiments](#games-and-experiments) · [Course](#inside-the-course) · [Teaching and print](#teach-and-print) · [Offline](#take-rattlify-offline) · [Evidence](#is-the-code-in-the-course-right) · [Compiler](#get-the-compiler-without-the-build) · [Contributing](#change-it)
+
+## Games and experiments
+
+### Play on your own or with a friend
+
+| Activity                                                                                                                                    | Your move                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [Stampede!](https://hirademami.github.io/rattlify/game/)                                                                                    | Stop the numbers that break the rule before they reach the bridge. Try slower runners, then take on all 256 at once. |
+| [Outsmart the lazy helper](https://hirademami.github.io/rattlify/puzzles/#biggest)                                                          | Pick promises carefully in eight quiet puzzles. The helper does as little work as it can get away with.              |
+| [Daily Rattle](https://hirademami.github.io/rattlify/daily/)                                                                                | Crack the vault by finding a wrong result that still passes. Everyone gets the same puzzle at midnight UTC.          |
+| [Break My Contract](https://hirademami.github.io/rattlify/break/#max) and [Fix My Contract](https://hirademami.github.io/rattlify/fix/#max) | Find a loophole in each of six jobs, then close it while keeping every correct answer.                               |
+| [Rattle Detective](https://hirademami.github.io/rattlify/detective/#bell)                                                                   | The train bell stayed silent. Three theories explain it. Choose tests to rule out two.                               |
+| [Contract Mutations](https://hirademami.github.io/rattlify/mutations/)                                                                      | Spot the one symbol that changed. Practise at your pace or race the tests in Survival mode.                          |
+| [Rattle Duels](https://hirademami.github.io/rattlify/duels/)                                                                                | Predict five calls. Pass the device or send a friend the same five by link. Accuracy wins and speed breaks ties.     |
+
+### Watch, change and test
+
+[![Watch The outlaw 42 in Rattle Cinema, a 41-second film about the opening puzzle.](docs/outlaw-42.svg)](https://hirademami.github.io/rattlify/cinema/#outlaw)
+
+- **[Rattle Cinema](https://hirademami.github.io/rattlify/cinema/)** has four short films with transcripts, still frames and an ending you can try.
+  Watch [The outlaw 42](https://hirademami.github.io/rattlify/cinema/#outlaw), [The 256th firefly](https://hirademami.github.io/rattlify/cinema/#firefly),
+  [The last plank](https://hirademami.github.io/rattlify/cinema/#bridge) or [One ticket west](https://hirademami.github.io/rattlify/cinema/#ticket).
+- **[Proof X-Ray](https://hirademami.github.io/rattlify/xray/)** lets you move the inputs and follow a calculation line by line. Select the compiler
+  badge to compare one call with the recorded result for that program.
+- **[Rattle Playground](https://hirademami.github.io/rattlify/playground/)** lets you edit a function, test calls and download `lib.rt`.
+  Its simulator covers a subset of Rattle and tries inputs from 0 to 255, even for `u64`.
+- **[The Museum of Software Bugs](https://hirademami.github.io/rattlify/museum/)** shows four real incidents, including Ariane 5 and Mars Climate Orbiter.
+  Break and repair a simplified model of each one to stamp your museum ticket.
+- **[The Rattle compiler](https://hirademami.github.io/rattlify/compiler/)** shows how a language can compile itself. Try `2 + 3 * 4` in the
+  [tiny compiler](https://hirademami.github.io/rattlify/compiler/#tiny) and follow it from digits to stack instructions.
+
+The browser activities use simulations and recorded examples. To check a proof for code you wrote, use
+[the Linux compiler](#get-the-compiler-without-the-build).
+
+### Collect and create
+
+[![Join the egg hunt. Six hidden eggs, seven collectible stickers.](docs/egg-hunt.svg)](https://hirademami.github.io/rattlify/eggs/)
+
+- Open your **[Rattlify Passport](https://hirademami.github.io/rattlify/passport/)** for 12 stamps. Choose a missing stamp to see what to try next.
+- Give Ra a new outfit in **[Mascot Studio](https://hirademami.github.io/rattlify/studio/)**. Put the design on your Passport, share a link or save a PNG or SVG sticker.
+- Hunt for **[Easter Eggs](https://hirademami.github.io/rattlify/eggs/)** across the site. Follow an optional clue whenever you get stuck. Each discovery
+  unlocks an SVG sticker in this browser. Find all six for a golden bonus sticker. Share your score without giving away the hiding places.
+
+## Inside the course
+
+[Learn Rattle](https://hirademami.github.io/rattlify/learn/) has **65 lessons in 15 sections**, with 23 exercises, hints, worked solutions and quizzes.
+Allow about three hours for the reading, plus practice time. A little programming in any language is enough.
+The course teaches the Rust you need and introduces AnTT, the language of Rattle’s specifications and proofs.
+
+| Sections | Where to jump in                                                                                                                                                                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1–3      | [What Rattle is](https://hirademami.github.io/rattlify/learn/#what-is-rattle) · [Optional Linux setup](https://hirademami.github.io/rattlify/learn/#what-you-need) · [Rust basics](https://hirademami.github.io/rattlify/learn/#rust-basics)               |
+| 4–6      | [Write a contract](https://hirademami.github.io/rattlify/learn/#ensures) · [Learn AnTT](https://hirademami.github.io/rattlify/learn/#antt-basics) · [Read a proof goal](https://hirademami.github.io/rattlify/learn/#goals-and-answers)                    |
+| 7–9      | [Prevent overflow](https://hirademami.github.io/rattlify/learn/#every-plus) · [Find a loop invariant](https://hirademami.github.io/rattlify/learn/#why-invariants) · [Track ownership](https://hirademami.github.io/rattlify/learn/#linear-types)          |
+| 10–12    | [Put a rule in a type](https://hirademami.github.io/rattlify/learn/#invariants-models) · [Describe I/O](https://hirademami.github.io/rattlify/learn/#io-contracts) · [Read compiler errors](https://hirademami.github.io/rattlify/learn/#read-errors)      |
+| 13–15    | [Know what to trust](https://hirademami.github.io/rattlify/learn/#trusted-base) · [Build the `sift` project](https://hirademami.github.io/rattlify/learn/#capstone-brief) · [Take the final quiz](https://hirademami.github.io/rattlify/learn/#final-quiz) |
+
+Switch between the illustrated canyon and a plain reading view, each with light and dark modes.
+Close the goal at the end of each lesson when you can do what it asks. After all 65, add your name and download a
+**[graduation certificate](https://hirademami.github.io/rattlify/graduate/)** as PDF or PNG. It records self-reported progress. Rattlify never saves your name.
+
+## Teach and print
+
+In [Academy](https://hirademami.github.io/rattlify/academy/), pick a playlist, reorder lessons and share one assignment link. Print a worksheet and
+a separate answer key. Students can save or print a report to hand in themselves. The answer key is public, so
+these exercises work best for practice.
+
+Keep the [cheat sheet](https://hirademami.github.io/rattlify/cheatsheet/) open for [tactics](https://hirademami.github.io/rattlify/cheatsheet/#tactics),
+[common errors](https://hirademami.github.io/rattlify/cheatsheet/#when-it-doesnt-work) and [symbols to copy](https://hirademami.github.io/rattlify/cheatsheet/#signs-to-copy).
+[Download the A4 PDF](https://hirademami.github.io/rattlify/cheatsheet/rattle-cheat-sheet.pdf) or choose a
+[poster](https://hirademami.github.io/rattlify/prints/#poster), [desk mat](https://hirademami.github.io/rattlify/prints/#desk-mat) or [mouse pad](https://hirademami.github.io/rattlify/prints/#mouse-pad)
+from the [print collection](https://hirademami.github.io/rattlify/prints/).
+
+<p align="center">
+  <a href="https://hirademami.github.io/rattlify/prints/rattle-poster-bright.pdf"><img src="site/prints/poster-bright.webp" width="31%" alt="Bright English poster, PDF"></a>
+  <a href="https://hirademami.github.io/rattlify/prints/rattle-poster-dark-fa.pdf"><img src="site/prints/poster-dark-fa.webp" width="31%" alt="Dark Persian poster, PDF"></a>
+  <a href="https://hirademami.github.io/rattlify/prints/rattle-poster-plain-ja.pdf"><img src="site/prints/poster-plain-ja.webp" width="31%" alt="Plain Japanese poster, PDF"></a>
+</p>
 
 ## Learn in your language
 
-[English](https://hirademami.github.io/rattlify/) · [Nederlands](https://hirademami.github.io/rattlify/nl/) · [Français](https://hirademami.github.io/rattlify/fr/) · [Español](https://hirademami.github.io/rattlify/es/) · [Português](https://hirademami.github.io/rattlify/pt/) · [Русский](https://hirademami.github.io/rattlify/ru/) · [العربية](https://hirademami.github.io/rattlify/ar/) · [فارسی](https://hirademami.github.io/rattlify/fa/) · [한국어](https://hirademami.github.io/rattlify/ko/) · [日本語](https://hirademami.github.io/rattlify/ja/) · [简体中文](https://hirademami.github.io/rattlify/zh/)
+All **27 pages** are available in **30 languages**. Pick a language to start the 65-lesson course, explore
+the compiler, try a proof in Playground or build an assignment in Academy. Search and the home page tour
+take you to pages in the language you chose.
 
-The full course is available in 11 languages. All five activities above are available in 30. For the 19 additional languages below, open Passport and choose a challenge stamp. Course lessons, Stampede! and the quiet puzzles open in English for these languages.
+[English](https://hirademami.github.io/rattlify/) · [Nederlands](https://hirademami.github.io/rattlify/nl/) · [Français](https://hirademami.github.io/rattlify/fr/) · [Español](https://hirademami.github.io/rattlify/es/) · [Português](https://hirademami.github.io/rattlify/pt/) · [Русский](https://hirademami.github.io/rattlify/ru/) · [العربية](https://hirademami.github.io/rattlify/ar/) · [فارسی](https://hirademami.github.io/rattlify/fa/) · [한국어](https://hirademami.github.io/rattlify/ko/) · [日本語](https://hirademami.github.io/rattlify/ja/)
 
-[Deutsch](https://hirademami.github.io/rattlify/de/passport/) · [Italiano](https://hirademami.github.io/rattlify/it/passport/) · [Bahasa Indonesia](https://hirademami.github.io/rattlify/id/passport/) · [Türkçe](https://hirademami.github.io/rattlify/tr/passport/) · [Polski](https://hirademami.github.io/rattlify/pl/passport/) · [Tiếng Việt](https://hirademami.github.io/rattlify/vi/passport/) · [اردو](https://hirademami.github.io/rattlify/ur/passport/) · [हिन्दी](https://hirademami.github.io/rattlify/hi/passport/) · [বাংলা](https://hirademami.github.io/rattlify/bn/passport/) · [ไทย](https://hirademami.github.io/rattlify/th/passport/)
+[Deutsch](https://hirademami.github.io/rattlify/de/) · [Italiano](https://hirademami.github.io/rattlify/it/) · [Bahasa Indonesia](https://hirademami.github.io/rattlify/id/) · [Türkçe](https://hirademami.github.io/rattlify/tr/) · [Polski](https://hirademami.github.io/rattlify/pl/) · [Tiếng Việt](https://hirademami.github.io/rattlify/vi/) · [اردو](https://hirademami.github.io/rattlify/ur/) · [हिन्दी](https://hirademami.github.io/rattlify/hi/) · [বাংলা](https://hirademami.github.io/rattlify/bn/) · [ไทย](https://hirademami.github.io/rattlify/th/)
 
-[Українська](https://hirademami.github.io/rattlify/uk/passport/) · [Ελληνικά](https://hirademami.github.io/rattlify/el/passport/) · [עברית](https://hirademami.github.io/rattlify/he/passport/) · [Bahasa Melayu](https://hirademami.github.io/rattlify/ms/passport/) · [Filipino](https://hirademami.github.io/rattlify/fil/passport/) · [Kiswahili](https://hirademami.github.io/rattlify/sw/passport/) · [मराठी](https://hirademami.github.io/rattlify/mr/passport/) · [தமிழ்](https://hirademami.github.io/rattlify/ta/passport/) · [తెలుగు](https://hirademami.github.io/rattlify/te/passport/)
+[Українська](https://hirademami.github.io/rattlify/uk/) · [Ελληνικά](https://hirademami.github.io/rattlify/el/) · [עברית](https://hirademami.github.io/rattlify/he/) · [Bahasa Melayu](https://hirademami.github.io/rattlify/ms/) · [Filipino](https://hirademami.github.io/rattlify/fil/) · [Kiswahili](https://hirademami.github.io/rattlify/sw/) · [मराठी](https://hirademami.github.io/rattlify/mr/) · [தமிழ்](https://hirademami.github.io/rattlify/ta/) · [తెలుగు](https://hirademami.github.io/rattlify/te/) · [简体中文](https://hirademami.github.io/rattlify/zh/)
 
-To use Rattlify offline, extract the download and open [`site/index.html`](site/index.html) in a browser.
-Browsers can keep local files in separate storage. For Passport to see progress across activities, use the same site address and browser profile, or run `npm start` locally.
+You can change languages on the Learning World map and save more than one language for offline use.
+Proof Explorer translates the case summaries and keeps the original code and compiler output.
+[See what the language checks cover](docs/language-coverage.md).
 
-## Help others find Rattlify
+## Take Rattlify offline
 
-If a lesson or puzzle helped you, [star Rattlify on GitHub](https://github.com/HiradEmami/rattlify) so other learners can find it.
-[Follow HiradEmami](https://github.com/HiradEmami) for new projects or [see the latest releases](https://github.com/HiradEmami/rattlify/releases).
+**On a phone or laptop**, open [Rattlify Offline](https://hirademami.github.io/rattlify/offline/) while connected. The English course and activities
+come first. Choose extra languages and print files, select **Save for offline use** and wait for **Ready offline**.
+If your browser offers installation, add Rattlify to your home screen. Open the installed app and check that
+your copy is ready there too. Browsers can reclaim space, so check before travelling.
+You can [update, repair or remove a copy](src/offline/README.md) separately from your progress.
 
-For more ways to explore the language, [Awesome Rattle](https://github.com/rattlelang/awesome-rattle) collects hands-on exercises, tools and worked examples.
+**For a portable folder**, [download the repository ZIP](https://github.com/HiradEmami/rattlify/archive/refs/heads/main.zip),
+extract it and open `site/index.html` in your browser. Keep the folder together.
+Some browsers give each local file separate storage. For shared progress across activities, use the same site address
+and browser profile, or [run a local server](#change-it).
+
+### Privacy and sharing
+
+Rattlify is a static site with no accounts, tracking or cookies of its own. Pages request fonts from Google Fonts
+when online. External sites and downloads need a connection.
+
+Progress, stickers and settings stay in your browser. Clearing site data can erase them. A shared Passport opens a
+snapshot of stamps and leaves the reader’s own collection alone. A duel link can include scores and times.
+Anyone with a Playground link can read the shared code, comments and inputs. Save your draft before reloading the tab.
+
+## Is the code in the course right?
+
+Rattlify uses Anthropic’s public documentation and source from December 2026, pinned to
+[`3237c14`](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56).
+Later revisions may use different syntax. Anthropic did not make, check or support Rattlify.
+
+**All 73 recorded cases produced the expected result.** Some cases pass because the compiler rejects a program.
+Compare [an overflowing average](https://hirademami.github.io/rattlify/explorer/#average-plain-body) with
+[the repaired version](https://hirademami.github.io/rattlify/explorer/#average) in Proof Explorer. Each record includes the source, the commands
+and the actual outcome.
+
+<details>
+<summary>How the 73 cases relate to the 120 code panels</summary>
+
+| Panels                                                    | What the records establish                                                                                                                                                                         |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 68 excerpts from Rattle                                   | 66 match the source exactly and 2 mark omitted lines. 34 come from upstream crates and tests that ran in place. Three more were checked in context. The other 31 are text comparisons only.        |
+| 35 Rattle, AnTT and Bazel examples written for the course | 13 whole files and 13 fragments built with proofs checked. Three programs failed with the expected goals. AnTT checked three examples on its own. Three files belong to projects built with Bazel. |
+| 6 Rust programs                                           | `rustc` compiled and ran five. It rejected the sixth for the reason the lesson describes.                                                                                                          |
+| 11 other panels                                           | Four show the output of Rust programs. Seven show commands, a folder tree or symbols.                                                                                                              |
+
+A case can cover several panels. Twelve cases check claims in the lessons, including three changes to the final project.
+Six more check the Rattle examples on the bridge. The compiler checks do not cover the rest of the prose or the games.
+
+A proof label requires a proving build with Rattle’s Bazel rules. A plain compilation, `--unproved`, `--allow-holes`
+or a `.dev` target cannot earn it. For an expected refusal the function and open goals must match.
+“In context” means the runner supplied missing pieces, such as a function body or an import.
+The [report](verification/REPORT.md) shows those additions.
+
+</details>
+
+Follow [the verification guide](verification/README.md) to repeat the checks. Inspect
+[the source comparisons](verification/provenance.json), [test projects](verification/cases/),
+[case-by-case report](verification/REPORT.md) or [machine-readable results](verification/results.json).
+The [sample workflow](.github/workflows/samples.yml) reruns the cases and compares the results with the committed records.
+
+## Get the compiler without the build
+
+[Download Rattlify’s x86-64 Linux build](https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14)
+to [run your first verified program](https://hirademami.github.io/rattlify/learn/#first-run). The package includes Rattle, AnTT, the build record,
+licences and notices. This unofficial build belongs to the pinned source revision above.
+
+- **To use the package**, you need x86-64 Linux with AVX2, 16 GiB of RAM, about 10 GB of disk, network access,
+  GCC and Bazelisk installed as `bazel`. Follow the [setup and checksum instructions](.github/compiler-release/NOTES.md).
+- **To build from source**, follow the [compiler guide](https://hirademami.github.io/rattlify/compiler/#build).
+  Plan for 32 GiB of RAM and four to six hours on 12 cores.
+- **For experiments**, work with trusted examples in a sandbox. Rattle is a research preview.
+  Read [the limits of verification](https://hirademami.github.io/rattlify/learn/#honest-limits) and keep it out of production.
+
+<details>
+<summary>How this compiler was built and checked</summary>
+
+The [build workflow](.github/workflows/compiler.yml) used Anthropic’s unchanged source and the steps in Rattle’s
+`bootstrap.sh`. The [GitHub Actions run](https://github.com/HiradEmami/rattlify/actions/runs/52426530934)
+took 6 hours and 25 minutes across three jobs. Stages 4 and 5 produced identical bytes in that run.
+This comparison alone cannot establish compiler correctness or reproducibility on another machine.
+
+The [bootstrap notes](.github/compiler-bootstrap/README.md) explain the runner adjustments. The
+[build record](verification/compiler/RECORD.txt) lists checksums, tools and machines.
+The [packaging workflow](.github/workflows/package-compiler.yml) unpacked the archive and ran Rattle’s first
+example against a fresh checkout on Ubuntu 24.04.
+
+</details>
 
 ## Change it
 
-You need [Node.js](https://nodejs.org) 22 or newer. Tests also use Chrome, Chromium or Edge and the Poppler PDF tools.
+The [finished site](site/) is included. To serve it locally, use [Node.js](https://nodejs.org/) 22 or newer and
+run these commands in a terminal.
 
 ```sh
-npm ci           # only Prettier, which formats the code
-npm start        # shows the site on http://localhost:4173
-npm run build    # builds site/ again after a change in src/
-npm test         # needs Chrome, Chromium or Edge
-npm run check:samples   # is the code in the lessons still the code that was checked?
+git clone https://github.com/HiradEmami/rattlify.git
+cd rattlify
+npm ci
+npm start
 ```
 
-Never change the pages in `site/` by hand, because the next build replaces them.
+Open <http://localhost:4173/>. Edit [`src/`](src/), since rebuilding replaces the HTML in `site/`.
+For example, change [the English home page](src/start/text/en.mjs), run `npm run build -- start` in another terminal
+and refresh. For a full check, use Chrome, Chromium or Edge and the Poppler tools `pdftotext`, `pdftoppm` and `pdfinfo`.
 
-```text
-site/           the finished website, this folder goes online
-src/<page>/     the sources of one page: build.mjs, styles, scripts, and all its words in text/
-src/shared/     what the pages share: links, languages, fonts, the canyon and its figures
-scripts/        the build, a small web server, the checks for translations and code samples
-tests/          real clicks, taps and keys in a real browser
-verification/   what was checked about the course's code, and how to repeat it
+```sh
+npm run build
+npm run format:check
+npm run check:translations
+npm run check:samples
+npm test
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says more about each page. [TRANSLATING.md](TRANSLATING.md) explains, step by step,
-how to bring the site into your language.
+`npm run check:samples` compares the lessons with existing evidence. The [verification guide](verification/README.md)
+explains how to run the compilers again. To build a portable ZIP from a clean, committed site and licences, run
+`npm run pack:offline`.
 
-## Put it online
+| To work on…                   | Start here                                                                                                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pages, interactions and tests | [Contributor guide](CONTRIBUTING.md) · [Shared page builder](src/shared/site.mjs) · [Scripts](scripts/) · [Tests](tests/)                          |
+| Course content                | [Lesson order](src/learn/sections.mjs) · [English lessons](src/learn/lessons/en/) · [Verification](verification/README.md)                         |
+| Activities                    | [Learning World](src/world/README.md) · [Cinema](src/cinema/README.md) · [Certificates](src/graduate/README.md) · [Offline](src/offline/README.md) |
+| Translation                   | [Translation guide](TRANSLATING.md) · [Language coverage](docs/language-coverage.md) · [Language registry](src/shared/languages.mjs)               |
+| PDF and EPUB course editions  | [Optional local book tools](src/books/README.md) build reading copies separately from the free website. Keep private outputs outside `site/`.      |
 
-On GitHub it costs nothing: open **Settings → Pages** in your copy of the repository and choose **GitHub Actions** as
-the source. A push to `main` that changes `site/` or the Pages workflow publishes the site with its licences and
-notices. You can also run the Publish workflow manually. Put the address of your copy, with a slash at the end, into
-`ADDRESS` in `src/shared/site.mjs` and build again, so that shared links lead to your site. On another host, upload the
-contents of `site/` and place `LICENSE`, `LICENSE-CONTENT.md`, `NOTICE` and the `LICENSES/` folder next to `index.html`.
+### Put it online
+
+For a mirror, set `ADDRESS` in [`src/shared/site.mjs`](src/shared/site.mjs) to your site URL with a trailing slash,
+then rebuild. Shared links will use your address. Credits still point to the original.
+
+In a GitHub fork, choose **Settings → Pages → GitHub Actions**. The [Publish workflow](.github/workflows/pages.yml)
+runs manually or on pushes to `main` that change `site/` or that workflow. Other hosts can serve the contents of
+`site/` with `LICENSE`, `LICENSE-CONTENT.md`, `NOTICE` and `LICENSES/` beside `index.html`.
+
+## Help others find Rattlify
+
+[Report a mistake or translation issue](https://github.com/HiradEmami/rattlify/issues/new/choose) with a link to the
+page and what you expected. If a lesson helped, [star Rattlify](https://github.com/HiradEmami/rattlify),
+[follow HiradEmami](https://github.com/HiradEmami) or [browse releases](https://github.com/HiradEmami/rattlify/releases).
+
+Find community compilers, packages, editor tools and exercises in
+[open-source Rattle projects](https://hirademami.github.io/rattlify/#projects) and [Awesome Rattle](https://github.com/rattlelang/awesome-rattle).
 
 ## Cite Rattlify
 
-When sharing the course text or illustrations under [CC BY 4.0](LICENSE-CONTENT.md), include the original source,
-copyright credit and licence. Mark changes and retain earlier change notices. For example,
+Use a lesson’s **Copy citation** button for the title and original URL, or see [CITATION.cff](CITATION.cff).
+By default, copying at least 120 characters of lesson prose includes the credit. Switch it off for the current
+visit if needed. Code copy buttons always copy only the code.
 
 > [Rattlify](https://hirademami.github.io/rattlify/) © 2026 HiradEmami · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-Each lesson has a **Copy citation** button with its direct link. By default, copying at least 120 characters of
-lesson prose includes the credit. Readers can switch this off for the current visit. The code copy buttons
-always copy just the code. See [NOTICE](NOTICE) for code excerpts and third-party credits.
-
 ## Licence
 
-- The code is under the [MIT licence](LICENSE).
-- The words, drawings and print files are under [CC BY 4.0](LICENSE-CONTENT.md): use them for anything, and say where
-  they come from.
-- The code samples from Rattle are copyright 2026 Anthropic PBC, under the Apache License 2.0. See [NOTICE](NOTICE).
+- Rattlify’s code uses the [MIT licence](LICENSE).
+- Words, illustrations and print files use [CC BY 4.0](LICENSE-CONTENT.md). Credit HiradEmami, link to the original
+  and the licence, describe your changes and retain earlier change notices.
+- Rattle excerpts are © 2026 Anthropic PBC under the [Apache License 2.0](LICENSES/Apache-2.0.txt).
+  See [NOTICE](NOTICE) for third-party credits, changes to excerpts and font licences.

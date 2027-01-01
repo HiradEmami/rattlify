@@ -1,0 +1,59 @@
+<p class="goal">wybierać między poproszeniem wywołującego, sprawdzeniem w kodzie a zawijaniem.</p>
+
+<p>Gdy cel dotyczący operatora pozostaje otwarty, masz trzy uczciwe możliwości. Spójrz na tę funkcję:</p>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score + bonus
+}
+</pre>
+
+<h2>Poproś wywołującego</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8
+    <b class="g">requires</b> <span class="cl">{ score + bonus &lt; 256 }</span>
+    <b class="g">ensures</b> <span class="cl">{ result ≡ score + bonus }</span>
+{
+    score + bonus
+}
+</pre>
+
+<p>Teraz każdy wywołujący musi wykazać, że suma się mieści. Wybierz to rozwiązanie, gdy wywołujący powinni to wiedzieć — na przykład wewnątrz twojego własnego kodu.</p>
+
+<h2>Sprawdź to w kodzie</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; Option&lt;u8&gt; {
+    score.checked_add(bonus)
+}
+</pre>
+
+<p>Teraz funkcja działa dla każdego wejścia, a wywołujący musi obsłużyć <code>None</code>. Wybierz to rozwiązanie dla danych z zewnątrz, takich jak pliki czy wejście od użytkownika.</p>
+
+<h2>Zmień znaczenie operacji</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_bonus(score: u8, bonus: u8) -&gt; u8 {
+    score.wrapping_add(bonus)
+}
+</pre>
+
+<p><code>wrapping_add</code> zaczyna od nowa od 0 po przekroczeniu 255. Nie ma tu nic do udowodnienia. Wybierz to rozwiązanie tylko wtedy, gdy zawijanie jest tym, czego naprawdę <em>chcesz</em>, na przykład w sumach kontrolnych.</p>
+
+<aside class="warn">
+<p class="lead">Nie wybieraj zawijania tylko po to, by uciszyć cel</p>
+<p>Przy <code>wrapping_add</code> wynik 250 plus 10 to 4. Cel znika, a błąd zostaje. Otwarty cel to pytanie o twój projekt, więc odpowiedz na to pytanie.</p>
+</aside>
+
+<h2>Albo użyj większego typu</h2>
+
+<p>Czasem najlepszą odpowiedzią jest typ, w którym wynik zawsze się mieści. Wyrażenie <code>score as u16 + bonus as u16</code> nie może się przepełnić, bo suma dwóch wartości <code>u8</code> wynosi co najwyżej 510.</p>
+
+<quiz>
+<question>Sumujesz rozmiary plików wybranych przez użytkownika. Która odpowiedź pasuje najlepiej?</question>
+<right><code>checked_add</code> oraz błąd, gdy suma się nie mieści</right>
+<wrong><code>requires</code>, że suma się mieści, więc wywołujący musi to wiedzieć</wrong>
+<wrong><code>wrapping_add</code>, ponieważ nigdy nie panikuje i nigdy nie zawodzi</wrong>
+<why>Dane pochodzą z zewnątrz, więc żaden wywołujący nie może niczego o nich obiecać. Zawijanie dałoby błędną sumę.</why>
+</quiz>

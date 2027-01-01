@@ -1,0 +1,64 @@
+<p class="goal">घटती हुई एक संख्या देकर साबित करें कि लूप समाप्त होता है।</p>
+
+<p>किसी सूची पर चलने वाला <code>for</code> लूप तब समाप्त होता है जब सूची समाप्त होती है। एक <code>while</code> लूप हमेशा चलता रह सकता है। यदि फ़ंक्शन <code>#[total]</code> है, तो आपको दिखाना होगा कि वह ऐसा नहीं करता।</p>
+
+<p>आप ऐसा एक <strong>माप</strong> से करते हैं: एक प्राकृत संख्या जो हर बारी पर छोटी होती जाती है। प्राकृत संख्या हमेशा के लिए छोटी नहीं हो सकती, इसलिए लूप को रुकना ही होगा।</p>
+
+<p>यहाँ <a href="#weak-contracts">कमज़ोर अनुबंध</a> वाला खोज फ़ंक्शन है, अपने कोड के साथ:</p>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>दो प्रश्न पूछें:</p>
+
+<ol>
+<li><strong>हर बारी पर क्या सच है?</strong> स्थिति <code>i</code> से पहले कुछ भी key नहीं है। अन्यथा हम पहले ही लौट आए होते।</li>
+<li><strong>क्या घटता है?</strong> उन आइटमों की संख्या जिन्हें हमने अभी नहीं देखा है: लंबाई घटा <code>i</code>।</li>
+</ol>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>लूप का नाम इसकी शर्त के पहले वेरिएबल पर <code>loop-i</code> रखा गया है। इसके माप का नाम वही है और अंत में <code>-measure</code> जुड़ा है। <code>get_elem?</code>, <code>item_at</code> के लिए लाइब्रेरी का अपना नाम है: यह किसी स्थिति का आइटम देता है, या <code>None</code>। यहाँ <code>?</code> नाम का हिस्सा है, रिक्त स्थान नहीं।</p>
+
+<aside class="note">
+<p class="lead">एक छोटा-सा जाल</p>
+<p>अपरिवर्ती में, सूची <code>now.items.now</code> है। माप में, यह केवल <code>now.items</code> है। माप सीधे देखता है कि संदर्भ किस ओर संकेत कर रहा है।</p>
+</aside>
+
+<h2>लूप को अपना नाम दें</h2>
+
+<p>कई लूप वाले फ़ंक्शन में लेबल मदद करते हैं। यदि आप <code>'scan: while …</code> लिखते हैं, तो फ़ील्ड के नाम <code>scan</code> और <code>scan-measure</code> होंगे।</p>
+
+<quiz>
+<question><code>while low &lt; high</code> के लिए कौन-सा माप काम करता है, जहाँ हर बारी <code>low</code> को बढ़ाती है या <code>high</code> को घटाती है?</question>
+<right><code>high - low</code></right>
+<wrong><code>low</code></wrong>
+<wrong><code>high + low</code></wrong>
+<why>उनके बीच की दूरी हर बारी पर घटती है। <code>low</code> बढ़ सकता है या वही रह सकता है, और योग किसी भी दिशा में जा सकता है।</why>
+
+<question>आपका फ़ंक्शन <code>#[total]</code> नहीं है और उसमें एक <code>while</code> लूप है। क्या आपको माप की ज़रूरत है?</question>
+<wrong>हाँ, क्योंकि हर <code>while</code> लूप को एक माप चाहिए</wrong>
+<wrong>केवल तभी जब फ़ंक्शन में <code>ensures</code> हो</wrong>
+<right>नहीं, क्योंकि कुछ भी यह वादा नहीं करता कि यह समाप्त होगा</right>
+<why><code>#[total]</code> के बिना, कोई फ़ंक्शन हमेशा चलता रह सकता है। यदि आप इसके परिणाम के बारे में कुछ साबित करना चाहते हैं, तो इसे अभी भी एक अपरिवर्ती की ज़रूरत होगी।</why>
+</quiz>

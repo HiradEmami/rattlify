@@ -1,0 +1,45 @@
+<p class="goal">ใส่ข้อเท็จจริงที่เป็นประโยชน์ไว้กลางฟังก์ชันได้</p>
+
+<p>บางครั้งหลายเป้าหมายต้องการข้อเท็จจริงสั้นๆ ข้อเดียวกัน ให้เขียนแทรกไว้ในเนื้อหาฟังก์ชันด้วย <code>prove!</code> ตัวอย่างนี้มาจากชุดทดสอบของคอมไพเลอร์:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>คำสั่งนี้จะเพิ่มเป้าหมายชื่อ <code>prove</code> ขึ้นมา เมื่อพิสูจน์ข้อนั้นเสร็จแล้ว เป้าหมายถัดๆ ไปทั้งหมดจะเรียกใช้มันได้ในชื่อ <code>known.prove</code> ในที่นี้เครื่องหมาย <code>+</code> ต้องการรู้ว่าผลบวกใส่ใน <code>u8</code> ได้พอดี ซึ่งตรงกับข้อความนั้นเป๊ะ:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>เป้าหมาย <code>prove</code> เป็นเลขคณิตอย่างง่าย <code>omega</code> จึงจัดการได้เอง ครึ่งหนึ่งของ 255 คือ 127 และ 127 + 127 คือ 254</li>
+<li>เป้าหมาย <code>overflow_add-result</code> (“การบวกนี้ไม่ล้น”) จึงตรงกับข้อเท็จจริงที่เรามีอยู่พอดี</li>
+</ul>
+
+<p><code>prove!</code> ไม่เคยถูกรันจริง และไม่ใช่ส่วนหนึ่งของสัญญา ผู้เรียกใช้จึงมองไม่เห็น มันเป็นเพียงโน้ตช่วยในบทพิสูจน์ เหมือนบรรทัดทดเลขในการคำนวณที่คุณอยากอ้างกลับไปหา</p>
+
+<exercise>
+<h2>แบบฝึกหัด: ฟังก์ชันนี้ถูกต้องจริงไหม?</h2>
+
+<p><code>average</code> ผ่านการพิสูจน์ว่าปลอดภัยแล้ว และไม่มีวันค่าล้น ลองคำนวณ <code>average(3, 5)</code> และ <code>average(1, 1)</code> ด้วยมือดู คุณสังเกตเห็นอะไร?</p>
+
+<solution>
+<p><code>average(3, 5)</code> ได้ <code>1 + 2 = 3</code> ทั้งที่ค่าเฉลี่ยคือ 4 ส่วน <code>average(1, 1)</code> ได้ <code>0 + 0 = 0</code> ทั้งที่ค่าเฉลี่ยคือ 1</p>
+
+<p>การหารก่อนทำให้เศษครึ่งหนึ่งหายไป บทพิสูจน์ผ่านได้เพราะฟังก์ชันนี้ไม่มีสัญญา สิ่งที่พิสูจน์ไปมีแค่ว่ามัน<em>ปลอดภัย</em>เท่านั้น คุณจะได้ซ่อมฟังก์ชันนี้ในบท <a href="#average-practice">ฝึกหัด: ค่าเฉลี่ยที่ถูกต้อง</a></p>
+</solution>
+</exercise>
+
+<quiz>
+<question>ใครสามารถใช้ข้อเท็จจริงที่ได้จาก <code>prove!</code> ได้บ้าง?</question>
+<right>เป้าหมายที่ตามมาภายหลังในฟังก์ชันเดียวกัน</right>
+<wrong>ทุกคนที่เรียกใช้ฟังก์ชันนี้</wrong>
+<wrong>ทุกฟังก์ชันในเครตเดียวกัน</wrong>
+<why>หากต้องการบอกอะไรแก่ผู้เรียกใช้ ให้ใส่ไว้ใน <code>ensures</code></why>
+</quiz>

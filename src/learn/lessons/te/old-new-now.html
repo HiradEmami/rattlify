@@ -1,0 +1,61 @@
+<p class="goal">ఒప్పందంలో అరువు తీసుకున్న డేటాలో జరిగే మార్పును వివరించడం.</p>
+
+<p>ఒక రిఫరెన్స్ దేన్నో సూచిస్తుంది, ఆ సూచించేది మారగలదు. కాబట్టి ఒప్పందం <em>ఎప్పుడు</em> చూస్తోందో చెప్పాలి.</p>
+
+<table>
+<tr><th>పారామీటర్</th><th>ఒప్పందంలో</th><th>అర్థం</th></tr>
+<tr><td><code>x: u8</code></td><td><code>x</code></td><td>ఆ విలువ స్వయంగా</td></tr>
+<tr><td><code>x: &amp;T</code></td><td><code>x.now</code></td><td>అది దేనిని సూచిస్తుందో అది</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.old</code></td><td>ఫంక్షన్ పిలవబడినప్పుడు అది దేనిని సూచించిందో అది</td></tr>
+<tr><td><code>x: &amp;mut T</code></td><td><code>x.new</code></td><td>అరువు ముగిసినప్పుడు అక్కడ ఏముందో అది</td></tr>
+</table>
+
+<p>ఒక అర్రేలో ఒక స్థానాన్ని మార్చే ఫంక్షన్ ఇక్కడ ఉంది:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/elements/src/lib.rt">
+<b>fn</b> put_in_slice(all: &amp;<b>mut</b> [u8], index: usize, value: u8)
+    <b class="g">requires</b> <span class="cl">{ index &lt; length all.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ all.new ≡ specs.set all.old index value }</span>
+{
+    all[index] = value;
+}
+</pre>
+
+<p>“ప్రస్తుతం ఉన్న జాబితా పరిధిలోని ఇండెక్స్‌ను నువ్వు ఇవ్వాలి. తర్వాత, ఆ జాబితా అనేది పాత జాబితాలో <code>index</code> వద్ద <code>value</code> పెట్టిన జాబితా అవుతుంది.”</p>
+
+<h2>ఏం మారకుండా ఉంటుందో కూడా చెప్పు</h2>
+
+<p><code>ensures</code> ఏం <em>చెప్పలేదో</em> చూడు. ఇది “<code>index</code> వద్ద ఉన్న అంశం <code>value</code>” అని చెప్పలేదు. అది నిజమే అవుతుంది, కానీ బలహీనం. అది మిగతా అన్ని అంశాలనూ తుడిచేయడానికి ఫంక్షన్‌కు అవకాశం ఇస్తుంది.</p>
+
+<p><strong>మొత్తం</strong> కొత్త జాబితా దేనికో సమానం అని చెప్పడం ద్వారా, మారని ప్రతిదాన్నీ ఒప్పందం స్థిరపరుస్తుంది. ఇది మంచి అలవాటు. ఒక ఫంక్షన్ దేన్నైనా మార్చినప్పుడు, నువ్వు ఆలోచిస్తున్న భాగాన్ని మాత్రమే కాకుండా మొత్తం కొత్త స్థితిని వివరించు.</p>
+
+<exercise>
+<h2>అభ్యాసం: లోపాన్ని కనుగొను</h2>
+
+<p>ఒక జాబితాను ఖాళీ చేసి, అందులో ఎన్ని అంశాలు ఉండేవో తిరిగి ఇచ్చే ఫంక్షన్ కోసం ఎవరో ఒప్పందం రాశారు.</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length items.old }</span>
+</pre>
+
+<p>వారు ఏం మర్చిపోయారు?</p>
+
+<solution>
+<p>వారు <code>items.new</code> గురించి ఏమీ చెప్పలేదు. పొడవును తిరిగి ఇచ్చి, జాబితాను అలాగే నిండుగా వదిలేసే ఫంక్షన్ కూడా పాస్ అవుతుంది. రెండో నిబంధన దీన్ని సరిచేస్తుంది:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> clear(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; usize
+    <b class="g">ensures</b> count <span class="cl">{ result ≡ length items.old }</span>
+    <b class="g">ensures</b> emptied <span class="cl">{ items.new ≡ [] }</span>
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>requires</code> లో, <code>list</code> అనే <code>&amp;mut</code> పారామీటర్ కోసం నువ్వు దేనిని వాడగలవు?</question>
+<wrong><code>list.new</code></wrong>
+<right><code>list.old</code></right>
+<wrong><code>list.now</code></wrong>
+<why><code>requires</code> పిలుపు జరిగే క్షణం గురించి కాబట్టి <code>old</code> మాత్రమే అర్థవంతంగా ఉంటుంది. <code>new</code> ఇంకా తెలియదు, <code>now</code> అనేది సాధారణ <code>&amp;</code> కోసం.</why>
+</quiz>

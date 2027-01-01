@@ -1,0 +1,51 @@
+<p class="goal">prevedere se un valore può uscire di visibilità.</p>
+
+<p>Una variabile esiste fino alla fine del blocco <code>{ … }</code> in cui è stata creata. A quel punto <strong>esce di visibilità</strong>. In Rust, allora puoi dimenticarti del suo valore, perché Rust lo ripulisce. In Rattle normale, <strong>non puoi, a meno che il suo tipo non lo consenta</strong>.</p>
+
+<table>
+<tr><th>Genere</th><th>Come lo ottieni</th><th>Cosa puoi fare con un valore</th></tr>
+<tr><td><strong>Lineare</strong></td><td>L’impostazione predefinita per i tuoi tipi</td><td>Usarlo fino in fondo esattamente una volta. Perderlo è un errore.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Lasciarlo uscire di visibilità. Viene ripulito, come in Rust.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Un tipo <code>Copy</code>, come qualsiasi numero</td><td>Copiarlo quante volte vuoi e dimenticarlo.</td></tr>
+</table>
+
+<h2>Perché mai qualcuno vorrebbe un tipo lineare?</h2>
+
+<p>Perché certe cose non vanno dimenticate. Pensa a un biglietto che va consegnato, o a un pagamento che va completato oppure annullato. Con un tipo lineare, è il compilatore a ricordartelo. È come un libro della biblioteca: puoi tenerlo, prestarlo o restituirlo, ma non puoi far finta di non averlo mai avuto.</p>
+
+<h2>L’errore che vedrai</h2>
+
+<p>Questo è il messaggio stesso del compilatore, preso dai suoi test:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>La funzione riceve un valore e poi termina. Quindi il valore va perduto. Il messaggio ti dice anche cosa fare:</p>
+
+<ul>
+<li><strong>Passalo oltre.</strong> Restituiscilo, oppure consegnalo a qualcun altro.</li>
+<li><strong>Deriva <code>Drop</code>,</strong> se è un tuo tipo e dimenticarlo va bene.</li>
+<li><strong>Aggiungi un vincolo,</strong> se il tipo è un <code>T</code> che sta per un tipo qualsiasi: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. La parte <code>T: Drop</code> si chiama <strong>vincolo</strong>. Dice che va bene qualsiasi tipo, purché possa essere scartato.</li>
+</ul>
+
+<p>Per la maggior parte delle tue struct andrà benissimo la seconda opzione:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Scrivi <code>struct Point { x: u32, y: u32 }</code> in Rattle normale, e una funzione ne crea uno e lo ignora. Cosa succede?</question>
+<wrong>Viene ripulito alla fine, come in Rust.</wrong>
+<right>La compilazione fallisce, perché <code>Point</code> è lineare.</right>
+<wrong>Il programma va in panic alla fine della funzione.</wrong>
+<why>I tuoi tipi sono lineari a meno che tu non dica il contrario. Aggiungi <code>#[derive(Drop)]</code>, e funziona come in Rust. Nel dialetto Rust, questo succede automaticamente.</why>
+</quiz>

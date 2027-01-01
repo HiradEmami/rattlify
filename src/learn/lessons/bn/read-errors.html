@@ -1,0 +1,65 @@
+<p class="goal">কোনো ত্রুটির প্রথম কয়েক লাইন দেখেই তার কারণ খুঁজে বের করা।</p>
+
+<p>আপনি অনেক ত্রুটি দেখবেন। সবাই দেখে। সুখবর হলো, Rattle-এর ত্রুটির বার্তাগুলোর ধরন একবার বুঝে ফেললে এগুলো বেশ সহজবোধ্য।</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>এটি এই ক্রমে পড়ুন:</p>
+
+<ol>
+<li><strong>প্রথম লাইন</strong> বলে কী ভুল হয়েছে।</li>
+<li><strong>তীর চিহ্ন</strong> বলে কোথায় ভুল হয়েছে: ফাইল, লাইন, কলাম।</li>
+<li><strong>নোটটি</strong> দেখায় অন্য কোন জায়গাটি গুরুত্বপূর্ণ। এই ফাংশনটি নিজের একটি ভ্যারিয়েবল ধার দিচ্ছে, যা ফাংশন শেষ হওয়ার সঙ্গে সঙ্গেই হারিয়ে যায়।</li>
+</ol>
+
+<h2>নতুন ব্যবহারকারীদের সামনে আসা দুটি ত্রুটি</h2>
+
+<p>এই ত্রুটিটি আসে একটি <code>.rs</code> ফাইলে চুক্তি লিখলে:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>আর এই ত্রুটিটি আসে গণিতের মতো পরপর তুলনা জুড়ে দিলে:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>দুটি বার্তাই প্রায় সরাসরি বলে দেয় কী করতে হবে। কোনো কিছু বদলানোর আগে <strong>সব সময় প্রথম বাক্যটি শেষ পর্যন্ত পড়ুন</strong>।</p>
+
+<h2>প্রমাণের দিক থেকে আসা ত্রুটি</h2>
+
+<p>চুক্তি ও প্রমাণের ত্রুটিগুলো আসে AnTT থেকে, আর এগুলো দেখতে আলাদা। কয়েকটি ইঙ্গিত:</p>
+
+<ul>
+<li>সবার আগে <strong><code>Parse</code></strong> ত্রুটি ঠিক করুন। এটি ওই ফাইলের বাকি সব ত্রুটি আড়াল করে রাখে।</li>
+<li><strong><code>Scope</code></strong> মানে কোনো একটি নাম চেনা যাচ্ছে না। প্রায় সব ক্ষেত্রেই একটি ইমপোর্ট বাদ পড়েছে।</li>
+<li><strong><code>unsolved ?k</code></strong> মানে AnTT কোনো কিছু অনুমান করতে পারেনি। সেটি স্পষ্ট করে লিখে দিন।</li>
+</ul>
+
+<quiz>
+<question>আপনার ফাইলে একটি <code>Parse</code> ত্রুটি আছে এবং আপনি আরও কিছু ত্রুটি আশা করেছিলেন। আপনি কী করবেন?</question>
+<wrong>বাকিগুলো আগে ঠিক করবেন, কারণ সেগুলো বেশি গুরুত্বপূর্ণ।</wrong>
+<right><code>Parse</code> ত্রুটিটি ঠিক করে আবার বিল্ড করবেন।</right>
+<wrong>ফাইলটি মুছে দেবেন।</wrong>
+<why>AnTT এর পরের অংশ পড়তে পারে না, তাই বাকি ত্রুটিগুলো কেবল এটি ঠিক করার পরই দেখা যায়।</why>
+</quiz>

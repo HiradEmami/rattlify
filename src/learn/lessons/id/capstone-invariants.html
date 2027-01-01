@@ -1,0 +1,72 @@
+<p class="goal">menemukan invarian untuk kedua perulangan.</p>
+
+<p>Lihat kedua perulangan tersebut dan coba sendiri terlebih dahulu.</p>
+
+<exercise>
+<h2>Latihan: Temukan dengan kata-kata biasa</h2>
+
+<ol>
+<li>Di <code>small</code>, apa yang bisa kamu katakan tentang <code>kept</code> saat perulangan berjalan?</li>
+<li>Di <code>find</code>, apa yang kamu ketahui tentang posisi-posisi sebelum <code>i</code>?</li>
+<li>Apa yang mengecil di <code>find</code>?</li>
+</ol>
+
+<hint>
+<p>Untuk yang pertama, bayangkan toples koin: apa yang sudah kamu punya sejauh ini, digabungkan dengan apa yang masih tersisa.</p>
+</hint>
+
+<solution>
+<ol>
+<li><code>kept</code>, diikuti angka-angka di bawah batas dari bagian yang tersisa, adalah jawaban lengkapnya.</li>
+<li>Tidak satu pun dari posisi itu menyimpan kunci.</li>
+<li>Banyaknya posisi yang masih tersisa: panjang daftar dikurangi <code>i</code>.</li>
+</ol>
+</solution>
+</exercise>
+
+<p>Sekarang dalam AnTT. Bandingkan setiap baris dengan kata-katamu sendiri:</p>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> invariants ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.sift.crate.given <b>use</b> find-given, small-given
+<b>from</b> Rattle.sift.specs <b>use</b> below
+<i class="c">-- the imports above</i>
+
+<b>abbrev</b> <b>pub</b> small {𝓁} : small-given {𝓁, _}
+small = <b>record</b> {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
+
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<p>(<code>-- the imports above</code> mewakili blok impor yang panjang.)</p>
+
+<h2>Periksa yang pertama secara manual</h2>
+
+<p>Ambil daftar 7, 2, 9, 4 dengan batas 5. Jawaban lengkapnya adalah <code>[ 2, 4 ]</code>.</p>
+
+<table>
+<tr><th>Momen</th><th><code>kept</code></th><th>Di bawah 5 dari yang tersisa</th><th>Digabungkan</th></tr>
+<tr><td>Awal</td><td>kosong</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Setelah 7</td><td>kosong</td><td>2, 4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Setelah 2</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Setelah 9</td><td>2</td><td>4</td><td><strong>2, 4</strong></td></tr>
+<tr><td>Setelah 4</td><td>2, 4</td><td>kosong</td><td><strong>2, 4</strong></td></tr>
+</table>
+
+<p>Kolom terakhir tidak pernah berubah, jadi invarian berlaku pada setiap putaran. Dan di akhir, <code>kept</code> adalah jawabannya.</p>
+
+<quiz>
+<question>Mengapa <code>small</code> tidak memiliki ukuran?</question>
+<right>Itu adalah perulangan <code>for</code> atas sebuah daftar, dan perulangan seperti itu berhenti dengan sendirinya.</right>
+<wrong>Fungsi itu bukan <code>#[total]</code>, jadi tidak ada yang menanyakan apakah ia berhenti.</wrong>
+<wrong>Fungsi itu mengembalikan <code>Vec</code>, dan fungsi yang mengembalikan <code>Vec</code> selalu berhenti.</wrong>
+<why>Perulangan <code>for</code> biasanya tidak memerlukan ukuran. Perulangan <code>while</code> di dalam fungsi total selalu membutuhkannya.</why>
+</quiz>

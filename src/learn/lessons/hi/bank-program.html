@@ -1,0 +1,74 @@
+<p class="goal">90 पंक्तियों के एक प्रोग्राम को समझ सकें और बता सकें कि उसके बारे में क्या साबित है।</p>
+
+<p>यह रिपॉज़िटरी के परीक्षणों से लिया गया बैंक प्रोग्राम है। यह Rust डायलेक्ट में है। हम इसका मुख्य हिस्सा देखेंगे, और आप <a href="repo:rattle/tests/first_programs/bank/src/main.rt">इसे पूरा यहाँ पढ़ सकते हैं</a>।</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+<b>struct</b> Account {
+    id: u32,
+    owner: String,
+    cents: u64,
+}
+
+<i class="a">#[derive(Default)]</i>
+<b>struct</b> Bank {
+    accounts: Vec&lt;Account&gt;,
+}
+</pre>
+
+<p>धन को पूर्ण संख्या के रूप में सेंट्स (cents) में रखा गया है। इससे दशमलव के राउंडिंग की समस्या से बचाव होता है।</p>
+
+<pre class="rattle" from="rattle/tests/first_programs/bank/src/main.rt">
+    <b>fn</b> transfer(&amp;<b>mut</b> <b>self</b>, from: u32, to: u32, cents: u64) -&gt; Result&lt;(), BankError&gt; {
+        <i class="c">// Make sure the destination exists before taking any money out.</i>
+        <b>self</b>.account_mut(to)?;
+        <b>let</b> source = <b>self</b>.account_mut(from)?;
+        <b>if</b> source.cents &lt; cents {
+            <b>return</b> Err(BankError::InsufficientFunds { needed: cents, available: source.cents });
+        }
+        source.cents -= cents;
+        <b>self</b>.account_mut(to)?.cents += cents;
+        Ok(())
+    }
+</pre>
+
+<ul>
+<li><code>&amp;mut self</code> का अर्थ है कि यह मेथड बैंक को बदल सकता है।</li>
+<li><code>self.account_mut(id)</code> बैंक का एक और मेथड है। यह उस नंबर वाला खाता ढूँढता है और बदलाव के लिए उधार देता है। यदि ऐसा कोई खाता न हो, तो यह त्रुटि देता है।</li>
+<li><code>?</code> का अर्थ है «यदि यह विफल हुआ, तो यहीं रुक जाओ और त्रुटि लौटा दो»।</li>
+<li><code>if</code> यह सुनिश्चित करता है कि पैसे निकालने से पहले खाते में पर्याप्त राशि मौजूद हो।</li>
+</ul>
+
+<p>परीक्षण सूट इसे चलाता है और इस आउटपुट की अपेक्षा करता है:</p>
+
+<pre class="output" from="rattle/tests/first_programs/bank/expected.txt">
+transfer failed: needed 900.00 but had 55.25
+transfer failed: no account with id 7
+moved 0.05 from #2 to #1
+#1 Ines        95.30
+#2 Tomas       55.20
+total: 150.50
+</pre>
+
+<h2>तो क्या साबित हुआ है?</h2>
+
+<p>केवल इतना कि प्रोग्राम मेमोरी-सुरक्षित है। कुछ भी यह नहीं कहता कि पैसा कहीं से प्रकट या गायब नहीं हो सकता। यदि कोई <code>+= cents</code> वाली पंक्ति हटा दे, तो प्रोग्राम पैसे खो देगा, और Rattle फिर भी इसे स्वीकार कर लेगा।</p>
+
+<p>इसे रोकने के लिए आपको ऐसा अनुबंध लिखना होगा जैसे «सभी खातों का कुल योग पहले और बाद में समान रहता है»। अगला भाग उसी से शुरू होता है।</p>
+
+<exercise>
+<h2>अभ्यास: ढूँढें कि अभी भी क्या गड़बड़ हो सकती है</h2>
+
+<p><code>transfer</code> को फिर से देखें। इसमें एक पंक्ति है जो स्रोत खाते से पैसे निकल जाने के बाद भी पैनिक कर सकती है। कौन-सी, और कब?</p>
+
+<hint>
+<p>कौन-सी संक्रिया ऐसा नंबर दे सकती है जो <code>u64</code> में न समाए?</p>
+</hint>
+
+<solution>
+<p><code>self.account_mut(to)?.cents += cents;</code></p>
+
+<p>यदि लक्ष्य खाते में लगभग सबसे बड़ा <code>u64</code> मान पहले से हो, तो योग उसमें नहीं समाता। तब डायलेक्ट पैनिक करता है, और पैसे निकालने और जोड़ने के बीच प्रोग्राम रुक जाता है। असली राशियों के साथ ऐसा कभी नहीं होता, पर कोड में कुछ भी ऐसा नहीं कहता। सादे Rattle में यह <code>+</code> एक खुला लक्ष्य होता, और आपको इससे निपटना पड़ता।</p>
+
+<p>इसके ऊपर वाला घटाव गलत नहीं हो सकता, क्योंकि वहाँ <code>if</code> लगा है।</p>
+</solution>
+</exercise>

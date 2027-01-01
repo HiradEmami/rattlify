@@ -1,0 +1,86 @@
+<p class="goal">jedes Stück Syntax in wenigen Sekunden finden.</p>
+
+<p>Dies ist die kurze Fassung. Es gibt außerdem <a href="page:cheatsheet">einen größeren Spickzettel</a> auf einer eigenen Seite, den du durchsuchen, drucken und herunterladen kannst.</p>
+
+<h2>Klauseln und Markierungen</h2>
+
+<table>
+<tr><th>Schreibweise</th><th>Bedeutung</th></tr>
+<tr><td><code>requires { P }</code></td><td>Aufrufer müssen <code>P</code> beweisen</td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> gilt, wenn die Funktion zurückkehrt</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>Dasselbe mit einem Namen</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>Gerät nicht in Panik</td></tr>
+<tr><td><code>#[total]</code></td><td>Gerät nicht in Panik und endet</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>Darf ausgeben, beliebige Ein- und Ausgabe machen und das Programm beenden</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>Kann nur in Panik geraten, wenn <code>P</code> gilt</td></tr>
+<tr><td><code>total_if { P }</code></td><td>Endet sicher, wenn <code>P</code> gilt</td></tr>
+<tr><td><code>#![total]</code></td><td>Jede Funktion im Crate ist total</td></tr>
+<tr><td><code>#[partial]</code></td><td>Diese eine nicht</td></tr>
+<tr><td><code>prove! { P };</code></td><td>Beweise <code>P</code> hier und nutze es später</td></tr>
+<tr><td><code>ghost name: { P }</code> in einem Struct</td><td>Eine Invariante des Typs</td></tr>
+</table>
+
+<h2>Namen in einem Vertrag</h2>
+
+<table>
+<tr><th>Schreibweise</th><th>Bedeutung</th></tr>
+<tr><td><code>result</code></td><td>Was die Funktion zurückgibt</td></tr>
+<tr><td><code>x.now</code></td><td>Worauf ein <code>&amp;</code> zeigt</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>Worauf ein <code>&amp;mut</code> zeigt, vorher und nachher</td></tr>
+<tr><td><code>specs.f</code></td><td>Deine Definition <code>f</code> aus <code>specs/</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Deine Konstante <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>Die Länge einer Liste</td></tr>
+<tr><td><code>pos 5</code></td><td>Die vorzeichenbehaftete Zahl 5</td></tr>
+</table>
+
+<h2>Zeichen zum Kopieren</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>Eine Spezifikationsdatei</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>Die Beweisdatei für den Anfang</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>Eine Invariante</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>Befehle</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>Bevor du es als fertig bezeichnest</h2>
+
+<ol>
+<li>Jede Art von Ergebnis hat eine Klausel.</li>
+<li>Alles, was sich ändern kann, ist beschrieben.</li>
+<li><code>#[total]</code>, wenn es enden muss.</li>
+<li>Kein <code>requires</code> ist unmöglich.</li>
+<li><code>bazel build</code> endet mit Exit-Status 0.</li>
+<li>Kaputter Code lässt den Build fehlschlagen.</li>
+</ol>

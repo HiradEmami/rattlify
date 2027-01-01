@@ -1,0 +1,44 @@
+<p class="goal">sửa một hàm tuy an toàn nhưng cho kết quả sai.</p>
+
+<p>Nhớ hàm <code>average</code> từ <a href="#prove-macro">phần trước</a> không? Nó an toàn, nhưng <code>average(1, 1)</code> lại cho ra 0.</p>
+
+<exercise>
+<h2>Bài tập: Viết hợp đồng cho nó, rồi sửa thân hàm</h2>
+
+<ol>
+<li>Viết một mệnh đề <code>ensures</code> nói rõ giá trị trung bình là gì, làm tròn xuống.</li>
+<li>Thân hàm tự nhiên <code>(a + b) / 2</code> để lại một mục tiêu mở trong Rattle thuần. Đó là mục tiêu nào?</li>
+<li>Viết một thân hàm chỉ dùng <code>u8</code> và không bao giờ tràn số.</li>
+</ol>
+
+<hint>
+<p>Khi bạn chia đôi cả hai số trước, bạn mất đi một nửa cho mỗi số lẻ. <code>a % 2</code> bằng 1 nếu <code>a</code> là số lẻ. Khi nào hai nửa bị mất gộp thành một đơn vị?</p>
+</hint>
+
+<solution>
+<p>Hợp đồng dùng toán học không giới hạn, nên công thức đơn giản hoàn toàn ổn ở đó:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<i class="a">#[total]</i>
+<b>fn</b> average(a: u8, b: u8) -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ (a + b) / 2 }</span>
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+</pre>
+
+<p>Trong thân hàm, <code>(a + b) / 2</code> để lại mục tiêu rằng <code>a + b</code> không tràn số. Điều đó không đúng: 200 + 100 không vừa trong một <code>u8</code>.</p>
+
+<p>Thân hàm ở trên chia đôi trước rồi cộng lại 1 nếu cả hai số đều lẻ. Giá trị lớn nhất của nó là 127 + 127 + 1 = 255, nên lúc nào cũng vừa. Và Rattle đồng ý: chiến thuật mặc định chứng minh thân hàm này khớp với hợp đồng mà không cần chứng minh viết tay nào.</p>
+</solution>
+</exercise>
+
+<p>Hãy nhìn cách công việc được phân chia lúc này. Hợp đồng là một công thức ai cũng đọc được. Thân hàm là một mẹo mà bạn phải suy nghĩ mới hiểu. Và chứng minh buộc chặt hai thứ lại với nhau, để không người đọc nào phải tin vào mẹo đó một cách mù quáng.</p>
+
+<quiz>
+<question>Vì sao hợp đồng được phép viết <code>(a + b) / 2</code>, trong khi thân hàm thì không?</question>
+<wrong>Hợp đồng được chạy với các kiểu dữ liệu lớn hơn.</wrong>
+<right>Hợp đồng dùng số tự nhiên, vốn không có giới hạn.</right>
+<wrong>Hợp đồng bỏ qua tràn số, nên ở đó nó có thể sai.</wrong>
+<why>Trong hợp đồng, <code>a + b</code> là tổng thực sự. Chương trình không bao giờ tính toán nó.</why>
+</quiz>

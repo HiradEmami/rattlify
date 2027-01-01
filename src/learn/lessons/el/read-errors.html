@@ -1,0 +1,65 @@
+<p class="goal">να βρίσκεις την αιτία ενός σφάλματος από τις πρώτες γραμμές του.</p>
+
+<p>Θα δεις πολλά σφάλματα. Όλοι βλέπουν. Τα καλά νέα είναι ότι της Rattle είναι φιλικά μόλις μάθεις τη μορφή τους.</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>Διάβασέ το με αυτή τη σειρά:</p>
+
+<ol>
+<li><strong>Η πρώτη γραμμή</strong> λέει τι πάει στραβά.</li>
+<li><strong>Το βέλος</strong> λέει πού: αρχείο, γραμμή, στήλη.</li>
+<li><strong>Η σημείωση</strong> δείχνει το άλλο σημείο που έχει σημασία. Αυτή η συνάρτηση δανείζει μια δική της μεταβλητή, που χάνεται όταν τελειώνει η συνάρτηση.</li>
+</ol>
+
+<h2>Δύο σφάλματα που συναντούν οι νέοι χρήστες</h2>
+
+<p>Αυτό προκύπτει όταν γράφεις ένα συμβόλαιο σε ένα αρχείο <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>Και αυτό όταν ενώνεις συγκρίσεις σε αλυσίδα, όπως στα μαθηματικά:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>Και τα δύο λένε τι να κάνεις, ή σχεδόν. <strong>Διάβαζε πάντα την πρώτη πρόταση μέχρι το τέλος</strong> πριν αλλάξεις οτιδήποτε.</p>
+
+<h2>Σφάλματα από την πλευρά των αποδείξεων</h2>
+
+<p>Τα σφάλματα σε συμβόλαια και αποδείξεις έρχονται από το AnTT, και φαίνονται διαφορετικά. Μερικές συμβουλές:</p>
+
+<ul>
+<li>Διόρθωσε πρώτα ένα σφάλμα <strong><code>Parse</code></strong>. Κρύβει όλα τα άλλα σφάλματα σε εκείνο το αρχείο.</li>
+<li>Το <strong><code>Scope</code></strong> σημαίνει ότι ένα όνομα δεν είναι γνωστό. Σχεδόν σε όλες τις περιπτώσεις λείπει ένα import.</li>
+<li>Το <strong><code>unsolved ?k</code></strong> σημαίνει ότι το AnTT δεν μπόρεσε να μαντέψει κάτι. Γράψε το ρητά.</li>
+</ul>
+
+<quiz>
+<question>Το αρχείο σου έχει ένα σφάλμα <code>Parse</code> και περίμενες κι άλλα. Τι κάνεις;</question>
+<wrong>Διορθώνεις πρώτα τα άλλα, αφού έχουν μεγαλύτερη σημασία.</wrong>
+<right>Διορθώνεις το σφάλμα <code>Parse</code> και χτίζεις ξανά.</right>
+<wrong>Διαγράφεις το αρχείο.</wrong>
+<why>Το AnTT δεν μπορεί να διαβάσει παρακάτω από αυτό, οπότε τα άλλα σφάλματα εμφανίζονται μόνο μετά.</why>
+</quiz>

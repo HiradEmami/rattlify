@@ -1,0 +1,67 @@
+<p class="goal">να στήσεις τα αρχεία ενός μικρού έργου της Rattle.</p>
+
+<p>Ο κώδικας της Rattle οργανώνεται σε <strong>crates</strong>, όπως στη Rust. Ένα crate είναι ένας φάκελος με τον δικό του κώδικα, τις προδιαγραφές και τις αποδείξεις του, και ένα έργο μπορεί να έχει πολλά. Ορίστε ένα έργο με ένα crate, που λέγεται <code>hello</code>:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p>Τα <code>specs</code> και <code>proofs</code> μπορούν να περιμένουν μέχρι να τα χρειαστείς. Ξεκίνα με τρία μικρά αρχεία.</p>
+
+<p>Το <strong><code>MODULE.bazel</code></strong> λέει στο Bazel πού βρίσκεται το αντίγραφό σου της Rattle. Άλλαξε τη διαδρομή ώστε να ταιριάζει με τον υπολογιστή σου.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p>Το <strong><code>hello/BUILD.bazel</code></strong> περιγράφει το crate:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>Χρησιμοποίησε <code>rattle_binary</code> για ένα πρόγραμμα και <code>rattle_library</code> για κώδικα που χρησιμοποιούν άλλα crates. Το όνομα που δίνεις εδώ είναι το όνομα του crate, και θα το ξαναδείς στις αποδείξεις.</p>
+
+<p>Το <strong><code>hello/src/main.rt</code></strong> είναι το πρόγραμμα. Αυτό εδώ είναι από τις δοκιμές του αποθετηρίου:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>Τέλος, αντέγραψε το αρχείο <code>.bazelversion</code> από τον φάκελο <code>rattle</code> μέσα στο <code>my-project</code>. Μετά τρέξ’ το:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>Ο φάκελος <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> στο αποθετήριο είναι ένα μικροσκοπικό έργο ακριβώς αυτού του είδους. Αν το δικό σου δεν χτίζεται, σύγκρινε τα δύο.</p>
+
+<quiz>
+<question>Ένας συνάδελφος θέλει να μάθει τι υπόσχεται το crate σου, χωρίς να διαβάσει τις αποδείξεις σου. Τι πρέπει να διαβάσει;</question>
+<right>Τα συμβόλαια στο <code>src/</code>, τους ορισμούς στο <code>specs/</code> και το αρχείο Bazel</right>
+<wrong>Τα πάντα στο <code>proofs/</code>, ξεκινώντας από το μεγαλύτερο αρχείο, και μετά τις αναλλοίωτες</wrong>
+<wrong>Μόνο τα ονόματα των συναρτήσεων στο <code>src/</code>, γιατί τα υπόλοιπα τα ελέγχει το χτίσιμο</wrong>
+<why>Το AnTT ελέγχει τις αποδείξεις, οπότε δεν χρειάζεται να το κάνουν οι άνθρωποι. Αλλά μόνο ένας άνθρωπος μπορεί να κρίνει αν η υπόσχεση είναι η σωστή.</why>
+</quiz>

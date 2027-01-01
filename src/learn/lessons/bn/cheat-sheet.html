@@ -1,0 +1,86 @@
+<p class="goal">কয়েক সেকেন্ডের মধ্যে যেকোনো সিনট্যাক্স খুঁজে বের করা।</p>
+
+<p>এটি সংক্ষিপ্ত সংস্করণ। এর আলাদা একটি পাতায় <a href="page:cheatsheet">আরও বড় একটি চিট শিট</a> আছে, যেটি আপনি অনুসন্ধান, প্রিন্ট ও ডাউনলোড করতে পারেন।</p>
+
+<h2>ধারা ও চিহ্ন</h2>
+
+<table>
+<tr><th>লিখুন</th><th>অর্থ</th></tr>
+<tr><td><code>requires { P }</code></td><td>কলারদের <code>P</code> প্রমাণ করতে হবে</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>ফাংশনটি রিটার্ন করলে <code>Q</code> সত্য থাকে</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>একই জিনিস, একটি নামসহ</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>প্যানিক করে না</td></tr>
+<tr><td><code>#[total]</code></td><td>প্যানিক করে না, এবং শেষ হয়</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>প্রিন্ট করতে পারে, যেকোনো ইনপুট ও আউটপুট করতে পারে, এবং এক্সিট করতে পারে</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>কেবল <code>P</code> সত্য হলেই প্যানিক করতে পারে</td></tr>
+<tr><td><code>total_if { P }</code></td><td><code>P</code> সত্য হলে নিশ্চিতভাবে শেষ হয়</td></tr>
+<tr><td><code>#![total]</code></td><td>ক্রেটের প্রতিটি ফাংশন টোটাল</td></tr>
+<tr><td><code>#[partial]</code></td><td>এই ফাংশনটি নয়</td></tr>
+<tr><td><code>prove! { P };</code></td><td>এখানে <code>P</code> প্রমাণ করুন, এবং পরে তা ব্যবহার করুন</td></tr>
+<tr><td>স্ট্রাক্টের ভেতরে <code>ghost name: { P }</code></td><td>টাইপটির একটি অপরিবর্তনীয়</td></tr>
+</table>
+
+<h2>চুক্তিতে নামসমূহ</h2>
+
+<table>
+<tr><th>লিখুন</th><th>অর্থ</th></tr>
+<tr><td><code>result</code></td><td>ফাংশনটি যা ফেরত দেয়</td></tr>
+<tr><td><code>x.now</code></td><td>একটি <code>&amp;</code> যেটির দিকে নির্দেশ করে</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>একটি <code>&amp;mut</code> আগে ও পরে যেটির দিকে নির্দেশ করে</td></tr>
+<tr><td><code>specs.f</code></td><td><code>specs/</code> থেকে আপনার সংজ্ঞা <code>f</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>আপনার ধ্রুবক <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>একটি তালিকার দৈর্ঘ্য</td></tr>
+<tr><td><code>pos 5</code></td><td>চিহ্নযুক্ত সংখ্যা ৫</td></tr>
+</table>
+
+<h2>কপি করার জন্য চিহ্নগুলো</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>একটি স্পেক ফাইল</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>শুরু করার প্রমাণ ফাইল</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>একটি অপরিবর্তনীয়</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>কমান্ডসমূহ</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>কাজ শেষ বলার আগে</h2>
+
+<ol>
+<li>প্রতিটি ধরনের ফলাফলের জন্য একটি ধারা আছে।</li>
+<li>যা কিছু বদলাতে পারে তার সবটাই বর্ণিত আছে।</li>
+<li>যদি এটি শেষ হতেই হয়, তবে <code>#[total]</code> আছে।</li>
+<li>কোনো <code>requires</code> অসম্ভব নয়।</li>
+<li><code>bazel build</code> এক্সিট স্ট্যাটাস ০ নিয়ে শেষ হয়।</li>
+<li>ভাঙা কোডে বিল্ড ব্যর্থ হয়।</li>
+</ol>

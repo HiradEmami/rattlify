@@ -1,0 +1,64 @@
+<p class="goal">riconoscere un contratto che dice meno di quanto sembri.</p>
+
+<p>Questi casi sono tutti reali. Rattle accetta ciascuno di essi <strong>senza alcun avviso</strong>.</p>
+
+<h2>1. Il nome che combacia con tutto</h2>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ <b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }</span>
+</pre>
+
+<p>L’intenzione era “il risultato è <code>Some</code> della costante <code>LIMIT</code>”. Ma <code>LIMIT</code> in un pattern è una nuova variabile, quindi va bene qualsiasi <code>Some</code>. Scrivi <code>result ≡ Some types.LIMIT</code>.</p>
+
+<h2>2. La sottrazione che si ferma a zero</h2>
+
+<p><code>result ≡ a - b</code> promette <code>0</code> quando <code>b</code> è più grande. Vedi <a href="#values-in-clauses">Come appaiono i valori Rattle nei contratti</a>.</p>
+
+<h2>3. La divisione per zero</h2>
+
+<p>In un contratto, <code>n / 0</code> vale <code>0</code>. Quindi un’affermazione sulla media di una lista vuota può risultare “vera” in un modo che non intendevi.</p>
+
+<h2>4. Due trattini</h2>
+
+<p><code>--</code> apre un commento in AnTT. Tutto ciò che segue su quella riga sparisce.</p>
+
+<h2>5. Valori dentro cui un contratto non può guardare</h2>
+
+<p>Rust ha alcuni tipi il cui contenuto può cambiare anche mentre tieni solo un semplice <code>&amp;</code>. <code>Cell</code> e <code>RefCell</code> sono due di questi. Un <code>Mutex</code>, che è un lock attorno a un valore, è un altro. Un contratto non può guardare dentro nessuno di questi. Due di loro sembrano uguali, qualunque cosa ci sia dentro. Quindi <code>result ≡ a</code> non dimostra nulla sul loro contenuto. (Un <code>Box&lt;T&gt;</code> invece va bene. Un contratto vede il <code>T</code> al suo interno.)</p>
+
+<h2>6. Una richiesta impossibile</h2>
+
+<p>Se nessuno può soddisfare un <code>requires</code>, dentro la funzione è vero qualsiasi cosa.</p>
+
+<h2>Come proteggerti</h2>
+
+<ul>
+<li>Per ogni clausola, di’ ad alta voce cosa potrebbe fare il codice più pigro. (<a href="#weak-contracts">Questa la conosci già.</a>)</li>
+<li>Rompi il corpo apposta, e guarda la compilazione fallire.</li>
+<li>Fai leggere la tua cartella <code>specs</code> a un’altra persona. È breve, ed è proprio questo il punto.</li>
+</ul>
+
+<exercise>
+<h2>Esercizio: Trova il problema</h2>
+
+<p>Cosa c’è che non va in questo contratto per una funzione che divide del denaro fra più persone?</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> share(total: u64, people: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ total / people }</span>
+</pre>
+
+<solution>
+<p>Per <code>people = 0</code>, il contratto dice che il risultato è <code>0</code>, perché in AnTT dividere per zero dà 0. Chi la chiama senza nessuno con cui dividere ottiene 0, come se tutto andasse bene, e il denaro sparisce nel nulla.</p>
+
+<p>Inoltre, il resto va perduto senza una parola: 10 diviso tra 3 dà 3 a testa, e ne avanza 1. Un contratto migliore ha <code>requires { 0 &lt; people }</code> e restituisce anche il resto.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Su quale di questi casi Rattle ti avvisa?</question>
+<wrong>Il nome di una costante in un pattern</wrong>
+<wrong>Un contratto troppo debole</wrong>
+<right>Nessuno di questi, perché resta in silenzio</right>
+<why>Rattle accetta il nome di una costante in un pattern, e anche un contratto troppo debole, senza alcun avviso. Ecco perché la lista di controllo conta.</why>
+</quiz>

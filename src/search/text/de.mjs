@@ -1,0 +1,17 @@
+export default {
+  title: 'Globale Suche',
+  description: 'Finde eine Lektion, schlage ein Symbol nach oder löse eine Aufgabe.',
+  placeholder: 'Rattlify durchsuchen',
+  all: 'Alle',
+  lessons: 'Lektionen',
+  reference: 'Nachschlagen',
+  practice: 'Üben',
+  explore: 'Entdecken',
+  featured: 'Hier starten',
+  results: 'Ergebnisse',
+  empty: 'Keine Treffer',
+  hint: 'Versuch ein kürzeres Wort oder eine andere Kategorie.',
+  more: 'Mehr anzeigen',
+  suggest: 'Meintest du',
+  clear: 'Suche löschen',
+};

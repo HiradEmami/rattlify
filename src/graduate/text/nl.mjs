@@ -1,0 +1,18 @@
+export default {
+  title: 'Cursuscertificaat',
+  description: 'Rond alle # lesdoelen af om je Rattlify-certificaat te verdienen.',
+  open: 'Bekijk certificaat',
+  goals: 'Lesdoelen',
+  resume: 'Verder leren',
+  ready: 'Je hebt de cursus voltooid!',
+  name: 'Je naam',
+  privacy: 'Je naam staat op het certificaat. Rattlify slaat je naam niet op.',
+  sample: 'Voorbeeld',
+  heading: 'Certificaat van voltooiing',
+  award: 'Uitgereikt aan',
+  statement: 'Voor het afronden van alle # lessen van de programmeercursus Rattle.',
+  issued: 'Uitgiftedatum',
+  record: 'Voortgang op eigen opgave',
+  save: 'Downloaden',
+  error: 'Downloaden is mislukt. Probeer deze pagina af te drukken.',
+};

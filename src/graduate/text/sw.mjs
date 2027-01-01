@@ -1,0 +1,18 @@
+export default {
+  title: 'Cheti cha kuhitimu',
+  description: 'Timiza malengo ya masomo yote # ili upate cheti chako cha Rattlify.',
+  open: 'Angalia cheti',
+  goals: 'Malengo ya masomo',
+  resume: 'Endelea kujifunza',
+  ready: 'Umemaliza kozi!',
+  name: 'Jina lako',
+  privacy: 'Jina lako litaonekana kwenye cheti. Rattlify haihifadhi jina lako.',
+  sample: 'Onyesho la awali',
+  heading: 'Cheti cha kuhitimu',
+  award: 'Ametunukiwa',
+  statement: 'Kwa kumaliza masomo yote # ya kozi ya uandishi wa programu kwa Rattle.',
+  issued: 'Tarehe ya kutolewa',
+  record: 'Maendeleo yameripotiwa na mwanafunzi mwenyewe',
+  save: 'Pakua',
+  error: 'Imeshindikana kupakua faili. Jaribu kuchapisha ukurasa huu.',
+};

@@ -1,0 +1,39 @@
+<p class="goal"><code>build/rattle</code> मध्ये काम करणारा कंपायलर तयार ठेवणे.</p>
+
+<p>आधी रिपॉझिटरी मिळवा:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>होय, <code>rattle</code> दोनदा. रिपॉझिटरीचे तीन भाग आहेत: <code>rattle/</code> ही भाषा आहे, <code>antt/</code> हा प्रूफ असिस्टंट आहे, आणि <code>x86-model/</code> प्रोसेसरचे वर्णन करतो.</p>
+
+<aside class="note">
+<p class="lead">बिल्डसाठी वेळ नाही का?</p>
+<p>या अभ्यासक्रमाचा कोड ज्या कंपायलरने तपासला तो डाउनलोडसाठी उपलब्ध आहे: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">x86-64 Linux साठी Rattle चा कंपायलर</a>. तो Anthropic च्या अपरिवर्तित सोर्समधून Anthropic ने नाही, तर Rattlify ने तयार केला आहे. तो Rattle च्या एका कमिटशी संबंधित आहे, आणि त्याच्या पानावर तो कमिट मिळवण्याच्या व कंपायलर <code>build/rattle</code> मध्ये ठेवण्याच्या कमांड्स आहेत. त्या झाल्यावर या धड्याचा उरलेला भाग वगळा.</p>
+</aside>
+
+<p>आता त्या आतील फोल्डरमधून या दोन ओळी चालवा:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>मग काही तास त्याला तसेच राहू द्या. <strong>तो एक तासभर शांत राहू शकतो आणि तरीही सर्व ठीक असते.</strong> काही फंक्शने कंपाइल झालेली नाहीत अशी एक टीपही तो छापतो, जी निरुपद्रवी आहे.</p>
+
+<p>काम पूर्ण झाल्यावर कंपायलर <code>build/rattle</code> मध्ये असतो.</p>
+
+<h2>काही बिघडले तर</h2>
+
+<ul>
+<li><strong>तो आउट ऑफ मेमरी त्रुटीसह थांबतो.</strong> बिल्डसाठी ३२ GB लागतात. इतर प्रोग्रॅम्स बंद करा किंवा मोठे मशीन वापरा.</li>
+<li><strong>त्याला एखादे साधन सापडत नाही.</strong> त्याच टर्मिनलमध्ये <code>gcc</code>, <code>bazel</code> आणि <code>rustup</code> काम करतात का ते तपासा.</li>
+<li><strong>तुम्ही कंपायलरचा स्वतःचा कोड बदलला आहे.</strong> <code>./bootstrap.sh build/rattle</code> चालवा. तो तुमच्याकडील कंपायलरपासून सुरू होतो आणि सुमारे ४५ मिनिटे घेतो.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">फक्त सिद्धता करून पाहायच्या आहेत का?</p>
+<p>इतर भागांशिवाय AnTT एकटे काम करते. <code>antt</code> फोल्डरमध्ये <code>cargo build --release -p antt</code> ने ते सुमारे १५ मिनिटांत बिल्ड होते, आणि त्यासाठी सुमारे ९ GB मेमरी लागते. भाग ५ आणि ८ मध्ये असे सराव आहेत ज्यांना फक्त AnTT लागते.</p>
+</aside>

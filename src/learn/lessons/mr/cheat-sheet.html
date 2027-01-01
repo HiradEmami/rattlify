@@ -1,0 +1,86 @@
+<p class="goal">कोणत्याही सिंटॅक्सचा भाग काही सेकंदांत शोधणे.</p>
+
+<p>हा लहान तक्ता आहे. त्याच्या स्वतःच्या पानावर <a href="page:cheatsheet">एक मोठा संदर्भ तक्ता</a> देखील आहे, जो तुम्ही शोधू, प्रिंट करू आणि डाउनलोड करू शकता.</p>
+
+<h2>कलमे आणि खुणा</h2>
+
+<table>
+<tr><th>लिहा</th><th>अर्थ</th></tr>
+<tr><td><code>requires { P }</code></td><td>कॉल करणाऱ्यांना <code>P</code> सिद्ध करावे लागते</td></tr>
+<tr><td><code>ensures { Q }</code></td><td>फंक्शन परत आल्यास <code>Q</code> खरे असते</td></tr>
+<tr><td><code>ensures name { Q }</code></td><td>तेच, नावासह</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>पॅनिक होत नाही</td></tr>
+<tr><td><code>#[total]</code></td><td>पॅनिक होत नाही, आणि संपते</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>छापू शकते, कोणतेही इनपुट आणि आउटपुट करू शकते, आणि बाहेर पडू शकते</td></tr>
+<tr><td><code>panics_only_if { P }</code></td><td>फक्त <code>P</code> असल्यासच पॅनिक होऊ शकते</td></tr>
+<tr><td><code>total_if { P }</code></td><td><code>P</code> असल्यास नक्की संपते</td></tr>
+<tr><td><code>#![total]</code></td><td>क्रेटमधील प्रत्येक फंक्शन पूर्ण (total) आहे</td></tr>
+<tr><td><code>#[partial]</code></td><td>हे एक नाही</td></tr>
+<tr><td><code>prove! { P };</code></td><td>येथे <code>P</code> सिद्ध करा, आणि नंतर ते वापरा</td></tr>
+<tr><td>स्ट्रक्टमध्ये <code>ghost name: { P }</code></td><td>प्रकाराचे अपरिवर्ती</td></tr>
+</table>
+
+<h2>करारातील नावे</h2>
+
+<table>
+<tr><th>लिहा</th><th>अर्थ</th></tr>
+<tr><td><code>result</code></td><td>फंक्शन जे परत देते ते</td></tr>
+<tr><td><code>x.now</code></td><td><code>&amp;</code> ज्याकडे निर्देश करते ते</td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td><code>&amp;mut</code> ज्याकडे निर्देश करते ते, आधी आणि नंतर</td></tr>
+<tr><td><code>specs.f</code></td><td><code>specs/</code> मधील तुमची व्याख्या <code>f</code></td></tr>
+<tr><td><code>types.LIMIT</code></td><td>तुमचा स्थिरांक <code>LIMIT</code></td></tr>
+<tr><td><code>length xs.now</code></td><td>यादीची लांबी</td></tr>
+<tr><td><code>pos 5</code></td><td>चिन्हांकित संख्या ५</td></tr>
+</table>
+
+<h2>कॉपी करण्यासाठी चिन्हे</h2>
+
+<pre class="signs">
+≡  ≢  ≤  ≥  →  ×  ⊎  ¬  ∷  λ  ↦  ⊤  ⊥  ℕ  ℤ  ◌  ⦃ ⦄  𝓁  ∙
+</pre>
+
+<h2>एक स्पेक फाइल</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="rattle/tests/programs/separate/a/specs/Lib.antt">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ
+<b>from</b> native.Bool <b>use</b> ltb
+<b>from</b> std.Bool <b>use</b> cond
+
+<b>abbrev</b> <b>pub</b> larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+</pre>
+
+<h2>सुरुवात करण्यासाठी सिद्धतेची फाइल</h2>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto <b>as</b> default_tactic
+</pre>
+
+<h2>एक अपरिवर्ती</h2>
+
+<pre class="antt" file="proofs/Invariants.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> find {𝓁} : find-given {𝓁, _}
+find = <b>record</b> {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}
+</pre>
+
+<h2>कमांड्स</h2>
+
+<pre class="sh">
+bazel run //PACKAGE:NAME.dev                    <i class="c"># while you work: shows open goals</i>
+bazel run //PACKAGE:NAME.dev -- --only PREFIX   <i class="c"># only some functions</i>
+bazel build //PACKAGE:NAME                      <i class="c"># the real check</i>
+</pre>
+
+<h2>काम पूर्ण झाले असे म्हणण्यापूर्वी</h2>
+
+<ol>
+<li>प्रत्येक प्रकारच्या परिणामासाठी एक कलम आहे.</li>
+<li>बदलू शकणाऱ्या प्रत्येक गोष्टीचे वर्णन केले आहे.</li>
+<li>ते संपायला हवे असेल, तर <code>#[total]</code> आहे.</li>
+<li>कोणतेही <code>requires</code> अशक्य नाही.</li>
+<li><code>bazel build</code> एक्झिट स्टेटस ० सह संपते.</li>
+<li>मोडलेला कोड बिल्ड अयशस्वी करतो.</li>
+</ol>

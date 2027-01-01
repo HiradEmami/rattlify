@@ -1,0 +1,34 @@
+<p class="goal">tra cứu một triệu chứng và tìm ra nguyên nhân thường gặp.</p>
+
+<p>Hãy giữ trang này để tra về sau. Kho mã nguồn có <a href="repo:skills/rattle/references/errors.md">một danh sách dài hơn</a>.</p>
+
+<table>
+<tr><th>Những gì bạn thấy</th><th>Nguyên nhân thường gặp</th><th>Cần làm gì</th></tr>
+<tr><td>Một mục tiêu mở <code>result ≡ specs.f a</code> trông có vẻ hiển nhiên</td><td><code>f</code> bị đóng kín đối với chứng minh</td><td>Viết <code>abbrev pub f</code> trong <code>specs/Lib.antt</code></td></tr>
+<tr><td>Một cái tên không tìm thấy, kể cả <code>ℕ</code> hoặc <code>≡</code></td><td>Nó chưa được nhập</td><td>Thêm một dòng <code>from … use …</code></td></tr>
+<tr><td>Không tìm thấy <code>a+b</code></td><td>Thiếu dấu cách</td><td><code>a + b</code></td></tr>
+<tr><td><code>loop-i</code> không phải là một trường</td><td>Vòng lặp có tên khác</td><td>Xem các mục tiêu được in ra, hoặc đặt nhãn cho vòng lặp</td></tr>
+<tr><td><code>expected type ℕ, but this has type ℤ</code></td><td>Trộn lẫn số có dấu và không dấu</td><td>Dùng <code>&lt;ℤ</code>, <code>+ℤ</code> và <code>pos 5</code> cho số có dấu</td></tr>
+<tr><td><code>expected type Type ?ℓ0, but this has type Bool</code></td><td>Một giá trị <code>Bool</code> được dùng như một phát biểu</td><td>Viết <code>b ≡ true</code></td></tr>
+<tr><td><code>a value that can't be dropped is lost here</code></td><td>Giá trị là kiểu tuyến tính</td><td><code>#[derive(Drop)]</code>, hoặc <code>T: Drop</code></td></tr>
+<tr><td><code>mark the function</code> <code>#[unconfined]</code></td><td>Bạn đã dùng <code>println!</code></td><td>Thêm nhãn đó vào. Nếu là <code>main</code>, hãy chuyển hợp đồng sang một hàm mà nó gọi</td></tr>
+<tr><td><code>omega</code>: <code>the goal does not follow from what it read</code></td><td>Thiếu một dữ kiện, hoặc đó không phải số học đơn giản</td><td>Đọc các giá trị nó in ra, hoặc thử <code>grind</code></td></tr>
+<tr><td>Các mục tiêu về danh sách vẫn mở sau một lệnh push</td><td><code>auto</code> chỉ biết về độ dài</td><td>Thêm <code>append-nil</code> và <code>append_assoc</code></td></tr>
+<tr><td>Quá trình dựng thành công dù mã nguồn sai</td><td>Hợp đồng quá yếu</td><td>Xem <a href="#misleading">Những hợp đồng gây hiểu lầm</a></td></tr>
+</table>
+
+<h2>Một vài thói quen Rust cần bỏ</h2>
+
+<ul>
+<li>Trong hợp đồng, viết <code>max a b</code> chứ không phải <code>max(a, b)</code>, và <code>length xs.now</code> chứ không phải <code>xs.len()</code>.</li>
+<li>Chỉ rõ kiểu số trong vòng lặp: <code>let mut i = 0</code> có thể trở thành <code>i32</code> nếu không có gì nói khác.</li>
+<li>Trong một khối <code>impl</code> của trait, bạn không thể thêm <code>requires</code> hay <code>ensures</code>. Hãy đặt chúng trên trait. Trong <code>impl</code> riêng của một kiểu dữ liệu thì bạn được phép.</li>
+</ul>
+
+<quiz>
+<question>Một chứng minh về một hàm đặc tả bị kẹt. <code>f</code> được khai báo là <code>pub f : ℕ → ℕ</code>. Bạn nên thử điều gì đầu tiên?</question>
+<wrong>Bỏ từ khóa <code>pub</code></wrong>
+<right><code>abbrev pub f</code></right>
+<wrong>Viết lại <code>f</code> trong tệp chứng minh</wrong>
+<why>Nếu không có <code>abbrev</code>, các chứng minh ở bên ngoài tệp không thể nhìn vào bên trong <code>f</code>.</why>
+</quiz>

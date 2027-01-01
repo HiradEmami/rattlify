@@ -1,0 +1,67 @@
+<p class="goal">एका लहान Rattle प्रकल्पाच्या फाइल्स तयार करणे.</p>
+
+<p>Rust प्रमाणेच Rattle कोड <strong>क्रेट्स</strong>मध्ये येतो. क्रेट म्हणजे स्वतःचा कोड, स्पेक्स आणि सिद्धता असलेला फोल्डर, आणि एका प्रकल्पात अनेक क्रेट्स असू शकतात. येथे <code>hello</code> नावाचा एक क्रेट असलेला प्रकल्प आहे:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p><code>specs</code> आणि <code>proofs</code> ची गरज लागेपर्यंत तुम्ही थांबू शकता. तीन लहान फाइल्सपासून सुरुवात करा.</p>
+
+<p><strong><code>MODULE.bazel</code></strong> Bazel ला तुमची Rattle ची प्रत कुठे आहे ते सांगते. तुमच्या मशीननुसार हा पाथ बदला.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> क्रेटचे वर्णन करते:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>प्रोग्रॅमसाठी <code>rattle_binary</code> आणि इतर क्रेट्स वापरतील अशा कोडसाठी <code>rattle_library</code> वापरा. तुम्ही येथे दिलेले नाव हेच क्रेटचे नाव असते, आणि सिद्धतांमध्ये ते तुम्हाला पुन्हा दिसेल.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> हा प्रोग्रॅम आहे. हा रिपॉझिटरीच्या चाचण्यांमधून घेतला आहे:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>शेवटी, <code>rattle</code> फोल्डरमधून <code>.bazelversion</code> फाइल <code>my-project</code> मध्ये कॉपी करा. मग ते चालवा:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>रिपॉझिटरीमधील <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> हा फोल्डर नेमका याच प्रकारचा एक छोटा प्रकल्प आहे. तुमचा प्रकल्प बिल्ड झाला नाही, तर या दोन्हींची तुलना करा.</p>
+
+<quiz>
+<question>एका सहकाऱ्याला तुमच्या सिद्धता न वाचता तुमचा क्रेट काय वचन देतो ते जाणून घ्यायचे आहे. त्यांनी काय वाचावे?</question>
+<right><code>src/</code> मधील करार, <code>specs/</code> मधील व्याख्या, आणि Bazel फाइल</right>
+<wrong><code>proofs/</code> मधील सर्व काही, सर्वात मोठ्या फाइलपासून सुरू करून, आणि नंतर अपरिवर्ती</wrong>
+<wrong>फक्त <code>src/</code> मधील फंक्शन्सची नावे, कारण बाकी बिल्ड तपासतो</wrong>
+<why>AnTT सिद्धता तपासते, त्यामुळे माणसांना त्या वाचाव्या लागत नाहीत. पण दिलेले वचन योग्य आहे का, हे फक्त माणूसच ठरवू शकतो.</why>
+</quiz>

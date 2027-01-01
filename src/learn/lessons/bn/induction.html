@@ -1,0 +1,91 @@
+<p class="goal">নিজেকে কল করে এমন একটি ফাংশনের মাধ্যমে সব তালিকার জন্য একটি তথ্য প্রমাণ করা।</p>
+
+<p>কখনো কখনো একটি লক্ষ্যের জন্য আপনার নিজের স্পেক সম্পর্কে এমন একটি তথ্য দরকার হয় যা কোনো কৌশলই জানে না। তখন আপনি সেই তথ্যটি একবার <strong>লেমা</strong> হিসেবে প্রমাণ করে কৌশলটিকে দিয়ে দেন।</p>
+
+<p><code>below</code>-এর কথা ধরুন, যা একটি সীমার নিচের সংখ্যাগুলো রাখে। নিচের কথাটি সত্য হওয়া উচিত: দুটি যুক্ত তালিকাকে ফিল্টার করা আর প্রতিটি তালিকাকে আলাদা করে ফিল্টার করে যুক্ত করা একই কথা।</p>
+
+<p>এটি <em>যেকোনো</em> দৈর্ঘ্যের তালিকার জন্য কেন সত্য? এই যুক্তিটিকে বলা হয় <strong>আরোহ</strong>:</p>
+
+<ol>
+<li>প্রথম তালিকাটি খালি হলে এটি সত্য।</li>
+<li>কোনো একটি তালিকার জন্য এটি সত্য হলে, তার সামনে আরেকটি উপাদান যোগ করলেও এটি সত্য থাকে।</li>
+</ol>
+
+<p>ফলে এটি ০ দৈর্ঘ্যের জন্য সত্য, তারপর ১, তারপর ২, এভাবে চিরকালের জন্য সত্য। AnTT-তে আরোহ পদ্ধতির প্রমাণ হলো এমন একটি ফাংশন যা নিজেকেই কল করে:</p>
+
+<pre class="antt" from="skills/rattle/SKILL.md">
+<b>pub</b> below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = <b>refl</b>
+below-append limit (x ∷ xs) ys = <b>grind</b> (append_assoc, below-append limit xs ys)
+</pre>
+
+<ul>
+<li>প্রথম লাইনটি হলো বিবৃতি, “প্রতিটি সীমা এবং সব তালিকা <code>xs</code> ও <code>ys</code>-এর জন্য, …”।</li>
+<li>দ্বিতীয় লাইনটি খালি তালিকার ক্ষেত্র। দুই পাশই হিসাব করে একই জিনিস হয়, তাই <code>refl</code>-ই যথেষ্ট।</li>
+<li>তৃতীয় লাইনটি হলো ধাপ। <code>below-append limit xs ys</code> হলো ছোট তালিকা <code>xs</code>-এর জন্য সেই একই লেমা। <code>grind</code> সেই তথ্যটি পায়, আর বাকি কাজ নিজেই করে।</li>
+</ul>
+
+<p><strong>ধাঁচটি প্রায় সব সময়ই একই:</strong> আপনার স্পেকের প্রতিটি ক্ষেত্রের জন্য একটি লাইন, আর ধাপের মধ্যে <code>rest</code>-এর ওপর লেমাটির নিজেকেই কল করা।</p>
+
+<h2>এটি ব্যবহার করুন</h2>
+
+<p>লেমাটিকে <code>proofs/Lib.antt</code> ফাইলে ডিফল্ট কৌশলের লাইনের ওপরে রাখুন, এবং সেটটির মধ্যে যোগ করে দিন:</p>
+
+<pre class="antt" file="proofs/Lib.antt" note="checked by Rattle in context">
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc, below-append)
+</pre>
+
+<exercise>
+<h2>অনুশীলন: নিজের একটি লেমা প্রমাণ করুন</h2>
+
+<p>অধ্যায় ৫-এ আপনি <code>sum</code> লিখেছিলেন। নিচের কথাটি বিবৃত ও প্রমাণ করুন: দুটি যুক্ত তালিকার যোগফল প্রথমটির যোগফল এবং দ্বিতীয়টির যোগফলের সমষ্টির সমান।</p>
+
+<hint>
+<p><code>below-append</code>-এর কাঠামোটি অনুসরণ করুন। এখানে কোনো সীমা নেই, আর ডান দিকের <code>++</code> হয়ে যাবে <code>+</code>।</p>
+</hint>
+
+<solution>
+<p>AnTT গাইডে এর নিজস্ব সংস্করণের <code>sum</code>-এর জন্য ঠিক এই লেমাটিই আছে:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+<b>unfolding</b> sum
+sum-append [] ys = sym (zero-add (sum ys))
+sum-append (x ∷ xs) ys = <b>simp</b> (sum-append xs ys, add_assoc)
+</pre>
+
+<p><code>unfolding sum</code> লাইনটি সংজ্ঞাটিকে খুলে দেয়। সেখানে এটি দরকার কারণ সেই <code>sum</code> একটি <code>abbrev</code> নয়। এটি কাজ করে কারণ <code>sum</code> একই ফাইলে আছে। অন্য ফাইল থেকে <code>unfolding</code> সাধারণ <code>pub</code> সংজ্ঞা খুলতে পারে না, তাই আপনার স্পেকগুলোতে <code>abbrev pub</code> লিখুন।</p>
+
+<p><code>below-append</code>-এর মতো আপনিও কি প্রথম ক্ষেত্রের জন্য <code>refl</code> লিখেছিলেন? এখানে তা যথেষ্ট নয়। এক পাশে আছে <code>sum ys</code> আর অন্য পাশে <code>0 + sum ys</code>, এবং AnTT নিজে থেকে দেখতে পায় না যে এ দুটি একই। তাই প্রমাণটি একটি ছোট লাইব্রেরি তথ্য <code>zero-add</code> ব্যবহার করে, যা বলে <code>0 + n</code> হলো <code>n</code>। <code>sym</code> একটি সমীকরণকে উল্টে দেয়।</p>
+
+<p>আপনার সমাধানটি ভিন্ন রকম হতে পারে, যেমন দুই ক্ষেত্রেই <code>grind</code> ব্যবহার করা। AnTT এটি গ্রহণ করলেই তা সঠিক।</p>
+</solution>
+</exercise>
+
+<aside class="note">
+<p class="lead">Rattle কম্পাইলার ছাড়াই চেষ্টা করুন</p>
+<p>এর জন্য আপনার শুধু AnTT থাকলেই চলবে। একটি ফোল্ডার বানিয়ে তাতে নিচের মতো একটি <code>antt-project.json</code> ফাইল রাখুন, যেখানে <code>ANTT</code> হলো <code>antt</code> ফোল্ডারের পাথ:</p>
+
+<pre class="json" file="antt-project.json" from="skills/antt/SKILL.md">
+{&quot;name&quot;: &quot;demo&quot;, &quot;mounts&quot;: {&quot;std&quot;: &quot;ANTT/lib&quot;, &quot;native&quot;: &quot;ANTT/lib/native&quot;}, &quot;native-extensions&quot;: [&quot;nat&quot;]}
+</pre>
+
+<p>আপনার কোড <code>src/Lib.antt</code> ফাইলে রাখুন। ফাইলটির শুরুতে নিচের লাইনগুলো দিন, যেগুলো <code>sum</code> এবং <code>sum-append</code>-এর প্রয়োজনীয় জিনিস ইমপোর্ট করে:</p>
+
+<pre class="antt" file="src/Lib.antt" note="checked by AnTT in context">
+<b>from</b> Prim.Native.Nat <b>use</b> ℕ, ◌+◌
+<b>from</b> native.Nat <b>use</b> add_assoc, zero-add
+<b>from</b> std.List <b>use</b> List, [], ◌++◌, ◌∷◌
+<b>from</b> std.Path <b>use</b> <b>refl</b>, sym, ◌≡◌
+</pre>
+
+<p>আপনার কাছে যদি এখনো আলাদাভাবে AnTT না থাকে, তবে <code>antt</code> ফোল্ডারে <code>cargo build --release -p antt</code> চালান। এতে <code>ANTT/target/release</code> ফোল্ডারে <code>antt</code> প্রোগ্রামটি তৈরি হবে। (Rattle-এর বড় বিল্ড এটিকে অন্য জায়গায় রাখে।) কমান্ডটি হলো <code>ANTT/target/release/antt check --allow-holes src/Lib.antt</code>।</p>
+</aside>
+
+<quiz>
+<question>একটি আরোহ প্রমাণের ধাপে লেমাটি নিজেকেই কল করলে আপনাকে কী দেয়?</question>
+<wrong>একই তালিকার জন্য তথ্যটি, যা প্রতারণা হবে</wrong>
+<right>ছোট তালিকাটির জন্য তথ্যটি</right>
+<wrong>খালি তালিকাটি</wrong>
+<why>কলটি অবশ্যই অপেক্ষাকৃত ছোট কোনো কিছুর ওপর হতে হবে, এখানে <code>x ∷ xs</code>-এর বদলে <code>xs</code>। অপেক্ষাকৃত ছোট নয় এমন কিছুর ওপর নিজেকে কল করে—এমন প্রমাণ AnTT প্রত্যাখ্যান করে।</why>
+</quiz>

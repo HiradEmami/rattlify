@@ -1,0 +1,67 @@
+<p class="goal">ஒரு சிறிய Rattle திட்டத்தின் கோப்புகளை அமை.</p>
+
+<p>Rust போலவே, Rattle குறிமுறையும் <strong>கிரேட்களில்</strong> வருகிறது. ஒரு கிரேட் என்பது தன் சொந்தக் குறிமுறை, விவரக்குறிப்புகள் மற்றும் நிரூபணங்களைக் கொண்ட ஒரு கோப்புறை; ஒரு திட்டத்தில் பல கிரேட்கள் இருக்கலாம். <code>hello</code> என்ற ஒரு கிரேட் கொண்ட திட்டம் இதோ:</p>
+
+<pre class="tree">
+my-project/
+  MODULE.bazel        where to find Rattle
+  .bazelversion       which version of Bazel to use
+  hello/
+    BUILD.bazel       what this crate is called and what it needs
+    src/main.rt       the code, with its contracts
+    specs/Lib.antt    the definitions that your contracts use
+    proofs/Lib.antt   the proofs
+</pre>
+
+<p><code>specs</code> மற்றும் <code>proofs</code> தேவைப்படும்போது சேர்த்துக்கொள்ளலாம். மூன்று சிறிய கோப்புகளில் தொடங்கு.</p>
+
+<p><strong><code>MODULE.bazel</code></strong> உன் Rattle நகல் எங்கே உள்ளது என்பதை Bazel-க்குச் சொல்கிறது. உன் கணினிக்குப் பொருந்துமாறு பாதையை மாற்று.</p>
+
+<pre class="bazel" file="MODULE.bazel" note="built by Bazel">
+bazel_dep(name = &quot;rattle&quot;)
+local_path_override(module_name = &quot;rattle&quot;, path = &quot;/home/you/rattle/rattle&quot;)
+</pre>
+
+<p><strong><code>hello/BUILD.bazel</code></strong> கிரேட்டை விவரிக்கிறது:</p>
+
+<pre class="bazel" file="hello/BUILD.bazel" note="built by Bazel">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;hello&quot;,
+    deps = [&quot;@rattle//library/std&quot;],
+)
+</pre>
+
+<p>ஒரு நிரலுக்கு <code>rattle_binary</code>-ஐயும், மற்ற கிரேட்கள் பயன்படுத்தும் குறிமுறைக்கு <code>rattle_library</code>-ஐயும் பயன்படுத்து. நீ இங்கே கொடுக்கும் பெயரே கிரேட்டின் பெயர்; நிரூபணங்களில் அதை மீண்டும் பார்ப்பாய்.</p>
+
+<p><strong><code>hello/src/main.rt</code></strong> என்பதே நிரல். இது களஞ்சியத்தின் சோதனைகளிலிருந்து எடுக்கப்பட்டது:</p>
+
+<pre class="rattle" file="hello/src/main.rt" from="rattle/tests/programs/hello/src/main.rt">
+<i class="a">#![dialect(Rust)]</i>
+
+<b>use</b> std::io::{<b>self</b>, Write};
+<b>use</b> std::process::ExitCode;
+
+<b>fn</b> main() -&gt; io::Result&lt;ExitCode&gt; {
+    <b>let</b> text = <i class="s">&quot;hello\n&quot;</i>;
+    io::stdout().write_all(text.as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+</pre>
+
+<p>கடைசியாக, <code>rattle</code> கோப்புறையிலிருந்து <code>.bazelversion</code> கோப்பை <code>my-project</code>-இல் நகலெடு. பிறகு இதை இயக்கு:</p>
+
+<pre class="sh">
+bazel run //hello
+</pre>
+
+<p>களஞ்சியத்தில் உள்ள <a href="repo:rattle/tests/outside/BUILD.bazel"><code>rattle/tests/outside</code></a> கோப்புறை துல்லியமாக இதே வகையான ஒரு சிறிய திட்டம். உன்னுடையது உருவாகவில்லை என்றால், இரண்டையும் ஒப்பிட்டுப் பார்.</p>
+
+<quiz>
+<question>ஒரு சக ஊழியர் உன் நிரூபணங்களைப் படிக்காமல், உன் கிரேட் என்ன வாக்களிக்கிறது என்பதை அறிய விரும்புகிறார். அவர் எதைப் படிக்க வேண்டும்?</question>
+<right><code>src/</code>-இல் உள்ள ஒப்பந்தங்கள், <code>specs/</code>-இல் உள்ள வரையறைகள், மற்றும் Bazel கோப்பு</right>
+<wrong><code>proofs/</code>-இல் உள்ள அனைத்தும், மிக நீளமான கோப்பிலிருந்து தொடங்கி, பிறகு மாறா விதிகள்</wrong>
+<wrong><code>src/</code>-இல் உள்ள செயற்கூறுகளின் பெயர்கள் மட்டும், ஏனெனில் மீதமுள்ளதை உருவாக்கம் சரிபார்க்கிறது</wrong>
+<why>நிரூபணங்களை AnTT சரிபார்ப்பதால் மனிதர்கள் படிக்க வேண்டியதில்லை. ஆனால் வாக்குறுதி சரியானதா என்பதை மனிதரால் மட்டுமே மதிப்பிட முடியும்.</why>
+</quiz>

@@ -149,7 +149,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   let wrong = 0;
   for (const lang of all) {
     console.log(`${LANGUAGES[lang].name} (${lang})`);
-    for (const page of Object.keys(PAGES)) wrong += await checkPage(page, lang);
+    for (const page of [...Object.keys(PAGES), 'start/spotlight']) wrong += await checkPage(page, lang);
   }
   process.exitCode = wrong ? 1 : 0;
 }

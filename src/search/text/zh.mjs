@@ -1,0 +1,17 @@
+export default {
+  title: '全站搜索',
+  description: '查找课程、了解符号的含义，或直接开始一项挑战。',
+  placeholder: '搜索 Rattlify',
+  all: '全部',
+  lessons: '课程',
+  reference: '参考资料',
+  practice: '练习',
+  explore: '探索',
+  featured: '从这里开始',
+  results: '搜索结果',
+  empty: '没有匹配项',
+  hint: '试试更短的词或其他分类。',
+  more: '显示更多',
+  suggest: '你是不是想找',
+  clear: '清空搜索',
+};

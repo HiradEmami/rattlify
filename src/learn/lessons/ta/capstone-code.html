@@ -1,0 +1,77 @@
+<p class="goal">கிரேட்டின் முதல் பாதியை எழுதுவது.</p>
+
+<h2>கிரேட்டின் விவரணம்</h2>
+
+<pre class="bazel" file="BUILD.bazel" from="skills/rattle/SKILL.md">
+load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(name = &quot;sift&quot;, deps = [&quot;@rattle//library/std&quot;])
+</pre>
+
+<p><code>small</code> ஒரு <code>Vec</code>-ஐ உருவாக்குவதால் இதற்குத் தரநிலை நூலகம் தேவை.</p>
+
+<h2>ஒப்பந்தங்களுடன் குறிமுறை</h2>
+
+<pre class="rattle" file="src/lib.rt" from="skills/rattle/SKILL.md">
+<i class="a">#![targets(&quot;x86_64-linux&quot;)]</i>
+
+<b class="g">ghost</b> <span class="cl">{ <b>from</b> native.List <b>use</b> get_elem? <b>as</b> item_at }</span>;
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> small(items: &amp;[u32], limit: u32) -&gt; Vec&lt;u32&gt;
+    <b class="g">ensures</b> <span class="cl">{ result ≡ specs.below limit items.now }</span>
+{
+    <b>let</b> <b>mut</b> kept = Vec::new();
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> find(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    <b class="g">ensures</b> hit <span class="cl">{ (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }</span>
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+{
+    <b>let</b> <b>mut</b> i = 0;
+    <b>while</b> i &lt; items.len() {
+        <b>if</b> items[i] == key {
+            <b>return</b> Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+</pre>
+
+<p>மேலுள்ள இரண்டு வரிகள் புதியவை:</p>
+
+<ul>
+<li><code>#![targets(&quot;x86_64-linux&quot;)]</code> என்பது இந்த கிரேட் 64-பிட் Linux-க்கு மட்டுமே என்கிறது. இது இல்லையென்றால், <code>usize</code> என்பது 32 பிட்டுகள் கொண்ட கணினிகளுக்கும் ஒவ்வொரு நிரூபணமும் வேலை செய்ய வேண்டும்.</li>
+<li><code>ghost { from … use … };</code> என்பது இந்தக் கோப்பின் ஒப்பந்தங்களுக்கான ஒரு பெயரை இறக்குமதி செய்கிறது. நூலகம் அதை <code>get_elem?</code> என்று அழைக்கிறது; இங்கே அதற்கு <code>item_at</code> என்ற நட்பான பெயர் கிடைக்கிறது.</li>
+</ul>
+
+<h2>விவரக்குறிப்பு</h2>
+
+<pre class="antt" file="specs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>abbrev</b> <b>pub</b> below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest
+</pre>
+
+<p>இந்த வரையறைக்கு மேலே, கோப்பிற்கு அதன் இறக்குமதிகள் தேவை. வழிகாட்டியில் எல்லா கோப்புகளுக்கும் வேலை செய்யும் ஒரு நீண்ட தொகுதி உள்ளது; அதை அப்படியே ஒட்டிக்கொள்ளலாம்.</p>
+
+<aside class="note">
+<p class="lead">இரண்டையும் ஒப்பிடு</p>
+<p>குறிமுறை ஒரு வெற்று <code>Vec</code>-ஐ உருவாக்கி, பட்டியலில் நடந்து சென்று சேர்க்கிறது. விவரக்குறிப்பு விளைவு <em>என்ன</em> என்பதை இரண்டு வரிகளில் சொல்கிறது. <code>small</code>-ஐப் பயன்படுத்த விரும்புபவர் விவரக்குறிப்பை மட்டுமே படிப்பார்.</p>
+</aside>
+
+<quiz>
+<question><code>small</code> ஏன் வெறுமனே «விளைவின் ஒவ்வொரு உருப்படியும் வரம்புக்குக் கீழ் உள்ளது» என்று சொல்லாமல் <code>result ≡ specs.below …</code> என வாக்களிக்கிறது?</question>
+<wrong>பலவீனமானதை AnTT-இல் எழுத முடியாது.</wrong>
+<wrong>அது குறுகியது.</wrong>
+<right>ஒரு வெற்றுப் பட்டியலே பலவீனமான வாக்குறுதியை நிறைவேற்றிவிடும்.</right>
+<why>எப்போதும் மிகச் சோம்பேறியான குறிமுறையை நினைத்துப் பார். சமன்பாட்டின் மூலம் எதுவும் விடுபடவும் முடியாது, கூடுதலாகச் சேரவும் முடியாது, வரிசை மாறவும் முடியாது.</why>
+</quiz>

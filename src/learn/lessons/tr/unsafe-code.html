@@ -1,0 +1,39 @@
+<p class="goal">Rattle’ın kolay kısmından ne zaman çıktığını fark et.</p>
+
+<p>Bazen kod bir <strong>ham işaretçiye</strong>, yani çıplak bir bellek adresine ihtiyaç duyar. Derleyici bunları takip edemez; bu yüzden Rust’ta kodu <code>unsafe</code> olarak işaretler ve dikkatli olacağına söz verirsin.</p>
+
+<p>Rattle’da <code>unsafe</code> kodun da güvenli olduğunun <em>kanıtlanması</em> gerekir. Bu küçük program bir işaretçiden yazıp diğerinden okur:</p>
+
+<pre class="rattle" file="src/main.rt" from="rattle/tests/programs/operations/src/main.rt">
+<b>fn</b> main() -&gt; u8
+    <b class="g">ensures</b> <span class="cl">{ result ≡ 7 }</span>
+{
+    <b>let</b> <b>mut</b> byte: u8 = 0;
+    <b>let</b> start = &amp;raw <b>mut</b> byte;
+    <b>unsafe</b> {
+        <b>let</b> address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}
+</pre>
+
+<p>Kanıt, <em>ayırma mantığı</em> denen bir biçimde <strong>elle</strong> yapılır. Ana işareti <code>∗</code> olup “ve bunlar belleğin ayrı parçalarıdır” anlamına gelir. Kanıt kodu adım adım izler ve hangi parçanın kime ait olduğunu takip eder. Yukarıdaki küçük program için bile şimdiden 14 adım gerekir.</p>
+
+<p>Bu, şimdiye kadar bu kurstaki her şeyden çok daha fazla iştir. Şimdilik bazı güvenli kodlar da elle kanıt gerektirir; örneğin bitmesi gereken bir fonksiyonda bir iş parçacığını beklemek gibi.</p>
+
+<h2>Ne yapmalı</h2>
+
+<ul>
+<li>Yapabiliyorsan ham işaretçilerden kaçın. Bir listedeki konumlar ya da bir dilimi ikiye bölmek çoğu zaman yeterlidir.</li>
+<li>Onlara ihtiyacın varsa, net bir sözleşmesi olan tek bir küçük sandığa koy ve her yerden onu kullan.</li>
+<li>Hazır olduğunda <a href="repo:rattle/docs/BY_HAND.md">Elle kanıt</a> belgesini oku.</li>
+</ul>
+
+<quiz>
+<question>Doğrulanmış bir Rattle programında <code>unsafe</code> ne anlama gelir?</question>
+<wrong>Derleme bu kısmı atlar, bu yüzden kimse denetlememiştir. Dikkatle test etmelisin.</wrong>
+<wrong>Bu kısım çökebilir ve programın geri kalanı ondan korunur.</wrong>
+<right>Derleyicinin olağan kuralları burada yetmez; dolayısıyla kendi güvenlik kanıtına ihtiyaç duyar.</right>
+<why>Rust’ta derleyici <code>unsafe</code> kısmı konusunda sana güvenir. Rattle’da ise o kısım da bir kanıt gerektirir. Yani <code>unsafe</code> yalnızca güvenliğin nasıl gösterildiğini değiştirir.</why>
+</quiz>

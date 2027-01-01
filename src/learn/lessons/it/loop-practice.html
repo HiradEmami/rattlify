@@ -1,0 +1,76 @@
+<p class="goal">trovare gli invarianti su carta prima di scrivere una sola riga di AnTT.</p>
+
+<p>La parte difficile è l’idea, non la sintassi. Quindi questa pratica è a parole semplici.</p>
+
+<h2>Un metodo che funziona</h2>
+
+<ol>
+<li>Esegui il ciclo su carta con 3 o 4 elementi e annota le variabili dopo ogni giro.</li>
+<li>Di’ a parole cosa significano: “<code>best</code> è l’elemento più grande <em>finora</em>”.</li>
+<li>Controlla: è vero prima del primo giro? Resta vero dopo un giro? Alla fine dà il risultato?</li>
+</ol>
+
+<exercise>
+<h2>Esercizio: L’elemento più grande</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Trova un invariante abbastanza forte da mostrare che ogni elemento è al massimo uguale al risultato. Di quali elementi deve parlare?</p>
+
+<solution>
+<p>“Ogni elemento che abbiamo <strong>già visto</strong> è al massimo uguale a <code>best</code>.”</p>
+
+<ul>
+<li>Prima del primo giro non abbiamo visto nulla, quindi è vero.</li>
+<li>Un giro guarda <code>x</code>. Dopo, <code>best</code> è almeno uguale a <code>x</code> e non diventa mai più piccolo, quindi vanno bene anche tutti gli elementi precedenti.</li>
+<li>Alla fine abbiamo visto ogni elemento.</li>
+</ul>
+
+<p>Un errore comune è dire “ogni elemento è al massimo uguale a <code>best</code>”. È ciò che vogliamo alla fine, ma nel mezzo è falso.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Esercizio: Dimezzamento</h2>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Conta quante cifre binarie ha un numero (e restituisce 0 per 0). Qual è una misura per questo ciclo?</p>
+
+<hint>
+<p>Quale variabile diminuisce a ogni giro, finché vale la condizione del ciclo?</p>
+</hint>
+
+<solution>
+<p><code>n</code> stesso. Finché <code>n</code> è maggiore di 0, la sua metà (arrotondata per difetto) è più piccola di <code>n</code>. Qui la condizione conta: per 0, la sua metà è 0, che non è più piccolo. Ma allora il ciclo è finito.</p>
+<p>Così com’è scritta la funzione, Rattle la rifiuta per un motivo che non c’entra con la misura. Ogni giro aggiunge 1 a <code>count</code> e nulla dice che la somma entri in un <code>u32</code>, quindi l’obiettivo <code>overflow_add-count</code> resta aperto. Con <code>#[total]</code>, questa misura e l’invariante che <code>count + n</code> sia al massimo uguale a <code>start</code>, la compilazione riesce.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>L’obiettivo <code>loop-i-preserved</code> è aperto e sei sicuro che il codice sia giusto. Quale di queste può essere la causa?</question>
+<wrong>La misura è sbagliata, quindi il ciclo potrebbe andare avanti all’infinito.</wrong>
+<wrong>La tattica ha esaurito il tempo e un computer più veloce ci riuscirebbe.</wrong>
+<right>L’invariante è vero, ma troppo debole per dimostrare sé stesso al giro successivo.</right>
+<why>“Preserved” significa che l’invariante <em>prima</em> di un giro deve bastare per dimostrarlo <em>dopo</em> il giro. Se non basta, aggiungi il fatto che manca. Se su carta basta, può darsi che la tattica abbia bisogno di un tuo lemma.</why>
+</quiz>

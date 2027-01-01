@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattlify Akademisi</title>
+<meta name="description" content="Bir ders listesi oluştur, sınıfınla bir Rattle ödevi paylaş ve alıştırmaları veya tamamlama raporunu yazdır.">
+<meta name="author" content="HiradEmami">
+<meta name="copyright" content="© 2026 HiradEmami · Rattlify text and illustrations · CC BY 4.0">
+<meta name="dcterms.source" content="https://hirademami.github.io/rattlify/tr/academy/">
+<link rel="license" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">
+<link rel="canonical" href="https://hirademami.github.io/rattlify/tr/academy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rattlify">
+<meta property="og:title" content="Rattlify Akademisi">
+<meta property="og:description" content="Bir ders listesi oluştur, sınıfınla bir Rattle ödevi paylaş ve alıştırmaları veya tamamlama raporunu yazdır.">
+<meta property="og:url" content="https://hirademami.github.io/rattlify/tr/academy/">
+<meta property="og:image" content="https://hirademami.github.io/rattlify/share.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Rattlify in big letters, with five little figures on top of them. Below it says: Learn Rattle in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -66 60 60'%3E%3Cpath d='M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z' fill='%23d01c6e'/%3E%3Ccircle cx='3' cy='-31' r='6' fill='%23fff'/%3E%3Ccircle cx='14' cy='-31' r='5' fill='%23fff'/%3E%3Ccircle cx='5' cy='-30' r='3' fill='%231b0a24'/%3E%3Ccircle cx='15' cy='-30' r='3' fill='%231b0a24'/%3E%3Cpath d='M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z' fill='%23c49a5b'/%3E%3Cpath d='M-12-49h25v5h-25z' fill='%23551040'/%3E%3Cpath d='M-26-44q26-7 53 0-26 7-53 0z' fill='%23b1854a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&family=Baloo+2:wght@800&family=Noto+Sans:wght@400;600;800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Bagel+Fat+One&family=Fira+Code:wght@400;600&family=Baloo+2:wght@800&family=Noto+Sans:wght@400;600;800&display=swap"></noscript>
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light dark;
+  --paper: #fff8e9;
+  --panel: #fffdf6;
+  --surface: #fff1d9;
+  --ink: #30143e;
+  --frame: #30143e;
+  --soft: #664961;
+  --rule: #e6d6c6;
+  --accent: #ac1359;
+  --teal: #086353;
+  --mint: #d6f8e9;
+  --sky: #b1f3ea;
+  --dusk: #fff4bb;
+  --shade: #e9c691;
+  --plum: #32173e;
+  --gold: #ffcf42;
+  --code: "Fira Code", Consolas, monospace;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --head: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --paper: light-dark(#fff8e9, #150e23);
+    --panel: light-dark(#fffdf6, #311d40);
+    --surface: light-dark(#fff1d9, #442750);
+    --ink: light-dark(#30143e, #fff4e5);
+    --soft: light-dark(#654761, #e3c9e6);
+    --frame: light-dark(#30143e, #875780);
+    --rule: light-dark(#e6d6c6, #684970);
+    --accent: light-dark(#ac1359, #ffa5c9);
+    --teal: light-dark(#086353, #83f7d8);
+    --mint: light-dark(#d6f8e9, #134640);
+    --sky: light-dark(#b1f3ea, #141734);
+    --dusk: light-dark(#fff4bb, #305257);
+    --shade: light-dark(#e9c691, #090512);
+  }
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 17px/1.35 var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p,
+pre {
+  margin: 0;
+}
+button,
+textarea,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+a,
+summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 800;
+}
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 13px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+svg {
+  flex: none;
+}
+:focus-visible {
+  outline: 3px solid #3476dd;
+  outline-offset: 3px;
+}
+button:active {
+  transform: translateY(2px);
+}
+code {
+  font: 600 0.94em var(--code);
+}
+.wrap {
+  width: min(1136px, 92%);
+  margin-inline: auto;
+}
+header {
+  background: linear-gradient(180deg, var(--sky), var(--dusk));
+  position: relative;
+}
+.top,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+}
+.top {
+  position: relative;
+  min-height: 68px;
+  z-index: 3;
+  gap: 12px;
+}
+.tools {
+  gap: 12px;
+}
+.home {
+  font: 700 23px/1.15 var(--head);
+  font-synthesis: none;
+  text-decoration: none;
+  flex: none;
+}
+#theme,
+#share,
+.picker summary {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#theme {
+  width: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+#theme svg + svg,
+[data-theme="dark"] #theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] #theme svg + svg {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #theme svg:first-child {
+    display: none;
+  }
+  :root:not([data-theme]) #theme svg + svg {
+    display: block;
+  }
+}
+#share,
+.picker summary {
+  padding: 0 16px;
+}
+.picker summary {
+  list-style: none;
+  border-radius: 14px;
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker .languages {
+  display: none;
+  position: absolute;
+  inset-inline-end: 0;
+  max-height: 70vh;
+  overflow: auto;
+  width: min(320px, 100%);
+  background: var(--panel);
+  border: 2px solid;
+  border-radius: 16px;
+  box-shadow: 0 4px var(--ink);
+  margin-top: 8px;
+  padding: 8px;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.picker[open] .languages {
+  display: grid;
+}
+.picker .languages > * {
+  padding: 7px;
+  justify-content: center;
+  text-align: center;
+  border-radius: 10px;
+}
+.picker span[aria-current],
+.picker .languages a:hover,
+#theme:hover,
+#share:hover,
+.picker summary:hover {
+  color: var(--plum);
+  background: var(--gold);
+}
+.intro {
+  position: relative;
+  width: 65%;
+  min-height: 170px;
+  padding: 8px 0 61px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 {
+  font: 800 clamp(40px, 5vw, 68px)/1.07 var(--head);
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+  word-spacing: 0.02em;
+  text-shadow: 0 4px var(--shade);
+  padding-bottom: 10px;
+}
+.intro p {
+  font-size: clamp(17px, 1.58vw, 22px);
+  font-weight: 600;
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 46%;
+  height: min(18vw, 178px);
+  pointer-events: none;
+  overflow: hidden;
+}
+[dir="rtl"] :is(.scene, .home svg) {
+  transform: scaleX(-1);
+}
+header .wrap {
+  position: relative;
+}
+.intro {
+  padding: 2px 0 46px;
+  min-height: 158px;
+}
+h1 {
+  font-size: clamp(35px, 4.25vw, 58px);
+  text-wrap: balance;
+}
+.intro p {
+  font-size: clamp(17px, 1.55vw, 21px);
+  text-wrap: balance;
+}
+.scene {
+  width: 36%;
+  height: auto;
+  bottom: 9px;
+}
+main {
+  position: relative;
+  flex: 1;
+  margin-top: -28px;
+  margin-bottom: 20px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#bad {
+  background: var(--panel);
+  padding: 14px;
+  margin-bottom: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+}
+h2 {
+  font-size: clamp(24px, 2.45vw, 31px);
+  font-weight: 800;
+  line-height: 1.13;
+}
+h3 {
+  font-size: 21px;
+  line-height: 1.2;
+}
+p {
+  line-height: 1.4;
+}
+button,
+a {
+  line-height: 1.2;
+}
+button {
+  min-width: 44px;
+  padding: 7px 12px;
+}
+button:disabled {
+  cursor: default;
+  transform: none;
+}
+.outline,
+.gold,
+#share {
+  min-height: 46px;
+  padding: 9px 16px;
+}
+.outline {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+#help {
+  min-height: 44px;
+}
+.gold,
+#share,
+#share:hover {
+  background: var(--gold);
+  color: var(--plum);
+  border: 2px solid var(--plum);
+  box-shadow: 0 3px var(--plum);
+}
+.subtle,
+#read {
+  color: var(--teal);
+}
+.outline:hover,
+.subtle:hover,
+#read:hover,
+#student-tools button:hover {
+  background: var(--mint);
+}
+.gold:hover,
+#share:hover {
+  background: #ffe57a;
+}
+:dir(rtl) #next svg {
+  transform: scaleX(-1);
+}
+.fine,
+#storage {
+  color: var(--soft);
+  font-size: 16px;
+}
+.note {
+  margin: 28px auto 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  background: var(--panel);
+  border: 2px solid var(--frame);
+  border-radius: 25px;
+  box-shadow:
+    0 5px var(--frame),
+    0 12px var(--shade);
+  isolation: isolate;
+}
+aside {
+  background: var(--surface);
+  padding: 27px 19px;
+  border-start-start-radius: 23px;
+  border-end-start-radius: 23px;
+  border-inline-end: 2px solid var(--frame);
+}
+aside h2 {
+  font-size: clamp(22px, 2.1vw, 26px);
+  margin-bottom: 18px;
+}
+#presets,
+#queue {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#presets button,
+#queue button,
+#choices button {
+  padding: 11px 13px;
+  text-align: start;
+  justify-content: start;
+  gap: 14px;
+  border: 2px solid var(--rule);
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 19px;
+}
+#presets small,
+#library small {
+  color: var(--soft);
+  display: block;
+  font-size: 16px;
+  margin-top: 3px;
+  font-weight: 600;
+}
+#presets button:hover,
+#queue button:hover,
+#choices button:enabled:hover {
+  border-color: var(--teal);
+}
+#presets [aria-pressed="true"],
+#presets [aria-pressed="true"]:hover {
+  color: var(--plum);
+  background: var(--gold);
+  border-color: var(--plum);
+  box-shadow: 0 3px var(--plum);
+}
+#presets [aria-pressed="true"] small {
+  color: #5e3241;
+}
+aside .fine {
+  margin-top: 20px;
+}
+.desk section {
+  padding: 19px 29px 26px;
+}
+.line,
+.actions,
+.heading,
+#student-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+}
+.summary {
+  color: var(--soft);
+  font-weight: 650;
+}
+#plan {
+  list-style: none;
+  margin: 15px 0 11px;
+  padding: 0;
+}
+#plan li {
+  border-top: 1px solid var(--rule);
+  display: flex;
+  gap: 15px;
+  padding: 10px 0 13px;
+  align-items: center;
+}
+#plan a {
+  font-size: 19px;
+  text-decoration-color: var(--rule);
+  justify-content: start;
+}
+#plan a:hover {
+  color: var(--teal);
+  text-decoration-color: currentColor;
+}
+#plan p {
+  color: var(--soft);
+  font-size: 16px;
+  margin-top: -4px;
+}
+.number,
+#choices b {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--mint);
+  color: var(--teal);
+  font-weight: 800;
+  font-size: 20px;
+}
+.move {
+  display: flex;
+  flex: none;
+  margin-inline-start: auto;
+  gap: 2px;
+}
+.move button,
+.heading button {
+  padding: 0;
+}
+.move button:disabled {
+  color: var(--soft);
+  opacity: 0.38;
+}
+.move button:enabled:hover,
+.heading button:hover {
+  background: var(--surface);
+}
+[data-action="remove"]:enabled {
+  color: var(--accent);
+}
+#add {
+  width: 100%;
+  background: var(--panel);
+  color: var(--teal);
+  border: 2px dashed var(--rule);
+}
+#add:hover {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+.actions {
+  margin-top: 22px;
+  justify-content: start;
+  gap: 14px;
+}
+#key {
+  margin-inline-start: auto;
+}
+
+/* Assignment view */
+#student aside {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+#progress {
+  margin-bottom: 18px;
+}
+#progress span,
+#progress i {
+  display: block;
+  height: 10px;
+  border-radius: 8px;
+}
+#progress span {
+  background: var(--rule);
+  margin-top: 9px;
+}
+#progress i {
+  background: var(--teal);
+}
+#queue button {
+  font-size: 17px;
+  padding: 13px;
+  font-weight: 700;
+  justify-content: space-between;
+  gap: 6px;
+}
+#queue b {
+  flex: none;
+  font-size: 15px;
+  color: var(--soft);
+}
+#queue .complete b {
+  color: var(--teal);
+}
+#queue [aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+#report {
+  margin-top: 21px;
+}
+#read {
+  padding: 0 10px;
+  border-radius: 12px;
+}
+#title,
+#assignment-title,
+#prompt {
+  scroll-margin-block: 100px;
+}
+#student pre {
+  padding: 17px 23px;
+  background: #193d3b;
+  color: #ffefa6;
+  border-radius: 16px;
+  border: 3px solid #342039;
+  margin: 16px 0 20px;
+  white-space: pre-wrap;
+  line-height: 1.62;
+}
+#student code {
+  font-size: 18px;
+}
+#steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+#steps i {
+  display: inline-flex;
+}
+#steps button {
+  border: 2px solid var(--rule);
+  color: var(--soft);
+}
+#steps button:hover,
+#steps [aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--mint);
+  color: var(--teal);
+}
+#prompt {
+  margin: 17px 0;
+}
+#number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+#number label {
+  font-weight: 700;
+}
+input,
+textarea {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+#answer {
+  width: 7em;
+  max-width: 100%;
+  height: 46px;
+  font: 600 18px var(--code);
+}
+#answer:read-only {
+  color: var(--teal);
+  background: var(--mint);
+  border-color: var(--teal);
+}
+#choices {
+  display: grid;
+  gap: 10px;
+}
+#choices button {
+  font-size: 17px;
+  font-weight: 650;
+  padding: 8px 12px;
+  gap: 10px;
+}
+#choices b {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+#choices svg {
+  display: none;
+  margin-inline-start: auto;
+}
+#choices .right svg:first-of-type,
+#choices .miss svg:last-of-type {
+  display: block;
+}
+#choices .miss {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#feedback:not(:empty) {
+  padding: 12px 16px;
+  border-radius: 14px;
+  margin-top: 18px;
+  font-weight: 600;
+}
+#choices .right,
+#feedback.right {
+  color: var(--teal);
+  background: var(--mint);
+  border-color: var(--teal);
+}
+#feedback.hint {
+  color: var(--ink);
+  background: var(--surface);
+}
+#next {
+  margin-top: 18px;
+}
+#student-tools {
+  margin-top: 23px;
+}
+#storage {
+  flex: 1;
+  min-width: min(220px, 100%);
+  text-wrap: balance;
+  text-align: center;
+}
+#student-tools + .note {
+  margin-top: 16px;
+}
+#student-tools[hidden] + .note {
+  margin-top: 28px;
+}
+
+/* Class tools */
+dialog {
+  width: min(94%, 610px);
+  max-width: none;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 23px;
+  border: 2px solid var(--frame);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 22px 26px 26px;
+  box-shadow: 0 6px var(--frame);
+}
+dialog::backdrop {
+  background: rgb(25 8 41 / 65%);
+}
+.heading {
+  flex-wrap: nowrap;
+  margin-bottom: 15px;
+}
+.heading button {
+  flex: none;
+}
+dialog h2 {
+  font-size: 27px;
+}
+dialog h3 {
+  font-size: 19px;
+  margin: 15px 0 4px;
+}
+#guide h3,
+#library h3 {
+  color: var(--teal);
+}
+#library button {
+  width: 100%;
+  justify-content: start;
+  text-align: start;
+  padding: 10px;
+}
+#library button:hover {
+  background: var(--surface);
+}
+#library b {
+  margin-inline-start: auto;
+  flex: none;
+  color: var(--soft);
+  font-size: 15px;
+}
+#link {
+  width: 100%;
+  margin: 15px 0;
+  resize: vertical;
+  font-size: 16px;
+}
+#offline {
+  margin-top: 12px;
+}
+#results > div {
+  background: var(--mint);
+  padding: 15px;
+  border-radius: 15px;
+}
+#results > div h3 {
+  margin-top: 5px;
+  font-size: 25px;
+  color: var(--teal);
+}
+#results section,
+#solutions section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+#results section h3,
+#solutions h3 {
+  margin-top: 0;
+}
+#solutions b {
+  display: block;
+  margin-top: 10px;
+  color: var(--teal);
+}
+#record .fine {
+  margin-top: 18px;
+}
+
+@media (max-width: 1010px) {
+  .desk {
+    grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+  }
+  aside {
+    padding: 24px 12px;
+  }
+  .desk section {
+    padding: 17px 19px 23px;
+  }
+  #presets button {
+    font-size: 17px;
+    gap: 10px;
+    padding: 10px;
+  }
+  #presets svg {
+    width: 40px;
+    height: 40px;
+  }
+  #plan li {
+    gap: 11px;
+  }
+  #key {
+    margin-inline-start: 0;
+  }
+  .actions {
+    gap: 12px 9px;
+  }
+  .actions button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 800px) {
+  .intro {
+    min-height: 136px;
+    padding-bottom: 42px;
+  }
+  .desk {
+    display: flex;
+    flex-direction: column;
+  }
+  aside {
+    border: 0;
+    border-bottom: 2px solid var(--frame);
+    border-radius: 23px 23px 0 0;
+    padding: 16px 18px;
+  }
+  aside h2 {
+    margin-bottom: 12px;
+  }
+  #presets,
+  #queue {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  aside .fine {
+    margin-top: 14px;
+  }
+  #student {
+    flex-direction: column-reverse;
+  }
+  #student aside {
+    border-radius: 0 0 23px 23px;
+    border: 0;
+    border-top: 2px solid var(--frame);
+  }
+  #student-tools {
+    justify-content: center;
+  }
+  #storage {
+    flex-basis: 100%;
+    order: 3;
+  }
+  #plan li {
+    gap: 12px;
+  }
+  #student code {
+    font-size: 16px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .picker ~ #help {
+    width: 44px;
+    padding: 0;
+  }
+  .picker ~ #help span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .intro {
+    min-height: 120px;
+    padding-top: 5px;
+    width: 68%;
+  }
+  h1 {
+    font-size: 31px;
+  }
+  .intro p {
+    font-size: 16px;
+  }
+  .scene {
+    width: 34%;
+    bottom: 18px;
+  }
+  #help {
+    padding-inline: 9px;
+    font-size: 16px;
+  }
+  #presets button {
+    gap: 8px;
+    padding: 8px;
+    font-size: 16px;
+  }
+  #presets svg {
+    width: 34px;
+    height: 34px;
+  }
+  #presets small,
+  #library small {
+    font-size: 14px;
+  }
+  .fine,
+  #storage {
+    font-size: 15px;
+  }
+  #queue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .summary {
+    font-size: 16px;
+  }
+  #plan li {
+    display: grid;
+    grid-template-columns: 35px minmax(0, 1fr);
+    gap: 3px 9px;
+    padding: 9px 0;
+  }
+  #plan a {
+    font-size: 17px;
+  }
+  #plan p {
+    margin-top: 1px;
+  }
+  .number {
+    width: 35px;
+    height: 35px;
+    font-size: 17px;
+    align-self: start;
+    margin-top: 4px;
+  }
+  .move {
+    grid-column: 2;
+    gap: 7px;
+  }
+  .move button:enabled {
+    background: var(--surface);
+  }
+  #estimate {
+    margin-top: 4px;
+  }
+  #student pre {
+    padding: 13px;
+  }
+  #student h3 {
+    font-size: 19px;
+  }
+  #number label {
+    flex-basis: 100%;
+  }
+  #number {
+    gap: 8px;
+  }
+  #number button {
+    padding-inline: 10px;
+  }
+  #steps {
+    gap: 6px;
+  }
+  #steps button {
+    flex: 1 1 auto;
+    max-width: 100%;
+    font-size: 16px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  #steps svg {
+    width: 17px;
+  }
+  #preview,
+  #read {
+    padding-inline: 0;
+    font-size: 16px;
+  }
+  #choices button {
+    padding: 9px;
+  }
+  .actions button,
+  .actions form {
+    width: 100%;
+  }
+  .actions {
+    gap: 13px;
+  }
+  dialog {
+    padding: 13px 15px 21px;
+  }
+  dialog h2 {
+    font-size: 23px;
+  }
+  .picker summary {
+    padding: 0;
+    width: 44px;
+  }
+  .picker summary span {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .scene {
+    width: 45%;
+    bottom: auto;
+    top: 78px;
+  }
+  .intro {
+    width: auto;
+  }
+  h1 {
+    width: 54%;
+  }
+  #help {
+    width: 44px;
+    padding: 0;
+  }
+  #help span {
+    display: none;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .home {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .desk section,
+  aside {
+    padding-inline: 13px;
+  }
+  #presets button {
+    flex-direction: column;
+    gap: 3px;
+    text-align: center;
+  }
+  #presets {
+    gap: 8px;
+  }
+  #student code {
+    font-size: 15px;
+  }
+  #student pre {
+    padding: 11px;
+  }
+  #number button,
+  #number input {
+    width: 100%;
+  }
+  #library button {
+    padding: 10px 0;
+  }
+}
+
+#paper {
+  display: none;
+}
+@page {
+  margin: 14mm;
+}
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    display: block;
+    min-height: 0;
+    background: white;
+    color: black;
+    font: 11pt/1.26 sans-serif;
+  }
+  body > :not(#paper),
+  dialog[open] {
+    display: none !important;
+  }
+  dialog::backdrop {
+    display: none !important;
+    background: transparent;
+  }
+  #paper {
+    display: block;
+  }
+  #paper article + article {
+    break-before: page;
+  }
+  #paper section,
+  #paper article > div {
+    break-inside: avoid;
+    border-top: 1px solid;
+    margin: 3mm 0;
+    padding-top: 3mm;
+  }
+  #paper h2 {
+    font: bold 15pt/1.2 sans-serif;
+    margin-bottom: 3mm;
+  }
+  #paper h3 {
+    font: bold 12pt/1.2 sans-serif;
+    margin: 0 0 1.5mm;
+  }
+  #paper p {
+    margin: 1.5mm 0;
+    line-height: 1.24;
+  }
+  #paper pre {
+    font: 10pt/1.27 monospace;
+    white-space: pre-wrap;
+    border-inline-start: 2px solid;
+    padding-inline-start: 3mm;
+  }
+  #paper ol {
+    margin-block: 1mm;
+    padding-inline-start: 8mm;
+  }
+  #paper small {
+    display: block;
+    font-size: 9pt;
+    margin-top: 4mm;
+  }
+  #paper .ruled {
+    border-bottom: 1px solid;
+    padding-bottom: 8mm;
+    margin-top: 3mm;
+  }
+  #paper .ruled::before,
+  #paper .ruled::after {
+    content: "";
+    display: block;
+    height: 8mm;
+    border-bottom: 1px dotted;
+  }
+  #paper .byline {
+    padding: 3mm 0 0;
+  }
+}
+@supports not (color:light-dark(#000,#fff)){@media screen{:root[data-theme=dark]{--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512}}@media screen and (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#150e23;--panel:#311d40;--surface:#442750;--ink:#fff4e5;--soft:#e3c9e6;--frame:#875780;--rule:#684970;--accent:#ffa5c9;--teal:#83f7d8;--mint:#134640;--sky:#141734;--dusk:#305257;--shade:#090512}}}</style><style>/* Short language names need the same room for a finger as the longer ones. */
+.languages > * {
+  display: flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+/* Keep the original and the terms visible on mirrors, offline copies and paper. */
+.byline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 10px 12px;
+  color: #eadeef;
+  background: #291437;
+  font:
+    600 15px/1.35 var(--text, system-ui),
+    sans-serif;
+}
+.byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.byline .original {
+  color: #ffda69;
+  font-weight: 800;
+}
+.byline a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 380px) {
+  .byline {
+    font-size: 14px;
+    column-gap: 8px;
+    padding-inline: 5px;
+  }
+}
+@media print {
+  .byline {
+    flex-wrap: wrap;
+    background: white;
+    color: black;
+    font: 10pt/1.3 sans-serif;
+    break-inside: avoid;
+  }
+  .byline .original {
+    color: black;
+  }
+  .byline a {
+    min-height: auto;
+  }
+  .byline::after {
+    content: "hirademami.github.io/rattlify/ · creativecommons.org/licenses/by/4.0/";
+    flex-basis: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+:root{--head:"Bagel Fat One","Baloo 2",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next","Noto Sans",system-ui,sans-serif}</style>
+<script>
+try{const mode=JSON.parse(localStorage.getItem('learn-rattle.theme'));if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode;}catch{}
+</script>
+<style>a.find-site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 7px;
+  box-sizing: border-box;
+  font: 700 16px/1.25 var(--text, system-ui);
+  text-decoration: none;
+}
+a.find-site svg {
+  display: block;
+  flex: none;
+}
+a.find-site kbd {
+  font: bold 12px/1.35 system-ui;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+.byline a.find-site {
+  color: #ffdc76;
+  text-decoration: none;
+}
+.byline a.find-site:hover {
+  text-decoration: underline;
+}
+#lessons a.find-site {
+  margin: 4px 0 12px;
+  padding: 9px 10px;
+  width: 100%;
+  border-radius: 14px;
+  background: #ffdd78;
+  color: #31143f;
+  border: 2px solid #31143f;
+}
+#lessons a.find-site kbd,
+.shortcuts a.find-site span {
+  display: none;
+}
+.shortcuts a.find-site {
+  background: #ffda5c;
+  color: #301539;
+  padding-inline: 10px;
+}
+.shortcuts a.find-site svg:first-child {
+  display: block;
+}
+.shortcuts a.find-site:hover,
+#lessons a.find-site:hover {
+  background: #ffefb5;
+  color: #301539;
+}
+@media (max-width: 980px), (max-height: 640px) {
+  .shortcuts a.find-site kbd {
+    display: none;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts .repository svg {
+    display: none;
+  }
+  .shortcuts .repository {
+    padding-inline: 7px;
+  }
+  .shortcuts a.find-site {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .shortcuts {
+    gap: 4px;
+    inset-inline-start: 8px;
+  }
+  .shortcuts .picker summary {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .shortcuts .picker summary svg {
+    display: none;
+  }
+}
+#rattlify-finder {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  border: 3px solid #301539;
+  border-radius: 24px;
+  width: min(940px, 94vw);
+  max-width: 100%;
+  height: min(820px, 90vh);
+  height: min(820px, 90dvh);
+  max-height: 100%;
+  box-sizing: border-box;
+  background: #fff3d9;
+  overflow: hidden;
+  box-shadow: 0 12px 55px #160a25aa;
+}
+#rattlify-finder iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#rattlify-finder::backdrop {
+  background: #21112cc7;
+}
+html:has(#rattlify-finder[open]) {
+  overflow: hidden;
+}
+@media (max-width: 620px) {
+  #rattlify-finder {
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    border: none;
+    border-radius: 0;
+  }
+}
+@media print {
+  a.find-site,
+  #rattlify-finder {
+    display: none !important;
+  }
+}
+</style></head>
+<body>
+<header>
+<div class="wrap">
+<svg class="scene" viewBox="0 0 440 183" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<circle cx="212" cy="121" r="117" fill="#ffcf42" opacity=".62"/>
+<path d="M2 173Q25 124 81 140T231 125Q389 85 436 174V183H0Z" fill="#45b79c"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M75 132l-13 40m164-40 16 40" stroke="#ab6743" stroke-width="13"/>
+<rect x="36" y="17" width="233" height="130" rx="9" fill="#a65642"/>
+<rect x="36" y="13" width="233" height="130" rx="9" fill="#f2a94f"/>
+<rect x="45" y="22" width="214" height="113" rx="4" fill="#154349"/>
+<rect x="45" y="27" width="214" height="108" rx="2" fill="#196052"/>
+<path d="M45 115 148 27h39L58 135H45Z" fill="#fff" opacity=".045"/>
+<path d="M35 140h235" stroke="#ffda87" stroke-width="9"/>
+<path d="M195 132h20" stroke="#fff9db" stroke-width="6"/>
+<rect x="61" y="122" width="39" height="13" rx="3" fill="#cb5656"/><path d="M61 132h39" stroke="#422744" stroke-width="5"/>
+<g stroke="#fff9db" stroke-width="4" fill="none">
+<path d="m69 60 15-14h28l15 14-15 14H84Z" stroke="#84eac9"/>
+<path d="M127 60h34m-8-8 8 8-8 8M98 74v26h63m-8-8 8 8-8 8"/>
+<path d="m99 54-7 6 7 6"/>
+<path d="m177 59 6 6 12-14" stroke="#ffd04a" stroke-width="5"/>
+<path d="M178 93l13 13m0-13-13 13" stroke="#ff94ac" stroke-width="5"/>
+</g>
+<g transform="translate(327 158) scale(-2.16 2.16)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-14-14Q-31-8-29-24" fill="none" stroke="#ab174e" stroke-width="7"/>
+<g fill="#ffc953" stroke="#a25729" stroke-width="1" transform="rotate(-12 -29 -31)">
+<rect x="-32" y="-40" width="7" height="8" rx="4"/><rect x="-33" y="-35" width="9" height="8" rx="4"/><rect x="-34" y="-30" width="11" height="8" rx="4"/></g>
+<path d="M-7-13v10h3M7-13v10h4" stroke="#971a4c" stroke-width="6" fill="none"/>
+<path d="M-17-30a17 17 0 0 1 34 0v9a11 11 0 0 1-11 11h-12a11 11 0 0 1-11-11z" fill="#de1363"/><path d="M-15-25q-1-8 3-11" stroke="#ff78a2" stroke-width="3" fill="none"/>
+<path d="M-16-18q17 4 32 0l3 10h-38Z" fill="#15647a"/>
+<path d="m-4-17 6 8 6-8" fill="#fcfae0"/>
+<path d="m-4-19 6 2 6-2v6l-6-2-6 2z" fill="#ffcd3c" stroke="#714035" stroke-width=".8"/>
+<path d="M2-22q5 4 8-1" fill="none" stroke="#3a113b" stroke-width="2"/>
+<path d="m-16-33 16 1m5 0h10" stroke="#301338" stroke-width="2.5"/>
+<circle cx="1" cy="-32" r="6.5" fill="white" stroke="#31143d" stroke-width="1.7"/><circle cx="3" cy="-33" r="3" fill="#2a1339"/><circle cx="14" cy="-32" r="6.5" fill="white" stroke="#31143d" stroke-width="1.7"/><circle cx="16" cy="-33" r="3" fill="#2a1339"/>
+<path d="M-12-45C-13-58-6-64 0-60c6-4 13 2 13 15z" fill="#c49a5b"/><path d="M0-60c6-4 13 2 13 15H4c2-6 0-11-4-15z" fill="#9b733b"/><path d="M-12-49h25v4.500h-25z" fill="#551040"/><path d="M-24-44q24-6 49 0-24 6-49 0z" fill="#b1854a"/>
+<path d="M-12-17q-7 1-2 8M14-15q9 5 20-7" fill="none" stroke="#f54682" stroke-width="6"/>
+<path d="m30-17 30-28" stroke="#683638" stroke-width="2.5"/><path d="m57-42 3-3" stroke="#ffcd41" stroke-width="3.5"/>
+<circle cx="34" cy="-21" r="3" fill="#ff70a5"/>
+</g><g transform="translate(207 146)"><rect width="63" height="12" rx="4" fill="#5d4fb8"/><path d="M8 3h55v6H8z" fill="#fff7d2"/><path d="M48 3h6v13l-3-3-3 3z" fill="#5d4fb8"/></g><g transform="translate(199 133)"><rect width="63" height="12" rx="4" fill="#ff577d"/><path d="M8 3h55v6H8z" fill="#fff7d2"/><path d="M48 3h6v13l-3-3-3 3z" fill="#ff577d"/></g>
+<path transform="translate(20 65)" d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#ffae43"/><path transform="translate(292 19)" d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#fffdf4"/><path transform="translate(393 85)" d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#ffae43"/><path transform="translate(415 114)" d="M0-12Q2-2 10 0Q2 2 0 12Q-2 2-10 0Q-2-2 0-12" fill="#fffdf4"/></g></svg>
+<div class="top">
+<a class="home" aria-label="Rattlify’a dön" href="../index.html"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Rattlify</a>
+<div class="tools">
+<details class="picker"><summary title="Dil" aria-label="Dil"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2"/></svg><span>Türkçe</span></summary><nav class="languages" aria-label="Dil"><a lang="en" hreflang="en" dir="ltr" href="../../academy/index.html">English</a> <a lang="nl" hreflang="nl" dir="ltr" href="../../nl/academy/index.html">Nederlands</a> <a lang="fr" hreflang="fr" dir="ltr" href="../../fr/academy/index.html">Français</a> <a lang="es" hreflang="es" dir="ltr" href="../../es/academy/index.html">Español</a> <a lang="pt" hreflang="pt" dir="ltr" href="../../pt/academy/index.html">Português</a> <a lang="ru" hreflang="ru" dir="ltr" href="../../ru/academy/index.html">Русский</a> <a lang="ar" hreflang="ar" dir="rtl" href="../../ar/academy/index.html">العربية</a> <a lang="fa" hreflang="fa" dir="rtl" href="../../fa/academy/index.html">فارسی</a> <a lang="ko" hreflang="ko" dir="ltr" href="../../ko/academy/index.html">한국어</a> <a lang="ja" hreflang="ja" dir="ltr" href="../../ja/academy/index.html">日本語</a> <a lang="de" hreflang="de" dir="ltr" href="../../de/academy/index.html">Deutsch</a> <a lang="it" hreflang="it" dir="ltr" href="../../it/academy/index.html">Italiano</a> <a lang="id" hreflang="id" dir="ltr" href="../../id/academy/index.html">Bahasa Indonesia</a> <span lang="tr" dir="ltr" aria-current="true">Türkçe</span> <a lang="pl" hreflang="pl" dir="ltr" href="../../pl/academy/index.html">Polski</a> <a lang="vi" hreflang="vi" dir="ltr" href="../../vi/academy/index.html">Tiếng Việt</a> <a lang="ur" hreflang="ur" dir="rtl" href="../../ur/academy/index.html">اردو</a> <a lang="hi" hreflang="hi" dir="ltr" href="../../hi/academy/index.html">हिन्दी</a> <a lang="bn" hreflang="bn" dir="ltr" href="../../bn/academy/index.html">বাংলা</a> <a lang="th" hreflang="th" dir="ltr" href="../../th/academy/index.html">ไทย</a> <a lang="uk" hreflang="uk" dir="ltr" href="../../uk/academy/index.html">Українська</a> <a lang="el" hreflang="el" dir="ltr" href="../../el/academy/index.html">Ελληνικά</a> <a lang="he" hreflang="he" dir="rtl" href="../../he/academy/index.html">עברית</a> <a lang="ms" hreflang="ms" dir="ltr" href="../../ms/academy/index.html">Bahasa Melayu</a> <a lang="fil" hreflang="fil" dir="ltr" href="../../fil/academy/index.html">Filipino</a> <a lang="sw" hreflang="sw" dir="ltr" href="../../sw/academy/index.html">Kiswahili</a> <a lang="mr" hreflang="mr" dir="ltr" href="../../mr/academy/index.html">मराठी</a> <a lang="ta" hreflang="ta" dir="ltr" href="../../ta/academy/index.html">தமிழ்</a> <a lang="te" hreflang="te" dir="ltr" href="../../te/academy/index.html">తెలుగు</a> <a lang="zh-Hans" hreflang="zh-Hans" dir="ltr" href="../../zh/academy/index.html">简体中文</a></nav></details>
+<button id="theme" title="Açık ve koyu kip arasında geçiş yap" aria-label="Açık ve koyu kip arasında geçiş yap"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></svg></button>
+<button id="help" class="outline" aria-haspopup="dialog" aria-label="Sınıf rehberi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.1"/></svg><span>Sınıf rehberi</span></button>
+</div></div>
+<div class="intro"><h1>Rattlify Akademisi</h1><p>Bir liste seç, kendine göre düzenle ve sınıfına tek bir bağlantı ver.</p></div>
+</div></header>
+<noscript><div class="wrap"><p>Ödev hazırlamak veya yanıtları denetlemek için JavaScript’i etkinleştir. Dersleri yine de okuyabilirsin.</p>
+<ol><li><a href="../learn/index.html#first-contract">İlk sözleşmeni oku</a></li><li><a href="../learn/index.html#requires">Fonksiyonun istediği şart: requires</a></li><li><a href="../learn/index.html#weak-contracts">Zayıf sözleşmeler</a></li><li><a href="../learn/index.html#every-plus">Her artı işareti bir sorudur</a></li><li><a href="../learn/index.html#three-answers">Cevaplamanın üç yolu</a></li><li><a href="../learn/index.html#average-practice">Alıştırma: doğru bir ortalama</a></li><li><a href="../learn/index.html#why-invariants">Döngüler neden yardımına ihtiyaç duyar</a></li><li><a href="../learn/index.html#count-loop">Adım adım bir for döngüsü</a></li><li><a href="../learn/index.html#while-measure">while döngüleri ve ölçütler</a></li><li><a href="../learn/index.html#old-new-now">Öncesi ve sonrası: now, old ve new</a></li><li><a href="../learn/index.html#mut-contracts">Değişen şeyler için sözleşmeler</a></li><li><a href="../learn/index.html#invariants-models">Değişmezler ve modeller</a></li></ol></div></noscript>
+<main class="wrap" hidden>
+<p id="bad" role="status" hidden>Ödev bağlantısı eksik veya geçersiz. Yeni bir bağlantı iste. İşte başlangıç için bir ders listesi.</p>
+<p id="notice" role="status" class="sr"></p>
+
+<div id="teacher" class="desk">
+<aside aria-labelledby="playlist-title">
+<h2 id="playlist-title">Ders listeleri</h2>
+<div id="presets">
+<button data-preset="contracts"><svg width="48" height="48" aria-hidden="true" viewBox="0 0 52 52" stroke="#32173e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 26 26)"><rect x="11" y="6" width="31" height="42" rx="4" fill="#ec5282"/>
+    <rect x="15" y="12" width="23" height="32" fill="#fffdf3"/>
+    <rect x="20" y="4" width="13" height="9" rx="3" fill="#ffa62b"/>
+    <path d="M19 19h14m-14 5h8" stroke-width="2.5"/>
+    <circle cx="36" cy="37" r="11" fill="#56dfb6"/>
+    <path d="m31 37 4 4 6-8" fill="none" stroke-width="3"/></g></svg><span>İlk sözleşmeler<small>21 dk</small></span></button>
+<button data-preset="arithmetic"><svg width="48" height="48" aria-hidden="true" viewBox="0 0 52 52" stroke="#32173e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 26 26)"><rect x="10" y="4" width="32" height="43" rx="5" fill="#9d8bff"/>
+    <rect x="14" y="9" width="24" height="10" rx="2" fill="#fffdf3"/>
+    <path d="M17 25h5m8 0h5m-18 7h5m-5 7h5" stroke-width="3.5"/>
+    <circle cx="36" cy="37" r="11" fill="#ffce40"/>
+    <path d="M31 37h10m-5-5v10" stroke-width="3"/></g></svg><span>Güvenli aritmetik<small>19 dk</small></span></button>
+<button data-preset="loops"><svg width="48" height="48" aria-hidden="true" viewBox="0 0 52 52" stroke="#32173e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 26 26)"><path d="M4 20a21 21 0 0 1 36-8l5-6 2 17-17-2 5-4A14 14 0 0 0 11 22Z" fill="#51e1c0"/>
+    <path d="M48 32a21 21 0 0 1-36 8l-5 6-2-17 17 2-5 4a14 14 0 0 0 24-5Z" fill="#ff9e59"/>
+    <circle cx="26" cy="26" r="5" fill="#ffeb85"/></g></svg><span>Döngüler üzerine akıl yürütme<small>22 dk</small></span></button>
+<button data-preset="data"><svg width="48" height="48" aria-hidden="true" viewBox="0 0 52 52" stroke="#32173e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-8 26 26)"><path d="m4 32 22 10 22-10v7L26 49 4 39Z" fill="#d681ff"/>
+    <path d="M4 32 26 22 48 32 26 42Z" fill="#f3b4ff"/>
+    <path d="m4 22 22 10 22-10v7L26 39 4 29Z" fill="#ef5684"/>
+    <path d="M4 22 26 12 48 22 26 32Z" fill="#ff96ad"/>
+    <path d="m4 12 22 10 22-10v7L26 29 4 19Z" fill="#ff9b43"/>
+    <path d="M4 12 26 2 48 12 26 22Z" fill="#ffda54"/></g></svg><span>Verileri değiştirme<small>20 dk</small></span></button>
+</div>
+<p class="fine">Sürelere okuma ve her iki alıştırma için yaklaşık dört dakika dahildir.</p>
+</aside>
+<section aria-labelledby="assignment-title">
+<div class="line"><h2 id="assignment-title" tabindex="-1">Ödevin</h2>
+<button class="subtle" id="preview"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l13-8z" fill="currentColor"/></svg>Öğrenci görünümü</button></div>
+<p id="estimate" class="summary" aria-live="polite"></p>
+<ol id="plan"></ol>
+<button id="add" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg>Ders ekle</button>
+<div class="actions">
+<button id="share" class="gold" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 5M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2"/></svg>Ödevi paylaş</button>
+<button id="worksheet" class="outline"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h1"/></svg>Çalışma kâğıdını yazdır</button>
+<button id="key" class="subtle" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 9h10m-3 0v4m-3-4v3"/></svg>Yanıt anahtarı</button>
+</div>
+</section>
+</div>
+
+<template id="lesson">
+<li>
+<span class="number" aria-hidden="true"></span>
+<div><a target="_blank" rel="noopener"></a><p></p></div>
+<div class="move"><button data-action="up"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button><button data-action="down"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button><button data-action="remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+</li>
+</template>
+
+<div class="desk" id="student" hidden>
+<aside aria-labelledby="course-title">
+<h2 id="course-title"></h2>
+<div id="progress"><p class="summary"></p><span aria-hidden="true"><i></i></span></div>
+<div id="queue"></div>
+<button id="report" class="outline" aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v16H5zM9 3h6v4H9zM8 16v-2m4 2v-5m4 5v-3"/></svg>Tamamlama raporu</button>
+</aside>
+<section aria-labelledby="title">
+<div class="line"><p class="summary" id="part"></p>
+<a id="read" target="_blank" rel="noopener" aria-label="Dersi yeni sekmede oku"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Dersi oku<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7L10 14M10 5H4v15h15v-6"/></svg></a></div>
+<h2 id="title" tabindex="-1"></h2>
+<pre dir="ltr"><code></code></pre>
+<div id="steps" role="group" aria-labelledby="title">
+<button data-step="0"><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></i>1. İzle</button><button data-step="1"><i><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></i>2. Açıkla</button>
+</div>
+<h3 id="prompt" tabindex="-1"></h3>
+<form id="number" autocomplete="off">
+<label for="answer">Yanıtın olan sayı</label>
+<input id="answer" inputmode="numeric" dir="ltr" aria-describedby="prompt feedback">
+<button id="check" class="gold"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Yanıtı denetle</button>
+</form>
+<div id="choices" role="group" aria-labelledby="prompt">
+<button data-pick="0"><b>1</b><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><button data-pick="1"><b>2</b><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><button data-pick="2"><b>3</b><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+</div>
+<p id="feedback" aria-live="polite" aria-atomic="true"></p>
+<button id="next" class="gold"><span></span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</section>
+</div>
+<div id="student-tools" hidden>
+<button id="edit"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 4 12 0v-6m3-1v6"/></svg>Öğretmen görünümü</button>
+<p id="storage" role="status"></p>
+<button id="reset" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M5 10a8 8 0 1 1 1 7"/></svg>İlerlemeyi sıfırla</button>
+</div>
+<p class="fine note">Akademi yanıtları sabit bir anahtarla karşılaştırır. Örnekleri elle izlemen gerekir. Burada derleyici çalışmaz.</p>
+</main>
+
+<dialog id="guide" aria-labelledby="guide-title"><div class="heading"><h2 id="guide-title">Sınıf rehberi</h2><form method="dialog"><button aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<h3>Öğretmenler için</h3><p>Bir liste seç, ardından ders ekle, kaldır veya derslerin yerini değiştir. Planını saklamak için sayfayı yer imlerine ekle. Ödev bağlantısını sınıfınla paylaş veya çalışma kâğıdı yazdır. Yanıt anahtarının ayrı bir yazdırma düğmesi var.</p><h3>Öğrenciler için</h3><p>Bağlantını aç ve kursun ilgili dersini yeni sekmede oku. Alıştırmaları istediğin sırada çöz. Her hatadan sonra bir ipucu çıkar. Tekrar deneyebilir ve tüm açıklamaları yeniden okuyabilirsin.</p><h3>Ödevi teslim etme</h3><p>Raporunu açıp yazdır veya metin dosyası olarak kaydet. Öğretmenine kendin teslim et. Akademide gelen kutusu veya sınıf listesi yok. Yanıt anahtarını herkes görebildiği için bu alıştırmaları pratik yapmak için kullan.</p><h3>Ortak bilgisayar</h3><p>Depolama kullanılabiliyorsa aynı ders listesi aynı sırayla bu tarayıcıda aynı ilerlemeyi açar. Bilgisayarı başkasına vermeden önce raporunu kaydet ve ödevi sıfırla.</p>
+</dialog>
+<dialog id="library" aria-labelledby="library-title"><div class="heading"><h2 id="library-title">Ders ekle</h2><form method="dialog"><button aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<section><h3>İlk sözleşmeler</h3>
+<button data-add="first-contract"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>İlk sözleşmeni oku<small>Bir dalı izle ve verdiği sözü oku.</small></span><b>8 dk</b></button><button data-add="requires"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Fonksiyonun istediği şart: requires<small>Son güvenli dizini bul.</small></span><b>6 dk</b></button><button data-add="weak-contracts"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Zayıf sözleşmeler<small>Sözün gözden kaçırdığı durumu bul.</small></span><b>7 dk</b></button></section><section><h3>Güvenli aritmetik</h3>
+<button data-add="every-plus"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Her artı işareti bir sorudur<small>Türün sınırından geriye doğru hesapla.</small></span><b>7 dk</b></button><button data-add="three-answers"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Cevaplamanın üç yolu<small>Taşmayı nasıl ele alacağını seç.</small></span><b>6 dk</b></button><button data-add="average-practice"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Alıştırma: doğru bir ortalama<small>Ortalamada kaybolan birimi geri al.</small></span><b>6 dk</b></button></section><section><h3>Döngüler üzerine akıl yürütme</h3>
+<button data-add="why-invariants"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Döngüler neden yardımına ihtiyaç duyar<small>Neyin sabit kaldığını bul.</small></span><b>6 dk</b></button><button data-add="count-loop"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Adım adım bir for döngüsü<small>Liste boyunca sayacı izle.</small></span><b>9 dk</b></button><button data-add="while-measure"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>while döngüleri ve ölçütler<small>Döngünün neden durduğunu göster.</small></span><b>7 dk</b></button></section><section><h3>Verileri değiştirme</h3>
+<button data-add="old-new-now"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Öncesi ve sonrası: now, old ve new<small>Dokunulmayan verilerin korunduğunu denetle.</small></span><b>7 dk</b></button><button data-add="mut-contracts"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Değişen şeyler için sözleşmeler<small>Bir yığın işlemini tersten oku.</small></span><b>6 dk</b></button><button data-add="invariants-models"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg><span>Değişmezler ve modeller<small>Bir türün sıralama kuralını kullan.</small></span><b>7 dk</b></button></section>
+</dialog>
+<dialog id="sheet" aria-labelledby="share-title"><div class="heading"><h2 id="share-title">Ödevi paylaş</h2><form method="dialog"><button aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<p>Bu bağlantıyı sınıfına gönder. Dersler sırasıyla bağlantıda yer alır. İlerleme her öğrencinin kendi tarayıcısında kalır.</p>
+<p id="offline" hidden>Bu bağlantı herkese açık siteyi açar. Çevrimdışı çalışmak için yerel Rattlify kopyasından Akademiyi aç ve adresinin sonuna # ile başlayan kısmı ekle.</p>
+<textarea id="link" rows="3" dir="ltr" readonly aria-labelledby="share-title"></textarea>
+<div class="line"><button id="copy" class="gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2ZM4 16H3V5q0-2 2-2h10v2"/></svg><span>Bağlantıyı kopyala</span></button>
+<p id="status" role="status"></p></div>
+</dialog>
+<dialog id="answers" aria-labelledby="key-title"><div class="heading"><h2 id="key-title">Yanıt anahtarı</h2><form method="dialog"><button aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<button id="print-key" class="gold"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h1"/></svg>Yanıt anahtarını yazdır</button>
+<div id="solutions"></div>
+</dialog>
+<dialog id="record" aria-labelledby="report-title"><div class="heading"><h2 id="report-title">Tamamlama raporu</h2><form method="dialog"><button aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<div id="results"></div>
+<p class="fine">Bu rapor, bu tarayıcıda yaptığın alıştırmaları kaydeder. Öğretmenine vermek için kaydet veya yazdır. Hiçbir şey otomatik gönderilmez.</p>
+<div class="actions">
+<button id="print-report" class="gold"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h1"/></svg>Raporu yazdır</button>
+<button id="download" class="outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Metin olarak kaydet</button>
+</div>
+</dialog>
+<dialog id="clear" aria-labelledby="reset-title"><div class="heading"><h2 id="reset-title">İlerlemeyi sıfırla</h2><form method="dialog"><button aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="21" height="21" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+<p>Bu tarayıcıda bu ödeve ait tüm denemeler silinsin mi? Önce raporunu kaydet. Diğer ödevlerin değişmeyecek.</p>
+<div class="actions">
+<form method="dialog"><button class="outline">Çalışmamı koru</button></form>
+<button id="confirm" class="gold"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M5 10a8 8 0 1 1 1 7"/></svg>İlerlemeyi sıfırla</button></div>
+</dialog>
+
+<div id="paper"></div>
+<div class="byline" dir="ltr"><a class="find-site" aria-label="Genel arama" title="Genel arama (Ctrl / ⌘ K)" aria-keyshortcuts="Control+k Meta+k" href="../search/index.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span dir="auto">Genel arama</span><kbd dir="ltr">Ctrl K</kbd></a><a class="original" href="https://hirademami.github.io/rattlify/tr/academy/">Rattlify</a> <a class="author" href="https://github.com/HiradEmami/rattlify/blob/main/LICENSE-CONTENT.md">© 2026 HiradEmami</a> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></div>
+<script>
+'use strict';
+function plural(lang, n, forms) {
+  return forms[new Intl.PluralRules(lang).select(n)] ?? forms.other;
+}
+const T = {
+title: "Rattlify Akademisi",
+description: "Bir ders listesi oluştur, sınıfınla bir Rattle ödevi paylaş ve alıştırmaları veya tamamlama raporunu yazdır.",
+open: "Ders planla",
+intro: "Bir liste seç, kendine göre düzenle ve sınıfına tek bir bağlantı ver.",
+studentIntro: "Her dersi oku ve iki alıştırmayı da çöz. Raporunu sınıfa getir.",
+home: "Rattlify’a dön",
+language: "Dil",
+theme: "Açık ve koyu kip arasında geçiş yap",
+help: "Sınıf rehberi",
+close: "Kapat",
+noScript: "Ödev hazırlamak veya yanıtları denetlemek için JavaScript’i etkinleştir. Dersleri yine de okuyabilirsin.",
+badLink: "Ödev bağlantısı eksik veya geçersiz. Yeni bir bağlantı iste. İşte başlangıç için bir ders listesi.",
+guide: [["Öğretmenler için", "Bir liste seç, ardından ders ekle, kaldır veya derslerin yerini değiştir. Planını saklamak için sayfayı yer imlerine ekle. Ödev bağlantısını sınıfınla paylaş veya çalışma kâğıdı yazdır. Yanıt anahtarının ayrı bir yazdırma düğmesi var."], ["Öğrenciler için", "Bağlantını aç ve kursun ilgili dersini yeni sekmede oku. Alıştırmaları istediğin sırada çöz. Her hatadan sonra bir ipucu çıkar. Tekrar deneyebilir ve tüm açıklamaları yeniden okuyabilirsin."], ["Ödevi teslim etme", "Raporunu açıp yazdır veya metin dosyası olarak kaydet. Öğretmenine kendin teslim et. Akademide gelen kutusu veya sınıf listesi yok. Yanıt anahtarını herkes görebildiği için bu alıştırmaları pratik yapmak için kullan."], ["Ortak bilgisayar", "Depolama kullanılabiliyorsa aynı ders listesi aynı sırayla bu tarayıcıda aynı ilerlemeyi açar. Bilgisayarı başkasına vermeden önce raporunu kaydet ve ödevi sıfırla."]],
+playlists: "Ders listeleri",
+topics: {
+contracts: "İlk sözleşmeler",
+arithmetic: "Güvenli aritmetik",
+loops: "Döngüler üzerine akıl yürütme",
+data: "Verileri değiştirme"
+},
+custom: "Özel ders listesi",
+assignment: "Ödevin",
+summary: ((lessons, minutes) =>
+    lessons + ' ders' + ' · ' + 2 * lessons + ' alıştırma' + ' · ' + 'yaklaşık ' + minutes + ' dk'),
+minutes: ((n) => n + ' dk'),
+planning: "Sürelere okuma ve her iki alıştırma için yaklaşık dört dakika dahildir.",
+add: "Ders ekle",
+earlier: ((name) => `“${name}” dersini öne al`),
+later: ((name) => `“${name}” dersini geriye al`),
+remove: ((name) => `“${name}” dersini kaldır`),
+moved: ((name, n) => `“${name}” artık ${n}. ders.`),
+removed: ((name) => `“${name}” kaldırıldı.`),
+added: ((name) => `“${name}” eklendi.`),
+preview: "Öğrenci görünümü",
+teacher: "Öğretmen görünümü",
+share: "Ödevi paylaş",
+shareNote: "Bu bağlantıyı sınıfına gönder. Dersler sırasıyla bağlantıda yer alır. İlerleme her öğrencinin kendi tarayıcısında kalır.",
+offline: "Bu bağlantı herkese açık siteyi açar. Çevrimdışı çalışmak için yerel Rattlify kopyasından Akademiyi aç ve adresinin sonuna # ile başlayan kısmı ekle.",
+copy: "Bağlantıyı kopyala",
+copied: "Bağlantı kopyalandı",
+fallback: "Bağlantıyı elle seçip kopyala.",
+worksheet: "Çalışma kâğıdını yazdır",
+sheetTitle: "Alıştırma kâğıdı",
+key: "Yanıt anahtarı",
+printKey: "Yanıt anahtarını yazdır",
+who: "Ad",
+date: "Tarih",
+paperInstructions: "Sayıyı yaz, bir yanıtı daire içine al ve gerekçeni açıkla.",
+working: "Gerekçe",
+disclaimer: "Akademi yanıtları sabit bir anahtarla karşılaştırır. Örnekleri elle izlemen gerekir. Burada derleyici çalışmaz.",
+read: "Dersi oku",
+readNewTab: "Dersi yeni sekmede oku",
+progress: ((n, total) => `${total} alıştırmanın ${n} tanesi çözüldü`),
+part: ((n, total) => `Ders ${n} / ${total}`),
+steps: ["1. İzle", "2. Açıkla"],
+solved: "Çözüldü",
+answer: "Yanıtın olan sayı",
+check: "Yanıtı denetle",
+invalid: "1 ile 8 basamak arasında bir tamsayı gir.",
+wrong: "Tekrar dene.",
+correct: "Doğru!",
+next: "Sonraki alıştırma",
+report: "Tamamlama raporu",
+printReport: "Raporu yazdır",
+download: "Metin olarak kaydet",
+complete: "Ödev tamamlandı",
+underway: "Devam ediyor",
+first: ((n) => `İlk denemede ${n} doğru`),
+tries: ((n) => n + ' deneme'),
+reportNote: "Bu rapor, bu tarayıcıda yaptığın alıştırmaları kaydeder. Öğretmenine vermek için kaydet veya yazdır. Hiçbir şey otomatik gönderilmez.",
+reset: "İlerlemeyi sıfırla",
+confirm: "Bu tarayıcıda bu ödeve ait tüm denemeler silinsin mi? Önce raporunu kaydet. Diğer ödevlerin değişmeyecek.",
+cancel: "Çalışmamı koru",
+storage: "Tarayıcı ilerlemeyi kaydedemedi. Sekmeyi açık tut ve ayrılmadan önce raporunu kaydet.",
+clearWarning: "Bu sekme sıfırlandı. Tarayıcı depolaması engellendiği için eski ilerleme daha sonra geri gelebilir.",
+local: "İlerleme bu tarayıcıda kalır. Ortak bilgisayarda raporunu kaydettikten sonra ilerlemeyi sıfırla.",
+exercises: {
+"first-contract": {
+goal: "Bir dalı izle ve verdiği sözü oku.",
+trace: "Bu ifade hangi sayıyı döndürür?",
+hint: "14, 9’dan küçük mü? Yanıtına uyan dalı izle.",
+result: "14, 9’dan büyük olduğu için else dalı x değerini, yani 14’ü döndürür.",
+ask: "Hangi söz her girdi çifti için sonucu açıklar?",
+choices: ["Her zaman x döndürür.", "Büyük değeri, eşitlik durumunda ise ortak değeri döndürür.", "Küçük değeri döndürür."],
+clue: "Girdilerin yerini değiştir, ardından iki eşit sayı dene. Hangi söz iki sınamadan da geçer?",
+why: "x küçükse dal y’yi seçer. Aksi halde x en az y kadar büyüktür, dolayısıyla sonuç her zaman en büyük değerdir."
+},
+requires: {
+goal: "Son güvenli dizini bul.",
+trace: "Dizinler sıfırdan başlar. Doğrulanmış bir çağıranın burada verebileceği en büyük dizin nedir?",
+hint: "Öğeleri say, sonra katı eşitsizliğe dikkatle bak.",
+result: "Uzunluk 4. İzin verilen dizinler 0, 1, 2 ve 3.",
+ask: "Kullanıcıdan yeni bir dizin geliyor. Koşulun sağlandığını kim göstermeli?",
+choices: ["İşlev öğeyi okuyana kadar bekleyebilir.", "Sözleşme bunu çalışma anında sınar.", "Çağıran, çağrıdan önce sınıra uyulduğunu göstermeli."],
+clue: "İşlev başlar başlamaz bu sınıra güvenebilir.",
+why: "Doğrulanmış çağıran, çağrıyı dizini sınayan bir dalın içine koyabilir. Böylece gereken bilgiyi dalın koşulu sağlar."
+},
+"weak-contracts": {
+goal: "Sözün gözden kaçırdığı durumu bul.",
+trace: "Mağaza sınırı aşmayan siparişleri almalı. Bir hata “küçük veya eşit” koşulunu “küçük” yapıyor. Hangi sipariş tutarı hatayı gösterir?",
+hint: "Sınırın üstünde iki sürüm de reddeder. Altında ikisi de kabul eder.",
+result: "Kuralları yalnızca eşitlik ayırır. 80 tutarında bir sipariş geçmeliyken yeni kural reddeder.",
+ask: "Ok “gerektirir” demektir. Hangi ek söz her siparişi reddeden mağazayı devre dışı bırakır?",
+choices: ["Sınır içindeki her sipariş kabul edilmeli.", "Kabul edilen her sipariş sınırı aşmamalı.", "Sınırı aşan her sipariş reddedilmeli."],
+clue: "accepted her zaman false olsun. Bu mağaza hangi cümleyi ihlal eder?",
+why: "İlk kural yalnızca kabul edilen siparişleri kısıtlar. Ters yöndeki gerektirme ise tutar sınır içindeyken kabulü de zorunlu kılar."
+},
+"every-plus": {
+goal: "Türün sınırından geriye doğru hesapla.",
+trace: "Bir u8 içinde bonusa yer bırakan en büyük başlangıç points değeri nedir?",
+hint: "Türün tutabildiği en büyük değerden bonusu çıkar.",
+result: "238 + 17 tam 255 eder. Bir puan daha sonucu 256 yapardı.",
+ask: "Hangi koşul tüm güvenli başlangıç puanlarını kabul edip güvensizlerin hepsini dışlar?",
+choices: ["points 238’den küçüktür.", "points en çok 238’dir.", "points en çok 255’tir."],
+clue: "Kuralını 238 ve 239 ile sına.",
+why: "İlk koşul sınırdaki güvenli bir puanı eler. Son koşul taşmaya yol açacak puanları kabul eder."
+},
+"three-answers": {
+goal: "Taşmayı nasıl ele alacağını seç.",
+trace: "u8 için modüler toplama 255’ten sonra 0’dan başlar. Hangi sayı döner?",
+hint: "Bir u8 için 256 olası değer vardır. Toplamdan bir tam tur çıkar.",
+result: "249 + 12 işlemi 261 eder. Modüler işlem 256 çıkarır ve 5 kalır.",
+ask: "Öğretmen sığmayan puanları işaretlemek istiyor. Hangi yöntem uygun?",
+choices: ["checked_add kullanıp None değerini işaretle.", "wrapping_add kullanıp sonucu tut.", "Bonusu her seferinde at."],
+clue: "Öğretmen taşmayı küçük ama geçerli bir puandan ayırt edebilmeli.",
+why: "Toplam sığarsa checked_add onu Some içinde verir. None öğretmenin müdahale etmesi gerektiğini bildirir."
+},
+"average-practice": {
+goal: "Ortalamada kaybolan birimi geri al.",
+trace: "Tamsayı bölmesi aşağı yuvarlar. İfade gerçekte ne döndürür?",
+hint: "Toplamadan önce her bölümü aşağı yuvarla.",
+result: "Yarılar aşağı yuvarlanınca 4 ve 6 olur. Toplam 10, gerçek ortalama 11’den bir eksik.",
+ask: "Negatif olmayan tamsayılar için aşağı yuvarlanmış ortalamayı elde etmek üzere bu ifadeye ne zaman 1 eklemelisin?",
+choices: ["En az bir girdi çift olduğunda.", "Yalnızca bir girdi tek olduğunda.", "İki girdi de tek olduğunda."],
+clue: "Atılan tek bir yarım, ortalamayı aşağı yuvarlarken kaybolur. İki yarıma ne olur?",
+why: "Her tek sayı yarım birim kaybeder. İki tek sayı, yuvarlanmış ortalamada kalması gereken tam bir birimi kaybeder."
+},
+"why-invariants": {
+goal: "Neyin sabit kaldığını bul.",
+trace: "Bir döngü her turda tepsiden kutuya bir madeni para taşır. Beş tur sonra tepside kaç para kalır?",
+hint: "Başlangıçta tepside 12 para var. Her turda bir azalır.",
+result: "Tepside 12 − 5 = 7, kutuda 5 para var.",
+ask: "Başlangıçta ve her turdan sonra hangisi doğrudur?",
+choices: ["Tepsi boş.", "Kutuda sıfırdan fazla para var.", "Tepsi ve kutuda toplam 12 para var."],
+clue: "Önce başlangıcı kontrol et. Sonra yalnızca bir para taşıdıktan hemen sonrasını dene.",
+why: "Bir sayı 1 azalırken diğeri 1 artar. Toplam başlangıçta ve bitişte bile 12 kalır."
+},
+"count-loop": {
+goal: "Liste boyunca sayacı izle.",
+trace: "count değerini 0’dan başlat. İlk üç ölçüm işlenir işlenmez count kaçtır?",
+hint: "10 ölçümü tam sınırda. Katı bir “büyüktür” sınamasından geçer mi?",
+result: "11, 10 ve 4 arasından yalnızca 11 geçer. count şimdi 1 ve ileride iki eşleşme daha var.",
+ask: "Her adımda son sayıya ulaşmak için o anki sayaca ne ekleyebilirsin?",
+choices: ["Henüz okunmamış ve 10’dan büyük değerlerin sayısını.", "Henüz okunmamış değerlerin sayısını.", "Okunmuş değerlerin sayısını."],
+clue: "Okunmamışlar arasında 10 ve 4 varken en başta dene.",
+why: "Her eşleşen değer, okunmamış eşleşmelerden count sayacına bir kez geçer. Küçük veya eşit bir değer okumak iki kısmı da değiştirmez."
+},
+"while-measure": {
+goal: "Döngünün neden durduğunu göster.",
+trace: "Dördüncü artıştan hemen sonra kaç tur kalır?",
+hint: "i değeri 9’a ulaştığında döngü durur. Şimdiki değerden uzaklığı bul.",
+result: "Dört tur sonra i değeri 4’tür. 9’a ulaşmak için 9 − 4 = 5 tur daha gerekir.",
+ask: "Her turda hangi doğal sayı azalır?",
+choices: ["i", "n − i", "n + i"],
+clue: "n sabit kalsın ve i bir artsın diye düşün.",
+why: "Kalan uzaklık 9’dan başlar ve her turda 1 azalır. 0’da döngü koşulu yanlış olur."
+},
+"old-new-now": {
+goal: "Dokunulmayan verilerin korunduğunu denetle.",
+trace: "Dizinler sıfırdan başlar. Bu tek yazmadan sonra indeksi 2 olan öğede hangi değer var?",
+hint: "Yazma ortadaki öğeyi hedefler. Eski listenin son öğesine bak.",
+result: "Liste [8, 4, 3] olur. İndeksi 2 olan öğenin değeri 3 kalır.",
+ask: "Bu girdi için hangi söz ilk ve son öğelerin üzerine yazılmasını da engeller?",
+choices: ["Yeni listenin uzunluğu 3.", "Yeni orta öğe 4.", "Yeni liste tam olarak [8, 4, 3]."],
+clue: "[0, 4, 0] yazan bir program sözünü tutabilir mi?",
+why: "Yeni listenin eksiksiz tarifi değişen konumla birlikte dokunulmayan iki konumu da korur."
+},
+"mut-contracts": {
+goal: "Bir yığın işlemini tersten oku.",
+trace: "++ işleci iki listeyi birleştirir. pop hangi sayıyı döndürmeli?",
+hint: "Eski listenin en sonunda hangi öğe var?",
+result: "Sonuç eski listenin son konumunu doldurduğu için 6 olmalı.",
+ask: "pop sonrasında hangi liste kalmalı?",
+choices: ["[8, 4]", "[4, 8]", "[4, 8, 6]"],
+clue: "Dönen öğeyi seçtiğin listenin sonuna ekle. İlk sıra ve uzunluk geri geliyor mu?",
+why: "[4, 8] ile [6] birleşince eski listenin aynısı elde edilir. Denklem kalan öğelerin sırasını belirler."
+},
+"invariants-models": {
+goal: "Bir türün sıralama kuralını kullan.",
+trace: "Bir aralığın genişliği high eksi low değeridir. Bu aralık ne kadar geniş?",
+hint: "Uç noktalar arasındaki uzaklığı ölç. Eşit uçlar sıfır verir.",
+result: "18 − 5 işlemi 13 eder. Sıralama kuralı çıkarmanın sıfırın altına inmesini engeller.",
+ask: "Bir metot low değerini 5’te bırakıyor. Hangi yeni high değeri kuralı bozar?",
+choices: ["4", "5", "7"],
+clue: "Kural uçların çakışmasına izin verir. high, low değerinin altına düşerse ne olur?",
+why: "high değeri 4 olsaydı 5 ≤ 4 gerekirdi. Bir aralık oluşturan veya değiştiren kod sıralama kuralını korumalı."
+}
+},
+address: "https://hirademami.github.io/rattlify/tr/academy/",
+lessons: {
+"first-contract": {
+title: "İlk sözleşmeni oku",
+minutes: 8,
+href: "../learn/index.html#first-contract"
+},
+requires: {
+title: "Fonksiyonun istediği şart: requires",
+minutes: 6,
+href: "../learn/index.html#requires"
+},
+"weak-contracts": {
+title: "Zayıf sözleşmeler",
+minutes: 7,
+href: "../learn/index.html#weak-contracts"
+},
+"every-plus": {
+title: "Her artı işareti bir sorudur",
+minutes: 7,
+href: "../learn/index.html#every-plus"
+},
+"three-answers": {
+title: "Cevaplamanın üç yolu",
+minutes: 6,
+href: "../learn/index.html#three-answers"
+},
+"average-practice": {
+title: "Alıştırma: doğru bir ortalama",
+minutes: 6,
+href: "../learn/index.html#average-practice"
+},
+"why-invariants": {
+title: "Döngüler neden yardımına ihtiyaç duyar",
+minutes: 6,
+href: "../learn/index.html#why-invariants"
+},
+"count-loop": {
+title: "Adım adım bir for döngüsü",
+minutes: 9,
+href: "../learn/index.html#count-loop"
+},
+"while-measure": {
+title: "while döngüleri ve ölçütler",
+minutes: 7,
+href: "../learn/index.html#while-measure"
+},
+"old-new-now": {
+title: "Öncesi ve sonrası: now, old ve new",
+minutes: 7,
+href: "../learn/index.html#old-new-now"
+},
+"mut-contracts": {
+title: "Değişen şeyler için sözleşmeler",
+minutes: 6,
+href: "../learn/index.html#mut-contracts"
+},
+"invariants-models": {
+title: "Değişmezler ve modeller",
+minutes: 7,
+href: "../learn/index.html#invariants-models"
+}
+}
+};
+// Each task is a trace and a question about the same example. Keep the exercise
+// order and answer indices stable for the v1 links and saved progress.
+const playlists = {
+  contracts: ['first-contract', 'requires', 'weak-contracts'],
+  arithmetic: ['every-plus', 'three-answers', 'average-practice'],
+  loops: ['why-invariants', 'count-loop', 'while-measure'],
+  data: ['old-new-now', 'mut-contracts', 'invariants-models'],
+};
+
+// These are expressions, sample data and statements of the problems, not complete programs.
+const tasks = {
+  'first-contract': { example: 'x = 14, y = 9\nif x < y { y } else { x }', number: 14, choice: 1 },
+  requires: { example: 'items = [5, 6, 8, 3]\nrequires { index < length items.now }', number: 3, choice: 2 },
+  'weak-contracts': { example: 'limit = 80\naccepted → total ≤ limit', number: 80, choice: 0 },
+  'every-plus': { example: 'points + 17\nu8 ∈ [0, 255]', number: 238, choice: 1 },
+  'three-answers': { example: 'let score: u8 = 249;\nscore.wrapping_add(12)', number: 5, choice: 0 },
+  'average-practice': { example: 'a = 9, b = 13\na / 2 + b / 2', number: 10, choice: 2 },
+  'why-invariants': { example: 'tray = 12, box = 0\ntray -= 1\nbox += 1', number: 7, choice: 2 },
+  'count-loop': { example: 'readings = [11, 10, 4, 17, 15]\nif x > 10 { count += 1; }', number: 1, choice: 0 },
+  'while-measure': { example: 'n = 9, i = 0\nwhile i < n { i += 1; }', number: 5, choice: 1 },
+  'old-new-now': { example: 'items.old ≡ [8, 6, 3]\nitems[1] = 4', number: 3, choice: 2 },
+  'mut-contracts': { example: 'self.old ≡ [4, 8, 6]\nself.old ≡ self.new ++ [ result ]', number: 6, choice: 1 },
+  'invariants-models': { example: 'low = 5, high = 18\nghost ordered: { low ≤ high }', number: 13, choice: 0 },
+};
+
+function hashOf(ids, student = true) {
+  return (student ? '#a1/' : '#p1/') + ids.join(',');
+}
+
+function readHash(hash) {
+  if (typeof hash !== 'string' || hash.length > 256 || !/^#[ap]1\//.test(hash)) return null;
+  const ids = hash.slice(4).split(',');
+  if (ids.length !== new Set(ids).size || !ids.every((id) => Object.hasOwn(tasks, id))) return null;
+  return { ids, student: hash.startsWith('#a') };
+}
+
+// Only counts and completion flags are saved. Scope them to the complete, ordered assignment.
+function restore(ids, raw) {
+  const size = 2 * ids.length;
+  try {
+    const rows = JSON.parse(raw);
+    if (
+      Array.isArray(rows) &&
+      rows.length === size &&
+      rows.every(
+        (r) =>
+          r &&
+          typeof r.done === 'boolean' &&
+          Number.isSafeInteger(r.tries) &&
+          r.tries >= Number(r.done) &&
+          r.tries < Number.MAX_SAFE_INTEGER,
+      )
+    )
+      return rows.map(({ done, tries }) => ({ done, tries }));
+  } catch {}
+  return Array.from({ length: size }, () => ({ done: false, tries: 0 }));
+}
+
+// A numeric keyboard can send local digits even when the example uses ASCII.
+// Each supported decimal alphabet has ten consecutive code points.
+const answerDigits = new Map();
+for (const zero of '٠۰०০௦౦๐０') {
+  for (let n = 0; n < 10; n++) answerDigits.set(String.fromCodePoint(zero.codePointAt(0) + n), String(n));
+}
+
+function readAnswer(input) {
+  if (typeof input !== 'string') return null;
+  const text = input.trim();
+  if (!text || text.length > 8) return null;
+  const digits = text.replace(/[^0-9]/g, (ch) => answerDigits.get(ch) ?? ch);
+  return /^[0-9]+$/.test(digits) ? Number(digits) : null;
+}
+
+function grade(state, ids, index, input) {
+  const row = state[index];
+  if (!row || row.done) return null;
+  const task = tasks[ids[Math.floor(index / 2)]];
+  const choice = index % 2;
+  const answer = choice ? input : readAnswer(input);
+  if (choice ? ![0, 1, 2].includes(answer) : answer === null) return null;
+  row.tries++;
+  row.done = answer === (choice ? task.choice : task.number);
+  return row.done;
+}
+
+function totals(state) {
+  return {
+    done: state.filter((row) => row.done).length,
+    first: state.filter((row) => row.done && row.tries === 1).length,
+    tries: state.reduce((sum, row) => sum + row.tries, 0),
+    size: state.length,
+  };
+}
+
+
+// Keep the worksheet, separate key and reports in sync with the on-screen exercises.
+// None of the three need an external service or a student record.
+function addTo(parent, tag, text) {
+  const part = document.createElement(tag);
+  if (text !== undefined) part.textContent = text;
+  parent.append(part);
+  return part;
+}
+
+function headingFor(id, position) {
+  return position + 1 + '. ' + T.lessons[id].title;
+}
+
+function exerciseSheet(ids, key) {
+  const root = document.createDocumentFragment();
+  ids.forEach((id, i) => {
+    const task = tasks[id];
+    const exercise = T.exercises[id];
+    const block = addTo(root, 'section');
+    addTo(block, 'h3', headingFor(id, i));
+    if (key) {
+      addTo(block, 'b', T.steps[0] + ' · ' + task.number);
+      addTo(block, 'p', exercise.result);
+      addTo(block, 'b', T.steps[1] + ' · ' + (task.choice + 1) + '. ' + exercise.choices[task.choice]);
+      addTo(block, 'p', exercise.why);
+    } else {
+      addTo(block, 'pre', task.example).dir = 'ltr';
+      addTo(block, 'p', exercise.trace + '  ________');
+      addTo(block, 'p', exercise.ask);
+      const list = addTo(block, 'ol');
+      for (const choice of exercise.choices) addTo(list, 'li', choice);
+      addTo(block, 'div', T.working).className = 'ruled';
+    }
+  });
+  return root;
+}
+
+function reportFor(ids, state, name) {
+  const summary = totals(state);
+  const title = summary.done === summary.size ? T.complete : T.underway;
+  const scores = ({ done, first, tries, size }) => [T.progress(done, size), T.first(first), T.tries(tries)].join(' · ');
+  const root = document.createDocumentFragment();
+  const header = addTo(root, 'div');
+  addTo(header, 'p', name + ' · ' + new Date().toLocaleDateString(document.documentElement.lang));
+  addTo(header, 'h3', title);
+  addTo(header, 'p', scores(summary));
+  ids.forEach((id, index) => {
+    const block = addTo(root, 'section');
+    addTo(block, 'h3', headingFor(id, index));
+    addTo(block, 'p', scores(totals(state.slice(index * 2, index * 2 + 2))));
+  });
+  return root;
+}
+
+// A plain-text report can be saved on a computer without a PDF printer.
+function downloadReport(report, url) {
+  const source = document.querySelector('body > .byline');
+  const lines = [
+    T.title + ' · ' + T.report,
+    ...Array.from(report.querySelectorAll('h3, p'), (el) => el.textContent),
+    '',
+    T.reportNote,
+    url,
+    '',
+    ...Array.from(source.querySelectorAll('a'), (el) => el.textContent + ' ' + el.href),
+  ];
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
+  link.download = 'rattlify-academy.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+// A regular flow container prints on as many sheets as needed, even from a modal.
+// Keep a credit on every handout and never put answers on student worksheets.
+function preparePaper(ids, mode, url) {
+  const paper = document.querySelector('#paper');
+  const credit = document.querySelector('body > .byline');
+  const results = mode === 'report';
+  const key = mode === 'key';
+  paper.replaceChildren();
+  const content = results ? document.querySelector('#results').cloneNode(true) : exerciseSheet(ids, key);
+  const sections = [...content.children];
+  const perPage = results ? 7 : key ? 3 : 2;
+  for (let i = 0; i < sections.length; i += perPage) {
+    const sheet = addTo(paper, 'article');
+    const page = 1 + i / perPage + ' / ' + Math.ceil(sections.length / perPage);
+    addTo(sheet, 'h2', [T.title, T[mode], page].join(' · '));
+    if (!key && !results) {
+      addTo(sheet, 'p', T.who + ' __________________________    ' + T.date + ' ____________');
+      addTo(sheet, 'p', T.paperInstructions);
+    }
+    sheet.append(...sections.slice(i, i + perPage));
+    if (results) addTo(sheet, 'p', T.reportNote);
+    addTo(sheet, 'small', url).dir = 'ltr';
+    sheet.append(credit.cloneNode(true));
+  }
+}
+
+
+const $ = (selector) => document.querySelector(selector);
+const all = (selector) => [...document.querySelectorAll(selector)];
+const put = (selector, value) => {
+  $(selector).textContent = value;
+};
+
+let ids, student, state, current;
+const preset = () => Object.keys(playlists).find((key) => playlists[key].join() === ids.join());
+const nameOf = () => T.topics[preset()] || T.custom;
+const keyOf = () => 'rattlify.academy.' + hashOf(ids);
+// When storage is unavailable or full, preserve attempts across view changes
+// in this document. Never let a stale saved copy overwrite newer practice.
+const unsaved = new Map();
+const offline = location.protocol === 'file:';
+const sharedURL = () => (offline ? T.address : location.origin + location.pathname) + hashOf(ids);
+
+// Teacher view. The bookmarkable plan and the student link contain only ordered lesson IDs.
+function plan() {
+  const name = preset();
+  for (const button of all('[data-preset]')) button.setAttribute('aria-pressed', button.dataset.preset === name);
+  put(
+    '#estimate',
+    T.summary(
+      ids.length,
+      ids.reduce((n, id) => n + T.lessons[id].minutes, 0),
+    ),
+  );
+  const list = $('#plan');
+  list.replaceChildren();
+  ids.forEach((id, i) => {
+    const { title, href } = T.lessons[id];
+    const row = $('#lesson').content.firstElementChild.cloneNode(true);
+    row.querySelector('.number').textContent = i + 1;
+    const link = row.querySelector('a');
+    link.textContent = title;
+    link.href = href;
+    link.setAttribute('aria-label', title + ' · ' + T.readNewTab);
+    row.querySelector('p').textContent = T.exercises[id].goal;
+    for (const button of row.querySelectorAll('button')) {
+      const action = button.dataset.action;
+      const label = { up: T.earlier, down: T.later, remove: T.remove }[action](title);
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.disabled = action === 'up' ? i === 0 : action === 'down' ? i === ids.length - 1 : ids.length === 1;
+      button.onclick = () => {
+        const remove = action === 'remove';
+        const target = remove ? Math.min(i, ids.length - 2) : action === 'up' ? i - 1 : i + 1;
+        ids.splice(i, 1);
+        if (!remove) ids.splice(target, 0, id);
+        changePlan(remove ? T.removed(title) : T.moved(title, target + 1));
+        const item = list.children[target];
+        const control = item.querySelector('[data-action="' + action + '"]');
+        (control.disabled ? item.querySelector('a') : control).focus();
+      };
+    }
+    list.append(row);
+  });
+  $('#add').hidden = ids.length === Object.keys(tasks).length;
+}
+
+function changePlan(message) {
+  $('#bad').hidden = true;
+  history.replaceState(null, '', hashOf(ids, false));
+  plan();
+  put('#notice', message);
+}
+
+for (const button of all('[data-preset]')) {
+  button.onclick = () => {
+    ids = [...playlists[button.dataset.preset]];
+    changePlan(nameOf());
+  };
+}
+$('#add').onclick = () => {
+  for (const button of all('[data-add]')) button.hidden = ids.includes(button.dataset.add);
+  for (const group of all('#library section')) group.hidden = !group.querySelector('button:not([hidden])');
+  $('#library').showModal();
+};
+for (const button of all('[data-add]')) {
+  button.onclick = () => {
+    const id = button.dataset.add;
+    ids.push(id);
+    $('#library').close();
+    changePlan(T.added(T.lessons[id].title));
+    $('#plan').lastElementChild.querySelector('a').focus();
+  };
+}
+$('#preview').onclick = () => {
+  location.hash = hashOf(ids);
+};
+$('#edit').onclick = () => {
+  location.hash = hashOf(ids, false);
+};
+
+$('#share').onclick = () => {
+  $('#link').value = sharedURL();
+  $('#offline').hidden = !offline;
+  put('#status', '');
+  put('#copy span', T.copy);
+  $('#sheet').showModal();
+  $('#link').select();
+};
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('#link').value);
+    put('#status', T.copied);
+  } catch {
+    put('#status', T.fallback);
+    $('#link').focus();
+    $('#link').select();
+  }
+};
+
+// Student view. Each pair of consecutive exercises belongs to one lesson.
+const stepButtons = all('[data-step]');
+const choices = all('[data-pick]');
+const input = $('#answer');
+const lessonIndex = () => Math.floor(current / 2);
+const finished = () => state.every((row) => row.done);
+const nextOpen = (start) => {
+  for (let i = 0; i < state.length; i++) {
+    const index = (start + i) % state.length;
+    if (!state[index].done) return index;
+  }
+  return 0;
+};
+
+function save(clear = false) {
+  const key = keyOf();
+  try {
+    if (clear) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(state));
+    if (unsaved.delete(key)) put('#storage', T.local);
+  } catch {
+    unsaved.set(key, state);
+    put('#storage', clear ? T.clearWarning : T.storage);
+  }
+}
+
+function progress() {
+  const { done, size } = totals(state);
+  put('#progress p', T.progress(done, size));
+  $('#progress i').style.width = (100 * done) / size + '%';
+  $('#report').classList.toggle('gold', finished());
+  for (const [i, button] of all('#queue button').entries()) {
+    const count = totals(state.slice(i * 2, i * 2 + 2)).done;
+    button.classList.toggle('complete', count === 2);
+    button.querySelector('b').textContent = count + '/2';
+    button.setAttribute('aria-label', T.lessons[ids[i]].title + ' · ' + T.progress(count, 2));
+    button.setAttribute('aria-pressed', i === lessonIndex());
+  }
+  stepButtons.forEach((button, i) => {
+    const solved = state[lessonIndex() * 2 + i].done;
+    button.setAttribute('aria-pressed', current % 2 === i);
+    button.setAttribute('aria-label', T.steps[i] + (solved ? ' · ' + T.solved : ''));
+    button.querySelector('i').hidden = !solved;
+  });
+}
+
+function feedback() {
+  const id = ids[lessonIndex()];
+  const exercise = T.exercises[id];
+  const choice = current % 2;
+  const { done, tries } = state[current];
+  $('#next').hidden = !done;
+  put('#next span', finished() ? T.report : T.next);
+  $('#feedback').className = done ? 'right' : 'hint';
+  const hint = choice ? exercise.clue : exercise.hint;
+  const explanation = choice ? exercise.why : exercise.result;
+  put('#feedback', done ? T.correct + ' ' + explanation : tries ? T.wrong + ' ' + hint : '');
+  if (!done) return;
+  if (choice) {
+    const right = choices[tasks[id].choice];
+    right.className = 'right';
+    right.setAttribute('aria-label', right.textContent + ' · ' + T.correct);
+    for (const button of choices) button.disabled = true;
+  } else {
+    input.value = tasks[id].number;
+    input.readOnly = true;
+    $('#check').hidden = true;
+  }
+}
+
+function show(index, focus = true) {
+  current = index;
+  const lesson = lessonIndex();
+  const id = ids[lesson];
+  const exercise = T.exercises[id];
+  put('#part', T.part(lesson + 1, ids.length));
+  put('#title', T.lessons[id].title);
+  $('#read').href = T.lessons[id].href;
+  put('#student code', tasks[id].example);
+  put('#prompt', current % 2 ? exercise.ask : exercise.trace);
+  $('#number').hidden = !!(current % 2);
+  $('#choices').hidden = !(current % 2);
+  input.value = '';
+  input.readOnly = false;
+  input.removeAttribute('aria-invalid');
+  $('#check').hidden = false;
+  choices.forEach((button, i) => {
+    button.disabled = false;
+    button.className = '';
+    button.removeAttribute('aria-label');
+    button.querySelector('span').textContent = exercise.choices[i];
+  });
+  progress();
+  feedback();
+  if (focus) $('#title').focus();
+}
+
+function check(value) {
+  const result = grade(state, ids, current, value);
+  if (result === null) {
+    if (!state[current].done) {
+      input.setAttribute('aria-invalid', 'true');
+      put('#feedback', T.invalid);
+      input.focus();
+    }
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  save();
+  progress();
+  feedback();
+  if (result) $('#next').focus();
+  else if (current % 2) choices[value].className = 'miss';
+  else {
+    input.focus();
+    input.select();
+  }
+}
+
+function start() {
+  const key = keyOf();
+  if (unsaved.has(key)) {
+    state = unsaved.get(key);
+    put('#storage', T.storage);
+  } else {
+    try {
+      state = restore(ids, localStorage.getItem(key));
+      put('#storage', T.local);
+    } catch {
+      state = restore(ids);
+      put('#storage', T.storage);
+    }
+  }
+  put('#course-title', nameOf());
+  const queue = $('#queue');
+  queue.replaceChildren();
+  ids.forEach((id, i) => {
+    const button = addTo(queue, 'button');
+    addTo(button, 'span', i + 1 + '. ' + T.lessons[id].title);
+    addTo(button, 'b');
+    button.onclick = () => {
+      const first = i * 2;
+      show(state[first].done && !state[first + 1].done ? first + 1 : first);
+    };
+  });
+  show(nextOpen(0), false);
+}
+
+stepButtons.forEach((button, i) => {
+  button.onclick = () => {
+    show(lessonIndex() * 2 + i, false);
+    $('#prompt').focus();
+  };
+});
+choices.forEach((button, i) => {
+  button.onclick = () => check(i);
+});
+$('#number').onsubmit = (event) => {
+  event.preventDefault();
+  check(input.value);
+};
+$('#next').onclick = () => {
+  if (finished()) $('#report').click();
+  else show(nextOpen(current + 1));
+};
+$('#reset').onclick = () => $('#clear').showModal();
+$('#confirm').onclick = () => {
+  $('#clear').close();
+  state = restore(ids);
+  save(true);
+  show(0);
+};
+
+// Print the worksheet by default. Opening a report or the key explicitly changes the print target.
+function printView() {
+  preparePaper(ids, $('#record').open ? 'report' : $('#answers').open ? 'key' : 'sheetTitle', sharedURL());
+}
+$('#key').onclick = () => {
+  $('#solutions').replaceChildren(exerciseSheet(ids, true));
+  $('#answers').showModal();
+};
+$('#report').onclick = () => {
+  $('#results').replaceChildren(reportFor(ids, state, nameOf()));
+  $('#record').showModal();
+};
+$('#download').onclick = () => downloadReport($('#results'), sharedURL());
+for (const button of all('#worksheet, #print-report, #print-key')) {
+  button.onclick = () => {
+    printView();
+    window.print();
+  };
+}
+window.addEventListener('beforeprint', printView);
+window.addEventListener('afterprint', () => $('#paper').replaceChildren());
+
+$('#help').onclick = () => $('#guide').showModal();
+$('#theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+};
+const picker = $('.picker');
+if (picker) {
+  picker.ontoggle = () => {
+    if (!picker.open) return;
+    for (const link of picker.querySelectorAll('a')) link.hash = hashOf(ids, student);
+  };
+  document.addEventListener('click', (event) => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+  });
+}
+
+function load() {
+  const assignment = readHash(location.hash);
+  ids = assignment?.ids || [...playlists.contracts];
+  student = assignment?.student || false;
+  for (const dialog of all('dialog[open]')) dialog.close();
+  $('#bad').hidden = !location.hash || !!assignment;
+  $('#teacher').hidden = student;
+  $('#student').hidden = $('#student-tools').hidden = !student;
+  put('.intro p', student ? T.studentIntro : T.intro);
+  if (student) start();
+  else plan();
+}
+window.addEventListener('hashchange', () => {
+  load();
+  $(student ? '#title' : '#assignment-title').focus();
+});
+load();
+$('main').hidden = false;
+
+</script>
+<script>
+// Use a separate document so search never changes an activity's hash, input or history.
+(() => {
+  const link = document.querySelector('a.find-site');
+  if (!link || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+  const open = () => {
+    if (document.querySelector('dialog[open]')) return;
+    const dialog = document.createElement('dialog');
+    const label = link.getAttribute('aria-label');
+    dialog.id = 'rattlify-finder';
+    dialog.setAttribute('aria-label', label);
+    const frame = document.createElement('iframe');
+    frame.title = label;
+    frame.name = 'rattlify-search';
+    frame.src = link.href;
+    const dismiss = () => dialog.close();
+    const receive = (event) => {
+      if (event.source === frame.contentWindow && event.data === 'rattlify-close-search') dismiss();
+    };
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dismiss();
+    });
+    dialog.addEventListener(
+      'close',
+      () => {
+        window.removeEventListener('message', receive);
+        window.removeEventListener('hashchange', dismiss);
+        window.removeEventListener('pagehide', dismiss);
+        dialog.remove();
+      },
+      { once: true },
+    );
+    window.addEventListener('message', receive);
+    window.addEventListener('hashchange', dismiss);
+    window.addEventListener('pagehide', dismiss);
+    dialog.append(frame);
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    open();
+  });
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.ctrlKey || event.metaKey)
+      )
+        return;
+      if (event.code !== 'KeyK' && event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (!event.repeat) open();
+    },
+    true,
+  );
+})();
+
+</script></body>
+</html>

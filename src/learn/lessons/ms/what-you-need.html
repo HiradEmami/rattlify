@@ -1,0 +1,43 @@
+<p class="goal">memutuskan sama ada mahu memasang Rattle atau mengikuti kursus dengan membaca sahaja.</p>
+
+<p>Kursus ini menggunakan versi Rattle daripada Anthropic. Membinanya daripada sumber mengambil masa. Semak jadual ini sebelum anda bermula.</p>
+
+<table>
+<tr><th></th><th>Untuk menggunakan Rattle</th><th>Untuk membinanya dahulu</th></tr>
+<tr><td>Sistem</td><td>x86-64 Linux, dengan pemproses yang menyokong AVX2</td><td>Sama</td></tr>
+<tr><td>Memori</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Cakera</td><td>Kira-kira 10 GB</td><td>README tidak memberi angka berasingan, jadi sediakan ruang tambahan</td></tr>
+<tr><td>Program</td><td>gcc, dan <a href="https://bazel.build/install/bazelisk">Bazelisk</a> dipasang sebagai <code>bazel</code></td><td>Juga <a href="https://rustup.rs">rustup</a>, Bash 4.4 atau lebih baharu, dan alat baris perintah GNU</td></tr>
+<tr><td>Masa</td><td>Kira-kira 5 minit untuk semakan pertama, pada 12 teras</td><td>Empat hingga enam jam, pada 12 teras</td></tr>
+</table>
+
+<p><strong>Bazel</strong> ialah alat binaan. Anda memberitahunya apa yang membentuk projek anda, dalam fail kecil bernama <code>BUILD.bazel</code>, dan ia menjalankan pengkompil serta penyemak bukti untuk anda. Bazelisk ialah program kecil yang memuat turun versi Bazel yang betul.</p>
+
+<p>Tidak pasti tentang AVX2? Pada Linux, perintah ini mencetak <code>avx2</code> jika anda memilikinya:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows dan Mac</p>
+<p>Dokumentasinya hanya menyebut tentang x86-64 Linux. Mesin awan atau komputer Linux ialah pilihan yang selamat. Windows mempunyai WSL yang menjalankan program Linux, tetapi dokumentasinya tidak menyebutnya, jadi anggaplah ia belum diuji. Mac dengan cip Apple mempunyai jenis pemproses yang berbeza, jadi ia tidak disokong.</p>
+</aside>
+
+<aside class="note">
+<p class="lead">Jalan pintas tidak rasmi</p>
+<p>Sejak Disember 2026 satu projek komuniti, <a href="https://github.com/rattle-foundation/rattle">Rattle Foundation</a>, menawarkan pengkompil sedia guna untuk Linux dan Windows, supaya anda boleh melangkau binaan yang panjang. Ia bukan daripada Anthropic, ia ialah pratonton awal, dan tiada siapa yang mengauditnya. Kami telah melihatnya, tetapi kami belum mengujinya sepenuhnya sendiri. Kursus ini mengikuti keluaran Anthropic, jadi sesetengah perkara mungkin berkelakuan berbeza.</p>
+<p>Ia adalah sumber terbuka, seperti kursus ini. Jika ia membantu anda, pertimbangkan untuk menyumbang semula: laporan pepijat atau bintang membantu projek yang masih muda.</p>
+</aside>
+
+<h2>Mengapa ia mengambil masa begitu lama?</h2>
+
+<p>Pengkompil Rattle ditulis dalam Rattle. Jadi sesuatu yang lain mesti mengkompilnya buat kali pertama. AnTT melakukan tugas itu dengan <em>menjalankan</em> pengkompil Rattle kecil yang ditulis dalam AnTT. Langkah pertama itu sangat perlahan. Selepas itu, pengkompil baharu tersebut mengkompil dirinya sendiri beberapa kali, dan dua hasil terakhir mesti sepadan bait demi bait.</p>
+
+<quiz>
+<question>Anda mempunyai komputer riba dengan Linux, AVX2 dan 16 GB memori. Apa yang boleh anda lakukan?</question>
+<wrong>Tiada apa-apa. Rattle enggan bermula dengan memori kurang daripada 64 GB.</wrong>
+<wrong>Bina pengkompil daripada sumber semalaman, kemudian gunakannya.</wrong>
+<right>Gunakan Rattle, jika anda mendapatkan pengkompil yang dibina pada mesin yang lebih besar.</right>
+<why>Menggunakan Rattle memerlukan 16 GB. Membina pengkompil memerlukan 32 GB. Mesin awan yang disewa boleh melakukan binaan besar itu.</why>
+</quiz>

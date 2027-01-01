@@ -1,0 +1,54 @@
+<p class="goal">να μεταφράζεις τους τύπους της Rattle στους αντίστοιχους του AnTT.</p>
+
+<p>Ένα συμβόλαιο δεν βλέπει bytes και δείκτες. Βλέπει τη μαθηματική τιμή πίσω από αυτά.</p>
+
+<table>
+<tr><th>Στον κώδικα</th><th>Σε ένα συμβόλαιο</th><th>Πρόσεχε</th></tr>
+<tr><td><code>u8</code>, <code>u32</code>, <code>u64</code>, <code>usize</code></td><td>Ένας φυσικός αριθμός, <code>ℕ</code></td><td>Το <code>-</code> σταματάει στο 0, οπότε <code>3 - 5</code> είναι <code>0</code></td></tr>
+<tr><td><code>i32</code>, <code>i64</code></td><td>Ένας ακέραιος αριθμός, <code>ℤ</code></td><td>Έχει δικά του σύμβολα: <code>x &lt;ℤ pos 100</code>, <code>x +ℤ pos 1</code></td></tr>
+<tr><td><code>bool</code></td><td><code>Bool</code></td><td>Δεν είναι πρόταση από μόνο του. Γράψε <code>result ≡ true</code>.</td></tr>
+<tr><td><code>Vec&lt;T&gt;</code>, <code>[T; 4]</code>, <code>&amp;[T]</code></td><td>Μια λίστα</td><td>Το <code>xs.len()</code> γράφεται <code>length xs</code>. Αν το <code>xs</code> είναι <code>&amp;</code>, γράψε <code>length xs.now</code>. Αν είναι <code>&amp;mut</code>, γράψε <code>length xs.old</code> ή <code>length xs.new</code>.</td></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Απλώς <code>T</code></td><td>Το κουτί είναι αόρατο</td></tr>
+<tr><td><code>String</code>, <code>&amp;str</code></td><td>Μια λίστα από τα bytes του</td><td></td></tr>
+<tr><td><code>(A, B)</code></td><td>Ένα ζεύγος, με <code>.0</code> και <code>.1</code></td><td></td></tr>
+<tr><td><code>f64</code></td><td><code>Float</code></td><td>Λίγα εργαλεία βοηθούν εδώ. Δες <a href="#floats-simd">Δεκαδικοί</a>.</td></tr>
+</table>
+
+<h2>Η αφαίρεση σταματάει στο μηδέν</h2>
+
+<p>Αυτό πιάνει τους πάντες απροετοίμαστους. Οι φυσικοί αριθμοί δεν μπορούν να είναι αρνητικοί, οπότε το AnTT ορίζει το <code>3 - 5</code> ως <code>0</code>. Και η διαίρεση με το μηδέν δίνει επίσης <code>0</code>. Κοίτα αυτό το συμβόλαιο:</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+<b>fn</b> withdraw(balance: u64, amount: u64) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ balance - amount }</span>
+</pre>
+
+<p>Φαίνεται μια χαρά. Αλλά αν το <code>amount</code> είναι μεγαλύτερο από το <code>balance</code>, υπόσχεται <code>0</code>, και ο πελάτης παίρνει δωρεάν χρήματα. Αν δεν είναι αυτό που θέλεις, πες το, με <code>requires { amount ≤ balance }</code> ή με ένα αποτέλεσμα που μπορεί να είναι σφάλμα.</p>
+
+<h2>Ένα <code>bool</code> δεν είναι λογική πρόταση</h2>
+
+<p>Το <code>a &lt; 3</code> σε ένα συμβόλαιο είναι μια <strong>λογική πρόταση</strong>, κάτι που μπορεί να αποδειχθεί. Το <code>true</code> στον κώδικα είναι μια <strong>τιμή</strong>. Για να τα συνδέσεις, χρησιμοποίησε μια σύγκριση που δίνει <code>Bool</code>:</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> is_small(a: u8) -&gt; bool
+    <b class="g">ensures</b> <span class="cl">{ result ≡ ltb a 3 }</span>
+{
+    a &lt; 3
+}
+</pre>
+
+<p>Η <code>ltb</code> είναι το «μικρότερο από» ως συνάρτηση που δίνει <code>Bool</code>. Συγγενείς της είναι η <code>leb</code> για το «το πολύ» και η <code>eqb</code> για το «ίσο».</p>
+
+<quiz>
+<question>Ένα συμβόλαιο λέει <code>result ≡ a - b</code>, και η συνάρτηση καλείται με <code>a = 2</code> και <code>b = 7</code>. Ποιο αποτέλεσμα υπόσχεται;</question>
+<right>0</right>
+<wrong>-5</wrong>
+<wrong>Τίποτα. Η αφαίρεση είναι σφάλμα.</wrong>
+<why>Για μη προσημασμένους αριθμούς, το συμβόλαιο χρησιμοποιεί φυσικούς αριθμούς, όπου η αφαίρεση σταματάει στο 0.</why>
+
+<question>Πώς γράφεις «η λίστα στην οποία δείχνει το <code>items: &amp;[u32]</code> έχει 4 στοιχεία»;</question>
+<wrong><code>items.len() == 4</code></wrong>
+<right><code>length items.now ≡ 4</code></right>
+<wrong><code>length items ≡ 4</code></wrong>
+<why>Το <code>items</code> είναι αναφορά, οπότε χρειάζεσαι <code>.now</code> για να φτάσεις στη λίστα. Μέθοδοι όπως η <code>.len()</code> δεν υπάρχουν σε ένα συμβόλαιο.</why>
+</quiz>

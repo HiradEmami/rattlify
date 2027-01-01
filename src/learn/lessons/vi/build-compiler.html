@@ -1,0 +1,39 @@
+<p class="goal">có một trình biên dịch chạy được trong <code>build/rattle</code>.</p>
+
+<p>Trước tiên hãy tải kho mã nguồn về:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>Đúng vậy, <code>rattle</code> hai lần. Kho mã nguồn có ba phần: <code>rattle/</code> là ngôn ngữ, <code>antt/</code> là trình hỗ trợ chứng minh, còn <code>x86-model/</code> mô tả bộ xử lý.</p>
+
+<aside class="note">
+<p class="lead">Không có thời gian để dựng?</p>
+<p>Trình biên dịch đã kiểm tra mã của khóa học này có sẵn để tải về: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">trình biên dịch Rattle cho x86-64 Linux</a>. Đây là mã nguồn của Anthropic giữ nguyên không sửa đổi, do Rattlify dựng chứ không phải do Anthropic dựng. Nó ứng với một commit cụ thể của Rattle, và trang tải có sẵn các lệnh để lấy commit đó và đặt trình biên dịch vào <code>build/rattle</code>. Sau khi chạy các lệnh đó, bạn có thể bỏ qua phần còn lại của bài học này.</p>
+</aside>
+
+<p>Bây giờ hãy chạy hai dòng này từ thư mục bên trong đó:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>Sau đó cứ để máy chạy trong vài giờ. <strong>Nó có thể im lặng cả tiếng đồng hồ mà vẫn ổn.</strong> Nó cũng in ra ghi chú rằng một số hàm chưa được biên dịch, điều đó vô hại.</p>
+
+<p>Khi xong, trình biên dịch sẽ nằm tại <code>build/rattle</code>.</p>
+
+<h2>Nếu có sự cố xảy ra</h2>
+
+<ul>
+<li><strong>Nó dừng lại vì lỗi hết bộ nhớ.</strong> Quá trình dựng cần 32 GB. Hãy đóng các chương trình khác, hoặc dùng máy lớn hơn.</li>
+<li><strong>Nó không tìm thấy một công cụ.</strong> Hãy kiểm tra xem <code>gcc</code>, <code>bazel</code> và <code>rustup</code> có đều hoạt động trong cùng cửa sổ terminal đó không.</li>
+<li><strong>Bạn đã sửa mã nguồn của chính trình biên dịch.</strong> Hãy chạy <code>./bootstrap.sh build/rattle</code>. Lệnh này bắt đầu từ trình biên dịch bạn đang có và mất khoảng 45 phút.</li>
+</ul>
+
+<aside class="note">
+<p class="lead">Chỉ muốn thử viết chứng minh?</p>
+<p>AnTT có thể hoạt động độc lập mà không cần các phần còn lại. Nó dựng xong trong khoảng 15 phút bằng lệnh <code>cargo build --release -p antt</code> trong thư mục <code>antt</code>, và chỉ cần khoảng 9 GB bộ nhớ. Phần 5 và phần 8 có các bài tập chỉ cần AnTT.</p>
+</aside>

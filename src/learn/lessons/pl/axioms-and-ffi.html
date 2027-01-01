@@ -1,0 +1,36 @@
+<p class="goal">dowiedzieć się, co zakłada zweryfikowany program.</p>
+
+<h2>Aksjomaty</h2>
+
+<p><strong>Aksjomat</strong> to zdanie przyjmowane jako prawdziwe bez dowodu. Domyślnie Rattle nie dopuszcza żadnego. Niektóre dziedziny matematyki potrzebują jednego albo dwóch dobrze znanych aksjomatów — wtedy wypisujesz je w pliku Bazela:</p>
+
+<pre class="bazel" file="BUILD.bazel" from="rattle/docs/GUIDE.md">
+rattle_library(name = &quot;shapes&quot;, axioms = [&quot;Prim.Axiom.lem&quot;, &quot;Prim.Axiom.ac&quot;])
+</pre>
+
+<p>Pierwszy mówi, że każde zdanie jest albo prawdziwe, albo fałszywe. Drugi to aksjomat wyboru. Każdy, kto korzysta z twojego crate’u, również musi je wypisać, więc nie da się ich przemycić. Gdy program jest weryfikowany, wszystkie jego aksjomaty zostają wypisane.</p>
+
+<h2>Kod z innych języków</h2>
+
+<p>Możesz wywołać funkcję napisaną w języku C. Rattle nie potrafi zajrzeć do jej wnętrza, więc traktuje kontrakt tej funkcji <strong>jak aksjomat</strong>. Wierzy w to, co zostało w nim napisane.</p>
+
+<aside class="warn">
+<p class="lead">Wystarczy jeden błędny wiersz</p>
+<p>Jeśli kontrakt choć jednej obcej funkcji jest fałszywy, każda obietnica całego programu staje się nieważna — włącznie z bezpieczeństwem pamięci. Trzymaj takie kontrakty nieliczne, krótkie i skromne.</p>
+</aside>
+
+<p>Ponadto przy obcym kodzie dowód sięga jedynie poziomu MIR. Kroki prowadzące stamtąd do gotowego programu są wtedy również zaufane.</p>
+
+<h2>Gdzie szukać</h2>
+
+<p>Po kompilacji plik <code>NAME.verdict.axioms</code> zawiera listę wszystkich aksjomatów programu. Jeśli program nie ma obcego kodu, a jego plik Bazela nie wymienia żadnych aksjomatów, taki plik w ogóle nie powstaje.</p>
+
+<p>Jeśli ktoś wręcza ci „zweryfikowany” program, nie ufaj dołączonej do niego liście. Zbuduj program samodzielnie, a dopiero potem przeczytaj listę.</p>
+
+<quiz>
+<question>Zweryfikowany program wywołuje bibliotekę w C do rozpakowywania obrazów. Co o nim wiesz?</question>
+<right>Nie ma błędów pamięci, <em>o ile</em> kontrakt napisany dla biblioteki C jest prawdziwy.</right>
+<wrong>Nie ma błędów pamięci, ponieważ cały program przeszedł kompilację, łącznie z biblioteką.</wrong>
+<wrong>Zupełnie nic. Jedno wywołanie kodu w C czyni każdy dowód w programie bezwartościowym.</wrong>
+<why>Sam kod w C nigdy nie jest sprawdzany. Jego kontrakt jest założeniem, na którym opiera się cała reszta.</why>
+</quiz>

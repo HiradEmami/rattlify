@@ -1,0 +1,45 @@
+<p class="goal">meletakkan fakta berguna di tengah-tengah fungsi.</p>
+
+<p>Kadangkala beberapa matlamat memerlukan fakta kecil yang sama. Tulisnya ke dalam badan fungsi dengan <code>prove!</code>. Ini diambil daripada ujian pengkompil:</p>
+
+<pre class="rattle" from="rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt">
+<b>fn</b> average(a: u8, b: u8) -&gt; u8 {
+    <b>let</b> (left, right) = (a / 2, b / 2);
+    <b class="g">prove!</b> <span class="cl">{ left + right &lt; 256 }</span>;
+    left + right
+}
+</pre>
+
+<p>Ia menambah matlamat bernama <code>prove</code>. Setelah itu dibuktikan, semua matlamat terkemudian boleh menggunakannya sebagai <code>known.prove</code>. Di sini tanda <code>+</code> perlu tahu bahawa hasil tambahnya muat dalam <code>u8</code>, dan itulah tepat apa yang dinyatakannya:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt">
+<b>pub</b> average {𝓁} : average-needs {𝓁}
+average = <b>record</b> { prove = λ known. <b>omega</b>; overflow_add-result = λ known. known.prove }
+</pre>
+
+<ul>
+<li>Matlamat <code>prove</code> ialah aritmetik ringkas, jadi <code>omega</code> menyelesaikannya. Separuh daripada 255 ialah 127, dan 127 + 127 ialah 254.</li>
+<li>Matlamat <code>overflow_add-result</code>, “tambah ini tidak mengalami limpahan”, kemudiannya adalah tepat fakta yang telah kita ada.</li>
+</ul>
+
+<p><code>prove!</code> tidak pernah dijalankan. Ia juga bukan sebahagian daripada kontrak, jadi pemanggil tidak melihatnya. Ia ialah nota kepada bukti, seperti satu baris dalam pengiraan yang ingin anda rujuk semula.</p>
+
+<exercise>
+<h2>Latihan: Adakah fungsi ini betul?</h2>
+
+<p><code>average</code> telah dibuktikan selamat, dan ia tidak pernah mengalami limpahan. Kira <code>average(3, 5)</code> dan <code>average(1, 1)</code> secara manual. Apakah yang anda perhatikan?</p>
+
+<solution>
+<p><code>average(3, 5)</code> ialah <code>1 + 2 = 3</code>, tetapi puratanya ialah 4. <code>average(1, 1)</code> ialah <code>0 + 0 = 0</code>, tetapi puratanya ialah 1.</p>
+
+<p>Membahagi dahulu menyebabkan bahagian separuhnya hilang. Buktinya tetap sah, kerana fungsi itu tiada kontrak. Apa yang ditunjukkan hanyalah bahawa ia <em>selamat</em>. Anda akan membaikinya dalam <a href="#average-practice">Latihan: purata yang betul</a>.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Siapakah yang boleh menggunakan fakta daripada <code>prove!</code>?</question>
+<right>Matlamat-matlamat terkemudian dalam fungsi yang sama</right>
+<wrong>Semua pihak yang memanggil fungsi itu</wrong>
+<wrong>Setiap fungsi dalam crate yang sama</wrong>
+<why>Untuk memberitahu pemanggil anda sesuatu, letakkannya di dalam <code>ensures</code>.</why>
+</quiz>

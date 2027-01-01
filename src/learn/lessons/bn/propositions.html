@@ -1,0 +1,79 @@
+<p class="goal">এবং, অথবা, যদি এবং সবার জন্য দিয়ে বিবৃতিগুলো যুক্ত করা।</p>
+
+<p>চুক্তির একটি ধারায় থাকে একটি <strong>যৌক্তিক বিবৃতি</strong> (proposition), অর্থাৎ এমন একটি বক্তব্য যা প্রমাণ করা যায়। ছোট বিবৃতিগুলো থেকে আপনি বড় বিবৃতি তৈরি করেন।</p>
+
+<table>
+<tr><th>আপনি যা বলতে চান</th><th>আপনি যা লেখেন</th></tr>
+<tr><td>A এবং B</td><td><code>A × B</code></td></tr>
+<tr><td>A অথবা B</td><td><code>A ⊎ B</code></td></tr>
+<tr><td>যদি A হয়, তবে B</td><td><code>A → B</code></td></tr>
+<tr><td>A মিথ্যা</td><td><code>¬ A</code></td></tr>
+<tr><td>প্রতিটি সংখ্যা <code>i</code>-এর জন্য, …</td><td><code>(i : ℕ) → …</code></td></tr>
+<tr><td>এমন একটি সংখ্যা <code>i</code> আছে যার জন্য …</td><td><code>(i : ℕ) × …</code></td></tr>
+</table>
+
+<p>“সবার জন্য” দেখতে এমন একটি ফাংশনের মতো যা একটি <code>i</code> নেয়। এটি কাকতালীয় নয়। “প্রতিটি <code>i</code>-এর জন্য এটি সত্য”—এর প্রমাণ আসলেই একটি ফাংশন: একে যেকোনো <code>i</code> দিন, আর এটি আপনাকে সেই <code>i</code>-এর জন্য প্রমাণটি দেবে। একইভাবে, “A এবং B”-এর প্রমাণ হলো এক জোড়া প্রমাণ।</p>
+
+<h2>এটি ধীরে ধীরে পড়ুন</h2>
+
+<pre class="rattle" from="skills/rattle/SKILL.md">
+    <b class="g">ensures</b> miss <span class="cl">{ result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }</span>
+</pre>
+
+<table>
+<tr><th>অংশ</th><th>অর্থ</th></tr>
+<tr><td><code>result ≡ None →</code></td><td>যদি ফলাফল <code>None</code> হয়, তবে</td></tr>
+<tr><td><code>(i : ℕ) →</code></td><td>প্রতিটি অবস্থান <code>i</code>-এর জন্য</td></tr>
+<tr><td><code>item_at items.now i</code></td><td><code>i</code> অবস্থানের উপাদানটি</td></tr>
+<tr><td><code>≢ Some key</code></td><td><code>key</code> নয়</td></tr>
+</table>
+
+<p>আর যদি <code>i</code> তালিকার শেষ সীমার বাইরে হয়? সেখানে <code>item_at</code> দেয় <code>None</code>, আর <code>None</code> তো <code>Some key</code> নয়, তাই বিবৃতিটি তখনো সত্য থাকে।</p>
+
+<h2>প্যাটার্নে একটি ফাঁদ</h2>
+
+<p>কখনো কখনো আপনি ফলাফলের আকারটি দেখতে চান। <code>elim</code> সেই কাজটি করে, Rattle-এ <code>match</code>-এর মতো। নামের ব্যাপারে সাবধান থাকুন:</p>
+
+<pre class="antt" note="checked by Rattle in context">
+<b>elim</b> result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ]
+</pre>
+
+<p>দেখে মনে হয় “ফলাফলটি আমার ধ্রুবক <code>LIMIT</code>-এর <code>Some</code>”। কিন্তু প্যাটার্নের ভেতরে সাধারণ একটি নাম হলো একটি <strong>নতুন ভেরিয়েবল</strong>, তাই এটি <em>যেকোনো</em> <code>Some</code> গ্রহণ করে নেয়। কোনো সতর্কবার্তাও দেয় না। এর বদলে সমীকরণ লিখুন। (<code>specs.</code> যেমন আপনার নিজের সংজ্ঞার জন্য, তেমনি <code>types.</code> দিয়ে চুক্তি আপনার কোডের টাইপ ও ধ্রুবকগুলোর নাম বলে।)</p>
+
+<pre class="rattle" note="checked by Rattle in context">
+    <b class="g">ensures</b> <span class="cl">{ result ≡ Some types.LIMIT }</span>
+</pre>
+
+<exercise>
+<h2>অনুশীলন: AnTT-তে অনুবাদ করুন</h2>
+
+<p>এগুলোকে যৌক্তিক বিবৃতি হিসেবে লিখুন। <code>xs</code> হলো সংখ্যার একটি তালিকা, আর <code>item_at xs i</code> দেয় <code>Some</code> উপাদান অথবা <code>None</code>।</p>
+
+<ol>
+<li><code>a</code>, ১০-এর চেয়ে ছোট, অথবা <code>b</code> হলো ০।</li>
+<li>যদি <code>n</code>, ৫-এর চেয়ে বড় হয়, তবে <code>m</code> কমপক্ষে <code>n</code>-এর সমান।</li>
+<li><code>xs</code>-এর প্রতিটি উপাদান ১০০-এর চেয়ে ছোট।</li>
+</ol>
+
+<hint>
+<p>তৃতীয়টির জন্য শুরু করুন এভাবে: “প্রতিটি অবস্থান <code>i</code> এবং প্রতিটি মান <code>v</code>-এর জন্য: যদি <code>i</code> অবস্থানের উপাদানটি <code>v</code> হয়, তবে …”।</p>
+</hint>
+
+<solution>
+<pre class="antt" note="checked by Rattle in context">
+(a &lt; 10) ⊎ (b ≡ 0)
+
+5 &lt; n → n ≤ m
+
+(i v : ℕ) → item_at xs i ≡ Some v → v &lt; 100
+</pre>
+</solution>
+</exercise>
+
+<quiz>
+<question>একটি স্বাভাবিক সংখ্যা <code>n</code>-এর জন্য <code>n &lt; 0 → result ≡ 5</code> বিবৃতিটি কখন সত্য হয়?</question>
+<right>সবসময়, কারণ <code>n &lt; 0</code> কখনোই ঘটে না</right>
+<wrong>শুধু তখনই যখন ফাংশনটি ৫ ফেরত দেয়</wrong>
+<wrong>কখনোই না, কারণ <code>n &lt; 0</code> মিথ্যা</wrong>
+<why>“যদি A তবে B” A মিথ্যা হলে কিছুই বলে না। ঘটতে পারে না এমন শর্তে ভরা চুক্তি কোনো প্রতিশ্রুতিই দেয় না, তাই আপনার শর্তগুলো ঘটতে পারে কি না তা যাচাই করুন।</why>
+</quiz>

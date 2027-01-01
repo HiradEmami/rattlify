@@ -1,0 +1,76 @@
+<p class="goal">makabuo ng mga invariant sa papel bago ka magsulat ng anumang AnTT.</p>
+
+<p>Ang mahirap na bahagi ay ang ideya at hindi ang syntax. Kaya sa simpleng mga salita lang ang pagsasanay na ito.</p>
+
+<h2>Isang paraang gumagana</h2>
+
+<ol>
+<li>Patakbuhin ang loop sa papel gamit ang 3 o 4 na item, at isulat ang mga variable pagkatapos ng bawat ikot.</li>
+<li>Sabihin sa salita ang kahulugan nila: "ang <code>best</code> ay ang pinakamalaking item <em>sa ngayon</em>".</li>
+<li>Suriin: totoo ba ito bago ang unang ikot? Totoo pa rin ba ito pagkatapos ng isa? Ibinibigay ba nito ang resulta sa dulo?</li>
+</ol>
+
+<exercise>
+<h2>Pagsasanay: Ang pinakamalaking item</h2>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> largest(items: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> best = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &gt; best {
+            best = x;
+        }
+    }
+    best
+}
+</pre>
+
+<p>Maghanap ng invariant na sapat ang lakas para ipakita na bawat item ay hindi lalampas sa resulta. Aling mga item ang dapat nitong banggitin?</p>
+
+<solution>
+<p>"Bawat item na <strong>nakita na natin</strong> ay hindi lalampas sa <code>best</code>."</p>
+
+<ul>
+<li>Bago ang unang ikot, wala pa tayong nakikita, kaya totoo ito.</li>
+<li>Tinitingnan ng isang ikot ang <code>x</code>. Pagkatapos, ang <code>best</code> ay hindi bababa sa <code>x</code>, at hindi ito kailanman lumiliit, kaya ayos din ang lahat ng naunang item.</li>
+<li>Sa dulo, nakita na natin ang bawat item.</li>
+</ul>
+
+<p>Isang karaniwang pagkakamali ang pagsasabing "bawat item ay hindi lalampas sa <code>best</code>". Iyan ang gusto natin sa dulo, pero mali ito sa gitna.</p>
+</solution>
+</exercise>
+
+<exercise>
+<h2>Pagsasanay: Paghahati sa dalawa</h2>
+
+<pre class="rattle" note="Rattle refuses it">
+<b>fn</b> digits(start: u32) -&gt; u32 {
+    <b>let</b> <b>mut</b> n = start;
+    <b>let</b> <b>mut</b> count = 0;
+    <b>while</b> n &gt; 0 {
+        n = n / 2;
+        count += 1;
+    }
+    count
+}
+</pre>
+
+<p>Binibilang nito kung ilang binary digit ang mayroon sa isang numero (at nagbibigay ng 0 para sa 0). Ano ang isang panukat para sa loop na ito?</p>
+
+<hint>
+<p>Aling variable ang lumiliit sa bawat ikot, hangga't totoo ang kondisyon ng loop?</p>
+</hint>
+
+<solution>
+<p>Ang mismong <code>n</code>. Habang mas mataas sa 0 ang <code>n</code>, mas maliit kaysa sa <code>n</code> ang kalahati nito (kapag ni-round down). Mahalaga rito ang kondisyon: para sa 0, 0 ang kalahati nito, at hindi iyan mas maliit. Pero sa puntong iyon ay tapos na ang loop.</p>
+<p>Sa kasalukuyang anyo ng function, tinatanggihan ito ng Rattle, dahil sa dahilang walang kinalaman sa panukat. Nagdaragdag ng 1 sa <code>count</code> ang bawat ikot, at walang nagsasabing kasya ang kabuuan sa isang <code>u32</code>, kaya nananatiling bukas ang layuning <code>overflow_add-count</code>. Kapag may <code>#[total]</code>, ang panukat na ito, at ang invariant na ang <code>count + n</code> ay hindi lalampas sa <code>start</code>, pumapasa ang build.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Bukas ang layuning <code>loop-i-preserved</code>, at sigurado kang tama ang code. Alin sa mga ito ang maaaring maging sanhi?</question>
+<wrong>Mali ang panukat, kaya maaaring tumakbo magpakailanman ang loop.</wrong>
+<wrong>Naubusan ng oras ang taktika, at magagawa ito ng mas mabilis na computer.</wrong>
+<right>Totoo ang invariant, pero masyadong mahina para patunayan ang sarili nito para sa susunod na ikot.</right>
+<why>Ang ibig sabihin ng "preserved" ay kailangang sapat ang invariant <em>bago</em> ang isang ikot para patunayan ito <em>pagkatapos</em> ng ikot. Kung hindi ito sapat, idagdag ang nawawalang katotohanan. Kung sapat ito sa papel, baka kailangan ng taktika ng isang lemma mula sa iyo.</why>
+</quiz>

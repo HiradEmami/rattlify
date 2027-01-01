@@ -1,0 +1,65 @@
+<p class="goal">หาสาเหตุของข้อผิดพลาดได้จากบรรทัดแรกๆ ของมัน</p>
+
+<p>คุณจะได้เจอข้อความข้อผิดพลาดมากมาย ทุกคนก็เจอเหมือนกัน ข่าวดีก็คือข้อความของ Rattle อ่านเข้าใจง่ายเมื่อคุณคุ้นเคยกับรูปแบบของมันแล้ว</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a borrowed value doesn't live long enough
+  --&gt; bodies.rt:23:1
+   |
+23 | }
+   | ^
+note: the borrow is at bodies.rt:22:5
+   |
+22 |     &amp;local
+   |     ^^^^^^
+</pre>
+
+<p>อ่านตามลำดับนี้:</p>
+
+<ol>
+<li><strong>บรรทัดแรก</strong> บอกว่าอะไรผิดพลาด</li>
+<li><strong>ลูกศร</strong> บอกตำแหน่ง: ไฟล์ บรรทัด คอลัมน์</li>
+<li><strong>หมายเหตุ (note)</strong> แสดงอีกตำแหน่งหนึ่งที่เกี่ยวข้อง ฟังก์ชันนี้ให้ยืมตัวแปรของตัวเอง ซึ่งจะหายไปเมื่อฟังก์ชันจบลง</li>
+</ol>
+
+<h2>ข้อผิดพลาดสองอย่างที่มือใหม่มักเจอ</h2>
+
+<p>อันนี้เกิดจากการเขียนสัญญาในไฟล์ <code>.rs</code>:</p>
+
+<pre class="error" from="rattle/tests/errors/dialect/rs_contracts.stderr">
+error: a `.rs` file can't have a contract or ghost code; rename it to `.rt` and add `#![dialect(Rust)]`
+ --&gt; rs_contracts.rs:6:31
+  |
+6 | fn with_a_clause(a: u8) -&gt; u8 requires { a &lt; 9 } { a }
+  |                               ^^^^^^^^^^^^^^^^^^
+</pre>
+
+<p>และอันนี้เกิดจากการเขียนเปรียบเทียบต่อกันเป็นลูกโซ่เหมือนในคณิตศาสตร์:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: comparisons can't be chained
+ --&gt; bodies.rt:7:11
+  |
+7 |     a &lt; b &lt; 3
+  |           ^
+</pre>
+
+<p>ทั้งสองข้อความบอกเลยว่าควรทำอะไร หรือเกือบทั้งหมด <strong>อ่านประโยคแรกให้จบทุกครั้ง</strong>ก่อนจะไปแก้อะไร</p>
+
+<h2>ข้อผิดพลาดจากฝั่งบทพิสูจน์</h2>
+
+<p>ข้อผิดพลาดในสัญญาและบทพิสูจน์มาจาก AnTT และจะมีหน้าตาต่างออกไป นี่คือคำแนะนำเล็กๆ น้อยๆ:</p>
+
+<ul>
+<li>แก้ข้อผิดพลาด <strong><code>Parse</code></strong> ก่อนเสมอ เพราะมันบังข้อผิดพลาดอื่นทั้งหมดในไฟล์นั้น</li>
+<li><strong><code>Scope</code></strong> แปลว่าไม่รู้จักชื่อนี้ เกือบทุกกรณีเกิดจากลืมอิมพอร์ต</li>
+<li><strong><code>unsolved ?k</code></strong> แปลว่า AnTT เดาบางอย่างเองไม่ได้ ให้เขียนระบุลงไปตรงๆ</li>
+</ul>
+
+<quiz>
+<question>ไฟล์ของคุณมีข้อผิดพลาด <code>Parse</code> หนึ่งจุด และคุณคาดว่าน่าจะมีข้อผิดพลาดอื่นอีก คุณควรทำอย่างไร?</question>
+<wrong>แก้ข้อผิดพลาดอื่นก่อน เพราะสำคัญกว่า</wrong>
+<right>แก้ข้อผิดพลาด <code>Parse</code> แล้วบิลด์ใหม่อีกครั้ง</right>
+<wrong>ลบไฟล์นั้นทิ้ง</wrong>
+<why>AnTT ไม่สามารถอ่านเลยจุดนั้นไปได้ ข้อผิดพลาดอื่นๆ จึงจะโผล่ขึ้นมาหลังจากแก้จุดนี้แล้วเท่านั้น</why>
+</quiz>

@@ -10,10 +10,14 @@ import zlib from 'node:zlib';
 import { CASES } from '../src/detective/cases.js';
 import { ROUNDS as CONTRACTS } from '../src/break/rounds.js';
 import { ROUNDS } from '../src/puzzles/rounds.js';
+import { decode as decodeTrace } from '../src/xray/model.js';
+import { encode } from '../src/playground/links.js';
+import { exhibits } from '../src/museum/model.js';
+import { islands } from '../src/world/model.js';
+import { caseNames } from '../scripts/cases.mjs';
 import { ADDRESS, PAGES, SITE, languages, speaks } from '../src/shared/site.mjs';
 import { test } from './lib/browser.mjs';
 
-const ACTIVITIES = ['break', 'daily', 'fix', 'detective', 'passport'];
 const MEGABYTE = 1024 * 1024;
 const isFontServer = (url) => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
 
@@ -36,10 +40,12 @@ function whatIs(file) {
 
 // Places that only the scripts of a page know: puzzles/index.html#order opens that puzzle, but no element has this id
 const KNOWN_BY_SCRIPTS = {
+  world: islands.map((island) => island.id),
   puzzles: ROUNDS.map(({ id }) => id),
   break: CONTRACTS.map(({ id }) => id),
   fix: CONTRACTS.map(({ id }) => id),
   detective: CASES.map(({ id }) => id),
+  explorer: caseNames(),
 };
 
 // ---------- the files ----------
@@ -77,7 +83,7 @@ function files({ is }) {
     is(`${file} has no address of somebody's computer`, !found, found?.[0]);
   }
   is('the address of the site ends with a slash', ADDRESS.endsWith('/'), ADDRESS);
-  // Protect the complete activity collection while allowing a new language
+  // Protect every page in the completed editions while allowing a new language
   // to start with a single page. Keep new standalone translations under test too.
   const collection = 'en nl fr es pt ru ar fa ko ja zh de it id tr pl vi ur hi bn th uk el he ms fil sw mr ta te'.split(
     ' ',
@@ -87,7 +93,7 @@ function files({ is }) {
   }
   for (const lang of Object.keys(languages())) {
     const prefix = lang === 'en' ? '' : lang + '/';
-    for (const page of ACTIVITIES) {
+    for (const page of Object.keys(PAGES)) {
       if (collection.includes(lang)) is(lang + ' supports ' + page, speaks(page, lang));
       if (speaks(page, lang)) is(lang + ' built ' + page, FILES.includes(prefix + PAGES[page] + 'index.html'));
     }
@@ -197,17 +203,15 @@ function checkHead(is, file, about) {
 function checkLinks(is, file, pages) {
   const { links, laterLinks } = pages[file];
   const { page, language: current } = whatIs(file);
-  if (ACTIVITIES.includes(page)) {
-    const expected = Object.entries(languages())
-      .filter(([lang]) => lang !== current && speaks(page, lang))
-      .map(([lang, entry]) => entry.tag ?? lang)
-      .sort();
-    const offered = links
-      .map((link) => link.language)
-      .filter(Boolean)
-      .sort();
-    is(file + ' offers every other translation', offered.join() === expected.join(), offered.join());
-  }
+  const expected = Object.entries(languages())
+    .filter(([lang]) => lang !== current && speaks(page, lang))
+    .map(([lang, entry]) => entry.tag ?? lang)
+    .sort();
+  const offered = links
+    .map((link) => link.language)
+    .filter(Boolean)
+    .sort();
+  is(file + ' offers every other translation', offered.join() === expected.join(), offered.join());
   for (const { to, language } of [...links, ...laterLinks.map((to) => ({ to }))]) {
     if (/^(https:|data:|mailto:)/.test(to)) continue;
     const link = `${file}: the link ${to}`;
@@ -220,11 +224,17 @@ function checkLinks(is, file, pages) {
     is(`${link} leads to a file`, FILES.includes(target), target);
     if (place && pages[target]) {
       const places = [...pages[target].places, ...(KNOWN_BY_SCRIPTS[whatIs(target).page] ?? [])];
-      is(`${link} leads to a place that is there`, places.includes(place));
+      const targetPage = whatIs(target).page;
+      const trace = (targetPage === 'xray' || targetPage === 'playground') && decodeTrace('#' + place);
+      const exhibit =
+        page === 'museum' &&
+        targetPage === 'playground' &&
+        '#' + place === encode({ mode: 'museum', a: exhibits[0].start, b: 0, code: exhibits[0].code[0] });
+      is(`${link} leads to a place that is there`, places.includes(place) || (trace && trace.index === 0) || exhibit);
     }
     if (language) {
       is(`${link} leads to a page in ${language}`, pages[target]?.language === language, target);
-      if (ACTIVITIES.includes(page)) is(link + ' stays on the same activity', whatIs(target).page === page, target);
+      is(link + ' stays on the same page', whatIs(target).page === page, target);
     }
   }
 }
@@ -278,6 +288,89 @@ async function server(browser) {
 
 // One small thing on each page, to see that its scripts work without a server and without the internet
 const TRY = {
+  eggs: () =>
+    document.querySelectorAll('#collection button.card').length === 6 && !document.getElementById('collection').hidden,
+  search: () =>
+    !document.querySelector('#engine').hidden &&
+    !!document.querySelector('.hit[href*="learn/index.html#first-contract"]'),
+  studio: () =>
+    !document.querySelector('#desk').hidden &&
+    document.querySelectorAll('#editor button[aria-pressed=true]').length === 6,
+  graduate: () =>
+    !document.querySelector('#desk').hidden &&
+    !!document.querySelector('#certificate') &&
+    document.querySelector('#pdf').disabled,
+  world: () => !document.querySelector('#world').hidden && document.querySelectorAll('[data-island]').length === 5,
+  offline: () => {
+    const language = document.querySelector('#where').value;
+    const lesson = document.querySelector('#shelf a[data-page="learn"]');
+    const root = document.documentElement.lang === 'en' ? '../' : '../../';
+    const folder = language === 'en' ? '' : language + '/';
+    return (
+      !document.querySelector('#local').hidden &&
+      !!language &&
+      lesson.href === new URL(root + folder + 'learn/index.html', location.href).href
+    );
+  },
+  cinema: () => {
+    document.querySelector('[data-film="bridge"]').click();
+    document.querySelector('#next').click();
+    return document.querySelector('#seek').value === '6' && document.querySelector('#stage svg.bridge') !== null;
+  },
+  academy: () => {
+    document.querySelector('#share').click();
+    return document.querySelector('#sheet').open && document.querySelector('#link').value.includes('academy/#a1/');
+  },
+  explorer: () => {
+    const box = document.querySelector('#query');
+    box.value = 'rust-moved-value';
+    box.dispatchEvent(new Event('input'));
+    return (
+      document.querySelector('#case-id').textContent === 'rust-moved-value' &&
+      document.querySelector('#steps').textContent.includes('E0382')
+    );
+  },
+  compiler: () => {
+    document.querySelector('#another').click();
+    return document.querySelector('output').textContent === '10';
+  },
+  duels: () => {
+    document.querySelector('[data-side="1"]').click();
+    document.querySelector('#start').click();
+    return (
+      document.querySelector('main').dataset.phase === 'play' &&
+      document.querySelector('#game .input code').textContent.includes('(') &&
+      document.querySelectorAll('[data-pick]').length === 3
+    );
+  },
+  museum: () => {
+    const status = document.querySelector('#status');
+    const broken = status.dataset.kind === 'fail';
+    document.querySelector('#fix').click();
+    return broken && status.dataset.kind === 'skip' && !!document.querySelector('.changed');
+  },
+  mutations: () => {
+    document.querySelector('#mutate').click();
+    document.querySelector('[data-pick="1"]').click();
+    return (
+      document.querySelector('main').dataset.phase === 'answer' &&
+      document.querySelector('#evidence code').textContent.includes('250')
+    );
+  },
+  playground: () => {
+    document.querySelector('#apply').click();
+    return (
+      document.querySelector('#code').value.includes('≤ 256') && document.querySelector('#result').textContent === '255'
+    );
+  },
+  xray: () => {
+    document.querySelector('#witness').click();
+    document.querySelector('#next').click();
+    return (
+      document.querySelector('.live').dataset.kind === 'blocked' &&
+      document.querySelector('.line.on').dataset.number === '2'
+    );
+  },
   passport: () => {
     document.querySelector('#share').click();
     return document.querySelector('#sheet').open && document.querySelector('textarea').value.includes('passport/#v1-');

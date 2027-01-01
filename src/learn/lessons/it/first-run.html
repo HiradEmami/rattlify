@@ -1,0 +1,28 @@
+<p class="goal">dimostrare un programma, eseguirlo e sapere come capire che la dimostrazione è riuscita.</p>
+
+<p>Resta nella cartella interna <code>rattle</code> ed esegui:</p>
+
+<pre class="sh" from="rattle/README.md">
+echo hello | bazel run //tests/programs/cat   <i class="c"># prove a program that copies its input, and run it</i>
+bazel test //tests/runner/stack:stack_test    <i class="c"># run a crate's #[test] functions</i>
+</pre>
+
+<p>Il primo comando compila un programma che copia il proprio ingresso nell’uscita, quindi dovresti vedere <code>hello</code>. Alla prima esecuzione, Bazel controlla anche la logica e la libreria standard, operazione che richiede circa 5 minuti su 12 core. Le esecuzioni successive sono molto più veloci.</p>
+
+<h2>Dov’è il messaggio che dice “dimostrato”?</h2>
+
+<p>Non c’è, e questo sorprende molte persone. Una compilazione che riesce di solito non stampa nulla sulle sue dimostrazioni. Il segnale che tutto è stato dimostrato è che <strong><code>bazel build</code> termina senza errori</strong>, cioè quello che i programmatori chiamano codice di uscita 0.</p>
+
+<pre class="sh">
+bazel build //tests/programs/cat &amp;&amp; echo &quot;It is proved.&quot;
+</pre>
+
+<p>Non cercare il file eseguibile come conferma. Dopo una compilazione fallita, il file della tua ultima compilazione riuscita può essere ancora lì.</p>
+
+<quiz>
+<question>Come sai che tutte le dimostrazioni sono passate?</question>
+<wrong>La compilazione stampa la parola “verificato”.</wrong>
+<right>La compilazione termina con codice di uscita 0.</right>
+<wrong>Esiste un file eseguibile.</wrong>
+<why>Un vecchio eseguibile può restare da una compilazione precedente, e una compilazione riuscita è silenziosa. Basati sul codice di uscita.</why>
+</quiz>

@@ -1,0 +1,36 @@
+<p class="goal">ein Versprechen über das Ergebnis einer Funktion schreiben.</p>
+
+<p>Ab hier verwenden wir <strong>reines Rattle</strong>, also eine <code>.rt</code>-Datei ohne <code>#![dialect(Rust)]</code>.</p>
+
+<p><code>ensures</code> steht nach dem Funktionskopf und vor dem Funktionsrumpf. Es sagt, was wahr ist, wenn die Funktion zurückkehrt.</p>
+
+<pre class="rattle" note="checked by Rattle">
+<b>fn</b> add_ten(n: u32) -&gt; u64
+    <b class="g">ensures</b> <span class="cl">{ result ≡ n + 10 }</span>
+{
+    n <b>as</b> u64 + 10
+}
+</pre>
+
+<p>Drei Regeln erklären das meiste von dem, was du sehen wirst:</p>
+
+<ol>
+<li><strong>Es spricht nur darüber, was passiert, wenn die Funktion zurückkehrt.</strong> Eine Funktion, die ewig läuft, hält jedes <code>ensures</code>-Versprechen, weil sie nie an den Punkt kommt, an dem das Versprechen zählt. Um das auszuschließen, siehe <a href="#marks">Paniks und Endlosschleifen</a>.</li>
+<li><strong>Es nutzt echte Mathematik.</strong> Im Vertrag ist <code>n + 10</code> die gewöhnliche Addition auf natürlichen Zahlen. Sie kann nicht überlaufen. Das kann nur das <code>+</code> im Funktionsrumpf.</li>
+<li><strong>Es kann keine Rattle-Funktionen aufrufen.</strong> Der Vertrag darf nur AnTT-Definitionen verwenden, etwa die in deinem Ordner <code>specs</code>.</li>
+</ol>
+
+<p>Die zweite Regel macht Verträge ehrlich. Der Vertrag sagt, was die Antwort <em>sein sollte</em> – in einer Welt ohne Grenzen. Der Code muss mit den Grenzen leben und trotzdem dorthin gelangen.</p>
+
+<aside class="note">
+<p class="lead">Der Rumpf einer Funktion ist privat</p>
+<p>Wenn eine andere Funktion <code>add_ten</code> aufruft, sieht ihr Beweis nur den Vertrag. Er schaut niemals in den Rumpf hinein. Du kannst den Rumpf also beliebig umschreiben, und solange der Vertrag noch gilt, bricht kein anderer Beweis. Es bedeutet aber auch: Alles, was du zu versprechen vergisst, ist deinen Aufrufern unbekannt.</p>
+</aside>
+
+<quiz>
+<question>Eine Funktion hat gar keinen Vertrag. Was beweist Rattle über sie?</question>
+<right>Dass sie kein undefiniertes Verhalten hat</right>
+<wrong>Nichts, bis du einen schreibst</wrong>
+<wrong>Dass sie den richtigen Wert zurückgibt</wrong>
+<why>Speichersicherheit wird immer bewiesen. Ohne Vertrag kann die Funktion trotzdem in Panik geraten oder nie zurückkehren, und Aufrufer wissen nichts über ihr Ergebnis.</why>
+</quiz>

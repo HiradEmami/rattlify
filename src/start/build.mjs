@@ -1,6 +1,11 @@
 // The start page: a first screen with four pictures that lead to the pages, and below it how Rattle works.
 import { lessons } from '../learn/lessons.mjs';
 import { compilerNotice } from '../shared/compiler.mjs';
+import { badgeArt } from '../shared/stickers.mjs';
+import { passportLink } from '../passport/card.mjs';
+import { spotlight } from './spotlight/build.mjs';
+import { appLinks } from '../offline/manifest.mjs';
+import { certificateWords } from '../graduate/course.mjs';
 import { startAgain } from '../shared/figures.mjs';
 import {
   ICON,
@@ -17,14 +22,11 @@ import {
   speaks,
   words,
   wordsForScript,
+  toScript,
 } from '../shared/site.mjs';
 import { treeButton } from './christmas.mjs';
 import { EXAMPLE } from './example.mjs';
 import { fitHeading, fitTiles, isWordy } from './fit.mjs';
-import { passportLink } from '../passport/card.mjs';
-import { lens } from '../detective/scene.mjs';
-import { wrench } from '../fix/scene.mjs';
-import { badge } from '../daily/scene.mjs';
 import { projects } from './projects.mjs';
 import { bridgeAtNight, guide, host, noticeBoard, stampedeAtNoon, stepsAtDusk, sunrise } from './scenes.mjs';
 
@@ -57,7 +59,7 @@ function shortcuts(lang, text) {
 ${choices}
 </details>`
     : '';
-  return `<div class="shortcuts">${picker}<a href="${repository}" aria-label="${text.community.star}" title="${text.community.star}" dir="ltr">${branch}GitHub${star}</a>${treeButton(text.christmas)}</div>`;
+  return `<div class="shortcuts">${picker}<a class="repository" href="${repository}" aria-label="${text.community.star}" title="${text.community.star}" dir="ltr">${branch}GitHub${star}</a><!-- universal search -->${treeButton(text.christmas)}</div>`;
 }
 
 // One of the four pictures. hour: its colours, and the id of its title
@@ -74,15 +76,57 @@ const step = ({ title, text }, i) =>
 export default async function build(lang) {
   const text = await words('start', lang);
   const course = await words('learn', speaks('learn', lang) ? lang : 'en');
-  const passport = speaks('passport', lang) ? await words('passport', lang) : null;
-  const detective = speaks('detective', lang) ? await words('detective', lang) : null;
-  const repair = speaks('fix', lang) ? await words('fix', lang) : null;
-  const daily = speaks('daily', lang) ? await words('daily', lang) : null;
-  const challenge = speaks('break', lang) ? await words('break', lang) : null;
+  const extra = speaks('start/spotlight', lang) ? await words('start/spotlight', lang) : null;
   const { first, tiles, introduction, script } = text;
   const { to } = linksFrom('start', lang);
   const numberOfLessons = (await lessons(speaks('learn', lang) ? lang : 'en')).length;
-
+  const pages = [
+    'xray',
+    'playground',
+    'mutations',
+    'museum',
+    'duels',
+    'academy',
+    'daily',
+    'break',
+    'fix',
+    'detective',
+    'passport',
+    'explorer',
+    'compiler',
+  ];
+  const translated = {};
+  for (const key of pages) if (speaks(key, lang)) translated[key] = await words(key, lang);
+  const titles = Object.fromEntries(Object.entries(translated).map(([key, t]) => [key, t.title]));
+  const tour = extra && pages.every((key) => translated[key]) ? extra : null;
+  // Optional activities never block an existing tour.
+  const headlines = [];
+  if (speaks('graduate', lang)) {
+    const certificate = await certificateWords(lang);
+    translated.graduate = certificate;
+    titles.graduate = certificate.title;
+    headlines.push(['graduate', certificate.description]);
+  }
+  for (const key of ['eggs', 'studio', 'world', 'cinema', 'offline']) {
+    if (!speaks(key, lang)) continue;
+    const activity = await words(key, lang);
+    translated[key] = activity;
+    titles[key] = activity.title;
+    headlines.push([key, activity.headline ?? activity.description]);
+  }
+  const card = (key) => {
+    const t = translated[key];
+    if (t && key === 'passport') return passportLink(to, t);
+    return t
+      ? `<a class="break-game ${key}-game" href="${to(key)}">${badgeArt(key)}<span><strong>${t.title}</strong>${t.description}</span><b>${t.open ?? t.play}</b></a>`
+      : '';
+  };
+  const group = (list, heading) => {
+    const cards = list.map(card).filter(Boolean);
+    return cards.length
+      ? `${heading ? `<h2 class="group-title">${heading}</h2>` : ''}<div class="activities">${cards.join('\n')}</div>`
+      : '';
+  };
   const fourTiles = [
     { hour: 'night', href: to('bridge'), ...tiles.bridge, picture: bridgeAtNight() },
     { hour: 'noon', href: to('game'), ...tiles.game, picture: stampedeAtNoon() },
@@ -102,6 +146,12 @@ export default async function build(lang) {
   if (lang === 'en') startAgain();
   const hasOwnTitleFont = !!languages()[lang].fonts;
 
+  const bulletin = tour
+    ? spotlight(tour, { ...titles, projects: tour.projects }, to, tile, hasOwnTitleFont, headlines)
+    : '';
+  const guides = tour
+    ? `<nav class="guides"><a href="${to('compiler')}">${badgeArt('compiler')}${tour.checks}</a><a href="${to('explorer')}">${badgeArt('explorer')}${titles.explorer}</a></nav>`
+    : '';
   const colours = css('colours');
   return `<!DOCTYPE html>
 ${htmlTag(lang)}
@@ -109,24 +159,25 @@ ${htmlTag(lang)}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${about('start', lang, text)}
-${ICON}
+${ICON}${translated.offline ? appLinks(linksFrom('start', lang).asset) : ''}
 ${fonts(FONTS, lang)}
 ${FONT_FOR_SAME}
 <style>
 ${colours}${olderDark(colours, true)}
-${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('projects')}${css('christmas')}${read('shared', 'compiler.css')}</style>${languageStyle(lang)}
+${css('base')}${css('introduction')}${css('first-screen')}${css('community')}${css('projects')}${css('christmas')}${tour ? css('spotlight') : ''}${read('shared', 'compiler.css')}</style>${languageStyle(lang)}
 <script>
 ${read('start', 'head.js')}</script>
 </head>
 <body>
 <main>
-<div class="first${isWordy(fourTiles) ? ' wordy' : ''}">
+<div class="first${tour ? ' touring' : ''}${isWordy(fourTiles) ? ' wordy' : ''}">
 <header class="top dawn">
 ${shortcuts(lang, text)}
 <div class="sky">${sunrise()}<h1${fitHeading(first.heading, hasOwnTitleFont)}>${first.heading}</h1>${host()}</div>
-<div class="ground"><p>${first.about} <a href="#compiler">${first.compiler}</a></p>
+<div class="ground"><p>${first.about} <a href="#compiler">${tour ? tour.build : first.compiler}</a></p>
 <div class="go"><a class="button" href="${to('bridge')}">${first.bridge}</a><a class="how" href="#how">${first.how}</a></div></div>
 </header>
+${bulletin}
 <div class="ways"${fitTiles(fourTiles, hasOwnTitleFont)}>
 ${fourTiles.map(tile).join('\n')}
 </div>
@@ -140,15 +191,10 @@ ${introduction.steps.map(step).join('\n')}
 <figure class="try">${guide()}<figcaption>src/lib.rt <small>${introduction.example}</small></figcaption><pre><code>${EXAMPLE}</code></pre>
 <div class="build"><p role="status">${script.proved}</p><b class="n" aria-hidden="true">3</b><button type="button">${script.breakIt}</button></div></figure>
 </div>
-${compilerNotice(course.home.compiler)}
+${compilerNotice(course.home.compiler, guides)}
+${group(['world', 'studio', 'eggs', 'graduate', 'xray', 'playground', 'mutations', 'museum', 'duels', 'academy', 'cinema', 'offline'], tour?.activities)}
 <p class="where">${introduction.where({ bridge: to('bridge'), game: to('game'), puzzles: to('puzzles') })}</p>
-<div class="activities">
-${daily ? `<a class="break-game daily-game" href="${to('daily')}"><span><strong>${badge('calendar')} ${daily.title}</strong>${daily.description}</span><b>${daily.play}</b></a>` : ''}
-${challenge ? `<a class="break-game" href="${to('break')}"><span><strong>${challenge.title}</strong>${challenge.description}</span><b>${challenge.play}</b></a>` : ''}
-${repair ? `<a class="break-game fix-game" href="${to('fix')}"><span><strong>${wrench()} ${repair.title}</strong>${repair.description}</span><b>${repair.play}</b></a>` : ''}
-${detective ? `<a class="break-game detective-game" href="${to('detective')}"><span><strong>${lens()} ${detective.title}</strong>${detective.description}</span><b>${detective.play}</b></a>` : ''}
-</div>
-${passport ? passportLink(to, passport) : ''}
+${group(['daily', 'break', 'fix', 'detective', 'passport'], tour?.games)}
 ${projects(text.projects)}
 <aside class="community">
 <p>${text.community.invite}</p>
@@ -159,7 +205,8 @@ ${projects(text.projects)}
 <footer><p>${text.footer}</p>${languageMenu('start', lang, text.language)}</footer>
 <script>
 ${wordsForScript(script)}
-${read('start', 'page.js')}</script>
+${read('start', 'page.js')}
+${tour ? `${read('start', 'spotlight/page.js')}\nrunTour(${toScript(tour.controls)});` : ''}</script>
 ${credit('start', lang)}
 </body>
 </html>

@@ -1,0 +1,46 @@
+<p class="goal">wybierać między <code>omega</code>, <code>grind</code>, <code>refl</code> i ich pokrewnymi narzędziami.</p>
+
+<p>Taktyka to narzędzie, które szuka dowodu. Oto te, które warto znać:</p>
+
+<table>
+<tr><th>Taktyka</th><th>W czym jest dobra</th><th>Przykładowy cel</th></tr>
+<tr><td><code>refl</code></td><td>Rzeczy, które są identyczne po wyliczeniu</td><td><code>2 * 3 + 1 ≡ 7</code></td></tr>
+<tr><td><code>omega</code></td><td>Dodawanie, odejmowanie, porównania, mnożenie przez stałą liczbę</td><td><code>a &lt; b → a + 1 ≤ b</code></td></tr>
+<tr><td><code>grind</code></td><td>Arytmetyka połączona z równościami, przypadkami i lematami</td><td>Większość celów dotyczących kodu</td></tr>
+<tr><td><code>grind_qf</code></td><td>Kod z rozgałęzieniami. Sama nie szuka lematów, więc podaj jej lematy z wypełnionymi argumentami.</td><td><code>max</code> z wcześniejszej lekcji</td></tr>
+<tr><td><code>rw lemma</code></td><td>Zastępowanie jednej strony równości drugą</td><td>Jeden znany krok</td></tr>
+<tr><td><code>simp (a, b)</code></td><td>Robienie tego raz za razem</td><td>Porządkowanie długiego wyrażenia</td></tr>
+</table>
+
+<p><code>refl</code> jest tu wyjątkiem: nie jest taktyką i niczego nie szuka. To gotowy dowód z biblioteki AnTT, który mówi „obie strony są tym samym”. Plik dowodów importuje go za pomocą <code>from std.Path use refl</code>.</p>
+
+<p>Próbuj w tej kolejności: <code>omega</code>, jeśli to sama arytmetyka, a potem <code>grind</code>. Dopiero potem myśl samodzielnie.</p>
+
+<h2>Podawanie taktykom faktów</h2>
+
+<p>Taktyka może przyjąć w nawiasach listę dodatkowych faktów:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+size-mirror (node l x r) = <b>omega</b> (size-mirror l, size-mirror r)
+</pre>
+
+<p>Ten wiersz pochodzi z dowodu o drzewach. Pokazuje, że drzewo i jego lustrzane odbicie mają ten sam rozmiar. <code>l</code> i <code>r</code> to lewa i prawa część drzewa, a <code>size-mirror l</code> i <code>size-mirror r</code> to ten sam fakt dla tych mniejszych części. <code>omega</code> dostaje oba fakty i wykonuje na nich arytmetykę.</p>
+
+<h2>Taktyki są wyrażeniami</h2>
+
+<p>W Leanie słowo <code>by</code> rozpoczyna skrypt dowodowy. W AnTT nie ma skryptów. Taktykę wpisuje się dokładnie w miejscu oczekiwanego dowodu, jak każdą inną wartość. Ten przykład wypełnia trzy rzeczy naraz: liczbę i dwa dowody:</p>
+
+<pre class="antt" from="skills/antt/SKILL.md">
+between : (a b : ℕ) → a + 2 ≤ b → (m : ℕ) × (a &lt; m) × (m &lt; b)
+between a b h = (a + 1, <b>omega</b>, <b>omega</b>)
+</pre>
+
+<p>Mówi to: „Jeśli <code>b</code> jest większe od <code>a</code> o co najmniej 2, istnieje między nimi liczba <code>m</code>.” Dowód podaje tę liczbę, <code>a + 1</code>, i pozwala <code>omega</code> wykazać obie nierówności.</p>
+
+<quiz>
+<question>Której taktyki spróbujesz najpierw dla <code>x ≤ 10 → 2 * x ≤ 20</code>?</question>
+<wrong><code>refl</code></wrong>
+<wrong><code>rw</code></wrong>
+<right><code>omega</code></right>
+<why>To tylko porównanie i mnożenie przez stałą liczbę — dokładnie to, do czego służy <code>omega</code>.</why>
+</quiz>

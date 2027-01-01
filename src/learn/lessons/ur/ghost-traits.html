@@ -1,0 +1,45 @@
+<p class="goal">ایسی خصوصیت (trait) پڑھنا جو اپنے تمام نفاذات کے بارے میں کچھ وعدہ کرتی ہے۔</p>
+
+<p><strong>خصوصیت (trait)</strong> ان میتھڈز کی فہرست ہے جو کوئی قسم فراہم کر سکتی ہے، دوسری زبانوں میں interface کی طرح۔ Rattle میں ایک خصوصیت یہ بھی بتا سکتی ہے کہ اس کے میتھڈز کا <em>مطلب</em> کیا ہے۔</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>اس خصوصیت کا ایک <strong>ghost رکن</strong> <code>value</code> ہے۔ یہ اس قسم سے ایک عدد تک کا ریاضیاتی فنکشن ہے۔</li>
+<li>میتھڈ <code>score</code> وعدہ کرتا ہے کہ وہ ٹھیک یہی عدد واپس کرے گا۔</li>
+<li>ہر وہ قسم جو اس خصوصیت کو نافذ کرتی ہے، بتاتی ہے کہ اس کا اپنا <code>value</code> کیا ہے۔ کسی تاش کے پتے کے لیے یہ اس کا درجہ (rank) ہے۔</li>
+</ul>
+
+<p>اب آپ ایسا کوڈ لکھ سکتے ہیں جو اسکور رکھنے والی <em>کسی بھی</em> چیز کے لیے چلے، اور اسے ایک ہی بار ثابت کر سکتے ہیں۔ آپ کو یہ نہیں معلوم ہوتا کہ اسکور کیا ہے، لیکن یہ معلوم ہوتا ہے کہ <code>score()</code> وہی واپس کرتا ہے۔</p>
+
+<h2>شقیں کہاں لکھی جاتی ہیں؟</h2>
+
+<p>خصوصیت پر۔ کسی خصوصیت کا <code>impl</code> اپنے الگ <code>requires</code> یا <code>ensures</code> نہیں جوڑ سکتا۔ البتہ یہ ایسے نشانات شامل کر سکتا ہے جو بتائیں کہ میتھڈ کب ختم ہوتا ہے اور کیا کر سکتا ہے، جیسے <code>#[total]</code> یا <code>#[unconfined]</code>۔ اگر دو اقسام کو مختلف باتوں کا وعدہ کرنا ہو، تو خصوصیت پر ایک ghost رکن رکھیں، اور ہر قسم کو اس میں اپنی تفصیل بھرنے دیں۔</p>
+
+<h2>قوانین</h2>
+
+<p>کچھ خصوصیات کے ساتھ قوانین آتے ہیں۔ اگر آپ <code>Ord</code> کے ساتھ اپنا موازنہ لکھتے ہیں، تو آپ کو ثابت کرنا ہوگا کہ وہ معقول ہے: اگر <code>a</code> زیادہ سے زیادہ <code>b</code> ہو، اور <code>b</code> زیادہ سے زیادہ <code>c</code> ہو، تو <code>a</code> زیادہ سے زیادہ <code>c</code> ہوگا۔ ترتیب دینا (sorting) ایسے ہی قوانین پر منحصر ہوتا ہے، اور زیادہ تر زبانوں میں کوئی انہیں نہیں جانچتا۔</p>
+
+<quiz>
+<question>ایک نئی قسم <code>Score</code> کو نافذ کرتی ہے، لیکن اس کا <code>score</code> میتھڈ غلط عدد واپس کرتا ہے۔ کیا ہوتا ہے؟</question>
+<wrong>بلڈ پاس ہو جاتی ہے، اور غلطی تبھی نظر آتی ہے جب کوئی اسے پکڑے۔</wrong>
+<right>بلڈ ناکام ہو جاتی ہے، کیونکہ میتھڈ خصوصیت کے <code>ensures</code> پر پورا نہیں اترتا۔</right>
+<wrong>خصوصیت کا <code>value</code> بدل جاتا ہے تاکہ وہ <code>score</code> کی واپسی سے میل کھا جائے۔</wrong>
+<why>impl کو اپنے <code>value</code> کے ساتھ خصوصیت کا وعدہ ثابت کرنا ہوتا ہے۔</why>
+</quiz>

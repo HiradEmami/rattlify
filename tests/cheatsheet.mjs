@@ -15,7 +15,7 @@ import { PDF_STYLES, pdfFile } from '../src/cheatsheet/files.mjs';
 import { poppler } from '../src/prints/poppler.mjs';
 import { LANGUAGES } from '../src/shared/languages.mjs';
 import { ROOT, SITE, languages, linksFrom, speaks, words } from '../src/shared/site.mjs';
-import { test } from './lib/browser.mjs';
+import { readDownload, test } from './lib/browser.mjs';
 import { textOf } from './lib/prints-pictures.mjs';
 
 const SPOKEN = Object.keys(LANGUAGES).filter((lang) => speaks('cheatsheet', lang));
@@ -772,10 +772,8 @@ async function paper({ is, cdp, size, go, run, inPage, click }) {
   await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: FILES });
   await click('.get');
   const saved = path.join(FILES, 'rattle-cheat-sheet.pdf');
-  for (let i = 0; i < 30 && !fs.existsSync(saved); i++) await wait(100);
-  await wait(200);
   const original = fs.readFileSync(path.join(SITE, pdfFile('bright', 'en')));
-  const isSame = fs.existsSync(saved) && fs.readFileSync(saved).equals(original);
+  const isSame = (await readDownload(saved, original.length)).equals(original);
   const stays = (await run('location.pathname')).endsWith('/cheatsheet/');
   is('the button downloads the PDF', isSame && stays && original.length > 100000, original.length);
 
@@ -824,9 +822,9 @@ async function paper({ is, cdp, size, go, run, inPage, click }) {
 
 // Does the PDF still say what the page says?
 async function comparePdf({ is, inPage }, file, lang) {
-  const bookmarks = [...fs.readFileSync(file, 'latin1').matchAll(/\/Title (\(.*?\)|<.*?>)\s*\/Dest/gs)].map(
-    ([, title]) => title.slice(1, -1).replace(/^FEFF/, ''),
-  );
+  const bookmarks = [
+    ...fs.readFileSync(file, 'latin1').matchAll(/\/Title (\((?:\\.|[^\\)])*\)|<[^>]*>)\s*\/Dest/g),
+  ].map(([, title]) => title.slice(1, -1).replace(/^FEFF/, ''));
   const areSingle = bookmarks.length >= ALL && !bookmarks.some((title) => /^(.+)\1$/.test(title));
   is(`${lang}: every bookmark has its title once`, areSingle, bookmarks);
 

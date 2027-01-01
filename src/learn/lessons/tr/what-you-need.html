@@ -1,0 +1,43 @@
+<p class="goal">Rattle’ı kurup kurmayacağına ya da yalnızca okuyarak mı takip edeceğine karar ver.</p>
+
+<p>Bu kurs Anthropic’in Rattle sürümünü kullanır. Kaynaktan derlemesi zaman alır. Başlamadan önce bu tabloyu incele.</p>
+
+<table>
+<tr><th></th><th>Rattle’ı kullanmak için</th><th>Önce kendin derlemek için</th></tr>
+<tr><td>Sistem</td><td>AVX2 destekli bir işlemciye sahip x86-64 Linux</td><td>Aynısı</td></tr>
+<tr><td>Bellek</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Disk</td><td>Yaklaşık 10 GB</td><td>README ayrı bir sayı vermiyor, o yüzden fazladan yer bırak</td></tr>
+<tr><td>Programlar</td><td>gcc ve <code>bazel</code> olarak kurulmuş <a href="https://bazel.build/install/bazelisk">Bazelisk</a></td><td>Ayrıca <a href="https://rustup.rs">rustup</a>, Bash 4.4 veya daha yenisi ve GNU komut satırı araçları</td></tr>
+<tr><td>Süre</td><td>12 çekirdekte ilk denetim için yaklaşık 5 dakika</td><td>12 çekirdekte dört ila altı saat</td></tr>
+</table>
+
+<p><strong>Bazel</strong> bir derleme aracıdır. Projenin nelerden oluştuğunu <code>BUILD.bazel</code> adlı küçük dosyalarda ona anlatırsın, o da derleyiciyi ve kanıt denetleyicisini senin yerine çalıştırır. Bazelisk, doğru Bazel sürümünü indiren küçük bir programdır.</p>
+
+<p>AVX2 olduğundan emin değil misin? Linux’ta şu komut destek varsa <code>avx2</code> yazdırır:</p>
+
+<pre class="sh">
+grep -o -m1 avx2 /proc/cpuinfo
+</pre>
+
+<aside class="note">
+<p class="lead">Windows ve Mac</p>
+<p>Belgeler yalnızca x86-64 Linux’tan söz eder. Bir bulut makinesi veya Linux bilgisayar güvenli seçimdir. Windows’ta Linux programlarını çalıştıran WSL vardır, ama belgeler bundan hiç bahsetmediği için onu test edilmemiş say. Apple çipli Mac’lerin işlemcisi farklı türde olduğu için devre dışıdır.</p>
+</aside>
+
+<aside class="note">
+<p class="lead">Gayriresmî bir kısayol</p>
+<p>Aralık 2026’dan beri bir topluluk projesi olan <a href="https://github.com/rattle-foundation/rattle">Rattle Foundation</a>, uzun derlemeyi atlayabilmen için Linux ve Windows için hazır derleyiciler sunuyor. Anthropic’ten gelmiyor, erken bir önizleme ve kimse denetlemedi. İnceledik ama kendimiz tam olarak test etmedik. Bu kurs Anthropic’in sürümünü izler, bu yüzden bazı şeyler farklı davranabilir.</p>
+<p>Bu kurs gibi o da açık kaynaklıdır. İşine yararsa karşılığında bir şey vermeyi düşün: bir hata bildirimi ya da bir yıldız, genç bir projeye yardımcı olur.</p>
+</aside>
+
+<h2>Neden bu kadar uzun sürüyor?</h2>
+
+<p>Rattle derleyicisi Rattle ile yazılmıştır. Bu yüzden ilk seferinde onu başka bir şeyin derlemesi gerekir. AnTT bu işi, AnTT ile yazılmış küçük bir Rattle derleyicisini <em>çalıştırarak</em> yapar. Bu ilk adım çok yavaştır. Ondan sonra yeni derleyici kendini birkaç kez derler ve son iki sonucun bayt bayt eşleşmesi gerekir.</p>
+
+<quiz>
+<question>Linux, AVX2 ve 16 GB belleğe sahip bir dizüstü bilgisayarın var. Ne yapabilirsin?</question>
+<wrong>Hiçbir şey. Rattle 64 GB’tan az bellekle başlamayı reddeder.</wrong>
+<wrong>Derleyiciyi gece boyunca kaynaktan derleyip sonra kullanabilirsin.</wrong>
+<right>Daha büyük bir makinede derlenmiş bir derleyici edinirsen Rattle’ı kullanabilirsin.</right>
+<why>Rattle’ı kullanmak 16 GB gerektirir. Derleyiciyi derlemek 32 GB ister. Kiralanan bir bulut makinesi büyük derlemeyi yapabilir.</why>
+</quiz>

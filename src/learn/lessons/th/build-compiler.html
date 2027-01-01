@@ -1,0 +1,39 @@
+<p class="goal">มีคอมไพเลอร์ที่ใช้งานได้อยู่ใน <code>build/rattle</code></p>
+
+<p>เริ่มจากโคลนคลังซอร์สโค้ดมาก่อน:</p>
+
+<pre class="sh">
+git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle
+</pre>
+
+<p>ใช่แล้ว <code>rattle</code> สองชั้น คลังซอร์สโค้ดนี้แบ่งออกเป็นสามส่วน: <code>rattle/</code> คือตัวภาษา <code>antt/</code> คือผู้ช่วยพิสูจน์ และ <code>x86-model/</code> คือส่วนอธิบายการทำงานของโปรเซสเซอร์</p>
+
+<aside class="note">
+<p class="lead">ไม่มีเวลาบิลด์เองเหรอ?</p>
+<p>คอมไพเลอร์ที่ใช้ตรวจโค้ดของคอร์สนี้มีให้ดาวน์โหลดที่นี่: <a href="https://github.com/HiradEmami/rattlify/releases/tag/rattle-compiler-3237c14">คอมไพเลอร์ Rattle สำหรับ x86-64 Linux</a> เป็นซอร์สโค้ดของ Anthropic โดยไม่แก้ไขใดๆ บิลด์โดย Rattlify ไม่ใช่ Anthropic คอมไพเลอร์นี้ผูกกับคอมมิตหนึ่งของ Rattle และในหน้านั้นมีคำสั่งสำหรับดึงคอมมิตดังกล่าวแล้ววางคอมไพเลอร์ไว้ที่ <code>build/rattle</code> เมื่อทำตามนั้นเสร็จแล้ว ข้ามเนื้อหาที่เหลือของบทนี้ได้เลย</p>
+</aside>
+
+<p>จากนั้นรันสองบรรทัดนี้จากโฟลเดอร์ชั้นใน:</p>
+
+<pre class="sh" from="rattle/README.md">
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+</pre>
+
+<p>แล้วปล่อยให้มันทำงานไปหลายชั่วโมง <strong>มันอาจเงียบไปเป็นชั่วโมงโดยที่ยังทำงานตามปกติอยู่</strong> และมันอาจพิมพ์หมายเหตุว่าบางฟังก์ชันไม่ได้ถูกคอมไพล์ ซึ่งไม่มีอันตรายอะไร</p>
+
+<p>เมื่อเสร็จเรียบร้อย คอมไพเลอร์จะอยู่ที่ <code>build/rattle</code></p>
+
+<h2>ถ้ามีอะไรผิดพลาด</h2>
+
+<ul>
+<li><strong>หยุดทำงานพร้อมข้อผิดพลาดหน่วยความจำไม่พอ</strong> การบิลด์ต้องใช้ 32 GB ลองปิดโปรแกรมอื่น หรือเปลี่ยนไปใช้เครื่องที่ใหญ่ขึ้น</li>
+<li><strong>หาเครื่องมือไม่เจอ</strong> ตรวจสอบว่า <code>gcc</code>, <code>bazel</code> และ <code>rustup</code> ใช้งานได้ในเทอร์มินัลเดียวกัน</li>
+<li><strong>คุณแก้ไขโค้ดของตัวคอมไพเลอร์เอง</strong> รัน <code>./bootstrap.sh build/rattle</code> เพื่อเริ่มจากคอมไพเลอร์ที่คุณมีอยู่แล้ว ซึ่งจะใช้เวลาประมาณ 45 นาที</li>
+</ul>
+
+<aside class="note">
+<p class="lead">อยากลองแค่ส่วนการพิสูจน์อย่างเดียวเหรอ?</p>
+<p>AnTT ทำงานแยกจากส่วนอื่นได้ มันใช้เวลาบิลด์ประมาณ 15 นาทีด้วยคำสั่ง <code>cargo build --release -p antt</code> ในโฟลเดอร์ <code>antt</code> และใช้หน่วยความจำประมาณ 9 GB ส่วนที่ 5 และส่วนที่ 8 มีแบบฝึกหัดที่ใช้แค่ AnTT เท่านั้น</p>
+</aside>

@@ -8,20 +8,33 @@ import { counter } from './counter.mjs';
 
 export { counter };
 
+// Chrome assigns the final filename when the download finishes. Busy runners can take several seconds.
+export async function readDownload(file, expectedSize) {
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const bytes = fs.statSync(file, { throwIfNoEntry: false })?.size;
+    if (bytes && (expectedSize === undefined || bytes === expectedSize)) return fs.readFileSync(file);
+    await wait(100);
+  }
+  throw new Error('Missing or incomplete download: ' + path.basename(file));
+}
+
 // test('puzzles', async ({ is, go, click, run }) => { … }) opens everything, runs the test and closes it again
 export async function test(name, check, { width, height, args } = {}) {
   const { is, end } = counter(name);
   const server = await startServer({ base: '/repo/' }); // in a folder, as on GitHub Pages
+  const cleanup = [];
+  const afterClose = (fn) => cleanup.push(fn);
   let browser;
   try {
     browser = await openChrome({ profile: `test-${name.replace(/\W+/g, '-')}`, width, height, args });
-    await check({ is, site: server.url, ...browser, ...hands(browser, server.url, is) });
+    await check({ is, site: server.url, ...browser, ...hands(browser, server.url, is), afterClose });
     is('no mistakes in the console', !browser.logs.some((l) => l.startsWith('EXCEPTION')), browser.logs);
   } catch (e) {
     is('the test ran to its end', false, e.stack);
   } finally {
     await browser?.close();
     server.close();
+    for (const fn of cleanup) await fn();
     end();
   }
   process.exit();

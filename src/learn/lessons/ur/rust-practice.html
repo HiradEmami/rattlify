@@ -1,0 +1,61 @@
+<p class="goal">پینک کر سکنے والے فنکشن کو ایسے فنکشن میں بدل سکیں جو <code>None</code> واپس کرے۔</p>
+
+<p>اب کچھ لکھنے کا وقت ہے۔ آپ یہ کام <a href="https://play.rust-lang.org">Rust Playground</a> میں کر سکتے ہیں۔</p>
+
+<exercise>
+<h2>مشق: ایسا مجموعہ جو کبھی پینک نہ کرے</h2>
+
+<p>یہ فنکشن سینٹس میں رقوم کو جمع کرتا ہے۔ بڑی رقوم کے ساتھ یہ Rust انداز میں پینک کر جاتا ہے، کیونکہ مجموعہ <code>u32</code> میں نہیں سماتا۔</p>
+
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; u32 {
+    <b>let</b> <b>mut</b> sum = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum += amount;
+    }
+    sum
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{}&quot;</i>, total(&amp;[250, 1_000, 5]));
+}
+</pre>
+
+<p>اسے اس طرح بدلیں کہ یہ <code>Option&lt;u32&gt;</code> واپس کرے: اگر مجموعہ سما جائے تو مجموعہ، اور اگر نہ سمائے تو <code>None</code>۔</p>
+
+<hint>
+<p>Rust میں مکمل اعداد کا ایک میتھڈ <code>checked_add</code> ہوتا ہے۔ اگر مجموعہ سما جائے تو <code>a.checked_add(b)</code> ہمیں <code>Some(a + b)</code> دیتا ہے، ورنہ <code>None</code>۔ اور <code>?</code>، <code>Option</code> پر بھی کام کرتا ہے۔</p>
+</hint>
+
+<solution>
+<pre class="rust" note="runs as Rust">
+<b>fn</b> total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    <b>let</b> <b>mut</b> sum: u32 = 0;
+    <b>for</b> &amp;amount <b>in</b> amounts {
+        sum = sum.checked_add(amount)?;
+    }
+    Some(sum)
+}
+
+<b>fn</b> main() {
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[250, 1_000, 5]));
+    println!(<i class="s">&quot;{:?}&quot;</i>, total(&amp;[4_000_000_000, 300_000_000]));
+}
+</pre>
+
+<pre class="output">
+Some(1255)
+None
+</pre>
+
+<p>ہیڈر اب سچ بتاتا ہے: ہو سکتا ہے کوئی مجموعہ نہ نکلے۔ لیکن یہ اب بھی نہیں بتاتا کہ عدد <em>کیا</em> ہے۔ ایک ایسا ورژن جو ہمیشہ <code>None</code> واپس کرے اس کا ہیڈر بھی یہی ہوگا۔ یہ بتانا کہ نتیجے کا کیا مطلب ہے، معاہدے کا کام ہے۔</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>ہیڈر <code>fn total(amounts: &amp;[u32]) -&gt; Option&lt;u32&gt;</code> کیا وعدہ کرتا ہے؟</question>
+<wrong>کہ نتیجہ رقوم کا مجموعہ ہے</wrong>
+<wrong>کہ یہ <code>None</code> صرف تب واپس کرتا ہے جب مجموعہ بہت بڑا ہو</wrong>
+<right>صرف یہ کہ کس قسم کی قدریں اندر جاتی ہیں اور باہر آتی ہیں</right>
+<why>قسم بتاتی ہے کہ آپ کو کس <em>طرح</em> کی قدر ملتی ہے۔ معاہدہ بتاتا ہے کہ <em>کون سی</em> قدر۔</why>
+</quiz>

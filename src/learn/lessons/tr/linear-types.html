@@ -1,0 +1,51 @@
+<p class="goal">bir değerin kapsam dışına çıkıp çıkamayacağını öngör.</p>
+
+<p>Bir değişken, oluşturulduğu <code>{ … }</code> bloğunun sonuna kadar yaşar. O noktada <strong>kapsam dışına çıkar</strong>. Rust’ta o zaman değerini unutabilirsin, çünkü Rust onu temizler. Yalın Rattle’da ise, <strong>türü buna izin vermedikçe bunu yapamazsın</strong>.</p>
+
+<table>
+<tr><th>Tür</th><th>Nasıl elde edersin</th><th>Bir değerle ne yapabilirsin</th></tr>
+<tr><td><strong>Doğrusal</strong></td><td>Kendi türlerin için varsayılan</td><td>Tam olarak bir kez tüket. Kaybetmek hatadır.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Kapsam dışına çıkmasına izin ver. Rust’taki gibi temizlenir.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Herhangi bir sayı gibi bir <code>Copy</code> türü</td><td>İstediğin kadar kopyala ve unut.</td></tr>
+</table>
+
+<h2>Neden doğrusal tür istenir?</h2>
+
+<p>Çünkü bazı şeylerin unutulmaması gerekir. Teslim edilmesi gereken bir bilet ya da tamamlanması ya da iptal edilmesi gereken bir ödeme düşün. Doğrusal bir türle derleyici bunu sana hatırlatır. Bir kütüphane kitabı gibidir: elinde tutabilir, ödünç verebilir veya iade edebilirsin; ama hiç eline geçmemiş gibi davranamazsın.</p>
+
+<h2>Göreceğin hata</h2>
+
+<p>Bu, derleyicinin kendi testlerinden gelen hata iletisidir:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>Fonksiyon bir değer alır ve sonra biter. Dolayısıyla değer kaybolur. İleti sana ne yapacağını da söyler:</p>
+
+<ul>
+<li><strong>Başkasına aktar.</strong> Geri döndür ya da başka birine ver.</li>
+<li><strong><code>Drop</code> türet,</strong> eğer kendi türünsa ve unutulması sakıncasızsa.</li>
+<li><strong>Bir kısıt ekle,</strong> eğer tür herhangi bir türü temsil eden bir <code>T</code> ise: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. <code>T: Drop</code> kısmına <strong>kısıt</strong> denir. Bırakılabildiği sürece herhangi bir türün geçerli olduğunu söyler.</li>
+</ul>
+
+<p>Çoğu struct’ın için ikinci yol yeterli olur:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Yalın Rattle’da <code>struct Point { x: u32, y: u32 }</code> yazıyorsun ve bir fonksiyon bundan bir tane oluşturup görmezden geliyor. Ne olur?</question>
+<wrong>Rust’taki gibi sonda temizlenir.</wrong>
+<right>Derleme başarısız olur, çünkü <code>Point</code> doğrusaldır.</right>
+<wrong>Program fonksiyonun sonunda panikler.</wrong>
+<why>Aksini söylemedikçe kendi türlerin doğrusaldır. <code>#[derive(Drop)]</code> eklersen Rust’taki gibi çalışır. Rust lehçesinde bu kendiliğinden olur.</why>
+</quiz>

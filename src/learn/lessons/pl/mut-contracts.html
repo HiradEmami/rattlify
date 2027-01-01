@@ -1,0 +1,52 @@
+<p class="goal">napisać kontrakt dla metody z <code>&amp;mut self</code>.</p>
+
+<p>Większość prawdziwych typów ma metody, które je zmieniają. Kontrakty dla takich metod opierają się na jednym schemacie, a jego najlepszy przykład znasz już z wcześniejszych lekcji:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<b>pub</b> <b>fn</b> push(&amp;<b>mut</b> <b>self</b>, value: T)
+    <b class="g">ensures</b> <span class="cl">{ self.new ≡ self.old ++ [ value ] }</span>
+</pre>
+
+<p>A oto odwrotny kierunek, ze stosu w testach repozytorium (taki stos to lista, na której dodajesz i zdejmujesz elementy wyłącznie na końcu). Metoda <code>pop</code> zdejmuje ostatni element:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/slots/src/lib.rt">
+    <b>pub</b> <b>fn</b> pop(&amp;<b>mut</b> <b>self</b>) -&gt; T
+        <b class="g">requires</b> <span class="cl">{ 0 &lt; length self.old }</span>
+        <b class="g">ensures</b> <span class="cl">{ self.old ≡ self.new ++ [ result ] }</span>
+</pre>
+
+<p>Przeczytaj ostatni wiersz dwa razy. Nie mówi on, jak obliczyć nową listę. Mówi, że <strong>stara</strong> lista to nowa lista z wynikiem na końcu. To jedno równanie wyznacza jednocześnie nową listę i wynik.</p>
+
+<h2>Równania można odwracać</h2>
+
+<p>Kontrakt jest stwierdzeniem, a nie przepisem. Wybierz postać najłatwiejszą do przeczytania. Jeśli trudno powiedzieć, czym <em>jest</em> wynik, powiedz, jak wynik i wejście <em>do siebie pasują</em>.</p>
+
+<p>Podobnie jest z dzieleniem. Zamiast wyjaśniać, jak dzielić, możesz powiedzieć: iloraz razy dzielnik plus reszta daje liczbę wyjściową, a reszta jest mniejsza od dzielnika.</p>
+
+<exercise>
+<h2>Ćwiczenie: Zdejmij z początku</h2>
+
+<p>Napisz kontrakt dla funkcji <code>take_first</code>, która usuwa i zwraca pierwszy element niepustej listy. Powinien mówić wszystko, co wywołujący może chcieć wiedzieć.</p>
+
+<hint>
+<p><code>x ∷ rest</code> to lista z elementem <code>x</code> na początku.</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<b>pub</b> <b>fn</b> take_first(items: &amp;<b>mut</b> Vec&lt;u32&gt;) -&gt; u32
+    <b class="g">requires</b> <span class="cl">{ 0 &lt; length items.old }</span>
+    <b class="g">ensures</b> <span class="cl">{ items.old ≡ result ∷ items.new }</span>
+</pre>
+
+<p>„Stara lista to wynik, a po nim nowa lista.”</p>
+</solution>
+</exercise>
+
+<quiz>
+<question><code>pop</code> obiecuje <code>self.old ≡ self.new ++ [ result ]</code>. Wrzucasz 5 za pomocą push, a potem robisz pop. Co możesz udowodnić o zdjętej wartości?</question>
+<wrong>Tylko to, że jest jakimś elementem stosu</wrong>
+<right>Jest równa 5, a stos wygląda tak samo jak wcześniej.</right>
+<wrong>Nic, ponieważ kontrakt nie wspomina o 5</wrong>
+<why>Nazwij początkowy stos <code>s</code>. Po push stos to <code>s ++ [ 5 ]</code>. Obietnica <code>pop</code> mówi, że ta sama lista to nowy stos z <code>result</code> na końcu. Jeśli dwie listy są równe, to równe są ich ostatnie elementy oraz cała reszta. Zatem <code>result</code> wynosi 5, a nowy stos to <code>s</code>.</why>
+</quiz>

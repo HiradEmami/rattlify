@@ -1,0 +1,63 @@
+<p class="goal">பெயரிடப்பட்ட உட்பிரிவுகள், பீதி நிபந்தனைகள் மற்றும் நிழல் அளவுருக்களைப் படி.</p>
+
+<p>முக்கிய உட்பிரிவுகள் இப்போது உனக்குத் தெரியும். இந்தச் சில உட்பிரிவுகள் ஒப்பந்தங்களைப் படிக்கவும் நிரூபிக்கவும் எளிதாக்குகின்றன. இவை அனைத்தும் <a href="repo:rattle/tests/programs/by_hand/clauses/src/lib.rt">ஒரு சோதனை கிரேட்டிலிருந்து</a> எடுக்கப்பட்டவை.</p>
+
+<h2>உட்பிரிவுகளுக்குப் பெயர் கொடு</h2>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> halves(n: u8) -&gt; (u8, u8)
+    <b class="g">requires</b> small <span class="cl">{ n &lt; 100 }</span>
+    <b class="g">ensures</b> sum <span class="cl">{ result.0 + result.1 ≡ n }</span>
+    <b class="g">ensures</b> ordered <span class="cl">{ result.0 ≤ result.1 }</span>
+{
+    (n / 2, n - n / 2)
+}
+</pre>
+
+<p><code>small</code>, <code>sum</code> மற்றும் <code>ordered</code> வெறும் பெயர்கள். பல உட்பிரிவுகள் இருக்கலாம், அவை அனைத்தும் பொருந்த வேண்டும். நிரூபணத்தில் ஓர் உண்மையை அதன் பெயரால் நீ கேட்கலாம். <code>result.0</code> மற்றும் <code>result.1</code> அந்த இணையின் இரு பகுதிகள்.</p>
+
+<h2>எப்போது பீதி அடையலாம், எப்போது முடியும் எனச் சொல்</h2>
+
+<p><code>#[total]</code> என்றால் «அது எப்போதும் முடியும், ஒருபோதும் பீதி அடையாது». சில நேரங்களில் அது சில உள்ளீடுகளுக்கு மட்டுமே உண்மை. எப்போது அது கண்டிப்பாக முடியும் என்பதை <code>total_if</code> சொல்கிறது. எப்போது பீதி அடையலாம் என்பதை <code>panics_only_if</code> சொல்கிறது:</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> wait(forever: bool)
+    <b class="g">total_if</b> <span class="cl">{ forever ≡ false }</span>
+    <b class="g">panics_only_if</b> <span class="cl">{ ⊥ }</span>
+{
+    <b>while</b> forever {}
+}
+
+<b>pub</b> <b>fn</b> checked(n: u8) -&gt; u8
+    <b class="g">panics_only_if</b> <span class="cl">{ n ≡ 0 }</span>
+{
+    assert!(n != 0);
+    n - 1
+}
+</pre>
+
+<p><code>forever</code> தவறு என்றால் <code>wait</code> கண்டிப்பாக முடியும். <code>⊥</code> என்ற குறியீடு «ஒருபோதும் உண்மையல்ல» எனப் பொருள்படும், எனவே அது ஒருபோதும் பீதி அடையாது. <code>checked</code> என்பது 0-க்கு மட்டுமே பீதி அடையலாம்.</p>
+
+<h2>நிழல் அளவுருக்கள்</h2>
+
+<p><strong>நிழல் மதிப்பு</strong> (ghost) என்பது நிரூபணங்களில் மட்டுமே இருக்கும் மதிப்பு. இயங்கும் நிரலில் அது இருக்காது.</p>
+
+<pre class="rattle" from="rattle/tests/programs/by_hand/clauses/src/lib.rt">
+<b>pub</b> <b>fn</b> below(value: u8) -&gt; u8
+    <b class="g">ghost</b> limit: <span class="cl">{ ℕ }</span>
+    <b class="g">requires</b> <span class="cl">{ value &lt; limit }</span>
+    <b class="g">ensures</b> <span class="cl">{ result &lt; limit }</span>
+{
+    value
+}
+</pre>
+
+<p>«எந்த எண் <code>limit</code>-ஐயும் தேர்ந்தெடு. உன் மதிப்பு அதற்குக் கீழே இருந்தால், விடையும் அதற்குக் கீழே இருக்கும்.» அழைப்பாளர் தன் நிரூபணத்தில் <code>limit</code>-ஐத் தேர்ந்தெடுப்பார்; நிரல் அதற்காக எந்தச் செலவும் செய்யாது.</p>
+
+<quiz>
+<question><code>checked(5)</code> அழைப்பைப் பற்றி என்ன சொல்லலாம்?</question>
+<right>அது பீதி அடையாது.</right>
+<wrong>செயற்கூறில் ஓர் <code>assert!</code> இருப்பதால் அது பீதி அடையலாம்.</wrong>
+<wrong>அது 5-ஐத் திருப்பித் தரும்.</wrong>
+<why><code>n</code> என்பது 0 ஆக இருந்தால் மட்டுமே அது பீதி அடையும். ஆனால் மீண்டும் பார்: <code>ensures</code> இல்லை, எனவே உடல் தெளிவாக 4 தந்தாலும் அழைப்பாளருக்கு விடையும் தெரியாது.</why>
+</quiz>

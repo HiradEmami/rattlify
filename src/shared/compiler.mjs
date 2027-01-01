@@ -18,12 +18,15 @@ const sheet = `<svg class="compiler-sheet" viewBox="0 0 84 86" fill="none" strok
 const download = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>`;
 
 // Keep the scope of the checks and the source of the download together on both entry pages.
-export const compilerNotice = (text) => `<section class="compiler" id="compiler" aria-labelledby="compiler-title">
+export const compilerNotice = (
+  text,
+  guides = '',
+) => `<section class="compiler" id="compiler" aria-labelledby="compiler-title">
 ${sheet}
 <h2 id="compiler-title">${text.title}</h2>
 <p>${text.scope} <a href="${report}">${text.report}</a></p>
 <div class="compiler-get">
 <a href="${compilerRelease}">${download}<span>${text.download}<small dir="ltr">x86-64 Linux · ${revision}</small></span></a>
 <p>${text.source}</p>
-</div>
+</div>${guides}
 </section>`;

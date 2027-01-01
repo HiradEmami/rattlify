@@ -1,0 +1,45 @@
+<p class="goal">makabasa ng trait na nangangako ng isang bagay tungkol sa lahat ng implementasyon nito.</p>
+
+<p>Ang isang <strong>trait</strong> ay isang listahan ng mga method na puwedeng ialok ng isang type, tulad ng interface sa ibang mga wika. Sa Rattle, puwede ring sabihin ng isang trait kung ano ang <em>ibig sabihin</em> ng mga method nito.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>May <strong>ghost member</strong> ang trait, ang <code>value</code>. Isa itong matematikal na function mula sa type papunta sa isang numero.</li>
+<li>Nangangako ang method na <code>score</code> na eksaktong ibabalik nito ang numerong iyon.</li>
+<li>Bawat type na nagpapatupad ng trait ay nagsasabi kung ano ang sarili nitong <code>value</code>. Para sa isang card, ito ang rank.</li>
+</ul>
+
+<p>Ngayon, puwede ka nang magsulat ng code na gumagana para sa <em>anumang</em> bagay na may score, at patunayan ito nang minsan. Hindi mo alam kung ano ang score, pero alam mong ibinabalik ito ng <code>score()</code>.</p>
+
+<h2>Saan inilalagay ang mga clause?</h2>
+
+<p>Sa trait. Ang isang <code>impl</code> ng trait ay hindi makakapagdagdag ng sarili nitong <code>requires</code> o <code>ensures</code>. Puwede pa rin itong magdagdag ng mga marka na nagsasabi kung kailan nagtatapos ang method at kung ano ang puwede nitong gawin, tulad ng <code>#[total]</code> o <code>#[unconfined]</code>. Kung dalawang type ang kailangang mangako ng magkaibang bagay, maglagay ng ghost member sa trait, at hayaan ang bawat type na punan ito.</p>
+
+<h2>Mga batas</h2>
+
+<p>May mga trait na may kasamang tuntunin. Kung magsusulat ka ng sarili mong paghahambing gamit ang <code>Ord</code>, kailangan mong patunayan na may katuturan ito: kung ang <code>a</code> ay hindi lalampas sa <code>b</code>, at ang <code>b</code> ay hindi lalampas sa <code>c</code>, ang <code>a</code> ay hindi lalampas sa <code>c</code>. Nakasalalay ang pag-sort sa mga ganitong tuntunin, at sa karamihan ng wika ay walang sumusuri sa mga ito.</p>
+
+<quiz>
+<question>May bagong type na nagpatupad ng <code>Score</code>, pero maling numero ang ibinabalik ng <code>score</code> method nito. Ano ang mangyayari?</question>
+<wrong>Pumapasa ang build, at makikita lang ang pagkakamali kapag may nakapansin nito.</wrong>
+<right>Nabibigo ang build, dahil hindi natutupad ng method ang <code>ensures</code> ng trait.</right>
+<wrong>Nagbabago ang <code>value</code> ng trait para tumugma sa ibinabalik ng <code>score</code>.</wrong>
+<why>Kailangang patunayan ng impl ang pangako ng trait gamit ang sarili nitong <code>value</code>.</why>
+</quiz>

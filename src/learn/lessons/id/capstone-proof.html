@@ -1,0 +1,84 @@
+<p class="goal">menyelesaikan crate dan menguji bahwa bukti-buktinya memang bermakna.</p>
+
+<p>Inilah keseluruhan berkas buktinya:</p>
+
+<pre class="antt" file="proofs/Lib.antt" from="skills/rattle/SKILL.md">
+<b>from</b> RattleGenerated.Prelude <b>use</b> ThisTarget
+<b>mod</b> proofs ⦃this_target : ThisTarget⦄ <b>where</b>
+
+<b>from</b> Rattle.core.specs.Lemmas.Auto <b>use</b> auto
+<b>from</b> Rattle.sift.crate.needs <b>use</b> find-returns-clause-miss-goal
+<i class="c">-- the imports above</i>
+
+<b>pub</b> <b>ruleset</b> default_tactic = (auto, append-nil, append_assoc)
+
+<b>pub</b> find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = <b>grind</b> (elements, known.loop-i.invariant i)
+</pre>
+
+<h2>Mengapa dua lema ini?</h2>
+
+<p>Pikirkan satu putaran <code>small</code>. Sebelumnya, <code>kept</code> digabungkan dengan jawaban untuk <code>x ∷ rest</code>. Sesudahnya, <code>x</code> berpindah dari bagian kanan ke ujung bagian kiri. Untuk melihat bahwa tidak ada yang berubah, taktik harus tahu bahwa kamu boleh menggeser tanda kurung: <code>(a ++ b) ++ c</code> sama dengan <code>a ++ (b ++ c)</code>. Itulah <code>append_assoc</code>. Di akhir, bagian kanannya kosong, dan <code>append-nil</code> menyatakan bahwa menggabungkan dengan daftar kosong tidak mengubah apa pun.</p>
+
+<h2>Satu target yang tersisa</h2>
+
+<p>Taktik menyelesaikan semuanya kecuali satu target: klausa <code>miss</code> milik <code>find</code>. Namanya, <code>find-returns-clause-miss</code>, memberi tahu dari mana ia berasal. Target itu tentang fungsi <code>find</code>, pada titik saat ia kembali, untuk klausa bernama <code>miss</code>. Di <a href="#goals-and-answers">bagian 6</a> kamu mengisi sebuah <code>record</code> berisi semua target dari sebuah fungsi. Kamu juga bisa menjawab satu target saja secara terpisah berdasarkan namanya, seperti di sini. Jawabannya adalah sebuah fungsi, dan masukannya mengikuti klausa dari kiri ke kanan:</p>
+
+<ul>
+<li><code>known</code> adalah apa yang sudah diketahui pada titik tersebut.</li>
+<li><code>_</code> adalah fakta bahwa hasilnya <code>None</code>. Jawaban ini tidak membutuhkannya.</li>
+<li><code>i</code> adalah posisinya.</li>
+<li><code>found</code> adalah klaim bahwa kunci <em>memang</em> berada di posisi <code>i</code>. Untuk membuktikan <code>≢</code>, kamu mengasumsikan <code>≡</code> lalu menunjukkan bahwa hal itu mustahil.</li>
+</ul>
+
+<p>Jadi jawaban itu berkata: “Misalkan kunci berada di posisi <code>i</code>. Ambil invarian untuk <code>i</code>, tambahkan fakta pustaka tentang item di dalam daftar, maka kamu mendapatkan kontradiksi.”</p>
+
+<h2>Sekarang rusak kodenya</h2>
+
+<p>Sebuah bukti hanya berharga jika ia gagal untuk kode yang salah. Coba perubahan ini satu per satu, dan jalankan <code>.dev</code> setelah masing-masing perubahan. Pada perubahan terakhir, teks bukti lama yang tertinggal akan memunculkan galat tentang nama-nama yang sudah tidak ada.</p>
+
+<table>
+<tr><th>Perubahan</th><th>Yang seharusnya terjadi</th></tr>
+<tr><td><code>x &lt; limit</code> menjadi <code>x &lt;= limit</code></td><td><code>small</code> memiliki target terbuka. Kode baru juga menyimpan angka yang sama dengan batas.</td></tr>
+<tr><td><code>i += 1</code> menjadi <code>i += 2</code></td><td><code>find</code> memiliki target terbuka. Separuh posisi tidak pernah diperiksa.</td></tr>
+<tr><td>Hapus klausa <code>miss</code>, lalu langsung kembalikan <code>None</code> tanpa perulangan. Hapus juga bagian bukti tentang <code>find</code>: invariannya, jawabannya untuk <code>miss</code>, serta dua nama yang diimpor, <code>find-given</code> dan <code>find-returns-clause-miss-goal</code>. Pertahankan <code>small-given</code>, karena <code>small</code> masih membutuhkannya.</td><td>Build <strong>lolos</strong>. Sekarang kamu melihat untuk apa klausa itu ada.</td></tr>
+</table>
+
+<exercise>
+<h2>Latihan: Perluas crate ini</h2>
+
+<p>Tambahkan fungsi ketiga, <code>count_small</code>, yang mengembalikan <em>berapa banyak</em> angka yang lebih kecil dari batas. Tulis kontraknya tanpa spesifikasi baru. Lalu pikirkan invariannya.</p>
+
+<hint>
+<p>Kamu sudah memiliki <code>below</code>. Berapa panjang hasilnya?</p>
+</hint>
+
+<solution>
+<pre class="rattle" note="checked by Rattle in context">
+<i class="a">#[total]</i>
+<b>pub</b> <b>fn</b> count_small(items: &amp;[u32], limit: u32) -&gt; usize
+    <b class="g">ensures</b> <span class="cl">{ result ≡ length (specs.below limit items.now) }</span>
+{
+    <b>let</b> <b>mut</b> count = 0;
+    <b>for</b> &amp;x <b>in</b> items {
+        <b>if</b> x &lt; limit {
+            count += 1;
+        }
+    }
+    count
+}
+</pre>
+
+<p>Invariannya memiliki dua bagian yang sama seperti <code>count_above</code> di <a href="#count-loop">bagian 8</a>: hitungan sejauh ini ditambah panjang <code>below</code> untuk bagian yang tersisa adalah jawaban akhirnya, dan <code>count</code> ditambah banyaknya item yang tersisa paling banyak sama dengan panjang daftar.</p>
+
+<p>Kamu mungkin tidak membutuhkan lema baru. Taktik bawaan sudah tahu bahwa panjang dua daftar yang digabungkan adalah jumlah panjang masing-masing. Jika masih ada target terbuka, bacalah, dan tanyakan fakta mana yang kurang.</p>
+</solution>
+</exercise>
+
+<quiz>
+<question>Kamu mengubah <code>i += 1</code> menjadi <code>i += 2</code>, dan target tentang invarian tetap terbuka. Mengapa?</question>
+<wrong>Perulangannya tidak lagi berhenti, sehingga ukurannya salah.</wrong>
+<wrong><code>i</code> menjadi terlalu besar untuk <code>usize</code> di akhir daftar yang panjang.</wrong>
+<right>Ada satu posisi yang dilewati, sehingga tidak ada yang tahu bahwa kunci tidak ada di sana.</right>
+<why>Invarian menyatakan “tidak ada posisi sebelum <code>i</code> yang menyimpan kunci”. Setelah lompatan sebesar 2, jangkauan itu mencakup posisi yang tidak pernah diperiksa.</why>
+</quiz>

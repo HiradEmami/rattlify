@@ -1,0 +1,51 @@
+<p class="goal">przewidzieć, czy wartość może wyjść z zakresu.</p>
+
+<p>Zmienna istnieje do końca bloku <code>{ … }</code>, w którym została utworzona. W tym miejscu <strong>wychodzi z zakresu</strong>. W Ruście możesz wtedy zapomnieć o jej wartości, ponieważ Rust ją sprząta. W zwykłym Rattle <strong>nie możesz, chyba że jej typ na to pozwala</strong>.</p>
+
+<table>
+<tr><th>Rodzaj</th><th>Jak go uzyskać</th><th>Co wolno zrobić z wartością</th></tr>
+<tr><td><strong>Liniowy</strong></td><td>Domyślny dla twoich własnych typów</td><td>Zużyć dokładnie raz. Utrata wartości to błąd.</td></tr>
+<tr><td><strong>Drop</strong></td><td><code>#[derive(Drop)]</code></td><td>Pozwolić jej wyjść z zakresu. Zostanie posprzątana jak w Ruście.</td></tr>
+<tr><td><strong>Copy</strong></td><td>Typ <code>Copy</code>, na przykład dowolna liczba</td><td>Kopiować tyle razy, ile chcesz, i zapominać o niej.</td></tr>
+</table>
+
+<h2>Po co komu typy liniowe?</h2>
+
+<p>Ponieważ o pewnych rzeczach nie wolno zapomnieć. Pomyśl o bilecie, który trzeba oddać, albo o płatności, którą trzeba zakończyć lub anulować. Przy typie liniowym kompilator ci o tym przypomni. To jak książka z biblioteki: możesz ją zatrzymać, pożyczyć komuś albo zwrócić, ale nie możesz udawać, że nigdy jej nie było w twoich rękach.</p>
+
+<h2>Błąd, który zobaczysz</h2>
+
+<p>Oto własny komunikat kompilatora z jego testów:</p>
+
+<pre class="error" from="rattle/tests/errors/bodies.stderr">
+error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; bodies.rt:25:25
+   |
+25 | fn linear&lt;T&gt;(_value: T) {}
+   |                         ^^
+</pre>
+
+<p>Funkcja przyjmuje wartość, a potem się kończy. Wartość zostaje więc utracona. Komunikat podpowiada również, co zrobić:</p>
+
+<ul>
+<li><strong>Przekaż ją dalej.</strong> Zwróć ją albo oddaj komuś innemu.</li>
+<li><strong>Wygeneruj <code>Drop</code> przez derive,</strong> jeśli to twój własny typ i zapomnienie go jest w porządku.</li>
+<li><strong>Dodaj ograniczenie,</strong> jeśli typem jest <code>T</code> oznaczające dowolny typ: <code>fn linear&lt;T: Drop&gt;(_value: T) {}</code>. Fragment <code>T: Drop</code> nazywa się <strong>ograniczeniem</strong> (bound). Mówi ono, że nada się dowolny typ, o ile można go usunąć (drop).</li>
+</ul>
+
+<p>Dla większości twoich struktur wystarczy drugie rozwiązanie:</p>
+
+<pre class="rattle" from="rattle/docs/GUIDE.md">
+<i class="a">#[derive(Drop)]</i>
+<b>struct</b> Pause {
+    is_over: bool,
+}
+</pre>
+
+<quiz>
+<question>Piszesz <code>struct Point { x: u32, y: u32 }</code> w zwykłym Rattle, a pewna funkcja tworzy taką wartość i ją ignoruje. Co się stanie?</question>
+<wrong>Zostanie posprzątana na końcu, tak jak w Ruście.</wrong>
+<right>Kompilacja zakończy się błędem, ponieważ <code>Point</code> jest typem liniowym.</right>
+<wrong>Program spanikuje na końcu funkcji.</wrong>
+<why>Twoje własne typy są liniowe, dopóki nie powiesz inaczej. Dodaj <code>#[derive(Drop)]</code>, a zadziała jak w Ruście. W dialekcie Rusta dzieje się to automatycznie.</why>
+</quiz>

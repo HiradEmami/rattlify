@@ -1,0 +1,45 @@
+<p class="goal">tüm gerçekleştirimleri hakkında bir şey söz veren bir trait’i oku.</p>
+
+<p>Bir <strong>trait</strong>, diğer dillerdeki arayüz gibi, bir türün sunabileceği metotların listesidir. Rattle’da bir trait, metotlarının ne <em>anlama geldiğini</em> de söyleyebilir.</p>
+
+<pre class="rattle" from="rattle/tests/programs/impl_trait/cards/src/lib.rt">
+<b>pub</b> <b>trait</b> Score {
+    <b class="g">ghost</b> value: <span class="cl">{ Self → ℕ }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8
+        <b class="g">ensures</b> <span class="cl">{ result ≡ value self.now }</span>;
+}
+
+<i class="c">// …</i>
+<b>impl</b> Score <b>for</b> Card {
+    <b class="g">ghost</b> value = <span class="cl">{ λ it. it.rank }</span>;
+
+    <b>fn</b> score(&amp;<b>self</b>) -&gt; u8 {
+        <b>self</b>.rank
+    }
+}
+</pre>
+
+<ul>
+<li>Trait’in <code>value</code> adında bir <strong>hayalet üyesi</strong> vardır. Bu, türden bir sayıya giden matematiksel bir fonksiyondur.</li>
+<li><code>score</code> metodu tam olarak o sayıyı döndüreceğine söz verir.</li>
+<li>Trait’i gerçekleştiren her tür kendi <code>value</code> tanımının ne olduğunu söyler. Bir kart için bu, onun derecesidir.</li>
+</ul>
+
+<p>Artık puanı olan <em>her şey</em> için çalışan kod yazabilir ve onu bir kez kanıtlayabilirsin. Puanın ne olduğunu bilmezsin, ama <code>score()</code> metodunun onu döndürdüğünü bilirsin.</p>
+
+<h2>Maddeler nereye konur?</h2>
+
+<p>Trait’in üzerine. Bir trait’in <code>impl</code> bloğu kendi <code>requires</code> veya <code>ensures</code> maddelerini ekleyemez. Yine de metodun ne zaman bittiğini ve neler yapabileceğini söyleyen <code>#[total]</code> ya da <code>#[unconfined]</code> gibi işaretler ekleyebilir. İki türün farklı şeylere söz vermesi gerekiyorsa trait’e bir hayalet üye koy ve her türün onu doldurmasını sağla.</p>
+
+<h2>Yasalar</h2>
+
+<p>Bazı trait’ler kurallarla gelir. <code>Ord</code> ile kendi karşılaştırmanı yazıyorsan mantıklı olduğunu kanıtlaman gerekir: <code>a</code> en fazla <code>b</code> kadar ve <code>b</code> en fazla <code>c</code> kadarsa, <code>a</code> da en fazla <code>c</code> kadardır. Sıralama bu tür kurallara dayanır ve çoğu dilde kimse bunları denetlemez.</p>
+
+<quiz>
+<question>Yeni bir tür <code>Score</code> trait’ini gerçekleştiriyor, ama <code>score</code> metodu yanlış sayıyı döndürüyor. Ne olur?</question>
+<wrong>Derleme geçer ve hata ancak biri fark ettiğinde ortaya çıkar.</wrong>
+<right>Derleme başarısız olur, çünkü metot trait’in <code>ensures</code> maddesini karşılamaz.</right>
+<wrong>Trait’in <code>value</code> tanımı, <code>score</code> metodunun döndürdüğü değere uyacak biçimde değişir.</wrong>
+<why>Gerçekleştirim, kendi <code>value</code> tanımıyla trait’in sözünü kanıtlamak zorundadır.</why>
+</quiz>
