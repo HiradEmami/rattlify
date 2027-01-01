@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { test } from './lib/browser.mjs';
+import { readDownload, test } from './lib/browser.mjs';
 import { ROOT, languages, words } from '../src/shared/site.mjs';
 import { hunt, keyFor } from '../src/eggs/model.js';
-await test('eggs', async ({ go, size, run, click, key, until, is, audit, site, cdp, wait }) => {
+await test('eggs', async ({ go, size, run, click, key, until, is, audit, site, cdp, wait, layoutReady }) => {
   const folder = fs.mkdtempSync(path.join(ROOT, '.work', 'eggs-check-'));
   try {
     await cdp('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
@@ -19,8 +19,7 @@ await test('eggs', async ({ go, size, run, click, key, until, is, audit, site, c
     const download = async (id) => {
       const file = path.join(folder, 'Rattlify-' + id + '.svg');
       await click('#download');
-      for (let n = 0; n < 150 && !fs.existsSync(file); n++) await wait(40);
-      const bytes = fs.readFileSync(file);
+      const bytes = await readDownload(file);
       is(id + ' credited', bytes.toString().includes('CC BY 4.0'));
       is(
         id + ' standalone SVG',
@@ -54,7 +53,7 @@ await test('eggs', async ({ go, size, run, click, key, until, is, audit, site, c
       await click('#go');
       const destination = new URL(to);
       await until('location.pathname===' + JSON.stringify(destination.pathname) + "&&document.readyState==='complete'");
-      await wait(450);
+      await layoutReady();
       const opened = new URL(await run('location.href'));
       is(
         id + ' correct page',
@@ -63,6 +62,9 @@ await test('eggs', async ({ go, size, run, click, key, until, is, audit, site, c
       const actions = {
         orbit: () => type('42'),
         bolt: async () => {
+          // A smooth jump to #how can still be moving the button between a pointer press and release.
+          await run("document.querySelector('.try button').scrollIntoView({ block: 'center', behavior: 'instant' })");
+          await layoutReady();
           for (let i = 0; i < 4; i++) {
             await click('.try button');
             if (i === 1) is('one repair is not enough', !(await offer()));

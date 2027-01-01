@@ -188,7 +188,7 @@ await test('offline', async ({ go, size, run, click, key, until, is, audit, cdp,
       await run("document.documentElement.lang==='fr'&&document.querySelector('.hit')?.hash==='#ensures'"),
     );
     await click('.hit');
-    await until("location.pathname.includes('/fr/learn/')");
+    await until("location.pathname.includes('/fr/learn/') && document.body.dataset.view === 'lesson'");
     is(
       'offline result opens the French lesson',
       await run("location.hash==='#ensures'&&document.querySelector('#ensures')?.checkVisibility()"),

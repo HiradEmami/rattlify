@@ -81,7 +81,7 @@ await test('search', async ({ go, size, run, click, key, until, is, audit, site,
   );
   await go(site + 'search/#q=ensures');
   await key('Enter');
-  await until("location.pathname.includes('/learn/')");
+  await until("location.pathname.includes('/learn/') && document.body.dataset.view === 'lesson'");
   is(
     'direct result opens correct lesson',
     await run("location.hash==='#ensures'&&!!document.querySelector('#ensures')"),
