@@ -5,6 +5,7 @@ export default {
   language: '语言',
   christmas: '圣诞装饰',
   projects: {
+    mac: '用 Rattle 开发原生 Mac 应用（测试版）。',
     heading: 'Rattle 开源项目',
     compiler: '了解社区开发的编译器，查找预编译版本。',
     packages: '为项目查找软件包并管理依赖关系。',

@@ -5,6 +5,7 @@ export default {
   language: 'Ngôn ngữ',
   christmas: 'Trang trí Giáng sinh',
   projects: {
+    mac: 'Tạo ứng dụng dành riêng cho Mac bằng Rattle (bản thử nghiệm).',
     heading: 'Các dự án Rattle mã nguồn mở',
     compiler: 'Khám phá trình biên dịch cộng đồng và tìm các bản dựng sẵn.',
     packages: 'Tìm gói thư viện cho dự án của bạn và quản lý phần phụ thuộc.',

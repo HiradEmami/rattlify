@@ -1,4 +1,16 @@
 export default {
+  project: {
+    title: 'Maak iets dat je kunt gebruiken',
+    beta: 'Bèta · Getest op macOS 27',
+    intro:
+      'Maak een theetimer voor de Mac. Bewijs met Rattle dat de timer juist aftelt en test het venster in Rust apart.',
+    setup:
+      'Je hebt een Mac met Apple silicon, Rust en de commandoregeltools van Xcode nodig. Voor het bewijs heb je ook Docker Desktop nodig.',
+    question: 'Wat als de timer bij nul nog een keer tikt?',
+    answer:
+      'De timer probeert dan 1 van 0 af te trekken. Een teller zonder teken kan −1 niet opslaan. Trek alleen 1 af als er nog tijd over is.',
+    open: 'Maak de timer (Engels)',
+  },
   title: 'Cursuscertificaat',
   description: 'Rond alle # lesdoelen af om je Rattlify-certificaat te verdienen.',
   open: 'Bekijk certificaat',

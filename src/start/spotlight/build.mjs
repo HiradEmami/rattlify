@@ -23,7 +23,11 @@ const megaphone = `<svg aria-hidden="true" width="30" height="28" viewBox="0 0 3
 <path d="M6 17 10 29h5l-4-12" fill="#ff77a5"/><path d="M11 8 24 2v22l-13-6H6a5 5 0 0 1 0-10Z" fill="#fff5e0"/><path d="M11 8v10H6A5 5 0 0 1 6 8Z" fill="#fd518b"/><path d="m28 7 3-3m-3 9h4m-4 6 3 3"/></svg>`;
 
 export function spotlight(t, labels, to, tile, ownFont, headlines = []) {
-  const href = (key) => (key === 'projects' ? '#projects' : to(key));
+  const href = (key) => {
+    if (key === 'projects') return '#projects';
+    if (key === 'project') return to('graduate', '#build');
+    return to(key);
+  };
   const extra = boards
     .map((set, index) => {
       const cells = set.map((key, i) => {

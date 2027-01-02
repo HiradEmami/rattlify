@@ -27,16 +27,40 @@ for (const name of ['', '   ', '\u202e\u200c', '--', 'a'.repeat(91)])
 for (const name of ['A', 'رنا', 'தமிழ்', '陈小雨', 'יוסי', '민서', 'José', 'ओम', 'Σοφία'])
   is('accepts ' + name, canIssue(complete, displayName(name)));
 const catalog = JSON.parse(fs.readFileSync(path.join(SITE, 'offline/catalog.json')));
+const { project: english } = await certificateWords('en');
 for (const lang of Object.keys(languages())) {
   const prefix = lang === 'en' ? '' : lang + '/';
   const file = prefix + 'graduate/index.html';
-  const t = await certificateWords(lang);
+  const { project, ...t } = await certificateWords(lang);
   is(
     lang + ' translated',
     speaks('graduate', lang) && Object.values(t).every((v) => v.trim().length > 0 && !v.includes('#')),
   );
   is(lang + ' in offline pack', catalog.packs[lang].includes(file));
   const html = fs.readFileSync(path.join(SITE, file), 'utf8');
+  const workshop = html.match(/<section class="workshop" id="build"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  is(
+    lang + ' local project and puzzle',
+    Object.keys(english).every(
+      (key) =>
+        project[key]?.trim() && (lang === 'en' || project[key] !== english[key]) && workshop?.includes(project[key]),
+    ),
+  );
+  is(
+    lang + ' community project and English tutorial',
+    workshop?.includes('href="https://github.com/lhassa8/rattleview"') &&
+      workshop.includes('href="https://rattleview.com/rattle-mac-app/" rel="noreferrer" hreflang="en"'),
+  );
+  const course = fs.readFileSync(path.join(SITE, prefix + 'learn/index.html'), 'utf8');
+  const home = fs.readFileSync(path.join(SITE, prefix + 'index.html'), 'utf8');
+  is(
+    lang + ' project in the news',
+    home.includes('href="graduate/index.html#build"') && home.includes(project.question),
+  );
+  is(
+    lang + ' project linked from course',
+    course.includes('href="../graduate/index.html#build"') && course.includes(project.title),
+  );
   is(
     lang + ' recipient not written to storage',
     !html.includes('localStorage.setItem') && !html.includes('sessionStorage.setItem'),

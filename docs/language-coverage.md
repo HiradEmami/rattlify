@@ -18,7 +18,7 @@ The [language registry](../src/shared/languages.mjs) defines each edition. Engli
 The `zh` folder uses `zh-Hans` in HTML. Arabic, Persian, Urdu and Hebrew use right-to-left layouts.
 The test locales `xx` and `xr` are excluded.
 
-[Search](../src/search/catalog.mjs) has 219 destinations per edition. All open in the selected language.
+[Search](../src/search/catalog.mjs) has 220 destinations per edition. All open in the selected language.
 English search aliases can still help you find a result. The offline manager saves the English core and
 offers the current language on a first visit. Choose other languages before saving to use them offline.
 Each pack includes the bright cheat sheet and 13 WebP previews. The remaining 480 print originals

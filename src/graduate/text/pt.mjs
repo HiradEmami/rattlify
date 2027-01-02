@@ -1,4 +1,16 @@
 export default {
+  project: {
+    title: 'Crie um projeto de verdade',
+    beta: 'Beta · Testado no macOS 27',
+    intro:
+      'Crie um temporizador de chá para Mac. Use Rattle para provar que a contagem regressiva está correta e teste separadamente a janela escrita em Rust.',
+    setup:
+      'Você precisa de um Mac com chip da Apple, Rust e as ferramentas de linha de comando do Xcode. A prova também requer o Docker Desktop.',
+    question: 'E se o temporizador continuar a contagem depois de chegar a zero?',
+    answer:
+      'Ele tenta subtrair 1 de 0. Um contador sem sinal não pode armazenar −1. Só subtraia se ainda houver tempo.',
+    open: 'Criar o temporizador (em inglês)',
+  },
   title: 'Certificado de conclusão',
   description: 'Conclua os # objetivos das aulas para receber seu certificado da Rattlify.',
   open: 'Ver certificado',

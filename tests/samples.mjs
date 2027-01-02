@@ -478,6 +478,7 @@ is(
 );
 const linked = [
   'README.md',
+  'GUIDE.md',
   'verification/README.md',
   '.github/compiler-release/NOTES.md',
   ...courseLanguages().map((lang) => `src/learn/lessons/${lang}/build-compiler.html`),

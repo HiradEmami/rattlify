@@ -7,6 +7,7 @@ export default {
   // Tombol pohon kecil, dari 1 Desember sampai 6 Januari. Hanya dibacakan oleh pembaca layar.
   christmas: 'Dekorasi Natal',
   projects: {
+    mac: 'Buat aplikasi asli Mac dengan Rattle (beta).',
     heading: 'Proyek Rattle sumber terbuka',
     compiler: 'Jelajahi kompiler komunitas dan temukan versi siap pakai.',
     packages: 'Temukan paket untuk proyekmu dan kelola dependensi.',

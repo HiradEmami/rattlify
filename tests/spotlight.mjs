@@ -16,6 +16,12 @@ await test('spotlight', async ({ go, is, cdp, size, run, click, key, tap, audit,
  return [list('.headlines a'),list('.roll:first-child a')];
  })()`);
   is(
+    'the project headline opens the timer question',
+    links[0].some(
+      ([href, text]) => href.endsWith('/graduate/index.html#build') && text.includes('Build Something Real'),
+    ),
+  );
+  is(
     'Mascot Studio has a headline and an illustrated card',
     links[0].some(([href]) => href.endsWith('/studio/index.html')) &&
       (await run("!!document.querySelector('.activities .studio-game .sticker')")),

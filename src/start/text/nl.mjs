@@ -7,6 +7,7 @@ export default {
   language: 'Taal',
   christmas: 'Kerstversiering',
   projects: {
+    mac: 'Bouw native Mac-apps met Rattle (bèta).',
     heading: 'Opensourceprojecten voor Rattle',
     compiler: 'Bekijk de compiler van de gemeenschap en de kant-en-klare versies.',
     packages: 'Zoek pakketten voor je project en beheer afhankelijkheden.',

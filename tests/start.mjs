@@ -345,6 +345,7 @@ async function projects({ is, size, go, run, key, inPage, audit, cdp }) {
     'rattlebell/rattlebell',
     'ohernandezdev/rattlekit',
     'fkodom/rattlings',
+    'lhassa8/rattleview',
     'rattlelang/awesome-rattle',
   ];
   for (const lang of LANGUAGES) {

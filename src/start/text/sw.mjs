@@ -7,6 +7,7 @@ export default {
   // Kitufe chenye mti mdogo, kuanzia 1 Desemba hadi 6 Januari. Kisoma-skrini pekee ndicho hukisoma.
   christmas: 'Mapambo ya Krismasi',
   projects: {
+    mac: 'Tengeneza programu mahususi za Mac kwa Rattle (beta).',
     heading: 'Miradi ya chanzo huria ya Rattle',
     compiler: 'Chunguza kikusanyaji cha jamii na upate matoleo yaliyojengwa tayari.',
     packages: 'Tafuta vifurushi kwa mradi wako na udhibiti vitegemezi.',

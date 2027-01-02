@@ -2,6 +2,10 @@
 
 Open the certificate from the homepage, Passport, or the Offline shelf. Learning World also links to the certificate for the selected course language when all the islands are complete. The certificate page has its own language menu.
 
+## Build Something Real
+
+The [optional project](https://hirademami.github.io/rattlify/graduate/#build) appears below the certificate, independently of the learner’s progress. The last lesson links here. The timer question works offline. The English tutorial and the project repository open on RattleView’s site and GitHub. Neither receives the name on the certificate or a progress report.
+
 ## How completion works
 
 Each unique goal from `src/learn/sections.mjs` must appear in this browser’s `learn-rattle.closed` list. Completion is self-reported. There is no identity check, issuer signature, public registry or independent assessment. Shared Passport stamps, URL parameters, side trips and game scores do not count. Reopening a lesson puts the certificate back in preview mode. Use the same browser and site address as the course. Some browsers isolate storage for individual files opened from a folder.

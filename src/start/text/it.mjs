@@ -4,6 +4,7 @@ export default {
   language: 'Lingua',
   christmas: 'Decorazioni di Natale',
   projects: {
+    mac: 'Crea app native per Mac con Rattle (beta).',
     heading: 'Progetti Rattle open source',
     compiler: 'Esplora il compilatore della community e trova le versioni precompilate.',
     packages: 'Trova pacchetti per il tuo progetto e gestisci le dipendenze.',

@@ -26,6 +26,15 @@ for (const lang of Object.keys(languages())) {
   const dir = lang === 'en' ? '' : lang + '/';
   const html = fs.readFileSync(path.join(SITE, dir, 'search/index.html'), 'utf8');
   const find = (text, group) => search(index, text, group).results.map((i) => i.record);
+  const matches = find('RattleView');
+  is(
+    lang + ' project by name',
+    matches.some((r) => r.page === 'graduate' && r.anchor === 'build' && !r.english),
+  );
+  is(
+    lang + ' open-source list by name',
+    matches.some((r) => r.page === 'start' && r.anchor === 'projects'),
+  );
   is(
     lang + ' index in local page and offline pack',
     html.includes('id="query"') && packs[lang].includes(dir + 'search/index.html'),

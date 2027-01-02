@@ -1,4 +1,13 @@
 export default {
+  project: {
+    title: '动手做个实用的应用',
+    beta: '测试版 · 已在 macOS 27 上测试',
+    intro: '为 Mac 制作一个泡茶计时器。用 Rattle 证明倒计时逻辑正确，再单独测试用 Rust 编写的窗口。',
+    setup: '你需要一台搭载 Apple 芯片的 Mac、Rust 和 Xcode 命令行工具。运行证明还需要 Docker Desktop。',
+    question: '计时器归零后再倒数一秒，会发生什么？',
+    answer: '它会尝试从 0 中减去 1。无符号计数器无法存储 −1，所以只有在还有剩余时间时才减 1。',
+    open: '制作计时器（英文教程）',
+  },
   title: '结业证书',
   description: '完成全部 # 节课的学习目标，即可获得 Rattlify 结业证书。',
   open: '查看证书',

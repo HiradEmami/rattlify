@@ -5,6 +5,7 @@ export default {
   language: '언어',
   christmas: '크리스마스 장식',
   projects: {
+    mac: 'Rattle로 Mac 네이티브 앱을 만들어 보세요(베타).',
     heading: 'Rattle 오픈 소스 프로젝트',
     compiler: '커뮤니티에서 개발하는 컴파일러와 미리 빌드된 버전을 살펴보세요.',
     packages: '프로젝트에 필요한 패키지를 찾고 의존성을 관리하세요.',

@@ -5,6 +5,7 @@ export default {
   language: 'Bahasa',
   christmas: 'Hiasan Krismas',
   projects: {
+    mac: 'Bina aplikasi natif Mac dengan Rattle (beta).',
     heading: 'Projek Rattle sumber terbuka',
     compiler: 'Terokai pengkompil komuniti dan dapatkan versi prabina.',
     packages: 'Cari pakej untuk projek anda dan urus kebergantungan.',

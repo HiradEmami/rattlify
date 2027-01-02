@@ -106,6 +106,8 @@ export default async function build(lang) {
     const certificate = await certificateWords(lang);
     translated.graduate = certificate;
     titles.graduate = certificate.title;
+    titles.project = certificate.project.title;
+    headlines.push(['project', certificate.project.question]);
     headlines.push(['graduate', certificate.description]);
   }
   for (const key of ['eggs', 'studio', 'world', 'cinema', 'offline']) {

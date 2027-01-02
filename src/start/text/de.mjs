@@ -5,6 +5,7 @@ export default {
   language: 'Sprache',
   christmas: 'Weihnachtsdekoration',
   projects: {
+    mac: 'Entwickle native Mac-Apps mit Rattle (Beta).',
     heading: 'Open-Source-Projekte rund um Rattle',
     compiler: 'Entdecke den Community-Compiler und finde fertige Builds.',
     packages: 'Finde Pakete für dein Projekt und verwalte Abhängigkeiten.',

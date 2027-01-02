@@ -8,6 +8,7 @@ export default {
   // The button with the little tree, from 1 December to 6 January. Only a screen reader says it.
   christmas: 'Christmas decorations',
   projects: {
+    mac: 'Build native Mac apps with Rattle (beta).',
     heading: 'Open-source Rattle projects',
     compiler: 'Explore the community compiler and find prebuilt versions.',
     packages: 'Find packages for your project and manage dependencies.',

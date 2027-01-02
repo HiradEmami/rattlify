@@ -7,6 +7,7 @@ export default {
   // The button with the little tree, from 1 December to 6 January. Only a screen reader says it.
   christmas: 'క్రిస్మస్ అలంకరణలు',
   projects: {
+    mac: 'Rattleతో Mac కోసం నేటివ్ యాప్‌లు తయారు చేయండి (బీటా).',
     heading: 'ఓపెన్-సోర్స్ Rattle ప్రాజెక్టులు',
     compiler: 'కమ్యూనిటీ కంపైలర్‌ను అన్వేషించు మరియు ముందుగా బిల్డ్ చేసిన వెర్షన్‌లను కనుగొను.',
     packages: 'నీ ప్రాజెక్ట్ కోసం ప్యాకేజీలను కనుగొను మరియు డిపెండెన్సీలను నిర్వహించు.',

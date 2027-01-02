@@ -1,15 +1,18 @@
 // Community projects on the start page. Link to the maintainers, who keep the setup instructions up to date.
 import { butte, cloud, sun, tidy } from '../shared/figures.mjs';
+import { rattleView, teaTimer } from '../shared/rattleview.mjs';
 
 export const featured = [
   { name: 'Rattle Foundation', repo: 'rattle-foundation/rattle', key: 'compiler', sky: 'night' },
   { name: 'rattlebell', repo: 'rattlebell/rattlebell', key: 'packages', sky: 'noon' },
   { name: 'rattlekit', repo: 'ohernandezdev/rattlekit', key: 'editor', sky: 'dawn' },
   { name: 'Rattlings', repo: 'fkodom/rattlings', key: 'exercises', sky: 'gold' },
+  { name: rattleView.name, repo: rattleView.repo, key: 'mac', sky: 'dusk' },
 ];
 
-// A terminal, a parcel, an editor and an exercise book. These original drawings describe each project’s purpose.
+// Each drawing describes its project's purpose.
 const drawings = {
+  mac: teaTimer,
   compiler: `<rect x="-32" y="-62" width="64" height="60" rx="8" fill="#c08047"/>
     <rect x="-36" y="-65" width="65" height="60" rx="8" fill="#ffe1a3"/>
     <rect x="-30" y="-58" width="53" height="36" rx="6" fill="#381c51"/>

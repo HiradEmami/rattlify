@@ -62,6 +62,16 @@ export async function catalog(lang) {
     };
     add(page, '', t.title, t.description, [page, en.title].join(' '));
   }
+  const project = texts.graduate.project;
+  add(
+    'graduate',
+    'build',
+    project.title,
+    project.intro,
+    'RattleView ' + english.graduate.project.title,
+    project.setup + ' ' + project.question,
+    pages.graduate.english,
+  );
   const local = sectionsOf(texts.learn);
   const originals = sectionsOf(english.learn);
   for (const [s, section] of local.entries()) {

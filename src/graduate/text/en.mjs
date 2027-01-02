@@ -1,4 +1,14 @@
 export default {
+  project: {
+    title: 'Build Something Real',
+    beta: 'Beta · Tested on macOS 27',
+    intro: 'Build a tea timer for Mac. Prove the countdown logic with Rattle and test the Rust window separately.',
+    setup: 'Use a Mac with Apple silicon, Rust and the Xcode command line tools. The proof also needs Docker Desktop.',
+    question: 'What if the timer ticks again at zero?',
+    answer:
+      'The next tick tries to subtract 1 from 0. An unsigned counter can’t store −1. Only subtract while time remains.',
+    open: 'Build the timer (English)',
+  },
   title: 'Graduation certificate',
   description: 'Close all # lesson goals to earn your Rattlify certificate.',
   open: 'View certificate',

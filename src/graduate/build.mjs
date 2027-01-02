@@ -18,6 +18,7 @@ import { icon } from '../playground/art.mjs';
 import { badgeArt } from '../shared/stickers.mjs';
 import { certificateWords, ids } from './course.mjs';
 import { paper } from './art.mjs';
+import { buildProject } from './project.mjs';
 
 const css = read('graduate', 'style.css');
 const inline = (name) => read('graduate', name + '.js').replace(/^export /gm, '');
@@ -25,7 +26,7 @@ const family =
   'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Bagel+Fat+One&display=swap';
 
 export default async function build(lang) {
-  const t = await certificateWords(lang);
+  const { project, ...t } = await certificateWords(lang);
   const daily = await words('daily', lang);
   const passport = await words('passport', lang);
   const { to } = linksFrom('graduate', lang);
@@ -72,6 +73,7 @@ ${menu ? `<details class="picker"><summary aria-label="${daily.language}">${icon
 <p id="error" hidden role="alert">${t.error}</p>
 </aside>
 </div>
+${buildProject(project)}
 <dialog id="large" aria-label="${t.title}"><form method="dialog"><button aria-label="${daily.script.close}">${icon('close')}</button></form><img alt="${t.title}"></dialog>
 </main>
 ${credit('graduate', lang)}

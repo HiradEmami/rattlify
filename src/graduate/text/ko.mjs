@@ -1,4 +1,14 @@
 export default {
+  project: {
+    title: '실제로 쓸 앱 만들기',
+    beta: '베타 · macOS 27에서 테스트 완료',
+    intro:
+      'Mac에서 차를 우릴 때 쓸 타이머를 만들어 보세요. Rattle로 카운트다운 로직이 올바른지 증명하고 Rust로 만든 창은 따로 테스트하세요.',
+    setup: 'Apple Silicon이 탑재된 Mac과 Rust, Xcode 명령줄 도구가 필요해요. 증명하려면 Docker Desktop도 필요해요.',
+    question: '타이머가 0이 된 뒤에 한 번 더 세면 어떻게 될까요?',
+    answer: '0에서 1을 빼려고 해요. 부호 없는 카운터에는 −1을 저장할 수 없어요. 시간이 남았을 때만 1을 빼세요.',
+    open: '타이머 만들기(영어)',
+  },
   title: '수료증',
   description: '수업 목표 #개를 모두 달성하고 Rattlify 수료증을 받으세요.',
   open: '수료증 보기',

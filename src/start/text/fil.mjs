@@ -5,6 +5,7 @@ export default {
   language: 'Wika',
   christmas: 'Mga dekorasyon sa Pasko',
   projects: {
+    mac: 'Gumawa ng mga native na app para sa Mac gamit ang Rattle (beta).',
     heading: 'Mga open-source na proyekto ng Rattle',
     compiler: 'Tuklasin ang compiler ng komunidad at maghanap ng mga prebuilt na bersyon.',
     packages: 'Maghanap ng mga package para sa proyekto mo at pamahalaan ang mga dependency.',

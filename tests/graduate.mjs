@@ -26,6 +26,24 @@ await test('graduate', async ({ go, size, run, click, key, until, is, cdp, audit
       'link cannot grant credit or fill in a name',
       (await locked()) && (await run("!field.value&&document.querySelector('#progress').value===0")),
     );
+    await open(link + '#build');
+    await run("document.querySelector('#build summary').focus()");
+    await key('Enter');
+    is(
+      'project can be tried without a certificate',
+      (await locked()) && (await run("document.querySelector('#build details').open")),
+    );
+    await cdp('Emulation.setEmulatedMedia', { media: 'print' });
+    is(
+      'only the certificate prints',
+      await run(
+        "getComputedStyle(document.querySelector('#build')).display==='none' && getComputedStyle(document.querySelector('canvas')).display!=='none'",
+      ),
+    );
+    await cdp('Emulation.setEmulatedMedia', { media: 'screen' });
+    await run("document.querySelector('#build summary').focus()");
+    await key('Enter');
+    is('answer closes', await run("!document.querySelector('#build details').open"));
     const odd = '<img src=x> Rania فاطمة';
     await type(odd);
     is(

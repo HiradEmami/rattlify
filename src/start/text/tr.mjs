@@ -7,6 +7,7 @@ export default {
   // 1 Aralık ile 6 Ocak arasında görünen küçük ağaç düğmesi. Yalnızca ekran okuyucu okur.
   christmas: 'Yılbaşı süslemeleri',
   projects: {
+    mac: 'Rattle ile Mac’e özgü uygulamalar geliştirin (beta).',
     heading: 'Açık kaynaklı Rattle projeleri',
     compiler: 'Topluluk derleyicisini incele ve hazır derlenmiş sürümleri bul.',
     packages: 'Projen için paketler bul ve bağımlılıkları yönet.',

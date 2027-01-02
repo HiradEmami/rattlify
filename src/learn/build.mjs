@@ -15,6 +15,7 @@ import {
   olderDark,
   read,
   readWords,
+  speaks,
   words,
   wordsForScript,
 } from '../shared/site.mjs';
@@ -42,6 +43,7 @@ const exists = (lang, id) =>
 export async function lessonsOf(lang, text, sections) {
   const list = sections.flatMap((section) => section.lessons);
   const english = lang === 'en' ? text : await words('learn', 'en');
+  const project = speaks('graduate', lang) && (await words('graduate', lang)).project;
   const attributes = (language) => {
     const { tag = language, dir = 'ltr' } = languages()[language] ?? {};
     return ` lang="${tag}" dir="${dir}"`;
@@ -60,6 +62,10 @@ export async function lessonsOf(lang, text, sections) {
     }
     const marks = translated ? {} : { foreign: attributes('en'), own: attributes(lang) };
     const byline = credit('learn', lang, lesson.id);
+    if (lesson.id === 'next-steps' && project) {
+      const url = linksFrom('learn', lang).to('graduate', '#build');
+      content.body += `\n<p${marks.own ?? ''}><a href="${url}"><strong>${project.title} · <bdi>RattleView</bdi></strong></a></p>`;
+    }
     return lessonArticle({ lesson, before: list[i - 1], after: list[i + 1], content, text, byline, ...marks });
   });
   return articles.join('\n\n');
